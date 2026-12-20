@@ -69,6 +69,11 @@ var hp := 100
 var max_hp := 100
 var alive := true
 var label_name := "Bellkeeper"
+var party_marker := "" # party_markers_v1 tag, e.g. "bell" -> plate "[bell] Name"
+var title_label := "" # titles_v1 server-authored label -> plate "Name · Title"
+var away := false # away_status_v1 flag -> plate "Name (away)", note stays in /who
+var ping_kind := "" # party_ping_v1 flash -> plate "Name [!help]" for a few seconds
+var ping_until_msec := 0
 
 func configure(name: String, kind: String, is_enemy := false, appearance := "") -> void:
 	label_name = name
@@ -79,12 +84,10 @@ func configure(name: String, kind: String, is_enemy := false, appearance := "") 
 		id=ChorlingArt.variant_for(id,appearance)
 	var source: String = "res://art/%s/%s.png" % ["enemies" if enemy else "heroes", id]
 	sheet_key=source
+	# ResourceLoader only: a raw filesystem fallback breaks in exported
+	# builds (C02) and shipped hero/enemy PNG imports are pinned, so a
+	# null here is a genuinely missing sheet, warned about below.
 	sheet = load(source) as Texture2D
-	if sheet == null:
-		# Headless tests can run before Godot has imported the source PNGs.
-		var raw: Image = Image.load_from_file(ProjectSettings.globalize_path(source))
-		if raw != null:
-			sheet = ImageTexture.create_from_image(raw)
 	if sheet == null:
 		push_warning("Network preview art missing: " + source)
 		return
@@ -198,12 +201,45 @@ func apply_snapshot(data: Dictionary) -> void:
 	if old_hp!=hp or old_max!=max_hp or old_alive!=alive:
 		_render_health()
 
+func set_title(title: String) -> void:
+	if title == title_label:
+		return
+	title_label = title
+	_render_health()
+
+func set_away(is_away: bool) -> void:
+	if is_away == away:
+		return
+	away = is_away
+	_render_health()
+
+func set_ping(kind: String) -> void:
+	ping_kind = kind
+	ping_until_msec = Time.get_ticks_msec() + 4000 if not kind.is_empty() else 0
+	_render_health()
+
+func set_party_marker(marker: String) -> void:
+	if marker == party_marker:
+		return
+	party_marker = marker
+	_render_health()
+
 func _render_health() -> void:
-	plate.text = label_name if presence_only else "%s  %d/%d%s" % [label_name, hp, max_hp, "" if alive else "  KO"]
+	var shown_name := ("[%s] %s" % [party_marker, label_name]) if not party_marker.is_empty() else label_name
+	if not title_label.is_empty():
+		shown_name += " · " + title_label
+	if away:
+		shown_name += " (away)"
+	if not ping_kind.is_empty():
+		shown_name += " [!%s]" % ping_kind
+	plate.text = shown_name if presence_only else "%s  %d/%d%s" % [shown_name, hp, max_hp, "" if alive else "  KO"]
 	plate.modulate = Color("f5d2b5") if enemy else (Color("ff9999") if not alive else Color("d1f6e7"))
 	sprite.modulate = Color(0.55, 0.55, 0.6, 0.7) if not alive else Color.WHITE
 
 func _process(delta: float) -> void:
+	if not ping_kind.is_empty() and Time.get_ticks_msec() >= ping_until_msec:
+		ping_kind = ""
+		_render_health()
 	if not initialized or sheet == null:
 		return
 	position = position.lerp(target_position, 1.0 - exp(-13.0 * delta))

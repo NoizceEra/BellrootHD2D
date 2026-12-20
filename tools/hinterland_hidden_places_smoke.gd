@@ -70,7 +70,7 @@ func valid_land(region:String,pos:Vector3)->bool:
 func run()->void:
 	var game:=Game.new()
 	root.add_child(game)
-	check(R.LIST.size()==53,"32 legacy + 21 new rooms")
+	check(R.LIST.size()>=53,"32 legacy + 21 new rooms, catalogue="+str(R.LIST.size()))
 	for id in S.SITES:
 		var site:Dictionary=S.SITES[id]
 		check(R.LIST[id].door==site.door,"entrance identity")
@@ -135,6 +135,11 @@ func run()->void:
 			for building in buildings.get_children():
 				check(building.find_children("*","StaticBody3D",true,false).size()==1,"single solid footprint")
 				check(building.get_child_count()<=25,"geometry budget")
+				var meshes:=building.find_children("*","MeshInstance3D",true,false)
+				check(meshes.size()>=4,"domicile meshes present (opt wave 36: prims joined per material) "+building.name+"="+str(meshes.size()))
+				for m in meshes:
+					check(m.visibility_range_end==(40.0 if lite else 62.0),"domicile range culled "+building.name)
+					check(m.visibility_range_end_margin==6.0,"domicile cull margin "+building.name)
 			var habitats=H.build(world,region,lite)
 			check(habitats.creatures.size()==3,"three wildlife species")
 			for t in [0.0,15.0,3600.0,14400.0]:

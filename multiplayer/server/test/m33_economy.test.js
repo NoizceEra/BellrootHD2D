@@ -214,7 +214,7 @@ test("cooking creates tradeable provisions, enforces mastery, consumes inputs an
  const {r,e,a}=await fixture();
  try{
   await r.applyEarnedReward({...a.Moss,mutationId:randomUUID(),items:{root_fibre:10,peal_petal:10,fog_amber:3}});
-  const initial=await e.snapshot(a.Moss);
+  await e.snapshot(a.Moss);const initial=await e.snapshot(a.Moss);
   await assert.rejects(act(e,a.Moss,"craft",{item_id:"pealpetal_tea",mastery:100}),/economy_profession_locked/);
   assert.deepEqual(await e.snapshot(a.Moss),initial);
   const nonce=randomUUID();
@@ -286,5 +286,161 @@ test("field provisions are consumed once, persist per character and boost only t
   await assert.rejects(act(e,a.Moss,"eat",meal),/economy_provision_active/);
   await r.applyEarnedReward({...grant,mutationId:randomUUID()});
   await assert.rejects(act(e,a.Moss,"eat",meal),/economy_missing_item/);
+ }finally{await r.close()}
+});
+
+test("tier>=2 recipes are discovered by signature material or owned piece and persist per character",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  const accountId=await r.ensureAccount("https://qa.test","Pip");
+  const character=await r.createCharacter(accountId,"Pip","hammer");
+  const pip={accountId,characterId:character.character_id};
+  await r.applyEarnedReward({...pip,mutationId:randomUUID(),coins:500,items:{sentinel_leaf:2,iron_bloom:2}});
+  const before=await e.snapshot(pip);
+  assert(before.known_recipes.includes("w_hammer1"));assert(!before.known_recipes.includes("w_hammer2"));assert(!before.known_recipes.includes("w_hammer4"));
+  const nonce=randomUUID();
+  await assert.rejects(act(e,pip,"craft",{item_id:"w_hammer2",known:true,discovered:true},nonce),/economy_recipe_unknown/);
+  assert.deepEqual(await e.snapshot(pip),before);
+  await act(e,pip,"buy",{item_id:"root_fibre",quantity:2});
+  await act(e,pip,"craft",{item_id:"w_hammer1"});
+  await r.applyEarnedReward({...pip,mutationId:randomUUID(),items:{sentinel_leaf:2,driftglass:1}});
+  const learnedSnap=await e.snapshot(pip);
+  assert(learnedSnap.known_recipes.includes("w_hammer2"));
+  assert(learnedSnap.learned_recipes.includes("w_hammer2"));
+  assert.deepEqual((await e.snapshot(pip)).learned_recipes,[]);
+  const crafted=await act(e,pip,"craft",{item_id:"w_hammer2"},nonce);
+  assert.equal(crafted.inventory.w_hammer2,1);assert.equal(crafted.inventory.driftglass,undefined);
+  await act(e,pip,"sell",{item_id:"w_hammer2",quantity:1});
+  const after=await e.snapshot(pip);
+  assert(after.known_recipes.includes("w_hammer2"));assert.equal(after.inventory.w_hammer2,undefined);
+  await act(e,a.Moss,"buy",{item_id:"iron_bloom",quantity:2});
+  await act(e,a.Moss,"craft",{item_id:"w_hammer3"});
+  const settled=await e.settle(a.Moss,pip,{coins:0,items:{w_hammer3:1}},{coins:1,items:{}},randomUUID());
+  assert(settled.learned_recipes[pip.characterId].includes("w_hammer3"));
+  assert(!settled.learned_recipes[a.Moss.characterId].includes("w_hammer3"));
+  const traded=await e.snapshot(pip);
+  assert(traded.known_recipes.includes("w_hammer3"));assert.equal(traded.inventory.vault_shard,undefined);
+  assert(!traded.known_recipes.includes("w_hammer4"));
+  const progress=await r.progressionForAccount(pip.accountId,pip.characterId);
+  assert(!Object.keys(progress.quests).some(k=>k.startsWith("_server_recipe_")));
+  const out=[],inst={map:"chimecross",dungeons:{locked:()=>false},progression:{onCharacterSelected:async()=>{}}};
+  const p={...pip,id:"Pip",name:"Pip",joined:true,economyEnabled:true,mode:"input_v1",progressionCharacterId:pip.characterId,progressionEpoch:0,inst,x:.6,z:1.8};
+  const ctl=createEconomyController({repository:r,everyone:new Map([["Pip",p]]),send:(_,m)=>out.push(m)});
+  await ctl.handle("Pip",p,{type:"economy_get"});
+  const state=out.at(-1),unknown=state.recipes.find(x=>x.id==="w_hammer4"),knownRecipe=state.recipes.find(x=>x.id==="w_hammer2");
+  assert.equal(unknown.known,false);assert.equal(unknown.hint,"fog_amber");assert.equal(unknown.materials,undefined);assert.equal(unknown.available_here,false);
+  assert.equal(knownRecipe.known,true);assert.equal(knownRecipe.materials.driftglass,1);
+  assert.deepEqual(state.learned_recipes,[]);
+  const wrenAccount=await r.ensureAccount("https://qa.test","Juniper");
+  const wrenCharacter=await r.createCharacter(wrenAccount,"Juniper","hammer");
+  const wren={accountId:wrenAccount,characterId:wrenCharacter.character_id};
+  await r.applyEarnedReward({...wren,mutationId:randomUUID(),items:{driftglass:1}});
+  const wrenPeer={...wren,id:"Juniper",name:"Juniper",joined:true,economyEnabled:true,mode:"input_v1",progressionCharacterId:wren.characterId,progressionEpoch:0,inst,x:.6,z:1.8};
+  let wrenClock=100000;const wrenCtl=createEconomyController({repository:r,everyone:new Map([["Juniper",wrenPeer]]),send:(_,m)=>out.push(m),clock:()=>wrenClock});
+  await wrenCtl.handle("Juniper",wrenPeer,{type:"economy_get"});
+  assert.deepEqual(out.at(-1).learned_recipes.map(x=>x.id).sort(),["a_heavy2","w_hammer2"]);
+  wrenClock+=1000;await wrenCtl.handle("Juniper",wrenPeer,{type:"economy_get"});
+  assert.deepEqual(out.at(-1).learned_recipes,[]);
+  await r.applyEarnedReward({...pip,mutationId:randomUUID(),items:{fog_amber:1,root_fibre:1}});
+  const sellNonce=randomUUID(),sold=await act(e,pip,"sell",{item_id:"root_fibre",quantity:1},sellNonce);
+  assert(sold.learned_recipes.includes("w_hammer4"));
+  const replay=await act(e,pip,"sell",{item_id:"root_fibre",quantity:1},sellNonce);
+  assert(replay.duplicate&&replay.learned_recipes.includes("w_hammer4"));
+  assert.deepEqual((await e.snapshot(pip)).learned_recipes,[]);
+ }finally{await r.close()}
+});
+test("batch crafting scales costs and training atomically, validates quantity fail-closed",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  await e.snapshot(a.Moss);const before=await e.snapshot(a.Moss);
+  for(const quantity of [0,11,1.5,"5",-1])await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer1",quantity}),/economy_invalid_quantity/);
+  assert.deepEqual(await e.snapshot(a.Moss),before);
+  await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer4",quantity:2}),/economy_recipe_unknown/);
+  await act(e,a.Moss,"buy",{item_id:"iron_bloom",quantity:2});
+  const id=randomUUID(),batch=await act(e,a.Moss,"craft",{item_id:"w_hammer2",quantity:2},id);
+  assert.deepEqual(batch.crafted,{item_id:"w_hammer2",quantity:2});
+  assert((await act(e,a.Moss,"craft",{item_id:"w_hammer2",quantity:2},id)).duplicate);
+  await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer2",quantity:1},id),/economy_receipt_conflict/);
+  const s=await e.snapshot(a.Moss);
+  assert.equal(s.inventory.w_hammer2,3);assert.equal(s.inventory.sentinel_leaf,1);assert.equal(s.inventory.driftglass,2);
+  assert.equal(s.inventory.iron_bloom,undefined);assert.equal(s.coins,1000-18-24);assert.equal(s.professions.smithing.xp,4);
+  await assert.rejects(act(e,a.Moss,"craft",{item_id:"w_hammer2",quantity:2}),/economy_missing_item/);
+  assert.deepEqual(await e.snapshot(a.Moss),s);
+  await act(e,a.Fern,"buy",{item_id:"root_fibre",quantity:10});
+  const cooked=await act(e,a.Fern,"craft",{item_id:"rootleaf_broth",quantity:5});
+  assert.deepEqual(cooked.crafted,{item_id:"rootleaf_broth",quantity:5});
+  const f=await e.snapshot(a.Fern);
+  assert.equal(f.inventory.rootleaf_broth,5);assert.equal(f.inventory.sentinel_leaf,undefined);assert.equal(f.inventory.root_fibre,5);
+  assert.equal(f.coins,1000-40-5);assert.equal(f.professions.cooking.xp,5);
+  await assert.rejects(act(e,a.Fern,"craft",{item_id:"rootleaf_broth",quantity:5}),/economy_missing_item/);
+  assert.deepEqual(await e.snapshot(a.Fern),f);
+ }finally{await r.close()}
+});
+test("salvage returns half recipe materials per unit, never coins or training, equipped copy protected",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  // Moss (hammer) starts equipped w_hammer2 with one copy: salvage of the
+  // equipped-only copy is refused, snapshot unchanged.
+  await e.snapshot(a.Moss);const start=await e.snapshot(a.Moss);
+  assert.equal(start.equipment.weapon,"w_hammer2");assert.equal(start.inventory.w_hammer2,1);
+  await assert.rejects(act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity:1}),/economy_item_equipped/);
+  assert.deepEqual(await e.snapshot(a.Moss),start);
+  // Craft a spare T2 (12c + sentinel 2 + driftglass 1 + iron_bloom 1),
+  // then salvage it: floor(n/2) per unit = sentinel_leaf 1 only.
+  await act(e,a.Moss,"buy",{item_id:"iron_bloom",quantity:1});
+  await act(e,a.Moss,"craft",{item_id:"w_hammer2"});
+  const before=await e.snapshot(a.Moss);
+  assert.equal(before.inventory.w_hammer2,2);
+  const id=randomUUID(),done=await act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity:1},id);
+  assert.deepEqual(done.salvaged,{item_id:"w_hammer2",quantity:1,returned:{sentinel_leaf:1}});
+  assert((await act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity:1},id)).duplicate);
+  await assert.rejects(act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity:2},id),/economy_receipt_conflict/);
+  await assert.rejects(act(e,a.Fern,"salvage",{item_id:"w_hammer2",quantity:1},id),/economy_receipt_conflict/);
+  const s=await e.snapshot(a.Moss);
+  assert.equal(s.inventory.w_hammer2,1);assert.equal(s.equipment.weapon,"w_hammer2");
+  assert.equal(s.inventory.sentinel_leaf,before.inventory.sentinel_leaf+1);
+  assert.equal(s.coins,before.coins);assert.equal(s.professions.smithing.xp,before.professions.smithing.xp);
+  // Batch rounding pin: 2x T1 returns root_fibre 2 and NO sentinel_leaf
+  // (per-unit floor, never floor(total/2)).
+  await act(e,a.Moss,"buy",{item_id:"w_hammer1",quantity:2});
+  const preBatch=await e.snapshot(a.Moss);
+  const batch=await act(e,a.Moss,"salvage",{item_id:"w_hammer1",quantity:2});
+  assert.deepEqual(batch.salvaged.returned,{root_fibre:2});
+  const afterBatch=await e.snapshot(a.Moss);
+  assert.equal(afterBatch.inventory.w_hammer1,undefined);
+  assert.equal(afterBatch.inventory.root_fibre,(preBatch.inventory.root_fibre||0)+2);
+  assert.equal(afterBatch.inventory.sentinel_leaf,preBatch.inventory.sentinel_leaf);
+  // Quantity fail-closed; invalid targets rejected with snapshot intact.
+  for(const quantity of [0,11,1.5,"5",-1])await assert.rejects(act(e,a.Moss,"salvage",{item_id:"w_hammer2",quantity}),/economy_invalid_quantity/);
+  for(const item_id of ["root_fibre","rootleaf_broth","w_hammer0","__proto__","nope"])await assert.rejects(act(e,a.Moss,"salvage",{item_id,quantity:1}),/economy_invalid_item/);
+  await assert.rejects(act(e,a.Moss,"salvage",{item_id:"w_hammer4",quantity:1}),/economy_missing_item/);
+  assert.deepEqual(await e.snapshot(a.Moss),afterBatch);
+  // Other-calling gear salvages fine (no calling/recipe-known gate):
+  // Moss buys a bow T1 and dismantles it.
+  await act(e,a.Moss,"buy",{item_id:"w_bow1",quantity:1});
+  const bow=await act(e,a.Moss,"salvage",{item_id:"w_bow1",quantity:1});
+  assert.deepEqual(bow.salvaged.returned,{root_fibre:1});
+ }finally{await r.close()}
+});
+test("salvage is workshop-gated in the controller and annotated in economy_state",async()=>{
+ const {r,e,a}=await fixture();
+ try{
+  await act(e,a.Moss,"buy",{item_id:"w_hammer1",quantity:1});
+  let now=10000;const out=[],everyone=new Map(),inst={map:"chimecross",dungeons:{locked:()=>false},progression:{onCharacterSelected:async()=>{}}};
+  everyone.set("Moss",{...a.Moss,id:"Moss",name:"Moss",joined:true,economyEnabled:true,progressionCharacterId:a.Moss.characterId,inst,x:100,z:100});
+  const ctl=createEconomyController({repository:r,everyone,clock:()=>now,send:(ws,msg)=>out.push({ws,msg})});
+  const send=async msg=>{now+=500;return ctl.handle("Moss",everyone.get("Moss"),msg)};
+  await send({type:"economy_action",action:"salvage",item_id:"w_hammer1",quantity:1,request_id:randomUUID()});
+  assert.equal(out.at(-1).msg.code,"economy_merchant_out_of_range");
+  assert.equal((await e.snapshot(a.Moss)).inventory.w_hammer1,1);
+  everyone.get("Moss").x=.6;everyone.get("Moss").z=1.8;
+  await send({type:"economy_get"});
+  const state=out.filter(x=>x.msg.type==="economy_state").at(-1).msg;
+  const hammer1=state.catalog.find(i=>i.id==="w_hammer1"),fibre=state.catalog.find(i=>i.id==="root_fibre");
+  assert.deepEqual(hammer1.salvage,{root_fibre:1});assert.equal(hammer1.salvage_available_here,true);
+  assert.deepEqual(fibre.salvage,{});assert.equal(fibre.salvage_available_here,false);
+  await send({type:"economy_action",action:"salvage",item_id:"w_hammer1",quantity:1,request_id:randomUUID()});
+  assert.equal(out.at(-1).msg.type,"economy_notice");
+  assert.equal((await e.snapshot(a.Moss)).inventory.w_hammer1,undefined);
  }finally{await r.close()}
 });

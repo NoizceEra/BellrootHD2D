@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/heavy_hood.png-a452021da2dee11099d29c2977c775
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

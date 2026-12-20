@@ -82,10 +82,23 @@ static func many(n:Node3D,mesh:Mesh,mat:Material,places:Array[Transform3D])->voi
 	for east in [false,true]:
 		var side:=places.filter(func(t:Transform3D):return (t.origin.x>=0.0)==east)
 		if side.is_empty():continue
+		# Recentre on the half's centroid (instance world positions
+		# unchanged) so far halves range-cull instead of always drawing.
+		var centre:=Vector3.ZERO
+		for xf in side:centre+=xf.origin
+		centre/=side.size()
 		var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=mesh;mm.instance_count=side.size()
-		for i in side.size():mm.set_instance_transform(i,side[i])
+		for i in side.size():
+			var xf:Transform3D=side[i]
+			xf.origin-=centre
+			mm.set_instance_transform(i,xf)
 		var batch:=MultiMeshInstance3D.new();batch.multimesh=mm;batch.material_override=mat
-		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.add_child(batch)
+		batch.position=centre
+		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Half-map spread ~15 m: nearest instance visible to ~58 m.
+		batch.visibility_range_end=73.0
+		batch.visibility_range_end_margin=6.0
+		n.add_child(batch)
 
 ## Instances of an already shipped vertex-colour model.
 static func art(n:Node3D,folder:String,id:String,places:Array[Transform3D])->void:

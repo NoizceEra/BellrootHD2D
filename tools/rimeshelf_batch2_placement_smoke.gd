@@ -1,0 +1,148 @@
+extends SceneTree
+## Rimeshelf batch 2 kit placement: all 12 props placed exactly
+## once as cozy snow dressing around the rimeshelf_story kit,
+## footprints (manifest size, scale) clear of the north road
+## (z~-36 bending south), the Frozen Peal shrine, glacier
+## waystone/rimewarden, Hoarwen, the Listening Stone, the
+## Rimeshelf waystone, Cindersong's spot, spawns, story-kit
+## landmarks and each other. Colliders on landmarks only
+## (docs/RIMESHELF_BATCH2_KIT.md): echo stone + snow pines solid,
+## icicle arch feet only (walk-under open), Chorling perch open
+## and uncaged (no collider, spaced from every other prop).
+## Run: godot --headless --path . --script res://tools/rimeshelf_batch2_placement_smoke.gd
+const Scenery := preload("res://scripts/scenery.gd")
+const Biome := preload("res://scripts/biome.gd")
+
+const COLLIDER_KINDS := ["frozen_peal_echo_stone", "pine_snow_cluster"]
+const ARCH_KIND := "icicle_arch_small"
+const PERCH_KIND := "chorling_snow_perch"
+## Frozen discs painted in scenery _rimeshelf(): [centre, radius].
+const ICE_DISCS := [
+	[Vector2(-14, -30), 2.4],
+	[Vector2(-5, -41), 1.8],
+	[Vector2(2, -29), 1.6],
+]
+## Authored points that must stay clear: [point, keep-out radius].
+const KEEP_CLEAR := [
+	[Vector2(-12, -45), 3.0], # Frozen Peal shrine
+	[Vector2(-2, -45.5), 3.0], # glacier waystone
+	[Vector2(-2, -46), 3.0], # rimewarden
+	[Vector2(-19, -41), 3.0], # Hoarwen marker
+	[Vector2(-8, -40), 3.0], # frost bell post (west)
+	[Vector2(4, -44), 3.0], # frost bell post (east)
+	[Vector2(-16, -32), 3.0], # ice lantern (west)
+	[Vector2(0, -31), 3.0], # ice lantern (east)
+	[Vector2(-10, -28), 3.0], # frozen pool rim
+	[Vector2(-12, -29), 3.0], # Cindersong spot
+	[Vector2(-17, -38), 3.0], # glowing ice spire (west)
+	[Vector2(-6, -29), 3.0], # glowing ice spire (mid)
+	[Vector2(3, -40), 3.0], # glowing ice spire (east)
+	[Vector2(-11.8, -37.8), 3.0], # Hoarwen the hermit
+	[Vector2(-13, -42), 3.0], # Listening Stone (heritage)
+	[Vector2(-14, -42), 3.0], # cloudsilver item
+	[Vector2(-21, -28), 3.0], # creature spawn (west)
+	[Vector2(-10, -48), 3.0], # creature spawn (mid)
+	[Vector2(4, -47), 3.0], # creature spawn (east)
+	[Vector2(-18, -32), 3.0], # big crystals (west)
+	[Vector2(0, -44), 3.0], # big crystals (east)
+	[Vector2(-9, -34), 3.0], # Rimeshelf waystone
+]
+
+var checks := 0
+var failures := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("RIMESHELF_BATCH2_PLACEMENT_FAIL " + label)
+		print("FAIL ", label)
+
+func _initialize() -> void:
+	var f := FileAccess.open(
+		"res://art/models/rimeshelf_batch2/MANIFEST.json", FileAccess.READ)
+	check(f != null, "manifest readable")
+	if f == null:
+		_finish()
+		return
+	var sizes := {}
+	var heights := {}
+	for p in JSON.parse_string(f.get_as_text()).get("props", []):
+		sizes[p.id] = Vector2(p.size_m[0], p.size_m[2])
+		heights[p.id] = p.size_m[1]
+	check(sizes.size() == 12, "manifest has 12 props")
+	var placed := {}
+	var spots: Array[Vector2] = []
+	for row in Scenery.RIMESHELF_BATCH2_PLAN:
+		_check_row(row, sizes, heights, placed, spots)
+	check(placed.size() == 12, "all 12 props placed (%d)" % placed.size())
+	for kind in sizes:
+		check(placed.has(kind), kind + " placed")
+	_finish()
+
+func _finish() -> void:
+	print("rimeshelf batch2 placement smoke: %d checks, failures: %d"
+		% [checks, failures])
+	quit(1 if failures > 0 else 0)
+
+func _check_row(row: Array, sizes: Dictionary, heights: Dictionary,
+		placed: Dictionary, spots: Array[Vector2]) -> void:
+	var kind: String = row[0]
+	check(sizes.has(kind), kind + " in manifest")
+	check(not placed.has(kind), kind + " placed once")
+	placed[kind] = true
+	var scene := load("res://art/models/rimeshelf_batch2/%s.glb" % kind) \
+		as PackedScene
+	check(scene != null, kind + " GLB loads")
+	var at := Vector2(row[1], row[2])
+	var half: Vector2 = sizes.get(kind, Vector2.ZERO) * row[3] / 2.0
+	# Inside the Rimeshelf rect (x -24..8, z -50..-25).
+	check(at.x - half.x >= -24.0, kind + " inside region west edge")
+	check(at.x + half.x <= 8.0, kind + " inside region east edge")
+	check(at.y - half.y >= -50.0, kind + " inside region north edge")
+	check(at.y + half.y <= -25.0, kind + " inside region south edge")
+	# The north road stays walkable and visible: clear of it, and
+	# tall pieces never sit just south of it hiding the party.
+	check(Biome.road_distance(at) > half.length() + 1.0,
+		"%s clear of roads (%.2f)" % [kind, Biome.road_distance(at)])
+	var height: float = heights.get(kind, 0.0) * row[3]
+	if height >= 1.6 and at.x >= -9.0:
+		var road := Biome.road_z(at.x, -1.0)
+		check(not (at.y > road and at.y < road + height * 1.7),
+			kind + " does not hide the road from camera")
+	for keep in KEEP_CLEAR:
+		var point: Vector2 = keep[0]
+		var radius: float = keep[1]
+		check(at.distance_to(point) > radius,
+			"%s clear of %s" % [kind, str(point)])
+	# Frozen discs: the fishing hole sits on one, everything else
+	# keeps off them.
+	var on_disc := false
+	for disc in ICE_DISCS:
+		var centre: Vector2 = disc[0]
+		if at.distance_to(centre) <= disc[1]:
+			on_disc = true
+		elif kind != "ice_fishing_hole":
+			check(at.distance_to(centre) > disc[1] + 1.0,
+				"%s clear of ice disc %s" % [kind, str(centre)])
+	if kind == "ice_fishing_hole":
+		check(on_disc, kind + " on frozen water")
+	for other in spots:
+		check(at.distance_to(other) >= 3.4,
+			"%s spaced from %s" % [kind, str(other)])
+	spots.append(at)
+	check(row[3] >= 1.1 and row[3] <= 1.3, kind + " scale in guidance")
+	check(absf(row[4]) <= 0.35, kind + " yaw near camera-facing")
+	if kind in COLLIDER_KINDS:
+		check(row[5] > 0.0, kind + " landmark collider")
+	elif kind == ARCH_KIND:
+		check(row[5] < 0.0, kind + " arch feet colliders only")
+	else:
+		check(row[5] == 0.0, kind + " walk-through dressing")
+	if kind == PERCH_KIND:
+		# Open and uncaged: no collider, open ground around it.
+		check(row[5] == 0.0, kind + " open, no collider")
+		for other in spots:
+			if other != at:
+				check(at.distance_to(other) >= 3.4,
+					kind + " open ground vs " + str(other))

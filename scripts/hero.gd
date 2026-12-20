@@ -49,6 +49,7 @@ static func sheet_frame(id: String, dir: int, col: int) -> Texture2D:
 
 ## Tightly cropped front view for menus and unit frames.
 static func portrait(id: String) -> AtlasTexture:
+	id = Data.companion_def(id).get("sheet", id)
 	var key := id + "/portrait/" + str(Look.asset_generation if id.begins_with("look:") else 0)
 	if not _frames.has(key):
 		var t := AtlasTexture.new()
@@ -65,7 +66,7 @@ static func portrait(id: String) -> AtlasTexture:
 
 func apply_class(id: String) -> void:
 	class_id = id
-	var c: Dictionary = Data.CLASSES[id]
+	var c: Dictionary = Data.companion_def(id)
 	element = c.get("element", id)
 	title = c.name
 	sprite.texture = frame_tex(0, 0)
@@ -76,7 +77,7 @@ func build_hero() -> void:
 	plate.position.y = 1.95
 
 func frame_tex(dir: int, col: int) -> Texture2D:
-	return sheet_frame(class_id, dir, col)
+	return sheet_frame(Data.companion_def(class_id).get("sheet", class_id), dir, col)
 
 func face(v: Vector3) -> void:
 	if Vector2(v.x, v.z).length() > 0.05:

@@ -21,6 +21,7 @@ var market_notice:="Load listings or your seller history."
 var market_item:="root_fibre"
 var market_quantity:=1
 var market_price:=10
+var craft_quantity:=1
 
 func _ready() -> void:
 	layer = 26
@@ -284,6 +285,13 @@ func _render() -> void:
 					_button(r,"Eat (+%d gather)" % int(item.provision_bonus),func(): _action("eat",{"item_id":id}),nourishment>0)
 				if int(item.get("sell",0))>0:
 					_button(r,"Sell %d Bells" % int(item.sell),func(): _action("sell",{"item_id":id,"quantity":1}),not merchant or (id in gear.values() and count<2))
+				var salvage: Dictionary = item.get("salvage",{})
+				if not salvage.is_empty():
+					var yields: Array[String] = []
+					for mat in salvage:
+						yields.append("%s x%d" % [_name(str(mat)),int(salvage[mat])])
+					var spare := count - (1 if id in gear.values() else 0)
+					_button(r,"Salvage -> "+", ".join(yields),func(): _action("salvage",{"item_id":id,"quantity":1}),not bool(item.get("salvage_available_here",false)) or spare<1)
 		1:
 			var quotes:Array=state.get("regional_quotes",[])
 			if not quotes.is_empty():
@@ -305,6 +313,13 @@ func _render() -> void:
 				_button(body,"Buy 1 / %d Bells" % price,func(): _action("buy",{"item_id":id,"quantity":1}),not merchant or left<=0 or int(state.get("coins",0))<price)
 		2:
 			_label("CALLING & CULINARY RECIPES")
+			_label("Batch quantity (1–10, one server transaction)")
+			var batch:=SpinBox.new()
+			batch.min_value=1
+			batch.max_value=10
+			batch.set_value_no_signal(craft_quantity)
+			batch.value_changed.connect(func(v:float):craft_quantity=int(v);_render())
+			body.add_child(batch)
 			var location:=str(state.get("crafting_location",""))
 			if location!="":
 				_label(location)
@@ -312,10 +327,15 @@ func _render() -> void:
 					_label("Fen masterworks and regional cooking require two Twin Sluices credits. Buy and sell in Chimecross.")
 			for recipe in state.get("recipes",[]):
 				var id := str(recipe.get("id",""))
-				var costs: Array[String] = ["%d Bells" % int(recipe.get("coins",0))]
-				var available := bool(recipe.get("available_here",merchant)) and int(state.get("coins",0))>=int(recipe.get("coins",0))
+				if not bool(recipe.get("known",true)):
+					var hint := str(recipe.get("hint",""))
+					_label("Undiscovered recipe / find %s in the wild to learn it" % (_name(hint) if hint!="" else "its signature material"))
+					_button(body,"Craft",func(): _action("craft",{"item_id":id}),true)
+					continue
+				var costs: Array[String] = ["%d Bells" % (int(recipe.get("coins",0))*craft_quantity)]
+				var available := bool(recipe.get("available_here",merchant)) and int(state.get("coins",0))>=int(recipe.get("coins",0))*craft_quantity
 				for mat in recipe.get("materials",{}):
-					var need := int(recipe.materials[mat])
+					var need := int(recipe.materials[mat])*craft_quantity
 					costs.append("%s %d/%d" % [_name(str(mat)),int(owned.get(mat,0)),need])
 					if int(owned.get(mat,0))<need:
 						available = false
@@ -325,7 +345,7 @@ func _render() -> void:
 					_label("Cooking / %d mastery / %s" % [required,station])
 					available = available and bool(recipe.get("mastery_met",false))
 				_label(_name(id)+" / "+", ".join(costs))
-				_button(body,"Craft",func(): _action("craft",{"item_id":id}),not available)
+				_button(body,"Craft x%d" % craft_quantity,func(): _action("craft",{"item_id":id,"quantity":craft_quantity}),not available)
 		3:
 			if trade.is_empty():
 				_label("Invite a nearby adventurer. Both offers must be confirmed; no items move until settlement.")

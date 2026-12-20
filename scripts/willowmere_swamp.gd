@@ -148,16 +148,26 @@ static func mist(world:Node3D,at:Vector3,extent:Vector2,count:int)->void:
 	for i in count:
 		var s:=rng.randf_range(6.0,11.5)
 		var h:=s*rng.randf_range(.32,.46)
-		var pos:=at+Vector3(rng.randf_range(-extent.x,extent.x),rng.randf_range(.35,1.2),rng.randf_range(-extent.y,extent.y))
+		var pos:=Vector3(rng.randf_range(-extent.x,extent.x),rng.randf_range(.35,1.2),rng.randf_range(-extent.y,extent.y))
 		mm.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3(s,h,1.0)),pos))
 	var node:=MultiMeshInstance3D.new()
+	node.name="SwampMist"
 	node.multimesh=mm
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Draw-call ratchet: cards are local to `at` and the node sits
+	# there, so mist range-culls at 58 m + patch spread (margin 6)
+	# instead of drawing from any distance -- and Lite's 52 m sweep
+	# no longer measures from the world origin and hides it in-region.
+	node.position=at
+	node.visibility_range_end=58.0+ceilf(extent.length())
+	node.visibility_range_end_margin=6.0
+	node.custom_aabb=AABB(Vector3(-extent.x-6.0,-3.0,-extent.y-6.0),Vector3(extent.x*2.0+12.0,8.0,extent.y*2.0+12.0))
 	world.add_child(node)
 
 ## Drifting green-gold fireflies (soft glow dots), scoped to the region group.
 static func fireflies(world:Node3D,at:Vector3,extent:Vector3,amount:int)->void:
 	var p:=GPUParticles3D.new()
+	p.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # fx never cast (wave 37)
 	p.amount=maxi(amount,8)
 	p.lifetime=9.0
 	p.preprocess=9.0

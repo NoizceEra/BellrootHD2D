@@ -21,6 +21,45 @@ test("self-mute filters chat and report rate is capped, without accepting forged
  assert(seen.some(e=>e.ws===b&&e.msg.type==="chat"&&e.msg.name==="Alice"));
 });
 
+test("persistent block and account mute are directional recipient-side filters",()=>{
+ let now=50000;const a={},b={},c={},seen=[];
+ const alice={id:"a",name:"Alice",joined:true,x:0,z:0,accountId:"acct-a",partyId:"g1",
+   blockedAccounts:new Set(["acct-b"]),mutedAccounts:new Set()};
+ const bob={id:"b",name:"Bob",joined:true,x:0,z:0,accountId:"acct-b",partyId:"g1"};
+ const cara={id:"c",name:"Cara",joined:true,x:0,z:0,accountId:"acct-c",partyId:"g1"};
+ const peers=new Map([[a,alice],[b,bob],[c,cara]]);
+ const social=createWorldSocial({send:(ws,msg)=>seen.push({ws,msg}),peers,near:()=>true,clock:()=>now});
+ const got=(ws,text)=>seen.some(e=>e.ws===ws&&e.msg.type==="chat"&&e.msg.text===text);
+ // Alice blocked Bob: Bob is filtered for Alice in every channel, but
+ // Cara and Bob himself still receive, and Alice is not silenced for Bob.
+ for(const channel of ["world","nearby","party"]){
+  now+=2000;social.handle(b,bob,{type:"chat",channel,text:"bob "+channel});
+  assert(!got(a,"bob "+channel),channel+" leaked to blocker");
+  assert(got(c,"bob "+channel)&&got(b,"bob "+channel),channel+" over-filtered");
+ }
+ now+=2000;social.handle(a,alice,{type:"chat",channel:"world",text:"alice world"});
+ assert(got(b,"alice world"),"one-way block silenced the blocker");
+ // History on join is filtered the same way.
+ const d={},dana={id:"d",name:"Dana",joined:true,x:0,z:0,accountId:"acct-d",
+   blockedAccounts:new Set(["acct-b"]),mutedAccounts:new Set(["acct-a"])};
+ peers.set(d,dana);social.onJoin(d,dana);
+ const history=seen.at(-1).msg.messages.map(m=>m.text);
+ assert(!history.includes("bob world")&&!history.includes("alice world"));
+ // Account mute via chat_mute keys on the target account, so it survives a
+ // new session id for the same account; unmute clears both keys.
+ social.handle(c,cara,{type:"chat_mute",target_id:"b"});
+ assert(cara.mutedAccounts.has("acct-b"));
+ const bobRejoined={...bob,id:"b2"};peers.set({},bobRejoined);
+ now+=2000;social.handle(b,bobRejoined,{type:"chat",channel:"world",text:"bob rejoined"});
+ assert(!got(c,"bob rejoined"),"account mute lost on reconnect");
+ social.handle(c,cara,{type:"chat_mute",target_id:"b",muted:false});
+ assert(!cara.mutedAccounts.has("acct-b")&&!cara.muted.has("b"));
+ // Unblock restores delivery to the former blocker.
+ alice.blockedAccounts.delete("acct-b");now+=2000;
+ social.handle(b,bob,{type:"chat",channel:"world",text:"bob unblocked"});
+ assert(got(a,"bob unblocked"));
+});
+
 test("invalid party chat does not consume the normal chat cooldown",()=>{
  let now=20000;const ws={},out=[];
  const peer={id:"solo",name:"Solo",joined:true,x:0,z:0};

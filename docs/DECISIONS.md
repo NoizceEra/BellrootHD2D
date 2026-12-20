@@ -316,3 +316,24 @@ All are decisions only; none is built yet. Details land in story/BEATS_II_V.md (
 - Round 16. The sky-bridge is ancient technology that wakes up (origin unanswered). Endgame: free roam with the bridge open, other realms visible, Outer Mastery continues. Witness regions: optional with one Chorling moment and one memory each, never gating, and some may be folded into the main chapters. The Cloudgrove owl companion is a young wayfinder who wants to see the world below (name not yet chosen).
 - Tension to reconcile when writing: the finale chase and defence needs the cabal rivals to be allies by then (round 13), and the Court is both the owl council and linked to the foxes, so Rowan's loyalties must stay honest and friendly. The Silence note combines "yes, cabal-made, mysterious" without a single answer.
 - Still open: the owl wayfinder's name; Chapter II-B stakes scene (the stuck skyway crews); Drizzlet's farewell or whether it stays on; the exact marquee Chorling moment per chapter and which Chorling leads each chapter; hero first-person letter shape; what the cosmetic echoes are.
+
+## 2026-12-20 — Story bible section 11 owner answers (all 10)
+Logline: a frog joining other species to maintain balance inside the
+World Tree — and beyond. Opposition: multiple factions keeping people
+and species separate and unaware of each other to control everything.
+The Bell: technological and biological, a highly advanced form of life
+that rewrites/stabilizes realities using frequencies; studied by owls
+and turtles; linked to robots and realms outside the Great Plains;
+lore covers a fair amount, mystery kept. Wren & Sedge finale: two old
+friends reuniting to empower and protect the next generation. Old
+three-way ending kept as variant. Last Branch kept (undiscovered
+branches, roots, kingdoms). Travelling treehouse: build someday.
+Unmerged lore branches merge into canon. 52 Lebellia lines to be
+integrated without overlap. Title Bellroot final; ages Sprout /
+Snowcap / Rainpool / Bellring; just "the Great Tree".
+
+## 2026-12-20 Reconciling two owner-authorized story tracks (merge of the story branch with main)
+The owner confirmed that both tracks are theirs: the Muse agents' contributions on main, and the questionnaire rounds 9-16 on the story branch. Where they differ, both are kept until the owner picks:
+- **Sedge's ending.** Main (section 11 answers): Wren and Sedge reunite in the finale. Rounds 9-16 (round 11): Sedge is alive, his lantern is lit at the waystation and he has gone further east; the hero does not meet him, Wren lights a second lantern. One-line fix once chosen: BEATS_II_V.md section V and the Epilogue.
+- **The Bell.** Main's section 11 answer describes the Bell (technological and biological). The story bible's earlier standing rule left the Bell's nature open. Treated as the newer owner decision unless the owner says otherwise.
+- Party and companion code on main (frogs retire on load, party size 1) replaced the branch's version of the same change.

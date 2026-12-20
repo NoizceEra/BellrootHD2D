@@ -25,8 +25,11 @@ const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
 const StoryConvergence := preload("res://scripts/story_convergence.gd")
 const M24 := preload("res://scripts/m24_finale.gd")
+const VillagerMorning := preload("res://scripts/villager_morning.gd")
 const Professions := preload("res://scripts/professions.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
+const JournalWaymarks := preload("res://scripts/journal_waymarks.gd")
+const PixelUI := preload("res://scripts/pixel_ui.gd")
 
 var hud: CanvasLayer
 var game: Node
@@ -42,6 +45,7 @@ var sort := "Type"
 var bag_query := ""
 var bag_section := "satchel"
 var bag_page := 0
+var bag_search_focus := false
 var settings_section := "Display"
 var journal_filter := "all"
 var journal_region := ""
@@ -125,6 +129,7 @@ func toggle(new_mode: String) -> void:
 		open(new_mode)
 
 func talk(who: String) -> void:
+	VillagerMorning.visit(game, who)
 	open("talk", who)
 
 func _process(_delta: float) -> void:
@@ -200,6 +205,7 @@ func _window_stamp()->String:
 	if mode in ["underroot_provisions","underroot_workbench"] and game.shared_presence.qa_expedition:base+="|%s|%s|%s" % [game.shared_presence.qa_supplies,game.shared_presence.qa_pending,game.shared_presence.qa_economy]
 	if mode=="journal" and game.underroot_route_allowed():base+="|"+str(game.deep_progress.journal.size())+"|"+str(game.vault_stage())
 	if mode=="plains_roadwork" or mode=="journal":base+="|"+str(game.flags.get("plains_roadwork",{}))+"|"+str(game.flags.get("plains_watch",{}))
+	if mode=="journal":base+="|%d|%d" % [game.flags.get("chests",[]).size(),game.flags.get("testimonies",[]).size()]
 	if mode=="unaa_archive":base+="|%s|%s|%s" % [str(game.flags.get("underroot_unaa",{})),str(game.flags.get("underroot_roads",{})),game.navigator.mode]
 	return base
 
@@ -510,11 +516,15 @@ func _slot(parent: Node, id: String, amount: int, action: Callable) -> Button:
 	b.custom_minimum_size = Vector2(px, px)
 	b.focus_mode = Control.FOCUS_ALL
 	var color: Color = Items.RARITY[Items.ITEMS[id].rarity] if id != "" else Color("5a4a78")
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		b.add_theme_stylebox_override(state, hud._frame("slot_hover" if state == "hover" else "slot", 4))
+	b.add_theme_stylebox_override("normal", PixelUI.slot("ready"))
+	b.add_theme_stylebox_override("hover", PixelUI.slot("hover"))
+	b.add_theme_stylebox_override("pressed", PixelUI.slot("pressed"))
+	b.add_theme_stylebox_override("disabled", PixelUI.slot("disabled"))
+	b.add_theme_stylebox_override("focus", PixelUI.focus())
 	parent.add_child(b)
 	if id == "":
 		return b
+	b.tooltip_text = "%s x%d\n%s" % [Items.ITEMS[id].name, maxi(amount,1), Items.describe(id)]
 	var pic: TextureRect = hud.picture(Items.ITEMS[id].icon, px-10.0)
 	pic.position = Vector2(5, 4)
 	b.add_child(pic)
@@ -573,7 +583,7 @@ func bag_items() -> Array:
 	var ids: Array = Items.ITEMS.keys().filter(func(id): return Items.count(game.flags, id) > 0 and (filter == "All" or Items.category(id) == filter))
 	var query := bag_query.strip_edges().to_lower()
 	if not query.is_empty():
-		ids = ids.filter(func(id): return str(Items.ITEMS[id].name).to_lower().contains(query))
+		ids = ids.filter(func(id): return query in ("%s %s %s %s" % [Items.ITEMS[id].name, Items.category(id), Items.ITEMS[id].kind, Items.ITEMS[id].get("slot","")]).to_lower())
 	if sort == "Name":
 		ids.sort_custom(func(a,b): return str(Items.ITEMS[a].name).naturalnocasecmp_to(str(Items.ITEMS[b].name)) < 0)
 	elif sort == "Quantity":
@@ -595,7 +605,7 @@ func _cell(parent: Node, id: String, amount: int, ghost := "") -> void:
 				bag_section = "detail"
 				scroll_box.scroll_vertical = 0)
 	if id != "" and selected == id:
-		b.add_theme_stylebox_override("normal", hud._frame("slot_hover", 4))
+		b.add_theme_stylebox_override("normal", PixelUI.slot("selected"))
 	if id == "" and ghost != "":
 		var l: Label = hud._label(b, ghost, 13, Color("d4cbec"))
 		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -666,6 +676,16 @@ func _bag() -> void:
 		bag_page=0
 		redraw.call_deferred()
 	search.text_submitted.connect(func(_value):apply_search.call())
+	search.focus_entered.connect(func(): bag_search_focus = true)
+	search.focus_exited.connect(func(): bag_search_focus = false)
+	search.text_changed.connect(func(value):
+		if value.strip_edges() == bag_query: return
+		bag_query = value.strip_edges()
+		bag_page = 0
+		redraw.call_deferred())
+	if bag_search_focus:
+		search.grab_focus.call_deferred()
+		search.set_caret_column.call_deferred(search.text.length())
 	hud._nav_button(search_row,"Find",apply_search,false,62.0)
 	hud._nav_button(search_row,"Clear",func():
 		bag_query=""
@@ -673,10 +693,14 @@ func _bag() -> void:
 		redraw.call_deferred(),false,62.0)
 	var tabs := _row(mid, 3)
 	for f in FILTERS:
-		_button(tabs, f, func():
-			filter = f
+		var shown_filter: String = f
+		var count: int = Items.ITEMS.keys().filter(func(id): return Items.count(game.flags, id) > 0 and (shown_filter == "All" or Items.category(id) == shown_filter)).size()
+		var tab := _button(tabs, "%s %d" % [f, count], func():
+			filter = shown_filter
 			bag_page=0
-			selected = "", 66.0, f != filter).add_theme_font_size_override("font_size", 13)
+			selected = "", 72.0, f != filter)
+		tab.add_theme_font_size_override("font_size", 12)
+		tab.tooltip_text = "Show %s" % f.to_lower()
 	var scroll := ScrollContainer.new()
 	var mobile_cols:int=6 if get_viewport_rect().size.x>=600.0 else 4
 	scroll.custom_minimum_size = Vector2(mobile_cols*76 if mobile else (265 if compact else 350),76*2 if mobile else (4*62 if compact else 5*62))
@@ -695,13 +719,21 @@ func _bag() -> void:
 	for i in page_size:
 		var id: String = visible_ids[i] if i < visible_ids.size() else ""
 		_cell(grid,id,Items.count(game.flags,id) if id!="" else 0)
+	if ids.is_empty():
+		_text(mid, "Nothing in the satchel matches." if not bag_query.is_empty() or filter != "All" else "Your satchel is empty. Gather supplies on the road.", 14, Color("c8c0e0"), 320.0)
+		if not bag_query.is_empty() or filter != "All":
+			_button(mid, "Clear search & filters", func():
+				bag_query=""
+				filter="All"
+				bag_page=0
+				selected="", 220.0)
 	var paging:=_row(mid,5)
-	_button(paging,"<",func():bag_page-=1,44.0,bag_page>0)
+	_button(paging,"<",func():bag_page-=1,44.0,bag_page>0).tooltip_text="Previous page"
 	_text(paging,"%d items · %d/%d"%[ids.size(),bag_page+1,pages],14)
-	_button(paging,">",func():bag_page+=1,44.0,bag_page<pages-1)
+	_button(paging,">",func():bag_page+=1,44.0,bag_page<pages-1).tooltip_text="Next page"
 	_button(mid, "Sort: %s" % sort, func():
 		sort = SORTS[(SORTS.find(sort) + 1) % SORTS.size()]
-		bag_page=0, 160.0)
+		bag_page=0, 160.0).tooltip_text="Tap to change sort order"
 
 	var detail_col := _col(cols, 260.0, 4)
 	detail_col.visible = not mobile or bag_section=="detail"
@@ -908,6 +940,9 @@ func _talk() -> void:
 		row.add_child(face)
 	var col := _col(row, 440.0, 10)
 	_text(col, n.get("after_line", {}).get(game.flags.sky, Narrative.greeting(npc,n.line)), 16, Color("f4ead4"), 440.0)
+	var morning_line: String = VillagerMorning.pending(npc)
+	if morning_line != "":
+		_text(col, morning_line, 14, Color("ffe9b8"), 440.0)
 	var oath_line:=Renaissance.oath_response(game.flags,npc)
 	if oath_line!="":_text(col,oath_line,14,Color("ffe08a"),440.0)
 	var response: String = Community.reaction(game.flags, npc)
@@ -1435,6 +1470,30 @@ func _journal() -> void:
 		_text(copy,game.town.objective(q),15,Color("f4ead4"),minf(480.0,hud.root.get_viewport_rect().size.x-120.0))
 	if matching==0 and not active.is_empty():
 		_text(body,"No quests match this filter.",15)
+	# Kindness errands: the resident ask chains, gathered read-only
+	# from flags.chests by journal_waymarks.gd (wave 18). Accepted
+	# errands finally have an objective line in the journal.
+	hud.divider(body)
+	hud._heading(body, "Kindness Errands on the Road", 18, Color("ffd84a"))
+	var waymarks: Dictionary = JournalWaymarks.summary(game.flags)
+	_text(body, "%s\nCarried home %d/%d · in hand %d · ready to report %d" % [waymarks.headline, waymarks.complete, waymarks.total, waymarks.seeking, waymarks.ready], 14, Color("bfe8c0"), 520.0)
+	var errands: Array = JournalWaymarks.active(game.flags)
+	for i in mini(errands.size(), 12):
+		var errand: Dictionary = errands[i]
+		var card2:PanelContainer=hud._panel(8,"parchment")
+		body.add_child(card2)
+		var copy2:=_col(card2,0.0,4)
+		hud._heading(copy2,errand.name,17)
+		_text(copy2,("Ready to report back • "+errand.giver+" · "+errand.label) if errand.state=="ready" else ("Carrying a kindness • "+errand.giver+" → "+errand.target+" · "+errand.label),14,Color("8ae89a") if errand.state=="ready" else Color("ffd84a"))
+		_text(copy2,errand.next_step,15,Color("f4ead4"),minf(480.0,hud.root.get_viewport_rect().size.x-120.0))
+	if errands.size()>12:
+		_text(body,"…and %d more kindness(es) in your pocket." % (errands.size()-12),14,Color("c8c0e0"))
+	var waiting: Array = JournalWaymarks.offers(game.flags)
+	if not waiting.is_empty():
+		var doors := PackedStringArray()
+		for i in mini(waiting.size(), 6):
+			doors.append("%s (%s)" % [waiting[i].giver, waiting[i].label])
+		_text(body,"Waiting to ask: %s%s" % [", ".join(doors), " …and %d more door(s)." % (waiting.size()-6) if waiting.size()>6 else ""],13,Color("c8c0e0"),520.0)
 	hud.divider(body)
 	var done: int = game.flags.quests.values().filter(func(v): return v.get("done", false)).size()
 	_text(body, "Quests finished %d/%d      Bounties %d\nChorlings %d/%d      Murmurs %d/%d      Bells %d/%d" % [done, Items.QUESTS.size(), game.flags.bounty,
@@ -1693,8 +1752,8 @@ func _lebellia()->void:
 			if preload("res://scripts/underroot/charter.gd").state(game.flags)=="accepted":
 				_text(body,("Charter accepted. Enter via Northwatch; return through the Landing west gate." if game.underroot_route_allowed() else "Charter accepted. Await the survey route opening."),14,Color("bfe8c0"),340.0)
 				if game.underroot_route_allowed():
-					_text(body,"Optional field advice: follow the lit lanterns and named gates; no torch or light consumable is required. Rest and resupply at Rootside Refuge. Return through the west gate at the Landing. This native survey is solo; no party required. Enter now or close to read later.",18 if hud.access_readable else 14,Color("d7c6ab"),340.0)
-					_button(body,"Enter Underroot survey preview",func():game.underroot_route("underroot_landing"),280.0,true)
+					_text(body,"Optional field advice: follow the lit lanterns and named gates; no torch or light consumable is required. Rest and resupply at Rootside Refuge. Return through the west gate at the Landing. This survey is solo; no party required. Enter now or close to read later.",18 if hud.access_readable else 14,Color("d7c6ab"),340.0)
+					_button(body,"Enter the Underroot",func():game.underroot_route("underroot_landing"),280.0,true)
 			else:
 				_button(body,"Accept survey charter",func():game.accept_underroot_charter(),240.0,game.underroot_charter_available())
 	if id=="guide":

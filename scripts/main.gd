@@ -20,6 +20,7 @@ const Lite := preload("res://scripts/lite.gd")
 const Biome := preload("res://scripts/biome.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
 const StaticBatch := preload("res://scripts/static_batch.gd")
+const LabelCull := preload("res://scripts/label_cull.gd")
 const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Arrival := preload("res://scripts/town_arrival.gd")
 const VisualGrade := preload("res://scripts/visual_grade.gd")
@@ -124,6 +125,21 @@ func _ready() -> void:
 	_scenery()
 	startup_stages["scenery_registration"]=Time.get_ticks_usec()-startup_at
 	_actors()
+	# QA 2026-12-19: Interiors/scenery/actor-phase pieces arrive after
+	# the StaticBatch.merge above; cull-only (nothing removed, held
+	# references stay valid) so small unnamed primitives range-cull
+	# at 58 m like merged cells instead of drawing at any distance.
+	StaticBatch.cull_unmerged(self, static_from)
+	# Placement 2026-12-19: kit landmarks (221 one-surface pieces, two
+	# shared vertex-colour materials) join into 16 m cells here, after
+	# scenery built them; same 58+6 range + shadow-off per cell. The
+	# 06:15 other-ArrayMesh extension also joins shadow-on merged
+	# props / pre-foundry landmarks per material + shadow (10 m clusters).
+	StaticBatch.join_kit_landmarks(self, static_from)
+	# Opt wave 37: joined cells / scenery-phase pieces that hug the
+	# ground (AABB top <= 0.35 m) skip the shadow pass; see
+	# StaticBatch.shadow_off_ground_hugging.
+	StaticBatch.shadow_off_ground_hugging(self, static_from)
 	world_stream.update(player.position,true)
 	startup_stages["initial_patches"]=Time.get_ticks_usec()-startup_at
 	_particles()
@@ -150,6 +166,19 @@ func _ready() -> void:
 	add_child(game)
 	game.setup(self, player)
 	load("res://scripts/settlement_ecosystem.gd").build(self,"chimecross")
+	# QA 2026-12-19: range-cull far Label3D (nameplates/signs with no
+	# authored visibility_range_end drew map-wide; 82-86/spot >82 m).
+	# After game setup so town/game-phase labels are included; cull-only.
+	LabelCull.sweep(self)
+	# QA 2026-12-19: game.setup builds its markers after the
+	# cull_unmerged above (sky-secret sphere+torus, story-marker
+	# pedestal+lamp under plain holders; their labels already cull
+	# at 58/40 m) — census showed 30 far-unculled @group primitive
+	# surfaces >82 m at every spot. Re-run the cull-only sweep now
+	# that game-phase pieces exist; already-ranged/named/meta pieces
+	# are untouched, and LabelCull ran first so label ranges stand.
+	StaticBatch.cull_unmerged(self, static_from)
+	StaticBatch.shadow_off_ground_hugging(self, static_from)
 	startup_stages["game_setup"]=Time.get_ticks_usec()-startup_at
 	arrival = Arrival.new()
 	add_child(arrival)
@@ -313,7 +342,9 @@ func _environment() -> void:
 	env.glow_intensity = 0.55
 	env.glow_bloom = 0.08
 	env.glow_hdr_threshold = 1.0
-	env.ssao_enabled = not Lite.on()
+	# Compatibility (web) has no SSAO or volumetric fog; asking for them there
+	# is at best ignored, so gate both the same way.
+	env.ssao_enabled = not Lite.on() and RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	env.volumetric_fog_enabled = not Lite.on() and RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	env.volumetric_fog_density = 0.008
 	env.volumetric_fog_albedo = Color("8f93c4")
@@ -327,7 +358,17 @@ func _environment() -> void:
 	sun.light_color = Color("ffc7a6")
 	sun.light_energy = 0.8
 	sun.shadow_enabled = not Lite.on()
-	sun.directional_shadow_max_distance = 50.0
+	# Draw-call ratchet (2026-12-19): the engine default is 4 PSSM splits,
+	# so every shadow caster in range redraws into up to four shadow
+	# maps — the roots profile (221 in-frustum surfaces vs 1437 runtime
+	# draws) is mostly shadow-split redraws. Two splits halves that
+	# redraw; web stays orthogonal (one pass instead of two). Range
+	# 50 -> 36 m (opt 00:45): the fixed camera (CAM_OFFSET, fov 30, no
+	# zoom) never shows ground past ~30 m, so casters at 36-50 m only
+	# fed the splits. Orchard --shot draws 1106 -> 1000, prims
+	# 417k -> 397k, screenshot visually identical (sharper near map).
+	sun.directional_shadow_max_distance = 36.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if OS.has_feature("web"):  # one shadow pass instead of two
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)
@@ -496,6 +537,7 @@ func _village() -> void:
 	_collider(Vector3(-8, 0.8, -3.4), Vector3(3.5, 1.6, 2.2))
 	_light(Vector3(-7.4, 1.8, -1.8), Color("ffb45e"), 1.6, 4.0, false)
 	wheel = _prop(preload("res://art/models/waterwheel.glb"), Vector3(7.3, 1.55, -5.4))
+	wheel.set_meta("keep_unjoined", true)  # rotates in _process; cell join must not bake it
 	_collider(Vector3(7.2, 0.8, -5.4), Vector3(3.2, 1.6, 1.2))
 	for z in [-6.2, -4.6]:
 		_box(Vector3(5.9, 0.8, z), Vector3(0.22, 1.6, 0.22), mats.wood)
@@ -546,11 +588,13 @@ func _scenery() -> void:
 	var important: Array = [Game.HOME, Game.BOSS_AT, Game.WORKBENCH, Vector3(2.8, 0, -1.4)]
 	for s in Game.SPAWNS:
 		important.append(Vector3(s[1], 0, s[2]))
+	for w in Game.WAKING_TREE:
+		important.append(w[1])
 	for it in Game.ITEMS:
 		important.append(it.pos)
 	important.append_array(Game.WAYSTONES.values())
 	for zone in Zones.LIST:
-		for i in zone.foes.size():
+		for i in Zones.SPOTS.size():  # game spawns every SPOT, not just foes
 			important.append(Zones.spawn_at(zone, i))
 	for d in Zones.DUNGEONS.values():
 		for off in [Vector3.ZERO, Vector3(0, 0, 2.0), Vector3(0, 0, 4.5), Vector3(-2.5, 0, 2.5), Vector3(2.5, 0, 2.5)]:
@@ -596,7 +640,7 @@ func _tower() -> void:
 	for z in [0.5, 1.2, 1.9]:
 		_piece(shut, Vector3(42, 0.7, z), Vector3(0.18, 1.4, 0.18), mats.wood)
 	_gate("tower", Vector3(42, 0.7, 1.2), Vector3(0.9, 1.4, 2.0), open, shut)
-	_prop(preload("res://art/models/bell_tower.glb"), Vector3(55, 0, -7))
+	_prop(preload("res://art/models/bell_tower.glb"), Vector3(55, 0, -7), 1.0, 0.0, true)
 	_collider(Vector3(55, 1, -7), Vector3(3.8, 2, 3.0))
 	_light(Vector3(55, 2.4, -4.8), Color("ff8a30"), 2.6, 8.0, false)
 	for at in [Vector3(46, 0, -9), Vector3(46, 0, 8), Vector3(62, 0, -9), Vector3(62, 0, 8)]:
@@ -622,18 +666,38 @@ func _tufts() -> void:
 		mm.mesh = set_[0]
 		mm.instance_count = Lite.particles(set_[2],600)
 		var placed := 0
-		while placed < set_[2]:
+		var spots: Array[Transform3D] = []
+		# Place only the instances that exist: Lite used to rejection-sample
+		# all 2600 positions and discard 2000, paying full startup cost.
+		while placed < mm.instance_count:
 			var at := Vector3(rng.randf_range(-23.0, 6.0), 0.1, rng.randf_range(-21.5, 21.5))
 			if (absf(at.x) < 4.7 and at.z > -3.2 and at.z < 4.2) or absf(at.x - Biome.river_x(at.z)) < 1.2 or (absf(at.x) < 1.1 and at.z > 3) or absf(at.z - 1.2) < 1.0 :
 				continue
-			var t:=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), at)
-			if placed<mm.instance_count:
-				mm.set_instance_transform(placed,t)
+			spots.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), at))
 			placed += 1
+		# Draw-call ratchet (placement 2026-12-19): 2600 tufts sat at the
+		# origin with no range cull and drew from anywhere. Recentring on
+		# the patch centroid + 58 m/spread cull (patch convention) keeps
+		# every tuft's world transform identical (rng order untouched).
+		var centre := Vector3.ZERO
+		for t in spots:
+			centre += t.origin
+		centre /= maxf(1.0, float(spots.size()))
+		var spread := 0.0
+		for i in spots.size():
+			spread = maxf(spread, Vector2(spots[i].origin.x - centre.x, spots[i].origin.z - centre.z).length())
+			var t := spots[i]
+			t.origin -= centre
+			mm.set_instance_transform(i, t)
 		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "VillageTufts"
+		mmi.position = centre
+		mmi.set_meta("placed_instances", placed)  # headless RS keeps no multimesh buffer to read back
 		mmi.multimesh = mm
 		mmi.material_override = set_[1]
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = 58.0 + ceilf(spread)
+		mmi.visibility_range_end_margin = 6.0
 		add_child(mmi)
 
 func _house(pos: Vector3, w: float, d: float, h: float, wall: Material, roof: Material) -> void:
@@ -664,6 +728,14 @@ func _light(pos: Vector3, color: Color, energy: float, reach: float, shadows: bo
 	l.light_color = color
 	l.light_energy = energy * light_scale
 	l.omni_range = reach
+	# Draw-call ratchet (opt 2026-12-19 01:45): desktop/web kept every
+	# omni light live at any distance (only Lite hid far lamps), so far
+	# lamps still cost light-list/shadow work each frame. Fade 42->58 m,
+	# the standard placement cull range; omni reach is <=~7 m and the
+	# fixed camera shows no ground past ~30 m, so nothing visible dims.
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 42.0
+	l.distance_fade_length = 16.0
 	# Browsers redraw every lit object once more for each shadow-casting lamp: six lamps
 	# were nearly half the village frame. Lamp shadows are native-only.
 	l.shadow_enabled = shadows and not Lite.on() and not OS.has_feature("web")
@@ -677,6 +749,9 @@ func _light(pos: Vector3, color: Color, energy: float, reach: float, shadows: bo
 ## `cull` is what Lite hides; pass a holder when other code toggles the light itself.
 func tune_light(l: OmniLight3D, cull: Node3D = null) -> void:
 	l.light_energy *= light_scale
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 42.0
+	l.distance_fade_length = 16.0
 	if Lite.on():
 		(cull if cull != null else l).add_to_group("lite_light")
 
@@ -688,8 +763,23 @@ func _lamp(pos: Vector3, shadows := true) -> void:
 	lamps.append(_light(pos + Vector3(0, 2.3, 0.25), Color("ffb45e"), 2.2, 6.0, shadows))
 
 ## Models built by tools/build_art.py and build_bellroot.py in Blender.
-func _prop(scene: PackedScene, pos: Vector3, scale_by := 1.0, yaw := 0.0) -> Node3D:
-	var n: Node3D = scene.instantiate()
+## Static props join into one mesh per material (fruit_tree 75 nodes -> 7
+## surfaces) and range-cull at 58 m like kit landmarks; far=true keeps a
+## skyline piece (bell tower) drawing at any distance. Scenes the join
+## refuses instantiate exactly as before.
+func _prop(scene: PackedScene, pos: Vector3, scale_by := 1.0, yaw := 0.0, far := false) -> Node3D:
+	var merged := StaticBatch.merged_prop_mesh(scene)
+	var n: Node3D
+	if merged != null:
+		n = Node3D.new()
+		var mi := MeshInstance3D.new()
+		mi.mesh = merged
+		if not far:
+			mi.visibility_range_end = 58.0
+			mi.visibility_range_end_margin = 6.0
+		n.add_child(mi)
+	else:
+		n = scene.instantiate()
 	n.position = pos
 	n.scale = Vector3.ONE * scale_by
 	n.rotation.y = yaw
@@ -705,6 +795,7 @@ func _actors() -> void:
 
 func _particles() -> void:
 	var p := GPUParticles3D.new()
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # motes/weather never cast (wave 37)
 	p.amount = Lite.particles(320, 100)
 	p.local_coords = false
 	p.lifetime = 7.0
@@ -737,6 +828,7 @@ func _particles() -> void:
 
 func _weather_particles(amount: int, size: Vector2, velocity: Vector3, color: Color) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # motes/weather never cast (wave 37)
 	p.amount = amount
 	p.lifetime = 1.2
 	p.preprocess = 1.2
@@ -863,8 +955,10 @@ func _update_weather(delta: float) -> void:
 
 func _camera() -> void:
 	camera.fov = 30.0
-	cam_attr.dof_blur_far_enabled = not Lite.on()
-	cam_attr.dof_blur_near_enabled = not Lite.on()
+	# CameraAttributes blur does nothing in Compatibility; web_dof.gd fakes it there.
+	var dof := not Lite.on() and RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	cam_attr.dof_blur_far_enabled = dof
+	cam_attr.dof_blur_near_enabled = dof
 	cam_attr.dof_blur_amount = 0.07
 	camera.attributes = cam_attr
 	add_child(camera)

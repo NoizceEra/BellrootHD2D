@@ -1,0 +1,259 @@
+{
+  "kit": "hinterland_interiors",
+  "generator": "tools/build_hinterland_interiors.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "bramble_seed_tally_board",
+      "tris": 528,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.534,
+        2.031,
+        1.218
+      ],
+      "aabb_min_godot": [
+        -1.13,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 53856,
+      "description": "Seed tally board with blank tally rows, seed pouches and bark basket (bramble_cabin)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "bramble_keeper_tool_wall",
+      "tris": 458,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.614,
+        2.081,
+        1.289
+      ],
+      "aabb_min_godot": [
+        -1.404,
+        -0.013,
+        -0.375
+      ],
+      "bytes": 47056,
+      "description": "Keeper tool wall with wickbun nest shelf and firewood stack (bramble_cabin)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "clover_seed_sorting_table",
+      "tris": 468,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.25,
+        1.144,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.125,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 47252,
+      "description": "Seed sorting trays, seed jars and blank season ledger (clover_pavilion)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "clover_petal_planters",
+      "tris": 560,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.479,
+        2.17,
+        1.262
+      ],
+      "aabb_min_godot": [
+        -1.075,
+        0.0,
+        -0.42
+      ],
+      "bytes": 52660,
+      "description": "Three shelves of petal-tent seedlings in bark pots (clover_pavilion)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "oldroot_calendar_ring",
+      "tris": 498,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.556,
+        2.15,
+        1.436
+      ],
+      "aabb_min_godot": [
+        -1.278,
+        -0.02,
+        -0.522
+      ],
+      "bytes": 54768,
+      "description": "Root calendar rings with season beads and one missing-season gap (oldroot_shrine)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "oldroot_offering_shelf",
+      "tris": 428,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.05,
+        2.09,
+        1.405
+      ],
+      "aabb_min_godot": [
+        -1.025,
+        0.0,
+        -0.395
+      ],
+      "bytes": 45620,
+      "description": "Moss-backed shelf of travellers offerings over a moss mat (oldroot_shrine)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "moonreed_loom_frame",
+      "tris": 524,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.633,
+        2.131,
+        1.258
+      ],
+      "aabb_min_godot": [
+        -1.209,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 50876,
+      "description": "Reed loom with tide-striped woven cloth, warp threads and reed bundles (moonreed_hut)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "moonreed_tide_thread_rack",
+      "tris": 504,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.26,
+        2.031,
+        1.42
+      ],
+      "aabb_min_godot": [
+        -1.13,
+        -0.013,
+        -0.36
+      ],
+      "bytes": 45928,
+      "description": "Thread spool rack in tide-mark rows over a reed mat (moonreed_hut)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "shellsong_tablet_shelf",
+      "tris": 284,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.1,
+        2.1,
+        1.74
+      ],
+      "aabb_min_godot": [
+        -1.05,
+        0.0,
+        -0.73
+      ],
+      "bytes": 29440,
+      "description": "Shell-crested shelf of blank shell tablets (shellsong_vault)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "shellsong_listening_shells",
+      "tris": 424,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.2,
+        1.722,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 42264,
+      "description": "Listening shells on brass stands with blank guest archive (shellsong_vault)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "tideglass_guestbook_stand",
+      "tris": 364,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.2,
+        1.392,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 34240,
+      "description": "Guestbook stand with blank journey strokes, tideglass jar and guest mugs (tideglass_lodge)",
+      "kit": "hinterland_interiors"
+    },
+    {
+      "id": "tideglass_host_tea_shelf",
+      "tris": 500,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsVertex"
+      ],
+      "size_m": [
+        2.464,
+        2.026,
+        1.262
+      ],
+      "aabb_min_godot": [
+        -1.06,
+        -0.018,
+        -0.42
+      ],
+      "bytes": 47748,
+      "description": "Stilt-post host shelf: marsh tea jars, kettle, guest cups and folded quilts (tideglass_lodge)",
+      "kit": "hinterland_interiors"
+    }
+  ]
+}

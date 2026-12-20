@@ -1,0 +1,102 @@
+extends SceneTree
+## Storm Crown batch 3 kit placement: all 12 props placed exactly
+## once as cozy storm-weather dressing east of the cross road,
+## footprints (manifest size, scale) clear of the long roads
+## (z~+-36), the cross road (x~80-82.5), Cog's stall, the
+## observatories, the Stormglass Stand, the stormwarden and each
+## other. Colliders on landmarks only (docs/STORMCROWN_BATCH3.md).
+## Run: godot --headless --path . --script res://tools/stormcrown_batch3_placement_smoke.gd
+const Scenery := preload("res://scripts/scenery.gd")
+const Biome := preload("res://scripts/biome.gd")
+
+const COLLIDER_KINDS := ["storm_jar_shelf", "anemometer_cup_post",
+	"barometer_kiosk", "storm_flag_gate", "thunder_tea_cart"]
+## Authored points that must stay clear: [point, keep-out radius].
+const KEEP_CLEAR := [
+	[Vector2(83.2, 7.0), 3.0], # Cog the Storm Tinker
+	[Vector2(85.4, 6.4), 2.6], # Cog's stall
+	[Vector2(93.3, 5.5), 2.6], # Silverwind gardener
+	[Vector2(103.8, 5.5), 2.6], # visiting archivist
+	[Vector2(104, 17), 5.0], # south observatory
+	[Vector2(102, -39), 6.0], # north observatory
+	[Vector2(92, 18), 3.4], # Stormglass Stand (heritage)
+	[Vector2(101, 33), 4.5], # stormwarden
+	[Vector2(93, -18), 3.0], # north sluice
+	[Vector2(92, -20), 3.0], # Thundersnoot spot
+	[Vector2(88, -18), 3.0], # wind vane post
+	[Vector2(86, -8), 3.0], # cog marker
+	[Vector2(98, -26), 3.0], # observatory dish
+	[Vector2(104, -24), 3.0], # sky anchor rock
+	[Vector2(93, 12), 2.8], # rain chain barrel
+	[Vector2(89, 28), 3.0], # storm bell post (south)
+	[Vector2(108, 8), 3.0], # east waystone/spawn point
+	[Vector2(100, 2), 3.0], # creature spawn point
+]
+
+var checks := 0
+var failures := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("STORMCROWN_BATCH3_PLACEMENT_FAIL " + label)
+		print("FAIL ", label)
+
+func _initialize() -> void:
+	var f := FileAccess.open(
+		"res://art/models/stormcrown_batch3/MANIFEST.json", FileAccess.READ)
+	check(f != null, "manifest readable")
+	if f == null:
+		_finish()
+		return
+	var sizes := {}
+	for p in JSON.parse_string(f.get_as_text()).get("props", []):
+		sizes[p.id] = Vector2(p.size_m[0], p.size_m[2])
+	check(sizes.size() == 12, "manifest has 12 props")
+	var placed := {}
+	var spots: Array[Vector2] = []
+	for row in Scenery.STORMCROWN_BATCH3_PLAN:
+		_check_row(row, sizes, placed, spots)
+	check(placed.size() == 12, "all 12 props placed (%d)" % placed.size())
+	for kind in sizes:
+		check(placed.has(kind), kind + " placed")
+	_finish()
+
+func _finish() -> void:
+	print("stormcrown batch3 placement smoke: %d checks, failures: %d"
+		% [checks, failures])
+	quit(1 if failures > 0 else 0)
+
+func _check_row(row: Array, sizes: Dictionary, placed: Dictionary,
+		spots: Array[Vector2]) -> void:
+	var kind: String = row[0]
+	check(sizes.has(kind), kind + " in manifest")
+	check(not placed.has(kind), kind + " placed once")
+	placed[kind] = true
+	var scene := load("res://art/models/stormcrown_batch3/%s.glb" % kind) \
+		as PackedScene
+	check(scene != null, kind + " GLB loads")
+	var at := Vector2(row[1], row[2])
+	var half: Vector2 = sizes.get(kind, Vector2.ZERO) * row[3] / 2.0
+	# Inside the Storm Crown area, east of the cross road.
+	check(at.x - half.x >= 85.0, kind + " east of cross road")
+	check(at.x + half.x <= 110.0, kind + " inside region east edge")
+	# Long roads (z~+-36, bending south) stay walkable and visible.
+	check(Biome.road_distance(at) > half.length() + 1.0,
+		"%s clear of roads (%.2f)" % [kind, Biome.road_distance(at)])
+	for keep in KEEP_CLEAR:
+		var point: Vector2 = keep[0]
+		var radius: float = keep[1]
+		check(at.distance_to(point) > radius,
+			"%s clear of %s" % [kind, str(point)])
+	for other in spots:
+		check(at.distance_to(other) >= 3.4,
+			"%s spaced from %s" % [kind, str(other)])
+	spots.append(at)
+	check(row[3] >= 1.1 and row[3] <= 1.3, kind + " scale in guidance")
+	check(absf(row[4]) <= 0.35, kind + " yaw near camera-facing")
+	if kind in COLLIDER_KINDS:
+		check(row[5] > 0.0, kind + " landmark collider")
+	else:
+		check(row[5] == 0.0, kind + " walk-through dressing")

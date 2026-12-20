@@ -2,8 +2,8 @@ extends "res://scripts/hero.gd"
 ## A recruitable companion. Follows the player and fights with its own class.
 
 ## Calling -> which ability is the ally's occasional special.
-const SPECIAL := {"bellstaff": 2, "bow": 1, "blades": 1, "hammer": 3, "windhook": 1}
-const MELEE := ["blades", "hammer", "windhook"]
+const SPECIAL := {"bellstaff": 2, "bow": 1, "blades": 1, "hammer": 3, "windhook": 1, "orra": 2, "rook": 1, "rowan": 3, "marl": 3, "vega": 3}
+const MELEE := ["blades", "hammer", "windhook", "rook"]
 const Skills = preload("res://scripts/skills.gd")
 
 var recruited := false
@@ -19,7 +19,7 @@ func init(id: String, at: Vector3) -> void:
 	apply_class(id)
 	home = at
 	position = at
-	max_hp = Data.CLASSES[id].hp
+	max_hp = Data.companion_def(id).hp
 	hp = max_hp
 	match_level(true)
 	build_hero()
@@ -30,7 +30,7 @@ func match_level(refill := false) -> void:
 	var old_max: float = max_hp
 	var old_hp: float = hp
 	var growth:=Skills.growth_level(level)
-	max_hp = roundf((Data.CLASSES[class_id].hp + (growth - 1) * 15.0) * (1.0 + 0.02 * (growth - 1)))
+	max_hp = roundf((Data.companion_def(class_id).hp + (growth - 1) * 15.0) * (1.0 + 0.02 * (growth - 1)))
 	# Never heal an injured ally to full merely because the player leveled.
 	# Scale the same HP fraction onto the higher ceiling; preserve downed HP=0.
 	hp = max_hp if refill else (clampf(old_hp / old_max, 0.0, 1.0) * max_hp if old_max > 0.0 else minf(old_hp, max_hp))
@@ -40,8 +40,14 @@ func power() -> float:
 	return (1.0 + (growth - 1) * 0.1) * (1.0 + 0.025 * (growth - 1))
 
 func _physics_process(delta: float) -> void:
+	# A species companion waits offstage until their ask is promised
+	# (Orra: orra_ask_promised); recruited always shows.
+	var gate: String = Data.companion_def(class_id).get("gate", "")
+	visible = recruited or gate.is_empty() or gate in game.flags.get("chests", [])
+	if not visible:
+		return
 	tick_statuses(delta)
-	var c: Dictionary = Data.CLASSES[class_id]
+	var c: Dictionary = Data.companion_def(class_id)
 	if level != game.player.level:
 		match_level(false)
 	var hp_pct: int = roundi(clampf(hp / maxf(1.0, max_hp), 0.0, 1.0) * 100.0)
@@ -88,6 +94,28 @@ func _physics_process(delta: float) -> void:
 	animate(delta, velocity.length() > 0.1)
 
 func _fight(foe: Node3D, abilities: Array) -> void:
+	if class_id == "orra":
+		# Reedwarden (bible): mend the badly hurt, else wall them,
+		# else tangle what is close. Never flashy.
+		var hurt: Node = game.most_wounded()
+		if hurt != null and hurt.hp < hurt.max_hp * 0.65 and cd <= 0.0:
+			cd = 8.0
+			game.combat.cast(self, abilities[3], null, 0.6)
+			return
+		if foe == null:
+			return
+		face(foe.global_position - global_position)
+		if cd > 0.0 or global_position.distance_to(foe.global_position) > 11.0:
+			return
+		if special_cd <= 0.0:
+			special_cd = 10.0
+			cd = 1.7
+			var near_foe: bool = global_position.distance_to(foe.global_position) <= 3.0
+			game.combat.cast(self, abilities[2] if near_foe else abilities[1], foe, 0.6)
+		else:
+			cd = 1.7
+			game.combat.cast(self, abilities[0], foe, 0.5)
+		return
 	if class_id == "bellstaff":
 		var hurt: Node = game.most_wounded()
 		if hurt != null and hurt.hp < hurt.max_hp * 0.65 and cd <= 0.0:

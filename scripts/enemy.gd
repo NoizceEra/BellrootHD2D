@@ -89,12 +89,18 @@ static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
 		var candidate:=regional_frame(id.trim_prefix("deep_"),dir,col,Lite.on())
 		if candidate!=null:return candidate
 		return frame_of("imp",dir,col)
-	if id in ["deep_skeleton","deep_husk","deep_automaton","deep_custodian"] and not OS.has_feature("web") and "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():
+	if id in ["deep_skeleton","deep_husk","deep_automaton","deep_custodian"] and preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled():
 		var key:=id+("/lite" if Lite.on() else "/standard")
 		if not _deep_sheets.has(key):
-			var im:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/deep/"+id.trim_prefix("deep_")+".png"))
-			if Lite.on():im.resize(720,384,Image.INTERPOLATE_NEAREST)
-			_deep_sheets[key]=ImageTexture.create_from_image(im)
+			# ResourceLoader, not a raw filesystem load: raw loads break
+			# in exported builds (C02); imported texture ships bundled.
+			var sheet_tex:=ResourceLoader.load("res://art/underroot/deep/"+id.trim_prefix("deep_")+".png") as Texture2D
+			if sheet_tex==null:return frame_of("imp",dir,col)
+			if Lite.on():
+				var im:=sheet_tex.get_image()
+				im.resize(720,384,Image.INTERPOLATE_NEAREST)
+				_deep_sheets[key]=ImageTexture.create_from_image(im)
+			else:_deep_sheets[key]=sheet_tex
 		var tex:Texture2D=_deep_sheets[key]
 		var sz:=int(tex.get_height()/8)
 		var f:=AtlasTexture.new()
@@ -116,15 +122,18 @@ static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
 const REGIONAL_ART:=["sporeling","root_crawler","lantern_moth","stream_skitter","hollow_sentinel","mossback_guardian","rootglass_warden","brasswing_scarab","galeveil_ray","fen_lantern_crab"]
 static var _regional_sheets:Dictionary={}
 static func regional_frame(id:String,dir:int,col:int,low_detail:bool=false)->AtlasTexture:
-	if OS.has_feature("web") or not "--qa-underroot-routes" in OS.get_cmdline_user_args() or id not in REGIONAL_ART or dir<0 or dir>=8 or col<0 or col>=15:return null
+	if not preload("res://scripts/underroot/campaign_policy.gd").art_enabled() or id not in REGIONAL_ART or dir<0 or dir>=8 or col<0 or col>=15:return null
 	var key:=id+("/lite" if low_detail else "/standard")
 	if not _regional_sheets.has(key):
-		var image:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/creatures/"+id+".png"))
+		var sheet_tex:=ResourceLoader.load("res://art/underroot/creatures/"+id+".png") as Texture2D
 		var cell:=192 if id=="rootglass_warden" else 96
-		if image==null or image.get_size()!=Vector2i(cell*15,cell*8):return null
-		if low_detail:image.resize(cell*15/2,cell*8/2,Image.INTERPOLATE_NEAREST)
+		if sheet_tex==null or sheet_tex.get_size()!=Vector2(cell*15,cell*8):return null
 		if _regional_sheets.size()>=10:_regional_sheets.erase(_regional_sheets.keys().front())
-		_regional_sheets[key]=ImageTexture.create_from_image(image)
+		if low_detail:
+			var image:=sheet_tex.get_image()
+			image.resize(cell*15/2,cell*8/2,Image.INTERPOLATE_NEAREST)
+			_regional_sheets[key]=ImageTexture.create_from_image(image)
+		else:_regional_sheets[key]=sheet_tex
 	var sheet:Texture2D=_regional_sheets[key]
 	var size:=int(sheet.get_height()/8)
 	var frame:=AtlasTexture.new()
@@ -160,9 +169,14 @@ func init(id: String, at: Vector3, lvl := 1, art: String="") -> void:
 	var feet_padding: float = e.get("feet_padding", (22.0 if kind == "cloudray" else 16.5) if e.get("wild", false) else 9.0)
 	sprite.offset = Vector2(0, cell * (0.5 - feet_padding / 96.0))
 	plate.position.y = 1.9 * e.size
-	if Lite.on():       # phones skip drawing the far crowd
-		sprite.visibility_range_end = 40.0
-		plate.visibility_range_end = 30.0
+	# Draw-call ratchet (opt 2026-12-19): desktop had no range cull at
+	# all, so all ~140 spawned foes' sprites+plates stayed in the CPU
+	# cull/shadow tests map-wide (census far-unculled 139+139 at roots)
+	# while chorlings already cull at 40/25. 58 m is past anything the
+	# fixed camera shows; Lite keeps its tighter phone ranges. Sprite
+	# shadow stays (unit.gd double-sided grounding shadow).
+	sprite.visibility_range_end = 40.0 if Lite.on() else 58.0
+	plate.visibility_range_end = 30.0 if Lite.on() else 40.0
 
 ## Reuse actual enemy body, movement and class damage. Candidate IDs never enter global Data.
 func init_deep(id:String,at:Vector3)->void:
@@ -294,13 +308,17 @@ func _physics_process(delta: float) -> void:
 			if respawn <= 0.0:
 				reset()
 		return
+	var player_dist_sq := global_position.distance_squared_to(game.player.global_position)
+	# Shadow profile before the sleep return: sleeping far foes must not
+	# keep casting into the sun splits (see unit.gd SHADOW_RANGE).
+	apply_shadow_profile(sprite, player_dist_sq, sprite_scale >= 2.0)
 	# One new sheet per physics frame, so walking into a camp does not stall on all of them.
-	if art_asleep and _woke_on != Engine.get_physics_frames() and global_position.distance_squared_to(game.player.global_position) < WAKE_RADIUS * WAKE_RADIUS:
+	if art_asleep and _woke_on != Engine.get_physics_frames() and player_dist_sq < WAKE_RADIUS * WAKE_RADIUS:
 		if not _sheets.has(visual_kind):
 			_woke_on = Engine.get_physics_frames()
 		wake_art()
 	# far-off monsters sleep
-	if target == null and global_position.distance_to(game.player.global_position) > 28.0:
+	if target == null and player_dist_sq > 28.0 * 28.0:
 		return
 	tick_statuses(delta)
 	if not alive:

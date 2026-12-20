@@ -1,0 +1,259 @@
+{
+  "kit": "hinterland_interiors_b2",
+  "generator": "tools/build_hinterland_interiors_b2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "aether_sail_pattern_frame",
+      "tris": 348,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.92,
+        2.031,
+        1.208
+      ],
+      "aabb_min_godot": [
+        -0.96,
+        -0.013,
+        -0.382
+      ],
+      "bytes": 37504,
+      "description": "Sail pattern frame with two return arrows, neither crossed out (aether_windhouse)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "aether_kite_silk_rack",
+      "tris": 840,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.955,
+        1.31
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        -0.002,
+        -0.39
+      ],
+      "bytes": 77776,
+      "description": "Three shelves of kite-silk bolts tied with rope (aether_windhouse)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "aether_wind_vane_bench",
+      "tris": 388,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.542,
+        1.435
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        -0.002,
+        -0.475
+      ],
+      "bytes": 36508,
+      "description": "Sailwright bench with wind vanes all turned home (aether_windhouse)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "aether_spoolfin_perch",
+      "tris": 422,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.684,
+        1.85,
+        1.291
+      ],
+      "aabb_min_godot": [
+        -0.924,
+        0.0,
+        -0.434
+      ],
+      "bytes": 46640,
+      "description": "Spoolfin perch nest, feather jar and spare mini-sail (aether_windhouse)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "starweft_lens_cradle",
+      "tris": 536,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.792,
+        1.563,
+        1.274
+      ],
+      "aabb_min_godot": [
+        -0.868,
+        -0.013,
+        -0.348
+      ],
+      "bytes": 51216,
+      "description": "Spare lens in a cradle tilted down beneath the branch (starweft_lens)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "starweft_star_chart_desk",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.325,
+        1.435
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        -0.002,
+        -0.475
+      ],
+      "bytes": 41636,
+      "description": "Night chart desk with star beads and a blank next page (starweft_lens)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "starweft_skydew_still",
+      "tris": 572,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.582,
+        1.435
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        -0.002,
+        -0.475
+      ],
+      "bytes": 53896,
+      "description": "Sky-dew condenser still with copper coil and filling jars (starweft_lens)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "starweft_starpip_perch",
+      "tris": 370,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.844,
+        1.978,
+        1.291
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.434
+      ],
+      "bytes": 41048,
+      "description": "Starpip perch nest under hanging star ornaments (starweft_lens)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "nimbus_upside_down_map_board",
+      "tris": 606,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.92,
+        2.031,
+        1.163
+      ],
+      "aabb_min_godot": [
+        -0.96,
+        -0.013,
+        -0.296
+      ],
+      "bytes": 62832,
+      "description": "Map board hung upside down with route string and compass rose (nimbus_camp)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "nimbus_camp_log_stand",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.367,
+        1.435
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        -0.002,
+        -0.475
+      ],
+      "bytes": 31984,
+      "description": "Camp log stand with kettle and guest mugs for finders (nimbus_camp)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "nimbus_driftglass_sorter",
+      "tris": 424,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.901,
+        1.179,
+        1.435
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        -0.002,
+        -0.475
+      ],
+      "bytes": 40424,
+      "description": "Driftglass sorting trays with glass shards (nimbus_camp)",
+      "kit": "hinterland_interiors_b2"
+    },
+    {
+      "id": "nimbus_coppercoil_pack",
+      "tris": 404,
+      "meshes": 1,
+      "materials": [
+        "HinterlandInteriorsB2Vertex"
+      ],
+      "size_m": [
+        1.864,
+        1.884,
+        1.237
+      ],
+      "aabb_min_godot": [
+        -0.944,
+        0.0,
+        -0.35
+      ],
+      "bytes": 41252,
+      "description": "Wayfarer pack rack with bedroll, copper coil and coppercoil perch (nimbus_camp)",
+      "kit": "hinterland_interiors_b2"
+    }
+  ]
+}

@@ -29,7 +29,7 @@ func run()->void:
 	check(s.music.stream.resource_path.ends_with("crownlands_pastoral.ogg") and s.settlement_ambience.stream.resource_path.ends_with("crownlands_air.ogg"),"Crownlands pastoral variation")
 	s.set_region("Cloudgrove");s._process(1.0);s._process(1.0)
 	check(s.region_key=="cloudgrove" and s.music.stream.resource_path.ends_with("cloudgrove_skyline.ogg"),"Cloudgrove skyline theme")
-	check(s.settlement_ambience.stream.resource_path.ends_with("cloudgrove_air.ogg"),"Cloudgrove air bed")
+	check(s.settlement_ambience.stream.resource_path.ends_with("cloudgrove_celestial_bed.ogg"),"Cloudgrove celestial bed")
 
 	for region in ["Chimecross","Willowmere"]:
 		s.set_region(region);s._process(1.0);s._process(1.0)

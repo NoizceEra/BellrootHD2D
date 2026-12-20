@@ -75,6 +75,25 @@ def shroom(name, cap_rgb, glow):
             ball((x * 1.08 + math.cos(a) * r * d, y + math.sin(a) * r * d, h + r * 0.46 * math.sqrt(1 - d * d)), (r * 0.09, r * 0.09, r * 0.04), spot, 1)
     export_joined(name)
 
+def shroom_small(name, cap_rgb, glow):
+    # QA 2026-12-19 prim diet: hero shroom() is 984 tris (subdiv-2 cap
+    # balls + 21 spot balls) yet flora/drift scatter it at 0.15-0.38
+    # scale by the hundred (roots 180, fogwood 80, far-zone drifts).
+    # Same 3-stem layout, cap/stem/spot materials and AABB class, but
+    # caps are flattened 8-sided cones and spots flat 5-sided discs:
+    # at glow-dot scale the picture-book read is silhouette + hue.
+    # Grove/landmark shrooms keep the hero mesh.
+    stem, cap = mat("stem", (232, 220, 206)), mat("cap", cap_rgb, 0.5, glow)
+    spot = mat("spot", (255, 250, 230), 0.4, glow * 2.0 + 0.5)
+    for x, y, h, r in ((0, 0, 1.9, 0.95), (-0.8, -0.2, 1.0, 0.5), (0.75, -0.35, 0.65, 0.36)):
+        limb((x, y, 0), (x * 1.08, y, h), r * 0.24, r * 0.16, stem, 5)
+        cone((x * 1.08, y, h + r * 0.16), r, r * 0.28, r * 0.52, cap, 8, (0, 0, rnd(0, math.tau)), 0)
+        for _ in range(2):
+            a, d = rnd(0, math.tau), rnd(0.2, 0.62)
+            cone((x * 1.08 + math.cos(a) * r * d, y + math.sin(a) * r * d,
+                  h + r * 0.16 + r * 0.26 * (1 - d)), r * 0.13, r * 0.13, r * 0.05, spot, 5, (0, 0, a), 0)
+    export_joined(name)
+
 def fern():
     g = [mat("a", (78, 150, 80)), mat("b", (128, 180, 76))]
     for i in range(9):
@@ -85,24 +104,31 @@ def fern():
     export_joined("fern")
 
 def flowers(name, rgb):
+    # QA 2026-12-18 prim diet: 7 heads x (5 petal + eye + leaf ico-balls
+    # @20 tris) made this a 1064-tri mesh scattered by the hundred
+    # (orchard flowers_gold alone authored 260 x 1064). One 5-sided petal
+    # disc + eye cone + tapered leaf per head keeps the picture-book read
+    # at authored scale (~0.2 m heads) for roughly 40% of the tris.
+    # Same head positions/heights, surfaces, materials and AABB class.
     stem, petal, eye = mat("stem", (82, 134, 62)), mat("petal", rgb, 0.7, 0.5), mat("eye", (255, 220, 90), 0.5, 1.2)
     for _ in range(7):
         x, y, h = rnd(-0.3, 0.3), rnd(-0.25, 0.25), rnd(0.14, 0.34)
         limb((x, y, 0), (x, y, h), 0.016, 0.012, stem, 4)
-        for i in range(5):
-            a = i * math.tau / 5
-            ball((x + math.cos(a) * 0.055, y + math.sin(a) * 0.055, h), (0.045, 0.045, 0.022), petal, 1)
-        ball((x, y, h + 0.012), (0.03, 0.03, 0.025), eye, 1)
-        ball((x + 0.05, y, h * 0.45), (0.07, 0.03, 0.015), stem, 1)
+        cone((x, y, h), 0.09, 0.035, 0.04, petal, 5, (0, 0, rnd(0, math.tau)), 0)
+        cone((x, y, h + 0.028), 0.032, 0.016, 0.032, eye, 5, (0, 0, rnd(0, math.tau)), 0)
+        limb((x, y, h * 0.45), (x + 0.12, y, h * 0.55), 0.026, 0.0, stem, 4)
     export_joined(name)
 
 def lilypad():
+    # QA 2026-12-19: bevelled cones made a pond pad 600 tris, scattered
+    # per pond/drift at <=1.0 scale. Same layout/materials, bevel off
+    # and 8-sided pads; the read is a flat disc + pink flower.
     pad, flower = mat("pad", (74, 142, 84)), mat("flower", (250, 170, 210), 0.5, 0.8)
     for x, y, r in ((0, 0, 0.42), (0.62, 0.2, 0.28), (-0.4, -0.45, 0.22)):
-        cone((x, y, 0.02), r, r, 0.04, pad, 10)
+        cone((x, y, 0.02), r, r, 0.04, pad, 8, (0, 0, 0), 0)
     for i in range(7):
         a = i * math.tau / 7
-        cone((math.cos(a) * 0.09, math.sin(a) * 0.09, 0.14), 0.07, 0.0, 0.2, flower, 5, (math.sin(a) * 0.7, -math.cos(a) * 0.7, 0))
+        cone((math.cos(a) * 0.09, math.sin(a) * 0.09, 0.14), 0.07, 0.0, 0.2, flower, 5, (math.sin(a) * 0.7, -math.cos(a) * 0.7, 0), 0)
     export_joined("lilypad")
 
 def ice_spire():
@@ -243,3 +269,7 @@ flowers("flowers_blue", (130, 170, 255))
 flowers("flowers_gold", (255, 206, 80))
 for build in (lilypad, ice_spire, spirit_lantern, windmill, observatory, storm_rod, float_rock, mossy_rock, root_arch, lantern_string, great_trunk):
     build()
+# After every legacy build so the shared rnd sequence above is unchanged.
+shroom_small("shroom_violet_small", (150, 96, 220), 0.9)
+shroom_small("shroom_teal_small", (70, 200, 196), 0.9)
+shroom_small("shroom_amber_small", (240, 140, 74), 0.5)

@@ -1,0 +1,271 @@
+{
+  "kit": "stormcrown_batch7",
+  "generator": "tools/build_stormcrown_batch7.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "frog_dawn_chorus_log",
+      "tris": 666,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.41,
+        1.07,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 34240,
+      "description": "Frog dawn chorus log: round frog on a mossy fallen log by a puddle at dawn, whisper chain first voice, lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 70268
+    },
+    {
+      "id": "owl_dawn_roost_ladder",
+      "tris": 674,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.438,
+        2.66,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.191,
+        0.0,
+        -0.95
+      ],
+      "bytes": 34048,
+      "description": "Owl dawn roost ladder: round owl on a roost bar over a ladder and crate of blank dawn notes, whisper chain night watch, lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 70324
+    },
+    {
+      "id": "salamander_sunbasking_slab",
+      "tris": 776,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.518,
+        0.83,
+        2.05
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -1.1
+      ],
+      "bytes": 38980,
+      "description": "Salamander sunbasking slab: orange salamander stretched on a flat warm stone slab in first sun, whisper chain warm link, lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 82560
+    },
+    {
+      "id": "fox_dawn_letter_cache",
+      "tris": 604,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.491,
+        1.23,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 30140,
+      "description": "Fox dawn letter cache: round fox with a blank letter at a hollow stump cache, whisper chain runner, lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 61704
+    },
+    {
+      "id": "rat_dawn_post_sack_bench",
+      "tris": 602,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.44,
+        1.08,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 30256,
+      "description": "Rat dawn post sack bench: little rat resting on a bench beside a post sack of blank letters, whisper chain carrier, lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 62592
+    },
+    {
+      "id": "turtle_dawn_herb_spiral",
+      "tris": 798,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.616,
+        1.019,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 39232,
+      "description": "Turtle dawn herb spiral: turtle ambling past a spiral of herb stones at dawn, whisper chain steady link, lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 82508
+    },
+    {
+      "id": "moss_bell_dawn_shrine_steps",
+      "tris": 730,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.543,
+        1.95,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.95
+      ],
+      "bytes": 35944,
+      "description": "Moss bell dawn shrine steps: three moss-wrapped quiet bells over stone steps with dawn flowers (Quiet Chorus), lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 72956
+    },
+    {
+      "id": "chalk_hand_dawn_milestone",
+      "tris": 504,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.353,
+        1.78,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.191,
+        0.0,
+        -0.95
+      ],
+      "bytes": 24020,
+      "description": "Chalk hand dawn milestone: upright milestone bearing one chalk hand (Hollow Hand mark), moss cap, lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 49244
+    },
+    {
+      "id": "ring_of_ears_dawn_well",
+      "tris": 756,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.513,
+        1.8,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 34540,
+      "description": "Ring-of-ears dawn well: round well with a standing seal ring of eight small ears above it (Court of Listeners mark only), lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 70112
+    },
+    {
+      "id": "chorling_dawn_sun_ring",
+      "tris": 644,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.316,
+        2.322,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 30988,
+      "description": "Chorling dawn sun ring: open golden sun ring on a broad stump with cushion and warm song-light resting in it (never caged, no door, no bars), lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 64292
+    },
+    {
+      "id": "dawn_chapter_lantern_arch",
+      "tris": 808,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.812,
+        1.925,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.401,
+        0.0,
+        -0.95
+      ],
+      "bytes": 38212,
+      "description": "Dawn chapter lantern arch: walk-under wooden arch with a big lit lantern hanging centre and stepping stones through (chapter ends on a light)",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 78616
+    },
+    {
+      "id": "storm_dawn_bell_cradle",
+      "tris": 540,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch7Vertex"
+      ],
+      "size_m": [
+        2.56,
+        1.39,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.95
+      ],
+      "bytes": 25800,
+      "description": "Storm dawn bell cradle: storm bell resting quiet mouth-down in a wooden cradle after the storm, rope coil and charged stones, lit lantern",
+      "kit": "stormcrown_batch7",
+      "bytes_before_pack": 52884
+    }
+  ]
+}

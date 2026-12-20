@@ -7,13 +7,13 @@ const { randomUUID,createHmac }=require("node:crypto");
 const { WebSocketServer,WebSocket }=require("ws");
 const { issueGuest,resumeGuest }=require("./guest_identity");
 const { TICK_MS,SPAWN,normalizeIntent,advance,mapConfig,standable }=require("./world_movement");
-const { createWorldSocial }=require("./world_social");
+const { createWorldSocial,titleLabel,awayState }=require("./world_social");
 const { createWorldEncounter }=require("./world_encounter");
 const {SKY_WARDEN}=require("./world_enemy_ai");
 const {createDungeons}=require("./world_dungeons");
 const {createLivingWorld}=require("./world_living");
 const {createCapitalCivic}=require("./world_capital_civic");
-const {createTransport}=require("./world_transport");
+const {createTransport,PER_MESSAGE_DEFLATE}=require("./world_transport");
 const {createHomeRooms}=require("./world_home_rooms");
 const {createSocialController}=require("./world_social_controller");
 const {createEconomyController}=require("./world_economy_controller");
@@ -23,8 +23,10 @@ const {sanitizeLook,appearanceFor,authorizedLook}=require("./world_appearance");
 const {loadoutFor}=require("./world_loadout");
 const Chorlings=require("./world_chorlings");
 const { createWorldParties }=require("./world_parties");
+const { createWorldDuel }=require("./world_duel");
 const { createWorldProgression }=require("./world_progression");
 const { createWorldInteractables }=require("./world_interactables");
+const { discoveriesAt }=require("./world_exploration");
 const INSTANCE_CAP=Math.max(2,Number(process.env.BELLROOT_WORLD_INSTANCE_CAP)||30);
 // Conservative cap for an uncalibrated hosted alpha; override only after capacity testing.
 const MAX_TOTAL=Math.max(INSTANCE_CAP,Number(process.env.BELLROOT_WORLD_MAX_PLAYERS)||(process.env.NODE_ENV==="production"?30:240));
@@ -43,13 +45,17 @@ function normalizeName(value){if(typeof value!=="string")return null;const name=
 function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null,instanceCap=INSTANCE_CAP,maxTotal=MAX_TOTAL,marketplaceEnabled=false,lebelliaEnabled=false,marketMaintenanceEnabled=false,underrootCandidate=null}){
  if(underrootCandidate!==null&&typeof underrootCandidate.handle!=="function")throw Error("invalid private Underroot candidate");
  const everyone=new Map(); // ws -> peer, every open connection (joined or not)
+ const lfgBoard=new Map(); // lfg_v1: one server-wide in-memory board (never persisted)
  const transport=createTransport();
  const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const chorlingCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const reservations=new Map();
  const positionWrites=new Map();
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
- const socialController=createSocialController({repository,everyone,send:emit});
+ const socialController=createSocialController({repository,everyone,send:emit,onMutate:(p,action)=>{
+  // A mid-session block/unblock must filter chat without a reconnect.
+  if(action==="block"||action==="unblock"||action==="privacy")void refreshSocialFilters(p).catch(()=>{});
+ }});
  const economyController=createEconomyController({repository,everyone,send:emit});
  const settlementController=createSettlementController({repository,everyone,send:emit});
  const marketplaceController=createMarketplaceController({repository,everyone,send:emit,enabled:marketplaceEnabled});
@@ -58,32 +64,47 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  let homeRefresh=null,lastHomeRefresh=0;
  const instances=new Map(); // key "map#n" -> instance
  const canResume=typeof signingKey==="string"&&signingKey.length>=32;
- const wss=new WebSocketServer({noServer:true,maxPayload:MAX_SAVE_PAYLOAD,perMessageDeflate:false,verifyClient(info,done){
+ const wss=new WebSocketServer({noServer:true,maxPayload:MAX_SAVE_PAYLOAD,perMessageDeflate:PER_MESSAGE_DEFLATE,verifyClient(info,done){
   if(!enabled)return done(false,503,"Shared world unavailable");
   if(everyone.size>=maxTotal)return done(false,503,"Shared world capacity");
   if(allowedOrigins.size&&(!info.origin||!allowedOrigins.has(info.origin)))return done(false,403,"Origin not allowed");
   done(true);
  }});
  function emit(ws,msg){transport.send(ws,msg)}
+ // Mutual set for party invites (rare action, fresh query is fine there).
  async function socialBlocks(p){
   return p.accountId&&repository?.social&&await repository.social.ready()?repository.social.blockedAccounts(p.accountId):new Set();
  }
+ // Recipient-side chat filters cached on the peer: directional blocks plus
+ // durable account mutes, loaded at join/character-select and refreshed
+ // after block/unblock so delivery needs no per-message DB query and never
+ // depends on the sender's lookup succeeding.
+ async function refreshSocialFilters(p){
+  p.blockedAccounts=new Set();p.mutedAccounts=new Set();p.showPresence=true;
+  if(!p.accountId||!repository?.social||!await repository.social.ready())return;
+  if(typeof repository.social.showPresence==="function")p.showPresence=await repository.social.showPresence(p.accountId);
+  if(typeof repository.social.blockedBy==="function")p.blockedAccounts=await repository.social.blockedBy(p.accountId);
+  if(typeof repository.social.mutedAccounts==="function")p.mutedAccounts=await repository.social.mutedAccounts(p.accountId);
+  // Session ignores (schema 012 unapplied) survive a block/privacy refresh.
+  if(p.ignoreHandles)for(const id of p.ignoreHandles.keys())p.mutedAccounts.add(id);
+ }
  function activeWorld(p){return p.joined&&!p.underrootExclusive&&!(p.accountId&&repository&&!p.characterId)}
- function summary(p,viewer=p){return {id:p.id,name:p.name,class_id:p.classId,x:p.x,z:p.z,look:appearanceFor(p.look,viewer.fieldWardrobe),...(viewer.companionVisual?{companion:companionLook(p.companion)}:{})}}
+ function summary(p,viewer=p){return {id:p.id,name:p.name,title:titleLabel(p),away:awayState(p).away,class_id:p.classId,x:p.x,z:p.z,look:appearanceFor(p.look,viewer.fieldWardrobe),...(viewer.companionVisual?{companion:companionLook(p.companion)}:{})}}
  function near(a,b,radius=AOI_RADIUS){return Math.hypot(a.x-b.x,a.z-b.z)<=radius}
  function occupants(of){return [...of.inst.peers.values()].filter(p=>activeWorld(p)&&p!==of&&near(of,p)).map(p=>summary(p,of))}
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
-  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld});
+  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone,lfgBoard});
   inst.progression=createWorldProgression({send:emit,peers,repository});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
-   onDefeat:(contributors,revision,source)=>inst.progression.awardDefeat(contributors,revision,source)});
+   onDefeat:(contributors,revision,source,defeat)=>inst.progression.awardDefeat(contributors,revision,source,defeat)});
   inst.parties=createWorldParties({send:emit,peers,near});
-  inst.dungeons=createDungeons({send:emit,peers,region:map,chorlingCooldowns,onClear:(id,entries)=>map==="willowmere_fen"?inst.progression.awardFenVault(id,entries):inst.progression.awardDungeon(id,entries),onEnter:p=>{inst.encounter.onCharacterSwitch(p);inst.interactables.onCharacterSwitch(p);inst.living.remove(p)}});
+  inst.duel=createWorldDuel({send:emit,peers,near,canReceive:activeWorld});
+  inst.dungeons=createDungeons({send:emit,peers,region:map,chorlingCooldowns,onClear:(id,entries)=>map==="willowmere_fen"?inst.progression.awardFenVault(id,entries):inst.progression.awardDungeon(id,entries),onEnter:p=>{inst.duel.onLeave(p);inst.encounter.onCharacterSwitch(p);inst.interactables.onCharacterSwitch(p);inst.living.remove(p)}});
   inst.interactables=createWorldInteractables({send:emit,peers,
-   onComplete:(participants,revision)=>inst.progression.awardBellActivation(participants,revision)});
+   onComplete:(participants,revision,context)=>inst.progression.awardBellActivation(participants,revision,context)});
   // Capital has no ecology/combat/harvest rewards.
   inst.living=map==="lebellia"?createCapitalCivic({peers,send:emit,repository:repository?.festival||null,enabled:process.env.BELLROOT_CAPITAL_FESTIVAL_ENABLED==="1"}):createLivingWorld({map,peers,send:emit,tacticCooldowns,chorlingCooldowns,festivalEnabled:process.env.BELLROOT_SHARED_FESTIVAL_ENABLED==="1"&&!!repository?.festival,festivalRepository:repository?.festival||null,bossEnabled:process.env.BELLROOT_SHARED_COLOSSUS_ENABLED==="1"&&!!repository?.boss,bossClaimRepository:repository?.boss||null,caravanBoardingEnabled:process.env.BELLROOT_CARAVAN_BOARDING_ENABLED==="1",locked:p=>inst.dungeons.locked(p),onReward:(ws,p,reward)=>inst.progression.awardLiving(ws,p,reward)});
   instances.set(inst.key,inst);
@@ -100,7 +121,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   }
   return best||makeInstance(map,highest+1);
  }
- function retire(inst){if(inst.n>1&&inst.peers.size===0&&inst.dungeons.count()===0)instances.delete(inst.key)}
+ function retire(inst){if(inst.n>1&&inst.peers.size===0&&inst.dungeons.count()===0&&inst.parties.partyCount()===0)instances.delete(inst.key)}
  for(const m of MAPS)makeInstance(m,1);
  if(lebelliaEnabled===true)makeInstance("lebellia",1);
  function syncAOI(ws,peer){
@@ -129,7 +150,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  // A cottage is a separate simulation, not an overworld coordinate or dungeon.
  function hideForHome(ws,p){
   const inst=p.inst;
-  economyController.disconnect(p);inst.parties.onDisconnect(ws,p);inst.dungeons.onSwitch(p);
+  economyController.disconnect(p);inst.parties.onDisconnect(ws,p,{grace:false});inst.duel.onLeave(p);inst.dungeons.onSwitch(p);
   inst.interactables.onCharacterSwitch(p);inst.encounter.onDisconnect(p);inst.living.remove(p);
   checkpoint(ws,p,inst,true);
   inst.peers.delete(ws);transport.remove(ws);
@@ -234,10 +255,20 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    }
   }
   for(const inst of instances.values()){
+  inst.parties.tick();inst.duel.tick();
   if(inst.map===DEFAULT_MAP||inst.map==="cloudgrove")inst.encounter.update();inst.living.update();if(inst.map===DEFAULT_MAP)inst.interactables.update();if(inst.map===DEFAULT_MAP||inst.map==="willowmere_fen")inst.dungeons.update();retire(inst);
   for(const [ws,peer] of inst.peers){
    if(peer.homePhase==="entering"||!peer.joined||peer.mode!=="input_v1"||(peer.pendingCharacter&&!peer.selectionCommitted)||peer.accountId&&repository&&!peer.characterId)continue;
    if(!inst.dungeons.locked(peer)&&advance(peer,elapsed,now,mapConfig(inst.map)))peer.moveDirty=true;
+   // Exploration discovery: server position only (input_v1 peers here;
+   // legacy client-claimed positions never reach this loop), throttled,
+   // never while dungeon-locked or inside a home. Award is once per
+   // character via deterministic receipt; see world_exploration.js.
+   if(!inst.dungeons.locked(peer)&&!peer.homePhase&&now-(peer.lastDiscoveryCheck||0)>=500){
+    peer.lastDiscoveryCheck=now;
+    for(const landmark of discoveriesAt(inst.map,peer.x,peer.z))
+     void inst.progression.awardExploration(ws,peer,landmark).catch(()=>{});
+   }
    // Simulate at 20 Hz, send coalesced remote positions at 10 Hz. A final dirty
    // position flushes even after movement stops, so the last step is not lost.
    if(peer.moveDirty&&now-(peer.lastMoveBroadcast||0)>=100){
@@ -344,7 +375,10 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.guildHallEnabled=Boolean(homes&&peer.socialEnabled&&msg.guild_hall===true&&typeof repository.social.guildHallAccess==="function");
     const rendezvousInstance=peer.socialEnabled&&typeof msg.meet_ticket==="string"?await socialController.redeem(peer.accountId,msg.meet_ticket,map):null;
     if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
-    const inst=place(map,rendezvousInstance||msg.instance);
+    let heldInstance=null;
+    if(requestedIdentity&&!rendezvousInstance)for(const cand of instances.values())
+     if(cand.map===map&&cand.parties.heldSeatFor(requestedIdentity)){heldInstance=cand.key;break}
+    const inst=place(map,rendezvousInstance||heldInstance||msg.instance);
     peer.inst=inst;inst.peers.set(ws,peer);peer.extendedSkills=msg.extended_skills===true;peer.batchMovement=msg.batch_movement===true;peer.fieldWardrobe=msg.field_wardrobe===true;peer.companionVisual=msg.companion_visual===true;peer.companionAuthority=msg.chorling_authority===true;peer.chorlingForms=Boolean(peer.companionAuthority&&peer.accountId&&msg.chorling_forms===true&&typeof repository?.setCompanionForm==="function");peer.companion=peer.companionVisual&&!peer.companionAuthority?companionLook(msg.companion):"";peer.tacticsEnabled=msg.tactics===true;peer.fieldGuideEnabled=msg.field_guide===true;peer.regionalCombat=map!=="lebellia"&&msg.regional_combat===true;peer.livingWorld=map!=="lebellia"&&msg.living_world===true;peer.spatialDungeon=msg.spatial_dungeon===true;peer.dungeonEnabled=(map===DEFAULT_MAP||map==="willowmere_fen"&&fenCap&&peer.spatialDungeon)&&msg.dungeons===true;
     const spawn=mapConfig(map).spawn;peer.x=spawn.x;peer.z=spawn.z;
     peer.underrootCandidate=Boolean(underrootCandidate&&peer.accountId&&msg.underroot_qa==="underroot_travel_v1");
@@ -355,7 +389,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
     const token=canResume&&!authenticatedId?issueGuest({id:peer.id,name,classId,now},signingKey):null;
     const welcome={type:"welcome",id:peer.id,capacity:instanceCap,map:inst.map,instance:inst.key,players:[summary(peer),...occupants(peer)],
-      features:[...(map==="lebellia"?["lebellia_v1"]:[]),...(peer.settlementEnabled?["settlements_v1"]:[]),...(peer.marketplaceEnabled?["marketplace_v1"]:[]),...(peer.batchMovement?["movement_batch_v1"]:[]),...(peer.livingWorld?["living_world_v1","reedmarsh_v1"]:[]),...(fenCap?["willowmere_fen_v1"]:[]),...(peer.spatialDungeon?["spatial_dungeon_v1"]:[]),...(peer.economyEnabled?["economy_v1","trade_v1"]:[]),...(peer.socialEnabled?["persistent_social_v1","guild_chat_v1"]:[]),...(peer.housingEnabled?["shared_housing_v1"]:[]),...(peer.guildHallEnabled?["guild_hall_v1"]:[]),...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","motion_sample_v2","native_static_collision_v1","silverwind_v1","nearby_presence_v1","world_appearance_v1",...(peer.fieldGuideEnabled?["field_guide_v1"]:[]),...(peer.tacticsEnabled?["tactical_arts_v1"]:[]),...(peer.fieldWardrobe?["field_wardrobe_v1"]:[]),...(peer.companionVisual?["companion_visual_v1"]:[]),...(peer.companionAuthority?["chorling_authority_v1"]:[]),...(peer.chorlingForms?["chorling_forms_v1"]:[]),"world_chat_v1","party_chat_v1","parties_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat)?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1",...(peer.extendedSkills?["extended_skills_v1"]:[]),"encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1","large_cloud_save_v1"]:[])],
+      features:[...(map==="lebellia"?["lebellia_v1"]:[]),...(peer.settlementEnabled?["settlements_v1"]:[]),...(peer.marketplaceEnabled?["marketplace_v1"]:[]),...(peer.batchMovement?["movement_batch_v1"]:[]),...(peer.livingWorld?["living_world_v1","reedmarsh_v1"]:[]),...(fenCap?["willowmere_fen_v1"]:[]),...(peer.spatialDungeon?["spatial_dungeon_v1"]:[]),...(peer.economyEnabled?["economy_v1","trade_v1"]:[]),...(peer.socialEnabled?["persistent_social_v1","guild_chat_v1","mail_v1","guild_presence_v1","friends_ignore_v1","guild_motd_v1","friend_notes_v1","guild_events_v1","guild_event_remind_v1"]:[]),...(peer.housingEnabled?["shared_housing_v1"]:[]),...(peer.guildHallEnabled?["guild_hall_v1"]:[]),...(peer.dungeonEnabled?["dungeons_v1","quest_journal_v1"]:["quest_journal_v1"]),"presence","input_movement_v1","motion_sample_v2","native_static_collision_v1","silverwind_v1","nearby_presence_v1","world_appearance_v1",...(peer.fieldGuideEnabled?["field_guide_v1"]:[]),...(peer.tacticsEnabled?["tactical_arts_v1"]:[]),...(peer.fieldWardrobe?["field_wardrobe_v1"]:[]),...(peer.companionVisual?["companion_visual_v1"]:[]),...(peer.companionAuthority?["chorling_authority_v1"]:[]),...(peer.chorlingForms?["chorling_forms_v1"]:[]),"world_chat_v1","party_chat_v1","emotes_v1","who_v1","lfg_v1","titles_v1","away_status_v1","parties_v1","ready_check_v1","duel_v1","inspect_v1","party_markers_v1","loot_rules_v1","party_ping_v1","party_banner_v1","exploration_discovery_v1","shared_progression_v1","shared_loadout_v1",...(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat)?["shared_encounter_v1","encounter_hit_events_v1","shared_skill_cast_v1",...(peer.extendedSkills?["extended_skills_v1"]:[]),"encounter_resources_v1","encounter_vitals_v1"]:[]),...(inst.map===DEFAULT_MAP?["world_interactables_v1"]:[]),...(inst.map==="cloudgrove"&&peer.regionalCombat?["regional_combat_v1"]:[]),...(oidcVerifier?["oidc_identity_v1"]:[]),...(repository?["character_storage_v1","cloud_save_v1","large_cloud_save_v1"]:[])],
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(peer.underrootCandidate)welcome.features.push("underroot_qa_sidecar_v1");
     if(peer.underrootExclusive){welcome.features=["oidc_identity_v1","character_storage_v1","underroot_qa_exclusive_v1"];welcome.players=[];if(underrootCandidate.exchangeEnabled)welcome.features.push("underroot_qa_exchange_v1");if(underrootCandidate.economyEnabled)welcome.features.push("underroot_qa_economy_v1");if(underrootCandidate.encountersEnabled)welcome.features.push("underroot_qa_encounters_v1");if(underrootCandidate.companionsEnabled)welcome.features.push("underroot_qa_companions_v1");if(underrootCandidate.vaultEnabled)welcome.features.push("underroot_qa_vault_v1");}
@@ -369,9 +403,11 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     // Only nearby players are announced, and never their private session.
     syncAOI(ws,peer);
     if(activeWorld(peer)){
-     try{inst.social.onJoin(ws,peer,await socialBlocks(peer))}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
+     try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
      if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
     }
+    const restoredSeat=inst.parties.restore(ws,peer);
+    if(restoredSeat)peer.seatCharacterId=restoredSeat.characterId;
     inst.progression.onJoin(ws,peer);if(activeWorld(peer)){inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);}
     if(peer.accountId && repository){
       try {emit(ws,{type:"account_ready",characters:await repository.listCharacters(peer.accountId)})}
@@ -390,7 +426,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(peer.homePhase||["home_enter","guild_hall_enter","home_input","home_leave"].includes(msg.type)){await handleHome(ws,peer,msg,now);return}
    peer.worldRequests=(peer.worldRequests||0)+1;worldRequest=true;
    if(peer.accountId&&repository&&!peer.characterId&&
-      ["input","position","encounter_strike","encounter_skill","encounter_support","world_interact","chat","party_invite","party_accept","appearance","save_get","save_put"].includes(msg.type)){
+      ["input","position","encounter_strike","encounter_skill","encounter_support","world_interact","chat","who","lfg","title","away","party_invite","party_accept","party_decline","party_kick","party_promote","party_ready_check","duel","inspect","appearance","save_get","save_put"].includes(msg.type)){
     emit(ws,{type:"error",code:"character_selection_required"});return;
    }
    if(msg.type==="lebellia_get"){
@@ -412,7 +448,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(typeof msg.type==="string"&&(msg.type.startsWith("economy_")||msg.type.startsWith("trade_"))){
     if(await economyController.handle(ws,peer,msg))return;
    }
-   if(typeof msg.type==="string"&&msg.type.startsWith("social_")){
+   if(typeof msg.type==="string"&&(msg.type.startsWith("social_")||msg.type.startsWith("mail_")||msg.type==="guild_presence")){
     if(await socialController.handle(ws,peer,msg))return;
    }
    if(typeof msg.type==="string"&&msg.type.startsWith("living_")){
@@ -423,7 +459,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     if(peer.accountId&&repository&&!loadoutFor(peer).ready){emit(ws,{type:"error",code:"loadout_not_ready"});return;}
     if(peer.inst.dungeons.handle(ws,peer,msg))return;
    }
-   if(peer.inst.dungeons.locked(peer)&&["encounter_strike","encounter_skill","encounter_support","world_interact","party_invite","party_accept","party_leave"].includes(msg.type)){emit(ws,{type:"error",code:"dungeon_active"});return;}
+   if(peer.inst.dungeons.locked(peer)&&["encounter_strike","encounter_skill","encounter_support","world_interact","party_invite","party_accept","party_kick","party_promote","party_leave","duel"].includes(msg.type)){emit(ws,{type:"error",code:"dungeon_active"});return;}
    if(msg.type==="chorling_form"){
     if(!peer.chorlingForms||!Chorlings.ready(peer)||peer.pendingCharacter||peer.inst.dungeons.locked(peer)||peer.economyBusy||peer.companionWrite){emit(ws,{type:"error",code:"chorling_unavailable"});return}
     if(Object.keys(msg).some(k=>!["type","companion","awakened"].includes(k))||typeof msg.awakened!=="boolean"||typeof msg.companion!=="string"){emit(ws,{type:"error",code:"chorling_form_invalid"});return}
@@ -480,8 +516,21 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
      emit(otherWs,{type:"player_appearance",id:peer.id,look:appearanceFor(look,other.fieldWardrobe),x:peer.x,z:peer.z});
     return;
    }
-   if(["chat","chat_mute","chat_report"].includes(msg.type)){
-    try{if(peer.inst.social.handle(ws,peer,msg,msg.type==="chat"?await socialBlocks(peer):new Set()))return}
+   if(["chat","chat_mute","chat_report","emote","who","lfg","inspect","title","away"].includes(msg.type)){
+    // Resolve the mute target's account before the session handler runs so
+    // the mute can also persist account-keyed (schema 012; best-effort
+    // until applied, session mute applies either way).
+    const muteTarget=msg.type==="chat_mute"?[...peer.inst.peers.values()].find(q=>q.joined&&q.id===msg.target_id):null;
+    try{if(peer.inst.social.handle(ws,peer,msg)){
+     if(muteTarget?.accountId&&peer.accountId&&peer.muted?.has(msg.target_id)===(msg.muted!==false)&&typeof repository?.social?.setMute==="function")
+      void repository.social.setMute(peer.accountId,muteTarget.accountId,msg.muted!==false).catch(()=>{});
+     // Keep the panel ignore list in step with /mute and /unmute.
+     if(muteTarget?.accountId&&peer.muted?.has(msg.target_id)===(msg.muted!==false)){
+      if(!peer.ignoreHandles)peer.ignoreHandles=new Map();
+      if(msg.muted!==false)peer.ignoreHandles.set(muteTarget.accountId,muteTarget.name);
+      else peer.ignoreHandles.delete(muteTarget.accountId);
+     }
+     return}}
     catch{emit(ws,{type:"error",code:"social_storage_unavailable"});return}
    }
    if(["reedmarsh","willowmere_fen","lebellia"].includes(peer.inst.map)&&["encounter_strike","encounter_skill","encounter_support"].includes(msg.type)){emit(ws,{type:"error",code:"event_not_in_region"});return;}
@@ -490,10 +539,13 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(["encounter_strike","encounter_skill","encounter_support"].includes(msg.type)&&peer.accountId&&repository&&!loadoutFor(peer).ready){emit(ws,{type:"error",code:"loadout_not_ready"});return;}
    if(["encounter_strike","encounter_skill","encounter_support"].includes(msg.type) && peer.inst.encounter.handle(ws,peer,msg))return;
    if(msg.type==="world_interact" && peer.inst.interactables.handle(ws,peer,msg))return;
-   if(["party_invite","party_accept","party_leave"].includes(msg.type)){
-    try{if(peer.inst.parties.handle(ws,peer,msg,msg.type==="party_leave"?new Set():await socialBlocks(peer)))return}
+   if(["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check"].includes(msg.type)){
+    try{if(peer.inst.parties.handle(ws,peer,msg,["party_invite","party_accept"].includes(msg.type)?await socialBlocks(peer):new Set())){
+     if(peer.partyId)lfgBoard.delete(peer.id); // joining a party ends the search
+     return}}
     catch{emit(ws,{type:"error",code:"social_storage_unavailable"});return}
    }
+   if(msg.type==="duel"){peer.inst.duel.handle(ws,peer,msg);return;}
    if(msg.type==="save_get" || msg.type==="save_put"){
     if(!repository || !peer.accountId || !peer.characterId){emit(ws,{type:"error",code:"account_required"});return}
     if(peer.pendingSave)return;
@@ -549,12 +601,15 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
        const inst=peer.inst;
        const previouslySelected=Boolean(peer.characterId);
-       economyController.disconnect(peer);
+       if(peer.partyId&&(previouslySelected&&peer.characterId!==char.character_id||peer.seatCharacterId&&peer.seatCharacterId!==char.character_id))
+        peer.inst.parties.leave(ws,peer);
+       peer.seatCharacterId=null;lfgBoard.delete(peer.id);
+       economyController.disconnect(peer);inst.duel.onCharacterSwitch(peer);
        inst.interactables.onCharacterSwitch(peer);
        inst.encounter.onCharacterSwitch(peer);inst.living.remove(peer);if(previouslySelected&&peer.characterId!==char.character_id)inst.dungeons.onSwitch(peer);
        underrootCandidate?.forget?.(peer);
        peer.selectionEpoch=(peer.selectionEpoch||0)+1;
-       peer.trialProgress=null;peer.progressionCharacterId=null;peer.progressionEpoch=null;
+       peer.trialProgress=null;peer.progressionCharacterId=null;peer.progressionEpoch=null;peer.titleId=null;peer.awayMessage=null;peer.lastAwayAt=0;
        peer.companion="";peer.lastCompanionAppearance=0;peer.characterId=char.character_id;peer.name=char.handle;peer.classId=char.calling;peer.look=sanitizeLook(null,char.calling);
        peer.mode="input_v1";peer.x=savedX;peer.z=savedZ;
        peer.dx=0;peer.dz=0;peer.seq=-1;peer.lastIntentAt=0;peer.lastSaved=Date.now();
@@ -565,8 +620,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        emit(ws,{type:"character_selected",character:{...char,region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
        await inst.progression.onCharacterSelected(ws,peer);
        inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);
-       try{inst.social.onJoin(ws,peer,await socialBlocks(peer))}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
+       try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
        if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
+       socialController.presenceJoin(ws,peer);
        peer.settlementRevision=-1;
        moveNotice(ws,peer);
        // Existing viewers need an avatar refresh only when switching characters;
@@ -607,14 +663,16 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    }catch{emit(ws,{type:"error",code:"world_request_unavailable"});}
    finally{if(worldRequest)peer.worldRequests--}
   });
-  ws.on("close",()=>{
+  ws.on("close",code=>{
+   if(peer.id)lfgBoard.delete(peer.id); // listings never outlive the session
+   socialController.presenceLeave(peer);
    underrootCandidate?.forget?.(peer);
    if(homes&&peer.homePhase)void homes.leave(ws);
    transport.remove(ws);if(peer.reserved&&reservations.get(peer.reserved)===peer)reservations.delete(peer.reserved);
    economyController.disconnect(peer);
    const inst=peer.inst;
    if(inst&&peer.joined)checkpoint(ws,peer,inst,true);
-   if(inst&&inst.peers.has(ws)){inst.parties.onDisconnect(ws,peer);inst.interactables.onDisconnect(ws,peer);inst.encounter.onDisconnect(peer);inst.dungeons.onDisconnect(peer);inst.living.remove(peer)}
+   if(inst&&inst.peers.has(ws)){inst.parties.onDisconnect(ws,peer,{grace:![1000,1005,1008,1009].includes(code)});inst.duel.onDisconnect(peer);inst.interactables.onDisconnect(ws,peer);inst.encounter.onDisconnect(peer);inst.dungeons.onDisconnect(peer);inst.living.remove(peer)}
    clearTimeout(timeout);everyone.delete(ws);
    if(inst){
     inst.peers.delete(ws);

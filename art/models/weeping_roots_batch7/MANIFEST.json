@@ -1,0 +1,259 @@
+{
+  "kit": "weeping_roots_batch7",
+  "generator": "tools/build_weeping_roots_batch7.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "root_arch_drip_chimes",
+      "tris": 668,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        3.195,
+        1.98,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.581,
+        0.0,
+        -0.95
+      ],
+      "bytes": 62104,
+      "description": "Root arch drip chimes: walk-under root arch hung with four brass rain chimes and falling droplets over stepping stones, lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "rain_mirror_stone_circle",
+      "tris": 562,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.44,
+        0.744,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 55312,
+      "description": "Rain mirror stone circle: still puddle mirror ringed by seven wet mossy stones with rain rings, lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "moss_bell_post_pair",
+      "tris": 724,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.534,
+        1.885,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.241,
+        0.0,
+        -0.95
+      ],
+      "bytes": 70092,
+      "description": "Moss bell post pair: two posts each holding a moss-wrapped quiet bell over a shared drip basin (Quiet Chorus hint, no reveal), lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "salamander_ember_rain_shelf",
+      "tris": 680,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.44,
+        1.055,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.95
+      ],
+      "bytes": 73272,
+      "description": "Salamander ember rain shelf: russet salamander warming on a stone shelf lined with ember stones under fern shade, whisper chain warm link, lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "root_gutter_barrel_row",
+      "tris": 820,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.674,
+        1.76,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 76480,
+      "description": "Root gutter barrel row: three rain barrels filling under a hollow root gutter with drip chains and a crate of blank labels, lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "root_bridge_plank_span",
+      "tris": 540,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.954,
+        1.0,
+        2.3
+      ],
+      "aabb_min_godot": [
+        -1.441,
+        0.0,
+        -1.25
+      ],
+      "bytes": 52860,
+      "description": "Root bridge plank span: plank span with root rails crossing a rain pool, moss on the posts, lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "dripping_fern_crown_cluster",
+      "tris": 936,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.853,
+        1.028,
+        1.975
+      ],
+      "aabb_min_godot": [
+        -1.375,
+        0.0,
+        -1.025
+      ],
+      "bytes": 95228,
+      "description": "Dripping fern crown cluster: three fern crowns shedding droplets over a puddle, lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "hollow_log_rain_shelter",
+      "tris": 540,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.754,
+        1.503,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.341,
+        0.0,
+        -0.95
+      ],
+      "bytes": 51836,
+      "description": "Hollow log rain shelter: great mossy hollow log with a dry cushion in its mouth and a rain chain dripping into a basin, lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "stepping_root_disc_path",
+      "tris": 680,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.603,
+        0.744,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.292,
+        0.0,
+        -0.95
+      ],
+      "bytes": 65260,
+      "description": "Stepping root disc path: five pale root discs stepping between puddles and glowcaps, lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "lantern_root_cradle",
+      "tris": 602,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.316,
+        1.842,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 58052,
+      "description": "Lantern root cradle: root arms cradling a big lit lantern over a stump with a drip basin (chapter ends on a light), lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "chorling_rain_bough_perch",
+      "tris": 492,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.316,
+        2.13,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.191,
+        0.0,
+        -0.95
+      ],
+      "bytes": 50144,
+      "description": "Chorling rain bough perch: open leaning bough perch with cushion and warm song-light, droplet beads (never caged, no door, no bars), lit lantern",
+      "kit": "weeping_roots_batch7"
+    },
+    {
+      "id": "blank_root_waymarker",
+      "tris": 504,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch7Vertex"
+      ],
+      "size_m": [
+        2.304,
+        1.9,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.141,
+        0.0,
+        -0.95
+      ],
+      "bytes": 49236,
+      "description": "Blank root waymarker: root post with two blank boards, moss cap and rain chain, nothing written, lit lantern",
+      "kit": "weeping_roots_batch7"
+    }
+  ]
+}

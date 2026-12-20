@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/fox_rowan_body.png-6869d5c6ae8772e6c4098a2658
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

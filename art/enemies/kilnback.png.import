@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/kilnback.png-661bf2df58f2d41bcf5d110267f87cc0
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

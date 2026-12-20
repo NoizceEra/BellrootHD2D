@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/melee_antlers.png-59ca17be7123215f5de51299792
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

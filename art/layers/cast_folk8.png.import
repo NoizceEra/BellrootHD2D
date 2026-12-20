@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_folk8.png-21ce6ac11827e1b7a9b75852ee2896
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

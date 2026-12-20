@@ -10,7 +10,7 @@ func _initialize():
         var v: Vector2 = FACING_VECTORS[i]
         if posmod(roundi((PI / 2.0 - v.angle()) / (PI / 4.0)), 8) != i:
             push_error("Facing contract failed")
-            quit(3)
+            quit(1)
             return
     for id in IDS:
         var path: String = "res://art/enemies/" + id + ".png"

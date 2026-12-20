@@ -1,0 +1,1386 @@
+# Agent coordination — read before claiming work
+
+All agents (Ember lanes + studio agent) coordinate through GitHub: main is truth,
+open PRs are claims. Before starting a slice: `git fetch`, `gh pr list`, check
+recent main commits. Never touch files claimed by an open PR. Push branches
+early; merge on green (selftest 0 failures); delete merged branches.
+
+## Ember lanes (every 30 min, offset)
+- Assets :15/:45 — ember/foundry-* — kits, population, decoration
+- Placement/Perf :22/:52 — ember/placement-* — kit placement, baking, weight
+- Story :00/:30 — ember/story-* — sequential backlog scenes
+- QA/Systems :07/:37 — ember/qa-* — C04 perf, C02 web IV–V, selftest
+- Multiplayer/MMORPG — ember/multiplayer-* — shared world, parties max 4,
+  proximity EXP/loot + chat, recipes/crafting, AOI/stability (owner
+  mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
+
+## Shared state (2026-12-18)
+- Main through #296 as of 2026-12-19 00:46 MST retro (snapshot is
+  retro-owned, refreshed every 2h; lanes append queue lines, do
+  not edit this snapshot; quote snapshot numbers ONLY with this
+  as-of PR — they rot within hours at current merge rate).
+  Placement 665/665 (100%), interiors 83/83, raw-load census 0,
+  smoke files 446 (floor = actual, tightened 445->446 this
+  retro), kit avg 45.3KB/918 tris (ratchet maxima 46354B/918).
+  Draw calls: Fogwood 509 verified (#289; ledger 468) after
+  profile-first fix #284 (1035->514) — weakest dimension rotated
+  to roots 1344 / orchard 1150 (#294, combined re-measure with
+  #292 scatter collapse still owed) vs 400 budget. Systems
+  ~72%/120% est. (still no denominator — QA lane owns basis
+  audit by next retro), Multi ~72% est. merged-not-live
+  (recipe toast #291, invite lifecycle #293; bellroot.fun deploy
+  still blocked on Vercel quota #231, retry ~Dec 19 20:00 MST).
+  Known-red: m32_social_ui_smoke "friend and guild rows" fails on
+  clean main (noted #293) — name it separately in gate reports,
+  never fold into "green", MP lane owns fix/quarantine. Older
+  counts below are history, not current state.
+- lodge_interiors kit built AND placed in-room (#150): 12 props,
+  2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
+  specific; lodges no longer thin. Lean kit (avg 55.9KB/565 tris)
+  pulled kit avg bytes back under the ratchet ledger max.
+- hinterland_interiors batch 1 built AND placed in-room: 12 props,
+  2 resident-trade props each in bramble_cabin/clover_pavilion/
+  oldroot_shrine/moonreed_hut/shellsong_vault/tideglass_lodge
+  (thin hinterland enrichment; lean avg 46.0KB/461 tris).
+- hinterland_interiors_b2 built AND placed in-room: 12 props,
+  4 resident-trade props each in aether_windhouse (Cirrus
+  sailwright) / starweft_lens (Vesper sky observer) / nimbus_camp
+  (Lark cartographer), lean avg 46.9KB/467 tris. Thin-room
+  enrichment queue complete: 9/9 hinterland resident rooms.
+  Kit audit after batch 2 + picture_book placed (#163) +
+  plains_outerwatch placed (#169) + storm_crown batch 2 placed
+  (Ember assets, 12 props east of the Storm Crown cross road):
+  437/521 props placed (84%, incl. lumenwater_silt,
+  rimeshelf batch 2, underroot_brass and orchard batch 2
+  placed).
+  Next assets slice: exterior
+  placement queue kit or next Foundry kit; keep alternating
+  interior audit for generic/repeated rooms.
+- Placement queue: empty (vfx placed #243, animated 22:53 wave).
+  (open_sky_bridge #129 placed at Great Plains bridgehead;
+  willowmere_batch2 #230 placed in Reedmarsh south marsh).
+  Placed: icons (#96), lebellia_charter (#93), lebellia_post (#105),
+  lebellia_archive (#114), northwatch (#117), chimecross_interiors
+  (#121, inside rooms), bell_tower_drought (#127, tower yard ring),
+  willowmere_interiors (#133, inside 6 rooms, 2 props each),
+  cloudgrove_interiors (#138, inside 9 rooms),
+  lodge_interiors (#150, inside 6 lodge rooms, 2 props each),
+  eastern_waystation (#143, Windgrass SE terrace + north roadside),
+  cloudgrove_interiors_b2 + sunleaf_satellites (this PR, 24 props
+  inside the final 9 rooms).
+  chimecross_market placed (12 props, village market green +
+  north garden wall), plains_outerwatch placed (12 props, Great
+  Plains Outer Watch: road arch west gate, SW rest camp, NE
+  bridgehead; arch feet colliders now rotate with yaw in
+  story_kit_props), lumenwater_silt placed (12 props, Underroot
+  Lumenwater: accord NW, lecterns E of spring, shelves/rack NE,
+  perch/pipe SW, pool/wheel SE; smoke 484/0), underroot_brass
+  placed (12 props across 7 Chapter IV Underroot regions:
+  archive cradle/panel/valve, annex shelf arch, vault lantern
+  row + promise plinth, refuge table + machine bench, landing
+  muffled-bell post, accord planter + open perch, lumenwater
+  glow basin; max 3/region streamed, smoke 303/0),
+  orchard_boughs_batch2 placed (12 props in Orchard Boughs:
+  blossom arch straddling cross road north end, north
+  festival/work row, east market weigh/sorting, south cozy
+  pie/wheelbarrow/cider/swing/fox stump; smoke 981/0).
+  hollow_hand placed (12 props across 6 Chapter IV regions,
+  #196), rootside_refuge placed (12 props in Rootside Refuge:
+  north backdrop bunk/sconces, west tool wall/cloak rack, east
+  cellar shelves/lumen barrel, south commons long table/soup
+  hearth/rest mat/Preserve-Share table/notice pegboard/Chorling
+  perch; smoke 570/0; Refuge is a streamed region, Inside stays
+  83/83).
+  weeping_roots_batch2 placed (12 props in Weeping Roots:
+  north tall row reading nook/moss lanterns/message board/drip
+  arch/rain gauge/cellar hatch, south cozy puddle stones/leaf
+  bench/spore lamps/root bridge/fern planters/Chorling rain
+  swing; smoke 688/0).
+  wardrobe placed (12 props inside 6 Chimecross dressing rooms,
+  2 each: sunleaf_tailor cloak rack + festival sash, inn rain
+  cape + boots, store hat stand + scarf carousel,
+  bellkeeper_cottage Chorling cloak perch + glove tree, brewery
+  apron rail + mitten basket, mill belt table + shawl frame;
+  room-streamed, smoke 292/0).
+  four_bells_homecoming placed (12 props in Chimecross: SW
+  celebration green outside Roots Gate west of mill pond with
+  chorus risers/bell stands centrepiece/stepping stones, garland
+  arch over west arrival path, lantern choir perch + polishing
+  bench west, feast table north garden, banner poles + lantern
+  ring north square, memory tree + root-heart north garden quiet
+  corners, Chorling chorus perch outside north wall; clear of
+  wren_epilogue nook #212; smoke 837/0).
+  open_sky_bridge placed (12 props in Great Plains east
+  bridgehead: wide deck + answering pylon + rail lantern post
+  + dawn beacon north skyline, horizon other-trees + floating
+  islet north edge, three ally standards + open Chorling perch
+  + planter barricade + bell-defence chime frame south-east
+  muster green; bridge-defence prompt/road/east gate clear;
+  smoke 467/0).
+  willowmere_batch2 placed (12 props in Reedmarsh south marsh:
+  turtle/frog-choir/dock on west pond shores, moss bell buoy on
+  middle pond, heron perch east pond, open Chorling swing east
+  bank, bench/weaver/peat-tea west-bank group, lantern row east
+  of cross road, dew gate west threshold + owl arch east
+  threshold feet-only; roads/waystone/door/spawns clear;
+  smoke 597/0).
+  fogwood_batch3 placed (12 props in Fogwood: north tall
+  row dew gate/reading nook/spore cluster/moss bell arch/
+  mist frame/open Chorling perch, south low row puddle
+  basin/signpost/tea table/frog choir/reeds/buoy post;
+  roads/pond/wave1/wave2 clear, feet-only arch colliders,
+  no new lights; smoke 573/0).
+  Kit audit 2026-12-18: 545/557 props placed (98%, after
+  willowmere_batch2 #238 + fogwood_batch3); vfx placed #243
+  (557/557 then; ledger now 593 kit GLBs, placement 100%).
+  Next placement: vfx anchor/animate (not frozen scenery),
+  alternating interior audit (Inside 83/83).
+  Placement/perf 2026-12-18 21:22: settlement attach families
+  (town_daily_life/hamlet_gardens/regional_festivals/
+  settlement_quiet_corner/town_commons/town_domestic_courts/
+  lebellia_ward_life) wrapper meshes range-culled 62m/40m Lite
+  (+6 margin); 295 meshes in smoke census, census floor 65->80.
+  Interior thin-room audit same wave: no generic-only rooms
+  (83/83 defensible); thinnest = 1 bespoke GLB: smithy,
+  dewdrift, cloudbell, throne, driftglass, moonweave_reading,
+  silverwind_herbarium, bramble/sky/fen rootways. Next interior
+  slice: Cloudgrove six (dewdrift/cloudbell/throne/driftglass/
+  moonweave_reading/silverwind_herbarium) +2 area props each —
+  no unplaced GLBs exist, so new cloudgrove_interiors_b3 kit or
+  second-instance regional GLBs; rootways after.
+  CLAIM 2026-12-18 21:52 placement: smithy + bramble/sky/fen
+  rootways +2 second-instance area props each (thin-room file);
+  Cloudgrove six claimed by assets cloudgrove_b3, untouched.
+  Placement/perf 2026-12-18 21:52: smithy (bell mould rack +
+  polishing bench) and bramble/sky/fen rootways (endpoint-trade
+  pairs) enriched +2 each via scripts/thin_room_interior_props.gd;
+  Inside stays 83/83, thinnest remaining = Cloudgrove six (assets
+  b3 in flight). Next perf slice: settlement_fauna range cull
+  (15-21 meshes/region, named root, merge-safe; hinterland_
+  merchants wrappers are dead code, nothing to cull there).
+  Placement/perf 2026-12-18 22:22: settlement_fauna critter parts
+  range-culled 48m/32m Lite (+6; <0.4m, animate only within 25m),
+  15-21 meshes/region std, census floor 82->83. Next: vfx kit
+  anchor/animate (only unplaced kit, 12/12) alternating interior
+  audit; Cloudgrove six landed b3 (#257), thinnest re-audit due.
+  CLAIM 2026-12-18 22:53 placement: vfx anchor motion (12 placed
+  #243, static) — slow Y spin + base pulse driver, reduced-motion
+  + range gated; scenery.gd VFX rows + new driver + smoke.
+  Placement/perf 2026-12-18 22:53: all 12 vfx anchors animated via
+  scripts/vfx_anchor_motion.gd (spin 0.10-0.35 rad/s, lantern sway,
+  +-3.5% base pulse; reduced-motion reset, frozen past 64m, Lite
+  tick 0.125s; transform-only, no new draws/lights). Anchor fixes:
+  ember swirl off forge heart -> (189,10.5), lantern halo off
+  river -> (4,-13). Interior thin-room re-audit same wave (PLAN
+  GLB census, 140 instances/51 rooms): no 1-GLB rooms remain;
+  thinnest = 2 GLBs x27 (lodges 6, Lebellia civic b2 6, Willowmere
+  6, hinterland 6, Cloudgrove perch/kitefen/zephyr); observatory +
+  posthouse 0 PLAN GLBs (record/furniture only). Next interior
+  slice: observatory/posthouse/perch/kitefen/zephyr +2 second
+  instances each via thin_room_interior_props.gd; then lodges
+  batch. Inside stays 83/83.
+  Duplicate Ember rimeshelf placement (timed-out 17:00 run)
+  was NOT landed over #184; patch archived in Ember goal
+  hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
+- PR #44 checked 2026-12-18: distinct civic props, zero path overlap
+  with lebellia_archive kit; still unplaced, bloom cart 456KB needs perf review.
+- Story bible: PR #43. Perf long pole ~42%; texture compression is top win.
+- QA: run_smokes exit-2 SKIP hole closed; web vfx essential set is explicit
+  (tools/export_filter_audit.py, 25 effects/13.6MiB); 11 dead ambience OGGs
+  excluded (2.36MiB). rootwild (151/0) + lebellia_arrival_film (16/16)
+  repaired; scenery.mesh_of null-colour guard (was 33 SCRIPT ERRORs/run).
+  sky_isles repaired (724/0): story-kit hook (#56) wrapper was unknown to
+  the smoke (budget 7/14, story branch 6 lite/12 std rim props); Dec 17
+  satellite failures were a separate real bug already fixed in 0725389d.
+  Texture payload: lossy/VRAM measured and rejected (lossless .ctex
+  already beats WebP q85 for capital_pixel/enemies/heroes); 85
+  byte-identical art/layers sheets now ship once via look.gd
+  LAYER_ALIASES + preset exclusions (~3.4 MiB .ctex), guarded by
+  export_filter_audit. lebellia_royal_wardrobe_smoke repaired (674/0):
+  rat guard intentionally resolves to the Blender-baked
+  capital_pixel/roam_lebellia_guard_rat atlas (800x640, 10 cols clamped),
+  smoke now expects that contract like lebellia_rat_bake_smoke (3383/0).
+  capital_pixel/underroot .import pinned (216 sidecars: 128+87 PNG +
+  quiet_roots.ogg, uniform lossless/no-mip, UIDs unique);
+  export_filter_audit guards both dirs. All shipped PNGs now pinned:
+  last 512 sidecars (storybook 220, icons 74, layers 71, enemies 25,
+  heroes 21, crownlands 27, rest scattered; field_wardrobe +
+  capital_species_3d are web-excluded, not shipped) uniform
+  lossless/no-mip, UIDs unique; export_filter_audit now fails any
+  shipped PNG missing a sidecar or gaining mipmaps (1417/1417).
+  All shipped audio now pinned: last 89 sidecars (45 WAV + 44 OGG
+  of 98 shipped; 11 dead ambience + living_world/audio excluded)
+  uniform defaults (WAV compress/mode=2 + loop_mode=0, OGG
+  loop=false, runtime looping in sfx.gd), UIDs unique;
+  export_filter_audit fails any shipped WAV/OGG missing a sidecar
+  or drifting (98/98, 18/18 tests).
+  All shipped GLBs now pinned: last 389 sidecars (of 928 shipped,
+  all outside art/models/; 123 excluded capital_species_3d +
+  living_world/models need none) Godot-generated, params identical
+  to the 511 tracked art/models sidecars, UIDs unique;
+  export_filter_audit fails any shipped GLB missing a sidecar or
+  drifting from generate_lods/create_shadow_meshes/animation
+  import (928/928, 21/21 tests). Every shipped asset class (PNG,
+  audio, GLB) now has a tracked .import.
+  All shipped fonts now pinned: last 3 sidecars (Briarhand-Bold/
+  Regular + _base_regular; 5/5 shipped TTFs uniform antialiasing/
+  hinting/subpixel/compress, no MSDF, UIDs unique);
+  export_filter_audit fails any shipped TTF missing a sidecar or
+  drifting (24/24 tests). Source-only _base_bold.ttf excluded
+  from web preset (-113,916 dead bytes; build_briarhand.py reads
+  it from disk); art/fonts/OFL.txt include-filtered so the licence
+  ships. Audit also caught orchard_boughs_batch2 merged without
+  GLB sidecars: 12 Godot-generated sidecars pinned (952/952).
+  Every importable shipped class (PNG/audio/GLB/TTF) now pinned.
+  C02 gate analysis 2026-12-18: Ch IV-V hard-gated native-QA-only
+  (routes.gd/great_plains_story.gd web ban + isolated save root);
+  8 raw load_from_file(globalize_path) sites break in any export;
+  art/underroot ships dead under all_resources. Hushbell raw
+  loads -> ResourceLoader (tex() was a live web bug: Plains rooms
+  rendered flat tint; echo sprite shared one texture now) +
+  shrink-only raw-load census in export_filter_audit. Census
+  6 -> 2 (2026-12-18 QA): enemy deep+regional sheets, arsenal
+  icons, deep_regions art -> ResourceLoader (standard shares the
+  imported texture, Lite resizes a get_image() copy; missing deep
+  sheet falls back to imp); raw_load_resource_smoke 35/0 standard
+  + Lite. Census 2 -> 0 (2026-12-18 QA): journey ogg via
+  ResourceLoader duplicated before loop=true (shared cached stream
+  stays loop=false, smoke-asserted), online_visual pre-import raw
+  fallback deleted (pinned imports; null = missing sheet warning);
+  RAW_LOAD_ALLOWLIST empty, any new raw load fails the audit;
+  raw_load_resource_smoke 39/0, underroot_journey 391/0. No raw
+  filesystem asset loads remain in scripts/; no gate flips without
+  owner call.
+  Dead payload excluded (2026-12-18 QA): cloudgrove_scholars GLBs
+  (2.49 MiB, no loader), scorpion/treant/yeti sheets (0.40, no kind
+  ids), turtle festival/rain sheets (0.23, missed owl twins) =
+  3.12 MiB out of the web bundle; DEAD_EXCLUDED in
+  export_filter_audit fails if an exclusion drops or a token
+  reappears in scripts/ (32/32 tests). Shipped now 1411 PNG /
+  956 GLB. NOT excluded: art/underroot 4.07 MiB (web-gated Ch IV-V;
+  C02 flip is owner call, needs it shipped) and 5 unplaced kits
+  3.42 MiB (placement queue; exclusion risks silent vanish).
+  C02 gate analysis 2026-12-18: Ch IV-V triple-locked native-QA
+  (routes/plains web bans + charter preview + save-strip); smallest
+  safe next slice = single campaign_enabled() policy predicate,
+  zero behavior change, flip stays one owner line.
+  Next QA: campaign_enabled() predicate / texture compression.
+  Post-C02-flip audit 2026-12-18 (QA): no excluded-but-needed campaign
+  assets in web preset (499 script literals + dynamic constructions
+  checked); shared_encounter_view deep-foe art now via
+  campaign_policy.deep_combat_enabled(). Stale-smoke repair: bark/
+  hidden-places/root-network LIST==53 -> append-only >=53 (now 83),
+  MockPlayer gained class_id/level/build (trial sync SCRIPT ERRORs).
+  Draw-call re-measure needs non-headless --shot --fogwood (no headless
+  tool; opt lane census #227 covers it). hinterland_environment_smoke
+  repaired (152/0): Willowmere districts assert bespoke marsh
+  centrepieces (moon_basin/shell_cairn/mirror_pool) + heritage skipped,
+  not shared district props. Dead hero variants excluded (QA
+  2026-12-18): 10 unwired beetle_brindle/mouse_tuck/
+  salamander_marl base+wearable sheets, 1.05 MiB, DEAD_EXCLUDED
+  (exact patterns, never species wildcards -- plain sheets live;
+  _base sheets still read by dev render tooling, keep in repo) +
+  owl_archivist_festival guarded. Census guards extended:
+  shipped art/heroes sheet named in no script/content JSON fails;
+  REQUIRED_INCLUDES fails if content/vfx JSON or OFL.txt include
+  drops/matches nothing (web-only silent break). Raw-buffer
+  census closed (QA 2026-12-18): only 2 load_png_from_buffer
+  sites in scripts/ (look.gd wardrobe, pixelfx.gd ambient VFX),
+  both reading runtime-mounted optional packs under
+  res://bellroot_optional/ (raw PNGs in downloaded .pck, no
+  imported resource; look.gd regional sheets native-only behind
+  not OS.has_feature("web"), ResourceLoader on web) -- web-safe
+  by design, graceful absence unmounted. RAW_BUFFER_ALLOWLIST
+  shrink-only census (4 tokens/2 files) + guard invariants in
+  export_filter_audit fail any new raw-buffer load, optional
+  prefix leaving bellroot_optional/, or native-only gate drop.
+  Non-importable classes guarded (QA 2026-12-18): OGV arrival
+  film + 5 baked .res + fonts source-only exact-path allowlist
+  (stale/unreferenced entries fail; .res BAKED loader pattern
+  guard-checked); shipped JSON/TXT must match include_filter.
+  103 dead provenance JSONs (96 manifests + ambience/civic
+  reports + hero manifests, 0.48 MiB) excluded by pattern --
+  new kits' MANIFEST.json stays out automatically, do not
+  re-include; 2 dead content JSONs (lebellia_armory,
+  lebellia_citizen_variants) DEAD_EXCLUDED; discord-bot/* +
+  vercel.json excluded (root JSON defaulted in too). Audit
+  48/48 tests. Every shipped class now classified.
+  Next QA: orchard/roots draw-call slice (2338/1983 vs 400
+  budget, #255; only Fogwood in ledger) / systems % basis
+  audit (~71% has no denominator).
+  Orchard/roots draw slice done (QA 2026-12-18): _prop GLBs were
+  multi-node unculled (fruit_tree 75 nodes/7 mats, arch 72/4,
+  bell_tower 97/8); StaticBatch.merged_prop_mesh joins opaque prop
+  GLBs to one surface/material (cached/shared, refuses scripted/
+  transparent scenes), _prop range-culls 58m+6 (bell tower far
+  exempt). Runtime --shot: orchard draws 2340 -> 1278 (-45%),
+  roots 1444 (was 1983 at #255); still >400 budget. New
+  tools/draw_spot_census.gd breaks a spot down by family/band.
+  Next QA: Fogwood profile breakdown (1035) via draw_spot_census
+  / systems % basis audit.
+  Fogwood profile done (QA 2026-12-18): census family attribution
+  fixed (mesh-path families, AABB frustum, authored viewport,
+  teleport streaming snap). Fogwood runtime 514 draws/179556 prims
+  (ledger max 1035 -> 514; #277 join had halved it). Far-unculled
+  breakdown found region_vistas scenic models = last raw multi-node
+  GLB placer (36 models, arch 72 nodes x2, unculled/shadow-on);
+  now joined + 58m+6 cull + shadow off, smoke 249/0, census floors
+  92/112. Roots 1444/745k prims, orchard 1278/707k unchanged.
+  Systems % audit: no denominator (seed 60); honest Perf index
+  mean min(120,120*400/draws) over frozen spots ~= 39/120.
+  Next QA: roots/orchard prims (flora MultiMesh tri count) /
+  pre-foundry scatter surface collapse in mesh_of (willow 5->2).
+  Scatter slice done (QA 2026-12-18): mesh_of collapses pre-foundry
+  non-emissive surfaces into one vertex-colour surface (willow 5->2,
+  fern/mossy_rock 2->1, great_trunk 4->2, windmill 5->2; emissive
+  verbatim — StandardMaterial cannot emit from vertex colour;
+  import-generated tangents must be preserved or collapse bails).
+  Flowers rebuilt lean 1064 -> 350 tris (disc/eye/leaf heads; they
+  were ~75% of roots authored prims with shrooms). Census gains
+  prim attribution. Runtime: roots 1385/594688, orchard
+  1233/456262, fogwood 468/153784; ledger maxima tightened +
+  roots/orchard prim maxima added. Smoke 300/0 + 249/0, selftest
+  609/0. Next QA: lean shroom variant for tiny flora scale (984
+  tris at 0.18-0.38 scale in roots/fogwood) / blossom-gold-snow
+  emissive-leaf merge via shader with dither fade.
+- Every wave reports to owner with pictures + % board. Target 120%.
+
+## Interior audit (2026-12-18, owner mandate: unique area-specific rooms)
+- Inside: 74/83 uniquely dressed (89%) after cloudgrove_interiors
+  placed in perch/dewdrift/cloudbell/kitefen/zephyr/driftglass/
+  moonweave_reading/silverwind_herbarium/throne (all 9 newly
+  counted). Counted: room/region detail layer beyond generic kind
+  furniture.
+- Done: Lebellia 11/11, lodges 6/6 (enriched, lodge_interiors
+  2 keeper-trade props each), bark 9/9,
+  Cloudgrove bespoke 18, hinterland 9 (thin), Chimecross 6/7,
+  Willowmere 6/6.
+- Queue: place cloudgrove_interiors_b2 (guild/reeve/netmender)
+  + sunleaf_satellites (sunleaf_tailor/reedwatch_house/
+  amber_seedbank/bramble_rootway/sky_rootway/fen_rootway);
+  then audit thin hinterland for enrichment.
+- Placement slices alternate interior/exterior until queue clears.
+  Dress inside 12x9 footprint, stream with room, shared vertex-colour
+  material, no new lights, keep entry/rest/counter/chest/inspect spots,
+  NPC discs and camera line clear; room smoke + selftest 0 failures.
+
+## Colour + optimization lane (studio agent, owner request 2026-12-18)
+- `opt/*` branches: vertex-colour/material correctness, shared materials,
+  visibility culling, meshopt/texture/audio weight, draw-call budgets.
+  See docs/COLOR_AND_OPTIMIZATION.md. Foundry kits: colour is COLOR_0-only;
+  scenery.mesh_of() assigns the shared vertex-colour material — new
+  placement paths must do the same (or use lebellia_environment shader).
+
+## Interior queue (owner mandate 2026-12-18)
+- Area-specific interior kits/population at least every other assets
+  slice until all 83 rooms uniquely dressed; no generic copy-paste.
+- Done: chimecross_interiors placed (#121); willowmere_interiors
+  placed inside the six Willowmere rooms (#133);
+  cloudgrove_interiors batch 1 placed (#138) in nine Cloudgrove
+  early sky rooms (guild/reeve/netmender batch 2 kit merged #141).
+  sunleaf_satellites built for sunleaf_tailor/reedwatch_house/
+  amber_seedbank + bramble/sky/fen rootways; batch 2 +
+  sunleaf_satellites placed. Inside audit: 83/83 (100%).
+  Thin-room enrichment: hinterland batch 1 (6 rooms) + batch 2
+  Cloudgrove trio (3 rooms, 4 props each) placed; queue complete.
+  lebellia_civic_interiors_b2 built AND placed in-room (Ember assets
+  21:15): 12 lean props (avg 35.3KB/697 tris), 2 keeper-trade props
+  each in lebellia_court/exchangehall/foundry/conservatory/
+  embassyhall/freighthall; docs/LEBELLIA_CIVIC_INTERIORS_B2_KIT.md.
+  Next interior batch: lebellia civic b3 (observatory + posthouse),
+  alternating exterior/interior audit (Inside 83/83, placement 100%
+  after #243; new kit placed in-slice keeps it 100%).
+  cloudgrove_interiors_b3 built AND placed in-room (Ember assets
+  21:45): 12 lean props (avg 27.2KB/586 tris), 2 area-specific
+  props each in dewdrift/cloudbell/throne/driftglass/
+  moonweave_reading/silverwind_herbarium (thinnest-room audit
+  #252); docs/CLOUDGROVE_INTERIORS_B3_KIT.md. Placement 581/581
+  (100%), Inside 83/83. Next interior slice: rootways
+  bramble/sky/fen + smithy, then lebellia civic b3.
+  CLAIM 2026-12-18 22:15 assets: willowmere_interiors_b2 for the
+  six Willowmere rooms (willow_reedmarket/willow_archive/
+  willow_row_reed/willow_row_heron/willow_quay_hut/
+  willow_sedge_kiosk), next thinnest set at 2 bespoke GLBs each
+  after cloudgrove b3 (#257) + smithy/rootways (#259); 12 new
+  area props built + placed in-room same slice.
+  willowmere_interiors_b2 built AND placed in-room (Ember assets
+  22:15): 12 lean props (avg 29.5KB/593 tris), 2 area-specific
+  props each in the six Willowmere rooms above;
+  docs/WILLOWMERE_INTERIORS_B2_KIT.md. Placement 605/605 (100%),
+  Inside 83/83. Next interior slice: lodge interiors b2 (six
+  lodges at 2 bespoke each) or lebellia civic b3 (observatory +
+  posthouse).
+  CLAIM 2026-12-18 23:01 assets: lodge_interiors_b2 for the six
+  lodges (lodge_marsh/lodge_amber/lodge_glass/lodge_ember/
+  lodge_star/lodge_root), thinnest set at 2 bespoke GLBs each
+  after willowmere b2 (#271); 12 new area props built + placed
+  in-room same slice.
+  lodge_interiors_b2 built AND placed in-room (Ember assets
+  23:01): 12 lean props (avg 28.0KB/559 tris), 2 keeper/guest
+  props each in the six lodges above, south wall flanking entry;
+  docs/LODGE_INTERIORS_B2_KIT.md. Placement 629/629 (100%),
+  Inside 83/83. Next interior slice: lebellia civic b3
+  (observatory + posthouse) or chimecross b2 audit.
+  CLAIM 2026-12-18 23:22 placement: thin-room batch 2 —
+  lebellia_observatory + lebellia_posthouse (0 PLAN GLBs) and
+  perch/kitefen/zephyr (2 each) +2 second-instance area props
+  each via scripts/thin_room_interior_props.gd; no new kit.
+  Placement/perf 2026-12-18 23:22: thin-room batch 2 done —
+  observatory star chart desk + lens telescope, posthouse
+  sorting table + parcel scale counter, perch owl perch
+  cluster + open Chorling perch, kitefen sail pattern frame +
+  wind vane bench, zephyr sky chart easel + lens cradle
+  (10 second-instance props, room-streamed, +2 draws/room,
+  no new bytes/lights). Inside stays 83/83, placement
+  629/629. Next interior slice: chimecross b2 audit or
+  hinterland 2-GLB rooms; civic b3 no longer needed for
+  observatory/posthouse. Next perf: range-cull next family
+  after settlement/fauna (Fogwood = QA claim).
+  CLAIM 2026-12-18 23:25 assets: hinterland_interiors_b3 for
+  the six batch-1 hinterland resident rooms (bramble_cabin/
+  clover_pavilion/oldroot_shrine/moonreed_hut/shellsong_vault/
+  tideglass_lodge), thinnest set at 2 bespoke GLBs each after
+  lodge b2 (#280); 12 new resident-trade props built + placed
+  in-room same slice. Lebellia civic b2 + thin-rooms2 claimed
+  elsewhere, untouched.
+  hinterland_interiors_b3 built AND placed in-room (Ember assets
+  23:25): 12 lean props (avg 26.1KB/500 tris), 2 resident/
+  chorling-trade props each in the six rooms above, south wall
+  flanking entry; docs/HINTERLAND_INTERIORS_B3_KIT.md. Placement
+  641/641 (100%), Inside 83/83. Next interior slice: lebellia
+  civic b3 (observatory + posthouse) or chimecross b2 audit.
+  CLAIM 2026-12-19 00:04 assets: lebellia_civic_interiors_b3
+  for the six batch-2 civic rooms (lebellia_court/
+  lebellia_exchangehall/lebellia_foundry/lebellia_conservatory/
+  lebellia_embassyhall/lebellia_freighthall), 2 bespoke GLBs
+  each; 12 new keeper/inspect-text props built + placed in-room
+  same slice, south wall flanking entry. Observatory/posthouse
+  already dressed by thin-room batch 2, untouched.
+  lebellia_civic_interiors_b3 built AND placed in-room (Ember
+  assets 00:04): 12 lean props (avg 24.6KB/473 tris), 2 keeper/
+  inspect-text props each in the six rooms above, south wall
+  flanking entry; docs/LEBELLIA_CIVIC_INTERIORS_B3_KIT.md.
+  Placement 653/653 (100%), Inside 83/83, smoke 352/0, selftest
+  609/0. Next interior slice: chimecross b2 audit.
+  CLAIM 2026-12-19 00:45 assets: lebellia_civic_interiors_b4
+  for lebellia_hearth/lebellia_guildhall/lebellia_archive, the
+  three capital rooms with zero bespoke GLBs (code furniture
+  only); 12 new keeper props (4 per room) built + placed
+  in-room same slice. Chimecross thin rooms claimed by
+  placement thin-rooms b3, untouched.
+  lebellia_civic_interiors_b4 built AND placed in-room (Ember
+  assets 00:45): 12 lean props (avg 23.4KB/464 tris), 4 keeper/
+  inspect-text props each in lebellia_hearth/lebellia_guildhall/
+  lebellia_archive; docs/LEBELLIA_CIVIC_INTERIORS_B4_KIT.md.
+  Placement 677/677 (100%), Inside 83/83, smoke 458/0, selftest
+  609/0. Next interior slice: chimecross b2 audit (smithy/
+  tailor thinnest) or bark-cavern enrichment.
+  CLAIM 2026-12-19 01:05 placement/perf: hinterland domicile
+  range-cull — 9 resident buildings (91 meshes) in
+  hinterland_architecture.exterior() cull 62m/40m Lite +6,
+  census floor 94->95 + guard, smoke asserts per mesh. Thin-
+  rooms b3 (chimecross) untouched. Next perf: frontier
+  region-root small meshes (Plains/Windgrass) or hushbell
+  Label3D cull; next interior: chimecross b2 audit.
+  Placement/perf 2026-12-19 01:05: domicile cull done —
+  smoke 846/0, selftest 609/0, SCRIPT ERROR 0, census 95/95,
+  shot tools/hinterland_domiciles_shot.gd. Inside 83/83,
+  placement 677/677 held (no new GLBs, no new draws/lights).
+
+## Vercel deploy throttle (owner-approved 2026-12-18)
+- Hourly merges exhausted the free-tier Vercel build rate limit
+  ("Deployment rate limited — retry in 24 hours", 2026-12-18), so
+  Git deploys are now opt-in: `vercel.json` `ignoreCommand` skips
+  the build (exit 0) unless the HEAD commit SUBJECT contains the
+  literal marker `[deploy]`, in which case it builds (exit 1).
+- Waves merge to main freely; merging no longer deploys. To ship a
+  batch release, land a commit whose subject contains `[deploy]`
+  (e.g. `Release: batch wave merges [deploy]`) — an empty commit is
+  fine. Only the subject line counts, so mentioning the marker in a
+  PR body/commit body does not trigger a build.
+- Batch releases: prefer one `[deploy]` commit per play session/day
+  over per-wave deploys to conserve the build quota.
+
+## Recursive improvement ratchet (owner request 2026-12-18, all lanes)
+- Every wave (Ember + studio): measure vs `docs/quality-ledger.json`
+  (`python3 tools/quality_ratchet.py`), improve the lowest-scoring
+  dimension or any regression beyond new content, lock the gain with
+  a smoke/audit, update the ledger (`--update` + history entry).
+  Full loop: `docs/RECURSIVE_IMPROVEMENT.md`.
+- Merge rule: no silent regression of a tracked metric — explicit
+  regression note in PR + ledger history, or it does not merge.
+- Weakest at seed: draw calls (Fogwood 1042 vs 400 budget), systems
+  ~60%/120%, placement coverage 66%.
+
+## Multiplayer lane queue (2026-12-18)
+- Done: party proximity EXP/loot sharing on encounter defeat — reward only
+  within 22u of the server-side defeat point (Nearby-chat radius), anchored
+  by a contributor active within 30s; nearby party members (max 4) share,
+  far/stale/AFK contributors and far party members get nothing. Defeat
+  context is required by awardDefeat so proximity cannot be bypassed.
+- Live alpha verified 2026-12-18 19:06 MST: Render bellroot-coop-alpha
+  deployed main 6c26b0f2 (dep-dciuckgn74is73a1crtg), /health 200 with
+  matching commit, PUBLIC_WORLD_ENABLED=true with OIDC + DATABASE_URL
+  wired (welcome features include oidc_identity_v1/character_storage_v1).
+  Two-client live check PASS (test/remote_party_chat_check.js, proxy-aware):
+  /world welcome chimecross#1 cap 30, nearby (22u) chat, party invite/accept
+  (2 members, inviter leader), party chat, world chat with forged name
+  rejected (server identity), party_leave; /ws join without ticket refused
+  invalid_join. Web client still isolated (worldEndpoint='', soloQA=true,
+  bellroot.fun release 2026.12.13-rc.1 world_endpoint="") — reconnect is
+  the QA lane's ember/qa-c02-web-flip-20261218 claim; server side is ready
+  for it. Two-browser acceptance still open until that flip lands+deploys.
+- Load slice 2026-12-18 (ember/multiplayer-transport-dedupe-20261218):
+  movement dedupe (idle 2.5s resync now free), congestion-retain batch,
+  movement/critical byte counters -> ops_metrics, negotiated
+  permessage-deflate threshold 256 level 1 both sockets (~-58% on a
+  29-entry batch; verify negotiation in two-browser test). Measured
+  worst case 30 clients all-visible all-moving 10Hz: ~140KB/s aggregate
+  pre-deflate (~4.7KB/s/client); idle ~0 after first delivery. Free
+  Render stays until consistent players: paid/scale triggers = sustained
+  >20 concurrent, slow_disconnects>0 regularly, or movement_bytes
+  >1MB/s sustained. QA c02 flip still owns client auto-connect;
+  two-browser acceptance after it lands+deploys. Live /health 19:26 MST
+  still commit 6c26b0f2 (deploy behind main). Then recipient-side block.
+- Moderation slice 2026-12-18 (ember/multiplayer-recipient-block-20261218):
+  chat block is now directional recipient-side for world/nearby/party/guild
+  + history (blocker stops receiving the blocked account; blocker is not
+  silenced for others, blocked party is not signalled; party invite/trade
+  stay mutual). Per-peer blockedAccounts/mutedAccounts cached at
+  join/character-select, refreshed on block/unblock, so delivery has no
+  per-message DB query and no sender-lookup fail-open. Account-keyed
+  durable mute via schema 012_social_mutes (NOT applied to production;
+  server probes and degrades to session mute until it is, with the usual
+  backup/restricted-role checks). Cache staleness bound: a block created
+  from another session while the blocker is online here applies at next
+  join/refresh.
+- Bell/dungeon payout gate 2026-12-18 (ember/multiplayer-bell-dungeon-
+  recency-20261218): Harmony Bell pays only ringers still within 22u of
+  the bell at completion (context required, fail-closed; ring-and-leave
+  no longer collects). Dungeon clears (Underroot + Fen, shared code)
+  pay only members who struck/supported within 30s of the final blow
+  (dodge refreshes an existing contributor; downed-at-clear gets a 60s
+  window; one-hit-then-AFK pays 0). Payout-failure retry reuses the
+  earned snapshot from clear time, ungated. Server 319/0/2skip.
+- Exploration/mystery rewards 2026-12-18 (ember/multiplayer-exploration-
+  mystery-20261218): 17 server landmarks across chimecross/cloudgrove/
+  reedmarsh/fen/lebellia (gather sites + far corners/quarters, all
+  standable-verified, none within discovery radius 4u of spawn — nearest
+  4.8u). Ticker checks authoritative input_v1 position every 500ms
+  (never legacy/home/dungeon-locked); first arrival pays XP 12/18/24
+  once per character ever via deterministic explore:<id> receipt,
+  duplicate silent, guests session-only, coins 0. No client claim
+  message exists. Feature flag exploration_discovery_v1; client toast
+  "Discovered <name>". Audit: no durable-XP exploit; direct-join map
+  choice remains ungated (pre-existing). Server 324/0/2skip, selftest
+  609/0. Landmark ids are permanent — renaming re-awards.
+- Batch crafting 2026-12-18 (ember/multiplayer-m33-crafting-followup-
+  20261218): craft quantity 1-10 validated fail-closed
+  (economy_invalid_quantity; previously quantity was silently ignored
+  while entering the receipt signature). Materials, coins and profession
+  training scale exactly as N sequential crafts, atomically in one
+  transaction/receipt; result carries crafted:{item_id,quantity}.
+  Discovery/mastery/calling gates unchanged and checked before costs.
+  Field Satchel batch SpinBox with quantity-scaled costs/availability.
+  No schema migration. Audit-ranked next M33 gaps: salvage sink,
+  other-calling commissions, silent recipe learning (no toast).
+- Next: M33 salvage sink or other-calling commissions; two-
+  browser acceptance after Vercel quota/deploy. Full-world multiplayer,
+  production accounts/DB and two-browser acceptance remain open —
+  local tests are not production readiness; merged is not live.
+
+## Retro 2026-12-18 (self-recursion lane, main through #204)
+Snapshot: 149 PRs merged since 2026-12-18 00:00 MST (all agents);
+placement 473/533 (89%), interiors 83/83 (100%), raw-load census 0
+(#192/#198/#201), every shipped PNG/audio/GLB/TTF .import pinned
+(#162/#170/#182/#188), smoke files 395, kit avg 48828 B / 966 tris,
+colour failures 0. Multiplayer: party cap 4 + Nearby chat 22u +
+proximity party EXP/loot with anti-AFK gate (#204); full-world,
+production accounts/DB, two-browser acceptance still open.
+Duplicates today: 4 incidents (stormcrown #173 closed, rimeshelf
+duplicate not landed over #184/#191, orchard/hollow foundry slice
+discarded #195/#196, weeping-roots duplicate patch archived).
+None double-placed, but each burned a lane run.
+
+### Claim-before-build checklist (retro rule, all lanes)
+Duplicates kept happening after the lesson was written, so it is
+now a checklist, not advice. Before building any slice:
+1. `git fetch`; `gh pr list` (open PRs are claims); check recent
+   `git log origin/main --oneline -30` for the kit/region/backlog
+   number you are about to touch.
+2. Grep this file for the kit/region name — if a placement/queue
+   line already names it placed or claimed, pick the next slice.
+3. Push your branch (even empty/WIP commit) BEFORE the long build
+   so other lanes can see the claim; a local-only worktree is
+   invisible and caused the rimeshelf/weeping duplicates.
+4. Re-check origin/main immediately before merging; if the same
+   kit/region landed meanwhile, archive your patch and stop —
+   never double-place to salvage the run.
+5. Board %: quote the basis (count/denominator) with every %;
+   stale headers drift (this file said "main through #150" at
+   #204). Whoever merges updates the snapshot line above.
+Godot gates: warm .godot cache, untracked *.import sidecars copied
+from main checkout, AND a headless --import pass in fresh
+worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
+ERRORs under selftest 607/0; --import -> 0, retro 20:46), isolated HOME, flock
+/tmp/bellroot-godot.lock, re-run once before calling a timing
+FAIL real; never `git stash -u` in a lane worktree (sidecars).
+
+## C02 flip 2026-12-18 (QA lane, owner directive "FLIP IT")
+Chapters IV-V campaign is ON for web via
+scripts/underroot/campaign_policy.gd (campaign_enabled/routes/plains/
+art/deep_combat predicates: web=true, native=exact legacy QA flags).
+Charter accept + Underroot routes + Plains/Windgrass/exterior + deep
+foes + persistence/navigator/plains-watch all live solo on web; shared
+presence still blocks campaign travel while connected, and save/load
+retention is keyed to policy+eligibility so connecting cannot strip
+progress. Old web saves hold no campaign keys (clean charter start);
+expedition snapshot only written once charter accepted (save_store
+contract). Dripglass stays regional-exclusive-preview QA-optional.
+art/underroot already shipped; no export preset change. Deploy =
+[deploy] in squash subject (Vercel bellroot-hd2d -> www.bellroot.fun);
+rollback = promote previous deployment (2026.12.13-rc.1 @ 1dd743ad)
+or revert + [deploy].
+
+## Multiplayer auto-connect 2026-12-18 (ember/multiplayer-auto-connect-20261218)
+Owner mandate: multiplayer on bellroot.fun always-on, no link to click.
+Web client bakes DEFAULT_WORLD_URL=wss://bellroot-coop-alpha.onrender.com/world
+(scripts/world_presence.gd resolve_endpoint: --world-url arg > BELLROOT_WORLD_URL
+env > web default; "off" disables; native stays opt-in so QA isolation guards
+unchanged). Guest identity + stored guest session as before; activate() already
+fires on character select/continue. Reconnect is now persistent exponential
+backoff capped 60s (was 3 attempts then offline) for free-Render cold starts/
+deploys; toasts only first 3 attempts. Chat default channel = Nearby
+(proximity, 22u server-side); World/Party still selectable. Smoke:
+tools/world_auto_connect_smoke.gd. Ships with [deploy] per owner directive;
+two-browser acceptance after Vercel deploy. Stay free Render until consistent
+players/prolonged growth (scale triggers in load slice note above).
+Next multiplayer: living-world/Colossus proximity payout gate; M33 crafting.
+Movement stays legacy for auto-connect guests this slice: input_v1 welcome
+teleports to server spawn, which would yank continuing/reconnecting players;
+server-authoritative movement needs spawn=validated client position first
+(next slice candidate). Presence + Nearby chat work in legacy; rewards remain
+server-gated (#204).
+Deploy status 2026-12-18 ~20:45 MST: #229 [deploy] merged (8a111737) but
+Vercel free quota exhausted — API create-deployment returns 402
+api-deployments-free-per-day (>100/day; every branch-push preview counts
+even when ignoreCommand cancels it). Production bellroot.fun still serves
+the ~10h-old build (also pre-#217). No spend authorized. When quota resets
+(~24h), ship main: POST /v13/deployments gitSource main@HEAD target
+production, or land a fresh [deploy] commit; then two-browser acceptance
+(auto-connect guest, presence, Nearby chat). Reduce preview churn: lanes
+pushing many branches burn the daily quota. Live server verified meanwhile:
+remote_party_chat_check PASS (nearby+party+world chat, chimecross#1).
+
+## Multiplayer living/Colossus payout gate 2026-12-18 (ember/multiplayer-colossus-proximity-20261218)
+Living-mob and Mossbound Colossus defeat payouts now use the #204 rule via
+shared defeatEligible/nearDefeat in world_progression.js: contributor within
+22u of the server defeat point AND fought within 30s, positions snapshotted
+synchronously, fail-closed without defeat context. Living mobs also share
+with nearby party members (max 4) anchored by a recent nearby contributor.
+Colossus gate applies at earn/claim-record time only; durable-claim
+reconcile stays location-independent (earned obligation). Audit notes:
+gather/regional/festival already proximity-gated; bell (12xp, 45s bound) and
+non-spatial dungeon recency remain follow-ups (no timestamps/coords at
+payout). Server 316/0/2skip. Next multiplayer: M33 crafting transactions;
+bell/dungeon recency; two-browser acceptance after Vercel quota resets.
+## Retro 2026-12-18 20:46 MST (self-recursion lane, main through #237)
+Window since 18:46 retro (#209): 30 merges (#205-#237), duplicates
+0 (was 4 before claim checklist — it works; #238 claims willowmere
+placement visibly), blocked 1 (Vercel deploy quota #231), flakes/
+stale gates 1 cluster (#234), smoke floor 395->415, placement
+473/533 (89%) -> 521/557 (93%), Multi ~53% -> ~62% est.
+Lessons -> rules (all lanes):
+1. Push economy vs claim-early conflict: every branch push burns a
+   Vercel preview against the 100/day free quota even when
+   ignoreCommand cancels it (#229/#231; prod still ~10h-old build).
+   Claim with ONE early push, then batch local commits and push
+   once when green; no WIP-push churn, no standalone ledger PRs
+   (5 in this window: #211/#216/#223/#232/#237 — fold the ratchet
+   ledger update into the wave PR that earned it).
+2. Failures-only grep is a blind gate: #234 found 18/54 SCRIPT
+   ERRORs under 0 check failures (stale MockPlayer). Gate via
+   tools/run_smokes.py (classifies SCRIPT ERROR as FAIL) or grep
+   'SCRIPT ERROR' explicitly; never report green from a
+   failures-count grep alone. Capture exit code + log file, never
+   trust empty grep output (story #50 /tmp-clearing incident).
+3. No exact-count asserts on growing lists: smokes asserted
+   interiors LIST==53 at 83 (#234). Append-only >=N with size in
+   the label; exact counts only for frozen canon (party max 4).
+4. Merged != live: quote board % with deployment state (Multi
+   ~62% merged, live site pre-#217). A [deploy] merge blocked by
+   quota is a blocked item on the board, not a shipped feature.
+5. Denominator dips are not regressions, silent ones are: new
+   unplaced kit drops placement % (96%->93%, #230) — note it in
+   the kit PR and claim placement immediately (#238 did).
+Next improvement: runtime Fogwood draw-call re-measure (still
+quoting seed 1042 after culls #171/#194/#226/#227; census floors
+exist, runtime number does not) + systems % basis audit (~70%
+est. has no count/denominator yet).
+
+## Multiplayer recipe discovery 2026-12-18 (ember/multiplayer-recipe-discovery-20261218)
+Tier>=2 gear recipes locked until discovered: holding the tier signature
+material (T2 Driftglass, T3 Vault Shard, T4 regional Peal Petal/Star
+Silk/Fog Amber — none merchant-sold) or owning the finished piece teaches
+the recipe; learning persists in character_quests `_server_recipe_<id>`
+(profession-XP pattern, no schema migration, filtered from client quest
+map) and survives selling the last material/piece. Craft gate
+`economy_recipe_unknown` inside the economy tx after receipt replay;
+economy_state redacts unknown costs + sends hint; Field Satchel shows
+undiscovered locked. Tier 1 + cooking unchanged; legacy holders learn
+derived recipes on next snapshot/mutation. Next multiplayer:
+bell/dungeon payout recency; exploration/mystery rewards; two-browser
+acceptance after Vercel quota resets.
+
+## Retro 2026-12-18 22:46 MST (self-recursion lane, main through #269)
+Window since 20:46 retro (#241): 31 merges (#238-#269), 1 closed
+unmerged (#266), duplicates 1 wasted slice, blocked 1 (Vercel quota,
+unchanged), red-on-main 1 (#250 follow-ups broke tests.gd, fixed in
+#254 chain), smoke floor 415->430 (= actual count), placement
+96% -> 593/593 100%, kit maxima tightened 49223B/972 -> 48268B/954,
+Multi ~62% -> ~68% est. merged-not-live.
+Lessons -> rules (all lanes):
+1. Topic claims, not just file claims: #266 (12 sky-neighbour oral
+   histories, lore.gd) closed unmerged against #265 sky-keeper lore
+   same window — claim checklist caught files, not subject. Lore/
+   quest slices: put NPC/quest ids in branch name or PR title at
+   claim push; grep open PR titles for the region before building.
+2. Written rule != enforced rule, again: standalone ratchet-ledger
+   PRs persisted after the 20:46 fold-it-in rule (#251/#264/#268,
+   3 this window, each burning a Vercel preview). Ledger update goes
+   in the wave PR; if that PR already merged, batch ledger into the
+   NEXT wave PR from the same lane — never a ledger-only PR.
+3. Census culls != runtime wins: Fogwood draw calls 1042 -> 1035
+   (#255) after many range-cull slices (#227/#239/#252/#262/#269
+   mostly elsewhere). Weakest dimension needs a Fogwood-specific
+   profile breakdown (what the 1035 are) before the next cull slice
+   claims draw-call progress; quote runtime re-measure, not census.
+4. Built+placed same PR eliminates denominator dips: #247/#257/#263
+   each built and placed 12 props in one PR, placement held 100%
+   all window (vs 93% dip at #230 unplaced kit). Default for new
+   kits; unplaced-kit PRs need a placement claim in the same hour.
+5. Follow-up quests break giver tests: #250 follow-ups left
+   tests.gd 'finished quest not offered again' red on main until
+   #254. Adding a follow-up: grep tests.gd for the giver first and
+   walk the follow-up in the test, same PR. Stale .godot cache after
+   new-kit merges gives 1 spurious failure — warm --import once,
+   revert .import churn before commit.
+Next improvement: Fogwood draw-call profile breakdown + systems %
+denominator audit (carried twice; assign to QA lane explicitly).
+
+## Multiplayer party-invite anti-spam 2026-12-18 (ember/multiplayer-party-invite-antispam-20261218)
+Pending party invites deduped per source+target (re-invite while one is
+pending -> party_invite_cooldown, no re-notify, original stays acceptable)
+and capped per source at its party's open slots (solo 3, party-of-3 leader
+1; excess -> party_invites_busy), so a few inviters cannot fill the
+instance-wide 100-invite cap. Expired invites prune before rejection checks,
+so busy/duplicate rejections no longer consume the 3s invite cooldown.
+Server-only, no protocol/client change. Next multiplayer: salvage sink /
+silent recipe-learning toast (M33 follow-ups); two-browser after Vercel quota.
+
+## Multiplayer M33 salvage sink 2026-12-18 (ember/multiplayer-m33-salvage-20261218)
+Server-authoritative salvage: spare tier 1-4 gear dismantles at a workshop
+(craft location rules) for floor(n/2) of each recipe material per unit,
+never coins/training XP, componentwise below craft cost (no farm loop).
+Quantity 1-10 fail-closed, per-unit yield (batch rounding cannot mint),
+equipped copy protected, no calling/recipe-known gate (other-calling
+traded gear is the use case), economy_state annotates salvage preview +
+salvage_available_here, Field Satchel Salvage button. Receipt-idempotent,
+no schema migration. Server 328/0/2skip, selftest 609/0, m33 UI smoke
+PASS. Next multiplayer: silent recipe-learning toast / other-calling
+commissions; two-browser after Vercel quota.
+
+## Multiplayer recipe-learned toast 2026-12-19 (ember/multiplayer-recipe-learned-toast-20261219)
+Recipe discovery (#246) was silent: learnDerived persisted learning but
+discarded which recipes were new. Now it returns the newly-inserted ids
+(RETURNING-proven, exactly-once; at-most-once if that packet is lost),
+threaded through snapshot, mutate result (receipt replay suppressed via
+duplicate flag) and trade settle (per-character map, partner's learning
+never leaked). Controller filters to calling-compatible recipes with
+names (one Driftglass teaches all 8 tier-2 server-side, 2 displayable)
+into economy_state.learned_recipes; client HUD toast + chat notice
+"Recipe learned: ... — see Crafting in your Field Satchel." Learning
+still deferred to next economy snapshot/mutation/trade (loot-moment toast
+would need progression-path hook; not this slice). No schema migration.
+Next multiplayer: other-calling commissions (needs design spec first —
+who supplies materials/coins, who receives output, recipe-known gate,
+escrow) / landmark material hints; two-browser after Vercel quota.
+
+## Multiplayer party-invite lifecycle 2026-12-19 (mp/party-chat-hardening)
+Ember-cover slice. Dead party invites no longer hold anti-spam slots:
+pending invites touching a peer are purged on disconnect/character-switch
+and when that peer accepts another invite (competing invites die at once,
+not at TTL); a stale partyId naming no live party self-heals on
+invite/accept/leave instead of wedging the peer. Client stores the
+server invite expires_at, refuses a lapsed /accept locally with a clear
+notice, and party error codes (full/cooldown/busy/invalid/unavailable)
+surface as friendly chat notices. No protocol or save change. Node
+party+proximity 9/0 (25/0 with chat+m32 social), party_invite_smoke 9/0,
+check-only clean, ratchet holds (smoke files 441). Pre-existing:
+m32_social_ui_smoke fails "friend and guild rows" on clean main too.
+Next multiplayer: silent-toast follow-ups done (#291); two-browser
+after Vercel quota.
+## Multiplayer landmark material hints 2026-12-19 (ember/multiplayer-landmark-hints-20261219)
+Gather-site discovery landmarks (6/17) now carry the material that actually
+spawns at their coordinates (content/world.json sites) plus a server-authored
+hint in the progression_reward packet; client shows it as a second chat notice
+under "Discovered ...". Signature hints are truthful: Driftglass Perch teaches
+tier 2, Eastern Sluice Fog Amber teaches tier 4 (catalog SIGNATURES); basic
+Root Fibre/Iron Bloom sites point at first crafted gear. Tests pin hint
+material to catalog + site coordinates, tier text, exactly-once packet, plain
+landmarks omit hint fields. No schema/protocol break (additive fields).
+Server 331/0/2skip, selftest 609/0. Next multiplayer: party reconnect grace
+(audit 2026-12-19: disconnect = immediate leave, slot+leadership lost on a
+5s drop; hold 60-90s keyed by stable id, offline = no rewards), then party
+kick + invite decline, chat duplicate suppression; two-browser after quota.
+
+## QA lean scatter + prop collapse 2026-12-19 (ember/qa-roots-orchard-profile-20261219)
+Tiny shroom flora/drift now renders shroom_*_small (228 tris, hero
+984 kept for groves), lilypad 600->140 tris. StaticBatch merged
+props collapse non-emissive albedo-only materials into one
+vertex-colour surface (fruit_tree 7-><=3; fingerprint of all other
+stored properties must match, emissive verbatim). Same-build
+--shot on ad75: roots 1385->1290 draws, orchard 1233->1085,
+prims roots 590224 / orchard 453310 / fogwood 152272. Next QA:
+combined re-measure with #294/#297, then emissive-leaf tree
+collapse or kit-landmark cell join. (Rebased over #318 sign/plate creation-site cull: this sweep catches the remaining unculled classes + streamed regions.)
+## Retro 2026-12-19 00:46 MST (self-recursion lane, main through #296)
+Window since 22:46 retro (#273): 24 merges (#274-#296 + lebellia
+civic b3), duplicates 0, closed-unmerged 0, ledger-only PRs 0
+(fold rule held, #282), blocked 1 (Vercel quota, unchanged),
+direct-to-main 1, known-red smoke 1, smoke floor 445->446
+(= actual), placement 593/593 -> 665/665 100% held, kit maxima
+48268B/954 -> 46354B/918, Fogwood 1035 -> 509 verified,
+Multi ~68% -> ~72% est. merged-not-live.
+Lessons -> rules (all lanes):
+1. Profile-first pays, generic culls don't: Fogwood sat at
+   1042->1035 through many cull slices, then one profile +
+   census-attribution fix (#284) halved it 1035->514, verified
+   509 (#289). Weakest dimension rotates (roots 1344 / orchard
+   1150, #294): profile the NEW weakest spot before culling it,
+   and re-measure combined when two perf slices land on different
+   bases (#292 scatter prims vs #294 draws — combined number owed).
+2. No direct-to-main pushes: lebellia civic b3 (44ca7c42) landed
+   with no PR — invisible claim, no PR number for audit/retro,
+   breaks claim-before-build visibility even when work is good.
+   Every slice goes branch -> PR -> squash-merge, however fast.
+   Same economy: split kit/place PRs (#276 unplaced -> #278
+   placed 1 min later) burn an extra push/preview vs built+placed
+   same PR (#280/#285/#290 held 100% with no dip).
+3. Known-red must not normalize: m32_social_ui_smoke fails on
+   clean main (#293 note). Gate reports name known-reds
+   separately with owner; a red nobody owns becomes invisible
+   and then masks real regressions in the same smoke.
+4. Snapshot numbers rot in <2h at ~12 merges/h (header quoted
+   Fogwood 1035 / smoke 430 long after 514 / 446 landed): quote
+   any snapshot figure with its as-of PR, and check the quality
+   ledger history tail before quoting draw/smoke/kit numbers.
+Next improvement: systems % denominator audit (carried 3 retros;
+QA lane, by next retro — count systems shipped vs planned or
+drop the %) + roots/orchard profile with combined #292+#294
+re-measure (qa-roots claim already active).
+## Multiplayer party reconnect grace 2026-12-19 (ember/multiplayer-party-reconnect-grace-20261219)
+Abnormal disconnect (network drop/tab close/heartbeat terminate; close codes
+other than 1000/1005/1008/1009) holds the party seat 120s instead of
+immediate leave: roster shows the member away (client "(away)" suffix), seat
+counts toward cap 4 + invite budget, first online member acts as leader for
+invites while leader is away (original resumes on return), expiry via
+presence ticker promotes/dissolves. Reconnect with same identity (guest
+session token or OIDC) prefers the instance holding the seat and restores
+party_state without re-invite; seat held for a character is dropped if a
+different character is selected, and same-socket character switch now leaves
+the party. Explicit party_leave, clean/abuse closes, and cottage entry
+create no seat. Offline member gets no chat (no backlog) and no rewards
+(live-peer routing + proximity/recency gates unchanged). Server 335/0/2skip.
+Next multiplayer: party kick + invite decline, chat duplicate suppression;
+two-browser after Vercel quota.
+
+## QA cull-unmerged 2026-12-19 (ember/qa-cull-unmerged-20261219)
+Combined re-measure (#294/#297/#301 in): census far-unculled split by
+mesh class/size/parent showed 224 unnamed small primitives @world
+(shader/transparent/non-uniform or post-merge Interiors phase) drawing
+at any distance. StaticBatch.cull_unmerged ranges them 58+6 in place
+(nothing removed, held refs valid; named/meta/oversized untouched),
+called from merge() and in main after _actors. Census >82m drawn:
+orchard 374->150, roots 426->202, fogwood 387->163; in-frustum
+surfaces unchanged (194/185/99). Emissive-collapse audit: 0 groups
+(emission is scalar x albedo in all 1234 GLBs) — no-op, dropped.
+Next QA: far Label3D 82-85/spot, @group sphere/torus 23, kit-landmark
+cell join.
+
+
+## Multiplayer m32 social known-red fixed 2026-12-19 (mp/m32-social-fix-0115)
+Ember-cover slice (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer). Root cause: smoke predated the tabbed social panel
+(friends/guild/homes sections) and asserted >4 body rows on the friends
+tab alone (exactly 4: header, presence, friend label, action row), and
+never switched to homes before the housing checks. UI is intended
+(section buttons + /friends /guild commands); smoke now walks each tab
+and asserts semantic rows (Fern incoming + Accept signal, Root Guild /
+Moss member rows, Place A housing) — stronger than the old count check,
+no assertion dropped. Known-red count back to 0 for this smoke.
+
+## Multiplayer party kick + invite decline 2026-12-19 (mp/party-kick-decline-0215)
+Ember-cover slice (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer). Server-authoritative, additive protocol, no save change:
+only the effective leader may party_kick (acting leader while the original
+is away, same rule as invites; one party_kick_unavailable refusal for
+non-leader/self/non-member so probing reveals nothing). Kicked peer gets
+party_kicked + detachment, roster rebroadcasts, leader gets party_kick_sent;
+kicking an away member drops the held seat (no restore on reconnect), and
+pending invites touching the kicked peer are purged. party_decline deletes
+the invite at once — anti-spam slot + dedupe freed immediately, inviter gets
+party_invite_declined; stale/foreign/expired declines refuse like stale
+accepts and never touch another peer's invite. Kick is dungeon-locked like
+leave; decline is not (no composition change). Client: /decline, /kick Name
+(resolves the stored party_state roster, away members included), friendly
+notices. Tests: node party files 18/0 (world_parties 8 incl. 3 new,
+chat/integration/reward-proximity; integration adds real-WS decline+kick),
+party_invite_smoke 22/0, check-only clean on touched .gd.
+Next multiplayer: chat duplicate suppression; two-browser after Vercel quota.
+
+## QA far Label3D range-cull 2026-12-19 (qa/label3d-range-cull-0215)
+Ember-cover slice (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer). Census first (dressed world): 566 Label3D, 333 with
+no visibility_range_end, 82/86/82 ancestor-visible drawn >82 m at
+orchard/roots/fogwood spots — all far-drawn labels were unculled
+(nameplates, signs, gather labels, "?" markers; none fixed_size,
+largest text height 0.49 m, nothing intended map-wide). New
+scripts/label_cull.gd sweep ranges unculled labels in place by world
+text height (landmark class >=0.34 m -> 58+6, else 40+4; authored
+ranges untouched; keep_far_label meta exempts), called from main
+after game setup and from region_stream on streamed-region builds.
+After: 0 unculled, far>82 m drawn 0/0/0. Smoke
+tools/label3d_range_cull_smoke.gd 17/0, pseries_stream_smoke PASS,
+check-only clean on touched .gd. Next QA: @group sphere/torus 23,
+kit-landmark cell join. (Rebased over #318 sign/plate creation-site cull: this sweep catches the remaining unculled classes + streamed regions.)
+
+## QA @group primitive cull + save/Continue depth 2026-12-19 (Ember cover 03:15)
+Ember-cover wave (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer; MP offline-mail/guild + story annex were in flight, so
+this wave rotated QA/Perf + QA/Systems). Slice A #338: census found 30
+far-unculled @group primitive surfaces >82 m at orchard/roots/fogwood
+(Sphere 15/Torus 8/Cylinder 7) — game.setup markers built after main's
+cull_unmerged sweep. Re-running the cull-only sweep after game setup +
+LabelCull takes the family to 0/spot (>82 m drawn 56->26/67->37/62->31,
+in-frustum unchanged; draw_call_cull_smoke 322/0, selftest 0). Slice B
+#335: save/Continue recovery depth smoke 37/0, tools-only, no save
+change. Ratchet holds, smoke floor 467->468.
+Next QA: marker_lore sprites 6, WayfinderStone named 6, >14 m slabs,
+kit-landmark cell join; MP two-browser after Vercel quota.
+
+## MP /who online list 2026-12-19 (mp/who-online-w9, general wave 9 slice B)
+Ember-cover MMORPG slice. Audit: no /who existed (guild roster + friend
+presence only); also found emote packets unrouted in world_presence.js
+dispatch (advertised emotes_v1 never reached world_social) — routed now.
+New who_v1: client /who [name-or-region filter], server-authoritative
+server-wide list (cap 50 + total/truncated, 2s cooldown, filter
+allowlist), entries name/calling/region/in-party/self only — never
+coordinates or account ids. Presence opt-out (show_presence cached on
+peer at join/privacy change via repository showPresence) and mute/block
+in either direction hide silently; requester always sees self. Guests
+included. /who names arm client whisper resolution and whisper target
+lookup is now server-wide, so listed players are actually reachable.
+Node social set 61/61 (new world_who 5), who_online_smoke, mail_presence
++ whisper/emote smokes, check-only clean. No save/schema change.
+Next MP: friends/ignore UI depth, LFG, two-browser after [deploy].
+
+## MP friends/ignore UI 2026-12-19 (mp/friends-ignore-ui-w10, general wave 10 slice B)
+Ember-cover MMORPG slice. Audit: friends backend + panel already existed
+(request/accept/remove/meet, presence dots + region, show_presence toggle,
+block/unblock list) and mute/block already filtered chat/whisper/mail/who
+server-side; missing were any ignore list (mute was /mute-nearby only, no
+way to see or undo it), friend last-seen, and friendly social errors
+(raw codes were shown). New friends_ignore_v1 (capability-gated):
+social_action mute/unmute by handle, online or offline, server-
+authoritative over the existing account mute (durable via schema 012
+when applied, session ignore + recipient-side filter otherwise; /mute
+records into the same list, refresh preserves session ignores);
+social_state gains mutes/mutes_available (handles only, deduped, cap
+100) and friend last_seen (accepted + share_presence + offline only,
+opt-out stays simply offline). Panel: FRIENDS (n online), last-seen
+rows, friendly incoming/outgoing labels, Whisper arm for online
+friends, IGNORED + BLOCKED sections with empty states, Ignore-by-name
+two-press confirm; /ignore + /unignore commands; all social/guild
+errors friendly, no raw codes. No save/schema/protocol break (additive
+fields + gated feature). Node full suite 377 pass / 1 pre-existing
+cloudgrove movement failure / 2 skipped (new world_friends_ignore 4);
+friends_ignore_smoke 31/0, m32/mail_presence 56/0/who 17/0/whisper
+18/0/emote 10/0, check-only clean, ratchet holds (smokes 478->479).
+Next MP: LFG, two-browser after deploy; apply schema 012 in prod to
+make ignores durable.
+## Opt marker/murmur sprite cull 2026-12-19 (opt/wave-0345)
+Colour+optimization lane. Census far-unculled marker_lore 6 +
+WayfinderStone 6 + murmur 2-5 + marker_quest 1 per spot, murmur
+quad-shadows 9-14 <50 m. cull_unmerged Sprite3D branch (unnamed small
+sprites 58+6) + creation-site ranges/shadow-off for story-marker
+glyph, murmur, WayfinderStone. >82 m drawn 26->11/37->19/32->14,
+shadow casters <50 m -17/-13/-10. Colour audit 62 kits/725 GLBs/0,
+vertex smoke 357/0 incl. batch4 kits, draw smoke 332/0. Orchard shot
+816 draws (+2 vs ledger max from batch4 placements since 02:45;
+maxima unraised, noted in docs/COLOR_AND_OPTIMIZATION.md).
+Next opt: resident actor sprite range profile, texture memory.
+
+## MP LFG board 2026-12-19 (mp/lfg-w11, general wave 11 slice B)
+Ember-cover MMORPG slice. Audit: no LFG existed (only "Next MP" notes).
+New lfg_v1 (capability-gated, guests included like who_v1): /lfg <note>
+lists you for 30 min (note optional, <=80 chars, chat sanitizer, no
+links, plain-text render), /lfg or /lfg list [filter] browses seekers
+server-wide (one shared in-memory board across instances; cap 50 +
+total/truncated, 2s list pace), /lfg off clears. Rows name/calling/
+region/level/note/minutes-left only — never coordinates/account ids.
+Listing shares the chat cooldown + dedupe; show_presence opt-out and
+mute/block either direction hide silently (opted-out seeker warned on
+their own ack only). Auto-clear on party join/disconnect/character
+switch + lazy prune (expiry/party/home/gone). In-memory only: restart
+clears the board, no schema/save change. /invite + /w resolve listed
+seekers (server still enforces nearby for invites). Friendly errors,
+no raw codes. Node world_lfg 6/6 + social set 56/56; lfg_smoke +
+who/mail/whisper/emote/friends_ignore/m32 regressions (see PR).
+Next MP: two-browser after [deploy]; apply schema 012/013 in prod.
+
+## MP party ready check 2026-12-19 (mp/readycheck-w12, general wave 12 slice B)
+Ember-cover MMORPG slice. Audit: no ready check / MOTD / duel / markers
+existed. New ready_check_v1 (capability-gated, guests included like
+parties_v1): effective leader /readycheck asks online members, /ready or
+/notready answers (flippable until finish), starter auto-ready, 30 s
+expiry via parties tick, one active check per party, 10 s leader start
+cooldown, repeat answer echoes self only. Away grace seats and members
+who muted/blocked the leader are excluded silently (never prompted,
+never named not-ready); leave/kick/disconnect mid-check shrink the
+required set and can finish it; acting leader may start while the
+leader seat is away; allowed during dungeon lock (pre-boss use).
+Payloads names + ready flags only — never coordinates/account ids.
+In-memory on the party: no schema/save change, restart clears.
+Friendly errors, no raw codes. Node world_ready_check 7/7; full suite
+390 pass, 1 fail = pre-existing cloudgrove collision stale (verified
+identical on clean f4eb3a22); ready_check_smoke 16/0.
+Next MP: LFG panel UI, guild MOTD, duel request; two-browser after
+[deploy]; apply schema 012/013 in prod.
+
+## Ember-cover placement+QA 2026-12-19 (04:15 wave, #356 + #362)
+Ember-cover wave (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer; wave-11 owned MP LFG + Ch II, so this wave rotated
+Placement/Perf + QA/Systems). #356 kit landmarks joined into 16m
+cells: census 221 unnamed direct-child landmark meshes (2 materials,
+already 58+6 culled/shadow-off) -> 179 pieces in 54 cells + 42
+singletons = 96 nodes; in-frustum surfaces roots 20->15, fogwood
+12->8, orchard 17 flat (cell AABBs); 8m cells measured worse.
+Smoke 15/0, draw smoke 332/0, selftest 0. #362 cross-chapter
+chain-integrity smoke 4048/0: 88 Ch III-V errands / 59 residents,
+both gating patterns unified, unique ids/flags keys, acyclic chains,
+all play through converse() on one shared save forward+reverse;
+no bug found, tools-only. Ratchet holds: 749 kit avg 44.0KB/894,
+1306 GLBs, 492 smokes, colour 0, placement 100%.
+Next cover: other-ArrayMesh in-frustum family (37 inst/62 surfaces
+orchard), fold hinterland residents into chain-integrity smoke,
+resident actor sprite range (opt), MP two-browser after [deploy].
+
+## Opt resident/heritage cull 2026-12-19 (opt/wave-0445)
+Colour+optimization lane. Census far-unculled >82 m: Gardener 1-3 +
+LocalResident 1-3 + heritage-marker prism/cylinder 2-4 per spot
+(named/meta-holder pieces cull_unmerged exempts). Creation-site 58+6
+for Gardener/LocalResident/Merchant sprites + heritage
+plinth/sigil/ornaments. >82 m drawn orchard 11->7, roots 19->12,
+fogwood 14->6 (remaining: >14 m ground/backdrop slabs +1 chorling).
+Colour audit 64 kits/749 GLBs/0, vertex smoke 377/0 incl.
+willowmere_batch3/stormcrown_batch5, draw smoke 338/0. Orchard shot
+799 draws (ledger max 814->799), roots 1034 (1045->1034); prims above
+02:45 maxima from placements merged since, noted, maxima unraised.
+Next opt: texture memory, capital/cloudgrove citizen sprites.
+
+## MP guild MOTD 2026-12-19 (mp/guild-motd-0515, general wave 14 slice B)
+Ember-cover MMORPG slice. Audit: guild MOTD and duel both absent
+(only "Next MP" notes); MOTD chosen over duel (fits Ember guild
+architecture, no PvP/combat-balance risk). New guild_motd_v1
+(capability-gated on verified social storage like mail/guild
+presence): owner/officer set or clear via /motd <text>, /motd clear
+(/guild motd alias) or guild-tab controls; <=160 chars, chat
+sanitizer rules, no links. Every member reads it in social_state +
+guild tab, /motd shows it, login notice shows it, online guildmates
+are broadcast on change. Mute/block of the setter hides it silently
+(broadcast + login); payloads text + setter handle only, never
+account ids/coordinates. Schema 014 adds motd/motd_by/motd_set_by/
+motd_at to social_guilds (RLS/grant already from 006); until applied
+in prod, probe-and-degrade bounded in-memory map (restart clears),
+same as 012/013 — apply 012/013/014 in prod. Friendly errors, no raw
+codes. Node world_guild_motd 4/4 + social regressions 29/29;
+guild_motd_smoke 14/0, mail_presence 56/0, lfg_panel 24/0,
+friends_ignore 31/0, m32 PASS, check-only clean x3. Ratchet holds,
+smoke floor 495->496 combined with Rootside #367.
+Next MP: duel request, two-browser after [deploy]; apply schema
+012/013/014 in prod.
+
+## Ember-cover QA+MP 2026-12-19 (05:15 wave, #368 + #371)
+Ember-cover wave (Ember out until Mon Dec 21; Muse covers placement/
+QA/multiplayer; opt owned draw cull, story owned depth, so rotated
+QA/Systems + Multiplayer). #368 hinterland residents folded into
+chain-integrity smoke: 18 errands played via converse()/remember()
+forward+reverse on shared save, floors >=122 errands/>=68 residents,
+6943 checks/0, no bug, tools-only. Hinterland pattern differs
+(record-place completion, testimony after) — checked as-is.
+hinterland_residents_smoke not rerun: disk quota forced clearing
+worktree .godot/imported cache; new worktrees also hit quota —
+reuse merged worktrees. #371 guild MOTD (see entry above).
+Ratchet holds: 773 kit avg 43.6KB/886, 1330 GLBs, 500 smokes,
+colour 0, placement 100%.
+Next cover: other-ArrayMesh in-frustum family, chain cover for
+wayside/frontier voices, duel request, MP two-browser after
+[deploy]; apply schema 012/013/014 in prod.
+
+## Opt weather-sheet VRAM compression 2026-12-19 (opt/wave-0545)
+Colour+optimization lane. Four ambient weather sheets
+(god-rays/fireflies/falling-leaves/fog, 4160-4800x4320) were
+lossless-imported at 68.6-79.1 MiB resident each for a 320x180
+additive overlay; now compress/mode=2 (DXT5/ETC2, 17.1-19.8 MiB,
+same resolution). Orchard --shot texMB 408.8->340.2, draws/prims
+identical, screenshot unchanged; roots (rain) unchanged. Web
+unaffected (export-excluded, optional packs). Colour audit
+66 kits/773/0, vertex smoke 397/0 incl. orchard_boughs_batch4 +
+great_plains_batch2, draw smoke 338/0, weather_texture_budget
+20/0. Smoke floor 503->504.
+Next opt: combat VFX sheets after alpha-cut edge check,
+capital/cloudgrove citizen sprites, orchard texture census.
+
+## Ember-cover Placement+QA 2026-12-19 (06:15 wave, #389 + #385)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer
+(MP inspect #379 in flight, avoided its files). #389 other-ArrayMesh
+join: unnamed-holder merged_prop_mesh family (vertex-colour body +
+colourless emissive, shadow-on) now joins by material+cast_shadow —
+shadow-off keeps #356 16m grid, shadow-on 10m proximity clusters
+(16m grid regressed roots census via cell AABBs). keep_unjoined on
+rotating waterwheel + bobbing float_rock. Census in-frustum surfaces
+orchard 177->170, roots 167 flat, fogwood 87->86; orchard shot
+draws 773->761, roots 989; orchard prims +1.9% tradeoff. Smokes
+22/0 + 15/0 + draw 338/0, selftest 0. #385 chain-integrity extended:
+wayside voices 9/9 (visit-key ring permutation, stalls), Crownland
+ring 20 residents/40 errands, Ch V third asks, plains-* frontier
+locked by family; after rebase over #383/#386 errands 160->250,
+residents 68->97, 11443 checks/0 on one shared save fwd+rev. Smoke
+was red on main (18 failures — smoke lagging content, fixed here).
+Pre-existing stale: frontier_testimony_wiring_smoke 107/9 on main.
+Ratchet holds: 797 kit avg 43.3KB/881, 1354 GLBs, 516 smokes
+(floor 515->516), colour 0, placement 100%. Milestone-certification
++ Vercel checks fail on all recent merged PRs (baseline/rate-limit);
+local smokes/selftest/check-only are the gate used.
+Next cover: frontier_testimony_wiring_smoke repair, material-
+fingerprint grouping across prop types, lantern_string emissive
+collapse, MP two-browser after [deploy]; apply schema 012/013/014.
+
+## Opt combat VFX Basis 2026-12-19 (opt/wave-0645)
+Colour+optimization lane. 91 combat pixelfx sheets Basis Universal
+(compress/mode=4): resident 657->164 MiB set-wide (web-shipped 25:
+204->51 MiB), stored ctex 42.0->20.5 MB. Alpha-cut check passed
+(lit MAE 3.0-6.6/255, mask diff <0.07%, frame identical). Colour
+audit 68 kits/797/0, vertex smoke 417/0 incl.
+weeping_roots_batch5/stormcrown_batch6, combat_vfx budget 110/0,
+draw 338/0. Note: fresh-checkout first import now Basis-encodes 91
+sheets (one-time, minutes); reuse import caches.
+Next opt: capital/cloudgrove citizen sprites, orchard texture
+census, arrival painted sheets.
+
+## Ember-cover Placement+QA 2026-12-19 (07:15 wave, #405 + #400)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer
+(MP titles #395/away #399/ping #406 in flight, avoided MP files;
+opt #398 owned VFX textures). #405 emissive atlas collapse:
+emissive materials differing only in albedo/emission/energy share
+one surface via constant-UV albedo+emission atlas (vertex colour
+can't drive emission); scenery._collapse_scatter + StaticBatch.
+lantern_string 5->2, blossom/gold/snow tree 4->2, stall 9->2;
+in-frustum surfaces orchard 171->161, roots 170->168, fogwood
+86->85, prims identical. Smoke 53/0, draw cull 338/0, selftest 0
+(coordinator re-verified; slice cache stale). #400 frontier
+testimony smoke repaired: 9 failures were stale pre-second-ask
+expectation (#354), now asserts locked->offer->seeking chain,
+134/0 tools-only, no game bug. vertex_color_material_smoke
+327/28 identical on clean main (stale import cache) — next QA:
+fresh import + repair. Ratchet holds: 797 kit avg 43.3KB/881,
+1354 GLBs, 525 smokes (floor 522->525), colour 0, placement 100%.
+Next cover: vertex smoke fresh-import repair, material-fingerprint
+grouping across prop types, MP two-browser after [deploy];
+apply schema 012/013/014 in prod.
+
+## Opt enemy sheets Basis 2026-12-19 (opt/wave-0745)
+Colour+optimization lane. 63 enemy sprite sheets Basis Universal
+(compress/mode=4): resident 375.5->93.9 MiB set-wide (warden
+16.9->4.2 MiB), stored ctex 6.91 MB vs 10.63 MB PNG. Alpha-edge:
+lit MAE 1.0-3.9/255, mask diff 0.000% (boss/gharial/imp), imp frame
+identical. Colour audit 68 kits/797/0, vertex smoke 417/0 (fresh
+cache — 07:15 stale-cache 28 failures gone), enemy budget 77/0,
+combat 110/0, weather 20/0, draw 338/0. Smoke floor 527->528 after rebase over #412.
+Next opt: heroes/citizen Basis after portrait check, wardrobe +
+species layers, arrival painted sheets.
+
+## Ember-cover Placement+MP 2026-12-19 (08:15 wave, #424 + #418)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer.
+#424 material-fingerprint join: StaticBatch.join_kit_landmarks
+grouped cross-prop surfaces by material instance id; now full
+material fingerprint (textures/next_pass by identity, cast_shadow
+in shadow-on key — DOUBLE_SIDED correctness fix). 517 joinable
+pieces, 35 material objects -> 27 fingerprints, joined cells
+110 flat, in-frustum surfaces flat (orchard 157/roots 161/
+fogwood 88, prims identical), roots shadow casters 277->276.
+No in-frustum win yet (identical cross-type pieces don't co-locate
+in 16m/10m cells); join saturated — 104 unjoined true singletons,
+split-remainder cascade worth only 6 surfaces globally.
+Smokes join 36/0+16/0, draw 338/0, vertex 417/0, emissive 53/0,
+selftest 0 (one load-flake 9-failure run, clean reruns 0).
+#418 guild event reminder guild_event_remind_v1: /event remind N,
+poster/officer pings online RSVPs, 30-min per-event cooldown,
+mute/block/hidden skipped, account ids stripped, no schema
+(in-memory like board), no save change. Rebased over party banner
+#419 (union feature flags + command help). Node 6/6, smoke 9/0,
+selftest 0. Ratchet holds: 821 kit avg 43.1KB/876, 1378 GLBs,
+537 smokes (floor 536->537), colour 0, placement 100%.
+Next cover: draw-call split-remainder only if census shifts,
+MP two-browser after [deploy]; apply schemas 012/013/014/015 prod.
+
+## Ember-cover MP+QA 2026-12-19 (09:15 wave, #435 + #436)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer.
+#435 guild roster sort (online/name/role, client-only, session-only,
+composes with #429 filter; smoke 30/0, filter 19/0, selftest 613/0).
+#436 hostile-save fix: shape-valid corrupt builds/unknown gear ids/
+volume=999 previously threw SCRIPT ERRORs and re-save persisted the
+corruption; now sanitized at player.build()/ensure_gear()/sfx clamp,
+progress preserved, no save-format change (smoke 56/0, save smokes
+37/0+PASS). Ratchet holds: 845 kit avg 42.9KB/871, 1402 GLBs,
+549 smokes (floor 547->549), colour 0, placement 100%.
+Next cover: unknown-id bag/party/waystone deref probe, draw-call
+split-remainder only if census shifts, MP two-browser after [deploy];
+apply schemas 012/013/014/015 prod.
+
+## Opt capital citizen Basis 2026-12-19 (opt/wave-0945)
+Colour+optimization lane. 128 capital_pixel citizen sheets Basis
+Universal (compress/mode=4): resident 250.0->62.5 MiB set-wide,
+stored ctex 8.36 MB vs 16.36 MB PNG. Colour check: lit MAE
+3.61-4.73/255, alpha mask diff 0.000% (anise/chorus_harpist/
+crown_north), side-by-side identical. Colour audit 73 kits/857/0,
+vertex smoke extended to stormcrown_batch7 451/0, new capital
+budget 139/0, hero 99/0, enemy 77/0, draw 338/0, selftest 0
+(blit_rect errors pre-existing hero Basis tests.gd:459).
+Ratchet holds: 857 kit avg 42.7KB/868, 1414 GLBs, smoke floor
+552->553, colour 0, placement 100%.
+Next opt: art/layers Basis in batches (363 shipped, 1063.5 MiB),
+species/underroot wardrobe layers, orchard census, arrivals.
+
+## Ember-cover Placement+MP 2026-12-19 (10:15 wave, #458 + #460)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer.
+#458 split-remainder ArrayMesh join: census shifted (kits 821->881
+since 08:15) so deferred cascade landed; eligible surfaces
+217->211, orchard in-frustum 161->160, shadow casters 399->396,
+roots flat, prims identical, remainder is fresh resource (authored
+mesh unmutated). Smokes join 48/0, landmark 16/0, draw 338/0.
+#460 guild_events_filter_v1: /events <word> + mine, client-only,
+zero packets/schema/save, numbers/ids unchanged, smoke 26/0
+(mail filter candidate discarded — #454 landed it mid-slice).
+[deploy] b2309fe9 release lane landed academy+late-story meanwhile.
+Selftest 1 pre-existing failure on clean main: 'finished fourth
+ask is not offered again' (town-quest, neither slice) — QA next.
+Ratchet: 893 kit avg 42.1KB/857, 1450 GLBs, colour 0, placement
+100%, smoke floor 567->570.
+Next cover: selftest fourth-ask repair, named ArrayMesh families
+(ScenicDetail 43/CulturalSilhouette 29), unculled shadow MultiMesh,
+streamed-region join census, MP two-browser post-[deploy];
+apply schemas 012/013/014/015 prod.
+
+## Story wave 29 finisher 2026-12-19 (#457, landed via [deploy] b2309fe9)
+Ward eleventh (12, final offset, ward 120->132) + open-sky ninth
+(9, 72->81) + hinterland seventh (9, 54->63): 30 chain-gated
+errands, flags.chests only, no save change, no mystery answered.
+Main moved during finisher rebase: ward eleventh landed as #456
+(its ids win; #457 duplicate ward dialogue not double-registered,
+pairings identical), ring eighth #455, registration #459
+(journal 646), then release lane merged #457 in [deploy] b2309fe9
+and #461 ratcheted the ledger. Finisher union resolution verified
+identical on main. Counts: journal waymarks 664, chain-integrity
+29814/0 (673 errands/97 residents), wave29 smoke 2532/0, journal
+7366/0, check-only clean. Ratchet holds: 893 kit avg 42.1KB/857,
+1450 GLBs, colour 0, placement 100%, smoke floor 570, overall
+~98%/120% held. Caveat: chain smoke needs >600s under parallel
+load (261s clean on main); selftest fourth-ask failure from #461
+still QA queue.
+## Opt classic wardrobe layers Basis 2026-12-19 (opt/wave-1045)
+Colour+optimization lane. 220 art/layers colour sheets (1200x640)
+Basis Universal (compress/mode=4): resident ~645->~161 MiB set-wide,
+stored ctex 10.13 MB vs 11.02 MB PNG. 219 *_d depth sheets stay
+lossless on purpose (look.gd nearest-depth compositing, ~1-level
+ramps; Basis error could flip ordering) — new
+layers_texture_budget_smoke 453/0 guards both halves + compose path.
+Colour audit 75 kits/881/0, vertex smoke extended to
+orchard_boughs_batch5+weeping_roots_batch6 471/0, draw 338/0.
+Ratchet holds: 881 kit avg 42.4KB/862, 1438 GLBs, colour 0,
+placement 100%.
+Next opt: species layers + underroot wardrobe Basis (colour/depth
+split check), orchard census, arrivals.
+
+## Ember-cover QA+Placement 2026-12-19 (11:15 wave, #465 + #468)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer.
+#468 named scenic ArrayMesh join: ScenicDetail/CulturalSilhouette/
+IdentityLandmark (36 pieces/85 surfaces) under Vista_ holders were
+invisible to join_kit_landmarks; opt-in named_scenic + 10m proximity
+clusters -> 68 surfaces (-17), prims identical 26132, authored
+unmutated, shadow-off/58+6 preserved. Smokes draw 410/0, join 57/0,
+landmark 16/0, emissive 53/0, vertex 451/0, selftest 0. Remaining 68
+mostly unique emissive hues/roughness variants — further collapse
+needs emissive-atlas across pieces or roughness normalization
+(visual change, not attempted).
+#465 QA fourth-ask: stale test expectation, not a game bug — wave27
+fifth ask bramble_spare_glove_lantern (#446) vs old quest_of=="" check;
+already fixed on main by [deploy] b2309fe9 (clean-main selftest 613/0;
+10:15 failure was pre-b230 tree). PR locks chain end (615/0) + fixes
+wave27 smoke stale lebellia rows 120->132 (2430/0).
+Ratchet: 893 kit avg 42.1KB/857, 1450 GLBs, colour 0, placement 100%,
+smoke floor 571->573.
+Next cover: unculled shadow MultiMesh, streamed-region join census,
+MP two-browser post-[deploy]; apply schemas 012/013/014/015 prod.
+## Opt species+underroot Basis 2026-12-19 (opt/wave-1145)
+Colour+optimization lane. 72 colour sheets Basis Universal
+(compress/mode=4): 40 art/species/layers (alpha-over, no depth
+sheets) + 32 art/underroot/wardrobe colour; resident ~211->~53 MiB
+set-wide, stored ctex 3.28 MB vs 3.43 MB PNG. 32 underroot *_d depth
+sheets stay lossless (nearest-depth compositing). Colour check: lit
+MAE 1.56-3.21/255, alpha mask diff 0.000% (fox/beetle/survey-coat/
+hearth-apron). Colour audit 78 kits/917/0, vertex 486/0 (no new
+merged kit; #469/#464 open), layers 453/0, draw 410/0, new
+species_underroot budget 124/0, check-only clean.
+Ratchet holds: 893 kit avg 42.1KB/857, 1450 GLBs, smoke floor
+577->578, colour 0, placement 100%.
+Next opt: field_wardrobe Basis (188 colour, ~551 MiB; check
+394 no-.import PNG shipped/optional split), renaissance+heritage
+wardrobe, orchard census, arrivals.
+
+## Ember-cover Placement+MP 2026-12-19 (12:15 wave, #476 + #475)
+Ember out until Mon Dec 21; Muse covers placement/QA/multiplayer.
+#476 unculled MultiMesh: 7->0 of 19 creation sites unculled
+(shadow-casting unculled 1->0). Chimecross walls (7 batches/288
+instances, shadows kept) recentred on bounds + 78m cull; civic
+dressing 27 batches, cloudgrove life 19 clusters + rim/rails,
+VillageTufts 2600 — all 58m+spread convention, world transforms
+identical. Pipeline lock in opt_visibility_cull_smoke (1686/0)
+scans every MultiMesh site for visibility_range_end; draw 410/0,
+selftest 0.
+#475 MP payload hardening: wrong-typed social/LFG/mail/party
+packet fields threw 11 SCRIPT ERRORs, aborting panel render and
+hiding unblock/unignore safety controls; normalized at apply
+boundaries, client-only, zero packets/schema/save. Smoke 26/0 +
+8 regression smokes; coordinator selftest 0 on warm cache.
+Ratchet holds: 941 kit avg 41.6KB/847, 1498 GLBs, colour 0,
+placement 100%, smoke floor 582->583.
+Next cover: presence chat-handler typed-assignment class (mail
+letters, guild-events board, /who, LFG seekers), bag/waystone
+unknown-id deref (QA), streamed-region join census, MP
+two-browser post-[deploy]; apply schemas 012/013/014/015 prod.
+
+## Opt creature sheets Basis 2026-12-19 (opt/wave-1245)
+Colour+optimization lane. 23 shipped creature sheets Basis Universal
+(compress/mode=4): underroot creatures 10 + hinterland chorlings 9 +
+deep foes 4; resident ~109.7->~27.4 MiB set-wide, ctex 0.98 MB vs
+1.25 MB PNG. Colour check lit MAE 0.51-5.03/255, alpha mask diff
+0.000%. Field/renaissance/heritage wardrobe audited, NOT converted:
+web-excluded, optional packs ship raw PNG (load_png_from_buffer), so
+import mode cannot change web resident — queue item closed as
+no-op for web. New creature_sheet budget smoke 42/0, vertex extended
+willowmere_b6+weeping_b7 506/0, draw 410/0, colour audit 941/0.
+Ratchet holds: 941 kit avg 41.6KB/847, 1498 GLBs, smoke floor
+583->586, colour 0, placement 100%.
+Next opt: arrivals painted Basis quality check, orchard/roots census.

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/candle.png-69925e75c905284fc0fee4127d913abe.c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -1,6 +1,9 @@
 extends Node3D
-## Opt-in shared *overworld presence* layer, distinct from existing training-room
+## Shared *overworld presence* layer, distinct from existing training-room
 ## combat. Players share location and avatar appearance, not quests, loot or saves.
+## Always-on on web (owner mandate 2026-12-18): bellroot.fun auto-connects as
+## guest to DEFAULT_WORLD_URL on character select/continue, no link to click.
+## Native stays opt-in (arg/env only) so QA isolation guards keep working.
 const Visual := preload("res://scripts/online_visual.gd")
 const Cloudgrove := preload("res://scripts/cloudgrove.gd")
 const ChatUI := preload("res://scripts/world_chat_ui.gd")
@@ -11,6 +14,20 @@ const ProgressUI := preload("res://scripts/world_progression_ui.gd")
 const BellUI := preload("res://scripts/world_bell_ui.gd")
 const BellMarker := preload("res://scripts/world_bell_marker.gd")
 const HOSTED_TIMEOUT := 90.0
+## Proximity emotes (server allowlist in world_social.js EMOTES; keep in sync).
+const EMOTE_COMMANDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
+## Baked production world endpoint (free Render service bellroot-coop-alpha).
+## Override per launch with --world-url=<wss://...> or BELLROOT_WORLD_URL;
+## --world-url=off (or env "off") disables shared presence entirely.
+const DEFAULT_WORLD_URL := "wss://bellroot-coop-alpha.onrender.com/world"
+
+static func resolve_endpoint(arg_url: String, env_url: String, web: bool) -> String:
+	var chosen := arg_url if not arg_url.is_empty() else env_url
+	if chosen == "off":
+		return ""
+	if not chosen.is_empty():
+		return chosen
+	return DEFAULT_WORLD_URL if web else ""
 var game: Node
 var socket := WebSocketPeer.new()
 var endpoint := ""
@@ -57,6 +74,9 @@ var marketplace_enabled:=false
 var lebellia_calendar:Dictionary={}
 var social_ui: CanvasLayer
 var social_enabled := false
+var ignore_enabled := false # friends_ignore_v1: ignore list in the friends panel
+var friend_notes_enabled := false # friend_notes_v1: private per-friend note (/note Name text), owner-only
+var friend_notes: Dictionary = {} # handle -> own note, from last social_state, for /note Name readback
 var housing_enabled:=false
 var guild_hall_enabled:=false
 var housing_pending:=false
@@ -107,7 +127,54 @@ var bell_state: Dictionary = {}
 var encounter_state: Dictionary = {}
 var peer_names: Dictionary = {}
 var pending_party_invite := ""
+var pending_party_invite_expires_at := 0.0
 var party_member_count := 0
+var party_members: Array = [] # last party_state roster (id/name/online); /kick + /promote resolve away members from here
+var party_leader_id := ""
+var ready_check_enabled := false # ready_check_v1: leader /readycheck, members /ready or /notready
+var pending_ready_check := "" # active check id we were asked about; "" = none
+var duel_enabled := false # duel_v1: cozy opt-in tap-sparring (/duel Name, first to 3 gentle taps)
+var pending_duel_challenge := "" # incoming challenge id awaiting /duel accept|decline
+var pending_duel_expires_at := 0.0
+var duel_opponent_name := "" # set while a duel is running, for /duel tap notices
+var last_whisper_from_id := "" # /r replies to the last incoming whisper sender
+var last_whisper_from_name := ""
+var mail_enabled := false # mail_v1: offline letters via /mail (server store, bounded)
+var guild_presence_enabled := false # guild_presence_v1: roster online/last-seen + login notices
+var guild_motd_enabled := false # guild_motd_v1: guild message of the day (/motd, login notice, guild tab)
+var guild_events_enabled := false # guild_events_v1: guild event board (/events, /event post|cancel|rsvp)
+var guild_event_remind_enabled := false # guild_event_remind_v1: /event remind N pings signed-up guildmates (poster/officer)
+var guild_event_ids: Array = [] # board ids from last /events list, for /event cancel|rsvp N
+# Event board search (client-only, session-only, guild_events_filter_v1):
+# the query from "/events <word>" is kept locally, never sent — the same
+# guild_events list packet goes out and already-received events are
+# narrowed on render, keeping their original numbers so /event
+# rsvp|remind|cancel N still points at the same event. Consumed by the
+# list it was typed for, so a later plain /events is never filtered.
+var guild_event_filter_query := ""
+var who_enabled := false # who_v1: /who server-wide online list (guests too)
+var who_names: Dictionary = {} # id -> name from last /who, for /w resolution only
+var lfg_enabled := false # lfg_v1: /lfg looking-for-group board (guests too, in-memory server-side)
+var lfg_names: Dictionary = {} # id -> name from last /lfg list, for /invite + /w resolution
+var inspect_enabled := false # inspect_v1: /inspect Name profile card (nearby or party, silent)
+var titles_enabled := false # titles_v1: /title list/choose/clear, server-authored labels only
+var peer_titles: Dictionary = {} # id -> title label, for nameplates
+var away_enabled := false # away_status_v1: /away [note] + /back, session-only
+var peer_away: Dictionary = {} # id -> true while away, for nameplates
+var markers_enabled := false # party_markers_v1: leader /mark Name bell|leaf|star|moon|acorn|feather
+var party_markers: Dictionary = {} # member id -> marker id, from party_markers (names only)
+const PARTY_MARKER_IDS := ["bell", "leaf", "star", "moon", "acorn", "feather"]
+var loot_enabled := false # loot_rules_v1: leader /loot free|round|needgreed, /loot next, /roll need|greed|pass
+var party_loot_rule := "free_for_all" # last party_loot_rule rule id (agreement only; server rewards unchanged)
+var party_loot_turn_name := "" # round-robin next-pick holder name, "" when not applicable
+var ping_enabled := false # party_ping_v1: /ping here|help|look|ready|wait|go, preset signals only
+var banner_enabled := false # party_banner_v1: leader /banner <goal>, /banner shows, /banner clear
+var party_banner := "" # last party_banner text (session-only goal line, "" = none)
+var party_banner_by := "" # banner setter name, "" when no banner
+const PARTY_PING_KINDS := ["here", "help", "look", "ready", "wait", "go"]
+const PARTY_PING_LABELS := {"here": "over here", "help": "help, please", "look": "look at this", "ready": "ready when you are", "wait": "wait a moment", "go": "let's go"}
+var mail_ids: Array = [] # letter ids from the last /mail list, for /mail read|delete N
+var mail_unread := 0 # unread letters, drives the chat mail badge
 var server_input_mode := false
 var input_sequence := 0
 var last_server_position := Vector2.ZERO
@@ -165,7 +232,9 @@ var ui_refresh_elapsed := 0.1
 var link_refresh_elapsed := 1.0
 var reconnect_attempts := 0
 var retry_remaining := -1.0
-const MAX_RECONNECT_ATTEMPTS := 3
+## Always-on: reconnect forever with capped backoff (free-tier cold starts
+## and deploys drop sockets; local play continues meanwhile).
+const RECONNECT_MAX_DELAY := 60.0
 ## Guest-account session (token supplied by the web page). Without a token, or after any
 ## account failure, the client keeps the original anonymous presence behaviour.
 var auth_declined := false
@@ -389,7 +458,7 @@ func toggle_fen()->void:
 	if game.in_combat():
 		game._deny("Leave combat before changing expedition")
 		return
-	if not fen_requested and _arg("world-url").is_empty() and OS.get_environment("BELLROOT_WORLD_URL").is_empty():
+	if not fen_requested and resolve_endpoint(_arg("world-url"), OS.get_environment("BELLROOT_WORLD_URL"), OS.has_feature("web")).is_empty():
 		game._deny("Shared world is not configured")
 		return
 	fen_requested=not fen_requested
@@ -434,13 +503,9 @@ func _map_id() -> String:
 	return ""
 
 func _retry_later() -> void:
-	if reconnect_attempts >= MAX_RECONNECT_ATTEMPTS:
-		_set_link("offline", "Local progress is safe; reopen to retry")
-		_warn("World connection offline. Your local progress is safe; retry by reopening the game.")
-		return
-	retry_remaining = 2.0 * pow(2.0, reconnect_attempts)
+	retry_remaining = minf(RECONNECT_MAX_DELAY, 2.0 * pow(2.0, reconnect_attempts))
 	reconnect_attempts += 1
-	_set_link("reconnecting", "Retry %d of %d" % [reconnect_attempts, MAX_RECONNECT_ATTEMPTS])
+	_set_link("reconnecting", "Retry %d · local play continues" % reconnect_attempts)
 const SESSION_FILE := "user://bellroot_world_guest.json"
 
 func _restore_guest() -> void:
@@ -485,9 +550,7 @@ func _arg(name: String) -> String:
 func activate() -> void:
 	if connected or connecting or game == null or game.player == null:
 		return
-	endpoint = _arg("world-url")
-	if endpoint.is_empty():
-		endpoint = OS.get_environment("BELLROOT_WORLD_URL")
+	endpoint = resolve_endpoint(_arg("world-url"), OS.get_environment("BELLROOT_WORLD_URL"), OS.has_feature("web"))
 	if endpoint.is_empty():
 		return
 	if _map_id().is_empty() or _map_id()==unsupported_region:
@@ -509,13 +572,17 @@ func activate() -> void:
 	motion.reset()
 	identity = _arg("world-name")
 	if not identity.is_valid_identifier() or identity.length() > 20 or identity.length() < 2:
+		# Player-chosen name first; generated handle only as fallback.
+		identity = preload("res://scripts/player_name.gd").handle(game.flags.get("player_name", "")) if game != null else ""
+	if identity == "Bellkeeper":
 		identity = "Bellkeeper_%03d" % randi_range(100, 999)
 	socket = WebSocketPeer.new()
 	socket.inbound_buffer_size=1024*1024
 	socket.outbound_buffer_size=1024*1024
 	if socket.connect_to_url(endpoint) != OK:
-		_set_link("offline", "Could not connect to the world")
-		_warn("Could not reach shared-world service")
+		_retry_later()
+		if reconnect_attempts <= 3:
+			_warn("Could not reach shared-world service; retrying")
 		return
 	connecting = true
 	joined = false
@@ -523,12 +590,115 @@ func activate() -> void:
 
 func _peer_id_for_name(name: String) -> String:
 	var found := ""
-	for id in peer_names.keys():
-		if str(peer_names[id]).to_lower() == name.to_lower():
+	for source in [peer_names, lfg_names]:
+		for id in source.keys():
+			if str(source[id]).to_lower() == name.to_lower() and str(id) != found:
+				if not found.is_empty():
+					return ""
+				found = str(id)
+	return found
+
+# /inspect resolves nearby names plus party roster and last /who (party
+# members can be inspected at any distance; the server refuses the rest
+# generically). Unique match only, like _peer_id_for_name.
+func _inspect_id_for_name(name: String) -> String:
+	var found := _peer_id_for_name(name)
+	var candidates: Dictionary = {}
+	for member in party_members:
+		if member is Dictionary and bool(member.get("online", false)):
+			candidates[str(member.get("id", ""))] = str(member.get("name", ""))
+	for id in who_names.keys():
+		candidates[str(id)] = str(who_names[id])
+	for id in candidates.keys():
+		if str(candidates[id]).to_lower() == name.to_lower() and str(id) != found:
 			if not found.is_empty():
 				return ""
 			found = str(id)
 	return found
+
+# Split "/w <Name> <message>" by longest known-name prefix, so names with
+# spaces work. Candidates: nearby/chat-seen peers plus online party roster
+# (whispers reach party members at any distance). Returns [id, text] or []
+# when no unique online player matches or the message is empty.
+func _resolve_whisper(rest: String) -> Array:
+	var candidates: Dictionary = {}
+	for id in peer_names.keys():
+		if str(id) != peer_id:
+			candidates[str(id)] = str(peer_names[id])
+	for member in party_members:
+		if member is Dictionary and bool(member.get("online", false)) and str(member.get("id", "")) != peer_id:
+			candidates[str(member.get("id", ""))] = str(member.get("name", ""))
+	for id in who_names.keys():
+		if str(id) != peer_id and not candidates.has(str(id)):
+			candidates[str(id)] = str(who_names[id])
+	for id in lfg_names.keys():
+		if str(id) != peer_id and not candidates.has(str(id)):
+			candidates[str(id)] = str(lfg_names[id])
+	var best_id := ""
+	var best_name := ""
+	var ambiguous := false
+	for id in candidates.keys():
+		var pname: String = candidates[id]
+		if pname.is_empty() or rest.length() <= pname.length():
+			continue
+		if rest.substr(0, pname.length()).to_lower() == pname.to_lower() and rest[pname.length()] == " ":
+			if pname.length() > best_name.length():
+				best_id = id
+				best_name = pname
+				ambiguous = false
+			elif pname.length() == best_name.length() and id != best_id:
+				ambiguous = true
+	if best_id.is_empty() or ambiguous:
+		return []
+	var text := rest.substr(best_name.length()).strip_edges()
+	return [best_id, text] if not text.is_empty() else []
+
+# Parse "/mail", "/mail list", "/mail send Name text", "/mail read N",
+# "/mail delete N", "/guild roster" (and "/roster"). Returns {} for
+# anything else so ordinary chat is untouched. Handles are single tokens
+# (server HANDLE rule), so the first word after send is the recipient.
+func _parse_mail_command(message: String) -> Dictionary:
+	if message in ["/guild roster", "/roster"]:
+		return {"action": "roster"}
+	if message in ["/mail", "/mail list"]:
+		return {"action": "list"}
+	if message.begins_with("/mail send "):
+		var rest := message.trim_prefix("/mail send ").strip_edges()
+		var split := rest.find(" ")
+		if split <= 0:
+			return {"action": "usage"}
+		var handle := rest.substr(0, split)
+		var text := rest.substr(split + 1).strip_edges()
+		if text.is_empty():
+			return {"action": "usage"}
+		return {"action": "send", "handle": handle, "text": text}
+	for verb in ["read", "delete"]:
+		if message.begins_with("/mail " + verb + " "):
+			var number := message.trim_prefix("/mail " + verb + " ").strip_edges()
+			if not number.is_valid_int() or int(number) < 1:
+				return {"action": "usage"}
+			return {"action": verb, "index": int(number)}
+	if message == "/mail" or message.begins_with("/mail "):
+		return {"action": "usage"}
+	return {}
+
+# One event against the board search. "mine" matches events you are
+# signed up for; anything else is a case-insensitive substring of
+# title, when, note, poster, or a going name. The event id is never
+# matched or shown, so a search cannot probe hidden identifiers.
+static func guild_event_matches(ev: Dictionary, query: String) -> bool:
+	var q := query.strip_edges().to_lower()
+	if q.is_empty():
+		return true
+	if q == "mine":
+		return bool(ev.get("rsvped", false))
+	for field in ["title", "when", "note", "by"]:
+		if str(ev.get(field, "")).to_lower().contains(q):
+			return true
+	for name in ev.get("rsvps", []):
+		if str(name).to_lower().contains(q):
+			return true
+	return false
 
 func _submit_chat(channel: String, message: String) -> void:
 	if message == "/field":
@@ -568,6 +738,69 @@ func _submit_chat(channel: String, message: String) -> void:
 	if message.begins_with("/g "):
 		_send({"type":"social_guild_chat","text":message.trim_prefix("/g ").strip_edges()})
 		return
+	if message == "/motd" or message.begins_with("/motd ") or message == "/guild motd" or message.begins_with("/guild motd "):
+		if not guild_motd_enabled:
+			if is_instance_valid(chat_ui): chat_ui.show_notice("Guild message of the day needs a verified account and a newer shared-world server.")
+			return
+		var motd_text := message.trim_prefix("/guild motd").trim_prefix("/motd").strip_edges()
+		if motd_text.is_empty():
+			_send({"type":"guild_motd"})
+		elif motd_text.to_lower() == "clear":
+			_send({"type":"social_action","action":"guild_motd","text":""})
+		else:
+			_send({"type":"social_action","action":"guild_motd","text":motd_text})
+		return
+	if message == "/events" or message.begins_with("/events ") or message == "/event" or message.begins_with("/event "):
+		if not guild_events_enabled:
+			if is_instance_valid(chat_ui): chat_ui.show_notice("The guild event board needs a verified account and a newer shared-world server.")
+			return
+		var rest := message.trim_prefix("/events").trim_prefix("/event").strip_edges()
+		if rest.is_empty() or rest == "list" or rest.begins_with("list "):
+			guild_event_filter_query = rest.trim_prefix("list").strip_edges().substr(0, 40)
+			_send({"type":"guild_events","action":"list"})
+		elif rest.begins_with("post "):
+			var parts := rest.trim_prefix("post ").split("|")
+			if parts.size() < 2 or parts.size() > 3:
+				chat_ui.show_notice("Post with /event post Title | when | optional note — e.g. /event post Lantern run | Saturday dusk | bring tea")
+			else:
+				_send({"type":"guild_events","action":"post","title":parts[0].strip_edges(),"when":parts[1].strip_edges(),"note":parts[2].strip_edges() if parts.size() == 3 else ""})
+		elif rest.begins_with("cancel ") or rest.begins_with("rsvp ") or rest.begins_with("remind "):
+			var verb := "cancel" if rest.begins_with("cancel ") else ("remind" if rest.begins_with("remind ") else "rsvp")
+			if verb == "remind" and not guild_event_remind_enabled:
+				chat_ui.show_notice("Event reminders need a newer shared-world server.")
+				return
+			var index := int(rest.trim_prefix(verb + " ").strip_edges()) - 1
+			if index < 0 or index >= guild_event_ids.size():
+				chat_ui.show_notice("No event #%d in your last /events list — run /events first" % (index + 1))
+			else:
+				_send({"type":"guild_events","action":verb,"id":int(guild_event_ids[index])})
+		elif rest in ["post", "cancel", "rsvp", "remind"]:
+			chat_ui.show_notice("Guild events: /events [word|mine], /event post Title | when | note, /event rsvp N, /event remind N, /event cancel N")
+		else:
+			guild_event_filter_query = rest.substr(0, 40)
+			_send({"type":"guild_events","action":"list"})
+		return
+	var mail_command := _parse_mail_command(message)
+	if not mail_command.is_empty():
+		if not mail_enabled:
+			chat_ui.show_notice("Mail and guild presence require a verified account and enabled social storage.")
+			return
+		match str(mail_command.get("action", "")):
+			"list":
+				_send({"type":"mail_list"})
+			"send":
+				_send({"type":"mail_send","handle":str(mail_command.handle),"text":str(mail_command.text)})
+			"read", "delete":
+				var index := int(mail_command.get("index", 0)) - 1
+				if index < 0 or index >= mail_ids.size():
+					chat_ui.show_notice("No letter #%d in your last /mail list" % int(mail_command.get("index", 0)))
+				else:
+					_send({"type":"mail_read" if mail_command.action == "read" else "mail_delete","id":str(mail_ids[index])})
+			"roster":
+				_send({"type":"guild_presence"})
+			_:
+				chat_ui.show_notice("Mail: /mail list, /mail send Name message, /mail read N, /mail delete N")
+		return
 	if message == "/vault":
 		if dungeons_enabled:
 			_send({"type":"dungeon_open"})
@@ -584,6 +817,21 @@ func _submit_chat(channel: String, message: String) -> void:
 		else:
 			chat_ui.show_notice("Shared inventory is not loaded yet.")
 		return
+	if message.begins_with("/w ") or message.begins_with("/whisper "):
+		var rest := message.trim_prefix("/whisper " if message.begins_with("/whisper ") else "/w ").strip_edges()
+		var resolved := _resolve_whisper(rest)
+		if resolved.is_empty():
+			chat_ui.show_notice("Whisper not sent — use /w Name message, with a player who is online in the shared world")
+			return
+		_send({"type":"chat","channel":"whisper","target_id":resolved[0],"text":resolved[1]})
+		return
+	if message.begins_with("/r "):
+		var reply := message.trim_prefix("/r ").strip_edges()
+		if last_whisper_from_id.is_empty() or reply.is_empty():
+			chat_ui.show_notice("No whisper to reply to yet — use /w Name message")
+			return
+		_send({"type":"chat","channel":"whisper","target_id":last_whisper_from_id,"text":reply})
+		return
 	if message.begins_with("/invite "):
 		var target_id := _peer_id_for_name(message.trim_prefix("/invite ").strip_edges())
 		if target_id.is_empty():
@@ -595,11 +843,200 @@ func _submit_chat(channel: String, message: String) -> void:
 		if pending_party_invite.is_empty():
 			chat_ui.show_notice("No pending party invitation")
 			return
+		# Server invites live 30s; don't spend a round-trip (and a confusing
+		# generic error) accepting one that has already lapsed.
+		if pending_party_invite_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_party_invite_expires_at:
+			pending_party_invite = ""
+			pending_party_invite_expires_at = 0.0
+			chat_ui.show_notice("That party invitation has expired")
+			return
 		_send({"type":"party_accept","invite_id":pending_party_invite})
 		pending_party_invite = ""
+		pending_party_invite_expires_at = 0.0
+		return
+	if message == "/decline":
+		if pending_party_invite.is_empty():
+			chat_ui.show_notice("No pending party invitation")
+			return
+		if pending_party_invite_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_party_invite_expires_at:
+			pending_party_invite = ""
+			pending_party_invite_expires_at = 0.0
+			chat_ui.show_notice("That party invitation has expired")
+			return
+		_send({"type":"party_decline","invite_id":pending_party_invite})
+		pending_party_invite = ""
+		pending_party_invite_expires_at = 0.0
+		chat_ui.show_notice("Party invitation declined")
+		return
+	if message.begins_with("/kick ") or message.begins_with("/promote "):
+		var promote := message.begins_with("/promote ")
+		var member_name := message.trim_prefix("/promote " if promote else "/kick ").strip_edges()
+		var member_id := ""
+		var ambiguous := false
+		for member in party_members:
+			if member is Dictionary and str(member.get("name", "")).to_lower() == member_name.to_lower():
+				if not member_id.is_empty():
+					ambiguous = true
+				member_id = str(member.get("id", ""))
+		if member_id.is_empty() or ambiguous:
+			chat_ui.show_notice("Party member not found or name ambiguous")
+			return
+		_send({"type":"party_promote" if promote else "party_kick","target_id":member_id})
 		return
 	if message == "/leave":
 		_send({"type":"party_leave"})
+		return
+	if message in ["/readycheck", "/ready", "/notready"]:
+		if not ready_check_enabled:
+			chat_ui.show_notice("Ready checks need a newer shared-world server — try again after it updates")
+		elif message == "/readycheck":
+			_send({"type":"party_ready_check","action":"start"})
+		elif pending_ready_check.is_empty():
+			chat_ui.show_notice("No ready check is running — the party leader starts one with /readycheck")
+		else:
+			_send({"type":"party_ready_check","action":"respond","ready":message == "/ready"})
+		return
+	if message == "/duel" or message.begins_with("/duel "):
+		var duel_rest := message.trim_prefix("/duel").strip_edges()
+		if not duel_enabled:
+			chat_ui.show_notice("Friendly duels need a newer shared-world server — try again after it updates")
+		elif duel_rest.is_empty() or duel_rest == "help":
+			chat_ui.show_notice("Friendly tap-sparring (no harm, no loot — first to 3 gentle taps): /duel Name to challenge a nearby player, /duel accept or /duel decline, /duel tap up close, /duel leave to stop")
+		elif duel_rest == "accept" or duel_rest == "decline":
+			if pending_duel_challenge.is_empty():
+				chat_ui.show_notice("No duel challenge is waiting — challenge a nearby player with /duel Name")
+			elif pending_duel_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_duel_expires_at:
+				pending_duel_challenge = ""
+				pending_duel_expires_at = 0.0
+				chat_ui.show_notice("That duel challenge has expired")
+			else:
+				_send({"type":"duel","action":duel_rest,"challenge_id":pending_duel_challenge})
+				pending_duel_challenge = ""
+				pending_duel_expires_at = 0.0
+				if duel_rest == "decline":
+					chat_ui.show_notice("Duel challenge declined — no hard feelings")
+		elif duel_rest == "tap":
+			if duel_opponent_name.is_empty():
+				chat_ui.show_notice("No duel is running — challenge a nearby player with /duel Name")
+			else:
+				_send({"type":"duel","action":"tap"})
+		elif duel_rest == "leave":
+			_send({"type":"duel","action":"leave"})
+		else:
+			var duel_target_id := _peer_id_for_name(duel_rest)
+			if duel_target_id.is_empty() or duel_target_id == peer_id:
+				chat_ui.show_notice("Nearby player not found or name ambiguous — duels need someone close by")
+			else:
+				_send({"type":"duel","action":"challenge","target_id":duel_target_id})
+		return
+	if message == "/marks" or message == "/mark" or message.begins_with("/mark "):
+		if not markers_enabled:
+			chat_ui.show_notice("Party markers need a newer shared-world server — try again after it updates")
+			return
+		var mark_rest := message.trim_prefix("/marks" if message == "/marks" else "/mark").strip_edges()
+		if mark_rest.is_empty() or mark_rest == "list":
+			_send({"type":"party_marker","action":"list"})
+			return
+		if mark_rest == "clearall":
+			_send({"type":"party_marker","action":"clear_all"})
+			return
+		if mark_rest == "help":
+			chat_ui.show_notice("Party markers (leader tags, follow the bell): /mark Name bell|leaf|star|moon|acorn|feather, /mark Name clear, /mark clearall, /marks to list. Anyone can clear their own marker.")
+			return
+		# "/mark <Name> <marker|clear>" — marker is the last word, so names
+		# with spaces still resolve against the party roster.
+		var split_at := mark_rest.rfind(" ")
+		if split_at <= 0:
+			chat_ui.show_notice("Use /mark Name bell (or leaf, star, moon, acorn, feather), /mark Name clear, or /marks")
+			return
+		var mark_name := mark_rest.substr(0, split_at).strip_edges()
+		var mark_id := mark_rest.substr(split_at + 1).strip_edges().to_lower()
+		if mark_id != "clear" and not mark_id in PARTY_MARKER_IDS:
+			chat_ui.show_notice("Markers are bell, leaf, star, moon, acorn, or feather — or clear")
+			return
+		var mark_target := ""
+		var mark_ambiguous := false
+		for member in party_members:
+			if member is Dictionary and str(member.get("name", "")).to_lower() == mark_name.to_lower():
+				if not mark_target.is_empty():
+					mark_ambiguous = true
+				mark_target = str(member.get("id", ""))
+		if mark_target.is_empty() or mark_ambiguous:
+			chat_ui.show_notice("Party member not found or name ambiguous — markers tag your party")
+			return
+		if mark_id == "clear":
+			_send({"type":"party_marker","action":"clear","target_id":mark_target})
+		else:
+			_send({"type":"party_marker","action":"set","target_id":mark_target,"marker":mark_id})
+		return
+	if message == "/ping" or message.begins_with("/ping "):
+		if not ping_enabled:
+			chat_ui.show_notice("Party pings need a newer shared-world server — try again after it updates")
+			return
+		var ping_rest := message.trim_prefix("/ping").strip_edges().to_lower()
+		if ping_rest in ["?", "kinds", "list"]:
+			chat_ui.show_notice("Party ping (a preset signal to your party, no typing needed): /ping here, /ping help, /ping look, /ping ready, /ping wait, or /ping go. Plain /ping means over here.")
+			return
+		var ping_kind: String = {"": "here", "over": "here", "sos": "help", "see": "look", "move": "go"}.get(ping_rest, ping_rest)
+		if not ping_kind in PARTY_PING_KINDS:
+			chat_ui.show_notice("Pings are here, help, look, ready, wait, or go — try /ping ?")
+			return
+		_send({"type": "party_ping", "kind": ping_kind})
+		return
+	if message == "/banner" or message.begins_with("/banner "):
+		if not banner_enabled:
+			chat_ui.show_notice("Party banners need a newer shared-world server — try again after it updates")
+			return
+		var banner_rest := message.trim_prefix("/banner").strip_edges()
+		if banner_rest.is_empty() or banner_rest.to_lower() in ["show", "list"]:
+			_send({"type": "party_banner", "action": "list"})
+		elif banner_rest.to_lower() in ["help", "?"]:
+			chat_ui.show_notice("Party banner is the leader's pinned goal for the group: /banner shows it, leader sets /banner Rootside errands, slow pace (80 characters, no links), /banner clear takes it down. Joiners see it with the roster.")
+		elif banner_rest.to_lower() in ["clear", "off", "none"]:
+			_send({"type": "party_banner", "action": "clear"})
+		else:
+			_send({"type": "party_banner", "action": "set", "text": banner_rest})
+		return
+	if message.begins_with("/loot ") or message == "/roll" or message.begins_with("/roll "):
+		if not loot_enabled:
+			chat_ui.show_notice("Party loot rules need a newer shared-world server — try again after it updates")
+			return
+		if message == "/roll" or message.begins_with("/roll "):
+			var roll_rest := message.trim_prefix("/roll").strip_edges().to_lower()
+			if roll_rest in ["need", "greed", "pass"]:
+				_send({"type":"party_loot","action":"roll","choice":roll_rest})
+			else:
+				chat_ui.show_notice("When loot is need/greed: /roll need, /roll greed, or /roll pass — the server rolls 1-100 for the party to see")
+			return
+		var loot_rest := message.trim_prefix("/loot").strip_edges().to_lower()
+		if loot_rest in ["list", "rules", "show"]:
+			_send({"type":"party_loot","action":"list"})
+		elif loot_rest == "help":
+			chat_ui.show_notice("Party loot is your sharing agreement (server rewards still go to everyone nearby): leader sets /loot free, /loot round (take turns — /loot next passes the pick), or /loot needgreed (then /roll need|greed|pass). /loot rules shows the current rule.")
+		elif loot_rest == "next":
+			_send({"type":"party_loot","action":"next"})
+		elif loot_rest in ["free", "ffa", "freeforall", "free-for-all"]:
+			_send({"type":"party_loot","action":"set","rule":"free_for_all"})
+		elif loot_rest in ["round", "roundrobin", "round-robin", "turns"]:
+			_send({"type":"party_loot","action":"set","rule":"round_robin"})
+		elif loot_rest in ["needgreed", "need-greed", "need"]:
+			_send({"type":"party_loot","action":"set","rule":"need_greed"})
+		else:
+			chat_ui.show_notice("Use /loot rules, /loot free, /loot round, /loot needgreed, /loot next, or /loot help")
+		return
+	if message == "/inspect" or message.begins_with("/inspect ") or message == "/profile" or message.begins_with("/profile "):
+		if not inspect_enabled:
+			chat_ui.show_notice("Player profiles need a newer shared-world server — try again after it updates")
+			return
+		var inspect_rest := message.trim_prefix("/profile" if message.begins_with("/profile") else "/inspect").strip_edges()
+		if inspect_rest.is_empty():
+			_send({"type":"inspect","target_id":peer_id})
+			return
+		var inspect_target_id := _inspect_id_for_name(inspect_rest)
+		if inspect_target_id.is_empty():
+			chat_ui.show_notice("Player not found or name ambiguous — inspect someone nearby, a party member, or run /who first")
+		else:
+			_send({"type":"inspect","target_id":inspect_target_id})
 		return
 	if message.begins_with("/mute ") or message.begins_with("/unmute "):
 		var unmute := message.begins_with("/unmute ")
@@ -609,6 +1046,36 @@ func _submit_chat(channel: String, message: String) -> void:
 			chat_ui.show_notice("Player not found or name is ambiguous")
 			return
 		_send({"type":"chat_mute","target_id":target_id,"muted":not unmute})
+		return
+	if message.begins_with("/ignore ") or message.begins_with("/unignore "):
+		var unignore := message.begins_with("/unignore ")
+		var ignore_name := message.trim_prefix("/unignore " if unignore else "/ignore ").strip_edges()
+		if ignore_name.is_empty() or ignore_name.contains(" "):
+			chat_ui.show_notice("Use /ignore Name or /unignore Name — it works even while they are offline")
+			return
+		if not ignore_enabled:
+			chat_ui.show_notice("The ignore list needs a verified account on a newer shared-world server — /mute Name still works nearby")
+			return
+		_send({"type":"social_action","action":"unmute" if unignore else "mute","handle":ignore_name})
+		return
+	if message == "/note" or message.begins_with("/note "):
+		if not friend_notes_enabled:
+			chat_ui.show_notice("Friend notes need a verified account on a newer shared-world server")
+			return
+		var note_rest := message.trim_prefix("/note").strip_edges()
+		var note_name := note_rest.get_slice(" ", 0)
+		var note_text := note_rest.trim_prefix(note_name).strip_edges()
+		if note_name.is_empty():
+			chat_ui.show_notice("Use /note Name your private note (only you see it), /note Name to read it, /note Name clear to remove it")
+		elif note_text.is_empty():
+			var held := str(friend_notes.get(note_name, ""))
+			chat_ui.show_notice("Note for %s: %s" % [note_name, held] if not held.is_empty() else "No note for %s yet — /note %s your private note (only you see it)" % [note_name, note_name])
+		elif note_text.to_lower() == "clear":
+			_send({"type":"social_action","action":"friend_note","handle":note_name,"text":""})
+		elif note_text.length() > 120:
+			chat_ui.show_notice("Friend notes keep to 120 characters — shorten it a little")
+		else:
+			_send({"type":"social_action","action":"friend_note","handle":note_name,"text":note_text})
 		return
 	if message.begins_with("/report "):
 		var parts := message.split(" ", false)
@@ -620,6 +1087,83 @@ func _submit_chat(channel: String, message: String) -> void:
 			chat_ui.show_notice("Player not found or name is ambiguous")
 			return
 		_send({"type":"chat_report","target_id":target_id,"reason":parts[2]})
+		return
+	if message == "/title" or message.begins_with("/title ") or message == "/titles":
+		if not titles_enabled:
+			chat_ui.show_notice("Player titles need a newer shared-world server — try again after it updates")
+			return
+		var title_rest := message.trim_prefix("/titles" if message == "/titles" else "/title").strip_edges().to_lower()
+		if title_rest.is_empty() or title_rest == "list":
+			_send({"type":"title","action":"list"})
+		elif title_rest in ["clear", "off", "none"]:
+			_send({"type":"title","action":"clear"})
+		else:
+			# Accept the label as typed ("bell friend") or the id; the
+			# server only ever honours its own allowlisted ids.
+			_send({"type":"title","action":"set","title":title_rest.replace(" ", "_").replace("-", "_")})
+		return
+	if message == "/away" or message.begins_with("/away ") or message == "/back" or message == "/afk" or message.begins_with("/afk "):
+		if not away_enabled:
+			chat_ui.show_notice("Away status needs a newer shared-world server — try again after it updates")
+			return
+		if message == "/back":
+			_send({"type":"away","action":"clear"})
+			return
+		var away_rest := message.trim_prefix("/afk" if message.begins_with("/afk") else "/away").strip_edges()
+		if away_rest in ["clear", "off", "back"]:
+			_send({"type":"away","action":"clear"})
+		elif away_rest.length() > 80:
+			chat_ui.show_notice("Keep your away note under 80 characters — /away making tea")
+		else:
+			_send({"type":"away","action":"set","note":away_rest})
+		return
+	if message == "/who" or message.begins_with("/who "):
+		if not who_enabled:
+			chat_ui.show_notice("The online list needs a newer shared-world server — try again after it updates")
+			return
+		var filter := message.trim_prefix("/who").strip_edges()
+		if filter.length() > 20:
+			chat_ui.show_notice("Use /who, or /who name-or-region to filter the online list")
+			return
+		_send({"type":"who"} if filter.is_empty() else {"type":"who","filter":filter})
+		return
+	if message == "/lfg" or message.begins_with("/lfg ") or message == "/lfglist" or message.begins_with("/lfglist "):
+		if not lfg_enabled:
+			chat_ui.show_notice("Looking for group needs a newer shared-world server — try again after it updates")
+			return
+		var rest := message.trim_prefix("/lfglist" if message.begins_with("/lfglist") else "/lfg").strip_edges()
+		if rest == "panel":
+			if not open_social_section("group"):
+				chat_ui.show_notice("The group board opens once you are in the shared world")
+			return
+		if message.begins_with("/lfglist") or rest.is_empty() or rest == "list" or rest.begins_with("list "):
+			var filter := rest.trim_prefix("list").strip_edges()
+			if filter.length() > 20:
+				chat_ui.show_notice("Use /lfg list, or /lfg list name-region-or-note to filter seekers")
+				return
+			_send({"type":"lfg","action":"list"} if filter.is_empty() else {"type":"lfg","action":"list","filter":filter})
+		elif rest in ["off", "clear"]:
+			_send({"type":"lfg","action":"clear"})
+		elif rest.length() > 80:
+			chat_ui.show_notice("Keep your looking-for-group note under 80 characters — e.g. /lfg Harmony Bell run")
+		else:
+			_send({"type":"lfg","action":"set","note":rest})
+		return
+	if message == "/emotes":
+		chat_ui.show_notice("Emotes (nearby players see them): /wave, /bow, /cheer, /clap, /laugh, /dance, /sit, /thank — add a name to aim one, e.g. /wave Fern")
+		return
+	var emote_parts: Array = message.trim_prefix("/").split(" ", false) if message.begins_with("/") else []
+	var emote_word: String = str(emote_parts[0]).to_lower() if not emote_parts.is_empty() else ""
+	if emote_word in EMOTE_COMMANDS:
+		var rest := message.substr(emote_word.length() + 1).strip_edges()
+		if rest.is_empty():
+			_send({"type":"emote","emote":emote_word})
+		else:
+			var target_id := _peer_id_for_name(rest)
+			if target_id.is_empty() or target_id == peer_id:
+				chat_ui.show_notice("Emote not sent — that nearby player was not found (or the name is ambiguous)")
+				return
+			_send({"type":"emote","emote":emote_word,"target_id":target_id})
 		return
 	_send({"type":"chat","channel":channel,"text":message})
 
@@ -684,7 +1228,10 @@ func social_panel_open()->bool:
 	return is_instance_valid(social_ui) and is_instance_valid(social_ui.panel) and social_ui.panel.visible
 
 func open_social_section(section:String="friends")->bool:
-	if not social_available() or home_active() or housing_pending:
+	# The Group (lfg_v1) tab works for guests too, like /lfg itself;
+	# friends/guild/homes still need verified-account social storage.
+	var group_ok:=section=="group" and connected and joined and lfg_enabled and not awaiting_character and not regional_suspended
+	if (not social_available() and not group_ok) or home_active() or housing_pending:
 		return false
 	_attach_social()
 	social_ui.show_section(section)
@@ -699,10 +1246,19 @@ func _attach_social() -> void:
 	social_ui = preload("res://scripts/world_social_ui.gd").new()
 	add_child(social_ui)
 	social_ui.housing_enabled=housing_enabled
+	social_ui.ignore_enabled=ignore_enabled
+	social_ui.friend_notes_enabled=friend_notes_enabled
 	social_ui.guild_hall_enabled=guild_hall_enabled
+	social_ui.guild_motd_enabled=guild_motd_enabled
+	social_ui.lfg_enabled=lfg_enabled
+	social_ui.mail_enabled=mail_enabled
 	social_ui.own_handle=identity
 	social_ui.requested.connect(func(packet:Dictionary):
-		if packet.get("type","") in ["home_enter","guild_hall_enter"]:
+		if packet.get("type","") == "_whisper_arm":
+			social_ui.panel.hide()
+			_attach_chat()
+			chat_ui.prefill("/w "+str(packet.get("handle",""))+" ")
+		elif packet.get("type","") in ["home_enter","guild_hall_enter"]:
 			_request_home(packet)
 		else:
 			_send(packet))
@@ -732,8 +1288,14 @@ func _attach_chat() -> void:
 	chat_ui = ChatUI.new()
 	add_child(chat_ui)
 	chat_ui.submitted.connect(_submit_chat)
+	chat_ui.mail_requested.connect(func():
+		if mail_enabled:
+			_send({"type":"mail_list"})
+		else:
+			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
+	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /invite Name, /accept, /leave, /mute Name, /report Name spam")
+	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes")
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:
@@ -745,6 +1307,11 @@ func _send(payload: Dictionary) -> void:
 	if (home_active() or housing_pending) and not payload.get("type","") in ["home_enter","guild_hall_enter","home_input","home_leave"]:return
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.send_text(JSON.stringify(payload))
+
+func _set_mail_unread(count: int) -> void:
+	mail_unread = maxi(0, count)
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_mail_unread(mail_unread)
 
 func _clear() -> void:
 	lebellia_calendar.clear()
@@ -767,7 +1334,16 @@ func _clear() -> void:
 	peers.clear()
 	peer_names.clear()
 	pending_party_invite = ""
+	pending_party_invite_expires_at = 0.0
 	party_member_count = 0
+	party_members = []
+	party_leader_id = ""
+	ready_check_enabled = false
+	pending_ready_check = ""
+	duel_enabled = false
+	pending_duel_challenge = ""
+	pending_duel_expires_at = 0.0
+	duel_opponent_name = ""
 	encounter_state.clear()
 	living_enabled=false
 	if living_view!=null and is_instance_valid(living_view):
@@ -779,6 +1355,36 @@ func _clear() -> void:
 		economy_ui.queue_free()
 	economy_ui = null
 	social_enabled = false
+	ignore_enabled = false
+	friend_notes_enabled = false
+	friend_notes.clear()
+	mail_enabled = false
+	guild_presence_enabled = false
+	guild_motd_enabled = false
+	guild_events_enabled = false
+	guild_event_remind_enabled = false
+	guild_event_ids = []
+	guild_event_filter_query = ""
+	who_enabled = false
+	who_names.clear()
+	lfg_enabled = false
+	lfg_names.clear()
+	inspect_enabled = false
+	titles_enabled = false
+	peer_titles.clear()
+	away_enabled = false
+	peer_away.clear()
+	markers_enabled = false
+	party_markers.clear()
+	ping_enabled = false
+	banner_enabled = false
+	party_banner = ""
+	party_banner_by = ""
+	loot_enabled = false
+	party_loot_rule = "free_for_all"
+	party_loot_turn_name = ""
+	mail_ids = []
+	_set_mail_unread(0)
 	if social_ui != null and is_instance_valid(social_ui):
 		social_ui.queue_free()
 	social_ui = null
@@ -866,14 +1472,16 @@ func _process(delta: float) -> void:
 	if state == WebSocketPeer.STATE_CLOSED:
 		_clear()
 		_retry_later()
-		_warn("Reconnecting to the shared world; local progress continues")
+		if reconnect_attempts <= 3:
+			_warn("Reconnecting to the shared world; local progress continues")
 		return
 	if connecting:
 		elapsed += delta
 		if elapsed > HOSTED_TIMEOUT:
 			_clear()
 			_retry_later()
-			_warn("Shared-world connection timed out")
+			if reconnect_attempts <= 3:
+				_warn("Shared-world connection timed out; retrying")
 			return
 		if state == WebSocketPeer.STATE_OPEN and not joined:
 			joined = true
@@ -962,7 +1570,7 @@ func _process(delta: float) -> void:
 				var p: Vector3=game.player.global_position
 				motion.sent(input_sequence,Time.get_ticks_msec(),Vector2(p.x,p.z),direction)
 				_send({"type":"input","seq":input_sequence,"dx":direction.x,"dz":direction.y})
-		elif not server_input_mode:
+		elif not server_input_mode and _map_id()==joined_map:
 			send_elapsed+=delta
 			if send_elapsed>=0.2:
 				send_elapsed=0.0
@@ -1028,6 +1636,28 @@ func _receive(data: Dictionary) -> void:
 			extended_skills_enabled = "extended_skills_v1" in data.get("features", [])
 			dungeons_enabled = "dungeons_v1" in data.get("features", [])
 			social_enabled = "persistent_social_v1" in data.get("features", [])
+			mail_enabled = "mail_v1" in data.get("features", [])
+			if social_ui != null and is_instance_valid(social_ui):social_ui.mail_enabled=mail_enabled
+			guild_presence_enabled = "guild_presence_v1" in data.get("features", [])
+			guild_motd_enabled = "guild_motd_v1" in data.get("features", [])
+			guild_events_enabled = "guild_events_v1" in data.get("features", [])
+			guild_event_remind_enabled = "guild_event_remind_v1" in data.get("features", [])
+			if social_ui != null and is_instance_valid(social_ui): social_ui.guild_motd_enabled=guild_motd_enabled
+			who_enabled = "who_v1" in data.get("features", [])
+			lfg_enabled = "lfg_v1" in data.get("features", [])
+			if social_ui != null and is_instance_valid(social_ui):social_ui.lfg_enabled=lfg_enabled
+			ready_check_enabled = "ready_check_v1" in data.get("features", [])
+			duel_enabled = "duel_v1" in data.get("features", [])
+			inspect_enabled = "inspect_v1" in data.get("features", [])
+			titles_enabled = "titles_v1" in data.get("features", [])
+			away_enabled = "away_status_v1" in data.get("features", [])
+			markers_enabled = "party_markers_v1" in data.get("features", [])
+			ping_enabled = "party_ping_v1" in data.get("features", [])
+			banner_enabled = "party_banner_v1" in data.get("features", [])
+			loot_enabled = "loot_rules_v1" in data.get("features", [])
+			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
+			friend_notes_enabled = "friend_notes_v1" in data.get("features", [])
+			if social_ui != null and is_instance_valid(social_ui): social_ui.friend_notes_enabled=friend_notes_enabled
 			housing_enabled = "shared_housing_v1" in data.get("features", [])
 			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
 			economy_enabled = "economy_v1" in data.get("features", [])
@@ -1040,7 +1670,7 @@ func _receive(data: Dictionary) -> void:
 			if economy_enabled and chat_ui != null:
 				chat_ui.show_notice("Economy: /inventory, /market, /craft, /trade")
 			if social_enabled and chat_ui != null:
-				chat_ui.show_notice("Social: /friends, /guild, /g message")
+				chat_ui.show_notice("Social: /friends, /guild, /g message" + (", /mail, /guild roster" if mail_enabled else "") + (", /motd" if guild_motd_enabled else "") + (", /events" if guild_events_enabled else ""))
 				if data.get("rendezvous_unavailable",false):
 					chat_ui.show_notice("Rendezvous expired or friend's instance is full.")
 			appearance_enabled = "world_appearance_v1" in data.get("features", [])
@@ -1196,9 +1826,16 @@ func _receive(data: Dictionary) -> void:
 				var earned: Dictionary = data.get("earned", {})
 				var source := str(data.get("source", "grove_sentinel"))
 				var label := "Harmony Bell" if source == "chimecross_harmony_bell" else ("Sky Warden" if source == "sky_warden" else ("Underroot Vault" if source == "underroot_vault" else "Grove Sentinel"))
-				if source not in ["chimecross_harmony_bell","sky_warden","underroot_vault","grove_sentinel"]:
+				if source.begins_with("exploration:"):
+					label="Discovered "+str(data.get("name","a new place"))
+				elif source not in ["chimecross_harmony_bell","sky_warden","underroot_vault","grove_sentinel"]:
 					label=source.replace("_"," ").capitalize()
 				chat_ui.show_notice("%s: +%d XP, +%d Bells%s" % [label, int(earned.get("xp", 0)), int(earned.get("coins", 0)), ", +1 Sentinel Leaf" if int(earned.get("sentinel_leaf", 0)) > 0 else ""])
+				# Server-authored material hint on gather-site discoveries:
+				# ties exploration to crafting (signature materials teach recipes).
+				var hint := str(data.get("hint", ""))
+				if source.begins_with("exploration:") and hint != "":
+					chat_ui.show_notice(hint)
 		"world_interactable_state":
 			if data.get("id", "") == "chimecross_harmony_bell":
 				bell_state = data.duplicate()
@@ -1267,6 +1904,16 @@ func _receive(data: Dictionary) -> void:
 		"economy_state":
 			_attach_economy()
 			economy_ui.apply_state(data)
+			var learned: Array = data.get("learned_recipes", [])
+			if not learned.is_empty():
+				var names: Array[String] = []
+				for entry in learned:
+					if entry is Dictionary:
+						names.append(str(entry.get("name", entry.get("id", "recipe"))))
+				if not names.is_empty():
+					_warn("Recipe learned: " + ", ".join(names))
+					if chat_ui != null and is_instance_valid(chat_ui):
+						chat_ui.show_notice("Recipe learned: " + ", ".join(names) + " — see Crafting in your Field Satchel.")
 		"economy_notice":
 			if economy_ui != null and is_instance_valid(economy_ui):
 				economy_ui.notice(str(data.get("notice","")))
@@ -1281,6 +1928,10 @@ func _receive(data: Dictionary) -> void:
 				economy_ui.close_trade(str(data.get("notice","Trade closed.")))
 		"social_state":
 			_attach_social()
+			friend_notes.clear()
+			for f in data.get("friends", []):
+				if f is Dictionary and not str(f.get("note", "")).is_empty():
+					friend_notes[str(f.get("handle", ""))] = str(f.get("note", ""))
 			social_ui.viewed_home={}
 			social_ui.apply_state(data)
 		"social_home_view":
@@ -1358,40 +2009,490 @@ func _receive(data: Dictionary) -> void:
 				chat_ui.add_message(str(encounter_state.get("name", "Grove Sentinel")), "%s struck for %d damage%s" % [str(data.get("source_name", "Adventurer")), int(data.get("damage", 0)), " — defeated!" if bool(data.get("defeated", false)) else ""], "event")
 		"party_invite":
 			pending_party_invite = str(data.get("invite_id", ""))
+			pending_party_invite_expires_at = float(data.get("expires_at", 0.0))
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.show_notice("%s invited you to a party. Type /accept." % str(data.get("name", "Adventurer")))
+				chat_ui.show_notice("%s invited you to a party. Type /accept or /decline." % str(data.get("name", "Adventurer")))
 		"party_invite_sent":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Party invitation sent")
 		"party_state":
-			party_member_count = data.get("members", []).size()
+			party_members = data.get("members", []) if data.get("members") is Array else []
+			party_leader_id = str(data.get("leader", ""))
+			party_member_count = party_members.size()
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var member_names: Array[String] = []
 				for member in data.get("members", []):
 					if member is Dictionary:
-						member_names.append(str(member.get("name", "Adventurer")))
-				chat_ui.show_notice("Party: " + ", ".join(member_names))
+						member_names.append(str(member.get("name", "Adventurer")) + (" (leader)" if str(member.get("id", "")) == party_leader_id else "") + ("" if bool(member.get("online", true)) else " (away)"))
+				var party_line := "Party: " + ", ".join(member_names)
+				if not party_banner.is_empty():
+					party_line += " — Banner: " + party_banner
+				chat_ui.show_notice(party_line)
 		"party_left":
 			party_member_count = 0
+			party_members = []
+			party_leader_id = ""
+			pending_ready_check = ""
+			_apply_party_markers([])
+			party_banner = ""
+			party_banner_by = ""
+			party_loot_rule = "free_for_all"
+			party_loot_turn_name = ""
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You left the party")
+		"party_kicked":
+			party_member_count = 0
+			party_members = []
+			party_leader_id = ""
+			pending_ready_check = ""
+			_apply_party_markers([])
+			party_banner = ""
+			party_banner_by = ""
+			party_loot_rule = "free_for_all"
+			party_loot_turn_name = ""
+			_refresh_social_status()
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("You were removed from the party by %s" % str(data.get("name", "the party leader")))
+		"party_kick_sent":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Removed %s from the party" % str(data.get("name", "Adventurer")))
+		"party_promote_sent":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s now leads the party" % str(data.get("name", "Adventurer")))
+		"party_invite_declined":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s declined your party invitation" % str(data.get("name", "Adventurer")))
+		"party_markers":
+			var marker_rows: Array = data.get("markers", []) if data.get("markers") is Array else []
+			_apply_party_markers(marker_rows)
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if marker_rows.is_empty():
+					chat_ui.show_notice("Party markers: none — the leader tags with /mark Name bell")
+				else:
+					var marker_parts: Array[String] = []
+					for row in marker_rows:
+						if row is Dictionary:
+							marker_parts.append("[%s] %s" % [str(row.get("marker", "")), str(row.get("name", "Adventurer"))])
+					chat_ui.show_notice("Party markers: " + ", ".join(marker_parts))
+		"party_banner":
+			party_banner = str(data.get("text", "")).left(80)
+			party_banner_by = str(data.get("by_name", ""))
+			if bool(data.get("announce", false)) and chat_ui != null and is_instance_valid(chat_ui):
+				if party_banner.is_empty():
+					chat_ui.show_notice("Party banner: none — the leader pins a goal with /banner <goal>")
+				else:
+					var banner_line := "Party banner: " + party_banner
+					if not party_banner_by.is_empty():
+						banner_line += " (pinned by " + party_banner_by + ")"
+					chat_ui.show_notice(banner_line)
+		"party_loot_rule":
+			party_loot_rule = str(data.get("rule", "free_for_all"))
+			var loot_turn: Dictionary = data.get("turn", {}) if data.get("turn") is Dictionary else {}
+			party_loot_turn_name = str(loot_turn.get("name", ""))
+			if bool(data.get("announce", false)) and chat_ui != null and is_instance_valid(chat_ui):
+				var loot_label: String = {"free_for_all": "free-for-all (first to a drop keeps it)", "round_robin": "round-robin (take turns picking)", "need_greed": "need/greed (roll with /roll need, /roll greed, or /roll pass)"}.get(party_loot_rule, party_loot_rule)
+				var loot_line := "Party loot: " + loot_label
+				if party_loot_rule == "round_robin" and not party_loot_turn_name.is_empty():
+					loot_line += " — next pick: " + party_loot_turn_name
+				var loot_by := str(data.get("by_name", ""))
+				if not loot_by.is_empty():
+					loot_line += " (set by " + loot_by + ")"
+				chat_ui.show_notice(loot_line)
+		"party_loot_roll":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if str(data.get("choice", "")) == "pass":
+					chat_ui.show_notice("%s passes on loot" % str(data.get("name", "Adventurer")))
+				else:
+					chat_ui.show_notice("%s rolls %s: %d" % [str(data.get("name", "Adventurer")), str(data.get("choice", "")).capitalize(), int(data.get("roll", 0))])
+		"party_ping":
+			var ping_kind_in := str(data.get("kind", ""))
+			if ping_kind_in in PARTY_PING_KINDS:
+				var ping_name := str(data.get("name", "Adventurer"))
+				if chat_ui != null and is_instance_valid(chat_ui):
+					chat_ui.show_notice("Party ping: %s — %s" % [ping_name, str(PARTY_PING_LABELS.get(ping_kind_in, ping_kind_in))])
+				# Nameplate flash: payloads carry name + kind only, so resolve
+				# the actor through the party roster (ambiguous name: notice only).
+				var ping_actor_id := ""
+				var ping_ambiguous := false
+				for member in party_members:
+					if member is Dictionary and str(member.get("name", "")).to_lower() == ping_name.to_lower():
+						if not ping_actor_id.is_empty():
+							ping_ambiguous = true
+						ping_actor_id = str(member.get("id", ""))
+				if not ping_ambiguous and peers.has(ping_actor_id):
+					var ping_actor = peers[ping_actor_id]
+					if is_instance_valid(ping_actor) and ping_actor.has_method("set_ping"):
+						ping_actor.set_ping(ping_kind_in)
+		"party_ready_check":
+			pending_ready_check = str(data.get("check_id", ""))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var ready_names: Array[String] = []
+				var waiting_names: Array[String] = []
+				var not_ready_names: Array[String] = []
+				for member in data.get("members", []):
+					if member is Dictionary:
+						var member_name := str(member.get("name", "Adventurer"))
+						if member.get("ready") == true:
+							ready_names.append(member_name)
+						elif member.get("ready") == false:
+							not_ready_names.append(member_name)
+						else:
+							waiting_names.append(member_name)
+				var parts: Array[String] = []
+				if not ready_names.is_empty():
+					parts.append("ready: " + ", ".join(ready_names))
+				if not not_ready_names.is_empty():
+					parts.append("not ready: " + ", ".join(not_ready_names))
+				if not waiting_names.is_empty():
+					parts.append("waiting on: " + ", ".join(waiting_names))
+				chat_ui.show_notice("Ready check from %s — %s. Answer /ready or /notready." % [str(data.get("name", "the party leader")), "; ".join(parts)])
+		"party_ready_result":
+			pending_ready_check = ""
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if bool(data.get("all_ready", false)):
+					chat_ui.show_notice("Ready check: everyone is ready (%d/%d) — go!" % [int(data.get("ready_count", 0)), int(data.get("total", 0))])
+				else:
+					var not_ready: Array = data.get("not_ready", []) if data.get("not_ready") is Array else []
+					chat_ui.show_notice("Ready check: %d/%d ready%s — not ready: %s" % [int(data.get("ready_count", 0)), int(data.get("total", 0)), " (timed out)" if bool(data.get("expired", false)) else "", ", ".join(not_ready.map(func(n): return str(n)))])
+		"duel_challenge":
+			pending_duel_challenge = str(data.get("challenge_id", ""))
+			pending_duel_expires_at = float(data.get("expires_at", 0.0))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s challenges you to a friendly tap-spar (first to %d gentle taps, no harm done). Type /duel accept or /duel decline." % [str(data.get("name", "Adventurer")), int(data.get("target_taps", 3))])
+		"duel_challenge_sent":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Duel challenge sent to %s — they can accept or decline freely" % str(data.get("name", "Adventurer")))
+		"duel_declined":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s declined the duel — no hard feelings" % str(data.get("name", "Adventurer")))
+		"duel_decline_sent":
+			pass # the /duel decline command already noticed locally
+		"duel_left":
+			pending_duel_challenge = ""
+			pending_duel_expires_at = 0.0
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Duel challenge withdrawn")
+		"duel_started":
+			pending_duel_challenge = ""
+			pending_duel_expires_at = 0.0
+			duel_opponent_name = str(data.get("opponent", "Adventurer"))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Tap-spar with %s begins — first to %d gentle taps. Stay close and /duel tap!" % [duel_opponent_name, int(data.get("target_taps", 3))])
+		"duel_tap":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s lands a gentle tap — you %d, %s %d (first to %d)" % [str(data.get("name", "Adventurer")), int(data.get("your_taps", 0)), str(data.get("opponent", "Adventurer")), int(data.get("opponent_taps", 0)), int(data.get("target_taps", 3))])
+		"duel_ended":
+			var duel_opponent := duel_opponent_name
+			duel_opponent_name = ""
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var duel_winner_value: Variant = data.get("winner", null)
+				var duel_winner := "" if duel_winner_value == null else str(duel_winner_value)
+				var duel_reason := str(data.get("reason", ""))
+				if not duel_winner.is_empty():
+					var winner_taps := int(data.get("opponent_taps", 0)) if duel_winner == duel_opponent else int(data.get("your_taps", 0))
+					var loser_taps := int(data.get("your_taps", 0)) if duel_winner == duel_opponent else int(data.get("opponent_taps", 0))
+					chat_ui.show_notice("Tap-spar over — %s wins %d–%d. Well played, both!" % [duel_winner, winner_taps, loser_taps])
+				elif duel_reason == "time":
+					chat_ui.show_notice("Tap-spar over — time! A friendly draw at %d–%d" % [int(data.get("your_taps", 0)), int(data.get("opponent_taps", 0))])
+				elif duel_reason == "distance":
+					chat_ui.show_notice("Tap-spar over — you wandered too far apart")
+				elif duel_reason == "unavailable":
+					chat_ui.show_notice("That duel could not start")
+				else:
+					chat_ui.show_notice("Tap-spar over — %s stepped away" % str(data.get("opponent", "Adventurer")))
 		"chat_mute_ack":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Mute preference updated")
 		"chat_report_ack":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Report noted for this server session")
+		"mail_notice":
+			_set_mail_unread(int(data.get("unread", 0)))
+			if mail_unread > 0 and chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("You have %d unread letter%s — /mail list to read" % [mail_unread, "" if mail_unread == 1 else "s"])
+		"mail_sent":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Letter sent to " + str(data.get("handle", "Adventurer")))
+		"mail_list":
+			mail_ids = []
+			var letters: Array = data.get("letters", [])
+			if data.has("unread"):
+				_set_mail_unread(int(data.unread))
+			else:
+				_set_mail_unread(letters.filter(func(l): return l is Dictionary and not bool(l.get("read", false))).size())
+			for letter in letters:
+				if letter is Dictionary:
+					mail_ids.append(str(letter.get("id", "")))
+			if social_ui != null and is_instance_valid(social_ui):
+				social_ui.apply_mail(data)
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if letters.is_empty():
+					chat_ui.show_notice("Your mailbox is empty. Send one with /mail send Name message")
+				else:
+					chat_ui.show_notice("Mailbox (%d) — /mail read N, /mail delete N:" % letters.size())
+					for i in letters.size():
+						var letter: Dictionary = letters[i]
+						chat_ui.show_notice("%d. %s%s: %s" % [i + 1, "• " if not bool(letter.get("read", false)) else "", str(letter.get("from", "Adventurer")), str(letter.get("preview", ""))])
+		"mail_letter":
+			if data.has("unread"):
+				_set_mail_unread(int(data.unread))
+			if social_ui != null and is_instance_valid(social_ui):
+				social_ui.apply_mail_letter(data)
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.add_message(str(data.get("from", "Adventurer")), str(data.get("text", "")), "mail")
+		"mail_deleted":
+			mail_ids.erase(str(data.get("id", "")))
+			if social_ui != null and is_instance_valid(social_ui):
+				social_ui.apply_mail_deleted(str(data.get("id", "")))
+			if data.has("unread"):
+				_set_mail_unread(int(data.unread))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Letter deleted (%d remaining)" % int(data.get("remaining", 0)))
+		"guild_presence":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Guild — " + str(data.get("name", "your guild")) + ":")
+				for member in data.get("members", []):
+					if member is Dictionary:
+						var seen := ""
+						if not bool(member.get("online", false)) and member.get("last_seen") != null:
+							seen = " (last seen " + Time.get_datetime_string_from_unix_time(int(int(member.last_seen) / 1000)).replace("T", " ") + " UTC)"
+						chat_ui.show_notice("%s %s (%s)%s" % ["●" if bool(member.get("online", false)) else "○", str(member.get("handle", "Adventurer")), str(member.get("role", "member")), seen])
+		"guild_presence_event":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("%s %s the shared world" % [str(data.get("handle", "A guildmate")), "joined" if bool(data.get("online", false)) else "left"])
+			if social_panel_open() and social_ui.section == "guild":
+				_send({"type":"social_get"})
+		"guild_motd_event":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var motd_text := str(data.get("text", ""))
+				if motd_text.is_empty():
+					chat_ui.show_notice("Your guild message of the day was cleared.")
+				else:
+					var motd_by := str(data.get("by", ""))
+					chat_ui.show_notice("Guild message of the day: " + motd_text + ((" — " + motd_by) if not motd_by.is_empty() else ""))
+			if social_panel_open() and social_ui.section == "guild":
+				_send({"type":"social_get"})
+		"guild_events":
+			guild_event_ids = []
+			var board: Array = data.get("events", [])
+			for ev0 in board:
+				if ev0 is Dictionary: guild_event_ids.append(int(ev0.get("id", 0)))
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var query := guild_event_filter_query
+				guild_event_filter_query = ""
+				if board.is_empty():
+					chat_ui.show_notice("No guild events posted — add one with /event post Title | when | note")
+				else:
+					var shown := 0
+					for ev0 in board:
+						if ev0 is Dictionary and guild_event_matches(ev0, query):
+							shown += 1
+					if query.strip_edges().is_empty():
+						chat_ui.show_notice("Guild events (%s):" % str(data.get("name", "your guild")))
+					else:
+						chat_ui.show_notice("Guild events (%s, %d of %d matching \"%s\") — numbers unchanged:" % [str(data.get("name", "your guild")), shown, board.size(), query.strip_edges()])
+						if shown == 0:
+							chat_ui.show_notice("No guild events match — /events shows the whole board.")
+					for i in board.size():
+						var ev: Dictionary = board[i]
+						var line := "%d. %s — %s (by %s)" % [i + 1, str(ev.get("title", "")), str(ev.get("when", "")), str(ev.get("by", ""))]
+						if not str(ev.get("note", "")).is_empty(): line += " · " + str(ev.get("note", ""))
+						var going: Array = ev.get("rsvps", [])
+						line += " · going: " + (", ".join(going) if not going.is_empty() else "nobody yet")
+						if bool(ev.get("rsvped", false)): line += " (you are signed up)"
+						line += " · /event rsvp %d" % (i + 1)
+						if bool(ev.get("can_remind", false)) and guild_event_remind_enabled: line += ", /event remind %d" % (i + 1)
+						if bool(ev.get("can_cancel", false)): line += ", /event cancel %d" % (i + 1)
+						if guild_event_matches(ev, query):
+							chat_ui.show_notice(line)
+		"guild_event_reminder":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Guild event reminder: %s — %s (from %s). You are signed up; /events shows the board." % [str(data.get("title", "")), str(data.get("when", "")), str(data.get("by", ""))])
+		"guild_event_notice":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("New guild event: %s — %s (by %s). /events to see the board." % [str(data.get("title", "")), str(data.get("when", "")), str(data.get("by", ""))])
+		"who":
+			who_names.clear()
+			var players: Array = data.get("players", [])
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice("Online in the shared world (%d):" % int(data.get("total", players.size())))
+				for entry in players:
+					if entry is Dictionary:
+						var line := "● " + str(entry.get("name", "Adventurer"))
+						var who_title := str(entry.get("title", ""))
+						if not who_title.is_empty():
+							line += ", " + who_title
+						var calling := str(entry.get("class_id", "")).replace("_", " ").capitalize()
+						var region := str(entry.get("region", "")).replace("_", " ").capitalize()
+						if not calling.is_empty():
+							line += " — " + calling
+						if not region.is_empty():
+							line += " · " + region
+						if bool(entry.get("in_party", false)):
+							line += " (in a party)"
+						if bool(entry.get("away", false)):
+							line += " (away: " + str(entry.get("away_message", "")) + ")"
+						if bool(entry.get("self", false)):
+							line += " (you)"
+						chat_ui.show_notice(line)
+				if bool(data.get("truncated", false)):
+					chat_ui.show_notice("…and more — filter with /who name-or-region")
+				chat_ui.show_notice("Whisper anyone listed with /w Name message")
+			for entry in players:
+				if entry is Dictionary and str(entry.get("id", "")) != peer_id:
+					who_names[str(entry.get("id", ""))] = str(entry.get("name", ""))
+		"inspect":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var card := "● " + str(data.get("name", "Adventurer"))
+				var card_title := str(data.get("title", ""))
+				if not card_title.is_empty():
+					card += ", " + card_title
+				var card_calling := str(data.get("class_id", "")).replace("_", " ").capitalize()
+				if not card_calling.is_empty():
+					card += " — " + card_calling
+				if data.get("level") != null:
+					card += " Lv" + str(int(data.level))
+				var card_region := str(data.get("region", "")).replace("_", " ").capitalize()
+				if not card_region.is_empty():
+					card += " · " + card_region
+				if bool(data.get("self", false)):
+					card += " (you)"
+				chat_ui.show_notice(card)
+				var card_bits: Array[String] = []
+				var companion := str(data.get("companion", "")).capitalize()
+				if not companion.is_empty():
+					card_bits.append("companion " + companion)
+				if bool(data.get("same_party", false)):
+					card_bits.append("in your party")
+				elif bool(data.get("in_party", false)):
+					card_bits.append("in a party")
+				if bool(data.get("looking_for_group", false)):
+					card_bits.append("looking for a group — /invite or /w them")
+				if bool(data.get("away", false)):
+					card_bits.append("away: " + str(data.get("away_message", "")))
+				chat_ui.show_notice("  " + (" · ".join(card_bits) if not card_bits.is_empty() else "wandering the roots"))
+		"title":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				var worn := str(data.get("title", ""))
+				chat_ui.show_notice("Your title: " + (worn if not worn.is_empty() else "none — /title sprout to wear one"))
+				for entry in data.get("titles", []):
+					if entry is Dictionary:
+						var mark := "● " if bool(entry.get("earned", false)) else "○ "
+						var row := mark + str(entry.get("label", "")) + " — " + str(entry.get("requirement", ""))
+						if str(entry.get("id", "")) == str(data.get("selected", "")):
+							row += " (wearing)"
+						chat_ui.show_notice(row)
+				chat_ui.show_notice("Wear one with /title bell friend, or /title clear")
+		"title_event":
+			var title_id := str(data.get("id", ""))
+			var title_text := str(data.get("title", ""))
+			if title_text.is_empty():
+				peer_titles.erase(title_id)
+			else:
+				peer_titles[title_id] = title_text
+			var titled_actor = peers.get(title_id)
+			if titled_actor != null and is_instance_valid(titled_actor) and titled_actor.has_method("set_title"):
+				titled_actor.set_title(title_text)
+		"away":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if bool(data.get("away", false)):
+					var away_line := "You are away: " + str(data.get("away_message", "")) + " — /back when you return"
+					if bool(data.get("hidden", false)):
+						away_line += " (your presence is hidden, so others will not see this)"
+					chat_ui.show_notice(away_line)
+				else:
+					chat_ui.show_notice("Welcome back — away status cleared")
+		"away_event":
+			var away_id := str(data.get("id", ""))
+			if bool(data.get("away", false)):
+				peer_away[away_id] = true
+			else:
+				peer_away.erase(away_id)
+			var away_actor = peers.get(away_id)
+			if away_actor != null and is_instance_valid(away_actor) and away_actor.has_method("set_away"):
+				away_actor.set_away(bool(data.get("away", false)))
+		"away_notice":
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.show_notice(str(data.get("name", "They")) + " is away: " + str(data.get("message", "")))
+		"lfg":
+			lfg_names.clear()
+			var seekers: Array = data.get("players", [])
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if seekers.is_empty():
+					chat_ui.show_notice("Nobody is looking for a group right now — list yourself with /lfg what-you-want-to-run")
+				else:
+					chat_ui.show_notice("Looking for a group (%d):" % int(data.get("total", seekers.size())))
+					for entry in seekers:
+						if entry is Dictionary:
+							var line := "● " + str(entry.get("name", "Adventurer"))
+							var lfg_title := str(entry.get("title", ""))
+							if not lfg_title.is_empty():
+								line += ", " + lfg_title
+							var calling := str(entry.get("class_id", "")).replace("_", " ").capitalize()
+							var region := str(entry.get("region", "")).replace("_", " ").capitalize()
+							if not calling.is_empty():
+								line += " — " + calling
+							if entry.get("level") != null:
+								line += " Lv" + str(int(entry.level))
+							if not region.is_empty():
+								line += " · " + region
+							var note := str(entry.get("note", ""))
+							line += " — " + (note if not note.is_empty() else "looking for a party")
+							line += " (%d min left)" % int(entry.get("minutes_left", 0))
+							if bool(entry.get("self", false)):
+								line += " (you)"
+							chat_ui.show_notice(line)
+					if bool(data.get("truncated", false)):
+						chat_ui.show_notice("…and more — filter with /lfg list name-region-or-note")
+					chat_ui.show_notice("Whisper a seeker with /w Name message, or /invite Name when you are nearby")
+					if not bool(data.get("self_listed", false)):
+						chat_ui.show_notice("List yourself with /lfg what-you-want-to-run (30 minutes, /lfg off to clear)")
+			for entry in seekers:
+				if entry is Dictionary and str(entry.get("id", "")) != peer_id:
+					lfg_names[str(entry.get("id", ""))] = str(entry.get("name", ""))
+			if social_ui != null and is_instance_valid(social_ui):social_ui.apply_lfg(data)
+		"lfg_ack":
+			if social_ui != null and is_instance_valid(social_ui):social_ui.apply_lfg_ack(data)
+			if chat_ui != null and is_instance_valid(chat_ui):
+				if bool(data.get("listed", false)):
+					var note := str(data.get("note", ""))
+					chat_ui.show_notice("You are listed as looking for a group%s for %d minutes — /lfg off clears it, joining a party clears it too" % [(" — " + note) if not note.is_empty() else "", int(data.get("minutes_left", 30))])
+					if bool(data.get("hidden", false)):
+						chat_ui.show_notice("Note: your presence is set to hidden, so other players will not see your listing until you share presence again")
+				elif bool(data.get("was_listed", false)):
+					chat_ui.show_notice("Your looking-for-group listing is cleared")
+				else:
+					chat_ui.show_notice("You were not listed as looking for a group")
 		"chat_history":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				for chat in data.get("messages", []):
 					if chat is Dictionary:
 						chat_ui.add_message(str(chat.get("name", "")), str(chat.get("text", "")), str(chat.get("channel", "world")))
 		"chat":
+			if str(data.get("channel", "")) == "whisper":
+				if str(data.get("id", "")) == peer_id:
+					# Own echo: label with the recipient so the thread reads clearly.
+					if chat_ui != null and is_instance_valid(chat_ui):
+						chat_ui.add_message("→ " + str(data.get("target_name", "Adventurer")), str(data.get("text", "")), "whisper")
+				else:
+					peer_names[str(data.get("id", ""))] = str(data.get("name", ""))
+					last_whisper_from_id = str(data.get("id", ""))
+					last_whisper_from_name = str(data.get("name", ""))
+					if chat_ui != null and is_instance_valid(chat_ui):
+						chat_ui.add_message(str(data.get("name", "Adventurer")), str(data.get("text", "")), "whisper")
+			else:
+				peer_names[str(data.get("id", ""))] = str(data.get("name", ""))
+				if chat_ui != null and is_instance_valid(chat_ui):
+					chat_ui.add_message(str(data.get("name", "Adventurer")), str(data.get("text", "")), str(data.get("channel", "world")))
+		"emote":
 			peer_names[str(data.get("id", ""))] = str(data.get("name", ""))
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.add_message(str(data.get("name", "Adventurer")), str(data.get("text", "")), str(data.get("channel", "world")))
+				var line := str(data.get("text", ""))
+				if not str(data.get("target_name", "")).is_empty():
+					line += " at " + str(data.get("target_name", ""))
+				chat_ui.add_message(str(data.get("name", "Adventurer")), line, "emote")
 		"player_join":
 			if data.get("player") is Dictionary:
 				_presence(data.player)
@@ -1423,7 +2524,7 @@ func _receive(data: Dictionary) -> void:
 			if economy_ui != null and is_instance_valid(economy_ui) and str(data.get("code","")).begins_with("economy_"):
 				economy_ui.notice(str(data.get("code","")).replace("_"," "))
 			if social_ui != null and is_instance_valid(social_ui) and (str(data.get("code","")).begins_with("social_") or str(data.get("code","")).begins_with("guild_")):
-				social_ui.notice(str(data.get("code","")).replace("_"," "))
+				social_ui.notice(_social_error_text(str(data.get("code",""))))
 			var code: String = str(data.get("code", "error"))
 			if housing_pending and code.begins_with("social_home_"):
 				housing_pending=false
@@ -1451,10 +2552,66 @@ func _receive(data: Dictionary) -> void:
 			else:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
-				elif chat_ui != null and is_instance_valid(chat_ui) and code.begins_with("chat_"):
-					chat_ui.show_notice("Message not sent: " + code)
+				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy", "invalid_title", "title_not_earned", "title_cooldown", "invalid_away", "away_cooldown"]):
+					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment"}.get(code, "That message could not be sent")
+					chat_ui.show_notice(friendly)
+					if code.begins_with("lfg") or code == "invalid_lfg":
+						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
+							social_ui.notice(friendly)
+				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown", "duel_unavailable", "duel_cooldown", "duel_too_far", "duel_tap_cooldown", "inspect_unavailable", "inspect_cooldown", "party_marker_unavailable", "party_marker_cooldown", "party_loot_unavailable", "party_loot_cooldown", "party_roll_cooldown", "party_ping_unavailable", "party_ping_cooldown", "party_banner_unavailable", "party_banner_cooldown"]:
+					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check", "duel_unavailable": "That duel is not available right now", "duel_cooldown": "Give duels a breath — try again in a moment", "duel_too_far": "Too far for a gentle tap — step closer to your sparring partner", "duel_tap_cooldown": "Gentle taps need a breath between them", "inspect_unavailable": "That profile is not available right now — inspect someone nearby or in your party", "inspect_cooldown": "Give profiles a breath — try /inspect again in a moment", "party_marker_unavailable": "Only the party leader can tag online party members — try /mark Name bell, or /marks", "party_marker_cooldown": "Give markers a breath — try again in a moment", "party_loot_unavailable": "Only the party leader can set loot rules — /loot rules shows the current rule, /loot help explains, /loot next passes a round-robin pick", "party_loot_cooldown": "Give loot rules a breath — try again in a moment", "party_roll_cooldown": "Give rolls a breath — try again in a moment", "party_ping_unavailable": "Pings ring your party — join one with someone online, then /ping here (or help, look, ready, wait, go)", "party_ping_cooldown": "Give pings a breath — try again in a moment", "party_banner_unavailable": "Only the party leader can pin the banner — /banner shows the current goal, /banner help explains", "party_banner_cooldown": "Give the banner a breath — try again in a moment"}[code])
+				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("social_") or code.begins_with("guild_")):
+					if social_ui == null or not is_instance_valid(social_ui) or not social_ui.panel.visible:
+						chat_ui.show_notice(_social_error_text(code))
 				else:
 					_warn("Shared world: " + code)
+
+static func _social_error_text(code: String) -> String:
+	return {
+		"social_account_required": "Friends and ignoring need a verified account in the shared world.",
+		"social_cooldown": "Give the grove a breath, then try again.",
+		"social_invalid_handle": "That handle does not look like a character name.",
+		"social_target_unavailable": "No known player by that name — check the spelling.",
+		"social_request_unavailable": "That friend request is no longer waiting.",
+		"social_request_exists": "You already have a friend link or request with them.",
+		"social_friend_limit": "Your friends list is full.",
+		"social_block_limit": "Your blocked list is full.",
+		"social_mute_limit": "Your ignore list is full.",
+		"social_mute_unavailable": "Ignoring is not available on this server yet.",
+		"social_note_invalid": "That friend note could not be saved (keep it under 120 characters, no links).",
+		"social_note_unavailable": "Notes are for accepted friends — add them first, then /note Name your note.",
+		"social_note_limit": "Friend notes are full right now — try again later.",
+		"social_invalid_action": "That social action is not available.",
+		"social_busy": "The grove is busy — try again in a moment.",
+		"social_storage_unavailable": "Social records are unavailable right now — try again shortly.",
+		"guild_required": "You are not in a guild yet.",
+		"guild_invalid_name_or_member": "That guild name cannot be used, or you are already in a guild.",
+		"guild_name_taken": "That guild name is taken.",
+		"guild_invite_unavailable": "That guild invitation is no longer available.",
+		"guild_invite_limit": "Too many guild invitations are outstanding.",
+		"guild_full": "That guild is full.",
+		"guild_permission_denied": "Your guild role cannot do that.",
+		"guild_target_unavailable": "That guild member cannot be changed right now.",
+		"guild_transfer_required": "Transfer guild leadership before leaving.",
+		"guild_motd_invalid": "That message of the day could not be set (keep it under 160 characters, no links).",
+		"guild_motd_unavailable": "Guild message of the day is not available on this server yet.",
+		"guild_event_invalid": "That event could not be posted (title under 60, when under 40, note under 120 characters, no links).",
+		"guild_event_limit": "The guild event board is full for now — cancel an event or wait for one to expire.",
+		"guild_event_unavailable": "That guild event is no longer on the board — run /events for the current list.",
+		"guild_event_no_rsvps": "Nobody else is signed up for that event yet — /events shows who is going.",
+		"guild_event_remind_cooldown": "That event was reminded recently — give it a breath before reminding again.",
+	}.get(code, "That could not be completed — try again shortly.")
+
+# party_markers_v1: store id->marker and tag remote nameplates "[bell] Name".
+func _apply_party_markers(rows: Array) -> void:
+	party_markers.clear()
+	for row in rows:
+		if row is Dictionary and str(row.get("marker", "")) in PARTY_MARKER_IDS:
+			party_markers[str(row.get("id", ""))] = str(row.get("marker", ""))
+	for id in peers.keys():
+		var actor = peers[id]
+		if is_instance_valid(actor) and actor.has_method("set_party_marker"):
+			actor.set_party_marker(str(party_markers.get(str(id), "")))
 
 func _presence(player_data: Dictionary) -> void:
 	var id: String = str(player_data.get("id",""))
@@ -1468,6 +2625,21 @@ func _presence(player_data: Dictionary) -> void:
 		actor.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(actor)
 		peers[id] = actor
+		if actor.has_method("set_party_marker"):
+			actor.set_party_marker(str(party_markers.get(id, "")))
+		var plate_title := str(player_data.get("title", ""))
+		if plate_title.is_empty():
+			peer_titles.erase(id)
+		else:
+			peer_titles[id] = plate_title
+		if actor.has_method("set_title"):
+			actor.set_title(plate_title)
+		if bool(player_data.get("away", false)):
+			peer_away[id] = true
+		else:
+			peer_away.erase(id)
+		if actor.has_method("set_away"):
+			actor.set_away(bool(player_data.get("away", false)))
 	peers[id].apply_snapshot(player_data)
 	_refresh_social_status()
 

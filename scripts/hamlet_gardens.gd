@@ -1,6 +1,7 @@
 extends Node3D
 ## Local-only inhabited gardens. Stable one-time gifts; no shared economy authority.
 const P=preload("res://scripts/underroot/props.gd")
+const StaticBatch=preload("res://scripts/static_batch.gd")
 const H=preload("res://scripts/hero.gd")
 const W=preload("res://scripts/hinterland_waystations.gd")
 const V=preload("res://scripts/wayside_voices.gd")
@@ -32,9 +33,13 @@ static func attach(parent:Node3D,id:String,offset:Vector3,lite:bool)->Node3D:
 	return n
 func box(p:Node3D,at:Vector3,size:Vector3,m:int)->MeshInstance3D:
 	var n:=P.box(p,at,size,mats[m]);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	return n
 func cyl(p:Node3D,at:Vector3,a:float,b:float,h:float,m:int)->MeshInstance3D:
 	var n:=P.cylinder(p,at,a,b,h,mats[m],7);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	return n
 func plot(p:Node3D,at:Vector3,style:String)->void:
 	box(p,at+Vector3(0,.13,0),Vector3(.94,.26,.65),0)
@@ -44,6 +49,7 @@ func plot(p:Node3D,at:Vector3,style:String)->void:
 		var h:float=.23+.08*j
 		var v:=Node3D.new()
 		v.position=at+Vector3(x,.30,0)
+		v.set_meta("mover",true) # tick rotates plant holders; join must not descend
 		p.add_child(v);plants.append(v)
 		if style=="crystal":
 			cyl(v,Vector3(0,.20,0),.02,.13,.40,4)
@@ -75,6 +81,9 @@ func build()->void:
 		actor.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 		actor.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		actor.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Opt 2026-12-19: named resident sprite drew map-wide (census
+		# far-unculled Gardener 1-3/spot); 58+6 like placement cull.
+		actor.visibility_range_end=58.0;actor.visibility_range_end_margin=6.0
 		var f:Array[AtlasTexture]=[]
 		for j in 4:
 			var a:=AtlasTexture.new();a.atlas=texture;a.region=Rect2(j*80,0,80,80);f.append(a)
@@ -83,6 +92,10 @@ func build()->void:
 		label.font_size=25;label.pixel_size=.005;label.position=Vector3(0,1.9,0)
 		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED;label.visibility_range_end=6.0
 		p.add_child(label)
+		# Draw-call ratchet (opt wave 36): 9 static range-62 prims in 3
+		# materials per garden join to 3 cells; plant holders (movers,
+		# meta-marked), gardener sprite and label stay untouched.
+		StaticBatch.join_kit_landmarks(p,0,true,40.0 if lite_mode else 62.0,6.0)
 func tick(seconds:float,reduced:bool,viewer:Vector3=Vector3.ZERO,gate:bool=false)->void:
 	for i in actors.size():
 		if gate and not reduced and actors[i].global_position.distance_squared_to(viewer)>225:continue

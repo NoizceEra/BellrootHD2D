@@ -1,0 +1,259 @@
+{
+  "kit": "willowmere_batch6",
+  "generator": "tools/build_willowmere_batch6.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "tide_gauge_float_post",
+      "tris": 462,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.084,
+        2.0,
+        2.231
+      ],
+      "aabb_min_godot": [
+        -1.558,
+        0.0,
+        -1.15
+      ],
+      "bytes": 24484,
+      "description": "Tide gauge float post: cream gauge board with coloured tide ticks and amber pointer, rope to a ring float on the water, frog and a lit lantern",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "tide_letter_drying_rack",
+      "tris": 608,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.338,
+        1.85,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.613,
+        0.0,
+        -1.1
+      ],
+      "bytes": 30528,
+      "description": "Tide letter drying rack: two lines of blank tide letters pegged to dry, letter basket, frog and a lit lantern",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "reed_harvest_rick",
+      "tris": 720,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.234,
+        1.76,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.563,
+        0.0,
+        -1.1
+      ],
+      "bytes": 35280,
+      "description": "Reed harvest rick: three rope-tied reed bundles stacked to dry, cut logs, basket and a lit lantern",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "ferry_kettle_tripod",
+      "tris": 692,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.234,
+        1.765,
+        2.238
+      ],
+      "aabb_min_godot": [
+        -1.563,
+        0.0,
+        -1.15
+      ],
+      "bytes": 39672,
+      "description": "Ferry kettle tripod: kettle hung from a tripod over a stone-ring landing fire, turtle, frog and a lit lantern",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "lily_lantern_float_trio",
+      "tris": 806,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.377,
+        1.24,
+        2.274
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.15
+      ],
+      "bytes": 43476,
+      "description": "Lily lantern float trio: three lily pads each carrying a lit lantern, roped together on the water with a frog",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "stilt_boardwalk_segment",
+      "tris": 540,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.348,
+        1.687,
+        2.231
+      ],
+      "aabb_min_godot": [
+        -1.674,
+        0.0,
+        -1.15
+      ],
+      "bytes": 27600,
+      "description": "Stilt boardwalk segment: plank walkway on bark stilts over marsh water with a back rail, frog and a lit lantern",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "dew_collector_funnel",
+      "tris": 586,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.13,
+        1.96,
+        2.134
+      ],
+      "aabb_min_godot": [
+        -1.513,
+        0.0,
+        -1.1
+      ],
+      "bytes": 31236,
+      "description": "Dew collector funnel: brass-rimmed dew funnel on a tripod dripping into a glass jar, frog and a lit lantern",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "three_voice_choir_stones",
+      "tris": 664,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.377,
+        1.88,
+        2.158
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.1
+      ],
+      "bytes": 36144,
+      "description": "Three voice choir stones: three moss-capped stones in an arc with mirror discs (Three Reflections hint), central lantern, frog and turtle",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "turtle_basking_log_ramp",
+      "tris": 508,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.694,
+        1.737,
+        2.313
+      ],
+      "aabb_min_godot": [
+        -1.66,
+        0.0,
+        -1.15
+      ],
+      "bytes": 28608,
+      "description": "Turtle basking log ramp: turtle basking on a mossy fallen log with a plank ramp, frog and a lit lantern",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "frog_chorus_stepping_stones",
+      "tris": 732,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.35,
+        1.737,
+        2.231
+      ],
+      "aabb_min_godot": [
+        -1.625,
+        0.0,
+        -1.15
+      ],
+      "bytes": 41232,
+      "description": "Frog chorus stepping stones: four mossy stepping stones with three frogs mid-chorus, lily pads and a lit lantern",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "ferry_rope_coil_bollard",
+      "tris": 610,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.238,
+        1.794,
+        2.188
+      ],
+      "aabb_min_godot": [
+        -1.567,
+        0.0,
+        -1.1
+      ],
+      "bytes": 31260,
+      "description": "Ferry rope coil bollard: mooring bollard wound with rope coils, blank slate sign, bucket, turtle and a lit lantern",
+      "kit": "willowmere_batch6"
+    },
+    {
+      "id": "chorling_reed_perch_arch",
+      "tris": 840,
+      "meshes": 1,
+      "materials": [
+        "WillowmereBatch6Vertex"
+      ],
+      "size_m": [
+        3.265,
+        2.42,
+        2.486
+      ],
+      "aabb_min_godot": [
+        -1.652,
+        0.0,
+        -1.405
+      ],
+      "bytes": 43320,
+      "description": "Chorling reed perch arch: open reed arch with perch bar and cushion nest (open, never caged), three hanging lanterns and a frog",
+      "kit": "willowmere_batch6"
+    }
+  ]
+}

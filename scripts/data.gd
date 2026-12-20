@@ -3,7 +3,10 @@
 const WEAK_MULT := 1.6
 const RESIST_MULT := 0.5
 const SHATTER_MULT := 1.5
-const PARTY_SIZE := 1  ## one companion walks with the hero (owner decision, 16 Dec 2026)
+## Party of two (owner-confirmed 16 Dec 2026): hero + ONE companion
+## + Chorling (not counted). Old saves load with one companion;
+## the rest wait at home, nothing lost (backlog #46).
+const PARTY_SIZE := 1
 
 const COLORS := {
 	"fire": Color("ff6a2a"), "ice": Color("7fd8ff"), "lightning": Color("ffe34a"), "earth": Color("b8d65a"),
@@ -56,6 +59,99 @@ const CLASSES := {
 			{"name": "Updraft", "kind": "shield", "amount": 45, "cost": 18, "cd": 10.0, "tip": "Wind turns blows aside."},
 		]},
 }
+
+## Species companions (backlog #46, story bible COMPANIONS.md):
+## separate from CLASSES so they never become playable callings.
+## Kit numbers are the bible's PROPOSED ~60% values, pending the
+## C03.7 balance harness. Element "earth" stands in for the
+## bible's water (no water colour/weakness table exists yet).
+const COMPANIONS := {
+	"orra": {"name": "Orra", "title": "Reedwarden", "role": "Shield and slow", "hp": 140, "resource": "Calm", "element": "earth", "robe": Color("5a7a4a"), "sheet": "turtle_orra_work", "home": Vector3(130.5, 0, -32.5), "gate": "orra_ask_promised",
+		"blurb": "Plants reed barriers, slows enemies, heals gently. Calm and protective, never flashy.",
+		"abilities": [
+			{"name": "Reed Tap", "kind": "bolt", "dmg": 9, "cost": 4, "cd": 1.0, "range": 8.0, "tip": "A flick of a reed. Never flashy."},
+			{"name": "Reed Wall", "kind": "ward", "amount": 40, "cost": 20, "cd": 14.0, "tip": "A low wall of reeds rises and takes a hit for someone."},
+			{"name": "Tangle", "kind": "nova", "dmg": 10, "cost": 18, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "Reeds catch at the enemy's feet."},
+			{"name": "Tide Mend", "kind": "heal", "amount": 20, "cost": 22, "cd": 8.0, "tip": "Calm water; a gentle heal on the most wounded friend."},
+		]},
+	# Rook the Tunneller (backlog #48): joins after the Reading Hall
+	# leaf is put back (lebellia_rook_met, #31). Bible kit mapped to
+	# existing kinds: Snare's root is a brief stun stand-in (no root
+	# status yet), Deep Pocket's spare gear is a small party shield;
+	# numbers PROPOSED ~60%, pending the C03.7 harness. Sheet is the
+	# baked russet rat atlas (capital_pixel, via rat_model).
+	"rook": {"name": "Rook", "title": "Tunneller", "role": "Trap and move", "hp": 115, "resource": "Nerve", "element": "steel", "robe": Color("6a5a48"), "sheet": "roam_var_rat_russet", "home": Vector3(370, 0, -48), "gate": "lebellia_rook_met",
+		"blurb": "Apprentice archivist, third shelf, going straight. Snares, burrow-steps, and always has a spare copy.",
+		"abilities": [
+			{"name": "Survey Tap", "kind": "strike", "dmg": 9, "cost": 4, "cd": 0.6, "range": 2.6, "tip": "A surveyor's tap: measured, twice-checked."},
+			{"name": "Snare", "kind": "strike", "dmg": 5, "cost": 16, "cd": 10.0, "range": 2.6, "status": "stun", "dur": 1.0, "tip": "A cord, a peg, a labelled gap in the foe's plans."},
+			{"name": "Burrow-step", "kind": "dash", "distance": 4.5, "cost": 12, "cd": 6.0, "tip": "Under, along, and up where the record says the ground is thin."},
+			{"name": "Deep Pocket", "kind": "party_shield", "amount": 24, "cost": 20, "cd": 14.0, "tip": "A spare strap, a stopper, and a second copy of everything."},
+		]},
+	# Rowan the Road Scout: third species companion, joins the one
+	# party-of-two slot after he says goodbye and hello east of the
+	# Outer Watch post (plains_rowan_companion_seen, #43 — the beat
+	# that left mechanical recruitment for later). Kit drawn from
+	# that beat: waymark shot, road lantern held high, windward
+	# step, the post bell's two rings. Numbers PROPOSED ~60% like
+	# Orra/Rook, pending the C03.7 harness. Sheet is the baked fox
+	# atlas in art/heroes. Home is 4.5 m east of the #43 site so the
+	# story again-prompt (radius 1.1) never shadows recruiting.
+	"rowan": {"name": "Rowan", "title": "Road Scout", "role": "Guard and warn", "hp": 120, "resource": "Nerve", "element": "wind", "robe": Color("8a5a34"), "sheet": "fox_rowan", "home": Vector3(1300, 0, 413), "gate": "plains_rowan_companion_seen",
+		"blurb": "Sedge's apprentice, walking one promise to its end. Guards the road eastward, lantern lit in bright sky.",
+		"abilities": [
+			{"name": "Waymark Shot", "kind": "bolt", "dmg": 9, "cost": 4, "cd": 1.0, "range": 8.0, "tip": "A scout's shot: placed, not hurried."},
+			{"name": "Lantern Held High", "kind": "party_shield", "amount": 22, "cost": 20, "cd": 14.0, "tip": "For being seen by. Kindly. From far away."},
+			{"name": "Windward Step", "kind": "dash", "distance": 5.0, "cost": 12, "cd": 6.0, "tip": "Half a step behind, and to the windward side."},
+			{"name": "Two Rings", "kind": "nova", "dmg": 10, "cost": 18, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "Two rings after dark if the road feels wrong."},
+		]},
+	# Marl the Springkeeper (backlog #50): fourth species companion,
+	# joins the one party-of-two slot after her ask-to-walk promise
+	# at the Rootside Refuge hearth (rootside_marl_ask_promised,
+	# #34 — the beat that left mechanical recruitment for later).
+	# Bible kit mapped to existing kinds: Warm Spring's healing
+	# over time is a gentle heal, Still Water's clear is a party
+	# shield, Hush the Hearth's calm is a slowing nova; numbers
+	# PROPOSED ~60% like Orra/Rook/Rowan, pending the C03.7
+	# harness. Element "earth" stands in for water (as Orra).
+	# Sheet is the baked salamander atlas in art/heroes. Home is
+	# 4 m east of the hearth site so the story again-prompt
+	# (radius 1.1) never shadows recruiting.
+	"marl": {"name": "Marl", "title": "Springkeeper", "role": "Gentle healing", "hp": 125, "resource": "Warmth", "element": "earth", "robe": Color("c87a6a"), "sheet": "salamander_marl", "home": Vector3(405, 0, -63), "gate": "rootside_marl_ask_promised",
+		"blurb": "Refuge-keeper and engineer. Keeps the hearth, the ledger, and both pages travelling.",
+		"abilities": [
+			{"name": "Springwater Flick", "kind": "bolt", "dmg": 8, "cost": 4, "cd": 1.0, "range": 8.0, "tip": "Warm water, aimed kindly."},
+			{"name": "Still Water", "kind": "party_shield", "amount": 22, "cost": 20, "cd": 14.0, "tip": "Hands warm. Breathing slower. Nothing festers."},
+			{"name": "Hush the Hearth", "kind": "nova", "dmg": 6, "cost": 16, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "A short calm, banked like coals."},
+			{"name": "Warm Spring", "kind": "heal", "amount": 24, "cost": 20, "cd": 8.0, "tip": "Soup, steam, and a kept page. Mends the most wounded friend."},
+		]},
+	# Vega the Starwright (backlog #51): fifth and last species
+	# companion, the young owl wayfinder of Cloudgrove, joins the
+	# one party-of-two slot after her ask-to-walk at the archive
+	# roost (cloudgrove_owl_wayfinder_ask, #22 — the beat that left
+	# mechanical recruitment for later). Bible kit mapped to
+	# existing kinds: Mark's vulnerability is a break bolt,
+	# Starlight's reveal is a party shield (no reveal kind yet;
+	# never a key, per bible guardrail 6), Wayfind is a dash;
+	# numbers PROPOSED ~60% like the others, pending C03.7.
+	# Name PROPOSED: the bible leaves the owl "to be named from
+	# the existing roster" and the roost beat never names her.
+	# Sheet is the baked owl wayfinder atlas in art/heroes. Home
+	# is 4 m east of the roost site so the story again-prompt
+	# (radius 1.1) never shadows recruiting.
+	"vega": {"name": "Vega", "title": "Starwright", "role": "Mark and reveal", "hp": 110, "resource": "Wonder", "element": "holy", "robe": Color("4a5a8a"), "sheet": "owl_wayfinder", "home": Vector3(11, 0, -179.4), "gate": "cloudgrove_owl_wayfinder_ask",
+		"blurb": "Young wayfinder of Cloudgrove, chart tube and all. Knows every skyway knot; learning the ground roads true.",
+		"abilities": [
+			{"name": "Mark", "kind": "bolt", "dmg": 8, "cost": 4, "cd": 1.0, "range": 8.0, "status": "break", "dur": 3.0, "tip": "A chalk star, exactly where it matters."},
+			{"name": "Starlight", "kind": "party_shield", "amount": 22, "cost": 20, "cd": 14.0, "tip": "Light enough to see what is near. Never a key."},
+			{"name": "Wayfind", "kind": "dash", "distance": 5.0, "cost": 12, "cd": 6.0, "tip": "Which clouds lie about the wind, known."},
+			{"name": "Chart of Small Hours", "kind": "nova", "dmg": 10, "cost": 18, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "Every road-name, read aloud at once."},
+		]},
+}
+
+## A companion id resolves in COMPANIONS, a calling in CLASSES.
+static func companion_def(id: String) -> Dictionary:
+	return COMPANIONS.get(id, CLASSES.get(id, {}))
 
 ## Foragers swarm, Wardens guard, Drummers harry, Flyers dart.
 ## Discords are creatures the broken song has twisted; each follows its own unstable rule.

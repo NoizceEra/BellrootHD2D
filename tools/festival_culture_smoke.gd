@@ -58,11 +58,19 @@ func run()->void:
 		for a in g.actors:
 			check(not seen.has(a.name),"unique costume")
 			seen[a.name]=true
-			check(a.texture.atlas!=null and a.texture.atlas.get_size()==Vector2(320,80),"imported costume")
+			# Lebellia performers wear the 800x640 capital_pixel atlas
+			# (capital_species_3d.attach); other regions the 320x80 sheet.
+			var want:=Vector2(800,640) if id=="lebellia" else Vector2(320,80)
+			check(a.texture is AtlasTexture and a.texture.atlas!=null and a.texture.atlas.get_size()==want,"imported costume "+id)
 		g.tick(2.0,false)
 		for a in g.actors:check(absf(a.rotation.z)<=.056 and a.position.y>=.08 and a.position.y<=.151,"bounded dance")
 		g.tick(2.0,true)
-		for i in 2:check(g.actors[i].rotation.z==0 and g.actors[i].texture==g.frames[i][0],"reduced motion")
+		for i in 2:
+			# Lebellia reduced pose also comes from capital_pixel, not the
+			# festival sheet frame.
+			var tex=g.actors[i].texture
+			var still:bool=(tex is AtlasTexture and tex.atlas!=null and tex.atlas.resource_path.begins_with("res://art/capital_pixel/")) if id=="lebellia" else tex==g.frames[i][0]
+			check(g.actors[i].rotation.z==0 and still,"reduced motion "+id)
 		for i in g.ornaments.size():check(g.ornaments[i].rotation.z==g.baseline[i],"reduced cloth")
 		var key:String="festival_"+F.SHOWS[id][3]
 		var music:AudioStream=game.sfx._regional_stream(key)

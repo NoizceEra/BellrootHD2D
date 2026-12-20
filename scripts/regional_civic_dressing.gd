@@ -172,16 +172,31 @@ static func decorate(parent:Node3D,region:String,lite:bool=false)->Node3D:
 			mat.emission_enabled=true
 			mat.emission=mat.albedo_color
 			mat.emission_energy_multiplier=.55
+		# Draw-call ratchet (placement 2026-12-19): batches sat on the region
+		# centre with no range cull and drew from anywhere. Recentring each
+		# batch on its own centroid + 58 m/spread cull (patch convention)
+		# keeps instance world transforms identical.
+		var centre:=Vector3.ZERO
+		for t in groups[key]:centre+=t.origin
+		centre/=maxf(1.0,float(groups[key].size()))
+		var spread:=0.0
+		for t in groups[key]:spread=maxf(spread,Vector2(t.origin.x-centre.x,t.origin.z-centre.z).length())
 		var mm:=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.mesh=shape
 		mm.instance_count=groups[key].size()
-		for i in mm.instance_count:mm.set_instance_transform(i,groups[key][i])
+		for i in mm.instance_count:
+			var t:Transform3D=groups[key][i]
+			t.origin-=centre
+			mm.set_instance_transform(i,t)
 		var inst:=MultiMeshInstance3D.new()
 		inst.name="Batch_"+key.replace(":","_")
+		inst.position=centre
 		inst.multimesh=mm
 		inst.material_override=mat
 		inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		inst.visibility_range_end=58.0+ceilf(spread)
+		inst.visibility_range_end_margin=6.0
 		root.add_child(inst)
 		total+=mm.instance_count
 	root.set_meta("pockets",points.size())

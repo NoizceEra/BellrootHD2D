@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_guildhat.png-778c45e3e988ee351e3166b022e
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

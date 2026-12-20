@@ -1,6 +1,20 @@
 extends CanvasLayer
-## Small optional shared-world chat overlay. No local persistence, no rich text.
+## Classic MMORPG chat dock, bottom-left of the HUD (owner 2026-12-20):
+## always-visible log, channel tabs, input row; toggle collapses it.
+## No local persistence, no rich text.
+## chat_filter_v1: session-only channel tabs (All/World/Nearby/Party/Guild/
+## Whisper) over already-received lines. Filtering sends nothing, stores
+## nothing, and system notices always stay visible so help/errors never
+## vanish behind a tab. Mute/block/presence are enforced server-side before
+## a line ever reaches this overlay; the filter only narrows what is shown.
 signal submitted(channel: String, message: String)
+signal mail_requested
+## Click/tap a player or nameplate -> context menu (owner 2026-12-20).
+## Actions: invite / whisper / inspect / trade. The world layer resolves
+## the name to a peer id and sends existing party/whisper/inspect/trade
+## packets; this UI sends nothing itself.
+signal player_action(action: String, player_name: String)
+signal invite_responded(accepted: bool)
 
 var root: Control
 var panel: PanelContainer
@@ -8,10 +22,32 @@ var log: RichTextLabel
 var entry: LineEdit
 var channels: OptionButton
 var toggle_button: Button
+var mail_badge: Button
+var mail_unread := 0
 var connection_status: Label
 var nearby_players := 0
 var party_size := 0
 var lines: Array[String] = []
+var entries: Array[Dictionary] = []
+var filter_tabs: OptionButton
+var filter_count: Label
+var chat_filter := "all"
+var player_menu: PanelContainer
+var player_menu_name := ""
+var invite_popup: PanelContainer
+var invite_label: Label
+const FILTER_CHANNELS := ["all", "world", "nearby", "party", "guild", "whisper"]
+# Bottom-left dock geometry (anchors 0,1): panel sits above the screen
+# edge, clear of the centred hotbar dock and bottom-right menu corner.
+const DOCK_LEFT := 10.0
+const DOCK_WIDTH := 370.0
+const DOCK_HEIGHT := 218.0
+const DOCK_BOTTOM := -10.0
+
+static func channel_visible(channel: String, filter: String) -> bool:
+	if filter == "all" or channel == "system":
+		return true
+	return channel == filter
 
 func _ready() -> void:
 	layer = 20
@@ -23,27 +59,56 @@ func _ready() -> void:
 	toggle_button = Button.new()
 	toggle_button.text = "Chat (0)"
 	toggle_button.add_theme_font_size_override("font_size", 11)
-	toggle_button.anchor_left = 0.5
-	toggle_button.anchor_right = 0.5
-	toggle_button.anchor_top = 0.0
-	toggle_button.anchor_bottom = 0.0
-	toggle_button.offset_left = 116.0
-	toggle_button.offset_top = 4.0
-	toggle_button.offset_right = 196.0
-	toggle_button.offset_bottom = 28.0
+	toggle_button.anchor_left = 0.0
+	toggle_button.anchor_right = 0.0
+	toggle_button.anchor_top = 1.0
+	toggle_button.anchor_bottom = 1.0
+	toggle_button.offset_left = DOCK_LEFT
+	toggle_button.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 28.0
+	toggle_button.offset_right = DOCK_LEFT + 80.0
+	toggle_button.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 4.0
 	toggle_button.pressed.connect(_toggle)
 	root.add_child(toggle_button)
 
+	# Unread-mail badge: persistent next to Chat, hidden at zero. Clicking
+	# opens the panel and asks the world layer for the mailbox list.
+	mail_badge = Button.new()
+	mail_badge.text = "✉ 0"
+	mail_badge.tooltip_text = "Unread letters — open your mailbox"
+	mail_badge.add_theme_font_size_override("font_size", 11)
+	mail_badge.anchor_left = 0.0
+	mail_badge.anchor_right = 0.0
+	mail_badge.anchor_top = 1.0
+	mail_badge.anchor_bottom = 1.0
+	mail_badge.offset_left = DOCK_LEFT + 84.0
+	mail_badge.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 28.0
+	mail_badge.offset_right = DOCK_LEFT + 144.0
+	mail_badge.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 4.0
+	mail_badge.visible = false
+	mail_badge.pressed.connect(func():
+		show_panel()
+		mail_requested.emit())
+	root.add_child(mail_badge)
+
 	panel = PanelContainer.new()
-	panel.anchor_left = 0.5
-	panel.anchor_right = 0.5
-	panel.anchor_top = 0.0
-	panel.anchor_bottom = 0.0
-	panel.offset_left = -60.0
-	panel.offset_top = 32.0
-	panel.offset_right = 220.0
-	panel.offset_bottom = 250.0
-	panel.visible = false
+	panel.anchor_left = 0.0
+	panel.anchor_right = 0.0
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = DOCK_LEFT
+	panel.offset_top = DOCK_BOTTOM - DOCK_HEIGHT
+	panel.offset_right = DOCK_LEFT + DOCK_WIDTH
+	panel.offset_bottom = DOCK_BOTTOM
+	var dock_style := StyleBoxFlat.new()
+	dock_style.bg_color = Color(0.05, 0.07, 0.05, 0.72)
+	dock_style.border_color = Color(0.85, 0.72, 0.42, 0.55)
+	dock_style.set_border_width_all(1)
+	dock_style.set_corner_radius_all(8)
+	dock_style.set_content_margin_all(8)
+	panel.add_theme_stylebox_override("panel", dock_style)
+	# Classic dock: log visible by default, toggle collapses it.
+	panel.visible = true
+	toggle_button.text = "Chat ▾"
 	root.add_child(panel)
 
 	var v := VBoxContainer.new()
@@ -66,12 +131,27 @@ func _ready() -> void:
 	log.custom_minimum_size = Vector2(280, 120)
 	v.add_child(log)
 
+	var filter_row := HBoxContainer.new()
+	v.add_child(filter_row)
+	filter_tabs = OptionButton.new()
+	filter_tabs.tooltip_text = "Show only one chat channel (this session only)"
+	for label in ["All", "World", "Nearby", "Party", "Guild", "Whisper"]:
+		filter_tabs.add_item(label)
+	filter_tabs.item_selected.connect(_on_filter_selected)
+	filter_row.add_child(filter_tabs)
+	filter_count = Label.new()
+	filter_count.add_theme_font_size_override("font_size", 11)
+	filter_row.add_child(filter_count)
+
 	var tools := HBoxContainer.new()
 	v.add_child(tools)
 	channels = OptionButton.new()
 	channels.add_item("World", 0)
 	channels.add_item("Nearby", 1)
 	channels.add_item("Party", 2)
+	# Proximity chat is the default voice (owner mandate 2026-12-18):
+	# talk to who is around you in Chimecross/Cloudgrove first.
+	channels.select(1)
 	tools.add_child(channels)
 
 	entry = LineEdit.new()
@@ -86,12 +166,91 @@ func _ready() -> void:
 	send_button.pressed.connect(func(): _send(entry.text))
 	tools.add_child(send_button)
 
+	_build_player_menu()
+	_build_invite_popup()
+
+func _build_player_menu() -> void:
+	player_menu = PanelContainer.new()
+	player_menu.visible = false
+	root.add_child(player_menu)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	player_menu.add_child(v)
+	var title := Label.new()
+	title.name = "Title"
+	v.add_child(title)
+	for entry in [["Invite to Party", "invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Close", "close"]]:
+		var b := Button.new()
+		b.text = entry[0]
+		b.custom_minimum_size = Vector2(190, 40)
+		var action: String = entry[1]
+		b.pressed.connect(func(): _on_player_action(action))
+		v.add_child(b)
+
+func _build_invite_popup() -> void:
+	invite_popup = PanelContainer.new()
+	invite_popup.anchor_left = 0.5
+	invite_popup.anchor_right = 0.5
+	invite_popup.anchor_top = 0.0
+	invite_popup.anchor_bottom = 0.0
+	invite_popup.offset_left = -170.0
+	invite_popup.offset_top = 90.0
+	invite_popup.offset_right = 170.0
+	invite_popup.offset_bottom = 190.0
+	invite_popup.visible = false
+	root.add_child(invite_popup)
+	var v := VBoxContainer.new()
+	invite_popup.add_child(v)
+	invite_label = Label.new()
+	invite_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	invite_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(invite_label)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(row)
+	for entry in [["Accept", true], ["Decline", false]]:
+		var b := Button.new()
+		b.text = entry[0]
+		b.custom_minimum_size = Vector2(120, 44)
+		var accepted: bool = entry[1]
+		b.pressed.connect(func():
+			invite_popup.visible = false
+			invite_responded.emit(accepted))
+		row.add_child(b)
+
+## Mouse click or touch tap on a player/nameplate opens this menu at
+## the pointer, clamped on screen. Big buttons for touch.
+func show_player_menu(player_name: String, at: Vector2) -> void:
+	player_menu_name = player_name
+	(player_menu.get_child(0).get_child(0) as Label).text = player_name
+	var view := root.get_viewport_rect().size
+	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 260.0)))
+	player_menu.visible = true
+
+func _on_player_action(action: String) -> void:
+	player_menu.visible = false
+	if action == "close" or player_menu_name.is_empty():
+		return
+	if action == "whisper":
+		prefill("/w %s " % player_menu_name)
+	player_action.emit(action, player_menu_name)
+
+func show_party_invite(from_name: String) -> void:
+	invite_label.text = "%s invited you to a party." % from_name
+	invite_popup.visible = true
+
+func set_mail_unread(count: int) -> void:
+	mail_unread = maxi(0, count)
+	if mail_badge != null:
+		mail_badge.text = "✉ %d" % mail_unread
+		mail_badge.visible = mail_unread > 0
+
 func show_panel()->void:
 	if not panel.visible:_toggle()
 
 func _toggle() -> void:
 	panel.visible = not panel.visible
-	toggle_button.text = "Close" if panel.visible else "Chat (%d)" % nearby_players
+	toggle_button.text = "Chat ▾" if panel.visible else "Chat (%d)" % nearby_players
 	if panel.visible:
 		entry.grab_focus()
 	else:
@@ -116,12 +275,39 @@ func _send(value: String) -> void:
 	entry.text = ""
 	entry.grab_focus()
 
+func _on_filter_selected(index: int) -> void:
+	set_chat_filter(FILTER_CHANNELS[clampi(index, 0, FILTER_CHANNELS.size() - 1)])
+
+func set_chat_filter(filter: String) -> void:
+	chat_filter = filter if filter in FILTER_CHANNELS else "all"
+	if filter_tabs != null:
+		filter_tabs.select(FILTER_CHANNELS.find(chat_filter))
+	_render_lines()
+
+func _render_lines() -> void:
+	lines.clear()
+	for entry in entries:
+		if channel_visible(str(entry.get("channel", "")), chat_filter):
+			lines.append(str(entry.get("line", "")))
+	if log != null:
+		log.text = "\n".join(lines) if not lines.is_empty() else ("Nothing here yet — try the All tab." if chat_filter != "all" else "")
+	if filter_count != null:
+		filter_count.text = "Showing %d of %d" % [lines.size(), entries.size()] if chat_filter != "all" else ""
+
 func add_message(name: String, message: String, channel: String) -> void:
 	var line := "[%s] %s: %s" % [channel, name, message]
-	lines.append(line)
-	if lines.size() > 60:
-		lines.pop_front()
-	log.text = "\n".join(lines)
+	entries.append({"channel": channel, "line": line})
+	if entries.size() > 60:
+		entries.pop_front()
+	_render_lines()
+
+# Open the panel with a command ready to finish, e.g. "/w Fern " armed
+# from the friends list. Caret lands after the text.
+func prefill(value: String) -> void:
+	show_panel()
+	entry.text = value
+	entry.caret_column = value.length()
+	entry.grab_focus()
 
 func show_notice(message: String) -> void:
 	add_message("Grove", message, "system")

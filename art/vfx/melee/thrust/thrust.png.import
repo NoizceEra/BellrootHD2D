@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/thrust.png-fc5d7ed9d54180608c35e123c94dc084.c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_watcher.png-1583f470cc3b75b79a8d79454fd4
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

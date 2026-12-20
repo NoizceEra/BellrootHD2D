@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/spin-slash.png-7afd29ec4fa6f573e2a337d6b3f51f
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

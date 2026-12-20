@@ -95,6 +95,7 @@ func _run()->void:
 		fail("Pilot collision still resident after eviction")
 		return
 	var result:Dictionary={"module":layout.id,"authored_objects":layout.objects.size(),"matching_scene_children":authored.size(),"invalid_cases_rejected":failures,"pilot":pilot.id,"pilot_objects":pilot.objects.size(),"pilot_scene_children":parts.size(),"pilot_collision_eviction":true}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/qa/pseries6"))
 	var f:=FileAccess.open("res://build/qa/pseries6/module.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(result,"  "))
 	f.close()

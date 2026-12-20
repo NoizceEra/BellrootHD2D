@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/melee_robe1.png-3798c630b50996da544b9ddc8ff0d
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

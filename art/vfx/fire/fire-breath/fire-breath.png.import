@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/fire-breath.png-572e5a7c71ee005619079278957b5
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

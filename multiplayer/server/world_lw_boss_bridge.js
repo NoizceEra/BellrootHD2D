@@ -5,6 +5,7 @@ const B=require("./world_colossus_schedule");
 const {createWorldEncounter}=require("./world_encounter");
 const {content}=require("./world_content");
 const {loadoutFor}=require("./world_loadout");
+const {defeatEligible}=require("./world_progression");
 function createBossBridge({clock=Date.now,peers,send,onReward=async()=>{},enabled=false,claimRepository=null,tacticCooldowns,chorlingCooldowns}={}){
  if(!(peers instanceof Map)||typeof send!=="function")throw Error("boss_bridge_contract");
  let eventId=null,encounter=null,defeated=null;
@@ -49,13 +50,19 @@ function createBossBridge({clock=Date.now,peers,send,onReward=async()=>{},enable
     config:{id:B.ID,name:"Mossbound Colossus",art:"golem",map:B.MAP,home:B.HOME,hp:B.HP,
      ...content.behaviours.mossbell,leash:8,speed:.75,
      pulse:{windup:1800,radius:2.7,damage:14,cost:18,interval:6000}},
-    send:sendBoss,onDefeat:async contributions=>{
+    send:sendBoss,onDefeat:async(contributions,revision,enemyId,defeat)=>{
      if(defeated===fightId)return;
      defeated=fightId;
+     // Gate at earn/record time only (owner mandate 2026-12-18): recent
+     // contribution + within share radius of the defeat point, snapshot
+     // synchronously. Durable-claim reconcile stays location-independent —
+     // a recorded claim is an earned obligation, not a new payout decision.
+     const snap=new Map([...nearby].map(([ws,p])=>[ws,{x:p.x,z:p.z}]));
      const targets=[];
      for(const [ws,p]of nearby){
-      const c=contributions.get(p.id);
+      const c=contributions.get(p.id),s=snap.get(ws);
       if(!eligible(p)||!c||c.accountId!==p.accountId||c.characterId!==p.characterId||!(c.damage>=20||c.support>=20))continue;
+      if(!defeatEligible(c,s.x,s.z,defeat))continue;
       targets.push({ws,p,accountId:p.accountId,characterId:p.characterId});
      }
      if(claimRepository){

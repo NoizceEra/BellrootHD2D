@@ -1,0 +1,259 @@
+{
+  "kit": "northwatch",
+  "generator": "tools/build_northwatch.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "lower_road_gate_arch",
+      "tris": 1168,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        4.251,
+        2.78,
+        1.75
+      ],
+      "aabb_min_godot": [
+        -2.125,
+        -0.0,
+        -1.0
+      ],
+      "bytes": 116700,
+      "description": "Open lower-road gate arch: stone posts, swung-back gate leaves, twin lanterns, welcome ribbon",
+      "kit": "northwatch"
+    },
+    {
+      "id": "watch_post_lantern_pair_stand",
+      "tris": 984,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        1.83,
+        2.33,
+        1.3
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        0.0,
+        -0.65
+      ],
+      "bytes": 94900,
+      "description": "Watch-post lantern pair stand: two lanterns at answering heights on one cross arm",
+      "kit": "northwatch"
+    },
+    {
+      "id": "answering_lantern_beacon_post",
+      "tris": 956,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        1.8,
+        3.63,
+        1.5
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.75
+      ],
+      "bytes": 93648,
+      "description": "Answering lantern beacon post: tall beacon light with a smaller reply lantern",
+      "kit": "northwatch"
+    },
+    {
+      "id": "road_milestone_blank_waymarks",
+      "tris": 680,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        1.5,
+        1.61,
+        1.2
+      ],
+      "aabb_min_godot": [
+        -0.75,
+        0.0,
+        -0.6
+      ],
+      "bytes": 75096,
+      "description": "Road milestone with blank waymark panels (no numerals) and a foot lantern",
+      "kit": "northwatch"
+    },
+    {
+      "id": "toll_free_passage_signpost",
+      "tris": 768,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        1.714,
+        2.38,
+        1.246
+      ],
+      "aabb_min_godot": [
+        -0.843,
+        0.0,
+        -0.6
+      ],
+      "bytes": 72828,
+      "description": "Toll-free passage signpost: three blank boards, welcome ribbon, empty bowl",
+      "kit": "northwatch"
+    },
+    {
+      "id": "watch_shelter_bench_roof",
+      "tris": 688,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        2.7,
+        2.582,
+        1.5
+      ],
+      "aabb_min_godot": [
+        -1.35,
+        -0.0,
+        -0.75
+      ],
+      "bytes": 65652,
+      "description": "Watch shelter bench with snow pitched roof, cushions and shelter lantern",
+      "kit": "northwatch"
+    },
+    {
+      "id": "supply_crate_stack_mugs",
+      "tris": 960,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        2.165,
+        1.705,
+        1.4
+      ],
+      "aabb_min_godot": [
+        -1.09,
+        -0.0,
+        -0.7
+      ],
+      "bytes": 91596,
+      "description": "Supply crate stack with sacks, jars, bread and mugs for travellers",
+      "kit": "northwatch"
+    },
+    {
+      "id": "road_mender_tool_rack",
+      "tris": 760,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        2.2,
+        1.84,
+        1.352
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        -0.0,
+        -0.6
+      ],
+      "bytes": 72088,
+      "description": "Road-mender tool rack: shovel, rake, mallet, saw, planks, bucket and rope",
+      "kit": "northwatch"
+    },
+    {
+      "id": "cloak_peg_rail",
+      "tris": 930,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        2.32,
+        1.945,
+        1.16
+      ],
+      "aabb_min_godot": [
+        -1.16,
+        -0.0,
+        -0.55
+      ],
+      "bytes": 87352,
+      "description": "Snow/rain cloak peg rail: three cloaks, hats and scarves under a snow hood",
+      "kit": "northwatch"
+    },
+    {
+      "id": "boundary_stone_pair_ribbon",
+      "tris": 960,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        2.831,
+        1.77,
+        1.2
+      ],
+      "aabb_min_godot": [
+        -1.416,
+        0.0,
+        -0.6
+      ],
+      "bytes": 98800,
+      "description": "Boundary stone pair joined by a welcome ribbon, ground lantern between",
+      "kit": "northwatch"
+    },
+    {
+      "id": "lookout_step_platform_rail",
+      "tris": 900,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        2.2,
+        1.937,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        0.0,
+        -0.85
+      ],
+      "bytes": 85324,
+      "description": "Lookout step platform with rails, spyglass tripod and deck lantern",
+      "kit": "northwatch"
+    },
+    {
+      "id": "chorling_perch_gate_post",
+      "tris": 860,
+      "meshes": 1,
+      "materials": [
+        "NorthwatchVertex"
+      ],
+      "size_m": [
+        2.138,
+        1.98,
+        1.409
+      ],
+      "aabb_min_godot": [
+        -1.13,
+        0.0,
+        -0.65
+      ],
+      "bytes": 92036,
+      "description": "Open Chorling perch on a gate post: branch, swing, dewberry dish, never caged",
+      "kit": "northwatch"
+    }
+  ]
+}

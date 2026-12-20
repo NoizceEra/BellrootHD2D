@@ -1,37 +1,121 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
 const {sanitizeMessage}=require("./world_social");
-function createSocialController({repository,everyone,send,clock=Date.now}){
+const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
+const {createMailPresence}=require("./world_mail");
+function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null}){
  const social=repository?.social, rendezvous=new Map(),travel=new Map();
+ const mailPresence=createMailPresence({send,everyone,clock,directory:social||null});
  const online=id=>[...everyone].find(([ws,p])=>p.joined&&!p.homePhase&&p.characterId&&p.accountId===id);
  const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;
  async function snapshot(ws,p){
   const account=p.accountId,character=p.characterId,epoch=p.selectionEpoch||0;
   const state=await social.state(account);
+  // Ignore list: durable handles union this session's ignores (schema 012
+  // may be unapplied, and /mute records here too). Handles only, bounded.
+  const mutes=[...new Set([...(state.mutes||[]),...(p.ignoreHandles?[...p.ignoreHandles.values()]:[])])]
+   .sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())).slice(0,100);
+  const ignored=new Set(mutes.map(h=>h.toLowerCase()));
   // Account UUIDs stay on the server; the UI uses public character handles.
   const friends=state.friends.map(f=>{
    const entry=f.status==="friend"&&f.share_presence?online(f.account_id):null;
-   return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null};
+   // Last-seen only for accepted friends who share presence and are
+   // offline; opt-out friends look simply offline, like guild roster.
+   const last_seen=!entry&&f.status==="friend"&&f.share_presence?mailPresence.lastSeenAt(f.account_id):null;
+   // Private friend note (friend_notes_v1): only ever sent to its owner,
+   // and hidden while that friend is ignored, like their presence.
+   const note=f.status==="friend"&&!ignored.has(f.handle.toLowerCase())?(f.note||""):"";
+   return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null,last_seen,note};
   });
   const housing=typeof social.homeState==="function"?await social.homeState(account,character):{available:false};
+  let guild=state.guild;
+  if(guild&&typeof social.guildRoster==="function"){
+   const roster=await social.guildRoster(account);
+   if(roster)guild={...guild,members:mailPresence.rosterView(roster,account).members};
+  }
   if(everyone.get(ws)!==p||p.accountId!==account||p.characterId!==character||(p.selectionEpoch||0)!==epoch)return;
-  send(ws,{type:"social_state",...state,friends,housing});
+  send(ws,{type:"social_state",...state,friends,mutes,housing,guild});
  }
  function error(ws,code){send(ws,{type:"error",code})}
  async function handle(ws,p,msg){
-  if(!["social_get","social_action","social_guild_chat"].includes(msg.type))return false;
+  if(!["social_get","social_action","social_guild_chat","mail_send","mail_list","mail_read","mail_delete","guild_presence","guild_motd","guild_events"].includes(msg.type))return false;
   if(!social||!usable(p)){error(ws,"social_account_required");return true}
   if(p.socialBusy||clock()-(p.lastSocial||0)<600){error(ws,"social_cooldown");return true}
   p.socialBusy=true;p.lastSocial=clock();
   try{
    if(msg.type==="social_get"){await snapshot(ws,p);return true}
+   if(msg.type.startsWith("mail_")||msg.type==="guild_presence"){await mailPresence.handle(ws,p,msg);return true}
+   if(msg.type==="guild_motd"){
+    // /motd read: the guild's message of the day, or a friendly empty
+    // notice. guildMotd() already hides it when the reader muted or
+    // blocked whoever set it, so that case reads as "none set".
+    if(typeof social.guildMotd!=="function")throw Error("guild_motd_unavailable");
+    const motd=await social.guildMotd(p.accountId);
+    if(everyone.get(ws)!==p)return true;
+    if(motd)send(ws,{type:"guild_motd_event",name:motd.name,text:motd.text,by:motd.by,at:motd.at});
+    else send(ws,{type:"social_notice",notice:"Your guild has no message of the day yet. Officers can set one with /motd your message."});
+    return true;
+   }
+   if(msg.type==="guild_events"){
+    // Guild event board (guild_events_v1): list/post/cancel/rsvp over
+    // the in-memory board. The view is already filtered for this
+    // reader (mute/block/presence) and carries handles only.
+    if(typeof social.guildEvents!=="function")throw Error("guild_event_unavailable");
+    const action=["list","post","cancel","rsvp","remind"].includes(msg.action)?msg.action:null;
+    if(!action)throw Error("guild_event_invalid");
+    const view=await social.guildEvents(p.accountId,action,msg,clock());
+    if(everyone.get(ws)!==p)return true;
+    const posted=view.posted;delete view.posted;
+    const remind=view.remind;delete view.remind;
+    send(ws,{type:"guild_events",action,...view});
+    if(action==="post"&&posted){
+     send(ws,{type:"social_notice",notice:posted.hidden
+      ?"Event posted — but your presence is hidden, so guildmates will not see it until you show presence again."
+      :"Event posted to the guild board — /events lists it, guildmates can /event rsvp it."});
+     // Tell online guildmates now, same recipient-side mute/block
+     // filter as guild chat/MOTD; a hidden-presence poster is never
+     // announced. Title/when/handle only.
+     if(!posted.hidden){
+      const recipients=await social.guildRecipients(p.accountId).catch(()=>[]);
+      for(const id of recipients){
+       if(id===p.accountId)continue;
+       const entry=online(id);
+       if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))
+        send(entry[0],{type:"guild_event_notice",title:posted.title,when:posted.when,by:posted.by});
+      }
+     }
+    }
+    if(action==="cancel")send(ws,{type:"social_notice",notice:"Event removed from the guild board."});
+    if(action==="remind"&&remind){
+     // Reminder (guild_event_remind_v1): online signed-up guildmates
+     // only, same recipient-side mute/block filter as the post
+     // announcement; the repository already dropped anyone hidden
+     // from / hiding the sender. Title/when/handle only.
+     let told=0;
+     for(const id of remind.recipients){
+      const entry=online(id);
+      if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId))){
+       send(entry[0],{type:"guild_event_reminder",title:remind.title,when:remind.when,by:remind.by});told++;
+      }
+     }
+     send(ws,{type:"social_notice",notice:told
+      ?"Reminder sent to "+told+" signed-up guildmate"+(told===1?"":"s")+" online."
+      :"Nobody signed up is online right now — the board still shows it under /events."});
+    }
+    if(action==="rsvp"){
+     const mine=view.events.find(e=>e.id===msg.id);
+     send(ws,{type:"social_notice",notice:mine?.rsvped?"You are signed up — see /events.":"RSVP withdrawn."});
+    }
+    return true;
+   }
    if(msg.type==="social_guild_chat"){
     const content=sanitizeMessage(msg.text);
     if(!content)throw Error("invalid_chat");
+    if(isDuplicateChat(p.recentChats,"guild",content,clock()))throw Error("chat_duplicate");
     if(clock()-(p.lastChatAt||0)<1800)throw Error("chat_cooldown");
-    const recipients=await social.guildRecipients(p.accountId);if(everyone.get(ws)!==p)return true;p.lastChatAt=clock();
+    const recipients=await social.guildRecipients(p.accountId);if(everyone.get(ws)!==p)return true;p.lastChatAt=clock();rememberChat(p.recentChats||=[], "guild",content,p.lastChatAt);
     for(const id of recipients){
-     const entry=online(id);if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id))send(entry[0],{type:"chat",channel:"guild",id:p.id,name:p.name,text:content,at:clock()});
+     const entry=online(id);if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(p.accountId&&(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId))))send(entry[0],{type:"chat",channel:"guild",id:p.id,name:p.name,text:content,at:clock()});
     }return true;
    }
    const {action}=msg;
@@ -63,10 +147,58 @@ function createSocialController({repository,everyone,send,clock=Date.now}){
     send(src[0],{type:"social_rendezvous",handle:p.name,region:p.inst.map,instance:p.inst.key,ticket});
     return true;
    }
-   await social.mutate(p.accountId,action,msg);
+   if(action==="mute"||action==="unmute"){
+    // Ignore = the existing account mute, by name, online or offline.
+    // Silent for the ignored player exactly like chat_mute; the peer's
+    // recipient-side filter updates now, durable row when schema allows.
+    if(typeof social.setMuteByHandle!=="function")throw Error("social_mute_unavailable");
+    if(!p.ignoreHandles)p.ignoreHandles=new Map();
+    if(action==="mute"&&p.ignoreHandles.size>=100)throw Error("social_mute_limit");
+    const result=await social.setMuteByHandle(p.accountId,msg.handle,action==="mute");
+    if(!p.mutedAccounts)p.mutedAccounts=new Set();
+    if(!p.muted)p.muted=new Set();
+    const entry=online(result.account_id);
+    if(action==="mute"){
+     p.mutedAccounts.add(result.account_id);p.ignoreHandles.set(result.account_id,result.handle);
+     if(entry)p.muted.add(entry[1].id);
+    }else{
+     p.mutedAccounts.delete(result.account_id);p.ignoreHandles.delete(result.account_id);
+     if(entry)p.muted.delete(entry[1].id);
+    }
+    await snapshot(ws,p);
+    send(ws,{type:"social_notice",notice:action==="mute"
+     ?"Ignoring "+result.handle+" — their chat, whispers, letters and presence are hidden from you."
+     :"No longer ignoring "+result.handle+"."});
+    return true;
+   }
+   if(action==="friend_note"){
+    // Private per-friend note: saved for the owner only, the friend is
+    // never told. Empty text clears it. Snapshot carries it back.
+    if(typeof social.setFriendNote!=="function")throw Error("social_note_unavailable");
+    const result=await social.setFriendNote(p.accountId,msg.handle,msg.text);
+    await snapshot(ws,p);
+    send(ws,{type:"social_notice",notice:result.note
+     ?"Note for "+result.handle+" saved — only you can see it."
+     :"Note for "+result.handle+" cleared."});
+    return true;
+   }
+   const result=await social.mutate(p.accountId,action,msg);
+   if(onMutate)onMutate(p,action);
    await snapshot(ws,p);
-   send(ws,{type:"social_notice",notice:"Social records updated."});
-  }catch(e){error(ws,/^(social_|guild_|invalid_chat$|chat_cooldown$)/.test(e.message)?e.message:"social_storage_unavailable")}
+   if(action==="guild_motd"&&result){
+    send(ws,{type:"social_notice",notice:result.motd?"Guild message of the day updated.":"Guild message of the day cleared."});
+    // Tell online guildmates now (login shows it to the rest). Same
+    // recipient-side mute/block filter as guild chat; names + text
+    // only, never account ids or coordinates.
+    const recipients=await social.guildRecipients(p.accountId).catch(()=>[]);
+    for(const id of recipients){
+     if(id===p.accountId)continue;
+     const entry=online(id);
+     if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))
+      send(entry[0],{type:"guild_motd_event",text:result.motd,by:result.motd_by,at:result.motd_at});
+    }
+   }else send(ws,{type:"social_notice",notice:"Social records updated."});
+  }catch(e){error(ws,/^(social_|guild_|mail_|invalid_chat$|invalid_mail$|chat_cooldown$|chat_duplicate$)/.test(e.message)?e.message:"social_storage_unavailable")}
   finally{p.socialBusy=false}
   return true;
  }
@@ -78,6 +210,18 @@ function createSocialController({repository,everyone,send,clock=Date.now}){
   if(online(t.target)?.[1]!==target[1])return null;
   travel.delete(ticket);return target[1].inst.key;
  }
- return {handle,snapshot,redeem};
+ // Login/logout hooks for mail delivery + guild presence broadcast;
+ // fire-and-forget from world_presence, never block join/close on them.
+ const presenceJoin=(ws,p)=>{
+  if(!p.socialEnabled)return;
+  void mailPresence.onJoin(ws,p).catch(()=>{});
+  // Classic MOTD on login, fire-and-forget like mail/presence. Silent
+  // when guildless, unset, or the setter is muted/blocked by this peer.
+  if(typeof social?.guildMotd==="function")void social.guildMotd(p.accountId).then(motd=>{
+   if(motd&&everyone.get(ws)===p)send(ws,{type:"guild_motd_event",name:motd.name,text:motd.text,by:motd.by,at:motd.at,login:true});
+  }).catch(()=>{});
+ };
+ const presenceLeave=p=>{void mailPresence.onLeave(p).catch(()=>{})};
+ return {handle,snapshot,redeem,presenceJoin,presenceLeave};
 }
 module.exports={createSocialController};

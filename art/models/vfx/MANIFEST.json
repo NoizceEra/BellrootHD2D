@@ -1,0 +1,259 @@
+{
+  "kit": "vfx",
+  "generator": "tools/build_vfx.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "bell_chime_rings",
+      "tris": 1136,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.823,
+        1.852,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.911,
+        0.0,
+        -0.85
+      ],
+      "bytes": 98864,
+      "description": "Golden bell with three tilted concentric chime rings and sparkles",
+      "kit": "vfx"
+    },
+    {
+      "id": "rain_bell_splash",
+      "tris": 1356,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.7,
+        1.924,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 104940,
+      "description": "Blue rain bell over splash rings with arcing droplets",
+      "kit": "vfx"
+    },
+    {
+      "id": "frost_peal_burst",
+      "tris": 1076,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.7,
+        2.012,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 96236,
+      "description": "Ice crystal star burst with radiating shards, snow sparkles and a frost bell",
+      "kit": "vfx"
+    },
+    {
+      "id": "thunder_toll_arc",
+      "tris": 1156,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.7,
+        2.018,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 103452,
+      "description": "Amber bell with three zigzag lightning arcs striking a ground ring",
+      "kit": "vfx"
+    },
+    {
+      "id": "moss_spore_puff",
+      "tris": 788,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.7,
+        1.43,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 73088,
+      "description": "Green moss puff cluster with floating spores and little mushrooms",
+      "kit": "vfx"
+    },
+    {
+      "id": "ember_spark_swirl",
+      "tris": 1088,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.7,
+        1.85,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 110104,
+      "description": "Ember core with a rising spiral of orange sparks",
+      "kit": "vfx"
+    },
+    {
+      "id": "dew_mist_curl",
+      "tris": 940,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.767,
+        1.86,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.884,
+        0.0,
+        -0.85
+      ],
+      "bytes": 98188,
+      "description": "Pale mist curls spiralling up with dew beads",
+      "kit": "vfx"
+    },
+    {
+      "id": "leaf_gust_spiral",
+      "tris": 860,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.7,
+        1.812,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 72516,
+      "description": "Green leaves spiralling up on gust curl rings",
+      "kit": "vfx"
+    },
+    {
+      "id": "starfall_glimmer",
+      "tris": 1172,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.7,
+        2.06,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 120540,
+      "description": "Column of falling star sparkles over a violet ring",
+      "kit": "vfx"
+    },
+    {
+      "id": "root_growth_burst",
+      "tris": 1160,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.7,
+        1.48,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 91560,
+      "description": "Roots bursting outward with sprouts and a blossoming sapling",
+      "kit": "vfx"
+    },
+    {
+      "id": "tide_foam_ring",
+      "tris": 1124,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.723,
+        1.53,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.861,
+        0.0,
+        -0.85
+      ],
+      "bytes": 105772,
+      "description": "Foam ring and curling wave crest with bubbles and droplets",
+      "kit": "vfx"
+    },
+    {
+      "id": "lantern_glow_halo",
+      "tris": 1076,
+      "meshes": 1,
+      "materials": [
+        "VfxVertex"
+      ],
+      "size_m": [
+        1.7,
+        1.881,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.85
+      ],
+      "bytes": 94116,
+      "description": "Post lantern with warm halo rings and sparkles",
+      "kit": "vfx"
+    }
+  ]
+}

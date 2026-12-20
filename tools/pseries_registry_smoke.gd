@@ -1,6 +1,7 @@
 extends SceneTree
 const Registry=preload("res://scripts/region_registry.gd")
 const Cloud=preload("res://scripts/cloudgrove.gd")
+const Willow=preload("res://scripts/willowmere.gd")
 const Catalog=preload("res://scripts/pack_catalog.gd")
 const Zones=preload("res://scripts/zones.gd")
 const Rooms=preload("res://scripts/interiors.gd")
@@ -19,9 +20,13 @@ func _initialize()->void:
 				quit(1)
 				return
 	for id in Rooms.LIST:
-		var expected: String="cloudgrove" if Cloud.holds(Rooms.LIST[id].door) else ""
+		# Interior ownership mirrors region_registry: only Cloudgrove and
+		# Willowmere Reedgate rooms keep their region streamed while inside;
+		# capital/hinterland-local and mainland rooms resolve to "".
+		var door:Vector3=Rooms.LIST[id].door
+		var expected: String="willowmere" if Willow.reedgate_holds(door) else ("cloudgrove" if Cloud.holds(door) else "")
 		if reg.destination(Rooms.entry_spot(id))!=expected:
-			push_error("Room ownership mismatch "+id)
+			push_error("Room ownership mismatch "+id+" expected="+expected+" got="+reg.destination(Rooms.entry_spot(id))+" door_dest="+reg.destination(Rooms.LIST[id].door))
 			quit(1)
 			return
 	var bounds:Rect2=Cloud.rects()[0]
@@ -51,6 +56,7 @@ func _initialize()->void:
 	report["occupied_cells"]=occupied.size()
 	report["legacy_usec"]=legacy_usec
 	report["index_usec"]=index_usec
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/qa/pseries5"))
 	var f:=FileAccess.open("res://build/qa/pseries5/registry.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(report,"  "))
 	f.close()

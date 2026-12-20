@@ -14,6 +14,12 @@ func _ready() -> void:
 	sprite.pixel_size = 0.02
 	sprite.offset = Vector2(0, 96 * 0.5 - 9)
 	sprite.shaded = false
+	# Opt 2026-12-19: scripted parent blocks the cull_unmerged walk, so
+	# murmurs drew map-wide and cast a billboard-quad shadow (9-14
+	# shadow surfaces <50 m/spot) despite being unshaded fragments.
+	sprite.visibility_range_end = 58.0
+	sprite.visibility_range_end_margin = 6.0
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sprite)
 	var light := OmniLight3D.new()
 	light.light_color = Color("bfe8ff")

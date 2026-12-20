@@ -9,6 +9,7 @@ const Items := preload("res://scripts/items.gd")
 const Windows := preload("res://scripts/windows.gd")
 const Touch := preload("res://scripts/touch.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
+const PixelUI := preload("res://scripts/pixel_ui.gd")
 ## id, label, key
 const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["wardrobe", "Wardrobe", "V"], ["companions", "Chorlings", "P"], ["options", "Options", "O"]]
 const MENU_GROUPS := [["Character", "hero", ["hero", "skills", "wardrobe"]], ["Satchel", "bag", ["bag"]], ["Journal", "journal", ["journal"]], ["World", "map", ["map"]], ["Social", "companions", ["companions", "friends", "guild", "chat"]]]
@@ -120,6 +121,8 @@ var select_panel: Control
 var replace_save_panel: Control
 var replace_save_back: Button
 var pending_calling := ""
+var name_entry: LineEdit
+var name_hint: Label
 var pause_menu: Control
 var vignette: ColorRect
 var continue_button: Button
@@ -474,13 +477,7 @@ func _button(parent: Node, text: String, action: Callable, w := 260.0) -> Button
 	b.add_theme_stylebox_override("hover", _frame("button_hover", 8))
 	b.add_theme_stylebox_override("pressed", _frame("button_pressed", 8))
 	b.add_theme_stylebox_override("disabled", _frame("button_off", 8))
-	var focus := StyleBoxFlat.new()
-	focus.bg_color = Color(0, 0, 0, 0)
-	focus.border_color = Color("f4ce78")
-	focus.set_border_width_all(3)
-	focus.set_corner_radius_all(9)
-	focus.set_expand_margin_all(3)
-	b.add_theme_stylebox_override("focus", focus)
+	b.add_theme_stylebox_override("focus", PixelUI.focus())
 	b.set_meta("ui_button", true)
 	_button_skin(b)
 	b.pressed.connect(func():
@@ -669,7 +666,19 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	var p := Panel.new()
 	p.custom_minimum_size = Vector2(px, px)
 	p.size_flags_vertical = Control.SIZE_SHRINK_END
-	p.add_theme_stylebox_override("panel", _frame("slot", 0))
+	p.focus_mode = Control.FOCUS_ALL
+	p.add_theme_stylebox_override("panel", PixelUI.slot("ready"))
+	var ring := Panel.new()
+	ring.name = "PixelRing"
+	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.add_theme_stylebox_override("panel", PixelUI.ring())
+	ring.visible = false
+	p.add_child(ring)
+	p.mouse_entered.connect(func(): ring.visible = true)
+	p.mouse_exited.connect(func(): ring.visible = p.has_focus())
+	p.focus_entered.connect(func(): ring.visible = true)
+	p.focus_exited.connect(func(): ring.visible = false)
 	var ic := _face(px - 18, px - 18)
 	ic.position = Vector2(9, 8)
 	ic.size = Vector2(px - 18, px - 18)
@@ -679,8 +688,13 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	shade.position = Vector2(4, 4)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(shade)
-	var cap := _heading(p, key, 14, Color("ffe08a"))
-	cap.position = Vector2(7, 2)
+	var chip := PanelContainer.new()
+	chip.name = "KeyCap"
+	chip.add_theme_stylebox_override("panel", PixelUI.keycap())
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.position = Vector2(4, 3)
+	p.add_child(chip)
+	var cap := _heading(chip, key, 14, Color("ffe08a"))
 	var number := _label(p, "", 13, Color("cfe0ff"))
 	number.position = Vector2(px - 28, px - 22)
 	var cool := _label(p, "", 22)
@@ -691,7 +705,7 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	cool.add_theme_color_override("font_shadow_color", Color("251d20"))
 	cool.add_theme_constant_override("shadow_offset_x", 1)
 	cool.add_theme_constant_override("shadow_offset_y", 2)
-	return {"panel": p, "icon": ic, "shade": shade, "cool": cool, "number": number, "style": "", "px": px, "cap": cap, "key": key}
+	return {"panel": p, "icon": ic, "shade": shade, "cool": cool, "number": number, "style": "", "px": px, "cap": cap, "key": key, "ring": ring}
 
 func _build_bottom() -> void:
 	dock = _panel(12, "bloom_belt")
@@ -778,7 +792,12 @@ func _build_overlays() -> void:
 	dv.add_child(speaker)
 	dialog_portrait=_face(64,64)
 	speaker.add_child(dialog_portrait)
-	dialog_name = _ink(_heading(speaker, "", 21), Color("7a2a14"))
+	var plate := PanelContainer.new()
+	plate.name = "SpeakerNameplate"
+	plate.add_theme_stylebox_override("panel", PixelUI.nameplate())
+	plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	speaker.add_child(plate)
+	dialog_name = _ink(_heading(plate, "", 21), Color("7a2a14"))
 	dialog_name.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	dialog_scroll=ScrollContainer.new()
 	dialog_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -959,6 +978,21 @@ func _build_select() -> void:
 	select_panel = sv.get_meta("screen")
 	_heading(sv, "Choose your calling", 36, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var subtitle := _label(sv, "A starting kit: weapon, armour and skills can all be changed later", 16, CREAM)
+	var name_row := HBoxContainer.new()
+	name_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	name_row.add_theme_constant_override("separation", 8)
+	sv.add_child(name_row)
+	var name_label := _label(name_row, "Your frog's name:", 16, CREAM)
+	name_entry = LineEdit.new()
+	name_entry.placeholder_text = "e.g. Pond"
+	name_entry.max_length = 16
+	name_entry.custom_minimum_size.x = 220.0
+	name_row.add_child(name_entry)
+	_button(name_row, "Surprise me", func() -> void:
+		name_entry.text = preload("res://scripts/player_name.gd").SUGGESTIONS.pick_random()
+		name_hint.text = "", 130.0)
+	name_hint = _label(sv, "", 14, Color("ffb3a0"))
+	name_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1036,8 +1070,15 @@ func _build_replace_save() -> void:
 func select_calling(id: String) -> void:
 	if not Data.CLASSES.has(id) or not select_panel.visible:
 		return
+	var problem: String = preload("res://scripts/player_name.gd").problem(name_entry.text)
+	if problem != "":
+		name_hint.text = problem
+		name_entry.grab_focus()
+		return
+	name_hint.text = ""
 	if not game.has_save():
-		game.new_game(id)
+		game.new_game(id, name_entry.text)
+		game.save_game()
 		return
 	pending_calling = id
 	select_panel.visible = false
@@ -1052,7 +1093,8 @@ func resolve_new_journey(start_new: bool) -> void:
 	pending_calling = ""
 	replace_save_panel.visible = false
 	if start_new:
-		game.new_game(choice)
+		game.new_game(choice, name_entry.text)
+		game.save_game()
 	else:
 		show_select()
 
@@ -1310,7 +1352,8 @@ func nav_bar(parent: Node, current: String) -> void:
 		var label:String=entry[2] if available<610.0 else entry[1]
 		var button:=_nav_button(grid,label,func():_classic_menu_tab(id),current==id,width)
 		button.set_meta("classic_destination",id)
-		button.tooltip_text=entry[1]
+		var shortcut:String={"bag":" (I)","skills":" (K)","journal":" (J)","map":" (M)","wardrobe":" (V)","companions":" (P)","options":" (O)","close":" (Esc)"}.get(id,"")
+		button.tooltip_text=entry[1]+shortcut
 		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		if touch.active:
@@ -1320,9 +1363,9 @@ func nav_bar(parent: Node, current: String) -> void:
 		var social:=HBoxContainer.new()
 		social.add_theme_constant_override("separation",5)
 		parent.add_child(social)
-		for id in ["friends","guild","chat"]:
+		for id in ["friends","guild","group","chat"]:
 			var target:String=id
-			_nav_button(social,id.capitalize(),func():open_menu(target),false,88.0)
+			_nav_button(social,id.capitalize(),func():open_menu(target),false,80.0)
 
 func close_menu_pages() -> void:
 	if skill_panel.visible:
@@ -1333,7 +1376,7 @@ func close_menu_pages() -> void:
 func open_menu(id: String) -> void:
 	if not game.started or pause_menu.visible:
 		return
-	if id in ["friends","guild","chat"]:
+	if id in ["friends","guild","group","chat"]:
 		var presence:Node=game.shared_presence
 		if not is_instance_valid(presence) or not presence.connected or not presence.joined:
 			toast("Join the shared world to use social features.")
@@ -1346,7 +1389,11 @@ func open_menu(id: String) -> void:
 			presence.close_social_panel()
 			presence.chat_ui.show_panel()
 			return
-		if not presence.social_available():
+		if id=="group":
+			if not presence.lfg_enabled:
+				toast("Looking for group needs a newer shared-world server.")
+				return
+		elif not presence.social_available():
 			toast("Friends and guilds require enabled verified-account storage.")
 			return
 		close_menu_pages()
@@ -1577,7 +1624,7 @@ func refresh(delta: float) -> void:
 	dimmer.visible = windows.visible or skill_panel.visible or bigmap.visible or help_panel.visible
 	right_box.pivot_offset = Vector2(right_box.size.x, 0)
 	var c: Dictionary = Data.CLASSES[p.class_id]
-	me_name.text = c.name
+	me_name.text = game.hero_name()
 	level_label.text = str(p.level)
 	coin_label.text = str(game.flags.coins)
 	_label_ink(me_name, Data.COLORS[p.element])
@@ -1599,7 +1646,7 @@ func refresh(delta: float) -> void:
 		if i < party.size():
 			var a: Node = party[i]
 			f.face.texture = Hero.portrait(a.class_id)
-			f.name.text = "%s  Lv%d  -  %s" % [a.title, a.level, Data.CLASSES[a.class_id].role]
+			f.name.text = "%s  Lv%d  -  %s" % [a.title, a.level, Data.companion_def(a.class_id).role]
 			_set_bar(f.hp, a.hp if a.alive else 0.0, a.max_hp, ("%d" % ceili(a.hp)) if a.alive else "DOWN")
 	# Quest and prompt text walk long story chains: poll them like the minimap.
 	# A zero delta is an explicit redraw and always polls.
@@ -1656,7 +1703,7 @@ func refresh(delta: float) -> void:
 		var state: String = "ready" if p.mana >= a.cost else "poor"
 		if s.style != state:
 			s.style = state
-			s.panel.add_theme_stylebox_override("panel", _frame("slot" if state == "ready" else "slot_off", 0))
+			s.panel.add_theme_stylebox_override("panel", PixelUI.slot(state))
 	for i in 3:
 		var ids: Array = [["potion_red", "stew"], ["potion_blue", "stew"], ["tonic"]][i]
 		var have := 0

@@ -1,0 +1,271 @@
+{
+  "kit": "stormcrown_batch5",
+  "generator": "tools/build_stormcrown_batch5.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "moss_bell_storm_shelf",
+      "tris": 926,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.616,
+        1.9,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 43840,
+      "description": "Moss bell storm shelf: two shelves of moss-wrapped quiet bells (Quiet Chorus) with clappers and moss flowers, storage jars below, bunting, lit lantern",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 90136
+    },
+    {
+      "id": "chalk_hand_storm_wall",
+      "tris": 516,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.671,
+        1.75,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.341,
+        0.0,
+        -0.95
+      ],
+      "bytes": 25172,
+      "description": "Chalk hand storm wall: plain slate storm wall with two chalk hands pressed on it (Hollow Hand mark), cap stones, moss at the feet, lit lantern",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 51496
+    },
+    {
+      "id": "ring_of_ears_storm_post",
+      "tris": 708,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.223,
+        2.43,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.083,
+        0.0,
+        -0.95
+      ],
+      "bytes": 32812,
+      "description": "Ring-of-ears storm post: round wooden seal sign with a ring of eight small ears (Court of Listeners mark only, no Listener shown), blank notice boards, lit lantern",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 67448
+    },
+    {
+      "id": "storm_chapter_lantern",
+      "tris": 830,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.373,
+        2.65,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 38584,
+      "description": "Storm chapter lantern: tall lit lantern on a stone plinth with two smaller answering lanterns, bunting and stepping stones (chapter ends on a light)",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 79532
+    },
+    {
+      "id": "fox_whisper_den_nook",
+      "tris": 634,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.708,
+        1.25,
+        1.937
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        -0.0,
+        -0.987
+      ],
+      "bytes": 32500,
+      "description": "Fox whisper den nook: grass earth mound with open den mouth and a round fox sitting out front ready to pass a whisper along, lit lantern",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 66668
+    },
+    {
+      "id": "turtle_rain_shelter",
+      "tris": 636,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.647,
+        1.73,
+        1.968
+      ],
+      "aabb_min_godot": [
+        -1.225,
+        0.0,
+        -1.018
+      ],
+      "bytes": 31896,
+      "description": "Turtle rain shelter: big friendly turtle whose shell shelters two cushion stools, broad leaf canopy overhead, lit lantern",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 65864
+    },
+    {
+      "id": "rat_post_storm_box",
+      "tris": 582,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.336,
+        2.15,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 28696,
+      "description": "Rat post storm box: teal post box with letter slot and waiting letters, little rat postie with satchel on top (whisper chain letter carrier), lit lantern",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 59292
+    },
+    {
+      "id": "chorling_storm_ring_perch",
+      "tris": 656,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.336,
+        2.095,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 31776,
+      "description": "Chorling storm ring perch: open wooden ring on branch posts with cushion and warm song-light resting in it (never caged, no door, no bars), bunting, lit lantern",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 65296
+    },
+    {
+      "id": "thunder_soup_tripod",
+      "tris": 768,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.474,
+        2.1,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.184,
+        0.0,
+        -0.95
+      ],
+      "bytes": 37732,
+      "description": "Thunder soup tripod: tripod soup pot over a cozy log fire with steam puffs, ladle, waiting mugs, lit lantern",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 77216
+    },
+    {
+      "id": "wind_harp_frame",
+      "tris": 772,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.616,
+        2.04,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 37276,
+      "description": "Wind harp frame: wooden frame strung with five brass and copper chime tubes, wind ribbons, listening bench, lit lantern",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 76440
+    },
+    {
+      "id": "puddle_boat_dock",
+      "tris": 606,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.616,
+        0.97,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 29200,
+      "description": "Puddle boat dock: tiny plank dock over a big puddle with a paper boat flying a flag and carrying a small lit lantern, reeds",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 60400
+    },
+    {
+      "id": "pinwheel_storm_garden",
+      "tris": 840,
+      "meshes": 1,
+      "materials": [
+        "StormCrownBatch5Vertex"
+      ],
+      "size_m": [
+        2.616,
+        2.083,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 41884,
+      "description": "Pinwheel storm garden: three colourful pinwheels on posts over a flower bed with low garden edge, lit lantern",
+      "kit": "stormcrown_batch5",
+      "bytes_before_pack": 86100
+    }
+  ]
+}

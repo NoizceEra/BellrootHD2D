@@ -1,0 +1,133 @@
+extends SceneTree
+## Thin-room interior enrichment: batch 1 smithy + bramble/sky/fen
+## rootways, batch 2 lebellia_observatory/posthouse + perch/
+## kitefen/zephyr, each gain +2 second-instance area props (18, no
+## new kit). Footprints (manifest size, yaw, scale) inside the
+## 12x9 room and clear of entry corridor, entry/rest/inspect/
+## chest/gather spots, root exits, and smithy forge/anvil/table.
+## Also builds each room through Props.build and checks nodes,
+## metas, shared vertex-colour material, shadow-off, colliders.
+## Run: godot --headless --path . --script res://tools/thin_room_interior_placement_smoke.gd
+const Rooms := preload("res://scripts/interiors.gd")
+const Scenery := preload("res://scripts/scenery.gd")
+const Props := preload("res://scripts/thin_room_interior_props.gd")
+
+class WorldStub:
+	extends Node3D
+	var colliders := []
+	func _collider(at: Vector3, size: Vector3) -> void:
+		colliders.append([at, size])
+
+var checks := 0
+var failures := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("THIN_ROOM_FAIL " + label)
+		print("FAIL ", label)
+
+func _initialize() -> void:
+	var sizes := {}
+	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post"]:
+		var f := FileAccess.open("res://art/models/%s/MANIFEST.json" % kit, FileAccess.READ)
+		check(f != null, kit + " manifest readable")
+		if f == null:
+			continue
+		for p in JSON.parse_string(f.get_as_text()).get("props", []):
+			sizes[kit + "/" + p.id] = Vector2(p.size_m[0], p.size_m[2])
+	check(Props.PLAN.size() == 9, "plan covers 9 thin rooms (%d)" % Props.PLAN.size())
+	var total := 0
+	for room in Props.PLAN:
+		check(Rooms.LIST.has(room), room + " is a real room")
+		check(Props.PLAN[room].size() == 2, room + " gains exactly 2 props")
+		for row in Props.PLAN[room]:
+			total += 1
+			_check_row(room, row, sizes)
+		_check_build(room)
+	check(total == 18, "18 second-instance props (%d)" % total)
+	print("thin room interior placement smoke: %d checks, failures: %d" % [checks, failures])
+	quit(1 if failures > 0 else 0)
+
+func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
+	var key: String = row[0] + "/" + row[1]
+	check(sizes.has(key), key + " in manifest")
+	var scene := load("res://art/models/%s.glb" % key) as PackedScene
+	check(scene != null, key + " GLB loads")
+	var at := Vector2(row[2], row[3])
+	var size: Vector2 = sizes.get(key, Vector2.ZERO) * row[5]
+	if absf(sin(row[4])) > 0.5:
+		size = Vector2(size.y, size.x)
+	var half := size / 2.0
+	check(absf(at.x) + half.x <= 6.05, "%s in %s inside x walls" % [key, room])
+	check(at.y - half.y >= -4.55 and at.y + half.y <= 4.55,
+		"%s in %s inside z walls" % [key, room])
+	check(not _overlaps(at, half, Vector2(0, 2.9), Vector2(1.4, 1.6)),
+		"%s in %s clear of entry corridor" % [key, room])
+	var c := Rooms.centre(room)
+	for spot in [Rooms.entry_spot(room), Rooms.rest_spot(room),
+			Rooms.inspect_spot(room), Rooms.chest_spot(room),
+			Rooms.gather_spot(room, 0), Rooms.gather_spot(room, 1)]:
+		var local := Vector2(spot.x - c.x, spot.z - c.z)
+		check(not _contains(at, half, local),
+			"%s in %s clear of spot %s" % [key, room, str(local)])
+	if room.ends_with("_rootway"):
+		for exit_at in [Vector2(-3.7, 2.7), Vector2(3.7, 2.7), Vector2(0, 1.1)]:
+			check(not _contains(at, half, exit_at),
+				"%s in %s clear of root exit %s" % [key, room, str(exit_at)])
+	if room == "smithy":
+		for fixed in [Vector2(-3.8, -3.2), Vector2(-1.2, -1.2),
+				Vector2(3.6, -1.6), Vector2(1, -0.6), Vector2(0.2, -3.85)]:
+			check(not _contains(at, half, fixed),
+				"%s in smithy clear of fixed %s" % [key, str(fixed)])
+	if room.begins_with("lebellia_"):
+		for fixed in [Vector2(0, -2.15), Vector2(-3.7, -1.9), Vector2(3.7, -1.9),
+				Vector2(-3.9, 2.2), Vector2(-4.5, -3.9), Vector2(4.5, -3.9)]:
+			check(not _contains(at, half, fixed),
+				"%s in %s clear of civic fixed %s" % [key, room, str(fixed)])
+	if room == "perch":
+		for fixed in [Vector2(5.2, -0.6), Vector2(-4.6, 2.6), Vector2(2.6, 1.2),
+				Vector2(-4.9, -3.0), Vector2(2.4, -0.6)]:
+			check(not _contains(at, half, fixed),
+				"%s in perch clear of fixed %s" % [key, str(fixed)])
+	if room == "kitefen":
+		for fixed in [Vector2(-5.0, 0.8), Vector2(5.2, 0.6), Vector2(-3.9, -1.8),
+				Vector2(3.9, -1.8), Vector2(-3.6, 3.45), Vector2(3.6, 3.45)]:
+			check(not _contains(at, half, fixed),
+				"%s in kitefen clear of fixed %s" % [key, str(fixed)])
+	if room == "zephyr":
+		for fixed in [Vector2(-4.2, 2.4), Vector2(4.4, 2.3), Vector2(3.7, -1.7),
+				Vector2(-3.7, -2.8), Vector2(-2.2, -2.8)]:
+			check(not _contains(at, half, fixed),
+				"%s in zephyr clear of fixed %s" % [key, str(fixed)])
+	check(row[6] != Vector3.ZERO, key + " has a collider")
+
+func _check_build(room: String) -> void:
+	var world := WorldStub.new()
+	root.add_child(world)
+	Props.build(world, room, Rooms.centre(room))
+	for row in Props.PLAN[room]:
+		var node := world.get_node_or_null("ThinRoomInterior_" + row[1]) as Node3D
+		check(node != null, "%s built in %s" % [row[1], room])
+		if node == null:
+			continue
+		check(node.get_meta("thin_room_interior_kind", "") == row[1], row[1] + " kind meta")
+		check(node.get_meta("thin_room_interior_room", "") == room, row[1] + " room meta")
+		var meshes := node.find_children("*", "MeshInstance3D", true, false)
+		check(not meshes.is_empty(), row[1] + " has meshes")
+		for mesh in meshes:
+			check(mesh.material_override == Scenery.vertex_material(false),
+				row[1] + " shared vertex material")
+			check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+				row[1] + " shadow off")
+	check(world.get_child_count() == 2, room + " builds exactly its 2 props")
+	check(world.colliders.size() == 2, room + " collider count %d" % world.colliders.size())
+	world.queue_free()
+
+func _overlaps(at: Vector2, half: Vector2, other: Vector2, other_half: Vector2) -> bool:
+	return absf(at.x - other.x) < half.x + other_half.x \
+		and absf(at.y - other.y) < half.y + other_half.y
+
+func _contains(at: Vector2, half: Vector2, point: Vector2) -> bool:
+	return absf(point.x - at.x) <= half.x and absf(point.y - at.y) <= half.y

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/heavy_mantle.png-3b1b464eef0909763ba7d437a8cc
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

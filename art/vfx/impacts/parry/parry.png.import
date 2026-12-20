@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/parry.png-4bc8dcfe42f0b92c52071b509164e05d.ct
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

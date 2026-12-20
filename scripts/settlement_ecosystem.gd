@@ -61,6 +61,7 @@ static func build(w:Node,id:String)->void:
 			options=w.game.hud
 		preload("res://scripts/settlement_fauna.gd").attach(w as Node3D,id,Lite.on(),viewer,options)
 		if id=="lebellia":preload("res://scripts/lebellia_small_life.gd").city(w as Node3D,center,Lite.on(),viewer,options)
+		if id=="cloudgrove":preload("res://scripts/cloudgrove_life_wave2.gd").attach(w as Node3D,center,Lite.on(),viewer,options)
 	# Quiet corners remain local to the settlement stream; no new interaction.
 	var quiet_viewer:Node3D=null
 	var quiet_hud:Node=null
@@ -80,6 +81,7 @@ static func build(w:Node,id:String)->void:
 		w._prop(FERN,pos+Vector3(.55,0,.45),.55)
 	# A single lightweight drifting mote group is owned by each settlement scene.
 	var particles:=GPUParticles3D.new()
+	particles.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # motes never cast (wave 37)
 	particles.name=id+"_ecosystem_motes"
 	particles.position=center+Vector3(0,1.7,0)
 	particles.amount=Lite.particles(48 if id=="lebellia" else 24,12)

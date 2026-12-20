@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/plasma-ball.png-22f6d925148f8e835278bc75fb503
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

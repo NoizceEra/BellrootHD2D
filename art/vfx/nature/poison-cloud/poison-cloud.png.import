@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/poison-cloud.png-8767dca45aea375571c1f105ec4c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/cast_strawhat.png-5765856f0b2ba1e87677b2b5b1d
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

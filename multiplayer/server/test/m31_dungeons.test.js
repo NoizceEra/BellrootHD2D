@@ -117,3 +117,20 @@ test("real sockets: private party expedition, reconnect and outsider isolation",
   again.send({type:"dungeon_leave"});await a.wait(m=>m.type==="dungeon_closed");
  }finally{for(const w of all)w.terminate();await world.close();server.close()}
 });
+
+test("one early hit then AFK earns no vault payout; recent contributor does",()=>{
+ const clears=[];const f=fixture((id,entries)=>clears.push({id,entries}));
+ const {a,b,p,q,d,send,state,tick}=f;
+ send(a,p,"dungeon_open");send(b,q,"dungeon_accept");
+ send(a,p,"dungeon_action","attune");send(b,q,"dungeon_action","attune");
+ send(a,p,"dungeon_action","strike"); // a's only contribution, wave 1
+ tick(31000); // a goes stale (>30s payout recency) while b carries
+ for(let i=0;i<20&&state(b).phase!=="complete";i++){
+  if(state(b).phase==="checkpoint")send(b,q,"dungeon_action","rally");
+  else send(b,q,"dungeon_action","strike");
+  tick(1200);
+ }
+ assert.equal(state(b).phase,"complete");
+ assert.equal(clears.length,1);
+ assert.deepEqual(clears[0].entries.map(([_,e])=>e.id),["b"]);
+});

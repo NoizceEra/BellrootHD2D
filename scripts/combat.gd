@@ -176,6 +176,7 @@ func burst(at: Vector3, c: Color, count := 24, spread := 2.5) -> void:
 	# Decorative-only particle budget: keep impact readability on mobile WebGL.
 	count = mini(count, 9 if Lite.on() else 30)
 	var p := CPUParticles3D.new()
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # fx never cast (wave 37)
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE * 0.09
 	box.material = glow(c, 3.0)
@@ -453,7 +454,7 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 				cur = nxt
 		"heal":
 			var who: Node3D = caster
-			if element == "holy" and game.most_wounded() != null:
+			if (element == "holy" or caster != game.player) and game.most_wounded() != null:
 				who = game.most_wounded()
 			_heal(who, a.amount * k)
 			motion_cue(caster,a,who.global_position,"impact",1.0)
@@ -464,6 +465,13 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 					f.revive(0.3)
 				_heal(f, a.amount * k)
 				motion_cue(caster,a,f.global_position,"impact",1.0)
+		"ward":
+			# Reed Wall: shield the friend the heal logic would pick.
+			var warded: Node3D = game.most_wounded() if game.most_wounded() != null else caster
+			warded.shield = maxf(warded.shield, a.amount * k)
+			ring(warded.global_position, 1.2, c)
+			burst(warded.global_position + Vector3(0, 0.9, 0), c, 20, 1.5)
+			motion_cue(caster,a,warded.global_position,"impact",1.0)
 		"shield":
 			caster.shield = a.amount * k
 			ring(caster.global_position, 1.2, c)

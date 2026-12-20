@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/claw-swipe.png-448f89df1f4c10972f0046d42e08c0
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

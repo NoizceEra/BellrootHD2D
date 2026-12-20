@@ -1,0 +1,271 @@
+{
+  "kit": "lebellia_charter",
+  "generator": "tools/build_lebellia_charter.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "petition_desk",
+      "tris": 788,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        2.41,
+        2.095,
+        1.77
+      ],
+      "aabb_min_godot": [
+        -1.21,
+        -0.0,
+        -0.75
+      ],
+      "bytes": 64352,
+      "description": "Petition desk with stacked blank petitions, scroll, ink pot, drop-slot box and teal banner",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 77556
+    },
+    {
+      "id": "one_calendar_wall_board",
+      "tris": 1172,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        2.5,
+        3.024,
+        1.0
+      ],
+      "aabb_min_godot": [
+        -1.25,
+        -0.0,
+        -0.5
+      ],
+      "bytes": 96840,
+      "description": "One-calendar wall board with blank coloured day-pegs (no numerals) and civic bell",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 116756
+    },
+    {
+      "id": "council_hearing_bench_row",
+      "tris": 864,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        3.32,
+        1.88,
+        1.688
+      ],
+      "aabb_min_godot": [
+        -1.66,
+        -0.0,
+        -0.808
+      ],
+      "bytes": 72012,
+      "description": "Two-tier council hearing bench rows with cushions and aisle lantern",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 86808
+    },
+    {
+      "id": "speakers_lectern_bell",
+      "tris": 828,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        1.748,
+        2.245,
+        1.4
+      ],
+      "aabb_min_godot": [
+        -0.75,
+        0.0,
+        -0.7
+      ],
+      "bytes": 68260,
+      "description": "Speaker's lectern with blank speech pages, hand bell on a side arm and red banner",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 82276
+    },
+    {
+      "id": "charter_scroll_case_rack",
+      "tris": 1368,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        2.332,
+        2.58,
+        1.37
+      ],
+      "aabb_min_godot": [
+        -1.166,
+        -0.0,
+        -0.55
+      ],
+      "bytes": 101024,
+      "description": "Charter scroll case rack with coloured cases, one case out being read",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 121596
+    },
+    {
+      "id": "queue_rope_posts_lantern",
+      "tris": 1184,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        3.0,
+        1.303,
+        1.29
+      ],
+      "aabb_min_godot": [
+        -1.5,
+        0.0,
+        -0.55
+      ],
+      "bytes": 95696,
+      "description": "Queue rope posts with sagging teal/red ropes, hanging lantern and blank tokens",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 115340
+    },
+    {
+      "id": "clerks_stamp_table",
+      "tris": 888,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        2.3,
+        1.475,
+        1.77
+      ],
+      "aabb_min_godot": [
+        -1.15,
+        -0.0,
+        -0.7
+      ],
+      "bytes": 67532,
+      "description": "Clerk's stamp table with blank seal presses, wax discs and stamped blank petitions",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 81304
+    },
+    {
+      "id": "public_notice_board",
+      "tris": 520,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        2.422,
+        2.667,
+        1.172
+      ],
+      "aabb_min_godot": [
+        -1.211,
+        -0.0,
+        -0.55
+      ],
+      "bytes": 45888,
+      "description": "Public notice board with roof and blank pinned notices (no text)",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 55340
+    },
+    {
+      "id": "waiting_bench_mugs",
+      "tris": 1298,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        3.136,
+        1.6,
+        1.415
+      ],
+      "aabb_min_godot": [
+        -1.566,
+        0.0,
+        -0.7
+      ],
+      "bytes": 105072,
+      "description": "Waiting bench with cushions, side table of mugs and teapot, satchel and hat",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 126644
+    },
+    {
+      "id": "calendar_keeper_peg_counter",
+      "tris": 1164,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        1.9,
+        1.87,
+        1.2
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        -0.0,
+        -0.6
+      ],
+      "bytes": 115364,
+      "description": "Calendar-keeper's peg counter: bead frame with no numerals, loose pegs, blank slate",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 139388
+    },
+    {
+      "id": "hearing_room_lantern_stand",
+      "tris": 1272,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        1.505,
+        2.463,
+        1.52
+      ],
+      "aabb_min_godot": [
+        -0.7,
+        0.0,
+        -0.7
+      ],
+      "bytes": 112388,
+      "description": "Hearing-room lantern stand with three lanterns, civic bell and warm brazier",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 135612
+    },
+    {
+      "id": "chorling_perch_council_door",
+      "tris": 1016,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCharterVertex"
+      ],
+      "size_m": [
+        2.0,
+        2.49,
+        1.47
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        0.0,
+        -0.65
+      ],
+      "bytes": 90584,
+      "description": "Open Chorling perch (branch, swing, dewberry dish) by the half-open council door, never caged",
+      "kit": "lebellia_charter",
+      "bytes_before_prune": 109316
+    }
+  ]
+}

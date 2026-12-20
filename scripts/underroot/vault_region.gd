@@ -43,4 +43,5 @@ static func build(lite:bool)->Node3D:
 		var t:=TAU*float(i)/12
 		var marker:=P.box(n,Vector3(12+cos(t)*3.5,.05,sin(t)*3.5),Vector3(.16,.08,.7),teal)
 		marker.rotation.y=-t
+	preload("res://scripts/ch4_annex_vault_accord_depth.gd").decorate(n,"underroot_vault")
 	return n

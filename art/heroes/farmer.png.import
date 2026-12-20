@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/farmer.png-9d3092d54ab1078b4b6699b8a2736892.c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

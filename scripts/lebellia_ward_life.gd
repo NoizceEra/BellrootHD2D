@@ -1,6 +1,7 @@
 extends Node3D
 ## Twelve civic pockets, one per capital ward; no new network, collision or economy authority.
 const P=preload("res://scripts/underroot/props.gd")
+const StaticBatch=preload("res://scripts/static_batch.gd")
 const H=preload("res://scripts/hero.gd")
 const CivicPose=preload("res://scripts/civic_performance.gd")
 const CENTER:=Vector3(420,0,0)
@@ -42,9 +43,13 @@ static func attach(parent:Node3D,lite:bool,player:Node3D=null,options:Node=null)
 	return n
 func box(p:Node3D,at:Vector3,size:Vector3,i:int)->MeshInstance3D:
 	var n:=P.box(p,at,size,mats[i]);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	return n
 func cyl(p:Node3D,at:Vector3,a:float,b:float,h:float,i:int)->MeshInstance3D:
 	var n:=P.cylinder(p,at,a,b,h,mats[i],8);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	return n
 func table(p:Node3D)->void:
 	for x in [-.42,.42]:box(p,Vector3(x,.25,-.36),Vector3(.14,.50,.48),0)
@@ -55,6 +60,7 @@ func display(p:Node3D,kind:String)->void:
 	for x in [-1.10,1.10]:cyl(p,Vector3(x,.72,-.78),.035,.065,1.44,0)
 	box(p,Vector3(0,1.45,-.78),Vector3(2.28,.08,.11),3)
 	var f:=box(p,Vector3(0,1.18,-.78),Vector3(.55,.46,.045),2)
+	f.set_meta("mover",true) # tick rotates flags; join opt-out
 	flags.append(f)
 	# Authored three-dimensional work display stays within the original reserved pocket.
 	preload("res://scripts/lebellia_environment.gd").prop(p,"ward_"+kind,Vector3(0,0,-.36),.95)
@@ -99,6 +105,10 @@ func build()->void:
 		box(p,Vector3(-.66,.45,.56),Vector3(.08,.90,.08),0)
 		box(p,Vector3(-.66,.90,.56),Vector3(.58,.40,.08),3)
 		box(p,Vector3(-.66,.90,.61),Vector3(.48,.30,.015),1)
+		# Draw-call ratchet (opt wave 36): 11 static range-62 prims in 4
+		# materials per ward join to 4 cells; flag mover (meta), GLB
+		# display, citizen sprite and label stay untouched.
+		StaticBatch.join_kit_landmarks(p,0,true,40.0 if lite_mode else 62.0,6.0)
 func tick(seconds:float,reduced:bool)->void:
 	for i in actors.size():
 		if not reduced and is_instance_valid(viewer) and actors[i].global_position.distance_squared_to(viewer.global_position)>225:continue
@@ -146,7 +156,26 @@ static func prompt(game:Node)->String:
 static func interact(game:Node)->bool:
 	var i:=nearby(game)
 	if i>=0:
-		game.say(WARDS[i][3]+": "+WARDS[i][6])
+		var line:String=WARDS[i][3]+": "+WARDS[i][6]
+		# Chapter III depth: first talk records the resident's oral
+		# history, later talks carry after-gated ward errands
+		# (ch3_lebellia_depth). Solo only; shared sessions keep
+		# presentation-only speech, mirroring game.ch45_talk_line.
+		var shared:Variant=game.get("shared_presence")
+		if not (is_instance_valid(shared) and (shared.connected or shared.connecting or shared.home_active())):
+			var depth=preload("res://scripts/ch3_lebellia_depth.gd")
+			var before:Dictionary=game.flags.duplicate(true)
+			var result:Dictionary=depth.converse(game.flags,str(WARDS[i][0]))
+			if result.changed:
+				if not game.save_game():
+					game.flags=before
+					game.hud.toast("The conversation could not be saved.")
+				else:
+					if result.testimony:
+						game.sfx.play("quest")
+						game.hud.toast("An oral history was recorded in your journal")
+					if str(result.line)!="":line+="\n\n"+str(result.line)
+		game.say(line)
 		return true
 	i=notice_nearby(game)
 	if i<0:return false

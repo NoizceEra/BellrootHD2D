@@ -26,6 +26,8 @@ func _run()->void:
 		check("double start denied",not s.start(flags,lite))
 		check("source unchanged",flags==before)
 		check("audio stream",s.sound.stream!=null and s.sound.stream.loop)
+		var cached:=ResourceLoader.load("res://art/underroot/quiet_roots.ogg") as AudioStreamOggVorbis
+		check("audio shared unmutated",cached!=null and not cached.loop)
 		s.set_muted(true)
 		check("audio mute",s.muted and s.sound.volume_db<=-80.0)
 		s.set_muted(false)

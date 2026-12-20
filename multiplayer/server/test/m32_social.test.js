@@ -7,7 +7,7 @@ async function fixture(housing=false){
  const db=newDb();
  db.public.registerFunction({name:"hashtextextended",args:[DataType.text,DataType.integer],returns:DataType.integer,implementation:()=>1});
  db.public.registerFunction({name:"pg_advisory_xact_lock",args:[DataType.integer],returns:DataType.integer,implementation:()=>1});
- const sql=["001_world_foundation.sql","003_social_guilds.sql",...(housing?["005_housing.sql"]:[])].map(f=>fs.readFileSync(path.join(__dirname,"../schema",f),"utf8")).join("\n").replace(/BEGIN;/g,"").replace(/COMMIT;/g,"").replace(/CHECK\s*\(\w+ ~ '[^']+'\)/g,"").replace(/ALTER TABLE \w+ ENABLE ROW LEVEL SECURITY;/g,"");
+ const sql=["001_world_foundation.sql","003_social_guilds.sql","012_social_mutes.sql",...(housing?["005_housing.sql"]:[])].map(f=>fs.readFileSync(path.join(__dirname,"../schema",f),"utf8").split("DO $$")[0]).join("\n").replace(/BEGIN;/g,"").replace(/COMMIT;/g,"").replace(/CHECK\s*\(\w+ ~ '[^']+'\)/g,"").replace(/ALTER TABLE \w+ ENABLE ROW LEVEL SECURITY;/g,"");
  db.public.none(sql);const {Pool}=db.adapters.createPg(),repository=createWorldRepository(new Pool());
  const accounts={},chars={};
  for(const name of ["Moss","Fern","Reed","Lily"]){
@@ -34,6 +34,29 @@ test("friend consent, persisted state, visibility and blocking",async()=>{
   await s.mutate(a.Moss,"friend_request",{handle:"Fern"});
   await s.mutate(a.Fern,"friend_remove",{handle:"Moss"});
   assert.equal((await s.state(a.Moss)).friends.length,0);
+ }finally{await r.close()}
+});
+test("directional blockedBy, durable account mutes and directional guild recipients",async()=>{
+ const {repository:r,social:s,accounts:a}=await fixture();
+ try{
+  await s.mutate(a.Moss,"block",{handle:"Reed"});
+  assert((await s.blockedBy(a.Moss)).has(a.Reed));
+  assert(!(await s.blockedBy(a.Reed)).has(a.Moss),"blockedBy must be one-way");
+  assert((await s.blockedAccounts(a.Reed)).has(a.Moss),"mutual set kept for party/trade");
+  assert.equal(await s.setMute(a.Moss,a.Fern,true),true);
+  assert((await s.mutedAccounts(a.Moss)).has(a.Fern));
+  assert(!(await s.mutedAccounts(a.Fern)).has(a.Moss));
+  assert.equal(await s.setMute(a.Moss,a.Moss,true),false);
+  assert.equal(await s.setMute(a.Moss,a.Fern,false),true);
+  assert(!(await s.mutedAccounts(a.Moss)).has(a.Fern));
+  await s.mutate(a.Moss,"guild_create",{name:"Mute Guild"});
+  const id=(await s.state(a.Moss)).guild.guild_id;
+  await s.mutate(a.Moss,"guild_invite",{handle:"Fern"});await s.mutate(a.Fern,"guild_accept",{guild_id:id});
+  await s.mutate(a.Fern,"block",{handle:"Moss"});
+  const recipients=await s.guildRecipients(a.Moss);
+  assert(recipients.includes(a.Moss)&&!recipients.includes(a.Fern),"member who blocked sender is skipped");
+  const fernRecipients=await s.guildRecipients(a.Fern);
+  assert(fernRecipients.includes(a.Moss),"sender's own block does not silence them");
  }finally{await r.close()}
 });
 test("guild consent, case-insensitive names, leadership and membership authorization",async()=>{
@@ -146,15 +169,37 @@ test("real authenticated sockets: cross-region guild chat, private presence, per
   moss.send({type:"social_guild_chat",text:"Guild greeting"});
   await fern.wait(m=>m.type==="chat"&&m.channel==="guild");
   assert(!reed.events.some(m=>m.type==="chat"&&m.channel==="guild"));
-  await s.mutate(a.Moss,"block",{handle:"Reed"});
-  await new Promise(resolve=>setTimeout(resolve,1850));
-  moss.send({type:"chat",channel:"world",text:"Private block test"});
-  await moss.wait(m=>m.type==="chat"&&m.text==="Private block test");
-  assert(!reed.events.some(m=>m.type==="chat"&&m.text==="Private block test"));
-  moss.send({type:"party_invite",target_id:reed.welcome.id});await moss.wait(m=>m.code==="party_target_unavailable");
+  // Account-keyed mute persists across reconnect (schema 012 applied here).
+  moss.send({type:"chat_mute",target_id:reed.welcome.id});
+  await moss.wait(m=>m.type==="chat_mute_ack"&&m.muted===true);
+  await new Promise(resolve=>setTimeout(resolve,250));
   await new Promise(resolve=>{moss.w.once("close",resolve);moss.w.close()});
-  const again=await join("Moss");again.send({type:"social_get"});
-  const persisted=await again.wait(m=>m.type==="social_state");
+  const again=await join("Moss");
+  reed.send({type:"chat",channel:"world",text:"Muted across reconnect"});
+  await reed.wait(m=>m.type==="chat"&&m.text==="Muted across reconnect");
+  await new Promise(resolve=>setTimeout(resolve,200));
+  assert(!again.events.some(m=>m.type==="chat"&&m.text==="Muted across reconnect"));
+  again.send({type:"chat_mute",target_id:reed.welcome.id,muted:false});
+  await again.wait(m=>m.type==="chat_mute_ack"&&m.muted===false);
+  await new Promise(resolve=>setTimeout(resolve,1850));
+  reed.send({type:"chat",channel:"world",text:"Unmuted hello"});
+  await again.wait(m=>m.type==="chat"&&m.text==="Unmuted hello");
+  // Mid-session block via the real social_action path refreshes the
+  // recipient-side filter without reconnect, and chat block is directional:
+  // Reed still hears Moss, Moss no longer hears Reed, party stays mutual.
+  again.send({type:"social_action",action:"block",handle:"Reed"});
+  await again.wait(m=>m.type==="social_notice");
+  again.send({type:"chat",channel:"world",text:"Blocker still heard"});
+  await reed.wait(m=>m.type==="chat"&&m.text==="Blocker still heard");
+  await new Promise(resolve=>setTimeout(resolve,1850));
+  reed.send({type:"chat",channel:"world",text:"Blocked sender"});
+  await reed.wait(m=>m.type==="chat"&&m.text==="Blocked sender");
+  await new Promise(resolve=>setTimeout(resolve,200));
+  assert(!again.events.some(m=>m.type==="chat"&&m.text==="Blocked sender"));
+  again.send({type:"party_invite",target_id:reed.welcome.id});await again.wait(m=>m.code==="party_target_unavailable");
+  await new Promise(resolve=>{again.w.once("close",resolve);again.w.close()});
+  const third=await join("Moss");third.send({type:"social_get"});
+  const persisted=await third.wait(m=>m.type==="social_state");
   assert.equal(persisted.guild.name,"Moss Guild");assert(persisted.blocks.includes("Reed"));
  }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
 });

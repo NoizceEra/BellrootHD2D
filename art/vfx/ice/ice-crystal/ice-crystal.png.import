@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/ice-crystal.png-3b9b58dddb75c67d00ea00e9f0feb
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

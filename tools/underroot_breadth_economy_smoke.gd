@@ -80,4 +80,4 @@ func _initialize() -> void:
 		print("underroot_breadth_economy_smoke: %d checks, 0 failures" % checks)
 	else:
 		print("underroot_breadth_economy_smoke: %d failures" % failures)
-	quit(failures)
+	quit(1 if failures else 0)

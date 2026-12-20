@@ -8,7 +8,8 @@ const SITES=[
 	["windgarden","rill",Vector3(30,-.15,4.15)],
 	["overlook","garden",Vector3(50,-.15,3.15)],
 	["silverwind","cascade",Vector3(99,-.15,8.15)],
-	["larkglass","garden",Vector3(128,-.15,8.15)]
+	# x=136: a connector strip now runs south through x=126..129, so the cliff face moved east of it.
+	["larkglass","garden",Vector3(136,-.15,8.15)]
 ]
 static func decorate(world:Node3D,center:Vector3,lite:bool)->void:
 	for i in SITES.size():

@@ -20,8 +20,8 @@ const ORDER := ["fox_scout", "owl_liaison", "automaton_watch", "fox_keeper"]
 const RADIUS := 46.0
 const SITE_RADIUS := 1.8
 
-static func enabled(args:Array=OS.get_cmdline_user_args())->bool:
-	return not OS.has_feature("web") and ["--qa-underroot-charter","--qa-underroot-routes","--qa-great-plains"].all(func(v):return v in args)
+static func enabled(args:Variant=null)->bool:
+	return preload("res://scripts/underroot/campaign_policy.gd").plains_enabled(args)
 
 static func eligible(flags:Dictionary)->bool:
 	return preload("res://scripts/underroot/charter.gd").state(flags)=="accepted" and preload("res://scripts/lebellia_story.gd").underroot_briefing_status(flags).briefing_available and Act.valid(flags.get("underroot_act"),flags.get("underroot_unaa")) and int(flags.underroot_act.stage)==4

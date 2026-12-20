@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/merchant.png-e1ddd5528c14d239ec15264c95c2f0e8
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

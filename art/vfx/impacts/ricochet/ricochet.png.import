@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/ricochet.png-40567b85decdb5dfae93f0bd8784305d
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

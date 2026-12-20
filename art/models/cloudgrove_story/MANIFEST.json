@@ -1,0 +1,271 @@
+{
+  "kit": "cloudgrove_story",
+  "generator": "tools/build_cloudgrove_story.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "sky_ferry_dock",
+      "tris": 1286,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        2.659,
+        2.455,
+        2.227
+      ],
+      "aabb_min_godot": [
+        -1.307,
+        0.0,
+        -1.11
+      ],
+      "bytes": 118276,
+      "description": "Sky ferry dock: gondola basket, ferryman owl, mooring posts on cloud",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 142796
+    },
+    {
+      "id": "skyway_pylon",
+      "tris": 852,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        3.015,
+        2.441,
+        1.676
+      ],
+      "aabb_min_godot": [
+        -1.507,
+        0.0,
+        -0.861
+      ],
+      "bytes": 74920,
+      "description": "Stuck skyway pylon: one cable taut, one slack, jammed tilted pulley cart",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 90384
+    },
+    {
+      "id": "archive_roost_shelf",
+      "tris": 1428,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        2.517,
+        2.53,
+        2.003
+      ],
+      "aabb_min_godot": [
+        -1.257,
+        0.0,
+        -1.063
+      ],
+      "bytes": 125192,
+      "description": "Archive roost shelf: scrolls, ledgers, ladder, roosting archive owl",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 151056
+    },
+    {
+      "id": "seal_stamp_desk",
+      "tris": 1062,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        2.292,
+        1.501,
+        1.787
+      ],
+      "aabb_min_godot": [
+        -1.141,
+        0.0,
+        -0.914
+      ],
+      "bytes": 96632,
+      "description": "Seal-stamp desk: ring-of-ears violet wax seal clue, brass stamp, letter",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 116644
+    },
+    {
+      "id": "tie_free_banner_post",
+      "tris": 892,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        2.128,
+        2.66,
+        1.602
+      ],
+      "aabb_min_godot": [
+        -1.033,
+        0.0,
+        -0.798
+      ],
+      "bytes": 78560,
+      "description": "Tie/free banner post: bound teal banner vs free-flying red banner",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 94776
+    },
+    {
+      "id": "owl_perch_cluster",
+      "tris": 1432,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        2.58,
+        2.384,
+        2.056
+      ],
+      "aabb_min_godot": [
+        -1.269,
+        0.0,
+        -1.024
+      ],
+      "bytes": 145512,
+      "description": "Owl perch cluster: three owls and owlet on branches, nest with eggs",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 175892
+    },
+    {
+      "id": "cloud_anchor_rock",
+      "tris": 952,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        2.814,
+        2.96,
+        2.299
+      ],
+      "aabb_min_godot": [
+        -1.392,
+        0.0,
+        -1.17
+      ],
+      "bytes": 89784,
+      "description": "Cloud anchor rock: brass anchor mooring a sky island, owl lookout",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 108420
+    },
+    {
+      "id": "feather_post_box",
+      "tris": 754,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        1.962,
+        3.005,
+        1.557
+      ],
+      "aabb_min_godot": [
+        -0.977,
+        0.0,
+        -0.783
+      ],
+      "bytes": 66780,
+      "description": "Feather post box: violet owl-post box, sealed letter, feather crest",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 80564
+    },
+    {
+      "id": "sky_lantern_post",
+      "tris": 1042,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        2.066,
+        2.759,
+        1.605
+      ],
+      "aabb_min_godot": [
+        -1.038,
+        0.0,
+        -0.818
+      ],
+      "bytes": 96368,
+      "description": "Sky lantern post: great amber lantern, chime bells, ribbons, owl",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 116348
+    },
+    {
+      "id": "rope_bridge_anchor",
+      "tris": 954,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        2.56,
+        1.87,
+        2.113
+      ],
+      "aabb_min_godot": [
+        -1.248,
+        0.0,
+        -1.085
+      ],
+      "bytes": 83316,
+      "description": "Rope bridge anchor: twin posts, sagging plank deck setting out",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 100512
+    },
+    {
+      "id": "wind_sail_cart",
+      "tris": 1328,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        2.583,
+        2.88,
+        2.117
+      ],
+      "aabb_min_godot": [
+        -1.273,
+        0.0,
+        -1.078
+      ],
+      "bytes": 122348,
+      "description": "Wind sail cart: teal sail cart with scrolls and cart-owl",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 147716
+    },
+    {
+      "id": "chorling_cloud_perch",
+      "tris": 842,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveStoryVertex"
+      ],
+      "size_m": [
+        2.725,
+        1.792,
+        2.253
+      ],
+      "aabb_min_godot": [
+        -1.355,
+        0.0,
+        -1.121
+      ],
+      "bytes": 83696,
+      "description": "Chorling cloud perch: open nest cup on cloud, bell and berries, never caged",
+      "kit": "cloudgrove_story",
+      "bytes_before_prune": 101120
+    }
+  ]
+}

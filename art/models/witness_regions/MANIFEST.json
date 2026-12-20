@@ -1,0 +1,259 @@
+{
+  "kit": "witness_regions",
+  "generator": "tools/build_witness_regions.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "amber_seed_shrine",
+      "tris": 1378,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        2.148,
+        1.881,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.057,
+        -0.001,
+        -0.95
+      ],
+      "bytes": 110068,
+      "description": "Amber Fields seed shrine: dormant seed-or-stone cradled under a grain-tassel lintel, question left open",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "amber_grain_sheaf_cluster",
+      "tris": 1494,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        2.234,
+        1.672,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.114,
+        -0.002,
+        -0.95
+      ],
+      "bytes": 113628,
+      "description": "Amber Fields grain sheaf cluster: bound sheaves and one lying ready to carry",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "glasswater_glass_reed_cluster",
+      "tris": 1136,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        1.95,
+        1.97,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        0.0,
+        -1.0
+      ],
+      "bytes": 102832,
+      "description": "Glasswater Shore glass reed cluster: pale glass reeds over mirror water",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "glasswater_mirror_pool_rim",
+      "tris": 948,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        2.275,
+        1.211,
+        2.15
+      ],
+      "aabb_min_godot": [
+        -1.035,
+        -0.002,
+        -1.02
+      ],
+      "bytes": 79824,
+      "description": "Glasswater Shore mirror pool rim: still mirror holding small wrong reflections",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "glasswater_reflection_buoy",
+      "tris": 1036,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        1.953,
+        1.553,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.027,
+        -0.003,
+        -0.95
+      ],
+      "bytes": 81432,
+      "description": "Glasswater Shore reflection buoy: moored buoy carrying a small mirror and harbour light",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "emberdeep_forge_heart",
+      "tris": 864,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        2.218,
+        2.3,
+        1.96
+      ],
+      "aabb_min_godot": [
+        -1.048,
+        0.0,
+        -0.98
+      ],
+      "bytes": 81704,
+      "description": "Emberdeep forge heart: stone forge with banked heart-glow, anvil and coal pile",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "emberdeep_bellows_workbench",
+      "tris": 920,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        2.058,
+        1.41,
+        2.012
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 71700,
+      "description": "Emberdeep bellows workbench: bellows, tools, ingots and quench bucket laid out with care",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "emberdeep_ember_basket_cluster",
+      "tris": 1432,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        2.193,
+        0.96,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 128928,
+      "description": "Emberdeep ember basket cluster: baskets of banked embers carried like hearths",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "starfall_fallen_star_shard",
+      "tris": 812,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        2.251,
+        1.643,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.088,
+        -0.003,
+        -1.0
+      ],
+      "bytes": 73720,
+      "description": "Starfall Heights fallen star shard: bright plain crystal in a tended crater, no maker marks",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "starfall_observatory_telescope",
+      "tris": 852,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        2.148,
+        2.322,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.057,
+        -0.002,
+        -0.95
+      ],
+      "bytes": 71768,
+      "description": "Starfall Heights observatory telescope: brass telescope, star chart easel and stool",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "silent_root_hushed_bell_frame",
+      "tris": 1104,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        2.176,
+        1.912,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.064,
+        -0.002,
+        -1.0
+      ],
+      "bytes": 102156,
+      "description": "Silent Root hushed bell frame: moss-muffled bell in a root arch, no sound claim made",
+      "kit": "witness_regions"
+    },
+    {
+      "id": "silent_root_listening_bench",
+      "tris": 864,
+      "meshes": 1,
+      "materials": [
+        "WitnessRegionsVertex"
+      ],
+      "size_m": [
+        2.113,
+        1.563,
+        2.044
+      ],
+      "aabb_min_godot": [
+        -1.056,
+        0.0,
+        -1.0
+      ],
+      "bytes": 78316,
+      "description": "Silent Root listening bench: cushioned bench between roots, book, cup and lantern",
+      "kit": "witness_regions"
+    }
+  ]
+}

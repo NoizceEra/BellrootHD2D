@@ -456,7 +456,9 @@ func _apply() -> void:
 	settlement_ambience.volume_db = linear_to_db(maxf(0.0001,volume*fade*.42 if music_on else 0.0))
 
 func set_volume(v: float) -> void:
-	volume = v
+	# Clamp like set_bus_volume: a corrupt save's volume must not become
+	# linear_to_db(999) of gain.
+	volume = clampf(v, 0.0, 1.0)
 	_apply()
 
 func set_music(on: bool) -> void:

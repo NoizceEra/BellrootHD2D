@@ -33,20 +33,20 @@ test("encounter rejects nonfinite positions and never sends private resources or
  assert(!out.some(x=>x.ws===b));
 });
 test("guest reward callback replay is rejected per source",async()=>{
- const a={},p={id:"a",joined:true,mode:"input_v1"},out=[];
+ const a={},p={id:"a",joined:true,mode:"input_v1",x:5,z:4},out=[];
  const progression=createWorldProgression({peers:new Map([[a,p]]),send:(_,msg)=>out.push(msg)});
- const c=new Map([["a",{damage:1}]]);
- await progression.awardDefeat(c,4);await progression.awardDefeat(c,4);
- await progression.awardBellActivation(c,4);await progression.awardBellActivation(c,4);
+ const c=new Map([["a",{damage:1,lastHit:10000}]]);
+ await progression.awardDefeat(c,4,"grove_sentinel",{x:5,z:4,at:10000});await progression.awardDefeat(c,4,"grove_sentinel",{x:5,z:4,at:10000});
+ await progression.awardBellActivation(c,4,{x:5,z:4,at:10000});await progression.awardBellActivation(c,4,{x:5,z:4,at:10000});
  assert.equal(p.trialProgress.xp,42);assert.equal(p.trialProgress.coins,9);
  assert.equal(out.filter(m=>m.type==="progression_reward").length,2);
 });
 test("late database reward cannot update new character selection epoch",async()=>{
- const a={},p={id:"a",joined:true,mode:"input_v1",accountId:"owner",characterId:"char",selectionEpoch:1},out=[];
+ const a={},p={id:"a",joined:true,mode:"input_v1",accountId:"owner",characterId:"char",selectionEpoch:1,x:5,z:4},out=[];
  let finish,started;const begun=new Promise(r=>started=r);
  const repository={applyEarnedReward:async()=>({duplicate:false}),progressionForAccount:()=>{started();return new Promise(r=>finish=r)}};
  const progression=createWorldProgression({peers:new Map([[a,p]]),send:(_,m)=>out.push(m),repository});
- const pending=progression.awardDefeat(new Map([["a",{damage:1,accountId:"owner",characterId:"char"}]]),1);
+ const pending=progression.awardDefeat(new Map([["a",{damage:1,lastHit:10000,accountId:"owner",characterId:"char"}]]),1,"grove_sentinel",{x:5,z:4,at:10000});
  await begun;p.selectionEpoch=3;finish({level:1,xp:30,coins:6,inventory:{},quests:{}});
  await pending;assert(!out.some(m=>m.type==="progression_reward"));assert.equal(p.trialProgress,undefined);
 });

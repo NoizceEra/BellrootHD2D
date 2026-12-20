@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/shoot_plate0.png-167f27da13d48af19a4e8d2576c8
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

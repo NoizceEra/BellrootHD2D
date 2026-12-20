@@ -46,16 +46,16 @@ test("regional reward ledger is durable, per-source replay safe and owner isolat
  const char=await repository.createCharacter(account,"SkyFrog","hammer");
  const a={},p={...peer("a"),accountId:account,characterId:char.character_id},out=[];
  const progress=createWorldProgression({peers:new Map([[a,p]]),repository,send:(_,m)=>out.push(m)});
- const c=new Map([[p.id,{damage:50,accountId:account,characterId:char.character_id}]]);
- await progress.awardDefeat(c,1,"sky_warden");await progress.awardDefeat(c,1,"sky_warden");
- await progress.awardDefeat(c,1,"grove_sentinel");
+ const c=new Map([[p.id,{damage:50,lastHit:10000,accountId:account,characterId:char.character_id}]]);
+ await progress.awardDefeat(c,1,"sky_warden",{x:30,z:-197,at:10000});await progress.awardDefeat(c,1,"sky_warden",{x:30,z:-197,at:10000});
+ await progress.awardDefeat(c,1,"grove_sentinel",{x:30,z:-197,at:10000});
  const state=await repository.progressionForAccount(account,char.character_id);
  assert.equal(state.xp,78);assert.equal(state.coins,16);
  assert.deepEqual(state.inventory,{driftglass:1,sentinel_leaf:1});
  assert.deepEqual(state.quests,{sky_warden_vigil:1,grove_vigil:1});
  assert.equal(await repository.progressionForAccount(other,char.character_id),null);
  assert(out.some(m=>m.duplicate&&m.source==="sky_warden"));
- await assert.rejects(progress.awardDefeat(c,2,"forged"),/invalid_reward_source/);
+ await assert.rejects(progress.awardDefeat(c,2,"forged",{x:30,z:-197,at:10000}),/invalid_reward_source/);
  }finally{await repository.close()}
 });
 function open(url){return new Promise((res,rej)=>{const w=new WebSocket(url);w.events=[];w.on("message",r=>w.events.push(JSON.parse(String(r))));w.once("open",()=>res(w));w.once("error",rej)})}

@@ -15,7 +15,7 @@ test("defeat credits contributors with session-only XP, coins and leaf without t
  progress.onJoin(a,p1);
  assert.equal(earned.at(-1).msg.scope,"session_only");
  const encounter=createWorldEncounter({send,peers,clock:()=>now,
-  onDefeat:(contributors,revision)=>progress.awardDefeat(contributors,revision)});
+  onDefeat:(contributors,revision,source,defeat)=>progress.awardDefeat(contributors,revision,source,defeat)});
  const strike=(ws,p)=>{now+=1200;encounter.handle(ws,p,{type:"encounter_strike",target_id:"grove_sentinel"})};
  strike(a,p1);strike(b,p2);
  for(let i=0;i<10&&encounter.state().hp>0;i++)strike(a,p1);
@@ -47,17 +47,17 @@ test("verified progression uses server-minted replay-safe receipt and rejects st
  const prog=createWorldProgression({send:(who,msg)=>out.push(msg),peers:new Map([[ws,peer]]),repository:repo});
  await prog.onCharacterSelected(ws,peer);
  assert.equal(out.at(-1).scope,"verified_character");
- const result=await prog.awardDefeat(new Map([[peer.id,{damage:17,accountId:"owner",characterId:"character"}]]),13);
+ const result=await prog.awardDefeat(new Map([[peer.id,{damage:17,lastHit:10000,accountId:"owner",characterId:"character"}]]),13,"grove_sentinel",{x:5,z:4,at:10000});
  assert.equal(result.length,1);assert.equal(calls,1);
  assert(out.some(m=>m.type==="progression_reward"&&m.scope==="verified_character"));
  assert.equal(rewardId("instance",3,"char"),rewardId("instance",3,"char"));
  assert.notEqual(rewardId("instance",3,"char"),rewardId("instance",4,"char"));
 });
 test("failed durable transaction never turns into guest rewards",async()=>{
- const ws={},out=[],peer={id:"a",joined:true,mode:"input_v1",accountId:"owner",characterId:"char"};
+ const ws={},out=[],peer={id:"a",joined:true,mode:"input_v1",accountId:"owner",characterId:"char",x:5,z:4};
  const repo={applyEarnedReward:async()=>{throw Error("database down")}};
  const prog=createWorldProgression({repository:repo,send:(who,msg)=>out.push(msg),peers:new Map([[ws,peer]])});
- const result=await prog.awardDefeat(new Map([[peer.id,{damage:30,accountId:"owner",characterId:"char"}]]),1);
+ const result=await prog.awardDefeat(new Map([[peer.id,{damage:30,lastHit:10000,accountId:"owner",characterId:"char"}]]),1,"grove_sentinel",{x:5,z:4,at:10000});
  assert.deepEqual(result,[]);
  assert(out.some(m=>m.type==="error"&&m.code==="progression_save_unavailable"));
  assert(!out.some(m=>m.type==="progression_reward"));
@@ -66,13 +66,13 @@ test("failed durable transaction never turns into guest rewards",async()=>{
 test("Harmony Bell verified-character reward is server-issued, atomic and isolated from Sentinel quest",async()=>{
  const socket={},out=[],calls=[];
  const peer={id:"verified",joined:true,mode:"input_v1",accountId:"owner",characterId:"char",
-  name:"Moss",classId:"bow"};
+  name:"Moss",classId:"bow",x:2.2,z:1.8};
  const repository={
   applyEarnedReward:async args=>{calls.push(args);return {duplicate:false}},
   progressionForAccount:async()=>({level:1,xp:12,coins:3,inventory:{},quests:{}})
  };
  const progression=createWorldProgression({send:(ws,msg)=>out.push(msg),peers:new Map([[socket,peer]]),repository});
- const reward=await progression.awardBellActivation(new Map([[peer.id,{accountId:"owner",characterId:"char"}]]),17);
+ const reward=await progression.awardBellActivation(new Map([[peer.id,{accountId:"owner",characterId:"char"}]]),17,{x:2.2,z:1.8,at:10000});
  assert.equal(reward.length,1);
  assert.equal(calls.length,1);
  assert.equal(calls[0].xp,12);
@@ -82,7 +82,21 @@ test("Harmony Bell verified-character reward is server-issued, atomic and isolat
  assert.match(calls[0].mutationId,/^[a-f0-9-]{36}$/);
  assert(out.some(m=>m.type==="progression_reward"&&m.source==="chimecross_harmony_bell"&&m.scope==="verified_character"));
  const before=calls.length;
- const stale=await progression.awardBellActivation(new Map([[peer.id,{accountId:"owner",characterId:"old_char"}]]),18);
+ const stale=await progression.awardBellActivation(new Map([[peer.id,{accountId:"owner",characterId:"old_char"}]]),18,{x:2.2,z:1.8,at:10000});
  assert.deepEqual(stale,[]);
  assert.equal(calls.length,before);
+});
+
+test("Harmony Bell pays only ringers still near the bell at completion, fail-closed without context",async()=>{
+ const nearWs={},farWs={},out=[];
+ const near={id:"near",joined:true,mode:"input_v1",x:2.2,z:1.8};
+ const far={id:"far",joined:true,mode:"input_v1",x:80,z:80};
+ const progression=createWorldProgression({send:(ws,msg)=>out.push(msg),
+  peers:new Map([[nearWs,near],[farWs,far]])});
+ const who=new Map([["near",{}],["far",{}]]);
+ await assert.rejects(()=>progression.awardBellActivation(who,1),/invalid_bell_context/);
+ const paid=await progression.awardBellActivation(who,2,{x:2.2,z:1.8,at:10000});
+ assert.deepEqual(paid.map(r=>r.id),["near"]);
+ assert.equal(near.trialProgress.xp,12);
+ assert.equal(far.trialProgress,undefined);
 });

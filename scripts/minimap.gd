@@ -225,6 +225,50 @@ func _realm_map(id:String)->void:
 	_dot(game.player.global_position,Color.WHITE,4.5)
 	if whole:draw_rect(Rect2(Vector2.ZERO,size),Color("c89a3a"),false,3.0)
 
+## The companion Chorling's show-map mark (chorling_abilities.gd),
+## session-only on game.chorling_map_marker. Drawn last on every
+## chart flavour; edge-clamped when the spot is off this chart, so
+## it always points the way. Distinct from the gold quest ring:
+## a coloured diamond in a pulsing ring, labelled on the big map.
+func _draw_chorling_marker() -> void:
+	var marker: Variant = game.get("chorling_map_marker")
+	if not marker is Dictionary or (marker as Dictionary).is_empty():
+		return
+	var m: Dictionary = marker
+	if float(m.get("expires", 0.0)) <= Time.get_ticks_msec() / 1000.0:
+		return
+	var at: Variant = m.get("at")
+	if not at is Vector3:
+		return
+	var pos: Vector2
+	var schematic: Variant = m.get("underroot_point", Vector2(-1, -1))
+	var routes = preload("res://scripts/underroot/routes.gd")
+	if whole and schematic is Vector2 and (schematic as Vector2).x >= 0.0 \
+			and routes.at(game.player.global_position) != "":
+		pos = (schematic as Vector2) * size
+	else:
+		pos = _to_map(at)
+		if not whole:
+			pos = size / 2.0 + (pos - size / 2.0).limit_length(size.x * 0.40)
+	pos = pos.clamp(Vector2(14, 14), size - Vector2(14, 14))
+	var tint := Color(str(m.get("color", "ffd84a")))
+	var pulse := 9.0 + sin(Time.get_ticks_msec() / 220.0) * 2.0
+	draw_arc(pos, pulse, 0, TAU, 20, tint, 2.0)
+	var d := 5.0
+	draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -d),
+		pos + Vector2(d, 0), pos + Vector2(0, d), pos + Vector2(-d, 0)]), tint)
+	draw_circle(pos, 1.8, Color("2a1c10"))
+	if whole:
+		var text := "%s's %s — %s" % [str(m.get("name", "")),
+			str(m.get("mark", "mark")), str(m.get("label", ""))]
+		var px := 13
+		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var label_at := Vector2(clampf(pos.x - width / 2.0, 4.0,
+			maxf(4.0, size.x - width - 4.0)),
+			pos.y - pulse - 6.0 if pos.y > 40.0 else pos.y + pulse + 16.0)
+		draw_string_outline(font, label_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 4, Color("2a1c10"))
+		draw_string(font, label_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color("fff2cc"))
+
 func _draw() -> void:
 	var ring=load("res://scripts/lebellia_ring.gd")
 	var rid:String=ring.at(game.player.global_position)
@@ -239,6 +283,7 @@ func _draw() -> void:
 		if ring.DUNGEON_DOORS.has(rid):_dot(ring.DUNGEON_DOORS[rid],Color("b988e2"),4.0)
 		_dot(ring.citizen(rid),Color("b9eab2"),3.5)
 		_dot(game.player.global_position,Color.WHITE,4.5)
+		_draw_chorling_marker()
 		return
 	var outer=load("res://scripts/lebellia_outskirts.gd")
 	var oid:String=outer.at(game.player.global_position)
@@ -253,11 +298,13 @@ func _draw() -> void:
 		if oid!=outer.IDS[-1]:_dot(outer.gate(oid,1),Color("f5ce80"),4.0)
 		_dot(outer.citizen(oid),Color("b9eab2"),3.5)
 		_dot(game.player.global_position,Color.WHITE,4.5)
+		_draw_chorling_marker()
 		return
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var ur_id:=routes.at(game.player.global_position)
 	if ur_id!="" and game.underroot_route_allowed():
 		_underroot_map(ur_id)
+		_draw_chorling_marker()
 		return
 	if Lebellia.holds(game.player.global_position):
 		draw_rect(Rect2(Vector2.ZERO,size),Color("304d42"))
@@ -273,10 +320,12 @@ func _draw() -> void:
 		if shows("services"):
 			for n in Lebellia.layout().get("npcs",[]):_dot(Lebellia.at(float(n.x),float(n.z)),Color("ffe0a1"),3.0)
 		_dot(game.player.global_position,Color.WHITE,4.5)
+		_draw_chorling_marker()
 		return
 	var local_id:=_realm_id()
 	if local_id!="" and (whole or local_id!="chimecross" or RealmAtlas.H.home_holds(game.player.global_position)):
 		_realm_map(local_id)
+		_draw_chorling_marker()
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("2e5064") if whole else Color("0d0b16"))
 	_painted()
@@ -334,3 +383,4 @@ func _draw() -> void:
 		var px := clampi(int(size.x / 72.0), 9, 15)
 		for z in names:
 			_curved(z[0], _to_map(Vector3(z[1], 0, z[2])), px)
+	_draw_chorling_marker()

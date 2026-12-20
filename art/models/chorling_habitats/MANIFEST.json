@@ -1,0 +1,271 @@
+{
+  "kit": "chorling_habitats",
+  "generator": "tools/build_chorling_habitats.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "drizzlet_rain_basin",
+      "tris": 984,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        2.316,
+        1.453,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.183,
+        -0.003,
+        -0.95
+      ],
+      "bytes": 81104,
+      "description": "Drizzlet rain basin: stone bowl catching rain under a leaf spout, open rim perch",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 97760
+    },
+    {
+      "id": "puffernote_wind_perch",
+      "tris": 744,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        1.986,
+        2.053,
+        1.4
+      ],
+      "aabb_min_godot": [
+        -0.906,
+        -0.003,
+        -0.7
+      ],
+      "bytes": 62860,
+      "description": "Puffernote wind perch: open bar with streaming ribbons and a free pinwheel",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 75780
+    },
+    {
+      "id": "mossbell_moss_cradle",
+      "tris": 964,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        1.807,
+        1.339,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -0.904,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 90312,
+      "description": "Mossbell moss cradle in a hollow log with sprouts and a moss-wrapped bell",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 109044
+    },
+    {
+      "id": "hushcap_quiet_nook",
+      "tris": 824,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        1.883,
+        1.402,
+        2.18
+      ],
+      "aabb_min_godot": [
+        -0.943,
+        -0.002,
+        -1.28
+      ],
+      "bytes": 74280,
+      "description": "Hushcap quiet nook: soft moss ring under a broad mushroom cap, still and open",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 89632
+    },
+    {
+      "id": "cindersong_ember_hearth",
+      "tris": 922,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        2.483,
+        0.82,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -1.298,
+        0.0,
+        -0.85
+      ],
+      "bytes": 89256,
+      "description": "Cindersong ember hearth: safe stone ring, banked embers, warm perch stone",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 107812
+    },
+    {
+      "id": "knockroot_root_drum",
+      "tris": 1004,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        2.069,
+        1.516,
+        1.878
+      ],
+      "aabb_min_godot": [
+        -1.04,
+        -0.019,
+        -0.9
+      ],
+      "bytes": 89040,
+      "description": "Knockroot root drum: root arch with a knockable skin top and side drums",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 107436
+    },
+    {
+      "id": "thundersnoot_storm_post",
+      "tris": 732,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        2.002,
+        2.748,
+        1.4
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        -0.003,
+        -0.7
+      ],
+      "bytes": 61204,
+      "description": "Thundersnoot storm post: open perch, copper lightning rod, wind-rung bell",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 73776
+    },
+    {
+      "id": "glimmermoth_lantern_perch",
+      "tris": 1000,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        1.981,
+        2.032,
+        1.5
+      ],
+      "aabb_min_godot": [
+        -0.941,
+        -0.003,
+        -0.75
+      ],
+      "bytes": 95696,
+      "description": "Glimmermoth lantern perch: warm lantern, glow-side perch bar, moths welcome",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 115580
+    },
+    {
+      "id": "lilychime_lily_pad_ring",
+      "tris": 1268,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        2.424,
+        1.159,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.191,
+        -0.003,
+        -1.05
+      ],
+      "bytes": 126492,
+      "description": "Lilychime lily pad ring: pads on still water, raised centre seat, chime bells",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 152856
+    },
+    {
+      "id": "dewberry_feeding_bowl",
+      "tris": 1490,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        2.12,
+        0.96,
+        2.007
+      ],
+      "aabb_min_godot": [
+        -1.05,
+        0.0,
+        -0.9
+      ],
+      "bytes": 139752,
+      "description": "Dewberry feeding bowl: shared-meal bowl on a stump, places set all round",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 168772
+    },
+    {
+      "id": "chorling_song_stones",
+      "tris": 1122,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        2.2,
+        1.272,
+        2.131
+      ],
+      "aabb_min_godot": [
+        -1.091,
+        -0.01,
+        -1.131
+      ],
+      "bytes": 109320,
+      "description": "Chorling song stones: ring of nine note-capped humming stones, open gap to enter",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 132068
+    },
+    {
+      "id": "chorling_travel_cushion",
+      "tris": 1084,
+      "meshes": 1,
+      "materials": [
+        "ChorlingHabitatsVertex"
+      ],
+      "size_m": [
+        1.977,
+        0.93,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -0.955,
+        -0.003,
+        -0.8
+      ],
+      "bytes": 94424,
+      "description": "Chorling travel cushion: open cushion on a pack frame, a seat offered never a cage",
+      "kit": "chorling_habitats",
+      "bytes_before_purify": 113908
+    }
+  ]
+}

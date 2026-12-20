@@ -1,0 +1,259 @@
+{
+  "kit": "rootside_refuge",
+  "generator": "tools/build_rootside_refuge.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "refuge_bunk_bed",
+      "tris": 842,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        2.948,
+        2.285,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.474,
+        0.0,
+        -1.0
+      ],
+      "bytes": 69384,
+      "description": "Rootside Refuge root-post bunk beds with mended patch blankets, pillows, ladder, bedside warm lamp, books and mug",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "refuge_soup_hearth",
+      "tris": 1360,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        3.348,
+        2.7,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.674,
+        0.0,
+        -1.05
+      ],
+      "bytes": 102528,
+      "description": "Refuge soup hearth: stone hearth under root ribs, soup pot hanging over a cozy fire, bowls ready, mantel jars and lamp, firewood stack",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "marl_tool_wall",
+      "tris": 1464,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        3.248,
+        2.75,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -1.624,
+        0.0,
+        -0.85
+      ],
+      "bytes": 109988,
+      "description": "Marl's tool wall: peg board with hammer, wrench, saw and coiled rope, shelf of fixing jars, folded mending cloth and thread spools (plain tools, no labels)",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "refuge_long_table",
+      "tris": 1360,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        3.138,
+        1.798,
+        2.24
+      ],
+      "aabb_min_godot": [
+        -1.569,
+        0.0,
+        -1.12
+      ],
+      "bytes": 103536,
+      "description": "Refuge long communal table with benches and cushions, soup bowls and mugs, bread loaf, blank ledger stack and warm table lamp",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "preserve_share_choice_table",
+      "tris": 1040,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        3.348,
+        2.7,
+        2.02
+      ],
+      "aabb_min_godot": [
+        -1.674,
+        0.0,
+        -1.0
+      ],
+      "bytes": 79584,
+      "description": "Preserve/Share choice table: two blank plinths side by side with plain coloured bands, nothing placed on them, no labels or symbols, warm lamp between, facing bench",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "warm_lamp_sconce_row",
+      "tris": 1302,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        3.448,
+        2.8,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -1.724,
+        0.0,
+        -0.8
+      ],
+      "bytes": 99232,
+      "description": "Root wall panel with a row of four warm lamp sconces glowing though nobody lit them, shelf with jars, books and a plant, stools below",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "root_cellar_shelves",
+      "tris": 1496,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        3.448,
+        2.94,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.724,
+        0.0,
+        -0.95
+      ],
+      "bytes": 110764,
+      "description": "Root cellar shelves between root ribs: preserve jars with blank cloth lids, sacks, root vegetable crate and hanging warm lamp",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "mended_cloak_rack",
+      "tris": 1416,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        3.048,
+        2.7,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -1.524,
+        0.0,
+        -0.85
+      ],
+      "bytes": 106104,
+      "description": "Mended cloak rack: four patched cloaks on a root rail, scarves, boots in a row below, lamp and stool",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "refuge_water_barrel_lumen",
+      "tris": 1134,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        2.739,
+        1.845,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.455,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 87236,
+      "description": "Refuge water barrel with brass hoops and a soft teal lumen glow on the surface, dipper, wash basin stand with towel, cups and jar (glow only, no source shown)",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "salamander_rest_mat",
+      "tris": 1066,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        2.779,
+        1.256,
+        2.0
+      ],
+      "aabb_min_godot": [
+        -1.4,
+        0.0,
+        -1.0
+      ],
+      "bytes": 90868,
+      "description": "Salamander rest mat: woven striped mat with cushion rings to curl in, warm stones, water and snack dishes, warm lamp",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "refuge_notice_pegboard_blank",
+      "tris": 1050,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        3.148,
+        2.7,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -1.574,
+        0.0,
+        -0.8
+      ],
+      "bytes": 80888,
+      "description": "Refuge notice pegboard of pinned blank notes and a big blank sheet, nothing written, bench with books and mug below, warm lamp",
+      "kit": "rootside_refuge"
+    },
+    {
+      "id": "chorling_warm_perch_hearth",
+      "tris": 1170,
+      "meshes": 1,
+      "materials": [
+        "RootsideRefugeVertex"
+      ],
+      "size_m": [
+        2.756,
+        2.08,
+        1.94
+      ],
+      "aabb_min_godot": [
+        -1.331,
+        0.0,
+        -0.95
+      ],
+      "bytes": 94492,
+      "description": "Open Chorling warm perch beside a small hearth: branch, swing cushion, nest bowl, berry and water dishes, warm lamp, never caged",
+      "kit": "rootside_refuge"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 extends Node3D
 ## Regional cultural performances. Not a shared festival clock, equipment, or reward authority.
 const P=preload("res://scripts/underroot/props.gd")
+const StaticBatch=preload("res://scripts/static_batch.gd")
 const H=preload("res://scripts/hero.gd")
 const Daily=preload("res://scripts/town_daily_life.gd")
 # [title, local x,z, tune, performer1, performer2, tradition]
@@ -38,10 +39,14 @@ static func attach(parent:Node3D,id:String,lite:bool,player:Node3D=null,options:
 func box(at:Vector3,size:Vector3,i:int)->MeshInstance3D:
 	var n:=P.box(self,at,size,mats[i])
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	return n
 func cyl(at:Vector3,a:float,b:float,h:float,i:int)->MeshInstance3D:
 	var n:=P.cylinder(self,at,a,b,h,mats[i],8)
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	return n
 func performer(id:String,x:float)->void:
 	var sheet:=load("res://art/festival/"+id+".png") as Texture2D
@@ -72,6 +77,7 @@ func build()->void:
 	for j in (3 if lite_mode else 5):
 		var x:float=-.8+j*(.8 if lite_mode else .4)
 		var f:=box(Vector3(x,1.42,-.85),Vector3(.28,.3,.035),4 if j%2==0 else 3)
+		f.set_meta("mover",true) # tick rotates ornaments; join opt-out
 		ornaments.append(f);baseline.append(f.rotation.z)
 	match region:
 		"chimecross":
@@ -83,6 +89,7 @@ func build()->void:
 		"cloudgrove":
 			for x in [-.95,.95]:
 				var vane:=box(Vector3(x,.43,.64),Vector3(.22,.45,.05),2)
+				vane.set_meta("mover",true)
 				ornaments.append(vane);baseline.append(vane.rotation.z)
 		"willowmere":
 			for x in [-.95,.95]:
@@ -127,6 +134,9 @@ func build()->void:
 	l.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	l.visibility_range_end=7.0
 	add_child(l)
+	# Draw-call ratchet (opt wave 36): static range-62 stage prims join
+	# per material; ornament movers (meta), performers, label untouched.
+	StaticBatch.join_kit_landmarks(self,0,true,40.0 if lite_mode else 62.0,6.0)
 func tick(seconds:float,reduced:bool)->void:
 	for i in actors.size():
 		var a:=actors[i]

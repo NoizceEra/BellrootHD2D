@@ -563,6 +563,8 @@ static func _landmark_label(world: Node, pos: Vector3, words: String) -> void:
 	sign.visibility_range_end_margin = 3.0
 	sign.position = pos
 	sign.modulate = Color("fbf1d5")
+	sign.visibility_range_end = 58.0
+	sign.visibility_range_end_margin = 6.0
 	world.add_child(sign)
 
 ## A fluffy bank of cloud hugging every island. One MultiMesh, so it costs a single draw.
@@ -598,15 +600,32 @@ static func _rim(world: Node) -> void:
 	soft.emission_energy_multiplier = 0.35
 	soft.roughness = 1.0
 	ball.material = soft
+	# Draw-call ratchet (placement 2026-12-19): the rim sat at the origin
+	# with no range cull and drew from anywhere. Recentring on the batch
+	# centroid + 58 m/spread cull (patch convention) keeps every cloud's
+	# world transform identical; far regions stop paying the draw.
+	var centre := Vector3.ZERO
+	for s in spots:
+		centre += s.origin
+	centre /= maxf(1.0, float(spots.size()))
+	var spread := 0.0
+	for s in spots:
+		spread = maxf(spread, Vector2(s.origin.x - centre.x, s.origin.z - centre.z).length())
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = ball
 	many.instance_count = spots.size()
 	for i in spots.size():
-		many.set_instance_transform(i, spots[i])
+		var t: Transform3D = spots[i]
+		t.origin -= centre
+		many.set_instance_transform(i, t)
 	var node := MultiMeshInstance3D.new()
+	node.name = "CloudRim"
+	node.position = centre
 	node.multimesh = many
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visibility_range_end = 58.0 + ceilf(spread)
+	node.visibility_range_end_margin = 6.0
 	world.add_child(node)
 
 ## Both endings are built hidden; apply() shows the chosen one.
@@ -692,15 +711,27 @@ static func _rail_mesh(world: Node, posts: Array[Vector3], size: Vector3, mat: M
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh.material = mat
+	# Same ratchet as _rim: recentre + 58 m/spread range cull, posts unmoved.
+	var centre := Vector3.ZERO
+	for p in posts:
+		centre += p
+	centre /= maxf(1.0, float(posts.size()))
+	var spread := 0.0
+	for p in posts:
+		spread = maxf(spread, Vector2(p.x - centre.x, p.z - centre.z).length())
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = mesh
 	batch.instance_count = posts.size()
 	for i in posts.size():
-		batch.set_instance_transform(i, Transform3D(Basis.IDENTITY, posts[i] + Vector3.UP * lift))
+		batch.set_instance_transform(i, Transform3D(Basis.IDENTITY, posts[i] + Vector3.UP * lift - centre))
 	var node := MultiMeshInstance3D.new()
+	node.name = "RailPosts"
+	node.position = centre
 	node.multimesh = batch
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visibility_range_end = 58.0 + ceilf(spread)
+	node.visibility_range_end_margin = 6.0
 	world.add_child(node)
 
 ## Landmark hints and sparse dressing leave the bridge approach and central run open.

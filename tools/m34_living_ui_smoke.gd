@@ -65,8 +65,10 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		var shot:=root.get_texture().get_image()
 		if shot!=null and not shot.is_empty():
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/qa/m34"))
 			var result:=shot.save_png("res://build/qa/m34/spatial_vault.png")
 			print("M34_CAPTURE_EXIT ",result)
+			if result!=OK:push_error("M34 capture save failed: "+str(result))
 	world._receive({"type":"dungeon_closed","notice":"QA complete"})
 	if not _check(not dungeon.panel.visible,"cleanup"):return
 	world.queue_free()

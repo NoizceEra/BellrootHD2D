@@ -1,0 +1,271 @@
+{
+  "kit": "underroot_brass",
+  "generator": "tools/build_underroot_brass.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "brass_archive_core_cradle",
+      "tris": 1084,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        2.01,
+        1.95,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        0.0,
+        -0.8
+      ],
+      "bytes": 94040,
+      "description": "Brass Archive cradle: blank archive drawers under open brass arms and rings holding a plain unmarked brass core",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 113444
+    },
+    {
+      "id": "brass_archive_shelf_arch",
+      "tris": 1392,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        2.51,
+        3.07,
+        1.1
+      ],
+      "aabb_min_godot": [
+        -1.255,
+        0.0,
+        -0.55
+      ],
+      "bytes": 114900,
+      "description": "Brass Archive shelf under a brass arch with a warm lantern, blank-banded ledgers and scroll tubes",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 138528
+    },
+    {
+      "id": "lantern_vault_lantern_row",
+      "tris": 1368,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        3.12,
+        2.57,
+        1.2
+      ],
+      "aabb_min_godot": [
+        -1.56,
+        0.0,
+        -0.6
+      ],
+      "bytes": 116056,
+      "description": "Lantern Vault row: four warm lanterns hanging from a stone-and-timber vault beam over a bench",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 139968
+    },
+    {
+      "id": "lantern_vault_promise_plinth",
+      "tris": 708,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        1.71,
+        1.947,
+        1.5
+      ],
+      "aabb_min_godot": [
+        -0.855,
+        0.0,
+        -0.75
+      ],
+      "bytes": 64984,
+      "description": "Lantern Vault promise plinth with BLANK plaque, folded blanket, warm lantern and cream-gold flowers",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 78436
+    },
+    {
+      "id": "hushbell_lantern_post",
+      "tris": 896,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        1.537,
+        2.55,
+        1.4
+      ],
+      "aabb_min_godot": [
+        -0.797,
+        0.0,
+        -0.7
+      ],
+      "bytes": 77212,
+      "description": "Hushbell post: cloth-muffled small bell and warm lantern on a cross arm, blank notice board",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 93124
+    },
+    {
+      "id": "refuge_warm_lamp_table",
+      "tris": 844,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        2.61,
+        1.7,
+        1.83
+      ],
+      "aabb_min_godot": [
+        -1.305,
+        -0.0,
+        -0.85
+      ],
+      "bytes": 65984,
+      "description": "Rootside Refuge table with a warm lamp nobody lit, mugs, kettle, blank book and cushioned stools",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 79464
+    },
+    {
+      "id": "lumenwater_glow_basin",
+      "tris": 1060,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        2.21,
+        1.611,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.105,
+        0.0,
+        -0.95
+      ],
+      "bytes": 89932,
+      "description": "Lumenwater glow basin: stone basin of bright teal water, root-arch brass spout, glow motes and pads",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 108456
+    },
+    {
+      "id": "chalk_hand_switch_panel",
+      "tris": 868,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        1.525,
+        1.925,
+        1.18
+      ],
+      "aabb_min_godot": [
+        -0.77,
+        -0.0,
+        -0.55
+      ],
+      "bytes": 77648,
+      "description": "Chalk-hand switch panel: brass face plate, thrown lever, blank gauge and a small chalk hand print",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 93692
+    },
+    {
+      "id": "root_pipe_valve_wheel",
+      "tris": 1212,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        2.059,
+        2.499,
+        1.51
+      ],
+      "aabb_min_godot": [
+        -1.049,
+        0.0,
+        -0.75
+      ],
+      "bytes": 105380,
+      "description": "Root pipe valve wheel: copper pipes banded along a living root, big red valve wheel, blank gauge",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 127132
+    },
+    {
+      "id": "salamander_machine_bench",
+      "tris": 1204,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        2.71,
+        2.179,
+        1.88
+      ],
+      "aabb_min_godot": [
+        -1.355,
+        -0.0,
+        -0.8
+      ],
+      "bytes": 101552,
+      "description": "Salamander machine bench: small brass machine with plain warm glow, tools, heat stones and hanging lantern",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 122460
+    },
+    {
+      "id": "cream_gold_flower_planter",
+      "tris": 1404,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        1.835,
+        1.335,
+        1.3
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        0.0,
+        -0.65
+      ],
+      "bytes": 137728,
+      "description": "Cream-and-gold flower planter in a brass pot, plain flowers with no text or numerals",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 166412
+    },
+    {
+      "id": "chorling_perch_brass_arch",
+      "tris": 1080,
+      "meshes": 1,
+      "materials": [
+        "UnderrootBrassVertex"
+      ],
+      "size_m": [
+        2.41,
+        2.63,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -1.205,
+        0.0,
+        -0.75
+      ],
+      "bytes": 92280,
+      "description": "Open Chorling perch under a brass arch: branch, swing, nest cushion and dishes, never caged",
+      "kit": "underroot_brass",
+      "bytes_before_prune": 111300
+    }
+  ]
+}

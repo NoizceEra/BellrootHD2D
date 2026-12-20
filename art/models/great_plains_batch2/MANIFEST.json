@@ -1,0 +1,259 @@
+{
+  "kit": "great_plains_batch2",
+  "generator": "tools/build_great_plains_batch2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "moss_bell_roadside_shrine",
+      "tris": 830,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.828,
+        1.865,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 81032,
+      "description": "Moss bell roadside shrine: timber frame hung with three moss-wrapped quiet bells (Quiet Chorus), offering shelf with jam jars, streamers blowing +X, lit lantern",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "chalk_hand_road_marker",
+      "tris": 484,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.758,
+        1.63,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.95
+      ],
+      "bytes": 48328,
+      "description": "Chalk hand road marker: plain stone road marker with two chalk hands pressed on it (Hollow Hand mark), cap stone, moss at the feet, lit lantern",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "ring_of_ears_milestone",
+      "tris": 708,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.253,
+        2.28,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.083,
+        0.0,
+        -0.95
+      ],
+      "bytes": 66480,
+      "description": "Ring-of-ears milestone: stone milestone topped with a round seal sign ringed by eight small ears (Court of Listeners mark only, no Listener shown), blank direction boards, lit lantern",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "plains_chapter_lantern",
+      "tris": 786,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.627,
+        2.71,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 75484,
+      "description": "Plains chapter lantern: tall lit lantern on a stone plinth with two smaller answering lanterns, bunting, pennant blowing +X and stepping stones (chapter ends on a light)",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "frog_whisper_pond_stones",
+      "tris": 670,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.503,
+        0.945,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.212,
+        0.0,
+        -0.95
+      ],
+      "bytes": 70748,
+      "description": "Frog whisper pond stones: round frog on stepping stones at a roadside pond, reeds, lit lantern (chain of whispers, first link)",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "turtle_waystation_shade",
+      "tris": 740,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.658,
+        1.48,
+        1.906
+      ],
+      "aabb_min_godot": [
+        -1.328,
+        0.0,
+        -0.956
+      ],
+      "bytes": 77852,
+      "description": "Turtle waystation shade: big friendly turtle carrying a striped shade blanket and supply packs, lantern hung at its shell edge (chain of whispers)",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "owl_whisper_lookout_perch",
+      "tris": 688,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.296,
+        2.7,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 71824,
+      "description": "Owl whisper lookout perch: round owl on a perch bar with a waiting letter below, streamers blowing +X, lit lantern (chain of whispers)",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "rat_courier_cart",
+      "tris": 824,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.83,
+        1.49,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.212,
+        0.0,
+        -0.95
+      ],
+      "bytes": 85820,
+      "description": "Rat courier cart: little handcart stacked with blank-labelled parcels and a lantern, rat courier with satchel between the handles (chain of whispers)",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "salamander_warm_stone_bench",
+      "tris": 812,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.48,
+        1.01,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 83216,
+      "description": "Salamander warm stone bench: salamander basking along warm stone slabs with sunny back spots, mugs warming beside it, lit lantern (chain of whispers)",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "fox_roadside_picnic",
+      "tris": 702,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.78,
+        1.25,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.212,
+        0.0,
+        -0.95
+      ],
+      "bytes": 73128,
+      "description": "Fox roadside picnic: round fox at a striped picnic blanket with basket, loaves, apples and jug, lit lantern (chain of whispers, last link)",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "chorling_open_wind_ring",
+      "tris": 588,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.336,
+        2.095,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.126,
+        0.0,
+        -0.95
+      ],
+      "bytes": 58548,
+      "description": "Chorling open wind ring: open wooden ring on branch posts with cushion, warm song-light resting in it and streamers blowing +X (never caged, no door, no bars), lit lantern",
+      "kit": "great_plains_batch2"
+    },
+    {
+      "id": "waystation_bread_oven",
+      "tris": 658,
+      "meshes": 1,
+      "materials": [
+        "GreatPlainsBatch2Vertex"
+      ],
+      "size_m": [
+        2.611,
+        2.09,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.28,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 67256,
+      "description": "Waystation bread oven: clay dome oven with warm fire glow, chimney smoke, cooling table of loaves for travellers, firewood stack, lit lantern",
+      "kit": "great_plains_batch2"
+    }
+  ]
+}

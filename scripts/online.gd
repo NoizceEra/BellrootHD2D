@@ -385,6 +385,9 @@ func _receive(data: Dictionary) -> void:
 			if error_code == "server_draining":
 				server_draining = true     # the server closes the socket next; _process then retries
 				return
+			if error_code in ["chat_duplicate", "chat_rate_limit", "invalid_chat"]:
+				_notify({"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_rate_limit": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent"}[error_code])
+				return
 			_notify("Online server: " + error_code)
 			if error_code == "resume_failed":
 				_notify("Your seat has expired; rejoin with a fresh invite. Solo game remains available")

@@ -1,0 +1,259 @@
+{
+  "kit": "open_sky_bridge",
+  "generator": "tools/build_open_sky_bridge.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "ancient_bridge_deck_wide",
+      "tris": 1144,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        4.38,
+        1.316,
+        3.076
+      ],
+      "aabb_min_godot": [
+        -2.19,
+        0.0,
+        -1.538
+      ],
+      "bytes": 94828,
+      "description": "Ancient bridge deck segment, wide finale span: broad stone slab with alternating deck tiles, blank brass inlay rails and discs (no maker marks), kerbs, tapered underside keel, corner lanterns",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "bridge_pylon_answering_lantern",
+      "tris": 874,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        2.283,
+        2.982,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.141,
+        0.0,
+        -0.95
+      ],
+      "bytes": 71624,
+      "description": "Bridge pylon with answering lantern: tapered stone pylon with blank brass bands and front panel, hanging amber lantern, small bell, dawn banner strip, answering light motes",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "bridge_rail_lantern_post",
+      "tris": 1102,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        2.898,
+        2.209,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -1.449,
+        0.0,
+        -0.85
+      ],
+      "bytes": 99764,
+      "description": "Bridge rail lantern post: rail runs both ways for tiling, stone-footed post with curved arm, hanging lantern, small bell and flowers at the base",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "ally_standard_quiet_chorus",
+      "tris": 1294,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        2.15,
+        3.28,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -1.075,
+        0.0,
+        -0.8
+      ],
+      "bytes": 112944,
+      "description": "Ally standard, Quiet Chorus: moss-dark banner with a big brass bell emblem wrapped in moss clumps, brass ring, side bells, fringe, lanterns at the foot",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "ally_standard_hollow_hand",
+      "tris": 1256,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        2.15,
+        3.28,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -1.075,
+        0.0,
+        -0.8
+      ],
+      "bytes": 110340,
+      "description": "Ally standard, Hollow Hand: slate banner with a friendly chalk hand raised in greeting, chalk dust dots, small ally bell below, lanterns at the foot",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "ally_standard_court_listeners",
+      "tris": 1380,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        2.15,
+        3.28,
+        1.6
+      ],
+      "aabb_min_godot": [
+        -1.075,
+        0.0,
+        -0.8
+      ],
+      "bytes": 124556,
+      "description": "Ally standard, Court of Listeners: cream banner with a brass ring of eight small ears around a blank centre, ally bells and light below, lanterns at the foot",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "planter_barricade",
+      "tris": 1492,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        3.234,
+        1.62,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.617,
+        0.0,
+        -0.95
+      ],
+      "bytes": 146012,
+      "description": "Planter barricade: cozy flower-filled planter blocking a lane, stone end caps with lanterns, ally pennants among the blooms, no spikes",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "bell_defence_chime_frame",
+      "tris": 1468,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        3.27,
+        2.455,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.635,
+        0.0,
+        -0.9
+      ],
+      "bytes": 122916,
+      "description": "Bell defence chime frame: timber frame with a row of five bells (biggest centre), ribbons, small chimes, bench for the ringer, lanterns",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "horizon_other_tree_cluster",
+      "tris": 644,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        4.084,
+        3.525,
+        1.869
+      ],
+      "aabb_min_godot": [
+        -1.974,
+        0.0,
+        -0.976
+      ],
+      "bytes": 70668,
+      "description": "Horizon other-tree silhouette cluster: three distant blue-green silhouette trees with tiny answering lights resting on dawn cloud, background dressing",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "floating_realm_islet",
+      "tris": 700,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        2.656,
+        3.405,
+        2.64
+      ],
+      "aabb_min_godot": [
+        -1.336,
+        0.015,
+        -1.32
+      ],
+      "bytes": 65464,
+      "description": "Floating realm islet silhouette: grass cap and tapered rock over cloud puffs, tiny tree, lantern house with lit window, flowers and drifting lights",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "dawn_light_beacon",
+      "tris": 1214,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        2.853,
+        3.295,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.427,
+        0.0,
+        -1.1
+      ],
+      "bytes": 102148,
+      "description": "Dawn light beacon: stepped stone beacon with brass halo ring and great dawn orb, soft rays, side bells and lanterns, ally pennants below -- the chapter ends on a light",
+      "kit": "open_sky_bridge"
+    },
+    {
+      "id": "chorling_open_perch_lights",
+      "tris": 1314,
+      "meshes": 1,
+      "materials": [
+        "OpenSkyBridgeVertex"
+      ],
+      "size_m": [
+        2.853,
+        2.7,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.427,
+        0.0,
+        -1.05
+      ],
+      "bytes": 122284,
+      "description": "Open Chorling perch with small lights: branch arch, swing cushion, nest bowl, berry dish, bell and lantern, Chorling light motes drifting around, never caged",
+      "kit": "open_sky_bridge"
+    }
+  ]
+}

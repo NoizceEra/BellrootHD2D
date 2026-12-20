@@ -1,6 +1,7 @@
 extends RefCounted
 const Sites=preload("res://scripts/hinterland_sites.gd")
 const P=preload("res://scripts/underroot/props.gd")
+const StaticBatch=preload("res://scripts/static_batch.gd")
 static func _label(parent:Node3D,value:String,at:Vector3)->void:
 	var n:=Label3D.new()
 	n.text=value
@@ -106,6 +107,16 @@ static func exterior(parent:Node3D,id:String,site:Dictionary,lite:bool)->Node3D:
 	body.position=Vector3(0,.85,-1.8)
 	body.add_child(shape)
 	n.add_child(body)
+	# Range-cull the whole domicile (91 meshes over 9 sites): ~3m buildings
+	# are not far silhouettes, so they must not draw across the region.
+	# Settlement-attach distances; collider and 17m label untouched.
+	for m in n.find_children("*","MeshInstance3D",true,false):
+		m.visibility_range_end=40.0 if lite else 62.0
+		m.visibility_range_end_margin=6.0
+	# Draw-call ratchet (opt wave 36): static domicile prims join per
+	# material (shadow mode preserved by the join); collider body and
+	# 17m label are not MeshInstances and stay untouched.
+	StaticBatch.join_kit_landmarks(n,0,true,40.0 if lite else 62.0,6.0)
 	return n
 static func build_region(world:Node3D,region:String,lite:bool)->Node3D:
 	var n:=Node3D.new()

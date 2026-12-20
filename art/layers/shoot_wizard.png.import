@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/shoot_wizard.png-4e94d8a36d43f96d5d10878cc0b0
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -9,6 +9,7 @@ const {board:caravanBoard}=require("./world_lw_caravan");
 const {festivalAt}=require("./world_lw_festival");
 const {createFestivalTrail}=require("./world_lw_festival_activity");
 const {createBossBridge}=require("./world_lw_boss_bridge");
+const {defeatEligible,nearDefeat,PARTY_SHARE_RADIUS}=require("./world_progression");
 function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns,chorlingCooldowns,festivalEnabled=false,festivalRepository=null,bossClaimRepository=null,bossEnabled=false,caravanBoardingEnabled=false}){
  const region=REGIONS[map],enemies=new Map(),participants=new Map(),claims=new Map();
  const active=p=>p?.joined&&p.livingWorld&&p.regionalCombat&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&!locked(p);
@@ -45,11 +46,23 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   const enemyPeers=new Map();
   const enc=createWorldEncounter({peers:enemyPeers,clock,tacticCooldowns,chorlingCooldowns,config:{id,name,art,map,home:safe(x,z),hp,...BEHAVIOURS[id]},
    send:(ws,m)=>send(ws,{...m,type:"living_"+m.type,enemy_id:id}),
-   onDefeat:async(cs,rev)=>{
+   onDefeat:async(cs,rev,enemyId,defeat)=>{
     const bucket=Math.floor(clock()/GATHER_MS),payouts=[],reward=BEHAVIOURS[id].reward||{xp:12,coins:2,item:"root_fibre"};
+    // Proximity + recency gate (owner mandate 2026-12-18, same rule as
+    // awardDefeat): snapshot positions synchronously; only recent nearby
+    // contributors collect, and their nearby party members (max 4) share.
+    // One hit then AFK in the leash, or leaving before the kill, pays nothing.
+    const snap=new Map([...enemyPeers].map(([ws,p])=>[ws,{x:p.x,z:p.z,partyId:p.partyId||null}]));
+    const anchors=new Set(),eligible=new Set();
     for(const [ws,p]of enemyPeers){
-     const c=cs.get(p.id);
+     const c=cs.get(p.id),s=snap.get(ws);
      if(!c||c.characterId!==(p.characterId||null)||c.accountId!==(p.accountId||null)||!active(p))continue;
+     if(!defeatEligible(c,s.x,s.z,defeat))continue;
+     eligible.add(ws);if(s.partyId)anchors.add(s.partyId);
+    }
+    for(const [ws,p]of enemyPeers){
+     const s=snap.get(ws);
+     if(!eligible.has(ws)&&!(s.partyId&&anchors.has(s.partyId)&&active(p)&&nearDefeat(s.x,s.z,defeat)))continue;
      payouts.push(onReward(ws,p,{source:id,key:"mob:"+map+":"+id+":"+bucket,xp:reward.xp,coins:reward.coins,item:reward.item,quest:reward.quest}));
     }
     await Promise.allSettled(payouts);
@@ -137,9 +150,29 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
    if(new Set(eligible.map(x=>x.site)).size>=2){
     complete=true;
     const reward={source:"regional_"+map,key:"event:"+map+":"+cycle,xp:region.eventReward.xp,coins:region.eventReward.coins,item:region.eventReward.item,quest:region.eventReward.quest};
-    const done=await Promise.allSettled(eligible.map(x=>onReward(x.ws,x.p,reward)));
+    // Party sharing (same radius as defeat sharing): snapshot every peer's
+    // position/party synchronously at completion, before any payout await,
+    // so movement during payout cannot gain or lose eligibility. Active
+    // party members within PARTY_SHARE_RADIUS of an eligible attuner share
+    // the reward through the same awardLiving path; the event:<map>:<cycle>
+    // receipt key keeps it exactly-once per character. Far, offline (not in
+    // peers), inactive/locked and non-party peers are excluded, and an
+    // attuner is never paid twice. Failed shared payouts join the same
+    // failed-retry map as attuners.
+    const snap=new Map([...peers].map(([ws,p])=>[ws,{x:p.x,z:p.z,partyId:p.partyId||null}]));
+    const anchors=eligible.map(x=>snap.get(x.ws)).filter(s=>s?.partyId&&Number.isFinite(s.x)&&Number.isFinite(s.z));
+    const paid=new Set(eligible.map(x=>identity(x.p)));
+    const payouts=eligible.map(x=>({ws:x.ws,p:x.p,account:x.account,character:x.character}));
+    for(const [ws,p]of peers){
+     const s=snap.get(ws),id=identity(p);
+     if(paid.has(id)||!s.partyId||!active(p)||!Number.isFinite(s.x)||!Number.isFinite(s.z))continue;
+     if(!anchors.some(a=>a.partyId===s.partyId&&Math.hypot(s.x-a.x,s.z-a.z)<=PARTY_SHARE_RADIUS))continue;
+     paid.add(id);
+     payouts.push({ws,p,account:p.accountId||null,character:p.characterId||null});
+    }
+    const done=await Promise.allSettled(payouts.map(x=>onReward(x.ws,x.p,reward)));
     for(let i=0;i<done.length;i++)if(done[i].status==="rejected"){
-     const x=eligible[i];failed.set(x.account?"account:"+x.account:"guest:"+x.p.id,{account:x.account,character:x.character,reward});
+     const x=payouts[i];failed.set(identity(x.p),{account:x.account,character:x.character,reward});
      send(x.ws,{type:"error",code:"living_reward_retry"});
     }
    }

@@ -30,6 +30,7 @@ func _run()->void:
 			return
 	var nodes_after:=int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	var report={"mode":"eager" if eager else "stream","captured_unix":Time.get_unix_time_from_system(),"startup_stages_usec":stages,"initial":first,"distant":distant,"returned":returned,"node_count":initial_objects,"static_memory_bytes":initial_memory,"nodes_after_revisit":nodes_after}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/qa/pseries"))
 	var f:=FileAccess.open("res://build/qa/pseries/"+report.mode+".json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(report,"  "))
 	f.close()

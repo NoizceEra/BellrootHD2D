@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/lanternsnail.png-3583c75a5b8ca0804bfc59c3aad1
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

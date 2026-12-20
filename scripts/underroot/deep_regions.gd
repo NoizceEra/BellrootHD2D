@@ -17,8 +17,10 @@ static func sprite(n:Node3D,id:String,at:Vector3,texture:Texture2D)->void:
 	s.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	n.add_child(s)
 static func art(id:String)->Texture2D:
-	var im:=Image.load_from_file(ProjectSettings.globalize_path("res://art/underroot/deep/"+id+".png"))
-	return ImageTexture.create_from_image(im) if im!=null else null
+	# ResourceLoader, not a raw filesystem load: raw loads break in
+	# exported builds (C02); the imported texture ships in the bundle.
+	var path:="res://art/underroot/deep/"+id+".png"
+	return ResourceLoader.load(path) as Texture2D if ResourceLoader.exists(path,"Texture2D") else null
 static func navigator(n:Node3D,at:Vector3)->void:
 	var atlas:=art("unaa")
 	var frames:=SpriteFrames.new()
@@ -166,4 +168,8 @@ static func build(id:String,lite:bool)->Node3D:
 		P.box(n,Vector3(-7,1.35,10.7),Vector3(3.0,2.7,.6),rock)
 		P.box(n,Vector3(-7,1.45,10.35),Vector3(2.0,1.8,.12),brass)
 		label(n,Vector3(-7,3.1,10.7),future)
+	if id in ["underroot_lumenwater","underroot_archive"]:
+		preload("res://scripts/ch4_lumen_brass_depth.gd").decorate(n,id)
+	if id in ["underroot_accord","underroot_annex"]:
+		preload("res://scripts/ch4_annex_vault_accord_depth.gd").decorate(n,id)
 	return n

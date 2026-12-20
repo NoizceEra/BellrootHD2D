@@ -1,0 +1,259 @@
+{
+  "kit": "orchard_boughs_batch5",
+  "generator": "tools/build_orchard_boughs_batch5.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "wind_chime_harvest_arch",
+      "tris": 620,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        3.201,
+        2.005,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.371,
+        0.0,
+        -0.95
+      ],
+      "bytes": 29644,
+      "description": "Wind chime harvest arch: walk-under arch with hanging chime tubes, ribbons streaming downwind (+X) and apple crates at its feet, lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "frog_windfall_pool_bench",
+      "tris": 504,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.534,
+        1.005,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.95
+      ],
+      "bytes": 25948,
+      "description": "Frog windfall pool bench: round frog on a low bench with gathered windfall apples beside a puddle, whisper chain first voice, lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "turtle_harvest_basket_rest",
+      "tris": 514,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.507,
+        1.35,
+        1.7
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.85
+      ],
+      "bytes": 26488,
+      "description": "Turtle harvest basket rest: turtle resting beside a brimming harvest basket and streamer pole, whisper chain steady link, lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "owl_wind_vane_perch",
+      "tris": 596,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.316,
+        2.575,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.191,
+        0.0,
+        -0.95
+      ],
+      "bytes": 29980,
+      "description": "Owl wind vane perch: round owl on a perch bar under a brass wind vane pointing downwind, whisper chain night watch, lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "moss_bell_windbreak_row",
+      "tris": 700,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.488,
+        1.823,
+        1.85
+      ],
+      "aabb_min_godot": [
+        -1.177,
+        -0.003,
+        -0.925
+      ],
+      "bytes": 34340,
+      "description": "Moss bell windbreak row: blossom-topped windbreak fence with two moss-wrapped quiet bells (Quiet Chorus) sheltering a wind-bent sapling, lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "chalk_hand_windbreak_fence",
+      "tris": 484,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.481,
+        1.54,
+        1.8
+      ],
+      "aabb_min_godot": [
+        -1.17,
+        0.0,
+        -0.9
+      ],
+      "bytes": 23308,
+      "description": "Chalk hand windbreak fence: close-plank windbreak fence bearing one chalk hand on the centre plank (Hollow Hand mark), streamers and apple crate, lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "ring_of_ears_harvest_gate",
+      "tris": 702,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.902,
+        1.88,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.311,
+        0.0,
+        -0.95
+      ],
+      "bytes": 32056,
+      "description": "Ring-of-ears harvest gate: gate posts with a standing seal ring of eight small ears, centre blank (Court of Listeners mark only), harvest garlands, lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "rat_windfall_sorting_bench",
+      "tris": 622,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.483,
+        1.08,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.212,
+        -0.0,
+        -0.95
+      ],
+      "bytes": 33272,
+      "description": "Rat windfall sorting bench: little rat sorting windfall apples into red, gold and green piles on a low table, whisper chain carrier, lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "salamander_cider_warmth_stone",
+      "tris": 612,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.44,
+        0.858,
+        2.03
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -1.08
+      ],
+      "bytes": 30076,
+      "description": "Salamander cider warmth stone: orange salamander basking on a sun-warmed stone beside a cider barrel and mug, whisper chain warm link, lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "fox_streamer_trail_shrine",
+      "tris": 628,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.561,
+        1.62,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.271,
+        0.0,
+        -0.95
+      ],
+      "bytes": 31852,
+      "description": "Fox streamer trail shrine: round fox with a blank letter by a stone trail shrine, streamer pole and chimes blowing downwind, whisper chain runner, lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "chorling_wind_song_ring",
+      "tris": 560,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.41,
+        2.132,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.169,
+        0.0,
+        -0.95
+      ],
+      "bytes": 27604,
+      "description": "Chorling wind song ring: open golden ring on a broad stump with cushion and warm song-light, ribbons streaming downwind (never caged, no door, no bars), lit lantern",
+      "kit": "orchard_boughs_batch5"
+    },
+    {
+      "id": "chapter_light_wind_lantern_pole",
+      "tris": 584,
+      "meshes": 1,
+      "materials": [
+        "OrchardBoughsBatch5Vertex"
+      ],
+      "size_m": [
+        2.652,
+        2.27,
+        1.9
+      ],
+      "aabb_min_godot": [
+        -1.341,
+        0.0,
+        -0.95
+      ],
+      "bytes": 28348,
+      "description": "Chapter light wind lantern pole: wind-leaning pole carrying a big lit lantern downwind beside a golden wind-bent tree (chapter ends on a light)",
+      "kit": "orchard_boughs_batch5"
+    }
+  ]
+}

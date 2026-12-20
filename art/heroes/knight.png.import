@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/knight.png-1d0d01b92222af7e3a1bb084936adfa7.c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

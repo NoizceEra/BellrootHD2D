@@ -603,6 +603,13 @@ const QUESTS := {
 		"ask": "Four Gale Feathers, please. For tea. Do not ask."},
 	"pests": {"giver": "barley", "name": "Pests in the Orchard", "kind": "kill", "target": "imp", "count": 5, "coins": 90, "xp": 220, "reward": {"potion_red": 3},
 		"ask": "Send five Pith Foragers packing before they strip the boughs."},
+	# Chimecross follow-ups: each opens only after that giver's first ask.
+	"tansy_quench": {"giver": "tansy", "name": "Quench the Casting", "kind": "bring", "target": "mist", "count": 5, "after": ["metal"], "coins": 60, "xp": 200, "reward": {"tonic": 1},
+		"ask": "Your bell rings true, so hear the next lesson: five Mist Drops to quench the new casting. Gently, mind — bells remember rough hands."},
+	"puddle_second_pot": {"giver": "puddle", "name": "The Second Pot", "kind": "bring", "target": "pith", "count": 5, "after": ["tea"], "coins": 70, "xp": 210, "reward": {"potion_blue": 2},
+		"ask": "The feather tea took. Now five Ember Pith to keep the second pot warm — a cold brew tells no stories, and mine are just getting good."},
+	"barley_fence": {"giver": "barley", "name": "Mend the Orchard Fence", "kind": "bring", "target": "bark", "count": 5, "after": ["pests"], "coins": 100, "xp": 240, "reward": {"potion_red": 3},
+		"ask": "You sent the Foragers packing, bless you. Five Rootbark to mend the rails they gnawed, and the boughs can rest easy again."},
 	"seed_notes": {"giver": "ilex", "name": "Preserve the Evidence", "kind": "bring", "target": "bark", "count": 5, "coins": 180, "xp": 300, "reward": {"tonic": 1},
 		"ask": "Five Rootbark pieces can protect the fragile field notes without forcing the amber open. We are saving evidence, not proving the seed lives."},
 	"shore_charts": {"giver": "neri", "name": "Keep Both Shore Charts", "kind": "bring", "target": "mist", "count": 5, "coins": 210, "xp": 380, "reward": {"potion_blue": 2},
@@ -613,6 +620,38 @@ const QUESTS := {
 		"ask": "Five Sparks will preserve the survey tools and both charts. The bright object can remain unidentified."},
 	"quiet_ledger": {"giver": "nima", "name": "Keep the Quiet Ledger", "kind": "bring", "target": "mist", "count": 5, "coins": 380, "xp": 560, "reward": {"tonic": 2},
 		"ask": "Five Mist Drops will preserve both measurements without naming a cause. Some questions should survive us."},
+	# Inner Roads witness follow-ups: each opens only after that giver's first ask.
+	"ilex_press": {"giver": "ilex", "name": "Soften the Press Leaves", "kind": "bring", "target": "mist", "count": 5, "after": ["seed_notes"], "coins": 210, "xp": 360, "reward": {"stew": 1},
+		"ask": "The notes are safe under Rootbark, thank you. Five Mist Drops now, to soften the press leaves — evidence keeps best when nobody has to force it flat."},
+	"neri_second_shelf": {"giver": "neri", "name": "A Second Shelf", "kind": "bring", "target": "bark", "count": 5, "after": ["shore_charts"], "coins": 240, "xp": 440, "reward": {"potion_blue": 3},
+		"ask": "Both charts are legible, side by side, as they should be. Five Rootbark for a second shelf — there is always another sketch, and it deserves its own place, not a verdict."},
+	"cinder_cooling": {"giver": "cinder", "name": "Fill the Cooling Troughs", "kind": "bring", "target": "mist", "count": 5, "after": ["kiln_safety"], "coins": 310, "xp": 520, "reward": {"stew": 2},
+		"ask": "The kiln is banked and breathing easy. Five Mist Drops for the cooling troughs — slow cooling, strong pots, and no legends required."},
+	"lyra_margin": {"giver": "lyra", "name": "Leave a Margin", "kind": "bring", "target": "feather", "count": 5, "after": ["sky_chart"], "coins": 360, "xp": 560, "reward": {"potion_blue": 3},
+		"ask": "Both charts survived, crooked light and all. Five Gale Feathers to bind a blank margin beside them — tomorrow's watcher deserves room to disagree with me."},
+	"nima_second_cup": {"giver": "nima", "name": "The Second Cup", "kind": "bring", "target": "bark", "count": 5, "after": ["quiet_ledger"], "coins": 380, "xp": 580, "reward": {"tonic": 2},
+		"ask": "Both measurements are kept, and neither was forced to explain the other. Five Rootbark to mend the listening-post bench — visitors should sit comfortably while the quiet decides nothing."},
+	# Cloudgrove follow-ups: each opens only after that giver's first ask.
+	"pip_quiet_hour": {"giver": "pip", "name": "An Hour for the Chimes", "kind": "bring", "target": "feather", "count": 5, "after": ["cg_chimes"], "rep": 90, "coins": 170, "xp": 400, "reward": {"potion_blue": 3},
+		"ask": "The chimes can hear themselves again, bless you. Five Gale Feathers to pad their frames, so the next song starts soft and nobody has to shout over the wind."},
+	"tamsin_spare_net": {"giver": "tamsin", "name": "A Net Held in Reserve", "kind": "bring", "target": "bark", "count": 5, "after": ["cg_nets"], "rep": 90, "coins": 160, "xp": 380, "reward": {"stew": 2},
+		"ask": "The nets hold, and Netters' Rest eats. Five Rootbark for the reserve-net frames — a village that feeds a capital should never be one tear from hunger."},
+	"hale_two_rosters": {"giver": "hale", "name": "Two Rosters, One Skyway", "kind": "bring", "target": "bark", "count": 5, "after": ["cg_watch"], "rep": 90, "coins": 170, "xp": 400, "reward": {"potion_red": 3},
+		"ask": "The skyway is clear, and both patrols walked it together. Five Rootbark for two roster boards — one for each opinion, hung side by side, so the watch stays honest either way the village chooses."},
+	"sedge_spare_net": {"giver": "sedge", "name": "A Net for Napping Guests", "kind": "bring", "target": "feather", "count": 5, "after": ["cg_seed"], "rep": 90, "coins": 160, "xp": 380, "reward": {"tonic": 2},
+		"ask": "The seedbeds drank deep, thank you. Five Gale Feathers to line the spare net — Chorlings nap there at noon, and a guest should wake to softness, not knots."},
+	"luma_quarter_turn": {"giver": "luma", "name": "Turned Toward Morning", "kind": "bring", "target": "mist", "count": 5, "after": ["cg_nursery"], "rep": 80, "coins": 175, "xp": 410, "reward": {"potion_blue": 3},
+		"ask": "The Dewdrift Seeds are safe in their trays. Five Mist Drops for the morning turning — a quarter-circle each dawn, so nothing here learns to lean only one way."},
+	"finch_storm_labels": {"giver": "finch", "name": "Labeled by Weather", "kind": "bring", "target": "feather", "count": 5, "after": ["cg_silks"], "rep": 80, "coins": 180, "xp": 430, "reward": {"stew": 2},
+		"ask": "The silk spools came home, whatever they once tethered. Five Gale Feathers for new labels — I mark them by the weather they survived, not the year, and the wind keeps its own counsel."},
+	"mira_route_copies": {"giver": "mira", "name": "Copies for Every Quay", "kind": "bring", "target": "driftglass", "count": 3, "after": ["cg_routes"], "rep": 90, "coins": 230, "xp": 480, "reward": {"potion_blue": 3},
+		"ask": "The forgotten routes read clear again, thank you. Three Driftglass shards to copy them for every quay — a route only one owl remembers is just a rumour with good posture."},
+	"bellin_both_versions": {"giver": "bellin", "name": "Both Versions, Written Down", "kind": "bring", "target": "mist", "count": 5, "after": ["cg_bellhouse"], "rep": 90, "coins": 240, "xp": 510, "reward": {"tonic": 3},
+		"ask": "The Bellhouse still sings twice, and now I listen twice. Five Mist Drops to damp the ink while I write both versions down — neither crossed out, neither crowned. Let the next keeper hear what I heard."},
+	"aster_gap_left_blank": {"giver": "aster", "name": "The Gap, Left Blank", "kind": "bring", "target": "feather", "count": 5, "after": ["cg_stargap"], "rep": 100, "coins": 260, "xp": 540, "reward": {"potion_blue": 3},
+		"ask": "The sky-lens is clear, and the missing year is still missing. Five Gale Feathers to bind the chart with the gap left honestly blank — I would rather frame a question than forge an answer."},
+	"aurel_anchor_tended": {"giver": "aurel", "name": "Tending What Holds Us", "kind": "bring", "target": "bark", "count": 5, "after": ["cg_anchor"], "rep": 120, "coins": 380, "xp": 760, "reward": {"shard": 3},
+		"ask": "The anchor rests, and Cloudgrove has not finished deciding what it is. Five Rootbark to shore its housing meanwhile — tied or free, whatever holds a home deserves tending while we choose."},
 	# M24: first-game local finale. Only offered after the original Chimecross Chorus.
 	# Regional M16-M20 evidence remains optional; combat + material repair are finite.
 	"m24_watch": {"giver": "lantern-keeper", "name": "The Last Lantern Watch", "kind": "kill", "target": "discord", "count": 3, "coins": 210, "xp": 450, "reward": {"potion_red": 2},
@@ -627,6 +666,376 @@ const QUESTS := {
 		"ask": "Six Mist Echoes drown out the snow. Quiet them."},
 	"salvage": {"giver": "cog", "name": "Static Salvage", "kind": "kill", "target": "beetle", "count": 6, "coins": 260, "xp": 460, "reward": {"spark": 5},
 		"ask": "Six Storm Drummers. I want to hear them stop."},
+	# Road-keeper follow-ups: each opens only after that giver's first ask.
+	"bramble_second_shelf": {"giver": "bramble", "name": "A Shelf for Travellers", "kind": "bring", "target": "bark", "count": 5, "after": ["stall"], "coins": 100, "xp": 200, "reward": {"stew": 2},
+		"ask": "The pith sold before noon, bless you. Five Rootbark now, to build a second shelf for travellers' parcels and lost gloves — a stall should feel a little like home."},
+	"morel_rain_caps": {"giver": "morel", "name": "Steep Them Gently", "kind": "bring", "target": "mist", "count": 5, "after": ["medicine"], "coins": 150, "xp": 320, "reward": {"tonic": 2},
+		"ask": "The glowcap medicine took, and the caps are brighter after rain. Five Mist Drops to steep the next batch gently — a remedy goes down easier beside a warm hearth."},
+	"wick_fog_lamps": {"giver": "wick", "name": "Trim the Fog Lamps", "kind": "bring", "target": "pith", "count": 5, "after": ["lanterns"], "coins": 120, "xp": 380, "reward": {"potion_blue": 3},
+		"ask": "The road lights are holding, thanks to you. Five Ember Pith to warm the fog-lamp housings before the next damp night — keep to the lanterns, and their light will see you home."},
+	"cog_storm_jars": {"giver": "cog", "name": "Jars for the Next Storm", "kind": "bring", "target": "spark", "count": 5, "after": ["salvage"], "coins": 300, "xp": 520, "reward": {"tonic": 2},
+		"ask": "Quiet at last, and my ears thank you. Five Drumsparks, carefully jarred, to light the tinker bench through the next storm — free power is best shared warm."},
+	# Witness first asks: orra/hesh/bram/venn kept oral histories but had no
+	# quests; frost follow-up opens only after "hush". Claims stay unsettled.
+	"orra_ferry_rope": {"giver": "orra", "name": "A Rope for the Crossing", "kind": "bring", "target": "bark", "count": 5, "coins": 170, "xp": 290, "reward": {"stew": 2},
+		"ask": "The ferry rope is fraying where the reeds lean in. Five Rootbark to splice it sound again — folks argue about what the old crossing meant, but nobody argues about arriving dry, and there is always a lantern lit on the far bank."},
+	"hesh_tally_boards": {"giver": "hesh", "name": "Boards for Both Tallies", "kind": "bring", "target": "bark", "count": 5, "coins": 190, "xp": 320, "reward": {"tonic": 1},
+		"ask": "My survey tallies disagree with the old ones, and both deserve keeping. Five Rootbark for two tally boards, hung side by side — measure today's water, respect yesterday's, and come home by lamplight either way."},
+	"bram_resin_cradle": {"giver": "bram", "name": "A Cradle, Not a Claim", "kind": "bring", "target": "mist", "count": 5, "coins": 200, "xp": 340, "reward": {"potion_red": 2},
+		"ask": "That resin likeness needs a soft cradle while we look closer. Five Mist Drops to keep it from cracking in the dry field air — whatever it turns out to be, it can rest warm and unhurried while we decide nothing at all."},
+	"venn_spare_panes": {"giver": "venn", "name": "Panes for the Question", "kind": "bring", "target": "mist", "count": 5, "coins": 220, "xp": 400, "reward": {"potion_blue": 2},
+		"ask": "Five Mist Drops to wash the spare panes clear. The doubled post may be flawed glass or may not — either way, a clean pane lets the evening light through honest, and my workshop stays warm for whoever comes to look."},
+	"frost_snow_lantern": {"giver": "frost", "name": "A Lantern in the Snow", "kind": "bring", "target": "pith", "count": 5, "after": ["hush"], "coins": 130, "xp": 460, "reward": {"tonic": 2},
+		"ask": "The mountain is quieter now, and the snow still keeps its own counsel. Five Ember Pith for my door lantern — travellers who hear what I hear, or hear nothing at all, should still find a warm light waiting."},
+	# Witness first asks, second row: ashen/fen/kell kept oral histories
+	# but had no quests. Claims stay unsettled; care comes first.
+	"ashen_scrap_hooks": {"giver": "ashen", "name": "Hooks from Old Iron", "kind": "bring", "target": "bark", "count": 5, "coins": 260, "xp": 440, "reward": {"stew": 2},
+		"ask": "Old iron keeps its counsel, and I mean to keep mine. Five Rootbark for sorting trays, so bent nails can become lantern hooks and split handles spoon rests — whatever hands held them first, they can brighten somebody's evening now, warm by the forge light."},
+	"fen_pencil_margins": {"giver": "fen", "name": "Room for a Cloud", "kind": "bring", "target": "feather", "count": 5, "coins": 320, "xp": 500, "reward": {"potion_blue": 2},
+		"ask": "A lens has deceived me before, so my charts start in pencil. Five Gale Feathers to bind spare leaves with room left for a cloud — if the sky corrects me, I would rather erase kindly than ink a certainty, and there is a kettle by the chart table under the lamplight."},
+	"kell_two_readings": {"giver": "kell", "name": "Two Readings, One Page", "kind": "bring", "target": "spark", "count": 5, "coins": 360, "xp": 540, "reward": {"tonic": 2},
+		"ask": "One instrument marked a tremor, the other marked stillness, and I write both on the same page. Five Drumsparks to keep both instruments honest through the next listening — neither reading gets the last word, and I will carry the page back down by lantern light."},
+	# Chimecross commons first asks: marigold/miller/nettle/flint/sorrel
+	# gained oral histories (#249) but had no quests. Care comes first;
+	# no old question is settled by a neighbourly errand.
+	"marigold_porch_lantern": {"giver": "marigold", "name": "Until the Last Guest", "kind": "bring", "target": "pith", "count": 5, "coins": 80, "xp": 190, "reward": {"stew": 2},
+		"ask": "Beds are free for Bellkeepers, and the quilts are aired whether anyone slept in them or not. Five Ember Pith for the porch lantern, so it can stay lit until the last guest is home and nobody climbs my steps in the dark."},
+	"miller_quiet_stones": {"giver": "miller", "name": "Notes for the Quiet Stones", "kind": "bring", "target": "bark", "count": 5, "coins": 90, "xp": 210, "reward": {"potion_red": 2},
+		"ask": "No wind, no water, no flour — yet neighbours still leave grain sacks with hopeful notes pinned on. Five Rootbark to mend the sack shelves while the wheel waits, oiled and patient, and I will read every note aloud before I hang the lantern for the walk home."},
+	"nettle_green_one": {"giver": "nettle", "name": "A Meadow with Opinions", "kind": "bring", "target": "mist", "count": 5, "coins": 85, "xp": 200, "reward": {"potion_blue": 2},
+		"ask": "Old Puddle says never taste the green one. I tasted the green one — once. Five Mist Drops to rinse the cooling ladles clean, so the next batch argues less, and the brewhouse door stays open to the warm evening air."},
+	"flint_almost_tin": {"giver": "flint", "name": "The Tin Labeled Almost", "kind": "bring", "target": "spark", "count": 5, "coins": 95, "xp": 220, "reward": {"tonic": 1},
+		"ask": "Tansy lets me use the big forge when the outside one is busy, and I sweep the floor twice a day — once for her, once for luck. Five Drumsparks to bank the coals kindly tonight, so the smithy starts the morning warm."},
+	"sorrel_second_ledger": {"giver": "sorrel", "name": "Remembering Is Free", "kind": "bring", "target": "feather", "count": 5, "coins": 100, "xp": 230, "reward": {"stew": 1, "tonic": 1},
+		"ask": "Bramble takes the sunshine, I take the stockroom — same prices for everyone. Five Gale Feathers for quills, because my second ledger is the one that matters: who needs lamp oil before winter, whose boots are wearing thin, and the shop window stays warm and bright for late shoppers."},
+	# Witness follow-ups: each opens only after that giver's first ask
+	# (#267/#282). Claims stay unsettled; care comes first, light last.
+	"orra_far_bank_lantern": {"giver": "orra", "name": "A Lantern for the Far Bank", "kind": "bring", "target": "mist", "count": 5, "after": ["orra_ferry_rope"], "coins": 200, "xp": 360, "reward": {"tonic": 2},
+		"ask": "The spliced rope holds, and folks cross dry again, thank you. Five Mist Drops to clean the far-bank lantern glass — whatever the old crossing meant, the next traveller should see a warm light waiting on the other side."},
+	"hesh_rain_gauge": {"giver": "hesh", "name": "A Gauge for Both Seasons", "kind": "bring", "target": "feather", "count": 5, "after": ["hesh_tally_boards"], "coins": 220, "xp": 390, "reward": {"potion_blue": 2},
+		"ask": "Both tally boards hang side by side now, and neither has fallen off in a huff. Five Gale Feathers to float the rain gauge true — measure today, respect yesterday, and come home by lamplight either way."},
+	"bram_field_shade": {"giver": "bram", "name": "Shade for the Sorting Table", "kind": "bring", "target": "bark", "count": 5, "after": ["bram_resin_cradle"], "coins": 230, "xp": 410, "reward": {"stew": 2},
+		"ask": "The resin likeness rests easy in its cradle, still telling us nothing it does not choose to. Five Rootbark for a shade over the sorting table — salvaged things and salvagers alike do better out of the glare, with a warm meal at day's end."},
+	"venn_evening_panes": {"giver": "venn", "name": "Panes for the Evening", "kind": "bring", "target": "pith", "count": 5, "after": ["venn_spare_panes"], "coins": 250, "xp": 470, "reward": {"potion_red": 2},
+		"ask": "The spare panes are washed clear, doubled post and all, and I have made my peace with looking twice. Five Ember Pith to warm the workshop stove — flawed glass or honest glass, the evening light comes through warm for whoever stops to look."},
+	"ashen_hook_row": {"giver": "ashen", "name": "A Row of Lantern Hooks", "kind": "bring", "target": "spark", "count": 5, "after": ["ashen_scrap_hooks"], "coins": 290, "xp": 510, "reward": {"tonic": 2},
+		"ask": "The sorting trays are full and the first lantern hooks are already holding somebody's evening. Five Drumsparks to light the bench for the next row — old iron keeps its counsel, and mine stays kept, warm by the forge light."},
+	"fen_kettle_chart": {"giver": "fen", "name": "Ink Only What Held", "kind": "bring", "target": "mist", "count": 5, "after": ["fen_pencil_margins"], "coins": 350, "xp": 570, "reward": {"potion_blue": 3},
+		"ask": "The spare leaves are bound with room for every cloud that corrects me. Five Mist Drops to mix a gentle ink for the lines that held — the rest stays pencil, the kettle stays on, and the chart table glows under its lamp."},
+	"kell_bench_by_the_door": {"giver": "kell", "name": "A Bench by the Listening Door", "kind": "bring", "target": "feather", "count": 5, "after": ["kell_two_readings"], "coins": 390, "xp": 610, "reward": {"tonic": 3},
+		"ask": "Both readings sit on the same page, and the instruments hum along without quarrelling. Five Gale Feathers to cushion a bench by the listening door — visitors can sit a while, hear tremor or stillness, and head home by lantern light."},
+	# Chimecross commons first asks, second five: hopper/ledger/reed/
+	# copper/fern complete the #249 oral-history commons. Care first;
+	# Chorlings choose, roads stay walked, nothing old is settled here.
+	"hopper_ribbon_waystone": {"giver": "hopper", "name": "The Walk Back Is Free", "kind": "bring", "target": "feather", "count": 5, "coins": 90, "xp": 210, "reward": {"tonic": 1},
+		"ask": "I charge for the hop out and never for the walk back, because a road you have walked once is yours to keep. Five Gale Feathers to tie fresh ribbons at the waystones I have stood beside, and the last one keeps its small lamp burning so nobody arrives home in the dark."},
+	"ledger_ribbon_latch": {"giver": "ledger", "name": "Exactly As You Left It", "kind": "bring", "target": "bark", "count": 5, "coins": 95, "xp": 220, "reward": {"stew": 1},
+		"ask": "Your pack is for the road, Bellkeeper, and your chest stays exactly as you left it, down to the ribbon on the latch. Five Rootbark to mend the chest shelves before spring, because coming home should feel like being expected, and I keep a lamp in the window for whoever promised to return."},
+	"reed_quiet_sitting": {"giver": "reed-tamer", "name": "Trust, Offered Not Taken", "kind": "bring", "target": "mist", "count": 5, "coins": 85, "xp": 200, "reward": {"potion_blue": 2},
+		"ask": "A Chorling will not follow a whistle it does not know, and the choosing always belongs to the Chorling. Five Mist Drops to keep the dewberry bowls fresh by the quiet sitting place, where patience helps most of all and the ones who wander off are wished well under the evening stars and warm lantern light."},
+	"copper_both_things": {"giver": "market-runner", "name": "Twice Across the Square", "kind": "bring", "target": "spark", "count": 5, "coins": 80, "xp": 190, "reward": {"potion_red": 2},
+		"ask": "Bramble sends me across the square twice for every note he writes, and I have memorised which neighbours need the message read aloud and which need it folded small. Five Drumsparks to keep the market braziers kind through the last run of the day, which ends at home, where supper is warm."},
+	"fern_roots_stay": {"giver": "street-gardener", "name": "Mend the Wall, Keep the Roots", "kind": "bring", "target": "pith", "count": 5, "coins": 90, "xp": 210, "reward": {"stew": 2},
+		"ask": "Some roots push through the wall stones, and I mend the wall and let the roots stay, because they were here first and pay their rent in shade. Five Ember Pith to warm the lane lamps while I tuck herb seedlings into the mortar gaps, and by evening the whole lane smells green and warm in the lantern light."},
+	# Chimecross commons follow-ups: each opens only after that giver's
+	# first ask (#288/#302). Care first; Chorlings choose; light last.
+	"marigold_guest_quilts": {"giver": "marigold", "name": "Quilts for Whoever Comes", "kind": "bring", "target": "feather", "count": 5, "after": ["marigold_porch_lantern"], "coins": 110, "xp": 260, "reward": {"stew": 2},
+		"ask": "The porch lantern stayed lit and the last guest found the steps, thank you. Five Gale Feathers to restuff the guest quilts — beds are free for Bellkeepers, and a warm quilt says welcome before I even reach the door."},
+	"miller_sack_labels": {"giver": "miller", "name": "Every Note Read Aloud", "kind": "bring", "target": "feather", "count": 5, "after": ["miller_quiet_stones"], "coins": 120, "xp": 280, "reward": {"potion_red": 3},
+		"ask": "The sack shelves are mended and the wheel still waits, oiled and patient. Five Gale Feathers for quills to copy every hopeful note before the pins fade — I read them aloud either way, and hang the lantern for the walk home."},
+	"nettle_second_batch": {"giver": "nettle", "name": "The Batch That Argues Less", "kind": "bring", "target": "pith", "count": 5, "after": ["nettle_green_one"], "coins": 115, "xp": 270, "reward": {"potion_blue": 3},
+		"ask": "The ladles rinsed clean and the next batch argued less, just as promised. Five Ember Pith to keep the brewhouse kettle kind — Old Puddle still says never taste the green one, and the door stays open to the warm evening."},
+	"flint_quiet_tongs": {"giver": "flint", "name": "Once for Her, Once for Luck", "kind": "bring", "target": "bark", "count": 5, "after": ["flint_almost_tin"], "coins": 125, "xp": 290, "reward": {"tonic": 2},
+		"ask": "The coals banked kindly and the smithy started warm, thank you. Five Rootbark for new tong handles and a hook by the door — I still sweep twice a day, once for Tansy and once for luck, and leave a lamp lit for her."},
+	"sorrel_lamp_oil_list": {"giver": "sorrel", "name": "Before Winter, By Name", "kind": "bring", "target": "mist", "count": 5, "after": ["sorrel_second_ledger"], "coins": 130, "xp": 300, "reward": {"stew": 2, "tonic": 1},
+		"ask": "The quills are cut and the second ledger is up to date, name by name. Five Mist Drops to rinse the lamp-oil measures — who needs oil before winter gets it first, and the shop window stays warm and bright for late shoppers."},
+	"hopper_return_ribbons": {"giver": "hopper", "name": "Ribbons for the Way Back", "kind": "bring", "target": "bark", "count": 5, "after": ["hopper_ribbon_waystone"], "coins": 120, "xp": 280, "reward": {"tonic": 2},
+		"ask": "The waystone ribbons flutter fresh and the walk back is still free, always. Five Rootbark to mend the little ribbon box I carry — a road you have walked once is yours to keep, and its last lamp burns so you arrive home."},
+	"ledger_window_lamp": {"giver": "ledger", "name": "Expected, By Lamplight", "kind": "bring", "target": "pith", "count": 5, "after": ["ledger_ribbon_latch"], "coins": 125, "xp": 290, "reward": {"stew": 2},
+		"ask": "The chest shelves are mended and every ribbon sits exactly as it was left. Five Ember Pith for the window lamp — coming home should feel like being expected, and I keep that light burning for whoever promised to return."},
+	"reed_dewberry_shade": {"giver": "reed-tamer", "name": "Shade Offered, Never Required", "kind": "bring", "target": "feather", "count": 5, "after": ["reed_quiet_sitting"], "coins": 115, "xp": 270, "reward": {"potion_blue": 3},
+		"ask": "The dewberry bowls stayed fresh and the quiet sitting place stayed quiet. Five Gale Feathers to soften the shade mat where guests may rest — the choosing always belongs to the Chorling, and those who wander off go wished well into the warm evening."},
+	"copper_folded_notes": {"giver": "market-runner", "name": "Folded Small, Read Aloud", "kind": "bring", "target": "mist", "count": 5, "after": ["copper_both_things"], "coins": 110, "xp": 260, "reward": {"potion_red": 3},
+		"ask": "The braziers stayed kind through the last run, twice across the square and home. Five Mist Drops to dampen the note satchel's lining so ink never smudges — some messages read aloud, some folded small, and supper stays warm at the end."},
+	"fern_mortar_herbs": {"giver": "street-gardener", "name": "Herbs in the Mortar Gaps", "kind": "bring", "target": "mist", "count": 5, "after": ["fern_roots_stay"], "coins": 120, "xp": 280, "reward": {"stew": 3},
+		"ask": "The lane lamps warmed the seedlings and the roots stayed, paying rent in shade. Five Mist Drops for the herb seedlings tucked in the mortar gaps — mend the wall, keep the roots, and by evening the lane glows green in the lantern light."},
+	# Witness third asks: each opens only after that giver's second ask
+	# (Inner Roads + witness rows). Claims stay unsettled; care first,
+	# light last. Existing givers/materials/rewards only.
+	"ilex_possible_seasons": {"giver": "ilex", "name": "A Shelf of Possible Seasons", "kind": "bring", "target": "feather", "count": 5, "after": ["ilex_press"], "coins": 240, "xp": 420, "reward": {"stew": 2},
+		"ask": "The press leaves softened kindly and nothing had to be forced flat. Five Gale Feathers to cushion the seed packets on their shelf — a sealed seed is still not a promise, only a possible season, and the field hut stays warm for whoever reads beside the lamp."},
+	"neri_third_sketch": {"giver": "neri", "name": "Room for a Third Sketch", "kind": "bring", "target": "pith", "count": 5, "after": ["neri_second_shelf"], "coins": 270, "xp": 500, "reward": {"potion_blue": 3},
+		"ask": "The second shelf filled faster than either of us expected, sketch beside sketch. Five Ember Pith to warm the archive stove while I clear room for a third — conflicting shores can share a wall, and readers deserve a warm light to disagree by."},
+	"cinder_warm_bench": {"giver": "cinder", "name": "A Bench by the Kiln", "kind": "bring", "target": "bark", "count": 5, "after": ["cinder_cooling"], "coins": 340, "xp": 590, "reward": {"stew": 2},
+		"ask": "The cooling troughs did their slow work and the pots came out strong. Five Rootbark for a bench where apprentices can sit out the cooling — safe craft, disputed records, and nobody sent home past a dark yard without a lantern."},
+	"lyra_margin_kept": {"giver": "lyra", "name": "The Margin, Kept Open", "kind": "bring", "target": "mist", "count": 5, "after": ["lyra_margin"], "coins": 390, "xp": 630, "reward": {"potion_blue": 3},
+		"ask": "The blank margin beside both charts is still blank, and I have grown fond of it. Five Mist Drops to clean the survey lenses — the crooked light keeps its angle, the next watcher keeps their room, and the chart table glows warm at dusk."},
+	"nima_bench_cushions": {"giver": "nima", "name": "Cushions for the Quiet", "kind": "bring", "target": "feather", "count": 5, "after": ["nima_second_cup"], "coins": 410, "xp": 650, "reward": {"tonic": 3},
+		"ask": "The listening-post bench is mended and visitors linger longer than they planned. Five Gale Feathers for cushions — both measurements kept, neither explained away, and a soft seat waiting in the warm lamplight for whoever sits with the quiet."},
+	"orra_crossing_bench": {"giver": "orra", "name": "A Bench at the Crossing", "kind": "bring", "target": "pith", "count": 5, "after": ["orra_far_bank_lantern"], "coins": 230, "xp": 430, "reward": {"stew": 2},
+		"ask": "The far-bank lantern shines clear and travellers wave at it like an old friend. Five Ember Pith to warm the crossing bench brazier — folks may argue about the old crossing forever, but they can wait for the ferry warm, dry, and home-bound."},
+	"hesh_gauge_shelter": {"giver": "hesh", "name": "A Roof for the Gauge", "kind": "bring", "target": "bark", "count": 5, "after": ["hesh_rain_gauge"], "coins": 250, "xp": 460, "reward": {"tonic": 2},
+		"ask": "The rain gauge floats true and both tally boards still agree to disagree. Five Rootbark for a little shelter over the gauge — measure today, respect yesterday, and read the marks by lantern light before heading home."},
+	"bram_shade_cloth": {"giver": "bram", "name": "Cloth for the Shade Frame", "kind": "bring", "target": "feather", "count": 5, "after": ["bram_field_shade"], "coins": 260, "xp": 480, "reward": {"potion_red": 3},
+		"ask": "The sorting table shade frame is up and the resin likeness rests easy beneath it, still choosing silence. Five Gale Feathers to pad the cloth edges — salvaged things deserve gentle handling, and supper tastes better after a warm day's work."},
+	"venn_workshop_shelf": {"giver": "venn", "name": "A Shelf for Spare Panes", "kind": "bring", "target": "bark", "count": 5, "after": ["venn_evening_panes"], "coins": 280, "xp": 540, "reward": {"potion_blue": 3},
+		"ask": "The evening light still comes through the panes warm, doubled post and all. Five Rootbark for a shelf to hold the spares upright — flawed glass or honest glass, each pane gets its place, and the workshop lamp stays lit for visitors."},
+	"kell_door_lantern": {"giver": "kell", "name": "A Lantern by the Listening Door", "kind": "bring", "target": "pith", "count": 5, "after": ["kell_bench_by_the_door"], "coins": 420, "xp": 680, "reward": {"tonic": 3},
+		"ask": "Visitors found the bench by the listening door and stayed to hear both readings out. Five Ember Pith for a door lantern — tremor or stillness, nobody leaves a listening post in the dark, and the path home stays warm and lit."},
+	# Chimecross commons third asks: each opens only after that giver's
+	# second ask (#306). Care first; Chorlings choose; light last.
+	# Existing givers/materials/rewards only; no old question settled.
+	"marigold_guest_book": {"giver": "marigold", "name": "A Page for Every Guest", "kind": "bring", "target": "bark", "count": 5, "after": ["marigold_guest_quilts"], "coins": 140, "xp": 330, "reward": {"stew": 3},
+		"ask": "The guest quilts are plump again and nobody has dripped on one all week, which I count as a small festival. Five Rootbark to bind a proper guest book — beds are free for Bellkeepers, and a name written kindly is a promise the porch lantern keeps until the last guest is home."},
+	"miller_warm_waiting": {"giver": "miller", "name": "Warmth for the Waiting", "kind": "bring", "target": "pith", "count": 5, "after": ["miller_sack_labels"], "coins": 150, "xp": 350, "reward": {"potion_red": 3},
+		"ask": "Every hopeful note is copied and read aloud, and the wheel still waits, oiled and patient. Five Ember Pith for the mill-shed brazier, so neighbours who come to check their sacks can wait warm — no wind, no water, no flour yet, but nobody goes home cold."},
+	"nettle_gentle_strainers": {"giver": "nettle", "name": "Strainers for the Gentle Batch", "kind": "bring", "target": "feather", "count": 5, "after": ["nettle_second_batch"], "coins": 145, "xp": 340, "reward": {"potion_blue": 3},
+		"ask": "The kettle stayed kind and the batch argued less, and I still have not tasted the green one again, whatever Old Puddle tells people. Five Gale Feathers to line the strainers soft — a gentle pour, a clear brew, and the brewhouse door open to the warm evening."},
+	"flint_quench_bucket": {"giver": "flint", "name": "The Quench Bucket, Kept Clear", "kind": "bring", "target": "mist", "count": 5, "after": ["flint_quiet_tongs"], "coins": 155, "xp": 360, "reward": {"tonic": 3},
+		"ask": "The new tong handles fit like they grew there, and the hook by the door holds Tansy's apron. Five Mist Drops to top up the quench bucket clear and cold — I still sweep twice a day, once for her and once for luck, and bank the coals so the smithy starts warm."},
+	"sorrel_oil_shelf": {"giver": "sorrel", "name": "Oil, Shelved by Name", "kind": "bring", "target": "bark", "count": 5, "after": ["sorrel_lamp_oil_list"], "coins": 160, "xp": 370, "reward": {"stew": 2, "tonic": 2},
+		"ask": "The lamp-oil measures rinsed clean and the second ledger says who needs oil before winter, name by name. Five Rootbark for a shelf where each flask waits with its name tied on — remembering is free, and the shop window stays warm and bright for late shoppers."},
+	"hopper_clear_glass": {"giver": "hopper", "name": "Clear Glass at Every Stone", "kind": "bring", "target": "mist", "count": 5, "after": ["hopper_return_ribbons"], "coins": 150, "xp": 350, "reward": {"tonic": 3},
+		"ask": "The ribbon box mended and the way back is still free, always — I checked twice, out of habit. Five Mist Drops to wash the little waystone lamp glasses clear, so every stone I have stood beside can greet the next traveller with a clean, warm light."},
+	"ledger_fair_hand": {"giver": "ledger", "name": "Receipts in a Fair Hand", "kind": "bring", "target": "feather", "count": 5, "after": ["ledger_window_lamp"], "coins": 155, "xp": 360, "reward": {"stew": 3},
+		"ask": "The window lamp burned steady and two travellers came home to chests exactly as they left them, ribbons and all. Five Gale Feathers for quills, so every receipt is written in a fair hand — coming home should feel like being expected, by lamplight."},
+	"reed_warm_stone": {"giver": "reed-tamer", "name": "A Warm Stone, Offered", "kind": "bring", "target": "pith", "count": 5, "after": ["reed_dewberry_shade"], "coins": 145, "xp": 340, "reward": {"potion_blue": 3},
+		"ask": "The shade mat stayed soft and the quiet sitting place stayed quiet, and one shy visitor napped there of their own choosing. Five Ember Pith to warm the flat stones at its edge — an offer, never a requirement, and those who wander off go wished well into the warm evening."},
+	"copper_message_board": {"giver": "market-runner", "name": "Both Things, Written Once", "kind": "bring", "target": "bark", "count": 5, "after": ["copper_folded_notes"], "coins": 140, "xp": 330, "reward": {"potion_red": 3},
+		"ask": "No ink smudged all week, folded small or read aloud, and I only crossed the square twice on Tuesday. Five Rootbark for a message board by Bramble's stall, so both things can be written once — and the last run of the day still ends at home, where supper is warm."},
+	"fern_feather_mulch": {"giver": "street-gardener", "name": "Feather Mulch for Young Herbs", "kind": "bring", "target": "feather", "count": 5, "after": ["fern_mortar_herbs"], "coins": 150, "xp": 350, "reward": {"stew": 3},
+		"ask": "The mortar herbs took hold and the roots stayed, paying rent in shade over the whole lane. Five Gale Feathers to mulch the youngest seedlings against the cold nights — mend the wall, keep the roots, and by evening the lane glows green in the lantern light."},
+	# Chapter I third asks: the Chimecross core (tansy/puddle/barley/
+	# bramble) and the guardian-road keepers (morel/wick/frost/cog) were
+	# the last Ch I-area givers with only two asks while the commons and
+	# witnesses have three. Each opens only after that giver's second
+	# ask. Existing givers/materials/rewards only; no new quest fields
+	# (no save-format change); no old question settled; Chorlings free.
+	"tansy_listening_bench": {"giver": "tansy", "name": "A Bench for Listening", "kind": "bring", "target": "bark", "count": 5, "after": ["tansy_quench"], "coins": 80, "xp": 250, "reward": {"tonic": 2},
+		"ask": "The quench took gentle and the new casting rings true, so hear the third lesson: five Rootbark for a listening bench outside the forge, where apprentices learn a bell by ear before they ever lift a hammer. Bells remember rough hands — and kind ones, and the bench will sit warm in the forge light."},
+	"puddle_third_cup": {"giver": "puddle", "name": "The Third Cup", "kind": "bring", "target": "feather", "count": 5, "after": ["puddle_second_pot"], "coins": 90, "xp": 260, "reward": {"potion_blue": 3},
+		"ask": "The second pot is still telling stories, and the chipped cup by the cauldron has had company every night this week. Five Gale Feathers to line a basket for spare cups — a brew judged by its bubbles deserves guests to judge it kindly, and the last ladleful still walks somebody home by lantern light."},
+	"barley_ladder_rungs": {"giver": "barley", "name": "Rungs for the Orchard Ladder", "kind": "bring", "target": "mist", "count": 5, "after": ["barley_fence"], "coins": 120, "xp": 290, "reward": {"potion_red": 3},
+		"ask": "The mended rails are holding and the boughs rest easier, bless you. Five Mist Drops to wash the ladder rungs clean before pruning — a keeper climbs careful, leaves one hollow branch for whoever naps there at noon, and comes down to supper while the orchard still holds the warm light."},
+	"bramble_parcel_lantern": {"giver": "bramble", "name": "A Lantern over the Parcels", "kind": "bring", "target": "pith", "count": 5, "after": ["bramble_second_shelf"], "coins": 120, "xp": 250, "reward": {"stew": 3},
+		"ask": "The second shelf filled with travellers' parcels and lost gloves, every one of them claimed but the gloves, which are becoming a collection. Five Ember Pith for a lantern over that shelf, so late arrivals can find their names in the warm light and feel a little like home."},
+	# Chapter I fourth asks (wave 06:30): the Chimecross core each
+	# opens a fourth ask after their third, carrying the bench, the
+	# spare cups, the hollow branch and the glove collection one
+	# neighbourly step further. Existing givers/materials/rewards
+	# only; no new quest fields (no save-format change); no old
+	# question settled; Chorlings free; every ask ends on light.
+	"tansy_bench_cushions": {"giver": "tansy", "name": "Cushions for the Listening Bench", "kind": "bring", "target": "feather", "count": 5, "after": ["tansy_listening_bench"], "coins": 100, "xp": 300, "reward": {"tonic": 3},
+		"ask": "The listening bench has heard three apprentices this week, and every one of them sat longer than the lesson asked. Five Gale Feathers to cushion it, so the next pair of rough hands can settle in and learn patience before the hammer — bells remember kind ones, and a soft seat in the forge light teaches faster than a scolding."},
+	"puddle_fourth_chair": {"giver": "puddle", "name": "A Fourth Chair by the Cauldron", "kind": "bring", "target": "bark", "count": 5, "after": ["puddle_third_cup"], "coins": 110, "xp": 310, "reward": {"potion_blue": 3},
+		"ask": "The spare cups are lined and ready, and the chipped cup has not sat alone all week — so now the cauldron wants a fourth chair. Five Rootbark to build it sturdy, for whoever the road brings in next; a brew judged by its bubbles deserves company, and nobody should have to stand while the last ladleful walks them home by lantern light."},
+	"barley_hollow_lantern": {"giver": "barley", "name": "A Lantern for the Hollow Branch", "kind": "bring", "target": "pith", "count": 5, "after": ["barley_ladder_rungs"], "coins": 140, "xp": 340, "reward": {"potion_red": 3},
+		"ask": "The ladder rungs are clean and the pruning is done, bless you — all but the hollow branch I leave for whoever naps there at noon. Five Ember Pith for a small lantern hung beneath it, so the napper wakes gentle and finds the path down; a keeper climbs careful, and the orchard should hold its warm light for guests as well as kin."},
+	"bramble_gloves_claimed": {"giver": "bramble", "name": "The Gloves, Claimed at Last", "kind": "bring", "target": "mist", "count": 5, "after": ["bramble_parcel_lantern"], "coins": 140, "xp": 300, "reward": {"stew": 3},
+		"ask": "Under the parcel lantern, the lost gloves finally got claimed — a traveller came back for them, laughed at the collection, and left a spare pair for the next cold hands. Five Mist Drops to wash the whole shelf of them soft, so late arrivals find warm gloves waiting beside their names and feel a little like home."},
+	"morel_glowcap_bed": {"giver": "morel", "name": "A Bed for the Glowcaps", "kind": "bring", "target": "feather", "count": 5, "after": ["morel_rain_caps"], "coins": 170, "xp": 370, "reward": {"tonic": 3},
+		"ask": "The steeped batch went down gentle and the caps glow brighter after rain, as they do. Five Gale Feathers to mulch a soft bed at the roots' edge — gatherers take what is offered, never all of it, and the path back stays marked by that small green glow."},
+	"wick_lantern_bench": {"giver": "wick", "name": "A Bench at the Fog's Edge", "kind": "bring", "target": "bark", "count": 5, "after": ["wick_fog_lamps"], "coins": 140, "xp": 430, "reward": {"potion_blue": 3},
+		"ask": "The fog lamps are trimmed and holding through the damp nights. Five Rootbark for a bench at the fog's edge, with spare wicks in a dry box beneath — keep to the lanterns, rest when you need to, and the light will see you home."},
+	"frost_doorstep_windbreak": {"giver": "frost", "name": "A Windbreak for the Doorstep", "kind": "bring", "target": "feather", "count": 5, "after": ["frost_snow_lantern"], "coins": 150, "xp": 510, "reward": {"tonic": 3},
+		"ask": "The door lantern burns steady and the snow still keeps its own counsel, which is its right. Five Gale Feathers to pad a windbreak by the doorstep — travellers may listen to what I listen to, or hear nothing at all, and still step in out of the wind to a warm hearth."},
+	"cog_jar_crate": {"giver": "cog", "name": "A Crate for the Storm Jars", "kind": "bring", "target": "bark", "count": 5, "after": ["cog_storm_jars"], "coins": 330, "xp": 580, "reward": {"tonic": 3},
+		"ask": "The storm jars are jarred careful and the bench glows through every blow. Five Rootbark for a padded crate to carry them down to the village when the road is dark — free power is best shared warm, and nobody should walk the crown road home without a light."},
+	# Ch I commons + witness fourth asks (wave 08:30): commons and
+	# witnesses each had three asks while the Chimecross core had
+	# four; each fourth opens only after that giver's third. Ashen/
+	# fen remain at two (third ask still owed, not skipped here).
+	# Existing givers/materials/rewards only; no new quest fields
+	# (no save-format change); no old question settled; Chorlings
+	# choose freely; every ask ends on light/home/warm.
+	"marigold_second_guest_book": {"giver": "marigold", "name": "A Second Guest Book", "kind": "bring", "target": "feather", "count": 5, "after": ["marigold_guest_book"], "coins": 170, "xp": 380, "reward": {"stew": 3},
+		"ask": "The guest book filled faster than the quilts wore thin, name after kind name. Five Gale Feathers to pad a second book's cover soft, so late signatures rest easy — beds are free for Bellkeepers, and the porch lantern keeps its promise until the last guest is home."},
+	"miller_note_shelf": {"giver": "miller", "name": "A Shelf for the Notes", "kind": "bring", "target": "bark", "count": 5, "after": ["miller_warm_waiting"], "coins": 180, "xp": 390, "reward": {"potion_red": 3},
+		"ask": "Neighbours waited warm by the brazier and read their own notes back to me, laughing. Five Rootbark for a shelf where copied notes can wait beside their sacks — no wind, no water, no flour yet, but every hope is kept dry and the lantern hangs ready for the walk home."},
+	"nettle_clear_ladle": {"giver": "nettle", "name": "A Ladle That Pours Clear", "kind": "bring", "target": "spark", "count": 5, "after": ["nettle_gentle_strainers"], "coins": 175, "xp": 380, "reward": {"potion_blue": 3},
+		"ask": "The gentle batch poured clear and nobody argued with it, least of all me. Five Drumsparks to warm the ladle rack so the next pour starts kind — Old Puddle still warns about the green one, and the brewhouse door stays open to the warm evening."},
+	"flint_apron_hook": {"giver": "flint", "name": "A Hook for Every Apron", "kind": "bring", "target": "pith", "count": 5, "after": ["flint_quench_bucket"], "coins": 185, "xp": 400, "reward": {"tonic": 3},
+		"ask": "The quench bucket stayed clear and Tansy's apron found its hook every night. Five Ember Pith to warm a row of hooks for visiting apprentices — I still sweep twice a day, once for her and once for luck, and leave a lamp lit for whoever comes home late."},
+	"sorrel_name_tags": {"giver": "sorrel", "name": "Names Tied On With Care", "kind": "bring", "target": "mist", "count": 5, "after": ["sorrel_oil_shelf"], "coins": 190, "xp": 410, "reward": {"stew": 2, "tonic": 2},
+		"ask": "Every oil flask sits shelved by name and nobody has gone without before winter. Five Mist Drops to rinse the little name tags clean for the next round — remembering is free, and the shop window stays warm and bright for late shoppers."},
+	"hopper_ribbon_knots": {"giver": "hopper", "name": "Knots That Hold in Weather", "kind": "bring", "target": "feather", "count": 5, "after": ["hopper_clear_glass"], "coins": 180, "xp": 390, "reward": {"tonic": 3},
+		"ask": "The waystone lamp glasses shine clear and the way back is still free, always. Five Gale Feathers to pad the ribbon knots against rough weather, so each stone I have stood beside keeps greeting travellers with a clean, warm light."},
+	"ledger_return_shelf": {"giver": "ledger", "name": "A Shelf for Returns", "kind": "bring", "target": "bark", "count": 5, "after": ["ledger_fair_hand"], "coins": 185, "xp": 400, "reward": {"stew": 3},
+		"ask": "Receipts went out in a fair hand and two more chests came home exactly as they were left. Five Rootbark for a returns shelf by the window, ribbons and all — coming home should feel like being expected, by lamplight."},
+	"reed_shade_mat": {"giver": "reed-tamer", "name": "The Mat, Mended Soft", "kind": "bring", "target": "mist", "count": 5, "after": ["reed_warm_stone"], "coins": 175, "xp": 380, "reward": {"potion_blue": 3},
+		"ask": "The warm stones were offered and taken up by choice, and the quiet sitting place stayed quiet. Five Mist Drops to rinse the shade mat fresh for the next shy visitor — the choosing always belongs to the Chorling, and those who wander off go wished well into the warm evening."},
+	"copper_board_lantern": {"giver": "market-runner", "name": "A Lantern over the Board", "kind": "bring", "target": "spark", "count": 5, "after": ["copper_message_board"], "coins": 170, "xp": 370, "reward": {"potion_red": 3},
+		"ask": "Both things got written once on the message board, folded small or read aloud as each neighbour prefers. Five Drumsparks for a lantern over that board, so the last run of the day can read clear and still end at home, where supper is warm."},
+	"fern_lane_bench": {"giver": "street-gardener", "name": "A Bench in the Green Lane", "kind": "bring", "target": "pith", "count": 5, "after": ["fern_feather_mulch"], "coins": 180, "xp": 390, "reward": {"stew": 3},
+		"ask": "The feather mulch kept the youngest herbs through the cold nights and the roots stayed, paying rent in shade. Five Ember Pith to warm a small bench in the lane, where passers-by can sit among the mortar herbs and watch the lane glow green in the lantern light."},
+	"ilex_packet_ribbons": {"giver": "ilex", "name": "Ribbons for Possible Seasons", "kind": "bring", "target": "bark", "count": 5, "after": ["ilex_possible_seasons"], "coins": 270, "xp": 480, "reward": {"stew": 3},
+		"ask": "The seed packets rest cushioned on their shelf, each one still only a possible season. Five Rootbark to carve little ribbon toggles for their labels, so nothing is sealed tighter than it must be — evidence keeps best unforced, and the field hut stays warm beside the lamp."},
+	"neri_fourth_wall": {"giver": "neri", "name": "A Wall That Holds Disagreement", "kind": "bring", "target": "feather", "count": 5, "after": ["neri_third_sketch"], "coins": 300, "xp": 560, "reward": {"potion_blue": 3},
+		"ask": "Room for a third sketch became room for a fourth, and the shores still disagree politely. Five Gale Feathers to cushion the frames where they hang side by side — conflicting charts can share a wall, and readers deserve a warm light to disagree by."},
+	"cinder_apprentice_cups": {"giver": "cinder", "name": "Cups for the Cooling Watch", "kind": "bring", "target": "pith", "count": 5, "after": ["cinder_warm_bench"], "coins": 370, "xp": 650, "reward": {"stew": 3},
+		"ask": "Apprentices sat out the cooling on the new bench and the pots came out strong. Five Ember Pith to keep their tea warm through the next slow watch — safe craft, disputed records, and nobody sent home past a dark yard without a lantern."},
+	"lyra_watcher_chair": {"giver": "lyra", "name": "A Chair for the Next Watcher", "kind": "bring", "target": "spark", "count": 5, "after": ["lyra_margin_kept"], "coins": 420, "xp": 690, "reward": {"potion_blue": 3},
+		"ask": "The margin beside both charts is still blank and still fondly kept. Five Drumsparks to light a small lamp over a chair for the next watcher — the crooked light keeps its angle, the room to disagree stays open, and the chart table glows warm at dusk."},
+	"nima_quiet_kettle": {"giver": "nima", "name": "A Kettle for the Quiet", "kind": "bring", "target": "mist", "count": 5, "after": ["nima_bench_cushions"], "coins": 440, "xp": 710, "reward": {"tonic": 3},
+		"ask": "Visitors linger on the cushioned bench longer than they planned, listening to whatever the quiet offers. Five Mist Drops to keep the kettle filled beside them — both measurements kept, neither explained away, and a warm cup waiting in the lamplight."},
+	"orra_waiting_lantern": {"giver": "orra", "name": "A Lantern for Waiting", "kind": "bring", "target": "bark", "count": 5, "after": ["orra_crossing_bench"], "coins": 260, "xp": 490, "reward": {"stew": 3},
+		"ask": "Travellers wait warm at the crossing bench and wave at the far-bank lantern like an old friend. Five Rootbark to mend the bench's weather hood — folks may argue about the old crossing forever, but they can wait dry, warm, and home-bound."},
+	"hesh_marking_stones": {"giver": "hesh", "name": "Stones for Both Marks", "kind": "bring", "target": "feather", "count": 5, "after": ["hesh_gauge_shelter"], "coins": 280, "xp": 520, "reward": {"tonic": 3},
+		"ask": "The gauge shelter kept the rain off and both tally boards still agree to disagree. Five Gale Feathers to pad the marking-stone box, so each season's mark is stored gently — measure today, respect yesterday, and read the marks by lantern light before heading home."},
+	"bram_gentle_gloves": {"giver": "bram", "name": "Gloves for Gentle Handling", "kind": "bring", "target": "mist", "count": 5, "after": ["bram_shade_cloth"], "coins": 290, "xp": 540, "reward": {"potion_red": 3},
+		"ask": "The shade cloth edges stayed soft and the resin likeness rests easy beneath it, still choosing silence. Five Mist Drops to rinse a pair of sorting gloves clean — salvaged things deserve gentle handling, and supper tastes better after a warm day's work."},
+	"venn_pane_cradles": {"giver": "venn", "name": "Cradles for Spare Panes", "kind": "bring", "target": "pith", "count": 5, "after": ["venn_workshop_shelf"], "coins": 310, "xp": 600, "reward": {"potion_blue": 3},
+		"ask": "Spare panes stand upright on their shelf, doubled post and all, each in its place. Five Ember Pith to warm the workshop while I pad their cradles — flawed glass or honest glass, the evening light comes through warm for whoever stops to look."},
+	"kell_listening_kettle": {"giver": "kell", "name": "A Kettle by the Listening Door", "kind": "bring", "target": "spark", "count": 5, "after": ["kell_door_lantern"], "coins": 450, "xp": 740, "reward": {"tonic": 3},
+		"ask": "The door lantern brought visitors in to hear both readings out, bench and all. Five Drumsparks to keep a kettle warm beside that bench — tremor or stillness, nobody leaves a listening post in the dark, and the path home stays warm and lit."},
+	# Ch I ashen/fen third + fourth asks (wave 26): the two
+	# witness givers left at two asks since the commons/witness
+	# fourth round now reach four, level with kell and the other
+	# witnesses. Each opens only after that giver's previous ask;
+	# existing materials/rewards only, no new quest fields, no
+	# old question settled, every ask ends on light/home/warm.
+	"ashen_spoon_rest_row": {"giver": "ashen", "name": "Spoon Rests for the Neighbours", "kind": "bring", "target": "mist", "count": 5, "after": ["ashen_hook_row"], "coins": 320, "xp": 580, "reward": {"stew": 3},
+		"ask": "The lantern hooks hold somebody's evening in every house on the row now, so the scrap can rest a while. Five Mist Drops to rinse the sorting trays clean before the spoon rests go out — whatever hands held this iron first, it can brighten a supper table now, warm by the forge light."},
+	"fen_margin_lantern": {"giver": "fen", "name": "A Lantern for the Margins", "kind": "bring", "target": "pith", "count": 5, "after": ["fen_kettle_chart"], "coins": 380, "xp": 640, "reward": {"potion_blue": 3},
+		"ask": "The lines that held are inked gentle and the rest stays pencil, room for every cloud. Five Ember Pith for a small lantern over the chart table margins — if the sky corrects me after dark, I would rather see the correction kindly, with the kettle on and the lamp lit for home."},
+	"ashen_warm_tray_row": {"giver": "ashen", "name": "Warm Trays by the Forge Door", "kind": "bring", "target": "pith", "count": 5, "after": ["ashen_spoon_rest_row"], "coins": 350, "xp": 650, "reward": {"tonic": 3},
+		"ask": "The spoon rests went out to every supper table on the row, and nobody asked the iron where it had been. Five Ember Pith to warm a tray by the forge door for travellers' cold hands — old iron keeps its counsel, and whoever stops here leaves warmer than they arrived, by lamplight."},
+	"fen_cloud_margin_book": {"giver": "fen", "name": "A Book of Clouds That Corrected Me", "kind": "bring", "target": "spark", "count": 5, "after": ["fen_margin_lantern"], "coins": 410, "xp": 710, "reward": {"potion_blue": 3},
+		"ask": "The margin lantern showed me three corrections in one evening, each one kind. Five Drumsparks to bind a small book of clouds that corrected me, pencil first and ink only where it held — a chart that admits its weather is a warmer companion, and the kettle by the table stays on until home."},
+	# Chapter I core fifth + guardian-road keepers fourth/fifth asks
+	# (wave 27): the Chimecross core (tansy/puddle/barley/bramble)
+	# each give a fifth ask after their fourth; the guardian-road
+	# keepers (morel/wick/frost/cog) were one round behind at three,
+	# so each gives a fourth and then a fifth, level with the core.
+	# Existing givers/materials/rewards only; no new quest fields
+	# (no save-format change); no old question settled; Chorlings
+	# free; every ask ends on light/home/warm.
+	"tansy_bench_lantern": {"giver": "tansy", "name": "A Lantern for the Listening Bench", "kind": "bring", "target": "pith", "count": 5, "after": ["tansy_bench_cushions"], "coins": 120, "xp": 350, "reward": {"tonic": 3},
+		"ask": "The cushioned bench has settled three pairs of rough hands this week, and every one of them learned patience before the hammer. Five Ember Pith for a small lantern at the bench's end, so evening apprentices can listen by a kind light — bells remember kind hands, and the forge light will keep them company home."},
+	"puddle_fifth_cup_shelf": {"giver": "puddle", "name": "A Shelf for the Spare Cups", "kind": "bring", "target": "mist", "count": 5, "after": ["puddle_fourth_chair"], "coins": 130, "xp": 360, "reward": {"potion_blue": 3},
+		"ask": "The fourth chair has not sat empty since it was built, and the chipped cup has more company than it can gossip with. Five Mist Drops to rinse a little shelf for the spare cups, so every guest finds one clean and waiting — a brew judged by its bubbles deserves a warm welcome, and the last ladleful still walks somebody home by lantern light."},
+	"barley_orchard_gate_lantern": {"giver": "barley", "name": "A Lantern at the Orchard Gate", "kind": "bring", "target": "feather", "count": 5, "after": ["barley_hollow_lantern"], "coins": 160, "xp": 390, "reward": {"potion_red": 3},
+		"ask": "The hollow-branch lantern wakes the noon napper gentle, bless you, and the path down is found easy every time. Five Gale Feathers to line a weather hood for a gate lantern, so late pickers find the orchard gate in the dusk — a keeper climbs careful, and the orchard should hold its warm light for guests as well as kin."},
+	"bramble_spare_glove_lantern": {"giver": "bramble", "name": "Gloves by Lamplight", "kind": "bring", "target": "spark", "count": 5, "after": ["bramble_gloves_claimed"], "coins": 160, "xp": 350, "reward": {"stew": 3},
+		"ask": "The washed spare gloves have warmed two travellers already, and the shelf looks like it was always meant to hold kindness. Five Drumsparks to keep a small lantern glowing over that shelf through the cold evenings, so late arrivals find warm gloves beside their names and feel a little like home."},
+	"morel_glowcap_path_stones": {"giver": "morel", "name": "Stones Along the Glowcap Path", "kind": "bring", "target": "pith", "count": 5, "after": ["morel_glowcap_bed"], "coins": 190, "xp": 420, "reward": {"tonic": 3},
+		"ask": "The mulched bed glows soft at the roots' edge and gatherers still take only what is offered, never all of it. Five Ember Pith to warm the flat stones along the glowcap path, so evening gatherers can kneel dry and unhurried — the path back stays marked by that small green glow, all the way home."},
+	"wick_spare_wick_lantern": {"giver": "wick", "name": "A Lantern for the Spare Wicks", "kind": "bring", "target": "feather", "count": 5, "after": ["wick_lantern_bench"], "coins": 160, "xp": 480, "reward": {"potion_blue": 3},
+		"ask": "The bench at the fog's edge has rested more travellers than I can count, and the dry box still holds spare wicks. Five Gale Feathers to line that box soft against the damp, so the next wick lights first try — keep to the lanterns, rest when you need to, and the light will see you home."},
+	"frost_doorstep_bench": {"giver": "frost", "name": "A Bench Inside the Windbreak", "kind": "bring", "target": "bark", "count": 5, "after": ["frost_doorstep_windbreak"], "coins": 170, "xp": 560, "reward": {"tonic": 3},
+		"ask": "The padded windbreak has taken the bite out of the doorstep, and the snow still keeps its own counsel, which is its right. Five Rootbark for a small bench just inside it, so travellers can sit to shake the snow from their boots — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
+	"cog_village_lantern_round": {"giver": "cog", "name": "Lanterns for the Village Round", "kind": "bring", "target": "mist", "count": 5, "after": ["cog_jar_crate"], "coins": 350, "xp": 630, "reward": {"tonic": 3},
+		"ask": "The padded crate carried storm jars down to the village and not one of them so much as chimed. Five Mist Drops to wash the jar glass clear for the next round, so every borrowed light goes out bright — free power is best shared warm, and nobody should walk the crown road home without a light."},
+	"morel_hearth_steep_shelf": {"giver": "morel", "name": "A Shelf by the Hearth", "kind": "bring", "target": "spark", "count": 5, "after": ["morel_glowcap_path_stones"], "coins": 210, "xp": 470, "reward": {"tonic": 3},
+		"ask": "The warm path stones have kept evening gatherers dry, and the caps still glow brighter after rain, as they do. Five Drumsparks to light a small shelf by my hearth where the steeping jars can rest in view — a remedy goes down easier beside a warm hearth, and the glow will mark the path home."},
+	"wick_fog_bell_rope": {"giver": "wick", "name": "A Rope for the Fog Bell", "kind": "bring", "target": "spark", "count": 5, "after": ["wick_spare_wick_lantern"], "coins": 180, "xp": 530, "reward": {"potion_blue": 3},
+		"ask": "The spare wicks light first try now, dry and soft in their lined box. Five Drumsparks to warm the fog-bell housing on the darkest nights, so its small voice carries kindly through the damp — keep to the lanterns, listen for the bell, and the light will see you home."},
+	"frost_hearth_kettle": {"giver": "frost", "name": "A Kettle for Whoever Climbs", "kind": "bring", "target": "mist", "count": 5, "after": ["frost_doorstep_bench"], "coins": 190, "xp": 610, "reward": {"tonic": 3},
+		"ask": "The doorstep bench has shaken snow from a dozen pairs of boots, and nobody was asked what they heard on the mountain. Five Mist Drops to keep a kettle filled just inside the door, so whoever climbs up finds tea before questions — the snow keeps its counsel, and the hearth stays warm for every traveller home."},
+	"cog_bench_lantern_stand": {"giver": "cog", "name": "A Stand for the Bench Lantern", "kind": "bring", "target": "feather", "count": 5, "after": ["cog_village_lantern_round"], "coins": 370, "xp": 680, "reward": {"tonic": 3},
+		"ask": "The village round went out bright and every jar came home washed and whole. Five Gale Feathers to pad a stand for the bench lantern, so it sits steady while I tinker through the next storm — free power is best shared warm, and a steady light makes for careful hands and a safe walk home."},
+	# Chapter I core + guardian-road keepers sixth asks (wave 30):
+	# the Chimecross core (tansy/puddle/barley/bramble) and the
+	# keepers (morel/wick/frost/cog) each give a sixth ask after
+	# their fifth, carrying the bench, the cups, the gate lantern,
+	# the spare gloves, the hearth shelf, the fog bell, the kettle
+	# and the lantern stand one neighbourly step further. Existing
+	# givers/materials/rewards only; no new quest fields (no
+	# save-format change); no old question settled; Chorlings
+	# free; every ask ends on light/home/warm.
+	"tansy_bench_brazier": {"giver": "tansy", "name": "A Brazier by the Listening Bench", "kind": "bring", "target": "spark", "count": 5, "after": ["tansy_bench_lantern"], "coins": 140, "xp": 400, "reward": {"tonic": 3},
+		"ask": "The bench lantern has lit three evening lessons, and cold fingers still hurry the listening. Five Drumsparks for a small brazier at the bench's foot, so apprentices can warm their hands between bells — bells remember kind hands, and warm ones learn patience before the hammer, then walk home by forge light."},
+	"puddle_cauldron_edge": {"giver": "puddle", "name": "Warmth for the Cauldron's Edge", "kind": "bring", "target": "spark", "count": 5, "after": ["puddle_fifth_cup_shelf"], "coins": 150, "xp": 410, "reward": {"potion_blue": 3},
+		"ask": "The spare-cup shelf is rinsed and ready, and guests now linger past the last ladleful. Five Drumsparks to warm the cauldron's broad edge, so elbows resting there stay comfortable while stories finish — a brew judged by its bubbles deserves company, and nobody leaves before the lantern light walks them home."},
+	"barley_gate_lantern_kindling": {"giver": "barley", "name": "Kindling for the Gate Lantern", "kind": "bring", "target": "spark", "count": 5, "after": ["barley_orchard_gate_lantern"], "coins": 180, "xp": 440, "reward": {"potion_red": 3},
+		"ask": "The gate lantern's weather hood has kept the dusk pickers finding their way, bless you. Five Drumsparks to kindle it quick on the coldest evenings, so no picker waits in the dark for a slow flame — a keeper climbs careful, and the orchard should hold its warm light for guests as well as kin."},
+	"bramble_glove_lining": {"giver": "bramble", "name": "Feather Lining for Spare Gloves", "kind": "bring", "target": "feather", "count": 5, "after": ["bramble_spare_glove_lantern"], "coins": 180, "xp": 400, "reward": {"stew": 3},
+		"ask": "The shelf lantern has warmed the spare gloves' corner all week, and two more travellers found their names. Five Gale Feathers to line the thinnest pair soft, so the next cold hands are warm before the road asks anything of them — late arrivals should find kindness waiting and feel a little like home."},
+	"morel_hearth_shelf_rail": {"giver": "morel", "name": "A Rail for the Hearth Shelf", "kind": "bring", "target": "bark", "count": 5, "after": ["morel_hearth_steep_shelf"], "coins": 230, "xp": 520, "reward": {"tonic": 3},
+		"ask": "The steeping jars rest in view on their hearth shelf, and the caps still glow brighter after rain, as they do. Five Rootbark for a low rail along the shelf's edge, so no jar rolls when the door sighs shut — gatherers take what is offered, never all of it, and the glow marks the path home."},
+	"wick_fog_bell_glass": {"giver": "wick", "name": "Clear Glass for the Fog Bell", "kind": "bring", "target": "mist", "count": 5, "after": ["wick_fog_bell_rope"], "coins": 200, "xp": 580, "reward": {"potion_blue": 3},
+		"ask": "The fog bell's housing stayed warm through the darkest nights and its small voice carried kindly. Five Mist Drops to wash the lamp glass beside it clear, so bell and light agree about where the path runs — keep to the lanterns, listen for the bell, and the light will see you home."},
+	"frost_kettle_lamp": {"giver": "frost", "name": "A Lamp Beside the Kettle", "kind": "bring", "target": "spark", "count": 5, "after": ["frost_hearth_kettle"], "coins": 210, "xp": 660, "reward": {"tonic": 3},
+		"ask": "The kettle inside the door has met a dozen climbers with tea before questions, and the snow still keeps its own counsel. Five Drumsparks for a small lamp beside it, so pouring never happens by guesswork in the dark — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
+	"cog_lantern_stand_warmth": {"giver": "cog", "name": "Warmth Under the Lantern Stand", "kind": "bring", "target": "pith", "count": 5, "after": ["cog_bench_lantern_stand"], "coins": 390, "xp": 730, "reward": {"tonic": 3},
+		"ask": "The padded stand has kept the bench lantern steady through two storms of tinkering, not one wobble. Five Ember Pith to warm the bench boards beneath it, so cold fingers stay careful on small screws — free power is best shared warm, and a steady light makes for a safe walk home."},
+	# Chapter I core + guardian-road keepers seventh asks (wave 33):
+	# the Chimecross core (tansy/puddle/barley/bramble) and the
+	# keepers (morel/wick/frost/cog) each give a seventh ask after
+	# their sixth, carrying the brazier, the cauldron, the gate
+	# lantern, the spare gloves, the hearth shelf, the fog bell,
+	# the kettle and the lantern stand one neighbourly step
+	# further. Existing givers/materials/rewards only; no new
+	# quest fields (no save-format change); no old question
+	# settled; Chorlings free; every ask ends on light/home/warm.
+	"tansy_brazier_stools": {"giver": "tansy", "name": "Stools Around the Listening Brazier", "kind": "bring", "target": "bark", "count": 5, "after": ["tansy_bench_brazier"], "coins": 160, "xp": 450, "reward": {"tonic": 3},
+		"ask": "The brazier has warmed more hands than I can count, and apprentices now linger to listen a second time. Five Rootbark for low stools around it, so nobody has to choose between warm fingers and a seat — bells remember kind hands, and kind hands learn patience before the hammer, then walk home by forge light."},
+	"puddle_cauldron_rinse_basin": {"giver": "puddle", "name": "A Rinse Basin by the Cauldron", "kind": "bring", "target": "mist", "count": 5, "after": ["puddle_cauldron_edge"], "coins": 170, "xp": 460, "reward": {"potion_blue": 3},
+		"ask": "Elbows rest easy on the cauldron edge now, and the stories run longer than the ladlefuls. Five Mist Drops to fill a rinse basin beside it, so cups come back clean without breaking the tale — a brew judged by its bubbles deserves company, and nobody leaves before the lantern light walks them home."},
+	"barley_gate_lantern_step": {"giver": "barley", "name": "A Step Below the Gate Lantern", "kind": "bring", "target": "bark", "count": 5, "after": ["barley_gate_lantern_kindling"], "coins": 200, "xp": 490, "reward": {"potion_red": 3},
+		"ask": "The gate lantern kindles quick on the coldest evenings, and pickers find the latch without fumbling. Five Rootbark for a broad step below it, so muddy boots pause before the orchard rows — a keeper climbs careful, and the orchard should hold its warm light for guests as well as kin."},
+	"bramble_glove_wash_basin": {"giver": "bramble", "name": "A Wash Basin for the Glove Shelf", "kind": "bring", "target": "mist", "count": 5, "after": ["bramble_glove_lining"], "coins": 200, "xp": 450, "reward": {"stew": 3},
+		"ask": "The lined gloves came back folded once, with thanks tucked in the cuff, which I count a small festival. Five Mist Drops for a wash basin under the shelf, so returned gloves are rinsed before the next cold hands need them — late arrivals should find kindness waiting, warm and a little like home."},
+	"morel_hearth_shelf_padding": {"giver": "morel", "name": "Padding for the Hearth Shelf Rail", "kind": "bring", "target": "feather", "count": 5, "after": ["morel_hearth_shelf_rail"], "coins": 250, "xp": 570, "reward": {"tonic": 3},
+		"ask": "No jar has rolled since the rail went up, and the steeping caps still glow brighter after rain, as they do. Five Gale Feathers to pad the rail where the jars lean, so glass rests soft through the winter — gatherers take what is offered, never all of it, and the glow marks the path home."},
+	"wick_fog_bell_cloth_box": {"giver": "wick", "name": "A Soft Cloth Box by the Fog Bell", "kind": "bring", "target": "feather", "count": 5, "after": ["wick_fog_bell_glass"], "coins": 220, "xp": 630, "reward": {"potion_blue": 3},
+		"ask": "Bell and lamp agree about where the path runs now, clear glass and all, and walkers come in unhurried. Five Gale Feathers to line a cloth box beside them, so the wiping cloths stay dry and ready — keep to the lanterns, listen for the bell, and the light will see you home."},
+	"frost_kettle_wood_box": {"giver": "frost", "name": "A Wood Box Beside the Kettle Lamp", "kind": "bring", "target": "bark", "count": 5, "after": ["frost_kettle_lamp"], "coins": 230, "xp": 710, "reward": {"tonic": 3},
+		"ask": "The kettle lamp has poured a dozen teas without a guess or a spill, and the snow still keeps its own counsel. Five Rootbark for a wood box beside it, so the fire never waits on a trip into the cold — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
+	"cog_lantern_stand_second_lamp": {"giver": "cog", "name": "A Second Lamp for the Stand", "kind": "bring", "target": "spark", "count": 5, "after": ["cog_lantern_stand_warmth"], "coins": 410, "xp": 780, "reward": {"tonic": 3},
+		"ask": "Warm boards, steady stand, careful fingers — the bench has never been kinder through a storm. Five Drumsparks to kindle a second small lamp on the stand, so visitors can watch the tinkering without crowding the light — free power is best shared warm, and a steady light makes for a safe walk home."},
+	# Chapter I core + guardian-road keepers eighth asks (wave 40):
+	# the Chimecross core (tansy/puddle/barley/bramble) and the
+	# keepers (morel/wick/frost/cog) each give an eighth ask after
+	# their seventh, carrying the brazier stools, the cauldron
+	# basin, the gate-lantern step, the glove shelf, the hearth
+	# shelf, the fog bell, the kettle and the lantern stand one
+	# neighbourly step further. Existing givers/materials/rewards
+	# only; no new quest fields (no save-format change); no old
+	# question settled; Chorlings free; every ask ends on
+	# light/home/warm.
+	"tansy_brazier_stool_cushions": {"giver": "tansy", "name": "Cushions for the Brazier Stools", "kind": "bring", "target": "feather", "count": 5, "after": ["tansy_brazier_stools"], "coins": 180, "xp": 500, "reward": {"tonic": 3},
+		"ask": "The low stools around the brazier fill up every evening now, and apprentices linger to listen a second time. Five Gale Feathers to cushion them soft, so warm fingers and a kind seat come together — bells remember kind hands, and kind hands learn patience before the hammer, then walk home by forge light."},
+	"puddle_cauldron_cup_hooks": {"giver": "puddle", "name": "Cup Hooks Above the Rinse Basin", "kind": "bring", "target": "bark", "count": 5, "after": ["puddle_cauldron_rinse_basin"], "coins": 190, "xp": 510, "reward": {"potion_blue": 3},
+		"ask": "Cups come back clean from the rinse basin now, and the stories still run longer than the ladlefuls. Five Rootbark for a row of cup hooks above it, so every rinsed cup has a home of its own — a brew judged by its bubbles deserves company, and nobody leaves before the lantern light walks them home."},
+	"barley_gate_lantern_bench": {"giver": "barley", "name": "A Warm Bench by the Gate Lantern", "kind": "bring", "target": "pith", "count": 5, "after": ["barley_gate_lantern_step"], "coins": 220, "xp": 540, "reward": {"potion_red": 3},
+		"ask": "Muddy boots pause on the broad step below the gate lantern, and pickers rest a moment before the rows. Five Ember Pith to warm a small bench beside it, so that pause is a kind one even in frost — a keeper climbs careful, and the orchard should hold its warm light for guests as well as kin."},
+	"bramble_glove_drying_rack": {"giver": "bramble", "name": "A Drying Rack for the Glove Shelf", "kind": "bring", "target": "bark", "count": 5, "after": ["bramble_glove_wash_basin"], "coins": 220, "xp": 500, "reward": {"stew": 3},
+		"ask": "Returned gloves are rinsed in the wash basin now, folded once with thanks tucked in the cuff. Five Rootbark for a drying rack above the shelf, so each pair dries warm before the next cold hands need them — late arrivals should find kindness waiting, warm and a little like home."},
+	"morel_hearth_shelf_lamp": {"giver": "morel", "name": "A Small Lamp for the Hearth Shelf", "kind": "bring", "target": "spark", "count": 5, "after": ["morel_hearth_shelf_padding"], "coins": 270, "xp": 620, "reward": {"tonic": 3},
+		"ask": "The padded rail holds every jar soft through the winter, and the steeping caps still glow brighter after rain, as they do. Five Drumsparks for a small lamp at the shelf's end, so labels can be read without lifting a jar into the cold — gatherers take what is offered, never all of it, and the glow marks the path home."},
+	"wick_fog_bell_step_stones": {"giver": "wick", "name": "Step Stones to the Fog Bell", "kind": "bring", "target": "bark", "count": 5, "after": ["wick_fog_bell_cloth_box"], "coins": 240, "xp": 680, "reward": {"potion_blue": 3},
+		"ask": "The cloth box keeps the wiping cloths dry, bell and lamp agree about the path, and walkers come in unhurried. Five Rootbark for step stones across the damp patch before them, so nobody arrives with wet feet — keep to the lanterns, listen for the bell, and the light will see you home."},
+	"frost_kettle_mug_shelf": {"giver": "frost", "name": "A Warm Mug Shelf by the Kettle", "kind": "bring", "target": "pith", "count": 5, "after": ["frost_kettle_wood_box"], "coins": 250, "xp": 760, "reward": {"tonic": 3},
+		"ask": "The wood box means the fire never waits on a trip into the cold, and the snow still keeps its own counsel. Five Ember Pith to warm a mug shelf beside the kettle lamp, so the first pour lands in a warm cup — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
+	"cog_lantern_stand_shade_trim": {"giver": "cog", "name": "Shade Trim for the Second Lamp", "kind": "bring", "target": "feather", "count": 5, "after": ["cog_lantern_stand_second_lamp"], "coins": 430, "xp": 830, "reward": {"tonic": 3},
+		"ask": "Two lamps on the stand now, warm boards and careful fingers, and visitors watch the tinkering without crowding the light. Five Gale Feathers to trim the second lamp's shade soft, so its glow falls gentle on the bench — free power is best shared warm, and a steady light makes for a safe walk home."},
+	# Chapter I core + guardian-road keepers ninth asks (wave 41):
+	# the Chimecross core (tansy/puddle/barley/bramble) and the
+	# keepers (morel/wick/frost/cog) each give a ninth ask after
+	# their eighth, carrying the brazier stools, the cauldron
+	# hooks, the gate bench, the glove rack, the hearth shelf,
+	# the fog bell, the kettle and the lantern stand one
+	# neighbourly step further. Existing givers/materials/rewards
+	# only; no new quest fields (no save-format change); no old
+	# question settled; Chorlings free; every ask ends on
+	# light/home/warm.
+	"tansy_brazier_stool_lamp": {"giver": "tansy", "name": "A Low Lamp for the Brazier Stools", "kind": "bring", "target": "spark", "count": 5, "after": ["tansy_brazier_stool_cushions"], "coins": 190, "xp": 530, "reward": {"tonic": 3},
+		"ask": "The cushioned stools around the brazier hold apprentices through the second telling now, and the forge light still walks everyone home. Five Drumsparks for a low lamp at the stools' end, so mending can be seen to without crowding the fire — bells remember kind hands, and kind hands learn patience before the hammer, then rest warm."},
+	"puddle_cauldron_ladle_rest": {"giver": "puddle", "name": "A Ladle Rest by the Cup Hooks", "kind": "bring", "target": "bark", "count": 5, "after": ["puddle_cauldron_cup_hooks"], "coins": 200, "xp": 540, "reward": {"potion_blue": 3},
+		"ask": "Every rinsed cup hangs on its own hook now, and the stories still run longer than the ladlefuls. Five Rootbark for a ladle rest beneath the hooks, so the ladle waits warm and ready between pours — a brew judged by its bubbles deserves company, and nobody leaves before the lantern light walks them home."},
+	"barley_gate_bench_cushion": {"giver": "barley", "name": "A Cushion for the Gate Bench", "kind": "bring", "target": "feather", "count": 5, "after": ["barley_gate_lantern_bench"], "coins": 230, "xp": 570, "reward": {"potion_red": 3},
+		"ask": "Pickers rest on the warm bench below the gate lantern now, and muddy boots pause kinder for it. Five Gale Feathers to cushion the bench soft, so that pause is a gentle one even in frost — a keeper climbs careful, and the orchard should hold its warm light for guests as well as kin."},
+	"bramble_glove_warm_liners": {"giver": "bramble", "name": "Warm Liners for the Drying Rack", "kind": "bring", "target": "pith", "count": 5, "after": ["bramble_glove_drying_rack"], "coins": 230, "xp": 530, "reward": {"stew": 3},
+		"ask": "Gloves dry warm on the rack above the shelf now, folded once with thanks tucked in the cuff. Five Ember Pith to warm a row of spare liners beside them, so the next cold hands find kindness ready — late arrivals should find the light on, warm and a little like home."},
+	"morel_hearth_shelf_label_rail": {"giver": "morel", "name": "A Label Rail for the Hearth Shelf", "kind": "bring", "target": "bark", "count": 5, "after": ["morel_hearth_shelf_lamp"], "coins": 280, "xp": 650, "reward": {"tonic": 3},
+		"ask": "The small lamp at the shelf's end reads every label clear, and the steeping caps still glow brighter after rain, as they do. Five Rootbark for a label rail along the padded shelf, so no jar need be lifted into the cold to be known — gatherers take what is offered, never all of it, and the glow marks the path home."},
+	"wick_fog_bell_step_mat": {"giver": "wick", "name": "A Soft Mat on the Step Stones", "kind": "bring", "target": "feather", "count": 5, "after": ["wick_fog_bell_step_stones"], "coins": 250, "xp": 710, "reward": {"potion_blue": 3},
+		"ask": "Step stones carry walkers dry-footed to the fog bell now, and bell and lamp still agree about the path. Five Gale Feathers for a soft mat where the stones meet the door, so the last step in is a kind one — keep to the lanterns, listen for the bell, and the light will see you home."},
+	"frost_kettle_spoon_rest": {"giver": "frost", "name": "A Spoon Rest by the Mug Shelf", "kind": "bring", "target": "bark", "count": 5, "after": ["frost_kettle_mug_shelf"], "coins": 260, "xp": 790, "reward": {"tonic": 3},
+		"ask": "The warm mug shelf means the first pour lands in a warm cup, and the snow still keeps its own counsel. Five Rootbark for a spoon rest beside the kettle lamp, so the stirring spoon waits warm between teas — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
+	"cog_lantern_stand_reading_lamp": {"giver": "cog", "name": "A Reading Lamp for the Stand", "kind": "bring", "target": "spark", "count": 5, "after": ["cog_lantern_stand_shade_trim"], "coins": 440, "xp": 860, "reward": {"tonic": 3},
+		"ask": "The trimmed shade lets the second lamp fall gentle on the bench now, and visitors watch the tinkering without crowding the light. Five Drumsparks to kindle a small reading lamp at the stand's end, so fine work stays easy on kind eyes — free power is best shared warm, and a steady light makes for a safe walk home."},
 }
 
 ## The board offers these in turn, forever.

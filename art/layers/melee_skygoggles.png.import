@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/melee_skygoggles.png-88df819544f7d94a81872067
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

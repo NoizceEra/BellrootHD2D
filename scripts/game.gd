@@ -16,9 +16,14 @@ const Gamepad := preload("res://scripts/gamepad.gd")
 const Weather := preload("res://scripts/weather.gd")
 const Chorling := preload("res://scripts/chorling.gd")
 const ChorlingProfiles := preload("res://scripts/chorling_profiles.gd")
+const ChorlingGuide := preload("res://scripts/chorling_guide.gd")
+const ChorlingAbilities := preload("res://scripts/chorling_abilities.gd")
+const DrizzletPrologue := preload("res://scripts/drizzlet_prologue.gd")
+const CompanionSwap := preload("res://scripts/companion_swap.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
 const Murmur := preload("res://scripts/murmur.gd")
 const Town := preload("res://scripts/town.gd")
+const StaticBatch := preload("res://scripts/static_batch.gd")
 const Mastery := preload("res://scripts/mastery.gd")
 const Dungeon := preload("res://scripts/dungeon.gd")
 const Zones := preload("res://scripts/zones.gd")
@@ -39,6 +44,7 @@ const WorldPresence := preload("res://scripts/world_presence.gd")
 const SkySecrets := preload("res://scripts/sky_secrets.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
+const PlayerName := preload("res://scripts/player_name.gd")
 ## Saves from before the five callings.
 const OLD_CLASSES := {"priest": "bellstaff", "fire": "bellstaff", "archer": "bow", "lightning": "blades", "knight": "hammer", "earth": "hammer", "ice": "windhook"}
 
@@ -86,6 +92,9 @@ const ITEMS := [
 	{"id": "winch", "type": "winch", "pos": Vector3(9.8, 0, 21.6)},
 	{"id": "cache", "type": "cache", "pos": Vector3(40, 0, 43)},
 ]
+## Legacy square keep-clear points (main.gd scenery): the frog
+## recruits who stood here retired in backlog #52, but the square
+## stays open ground either way.
 const RECRUIT_SPOTS := [Vector3(-3.0, 0, 1.8), Vector3(2.6, 0, 3.0), Vector3(-0.2, 0, -2.4), Vector3(-3.2, 0, -2.2), Vector3(3.6, 0, 0.4), Vector3(-1.6, 0, 3.6), Vector3(1.4, 0, 4.4)]
 
 var world: Node3D
@@ -102,6 +111,11 @@ var boss: Node3D
 ## Story, inventory and world progress. Everything here is saved.
 var flags := {}
 var chorlings := {}
+## Session-only hear/show-map cooldowns (backlog #45); never saved.
+var chorling_ability_state := {}
+## Session-only map marker left by the last show-map ask; drawn by
+## minimap.gd, expires on its own, never saved.
+var chorling_map_marker := {}
 var town: Node
 var guardians := {}
 var item_nodes := {}
@@ -279,7 +293,7 @@ func setup(w: Node3D, p: Node3D) -> void:
 	update_world()
 
 static func fresh_flags() -> Dictionary:
-	return {"talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
+	return {"player_name": "", "talked": false, "kills": 0, "rain_bell": false, "wood": 0, "silver": 0, "dew": 0, "taken": [], "sluices": [],
 		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "bank": {}, "bank_chimes": 0, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false,
 		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {},
 		"inspected_sites": [], "restored_sites": [], "community_tiers": {},
@@ -293,8 +307,22 @@ func _item_node(it: Dictionary) -> Node3D:
 		"dew": [Color("ff6a9a"), Vector3(0.5, 0.5, 0.5), "Dewberry bush"], "sluice": [Color("a07a52"), Vector3(1.5, 1.0, 0.4), "Choked sluice"],
 		"winch": [Color("a0a0b0"), Vector3(0.4, 0.7, 0.4), "Winch"], "cache": [Color("7ac8ff"), Vector3(0.8, 0.45, 0.6), "Hidden spring"]}[it.type]
 	var model: String = {"wood": "logs", "silver": "silver_ore", "dew": "dewbush", "sluice": "sluice", "winch": "winch", "cache": "chest"}[it.type]
-	var prop: Node3D = (load("res://art/models/%s.glb" % model) as PackedScene).instantiate()
-	n.add_child(prop)
+	# Draw-call ratchet (opt 2026-12-19 02:45): raw multi-node GLB
+	# instances bypassed merged_prop_mesh — 10 gatherables were 117
+	# unculled surfaces (sluice alone 23). Join to one mesh per
+	# material (albedo-collapsed) and range-cull 58+6 like _prop;
+	# holder n still owns visible toggling. Fallback instantiates
+	# exactly as before if the join ever refuses a model.
+	var scene := load("res://art/models/%s.glb" % model) as PackedScene
+	var merged := StaticBatch.merged_prop_mesh(scene)
+	if merged != null:
+		var mi := MeshInstance3D.new()
+		mi.mesh = merged
+		mi.visibility_range_end = 58.0
+		mi.visibility_range_end_margin = 6.0
+		n.add_child(mi)
+	else:
+		n.add_child(scene.instantiate())
 	var shine := OmniLight3D.new()
 	shine.light_color = look[0]
 	shine.light_energy = 0.8
@@ -310,6 +338,8 @@ func _item_node(it: Dictionary) -> Node3D:
 	label.font_size = 30
 	label.outline_size = 10
 	label.pixel_size = 0.006
+	label.visibility_range_end = 58.0
+	label.visibility_range_end_margin = 6.0
 	label.position.y = look[1].y + (1.15 if it.type == "sluice" else 0.8)
 	n.add_child(label)
 	return n
@@ -434,9 +464,15 @@ func befriend() -> bool:
 	if id == "" or flags.dew < 1:
 		return false
 	var previous:Dictionary=flags.duplicate(true)
+	# Prologue join beat (backlog #2): Drizzlet's first Dewberry is a
+	# join scene, recorded in the same transaction so a failed save
+	# rolls back the Dewberry, the companion and the scene key together.
+	var prologue_join: bool = DrizzletPrologue.first_join(flags, id)
 	flags.dew -= 1
 	flags.chorlings.append(id)
 	flags.companion = id
+	if prologue_join:
+		flags.chests.append(DrizzletPrologue.KEY)
 	chorlings[id].act_cd=2.0
 	player.refresh_stats()
 	if not save_game():
@@ -444,7 +480,11 @@ func befriend() -> bool:
 		player.refresh_stats()
 		return _deny("Friendship could not be saved")
 	sfx.play("level")
-	hud.banner("%s joins you" % Data.CHORLINGS[id].name, Data.CHORLINGS[id].tip)
+	if prologue_join:
+		hud.banner(DrizzletPrologue.JOIN_BANNER, DrizzletPrologue.JOIN_BANNER_SUB)
+		hud.show_dialog(DrizzletPrologue.JOIN_TITLE, DrizzletPrologue.JOIN_LINE)
+	else:
+		hud.banner("%s joins you" % Data.CHORLINGS[id].name, Data.CHORLINGS[id].tip)
 	return true
 
 func select_chorling(id: String) -> bool:
@@ -465,15 +505,30 @@ func select_chorling(id: String) -> bool:
 		return _deny("Companion selection could not be saved")
 	sfx.play("ui")
 	hud.toast("Companion resting" if id == "" else "%s is following you" % Data.CHORLINGS[id].name)
+	if id != "":
+		# Chapter guide commentary (backlog #45): the road-friend who
+		# chose to walk with you says what it hears at this chapter.
+		# Read-only derivation from existing beat keys; toast above
+		# keeps its exact semantics.
+		hud.banner("%s walks with you" % Data.CHORLINGS[id].name,
+			ChorlingGuide.guide_line(id, ChorlingGuide.chapter_stage(flags)))
 	return true
 
 # Local service actions are disallowed in authoritative shared play and during combat.
 func living_service_allowed(npc:String)->bool:
 	return started and player.alive and not in_combat() and not dungeon.inside() and not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())) and player.global_position.distance_to(town.npc_position(npc))<=3.0
 
-## Native isolated preview only; never grant travel or shared progression.
+## Campaign session gate (C02 flip 2026-12-18): on web the Ch IV-V campaign
+## is live for solo play; native keeps the isolated QA preview exactly.
+## Never grant travel or progression while shared presence is active.
 func underroot_charter_preview()->bool:
-	if OS.has_feature("web") or not "--qa-underroot-charter" in OS.get_cmdline_user_args():return false
+	if OS.has_feature("web"):
+		# Live campaign: shared presence may be auto-connected on the
+		# surface; entering IV/V regions suspends it via the existing
+		# solo-region/map-change close in world_presence, and progress
+		# retention never depends on connection state.
+		return not (is_instance_valid(shared_presence) and shared_presence.qa_expedition)
+	if not "--qa-underroot-charter" in OS.get_cmdline_user_args():return false
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):return false
 	# Exact isolated save filename; never write this experimental state into a normal save.
@@ -590,7 +645,8 @@ const ACT=preload("res://scripts/underroot/next_act.gd")
 const ROADS=preload("res://scripts/underroot/roads.gd")
 var navigator:=preload("res://scripts/underroot/navigator.gd").new()
 func navigator_enabled()->bool:
-	return "--qa-underroot-navigator" in OS.get_cmdline_user_args() and underroot_route_allowed() and ROADS.ready(flags.get("underroot_act",{}),flags.get("underroot_unaa",{}))
+	if not OS.has_feature("web") and not "--qa-underroot-navigator" in OS.get_cmdline_user_args():return false
+	return underroot_route_allowed() and ROADS.ready(flags.get("underroot_act",{}),flags.get("underroot_unaa",{}))
 func navigator_zone()->String:
 	if not started or not is_instance_valid(player) or not player.alive or dungeon.inside() or Interiors.at(player.global_position)!="":return ""
 	var id:String=world.region_stream.destination(player.global_position)
@@ -656,7 +712,7 @@ func vault_choice_allowed()->bool:
 func vault_advance(step:String)->bool:
 	var site:=vault_site()
 	if site=="" or (step!=site and not (site=="custodian" and step in ACT.CHOICES)):return false
-	if "--qa-underroot-deep-combat" in OS.get_cmdline_user_args() and step in ["listen","relay","custodian"]:
+	if preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled() and step in ["listen","relay","custodian"]:
 		var required:=ACT.encounter(vault_stage())
 		if required!="" and not deep_progress.defeated.has(required):return false
 	var proposed:=ACT.propose(flags.get("underroot_act",{}),step,flags.get("underroot_unaa",{}))
@@ -692,7 +748,7 @@ func vault_interact()->void:
 			"custodian":hud.windows.open("unaa_preserve")
 	else:
 		var encounter:=ACT.encounter(vault_stage())
-		if "--qa-underroot-deep-combat" in OS.get_cmdline_user_args() and encounter!="" and not deep_progress.defeated.has(encounter):
+		if preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled() and encounter!="" and not deep_progress.defeated.has(encounter):
 			hud.toast("Resolve the chamber encounter first")
 		else:hud.toast(ACT.objective(vault_stage()))
 # Exterior chapter: private native preview; not part of shared Vault protocol.
@@ -818,7 +874,11 @@ func windgrass_interact()->bool:
 			hud.windows.open("campaign_epilogue")
 			return true
 	var chapter=preload("res://scripts/underroot/plains_chapter.gd")
-	hud.show_dialog(chapter.speaker(id),w.speech(id,flags) if id in chapter.records(flags) else chapter.blocked_line(flags))
+	var wind_line:String=w.speech(id,flags) if id in chapter.records(flags) else chapter.blocked_line(flags)
+	if id in chapter.records(flags):
+		var wind_depth:=ch45_talk_line(id)
+		if wind_depth!="":wind_line+=" "+wind_depth
+	hud.show_dialog(chapter.speaker(id),wind_line)
 	return true
 
 func exterior_services_allowed()->bool:
@@ -976,7 +1036,48 @@ func plains_civic_interact()->bool:
 			hud.toast("Rested at the road hearth")
 		"archive":
 			hud.show_dialog("Route Archive",preload("res://scripts/underroot/plains_settlement.gd").archive(flags))
-		_:hud.show_dialog(action.name,action.speech)
+		_:
+			var civic_line:String=action.speech
+			var civic_depth:=ch45_talk_line(str(action.get("key","")))
+			if civic_depth!="":civic_line+=" "+civic_depth
+			hud.show_dialog(action.name,civic_line)
+	return true
+
+## Solo-only neighbour talk for the Chapter V open-sky residents
+## (ch5_open_sky_neighbours), mirroring annex_vault_accord_talk:
+## shared sessions see the greeting only, state changes save or
+## roll back whole. Positions are clear of every story prompt, so
+## this never shadows a site, shrine, bench or travel gate.
+func open_sky_neighbour_id()->String:
+	if not started or not is_instance_valid(player) or not player.alive or in_combat() or dungeon.inside():return ""
+	var depth=preload("res://scripts/ch5_open_sky_neighbours.gd")
+	var plains=load("res://scripts/underroot/great_plains_story.gd")
+	var wind=load("res://scripts/underroot/windgrass_story.gd")
+	if plains_allowed() and plains.holds(player.global_position):
+		return depth.nearby(plains.ID,player.global_position-plains.CENTER)
+	if windgrass_allowed() and wind.holds(player.global_position):
+		return depth.nearby(wind.ID,player.global_position-wind.CENTER)
+	return ""
+
+func open_sky_talk()->bool:
+	var resident_id:=open_sky_neighbour_id()
+	if resident_id=="":return false
+	var depth=preload("res://scripts/ch5_open_sky_neighbours.gd")
+	var resident:Dictionary=depth.RESIDENTS[resident_id]
+	var line:String=resident.name+" — "+resident.role+": "+resident.speech
+	if not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())):
+		var before:Dictionary=flags.duplicate(true)
+		var result:Dictionary=depth.converse(flags,resident_id)
+		if result.changed:
+			if not save_game():
+				flags=before
+				hud.toast("The conversation could not be saved.")
+			else:
+				if result.testimony:
+					sfx.play("quest")
+					hud.toast("An oral history was recorded in your journal")
+				if str(result.line)!="":line+=" "+str(result.line)
+	hud.show_dialog(resident.name,line)
 	return true
 
 func plains_interact()->bool:
@@ -984,6 +1085,7 @@ func plains_interact()->bool:
 	if plains_civic_interact():return true
 	if exterior_service_interact():return true
 	if windgrass_interact():return true
+	if open_sky_talk():return true
 	var plains=load("res://scripts/underroot/great_plains_story.gd")
 	var pos:Vector3=player.global_position
 	if not plains.holds(pos):
@@ -1012,7 +1114,11 @@ func plains_interact()->bool:
 		if id=="fox_scout" and plains.first_contact(flags):
 			hud.toast("Final chapter — The Great Plains")
 	var chapter=preload("res://scripts/underroot/plains_chapter.gd")
-	hud.show_dialog(chapter.speaker(id),plains.speech(id,flags) if id in chapter.records(flags) else chapter.blocked_line(flags))
+	var plains_line:String=plains.speech(id,flags) if id in chapter.records(flags) else chapter.blocked_line(flags)
+	if id in chapter.records(flags):
+		var plains_depth:=ch45_talk_line(id)
+		if plains_depth!="":plains_line+=" "+plains_depth
+	hud.show_dialog(chapter.speaker(id),plains_line)
 	return true
 
 func plains_sync_exit()->void:
@@ -1127,7 +1233,24 @@ func underroot_workbench_allowed()->bool:
 	var catalog=preload("res://scripts/underroot/deep_catalog.gd")
 	var id:="underroot_accord"
 	return underroot_route_allowed() and started and player.alive and not in_combat() and routes.at(player.global_position)==id and catalog.site_at(id,player.global_position-routes.CENTERS[id])=="forge" and deep_progress.done.has("lantern_craft")
+## Save/load retention for Ch IV-V progress keys (C02 flip): keyed to the
+## campaign policy + story eligibility in the flags themselves, never to
+## the solo-session gate -- connecting to the shared world (or loading
+## while connected) must not erase campaign progress. Native flagless
+## still strips exactly as before; old web saves hold none of these keys
+## and simply start the charter fresh (no migration).
+func campaign_progress_retained(f:Dictionary)->Dictionary:
+	var on:bool=preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()
+	var plains=load("res://scripts/underroot/great_plains_story.gd")
+	var plains_on:bool=on and plains.eligible(f)
+	return {"campaign":on,
+		"roads":on and ROADS.ready(f.get("underroot_act",{}),f.get("underroot_unaa",{})),
+		"plains":plains_on,
+		"windgrass":on and load("res://scripts/underroot/windgrass_story.gd").eligible(f),
+		"exterior":on and load("res://scripts/underroot/exterior_story.gd").eligible("briarwood_commons",f),
+		"services":plains_on and plains.first_contact(f)}
 func underroot_persistence_enabled()->bool:
+	if OS.has_feature("web"):return preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()
 	return "--qa-underroot-persistence" in OS.get_cmdline_user_args() and underroot_route_allowed()
 func underroot_checkpoint()->bool:
 	if not underroot_persistence_enabled() or not underroot_workbench_allowed():return false
@@ -1157,7 +1280,7 @@ func dripglass_enabled()->bool:
 	return not OS.has_feature("web") and "--regional-exclusive-preview" in args and "--qa-underroot-deep-combat" in args and underroot_route_allowed() and (ResourceLoader.exists(DRIPGLASS_ART,"Texture2D") or "--qa-dripglass-allow-placeholder" in args)
 func spawn_deep_foes(id:String,group:Node3D)->void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return
-	if not underroot_route_allowed() or not "--qa-underroot-deep-combat" in OS.get_cmdline_user_args():return
+	if not underroot_route_allowed() or not preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled():return
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var roster:Dictionary={"underroot_lumenwater":{"bonewatch":Vector3(-9,0,4),"root_husk":Vector3(9,0,4),"sporeling":Vector3(-14,0,-3),"root_crawler":Vector3(14,0,-4),"lantern_moth":Vector3(2,0,8)},"underroot_archive":{"brass_revenant":Vector3(8,0,-3)}}
 	if id==DRIPGLASS_REGION and dripglass_enabled():
@@ -1249,6 +1372,31 @@ func underroot_sync_companion_views()->void:
 		model.add_child(label)
 		label.position.y=2.0
 
+## Solo-only neighbour talk for the Accord/Annex/Vault residents
+## (ch4_annex_vault_accord_depth), mirroring the Lumenwater/Brass
+## block in underroot_interact: shared sessions see the greeting
+## only, state changes save or roll back whole.
+func annex_vault_accord_talk(id:String,local:Vector3)->bool:
+	var depth=preload("res://scripts/ch4_annex_vault_accord_depth.gd")
+	var resident_id:=depth.nearby(id,local)
+	if resident_id=="":return false
+	var resident:Dictionary=depth.RESIDENTS[resident_id]
+	var line:String=resident.name+" — "+resident.role+": "+resident.speech
+	if not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())):
+		var before:Dictionary=flags.duplicate(true)
+		var result:Dictionary=depth.converse(flags,resident_id)
+		if result.changed:
+			if not save_game():
+				flags=before
+				hud.toast("The conversation could not be saved.")
+			else:
+				if result.testimony:
+					sfx.play("quest")
+					hud.toast("An oral history was recorded in your journal")
+				if str(result.line)!="":line+=" "+str(result.line)
+	hud.show_dialog(resident.name,line)
+	return true
+
 func underroot_interact()->bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	if plains_interact():return true
@@ -1268,7 +1416,8 @@ func underroot_interact()->bool:
 		underroot_route(target_id)
 		return true
 	if id==ACT.REGION:
-		if ACT.rest_at(player.global_position-routes.CENTERS[id]):vault_rest()
+		if annex_vault_accord_talk(id,player.global_position-routes.CENTERS[id]):pass
+		elif ACT.rest_at(player.global_position-routes.CENTERS[id]):vault_rest()
 		else:vault_interact()
 	elif id==routes.IDS[1]:
 		var refuge=preload("res://scripts/underroot/refuge.gd")
@@ -1284,9 +1433,13 @@ func underroot_interact()->bool:
 		var life=preload("res://scripts/underroot/refuge_life.gd")
 		var resident:=life.nearby(player.global_position-routes.CENTERS[id],refuge_shift,refuge_shift_timer)
 		if resident=="provisions":
+			var provision_line:=ch45_talk_line(resident)
+			if provision_line!="":hud.toast(provision_line)
 			hud.windows.open("underroot_provisions")
 		elif resident!="":
 			var line:String=life.PEOPLE[resident].speech
+			var depth_line:=ch45_talk_line(resident)
+			if depth_line!="":line+=" "+depth_line
 			for care in deep_progress.CARE:
 				if deep_progress.CARE[care].resident==resident and underroot_steward_allowed(care):
 					line+=" | Optional stewardship available in Journal > Expeditions."
@@ -1315,6 +1468,28 @@ func underroot_interact()->bool:
 						note+=" | Survey lead: "+str(clue.name)+". "+str(clue.description)
 					hud.show_dialog(field.RECORDS[record].name,note)
 					return true
+		if id in ["underroot_lumenwater","underroot_archive"]:
+			var depth=preload("res://scripts/ch4_lumen_brass_depth.gd")
+			var resident_id:=depth.nearby(id,player.global_position-routes.CENTERS[id])
+			if resident_id!="":
+				var resident:Dictionary=depth.RESIDENTS[resident_id]
+				var line:String=resident.name+" — "+resident.role+": "+resident.speech
+				if not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())):
+					var before:Dictionary=flags.duplicate(true)
+					var result:Dictionary=depth.converse(flags,resident_id)
+					if result.changed:
+						if not save_game():
+							flags=before
+							hud.toast("The conversation could not be saved.")
+						else:
+							if result.testimony:
+								sfx.play("quest")
+								hud.toast("An oral history was recorded in your journal")
+							if str(result.line)!="":line+=" "+str(result.line)
+				hud.show_dialog(resident.name,line)
+				return true
+		if id in ["underroot_accord","underroot_annex"]:
+			if annex_vault_accord_talk(id,player.global_position-routes.CENTERS[id]):return true
 		var site:=catalog.site_at(id,player.global_position-routes.CENTERS[id])
 		if site!="":
 			if site=="machine" and unaa_interact_machine():return true
@@ -1407,6 +1582,31 @@ func swap_chorling() -> void:
 		return
 	select_chorling(own[(own.find(flags.companion) + 1) % own.size()])
 
+## Hear / show-map (backlog #45): ask the Chorling walking with
+## you what it hears nearby; it points at the map, too. Text
+## only — no gates, no rewards, cooldown is session-only state
+## (chorling_ability_state), never written to flags or the save.
+func use_chorling_ability() -> bool:
+	if input_locked():
+		return false
+	var id: String = flags.companion
+	if id == "" or not id in flags.chorlings or not chorlings.has(id) or not player.alive:
+		return _deny("Choose a companion first")
+	var result := ChorlingAbilities.use(chorling_ability_state, id, flags,
+		Time.get_ticks_msec() / 1000.0)
+	chorling_ability_state = result.state
+	if not result.ok:
+		return _deny(str(result.hear))
+	chorling_map_marker = result.marker
+	sfx.play("ui")
+	hud.banner("%s listens" % Data.CHORLINGS[id].name,
+		"%s\n%s\n%s" % [result.hear, result.map,
+			ChorlingAbilities.compass_line(result.marker,
+				player.global_position)])
+	if not hud.bigmap.visible:
+		hud.toggle_map()
+	return true
+
 func chorling_bonus(key: String) -> float:
 	return ChorlingProfiles.bonus(flags, key)
 
@@ -1469,6 +1669,12 @@ func _label3d(at: Vector3, text: String, c: Color) -> void:
 	l.outline_size = 10
 	l.pixel_size = 0.006
 	l.position = at
+	# Draw ratchet 2026-12-19: building/dungeon/bell signs drew at any
+	# distance (73 far-unculled Label3D at the orchard spot, the largest
+	# remaining far family). Same 58 m + 6 m fade as scenery landmarks;
+	# 36 pt at pixel_size 0.006 is unreadable well before that.
+	l.visibility_range_end = 58.0
+	l.visibility_range_end_margin = 6.0
 	world.add_child(l)
 
 static func zone_at(p: Vector3) -> String:
@@ -1603,6 +1809,7 @@ const PlainsWatch=preload("res://scripts/underroot/plains_watch.gd")
 var plains_watch_actors:Dictionary={}
 
 func plains_watch_enabled()->bool:
+	if OS.has_feature("web"):return plains_allowed() and not "--regional-exclusive-preview" in OS.get_cmdline_user_args()
 	if not exterior_resume_profile() or not plains_allowed() or "--regional-exclusive-preview" in OS.get_cmdline_user_args():return false
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or save_path.get_base_dir().simplify_path().replace("\\","/")!=scratch.simplify_path().replace("\\","/"):return false
@@ -1713,22 +1920,57 @@ func _spawn(kind: String, at: Vector3, lvl: int, art:String="") -> Node3D:
 	enemies.append(e)
 	return e
 
-## Every class the player did not pick waits in the square to be recruited.
+## Species companions only (backlog #52): all five exist now
+## (Orra/Rook/Rowan/Marl/Vega), so the old frog-calling recruits
+## retire from the square, per the story bible's owner-confirmed
+## party rules. Each companion waits at their home once their ask
+## is promised; one companion slot for all of them, plus the
+## Chorling, who never counts against it. The five callings stay
+## exactly what they always were: the hero's own starting kits.
 func _make_allies() -> void:
 	for a in allies:
 		a.queue_free()
 	allies.clear()
-	var i := 0
-	for id in Data.CLASSES:
-		if id == player.class_id:
-			continue
+	for id in Data.COMPANIONS:
 		var a := Ally.new()
 		a.game = self
 		a.process_mode = Node.PROCESS_MODE_PAUSABLE
 		world.add_child(a)
-		a.init(id, RECRUIT_SPOTS[i])
+		a.init(id, Data.COMPANIONS[id].home)
 		allies.append(a)
-		i += 1
+
+## The one companion walking with the hero, or null.
+func current_companion() -> Node:
+	for a in allies:
+		if a.recruited:
+			return a
+	return null
+
+## A companion can be met/swapped only once their gate flag is set.
+func companion_available(a: Node) -> bool:
+	var gate: String = Data.companion_def(a.class_id).get("gate", "")
+	return a.recruited or gate.is_empty() or gate in flags.get("chests", [])
+
+## Party of two: keep the first saved companion, the rest wait at
+## home. Nothing is lost from an old, bigger party.
+func _trim_party() -> void:
+	var kept := false
+	for a in allies:
+		if a.recruited and kept:
+			a.recruited = false
+			a.global_position = a.home
+		elif a.recruited:
+			kept = true
+
+## Player-chosen frog name, saved in flags; old saves fall back.
+func hero_name() -> String:
+	return PlayerName.display(flags.get("player_name", ""))
+
+func set_player_name(raw: String) -> String:
+	var problem := PlayerName.problem(raw)
+	if problem == "":
+		flags.player_name = PlayerName.clean(raw)
+	return problem
 
 func choose_class(id: String) -> void:
 	player.set_class(id)
@@ -1739,13 +1981,13 @@ func choose_class(id: String) -> void:
 	started = true
 	hud.close_menus()
 	hud.rebuild_hotbar()
-	say("You are %s, the %s." % [player.title, Data.CLASSES[id].title])
+	say("You are %s, the %s." % [hero_name(), Data.CLASSES[id].title])
 	# Connect presence to the actual game world after character selection.
 	# The optional isolated training-room prototype remains developer-only (F8).
 	if shared_presence != null:
 		shared_presence.activate()
 
-func new_game(id: String) -> void:
+func new_game(id: String, chosen_name: String = "") -> void:
 	plains_watch_clear()
 	navigator.reset()
 	refuge_shift=0
@@ -1755,6 +1997,8 @@ func new_game(id: String) -> void:
 	player.level = 1
 	player.xp = 0
 	flags = fresh_flags()
+	if chosen_name != "":
+		set_player_name(chosen_name)
 	waystones = ["Chimecross"]
 	player.builds = {}
 	player.charged = false
@@ -1790,6 +2034,16 @@ func ensure_gear() -> void:
 		if not flags.gear.has(slot):
 			flags.gear[slot] = "%s_%s0" % [slot.left(1), b.get(slot, kit[slot])]
 		b.erase(slot)
+	# Unknown gear ids (corrupt save, or an item this client predates) are
+	# dereferenced unguarded by stat/bonus reads; drop them so the slot
+	# falls back to the calling's starting piece instead of erroring on
+	# every refresh and re-saving the corruption.
+	for slot in flags.gear.keys():
+		if not Items.ITEMS.has(flags.gear[slot]):
+			flags.gear.erase(slot)
+	for slot in ["weapon", "armour"]:
+		if not flags.gear.has(slot):
+			flags.gear[slot] = "%s_%s0" % [slot.left(1), kit[slot]]
 	for key in ["outfit", "hat"]:
 		var allowed: Dictionary = Look.OUTFITS if key == "outfit" else Look.HATS.merged(Look.SET_HATS)
 		if flags.look.has(key) and not allowed.has(flags.look[key]):
@@ -1932,6 +2186,7 @@ func _become(r: Dictionary, fresh: bool) -> void:
 		a.recruited = a.class_id in party
 		if a.recruited:
 			a.global_position = player.global_position + Vector3(-1.5, 0, 0.5)
+	_trim_party()
 	_reslot()
 	hud.portrait.texture = Hero.portrait(player.look_id())
 	save_game()
@@ -2241,9 +2496,19 @@ func quest_info() -> Array:
 		var id:String=exterior.at(player.global_position)
 		if id!="" and exterior_allowed(id):return exterior.goal(flags,id)
 		if wind.holds(player.global_position) and windgrass_allowed():
+			var waystation_objective:Array=preload("res://scripts/plains_waystation_lantern.gd").objective(flags)
+			if not waystation_objective.is_empty():return waystation_objective
 			if exterior_allowed(exterior.ids()[0]):return ["Beyond the Plains","Follow the road into Briarwood Commons",wind.CENTER+Vector3(45,0,0)]
 			return ["Chapter V — The Great Plains",wind.objective(flags),wind.goal(flags)]
 		if plains.holds(player.global_position):
+			var court_objective:Array=preload("res://scripts/plains_court_proof.gd").objective(flags)
+			if not court_objective.is_empty():return court_objective
+			var rowan_objective:Array=preload("res://scripts/plains_rowan_companion.gd").objective(flags)
+			if not rowan_objective.is_empty():return rowan_objective
+			var bridge_objective:Array=preload("res://scripts/plains_bridge_defence.gd").objective(flags)
+			if not bridge_objective.is_empty():return bridge_objective
+			var wren_objective:Array=preload("res://scripts/chimecross_wren_letter.gd").objective(flags)
+			if not wren_objective.is_empty():return wren_objective
 			if windgrass_allowed():return ["Chapter V — The Great Plains","Follow the road into Windgrass Reach",wind.FRONTIER_EXIT]
 			return ["Chapter V — The Great Plains",plains.objective(flags),plains.goal(flags)]
 		var region:=preload("res://scripts/underroot/routes.gd").at(player.global_position)
@@ -2289,6 +2554,44 @@ func quest_info() -> Array:
 						return ["A Crossing That Holds", "Gather Rootbark %d/4 from Root Wardens; elder variants guarantee two." % Items.count(f,"bark"), Vector3(34,0,15)]
 					return ["A Crossing That Holds", "Bring four Rootbark to Mina and brace the lantern crossing.", Items.NPCS["lantern-keeper"].at]
 				"complete":
+					var pebble_objective:Array=preload("res://scripts/pebble_return.gd").objective(f)
+					if not pebble_objective.is_empty() and preload("res://scripts/pebble_return.gd").stage(f)!="returned":return pebble_objective
+					if Willowmere.holds(player.global_position):
+						var arrival_objective:Array=preload("res://scripts/willowmere_arrival.gd").objective(f)
+						if not arrival_objective.is_empty():return arrival_objective
+						var chorus_objective:Array=preload("res://scripts/willowmere_chorus.gd").objective(f)
+						if not chorus_objective.is_empty():return chorus_objective
+					if Cloudgrove.holds(player.global_position) and Cloudgrove.walkable(player.global_position.x,player.global_position.z):
+						var skyway_objective:Array=preload("res://scripts/cloudgrove_skyway.gd").objective(f)
+						if not skyway_objective.is_empty():return skyway_objective
+						var seal_objective:Array=preload("res://scripts/cloudgrove_seal_wayfinder.gd").objective(f)
+						if not seal_objective.is_empty():return seal_objective
+						var rat_post_objective:Array=preload("res://scripts/lebellia_rat_post.gd").objective(f)
+						if not rat_post_objective.is_empty():return rat_post_objective
+						var rook_objective:Array=preload("res://scripts/lebellia_rook.gd").objective(f)
+						if not rook_objective.is_empty():return rook_objective
+					var northwatch_objective:Array=preload("res://scripts/lebellia_northwatch.gd").objective(f)
+					if not northwatch_objective.is_empty():return northwatch_objective
+					var lift_objective:Array=preload("res://scripts/lebellia_underroot_lift.gd").objective(f)
+					if not lift_objective.is_empty():return lift_objective
+					var marl_objective:Array=preload("res://scripts/rootside_marl_records.gd").objective(f)
+					if not marl_objective.is_empty():return marl_objective
+					var hushbell_objective:Array=preload("res://scripts/underroot_hushbell.gd").objective(f)
+					if not hushbell_objective.is_empty():return hushbell_objective
+					var schools_objective:Array=preload("res://scripts/underroot_two_schools.gd").objective(f)
+					if not schools_objective.is_empty():return schools_objective
+					var chalk_objective:Array=preload("res://scripts/underroot_chalk_hand.gd").objective(f)
+					if not chalk_objective.is_empty():return chalk_objective
+					var survey_objective:Array=preload("res://scripts/underroot_survey_note.gd").objective(f)
+					if not survey_objective.is_empty():return survey_objective
+					var vault_objective:Array=preload("res://scripts/underroot_lantern_vault.gd").objective(f)
+					if not vault_objective.is_empty():return vault_objective
+					var hob_objective:Array=preload("res://scripts/underroot_hob_wickerby.gd").objective(f)
+					if not hob_objective.is_empty():return hob_objective
+					var unaa_wakes_objective:Array=preload("res://scripts/underroot_unaa_wakes.gd").objective(f)
+					if not unaa_wakes_objective.is_empty():return unaa_wakes_objective
+					var lift_up_objective:Array=preload("res://scripts/underroot_lift_up.gd").objective(f)
+					if not lift_up_objective.is_empty():return lift_up_objective
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
@@ -2298,6 +2601,14 @@ func quest_info() -> Array:
 		return ["Homecoming", "Return to Elder Wren", villager.position]
 	if not f.talked:
 		return ["The Stopped Wheel", "Talk to Elder Wren", villager.position]
+	var parcel_objective:Array=preload("res://scripts/prologue_parcel.gd").objective(f)
+	if not parcel_objective.is_empty():return parcel_objective
+	var ferry_objective:Array=preload("res://scripts/prologue_ferry_bell.gd").objective(f)
+	if not ferry_objective.is_empty():return ferry_objective
+	var cup_objective:Array=preload("res://scripts/prologue_second_cup.gd").objective(f)
+	if not cup_objective.is_empty():return cup_objective
+	var dawn_objective:Array=preload("res://scripts/prologue_dawn_tending.gd").objective(f)
+	if not dawn_objective.is_empty():return dawn_objective
 	if f.kills < 4:
 		return ["Into the Boughs", "Calm restless creatures  %d/4" % f.kills, Vector3(15, 0, 0)]
 	if not f.rain_bell:
@@ -2371,13 +2682,18 @@ func nearby_prompt() -> String:
 				if player.global_position.distance_to(wind.ARRIVAL)<=1.8:return "[E]  Return to Outer Watch"
 				var contact:String=wind.at_site(player.global_position)
 				if contact!="":return "[E]  Speak to "+preload("res://scripts/underroot/plains_chapter.gd").speaker(contact)
+				var neighbour:String=open_sky_neighbour_id()
+				if neighbour!="":return "[E]  Speak to "+str(preload("res://scripts/ch5_open_sky_neighbours.gd").RESIDENTS[neighbour].name)
 				return ""
 		if player.global_position.distance_to(plains.VAULT_EXIT)<=1.8:return "[E]  Beyond the World Tree"
 		if plains.holds(player.global_position):
 			if player.global_position.distance_to(plains.ARRIVAL)<=1.8:return "[E]  Return to Lantern Vault"
 			var site:String=plains.at_site(player.global_position)
 			if site!="":return "[E]  Speak to "+preload("res://scripts/underroot/plains_chapter.gd").speaker(site)
-			return ""
+			var neighbour:String=open_sky_neighbour_id()
+			if neighbour!="":return "[E]  Speak to "+str(preload("res://scripts/ch5_open_sky_neighbours.gd").RESIDENTS[neighbour].name)
+			# No plains site here: fall through so Chapter V story
+			# beats and companion recruiting (Rowan) can prompt.
 	var lead:=navigator_lead()
 	if lead!="":return "[E]  Preserve "+ROADS.RECORDS[lead].title
 	if underroot_route_allowed():
@@ -2402,6 +2718,88 @@ func nearby_prompt() -> String:
 	if festival_prompt!="":return festival_prompt
 	var garden_prompt:String=preload("res://scripts/hamlet_gardens.gd").prompt(self)
 	if garden_prompt!="":return garden_prompt
+	var parcel_prompt:String=preload("res://scripts/prologue_parcel.gd").prompt(self)
+	if parcel_prompt!="":return parcel_prompt
+	var pebble_prompt:String=preload("res://scripts/pebble_return.gd").prompt(self)
+	if pebble_prompt!="":return pebble_prompt
+	var ferry_prompt:String=preload("res://scripts/prologue_ferry_bell.gd").prompt(self)
+	if ferry_prompt!="":return ferry_prompt
+	var cup_prompt:String=preload("res://scripts/prologue_second_cup.gd").prompt(self)
+	if cup_prompt!="":return cup_prompt
+	var dawn_prompt:String=preload("res://scripts/prologue_dawn_tending.gd").prompt(self)
+	if dawn_prompt!="":return dawn_prompt
+	var fogwood_prompt:String=preload("res://scripts/fogwood_clues.gd").prompt(self)
+	if fogwood_prompt!="":return fogwood_prompt
+	var shrine_prompt:String=preload("res://scripts/guardian_shrines.gd").prompt(self)
+	if shrine_prompt!="":return shrine_prompt
+	var mailbox_prompt:String=preload("res://scripts/inn_mailbox.gd").prompt(self)
+	if mailbox_prompt!="":return mailbox_prompt
+	var picture_book_prompt:String=preload("res://scripts/picture_book.gd").prompt(self)
+	if picture_book_prompt!="":return picture_book_prompt
+	var tansy_prompt:String=preload("res://scripts/tansy_rain_return.gd").prompt(self)
+	if tansy_prompt!="":return tansy_prompt
+	var mina_prompt:String=preload("res://scripts/mina_resonance.gd").prompt(self)
+	if mina_prompt!="":return mina_prompt
+	var arrival_prompt:String=preload("res://scripts/willowmere_arrival.gd").prompt(self)
+	if arrival_prompt!="":return arrival_prompt
+	var chorus_prompt:String=preload("res://scripts/willowmere_chorus.gd").prompt(self)
+	if chorus_prompt!="":return chorus_prompt
+	var skyway_prompt:String=preload("res://scripts/cloudgrove_skyway.gd").prompt(self)
+	if skyway_prompt!="":return skyway_prompt
+	var seal_prompt:String=preload("res://scripts/cloudgrove_seal_wayfinder.gd").prompt(self)
+	if seal_prompt!="":return seal_prompt
+	var witness_prompt:String=preload("res://scripts/witness_amber_glasswater.gd").prompt(self)
+	if witness_prompt!="":return witness_prompt
+	var witness2_prompt:String=preload("res://scripts/witness_ember_star_silent.gd").prompt(self)
+	if witness2_prompt!="":return witness2_prompt
+	var frog_prompt:String=preload("res://scripts/lantern_frog_travellers.gd").prompt(self)
+	if frog_prompt!="":return frog_prompt
+	var aftermath_prompt:String=preload("res://scripts/cloudgrove_aftermath.gd").prompt(self)
+	if aftermath_prompt!="":return aftermath_prompt
+	var orra_prompt:String=preload("res://scripts/orra_ask.gd").prompt(self)
+	if orra_prompt!="":return orra_prompt
+	var petition_prompt:String=preload("res://scripts/lebellia_petition.gd").prompt(self)
+	if petition_prompt!="":return petition_prompt
+	var hearing_prompt:String=preload("res://scripts/lebellia_hearing.gd").prompt(self)
+	if hearing_prompt!="":return hearing_prompt
+	var ledger_prompt:String=preload("res://scripts/lebellia_ledger.gd").prompt(self)
+	if ledger_prompt!="":return ledger_prompt
+	var rat_post_prompt:String=preload("res://scripts/lebellia_rat_post.gd").prompt(self)
+	if rat_post_prompt!="":return rat_post_prompt
+	var rook_prompt:String=preload("res://scripts/lebellia_rook.gd").prompt(self)
+	if rook_prompt!="":return rook_prompt
+	var northwatch_prompt:String=preload("res://scripts/lebellia_northwatch.gd").prompt(self)
+	if northwatch_prompt!="":return northwatch_prompt
+	var lift_prompt:String=preload("res://scripts/lebellia_underroot_lift.gd").prompt(self)
+	if lift_prompt!="":return lift_prompt
+	var marl_prompt:String=preload("res://scripts/rootside_marl_records.gd").prompt(self)
+	if marl_prompt!="":return marl_prompt
+	var hushbell_prompt:String=preload("res://scripts/underroot_hushbell.gd").prompt(self)
+	if hushbell_prompt!="":return hushbell_prompt
+	var schools_prompt:String=preload("res://scripts/underroot_two_schools.gd").prompt(self)
+	if schools_prompt!="":return schools_prompt
+	var chalk_prompt:String=preload("res://scripts/underroot_chalk_hand.gd").prompt(self)
+	if chalk_prompt!="":return chalk_prompt
+	var survey_prompt:String=preload("res://scripts/underroot_survey_note.gd").prompt(self)
+	if survey_prompt!="":return survey_prompt
+	var vault_prompt:String=preload("res://scripts/underroot_lantern_vault.gd").prompt(self)
+	if vault_prompt!="":return vault_prompt
+	var hob_prompt:String=preload("res://scripts/underroot_hob_wickerby.gd").prompt(self)
+	if hob_prompt!="":return hob_prompt
+	var waystation_prompt:String=preload("res://scripts/plains_waystation_lantern.gd").prompt(self)
+	if waystation_prompt!="":return waystation_prompt
+	var unaa_wakes_prompt:String=preload("res://scripts/underroot_unaa_wakes.gd").prompt(self)
+	if unaa_wakes_prompt!="":return unaa_wakes_prompt
+	var court_prompt:String=preload("res://scripts/plains_court_proof.gd").prompt(self)
+	if court_prompt!="":return court_prompt
+	var rowan_prompt:String=preload("res://scripts/plains_rowan_companion.gd").prompt(self)
+	if rowan_prompt!="":return rowan_prompt
+	var bridge_prompt:String=preload("res://scripts/plains_bridge_defence.gd").prompt(self)
+	if bridge_prompt!="":return bridge_prompt
+	var wren_prompt:String=preload("res://scripts/chimecross_wren_letter.gd").prompt(self)
+	if wren_prompt!="":return wren_prompt
+	var lift_up_prompt:String=preload("res://scripts/underroot_lift_up.gd").prompt(self)
+	if lift_up_prompt!="":return lift_up_prompt
 	var caravan_prompt:String=preload("res://scripts/hinterland_merchants.gd").prompt(self)
 	if caravan_prompt!="":return caravan_prompt
 	var wayside_prompt:String=preload("res://scripts/wayside_voices.gd").prompt(self)
@@ -2429,7 +2827,10 @@ func nearby_prompt() -> String:
 	if _wren_priority():return "[E]  Talk to Elder Wren"
 	var wild := wild_chorling()
 	if wild != "":
-		return "[E]  Offer a Dewberry" if flags.dew > 0 else "The %s sniffs for a Dewberry" % Data.CHORLINGS[wild].name
+		if flags.dew <= 0:
+			return "The %s sniffs for a Dewberry" % Data.CHORLINGS[wild].name
+		# Name the starting companion's first offer; others stay generic.
+		return "[E]  Offer a Dewberry to Drizzlet" if DrizzletPrologue.first_join(flags, wild) else "[E]  Offer a Dewberry"
 	if WorldMoments.near_marsh_record(player.global_position, flags):
 		return "[E]  Examine the Reedmark Tally"
 	if WorldMoments.near_marsh_reply(player.global_position, flags):
@@ -2456,13 +2857,16 @@ func nearby_prompt() -> String:
 		var work: Dictionary = WorldMoments.EVENTS[gathering]
 		return "[E]  %s (%d %s)" % [work.name, int(work.cost), Items.ITEMS[work.item].name]
 	for a in allies:
-		if a.global_position.distance_to(player.global_position) < 1.8:
-			var c: Dictionary = Data.CLASSES[a.class_id]
+		if a.global_position.distance_to(player.global_position) < 1.8 and companion_available(a):
+			var c: Dictionary = Data.companion_def(a.class_id)
 			if a.recruited:
-				if player.global_position.x <= 6.0:
-					return "[E]  Dismiss %s" % a.title
+				if player.global_position.distance_to(a.home) <= 6.0:
+					return "[E]  %s waits here" % a.title
 				continue
-			return "[E]  Recruit %s the %s (%s)" % [a.title, c.title, c.role] if party_count() < Data.PARTY_SIZE else "Party full (%d)" % Data.PARTY_SIZE
+			var current: Node = current_companion()
+			if current == null:
+				return "[E]  Walk with %s the %s (%s)" % [a.title, c.title, c.role]
+			return "[E]  Swap: %s walks, %s waits" % [a.title, current.title]
 	if villager.global_position.distance_to(player.global_position) < 2.2:
 		return "[E]  Talk to Elder Wren"
 	if town.nearby() != "":
@@ -2472,6 +2876,61 @@ func nearby_prompt() -> String:
 	if Interiors.prompt(self) != "":
 		return Interiors.prompt(self)
 	return ""
+
+## Recruit/swap/dismiss the one companion. Runs before town NPCs
+## so E always does what the prompt says (prompt lists allies first).
+func _ally_interact() -> bool:
+	var wren_near: bool = villager.global_position.distance_to(player.global_position) <= 2.2
+	for a in allies:
+		if a.global_position.distance_to(player.global_position) < 1.8 and companion_available(a):
+			if ally_target() != null:
+				_deny("Not mid-fight. Companions swap in a safe place.")
+				return true
+			var current: Node = current_companion()
+			var swapping: bool = not a.recruited and current != null and CompanionSwap.is_swap(current.class_id, a.class_id)
+			var dismissing: bool = a.recruited and player.global_position.distance_to(a.home) <= 6.0 and not wren_near
+			if a.recruited and not dismissing:
+				continue
+			# Transactional (backlog #46): snapshot everyone the swap
+			# touches so a failed save rolls the whole arrangement
+			# back -- nobody half-moves, nobody is lost.
+			var first_swap: bool = swapping and not CompanionSwap.explained(flags)
+			var before: Array = []
+			for who in ([a, current] if swapping else [a]):
+				before.append([who, who.recruited, who.global_position, who.hp])
+			var chests_before: Array = flags.chests.duplicate()
+			if swapping:
+				current.recruited = false
+				current.global_position = current.home
+				if first_swap:
+					flags.chests.append(CompanionSwap.KEY)
+			if not a.recruited:
+				a.recruited = true
+				a.hp = a.max_hp
+			else:
+				a.recruited = false
+				a.global_position = a.home
+			_reslot()
+			if not save_game():
+				for row in before:
+					row[0].recruited = row[1]
+					row[0].global_position = row[2]
+					row[0].hp = row[3]
+				flags.chests = chests_before
+				_reslot()
+				_deny("That could not be saved -- nobody has moved.")
+				return true
+			sfx.play("quest")
+			if swapping:
+				hud.banner(CompanionSwap.banner_title(a.title), CompanionSwap.banner_sub(current.title))
+				hud.show_dialog(current.title, CompanionSwap.farewell_line(current.title, a.title, first_swap))
+			elif dismissing:
+				hud.banner("%s waits here" % a.title, "By the home lantern -- ask anytime and they will walk again")
+				hud.show_dialog(a.title, CompanionSwap.waiting_line(a.title))
+			else:
+				say("%s walks with you now. Party of two, plus management." % a.title)
+			return true
+	return false
 
 func interact() -> void:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
@@ -2501,9 +2960,50 @@ func interact() -> void:
 	if lead!="":
 		navigator_record(lead)
 		return
+	if preload("res://scripts/plains_court_proof.gd").interact(self):return
+	if preload("res://scripts/plains_rowan_companion.gd").interact(self):return
+	if preload("res://scripts/plains_bridge_defence.gd").interact(self):return
+	if preload("res://scripts/chimecross_wren_letter.gd").interact(self):return
+	if preload("res://scripts/plains_waystation_lantern.gd").interact(self):return
 	if underroot_interact():return
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
+	if preload("res://scripts/prologue_parcel.gd").interact(self):return
+	if preload("res://scripts/pebble_return.gd").interact(self):return
+	if preload("res://scripts/prologue_ferry_bell.gd").interact(self):return
+	if preload("res://scripts/prologue_second_cup.gd").interact(self):return
+	if preload("res://scripts/prologue_dawn_tending.gd").interact(self):return
+	if preload("res://scripts/fogwood_clues.gd").interact(self):return
+	if preload("res://scripts/guardian_shrines.gd").interact(self):return
+	if preload("res://scripts/inn_mailbox.gd").interact(self):return
+	if preload("res://scripts/picture_book.gd").interact(self):return
+	if preload("res://scripts/tansy_rain_return.gd").interact(self):return
+	if preload("res://scripts/mina_resonance.gd").interact(self):return
+	if preload("res://scripts/willowmere_arrival.gd").interact(self):return
+	if preload("res://scripts/willowmere_chorus.gd").interact(self):return
+	if preload("res://scripts/cloudgrove_skyway.gd").interact(self):return
+	if preload("res://scripts/cloudgrove_seal_wayfinder.gd").interact(self):return
+	if preload("res://scripts/witness_amber_glasswater.gd").interact(self):return
+	if preload("res://scripts/witness_ember_star_silent.gd").interact(self):return
+	if preload("res://scripts/lantern_frog_travellers.gd").interact(self):return
+	if preload("res://scripts/cloudgrove_aftermath.gd").interact(self):return
+	if preload("res://scripts/orra_ask.gd").interact(self):return
+	if preload("res://scripts/lebellia_petition.gd").interact(self):return
+	if preload("res://scripts/lebellia_hearing.gd").interact(self):return
+	if preload("res://scripts/lebellia_ledger.gd").interact(self):return
+	if preload("res://scripts/lebellia_rat_post.gd").interact(self):return
+	if preload("res://scripts/lebellia_rook.gd").interact(self):return
+	if preload("res://scripts/lebellia_northwatch.gd").interact(self):return
+	if preload("res://scripts/lebellia_underroot_lift.gd").interact(self):return
+	if preload("res://scripts/rootside_marl_records.gd").interact(self):return
+	if preload("res://scripts/underroot_hushbell.gd").interact(self):return
+	if preload("res://scripts/underroot_two_schools.gd").interact(self):return
+	if preload("res://scripts/underroot_chalk_hand.gd").interact(self):return
+	if preload("res://scripts/underroot_survey_note.gd").interact(self):return
+	if preload("res://scripts/underroot_lantern_vault.gd").interact(self):return
+	if preload("res://scripts/underroot_hob_wickerby.gd").interact(self):return
+	if preload("res://scripts/underroot_unaa_wakes.gd").interact(self):return
+	if preload("res://scripts/underroot_lift_up.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
@@ -2524,6 +3024,8 @@ func interact() -> void:
 		return
 	if befriend():
 		return
+	if _ally_interact():
+		return
 	if town.interact():
 		return
 	if interact_heritage():
@@ -2535,22 +3037,6 @@ func interact() -> void:
 	if Interiors.interact(self):
 		return
 	var wren_near: bool = villager.global_position.distance_to(player.global_position) <= 2.2
-	for a in allies:
-		if a.global_position.distance_to(player.global_position) < 1.8:
-			if not a.recruited and party_count() < Data.PARTY_SIZE:
-				a.recruited = true
-				a.hp = a.max_hp
-				say("%s joined your party." % a.title)
-			elif a.recruited and player.global_position.x <= 6.0 and not wren_near:
-				a.recruited = false
-				a.global_position = a.home
-				say("%s waits in the square." % a.title)
-			else:
-				continue
-			_reslot()
-			sfx.play("quest")
-			save_game()
-			return
 	if not wren_near:
 		return
 	_talk_wren()
@@ -2582,7 +3068,7 @@ func _talk_wren() -> void:
 	if not flags.talked:
 		if not _commit_wren_step("talked",0):return
 		sfx.play("quest")
-		text = "No rain since the tower bell cracked, and the wheel stands still. You are a Bellkeeper now. Calm what stirs across the stream, and take a companion with you."
+		text = "No rain since the tower bell cracked, and the wheel stands still. You are a Bellkeeper now. Calm what stirs across the stream. Walk as a party of two: one companion at your side, and a Chorling humming along beside you both. That is how Bellkeepers have always travelled."
 		if not StoryPages.seen(flags, "ch1_wheel") and StoryPages.mark(self, "ch1_wheel"):
 			hud.open_story("ch1_wheel", func(): hud.show_dialog("Elder Wren", text))
 			return
@@ -2593,7 +3079,7 @@ func _talk_wren() -> void:
 	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus:
 		if not _commit_wren_step("chorus",1500):return
 		sfx.play("quest")
-		text = "Four bells in chorus. I never thought I would hear it again.  (+1500 XP)"
+		text = "Four bells in chorus. I never thought I would hear it again.  (+1500 XP) Then, quietly, almost to herself: \"I heard it once before. With someone else. We were younger.\" She does not say who."
 	elif flags.chorus and ChapterOne.drawer_ready(flags):
 		ChapterOne.play_drawer(self)
 		return
@@ -2605,11 +3091,11 @@ func _talk_wren() -> void:
 	elif flags.done:
 		text = "Hear the gaps? Three more bells are cracked: in the Fogwood, on the Rimeshelf and on the Storm Crown. Each has a guardian. Take a Chorling with you."
 	elif not flags.rain_bell:
-		text = "A Rain Bell needs resonant wood from the orchard and cloudsilver from the cold places: the Fogwood to the north-east, the Rimeshelf to the north-west. Forge it on your treehouse bench. Bring Berry Tonics from Bramble or recruit fellow keepers before the cold roads."
+		text = "A Rain Bell needs resonant wood from the orchard and cloudsilver from the cold places: the Fogwood to the north-east, the Rimeshelf to the north-west. Forge it on your treehouse bench. Bring Berry Tonics from Bramble, and take your Chorling with you on the cold roads."
 	elif flags.sluices.size() < 2:
 		text = "Rain is no use with the sluices choked. One lies south in the Weeping Roots, one far east on the Storm Crown."
 	else:
-		text = "The Warden holds the tower. Your Rain Bell will open the gate. If you can, bring a dewberry to the Drizzlet in the Weeping Roots first."
+		text = DrizzletPrologue.wren_tower_line(flags)
 	hud.show_dialog("Elder Wren", text)
 
 func _reslot() -> void:
@@ -2659,23 +3145,29 @@ func save_game() -> bool:
 	var album:=preload("res://scripts/local_gear_album.gd").history(flags)
 	var save_flags:Dictionary=flags.duplicate(false)
 	var exterior_camp=load("res://scripts/underroot/exterior_services.gd")
-	var camp:String=exterior_camp.region(player.global_position) if player.alive and exterior_resume_profile() and not dungeon.inside() else ""
+	var camp:String=exterior_camp.region(player.global_position) if player.alive and (exterior_resume_profile() or preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()) and not dungeon.inside() else ""
 	save_flags.erase(exterior_camp.CAMP_KEY)
 	if exterior_camp.camp_valid(camp,flags):save_flags[exterior_camp.CAMP_KEY]=camp
 	save_flags.gear_seen=album
 	save_flags.erase("underroot_expedition")
-	if not navigator_enabled():save_flags.erase("underroot_roads")
-	if not plains_allowed():
+	var kept:=campaign_progress_retained(save_flags)
+	if not kept.roads:save_flags.erase("underroot_roads")
+	if not kept.plains:
 		save_flags.erase("underroot_plains")
 		save_flags.erase(PlainsWatch.KEY)
 		save_flags.erase(Roadwork.KEY)
-	if not windgrass_allowed():save_flags.erase("underroot_windgrass")
-	if not exterior_allowed("briarwood_commons"):save_flags.erase("exterior_expansion")
-	if not exterior_services_allowed():save_flags.erase("exterior_services")
-	if underroot_persistence_enabled():
-		if not deep_progress.consistent():return false
-		save_flags.underroot_expedition=deep_progress.snapshot()
-	if not underroot_charter_preview():
+	if not kept.windgrass:save_flags.erase("underroot_windgrass")
+	if not kept.exterior:save_flags.erase("exterior_expansion")
+	if not kept.services:save_flags.erase("exterior_services")
+	# Snapshot only once the charter exists: save_store rejects an
+	# expedition journal without underroot_charter (pre-charter web saves
+	# must stay loadable).
+	if underroot_persistence_enabled() and preload("res://scripts/underroot/charter.gd").state(save_flags)=="accepted":
+		if deep_progress.consistent():save_flags.underroot_expedition=deep_progress.snapshot()
+		elif not OS.has_feature("web"):return false
+		# Web: an inconsistent expedition journal omits only itself; it
+		# must never block saving the rest of the player's progress.
+	if not kept.campaign:
 		save_flags.erase("underroot_unaa")
 		save_flags.erase("underroot_act")
 	var payload: Dictionary = {"class": player.class_id, "level": player.level, "xp": player.xp, "flags": save_flags,
@@ -2726,15 +3218,17 @@ func load_game() -> bool:
 		var restored=deep_progress.replay(flags.underroot_expedition)
 		if restored!=null:deep_progress=restored
 	flags.erase("underroot_expedition")
-	if not navigator_enabled():flags.erase("underroot_roads")
-	if not plains_allowed():
+	var kept:=campaign_progress_retained(flags)
+	if kept.campaign:world.region_stream.registry.enable_underroot_preview()
+	if not kept.roads:flags.erase("underroot_roads")
+	if not kept.plains:
 		flags.erase("underroot_plains")
 		flags.erase(PlainsWatch.KEY)
 		flags.erase(Roadwork.KEY)
-	if not windgrass_allowed():flags.erase("underroot_windgrass")
-	if not exterior_allowed("briarwood_commons"):flags.erase("exterior_expansion")
-	if not exterior_services_allowed():flags.erase("exterior_services")
-	if not underroot_charter_preview():
+	if not kept.windgrass:flags.erase("underroot_windgrass")
+	if not kept.exterior:flags.erase("exterior_expansion")
+	if not kept.services:flags.erase("exterior_services")
+	if not kept.campaign:
 		flags.erase("underroot_unaa")
 		flags.erase("underroot_act")
 	flags.murmurs = flags.murmurs.map(func(i): return int(i))      # JSON gives floats
@@ -2785,7 +3279,7 @@ func load_game() -> bool:
 	var services=load("res://scripts/underroot/exterior_services.gd")
 	var camp:Variant=flags.get(services.CAMP_KEY)
 	flags.erase(services.CAMP_KEY)
-	if exterior_resume_profile() and services.camp_valid(camp,flags) and world.region_stream.registry.enable_underroot_preview():
+	if (exterior_resume_profile() or preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()) and services.camp_valid(camp,flags) and world.region_stream.registry.enable_underroot_preview():
 		world.region_stream.ensure(camp)
 		if world.region_stream.live.has(camp):saved_position=services.camp_point(camp)
 	if preload("res://scripts/underroot/routes.gd").at(saved_position)!="":saved_position=Lebellia.RETURN
@@ -2798,10 +3292,17 @@ func load_game() -> bool:
 		if a.recruited:
 			joined += 1
 			a.global_position = player.global_position + Vector3(-1.5, 0, 0.5)
+	_trim_party()
 	_reslot()
 	player.refresh_stats()
 	player.hp = player.max_hp
-	hud.banner("Welcome back", "%s, level %d" % [player.title, player.level])
+	# Backlog #52: an old save whose companion was a frog calling
+	# loads with the slot open, not broken -- the fellow keeper
+	# keeps the home lantern in Chimecross now, and the road's one
+	# companion place belongs to the five species friends.
+	if party_count() == 0 and d.party.any(func(id): return id in Data.CLASSES):
+		say("Your fellow keeper keeps the home lantern in Chimecross now. When a friend of another shore asks to walk with you, the place beside you is theirs.")
+	hud.banner("Welcome back", "%s, level %d" % [hero_name(), player.level])
 	if is_instance_valid(world.arrival):
 		world.arrival.begin_play(false, arrival_enabled())
 	return true
@@ -2971,6 +3472,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.windows.toggle("companions")
 		elif k == KEY_T and not hud.windows.visible and not hud.bigmap.visible:
 			command_chorling()
+		elif k == KEY_Y and not hud.windows.visible and not hud.bigmap.visible:
+			use_chorling_ability()
 		elif k == KEY_V:
 			hud.windows.toggle("wardrobe")
 		elif k == KEY_J:
@@ -3033,6 +3536,11 @@ func _heritage_marker(id: String) -> Node3D:
 	stone.roughness = 1.0
 	plinth.material_override = stone
 	plinth.position.y = 0.18
+	# Opt 2026-12-19: heritage marker pieces drew map-wide (meta holder
+	# is exempt from cull_unmerged; census far-unculled prism+cylinder
+	# 2-4/spot). 58+6 like placement cull; caption already LabelCull'd.
+	plinth.visibility_range_end = 58.0
+	plinth.visibility_range_end_margin = 6.0
 	root.add_child(plinth)
 	var sigil := MeshInstance3D.new()
 	var shape := PrismMesh.new()
@@ -3045,6 +3553,8 @@ func _heritage_marker(id: String) -> Node3D:
 	gem.emission_energy_multiplier = 0.3
 	sigil.material_override = gem
 	sigil.position.y = 0.85
+	sigil.visibility_range_end = 58.0
+	sigil.visibility_range_end_margin = 6.0
 	root.add_child(sigil)
 	var glow := OmniLight3D.new()
 	glow.light_color = data.color
@@ -3096,6 +3606,8 @@ func _heritage_marker(id: String) -> Node3D:
 		finish.albedo_color = data.color if phase != 0 else Color("6b9951")
 		finish.roughness = 0.75
 		ornament.material_override = finish
+		ornament.visibility_range_end = 58.0
+		ornament.visibility_range_end_margin = 6.0
 		group.add_child(ornament)
 		group.visible = false
 		additions.append(group)
@@ -3289,6 +3801,29 @@ func record_testimony(id: String) -> bool:
 	save_game()
 	return true
 
+## Chapter IV/V module neighbours (refuge / Outer Watch / Windgrass)
+## converse through ch4_ch5_depth: first talk records their oral
+## history, later talks carry after-gated follow-up errands. Solo only;
+## shared sessions keep presentation-only speech. Returns extra
+## dialogue to append to the neighbour's own line.
+func ch45_talk_line(source_id: String) -> String:
+	if is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active()):
+		return ""
+	var depth = preload("res://scripts/ch4_ch5_depth.gd")
+	if depth.voice_for(source_id) == "":
+		return ""
+	var before: Dictionary = flags.duplicate(true)
+	var result: Dictionary = depth.converse(flags, source_id)
+	if result.changed:
+		if not save_game():
+			flags = before
+			hud.toast("The conversation could not be saved.")
+			return ""
+		if result.testimony:
+			sfx.play("quest")
+			hud.toast("An oral history was recorded in your journal")
+	return str(result.line)
+
 func add_resonance(zone: String, amount: int) -> void:
 	if amount <= 0 or not Lore.NOTES.has(zone):
 		return
@@ -3332,6 +3867,8 @@ func _sky_secret_marker(id: String) -> Node3D:
 	label.outline_size = 12
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = Color("fff0c5")
+	label.visibility_range_end = 58.0
+	label.visibility_range_end_margin = 6.0
 	node.add_child(label)
 	return node
 
@@ -3396,6 +3933,12 @@ func _story_marker(position: Vector3, color: Color, symbol: String) -> Node3D:
 		glyph.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		glyph.shaded = false
 		glyph.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		# Opt 2026-12-19: named glyph is exempt from cull_unmerged, so it
+		# drew (and cast a quad shadow) map-wide — 7 far surfaces/spot.
+		# Same 58+6 range as the pedestal/lamp/label beside it.
+		glyph.visibility_range_end = 58.0
+		glyph.visibility_range_end_margin = 6.0
+		glyph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(glyph)
 		sign.visible = false
 	return node

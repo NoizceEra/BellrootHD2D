@@ -1,0 +1,259 @@
+{
+  "kit": "weeping_roots_batch3",
+  "generator": "tools/build_weeping_roots_batch3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "root_arch_tea_nook",
+      "tris": 736,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.434,
+        2.424,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.709,
+        0.0,
+        -1.1
+      ],
+      "bytes": 35980,
+      "description": "Root arch tea nook: tea table with kettle and cups under a wet root arch with drip strands, cushions and a lit lantern",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "salamander_basking_stones",
+      "tris": 784,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.506,
+        1.25,
+        2.31
+      ],
+      "aabb_min_godot": [
+        -1.764,
+        0.0,
+        -1.12
+      ],
+      "bytes": 39740,
+      "description": "Salamander basking stones: three salamanders basking on warm flat stones by a drip pool, small moss bell, blank note stone and a lit lantern",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "rat_post_burrow_mouth",
+      "tris": 696,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.421,
+        1.45,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.742,
+        0.0,
+        -1.1
+      ],
+      "bytes": 36220,
+      "description": "Rat post burrow mouth: open root-framed burrow mouth (no door, no bars), post sacks with blank labels, rat courier with satchel, blank letter and a lit lantern",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "hollow_root_lantern_row",
+      "tris": 892,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.715,
+        1.97,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.867,
+        0.0,
+        -1.0
+      ],
+      "bytes": 45424,
+      "description": "Hollow root lantern row: three hollow root stumps of rising height each holding a lit lantern in its hollow, festoon light dots and stepping stones",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "moss_bell_root_shrine",
+      "tris": 808,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.366,
+        2.4,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.67,
+        0.0,
+        -1.05
+      ],
+      "bytes": 40732,
+      "description": "Moss bell root shrine: three small local Quiet Chorus moss bells on a root frame, offering stone with dewberries, cushion and a lit lantern",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "dew_pool_basin",
+      "tris": 732,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.17,
+        1.065,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.544,
+        0.0,
+        -1.1
+      ],
+      "bytes": 36792,
+      "description": "Dew pool basin: root-rimmed stone basin of still dew water, dew-beaded ferns, salamander visitor and a lit lantern",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "root_cushion_bench",
+      "tris": 556,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.309,
+        2.41,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.742,
+        0.0,
+        -1.1
+      ],
+      "bytes": 28300,
+      "description": "Root cushion bench: cushioned bench grown from roots under a moss canopy, blank book, mug, Chorling light dots and a lit lantern",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "chorling_root_perch_swing",
+      "tris": 828,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.155,
+        2.74,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.577,
+        0.0,
+        -1.1
+      ],
+      "bytes": 43372,
+      "description": "Chorling root perch swing: root arch with a perch bar and wide cushion swing (open, never caged), berry and water dishes, light dots and twin lit lanterns",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "whisper_reed_hollow",
+      "tris": 738,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.217,
+        1.71,
+        2.2
+      ],
+      "aabb_min_godot": [
+        -1.71,
+        0.0,
+        -1.1
+      ],
+      "bytes": 41392,
+      "description": "Whisper reed hollow: hollow log among tall whisper reeds, salamander and rat listeners, light dots and a lit lantern",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "bark_signpost_blank",
+      "tris": 604,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.089,
+        2.58,
+        2.26
+      ],
+      "aabb_min_godot": [
+        -1.515,
+        0.0,
+        -1.0
+      ],
+      "bytes": 29416,
+      "description": "Bark signpost: root-path signpost with three blank boards, moss cap, lit lantern, stepping stones and a salamander",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "glowcap_root_cluster",
+      "tris": 872,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.384,
+        1.3,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.677,
+        0.0,
+        -1.05
+      ],
+      "bytes": 44356,
+      "description": "Glowcap root cluster: violet and teal glowcap mushrooms on a fallen root, spore light dots, small moss bell and a lit lantern",
+      "kit": "weeping_roots_batch3"
+    },
+    {
+      "id": "root_bridge_plank_gate",
+      "tris": 744,
+      "meshes": 1,
+      "materials": [
+        "WeepingRootsBatch3Vertex"
+      ],
+      "size_m": [
+        3.638,
+        2.41,
+        2.1
+      ],
+      "aabb_min_godot": [
+        -1.818,
+        0.0,
+        -1.05
+      ],
+      "bytes": 34948,
+      "description": "Root bridge plank gate: plank gate swung open between root posts over a drip channel, rope hinges and twin lit lanterns",
+      "kit": "weeping_roots_batch3"
+    }
+  ]
+}

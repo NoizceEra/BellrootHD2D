@@ -39,11 +39,15 @@ static func attach(parent:Node3D,id:String,lite:bool,player:Node3D=null,options:
 func box(at:Vector3,size:Vector3,material_index:int)->MeshInstance3D:
 	var n:=P.box(self,at,size,mats[material_index])
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	return n
 
 func cylinder(at:Vector3,top:float,bottom:float,height:float,material_index:int)->MeshInstance3D:
 	var n:=P.cylinder(self,at,top,bottom,height,mats[material_index],8)
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	return n
 
 func small_orb(at:Vector3,size:Vector3,material_index:int,moving:bool=false)->MeshInstance3D:
@@ -55,6 +59,8 @@ func small_orb(at:Vector3,size:Vector3,material_index:int,moving:bool=false)->Me
 	var n:=P.mesh(self,shape,at,mats[material_index])
 	n.scale=size
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end=40.0 if lite_mode else 62.0
+	n.visibility_range_end_margin=6.0
 	if moving:
 		anchors.append(n)
 		bases.append(at)

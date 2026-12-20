@@ -43,9 +43,8 @@ func start(flags:Dictionary,low_detail:bool=false)->bool:
 	sound=AudioStreamPlayer.new()
 	preload("res://scripts/sfx.gd").ensure_buses()
 	sound.bus="Music"
-	var stream:=AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path("res://art/underroot/quiet_roots.ogg"))
+	var stream:=_music_stream()
 	if stream!=null:
-		stream.loop=true
 		sound.stream=stream
 		sound.volume_db=-8.0
 	add_child(sound)
@@ -53,6 +52,16 @@ func start(flags:Dictionary,low_detail:bool=false)->bool:
 	active=true
 	_install("landing",WEST)
 	return true
+
+# ResourceLoader, not a raw filesystem load: raw loads break in
+# exported builds (C02). Duplicate before looping so the shared
+# cached stream keeps its imported loop=false for other users.
+static func _music_stream()->AudioStreamOggVorbis:
+	var loaded:=ResourceLoader.load("res://art/underroot/quiet_roots.ogg") as AudioStreamOggVorbis
+	if loaded==null:return null
+	var stream:=loaded.duplicate() as AudioStreamOggVorbis
+	stream.loop=true
+	return stream
 
 func _trail()->Node3D:
 	var n:=Node3D.new()

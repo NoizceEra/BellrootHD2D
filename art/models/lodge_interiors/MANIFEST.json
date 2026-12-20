@@ -1,0 +1,259 @@
+{
+  "kit": "lodge_interiors",
+  "generator": "tools/build_lodge_interiors.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "marsh_plank_rack",
+      "tris": 564,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.514,
+        2.031,
+        1.166
+      ],
+      "aabb_min_godot": [
+        -1.13,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 57524,
+      "description": "Drying footbridge planks with rope ties, bark brace bundles and reed basket (lodge_marsh)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "marsh_stew_hearth",
+      "tris": 416,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.201,
+        1.5,
+        1.595
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        -0.008,
+        -0.6
+      ],
+      "bytes": 41328,
+      "description": "Stone stew hearth with tripod kettle, mantel bowls and reed mat (lodge_marsh)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "amber_vane_workbench",
+      "tris": 508,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.45,
+        1.992,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.35,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 53756,
+      "description": "Spare weather vane on a stand, balancing feathers, chime blank and blank wind log (lodge_amber)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "amber_chime_rack",
+      "tris": 728,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.654,
+        2.101,
+        1.297
+      ],
+      "aabb_min_godot": [
+        -1.25,
+        -0.013,
+        -0.46
+      ],
+      "bytes": 68884,
+      "description": "Five hanging Homeward Chimes with feather garland and feather basket (lodge_amber)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "glass_brewing_stand",
+      "tris": 720,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.71,
+        2.126,
+        1.262
+      ],
+      "aabb_min_godot": [
+        -1.404,
+        -0.006,
+        -0.42
+      ],
+      "bytes": 65424,
+      "description": "Mist brewing jars with frost spikes, steeping vats and vial row (lodge_glass)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "glass_vial_cabinet",
+      "tris": 640,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.1,
+        2.09,
+        1.405
+      ],
+      "aabb_min_godot": [
+        -1.05,
+        0.0,
+        -0.395
+      ],
+      "bytes": 59556,
+      "description": "Cabinet of blank-labelled breath-draught vials over an ice rim (lodge_glass)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "ember_kiln_toolrack",
+      "tris": 516,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.554,
+        2.031,
+        1.218
+      ],
+      "aabb_min_godot": [
+        -1.15,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 54608,
+      "description": "Kiln tools and bellows over a pith/bark stack and coal scuttle (lodge_ember)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "ember_tonic_crates",
+      "tris": 500,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.626,
+        1.76,
+        1.303
+      ],
+      "aabb_min_godot": [
+        -1.206,
+        0.0,
+        -0.501
+      ],
+      "bytes": 46040,
+      "description": "Stacked crates, thunder cordial bottles and cordial keg (lodge_ember)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "star_chart_desk",
+      "tris": 508,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.25,
+        1.304,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.125,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 56448,
+      "description": "Night chart desk with star studs, blank wind chart and feather quills (lodge_star)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "star_wind_orrery",
+      "tris": 502,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.254,
+        2.176,
+        1.484
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        0.0,
+        -0.57
+      ],
+      "bytes": 53176,
+      "description": "Tilted-ring wind orrery with feather-vane stars and chart scrolls (lodge_star)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "root_lantern_wall",
+      "tris": 616,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.48,
+        2.131,
+        1.317
+      ],
+      "aabb_min_godot": [
+        -1.3,
+        -0.013,
+        -0.423
+      ],
+      "bytes": 60924,
+      "description": "Five kept lanterns over oil jars on a drip mat (lodge_root)",
+      "kit": "lodge_interiors"
+    },
+    {
+      "id": "root_shard_lamp_bench",
+      "tris": 572,
+      "meshes": 1,
+      "materials": [
+        "LodgeInteriorsVertex"
+      ],
+      "size_m": [
+        2.2,
+        1.832,
+        1.61
+      ],
+      "aabb_min_godot": [
+        -1.1,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 53480,
+      "description": "Open last lantern with discord shards, wick spools and blank lamp log (lodge_root)",
+      "kit": "lodge_interiors"
+    }
+  ]
+}

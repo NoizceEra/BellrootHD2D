@@ -2,6 +2,7 @@ extends Node3D
 ## Inhabited waysides in the nine local-only hinterland districts.
 ## Scenic inhabitants, not online peers, quest vendors, or combat targets.
 const P=preload("res://scripts/underroot/props.gd")
+const StaticBatch=preload("res://scripts/static_batch.gd")
 const H=preload("res://scripts/hero.gd")
 const S=preload("res://scripts/hinterland_sites.gd")
 # [stable id, title, local x,z, worker sheet, occupation, visual style]
@@ -55,6 +56,7 @@ func shelter(p:Node3D,style:String)->void:
 	if style in ["sail","cloth","reed"]:
 		for i in (1 if lite_mode else 3):
 			var flag:=box(p,Vector3(-.45+i*.45,1.18,-.55),Vector3(.31,.49,.035),4 if i%2==0 else 3)
+			flag.set_meta("mover",true) # tick rotates cloth; join opt-out
 			cloth.append(flag);rest_angles.append(flag.rotation.z)
 	box(p,Vector3(-.34,.34,-.24),Vector3(.92,.13,.5),0)
 	for x in [-.66,-.06]:box(p,Vector3(x,.14,-.24),Vector3(.14,.28,.42),0)
@@ -72,6 +74,9 @@ func citizen(p:Node3D,id:String)->void:
 	a.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	a.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	a.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Opt 2026-12-19: named resident sprite drew map-wide (census
+	# far-unculled LocalResident 1-3/spot); 58+6 like placement cull.
+	a.visibility_range_end=58.0;a.visibility_range_end_margin=6.0
 	var frames:Array[Texture2D]=[]
 	for i in 4:frames.append(H.sheet_frame(id,0,i))
 	a.texture=frames[0]
@@ -107,6 +112,10 @@ func build()->void:
 			sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 			sign.visibility_range_end=5.0
 			p.add_child(sign)
+		# Draw-call ratchet (opt wave 36): static range-62 shelter prims
+		# join per material (margin 0 in this family); cloth movers
+		# (meta), GLB station prop, citizen and labels stay untouched.
+		StaticBatch.join_kit_landmarks(p,0,true,40.0 if lite_mode else 62.0,0.0)
 func tick(seconds:float,reduced:bool,viewer:Node3D=null)->void:
 	for i in actors.size():
 		var a:=actors[i]

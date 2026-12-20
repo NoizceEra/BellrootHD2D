@@ -239,6 +239,10 @@ static func build_steps(world:Node)->Array[Callable]:
 	)
 	steps.append(func():
 		Dressing.streets(world,wall)
+		preload("res://scripts/lebellia_charter_props.gd").build(world)
+		preload("res://scripts/lebellia_post_props.gd").build(world)
+		preload("res://scripts/lebellia_archive_props.gd").build(world)
+		preload("res://scripts/lebellia_northwatch_props.gd").build(world)
 	)
 	steps.append(func():
 		preload("res://scripts/lebellia_district_identity.gd").build(world,preload("res://scripts/lite.gd").on())

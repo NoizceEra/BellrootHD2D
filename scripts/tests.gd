@@ -664,10 +664,20 @@ func run() -> void:
 
 	# party, quest chain, save and load
 	game.new_game("bellstaff")
-	for i in 4:
-		p.global_position = game.allies[i].global_position
-		game.interact()
-		game.hud.dialog_panel.visible = false
+	# Backlog #52: no frog-calling recruits in the square any more;
+	# the one companion slot belongs to the five species friends,
+	# each gated on their ask-to-walk promise.
+	check(game.allies.size() == Data.COMPANIONS.size() and game.allies.all(func(a): return a.class_id in Data.COMPANIONS), "allies are the five species companions only")
+	check(game.party_count() == 0, "companion slot starts open")
+	game.flags.chests.append("orra_ask_promised")
+	game.flags["lebellia_intro_seen"] = true
+	game.flags["chimecross_intro_seen"] = true
+	game.flags["cloudgrove_intro_seen"] = true
+	for a in game.allies:
+		if a.class_id == "orra":
+			p.global_position = a.global_position
+			game.interact()
+			game.hud.dialog_panel.visible = false
 	check(game.party_count() == Data.PARTY_SIZE, "party capped at %d" % Data.PARTY_SIZE)
 	var use := func(id: String):
 		p.global_position = game._item_pos(id) + Vector3(0, 0, 0.8)
@@ -711,6 +721,8 @@ func run() -> void:
 	p.global_position = game.chorlings.drizzlet.global_position + Vector3(0.8, 0, 0)
 	game.interact()
 	check(game.flags.companion == "drizzlet" and game.flags.dew == 0, "dewberry befriends Drizzlet")
+	check("drizzlet_prologue_joined" in game.flags.chests and game.hud.dialog_panel.visible, "prologue join scene plays once")
+	game.hud.dialog_panel.visible = false
 	var cache: Dictionary = game.ITEMS.filter(func(it): return it.id == "cache")[0]
 	p.global_position = Vector3(0, 0, 10)
 	check(not game.item_available(cache), "hidden spring stays hidden from afar")
@@ -855,7 +867,9 @@ func run() -> void:
 	var old := FileAccess.open(game.save_path, FileAccess.WRITE)
 	old.store_string(JSON.stringify({"class": "knight", "level": 5, "xp": 0, "flags": {}, "waystones": ["Chimecross"], "builds": {}, "pos": [0, 5], "party": ["priest", "archer"], "options": {}}))
 	old.close()
-	check(game.load_game() and p.class_id == "hammer" and game.party_count() == Data.PARTY_SIZE, "old save moves to the new callings, extra companions wait in the square")
+	# Backlog #52: the old frog companions in that party retire on
+	# load; the companion slot opens instead of breaking the save.
+	check(game.load_game() and p.class_id == "hammer" and game.party_count() == 0, "old save moves to callings, frog companions retire")
 
 	# town: inventory, gear, shops, crafting, quests, loot
 	var Items = preload("res://scripts/items.gd")
@@ -899,7 +913,31 @@ func run() -> void:
 	Items.add(f, "pith", 5)
 	var coins_before: int = f.coins
 	check(town.marker("bramble") == "?" and town.finish("stall") and f.coins == coins_before + 80 and Items.count(f, "pith") == 0 and Items.count(f, "stew") == 2, "hand-in pays and takes items")
-	check(town.quest_of("bramble") == "", "a finished quest is not offered again")
+	check(town.quest_of("bramble") == "bramble_second_shelf", "a finished quest is not offered again, its follow-up is")
+	check(town.accept("bramble_second_shelf"), "road-keeper follow-up can be accepted")
+	Items.add(f, "bark", 5)
+	check(town.finish("bramble_second_shelf") and town.quest_of("bramble") == "bramble_parcel_lantern", "finished follow-up is not offered again, its third ask is")
+	check(town.accept("bramble_parcel_lantern"), "third ask can be accepted")
+	Items.add(f, "pith", 5)
+	check(town.finish("bramble_parcel_lantern") and town.quest_of("bramble") == "bramble_gloves_claimed", "finished third ask is not offered again, its fourth ask is")
+	check(town.accept("bramble_gloves_claimed"), "fourth ask can be accepted")
+	Items.add(f, "mist", 5)
+	check(town.finish("bramble_gloves_claimed") and town.quest_of("bramble") == "bramble_spare_glove_lantern", "finished fourth ask is not offered again, its fifth ask is")
+	check(town.accept("bramble_spare_glove_lantern"), "fifth ask can be accepted")
+	Items.add(f, "spark", 5)
+	check(town.finish("bramble_spare_glove_lantern") and town.quest_of("bramble") == "bramble_glove_lining", "finished fifth ask is not offered again, its sixth ask is")
+	check(town.accept("bramble_glove_lining"), "sixth ask can be accepted")
+	Items.add(f, "feather", 5)
+	check(town.finish("bramble_glove_lining") and town.quest_of("bramble") == "bramble_glove_wash_basin", "finished sixth ask is not offered again, its seventh ask is")
+	check(town.accept("bramble_glove_wash_basin"), "seventh ask can be accepted")
+	Items.add(f, "mist", 5)
+	check(town.finish("bramble_glove_wash_basin") and town.quest_of("bramble") == "bramble_glove_drying_rack", "finished seventh ask is not offered again, its eighth ask is")
+	check(town.accept("bramble_glove_drying_rack"), "eighth ask can be accepted")
+	Items.add(f, "bark", 5)
+	check(town.finish("bramble_glove_drying_rack") and town.quest_of("bramble") == "bramble_glove_warm_liners", "finished eighth ask is not offered again, its ninth ask is")
+	check(town.accept("bramble_glove_warm_liners"), "ninth ask can be accepted")
+	Items.add(f, "pith", 5)
+	check(town.finish("bramble_glove_warm_liners") and town.quest_of("bramble") == "", "finished ninth ask is not offered again, chain ends")
 	town.accept("pests")
 	var imp: Node = game.enemies.filter(func(e): return e.kind == "imp")[0]
 	coins_before = f.coins
@@ -1808,8 +1846,11 @@ func run() -> void:
 	game.hud.set_paused(false)
 
 	# live fight: enemy attacks, allies help, knockout and respawn
+	# (backlog #52: the ally is a species companion now, not a frog)
 	for a in game.allies:
 		a.process_mode = Node.PROCESS_MODE_PAUSABLE
+		a.recruited = a.class_id == "orra"
+		a.visible = a.recruited
 	var foe: Node = game.enemies[2]
 	foe.process_mode = Node.PROCESS_MODE_PAUSABLE
 	foe.reset()
