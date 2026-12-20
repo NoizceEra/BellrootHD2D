@@ -143,6 +143,7 @@ static func lily_rafts(world:Node3D,kind:String,lite:bool,seed_value:int)->int:
 ## Swift pale-blue dragonflies skimming low over the pools and lanes.
 static func dragonflies(world:Node3D,at:Vector3,extent:Vector3,amount:int)->void:
 	var p:=GPUParticles3D.new()
+	p.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # fx never cast (wave 37)
 	p.amount=maxi(amount,4)
 	p.lifetime=4.5
 	p.preprocess=4.5

@@ -134,6 +134,10 @@ func _ready() -> void:
 	# 06:15 other-ArrayMesh extension also joins shadow-on merged
 	# props / pre-foundry landmarks per material + shadow (10 m clusters).
 	StaticBatch.join_kit_landmarks(self, static_from)
+	# Opt wave 37: joined cells / scenery-phase pieces that hug the
+	# ground (AABB top <= 0.35 m) skip the shadow pass; see
+	# StaticBatch.shadow_off_ground_hugging.
+	StaticBatch.shadow_off_ground_hugging(self, static_from)
 	world_stream.update(player.position,true)
 	startup_stages["initial_patches"]=Time.get_ticks_usec()-startup_at
 	_particles()
@@ -172,6 +176,7 @@ func _ready() -> void:
 	# that game-phase pieces exist; already-ranged/named/meta pieces
 	# are untouched, and LabelCull ran first so label ranges stand.
 	StaticBatch.cull_unmerged(self, static_from)
+	StaticBatch.shadow_off_ground_hugging(self, static_from)
 	startup_stages["game_setup"]=Time.get_ticks_usec()-startup_at
 	arrival = Arrival.new()
 	add_child(arrival)
@@ -783,6 +788,7 @@ func _actors() -> void:
 
 func _particles() -> void:
 	var p := GPUParticles3D.new()
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # motes/weather never cast (wave 37)
 	p.amount = Lite.particles(320, 100)
 	p.local_coords = false
 	p.lifetime = 7.0
@@ -815,6 +821,7 @@ func _particles() -> void:
 
 func _weather_particles(amount: int, size: Vector2, velocity: Vector3, color: Color) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # motes/weather never cast (wave 37)
 	p.amount = amount
 	p.lifetime = 1.2
 	p.preprocess = 1.2
