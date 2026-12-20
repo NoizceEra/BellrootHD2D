@@ -81,6 +81,7 @@ static func build(w:Node,id:String)->void:
 		w._prop(FERN,pos+Vector3(.55,0,.45),.55)
 	# A single lightweight drifting mote group is owned by each settlement scene.
 	var particles:=GPUParticles3D.new()
+	particles.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # motes never cast (wave 37)
 	particles.name=id+"_ecosystem_motes"
 	particles.position=center+Vector3(0,1.7,0)
 	particles.amount=Lite.particles(48 if id=="lebellia" else 24,12)

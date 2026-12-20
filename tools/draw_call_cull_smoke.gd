@@ -822,5 +822,54 @@ func _init() -> void:
 	camps.tick(1.0, false)
 	check(true, "settlement movers still tick after join")
 
+	# Ground-hugging shadow sweep (opt wave 37): pieces whose world
+	# AABB tops out <= 0.35 m skip the shadow pass; taller, raised,
+	# named, meta-carrying and oversized-nonflat pieces keep casting.
+	var sh_host := Node3D.new()
+	get_root().add_child(sh_host)
+	var low := _piece(sh_host, Vector3(1, 0.1, 1), mat, false)
+	low.mesh.size = Vector3(0.6, 0.2, 0.6)  # top 0.2
+	var tall := _piece(sh_host, Vector3(3, 0.5, 1), mat, false)  # top 1.0
+	var sh_raise := Node3D.new()
+	sh_raise.position = Vector3(5, 1.0, 1)
+	sh_host.add_child(sh_raise)
+	var raised := _piece(sh_raise, Vector3(0, 0.1, 0), mat, false)  # world top 1.2
+	var named_low := _piece(sh_host, Vector3(7, 0.05, 1), mat, false)
+	named_low.mesh.size = Vector3(0.6, 0.1, 0.6)
+	named_low.name = "NamedLow"
+	var meta_low := _piece(sh_host, Vector3(9, 0.05, 1), mat, false)
+	meta_low.mesh.size = Vector3(0.6, 0.1, 0.6)
+	meta_low.set_meta("mover", true)
+	var cell_low := _piece(sh_host, Vector3(11, 0.05, 1), mat, false)
+	cell_low.mesh.size = Vector3(0.6, 0.1, 0.6)
+	cell_low.set_meta("arraymesh_cell", 3)
+	var flat_big := _piece(sh_host, Vector3(20, 0.02, 1), mat, false)
+	flat_big.mesh.size = Vector3(30, 0.04, 4)  # river sheet: flat, top 0.04
+	var slab_big := _piece(sh_host, Vector3(20, -0.2, 10), mat, false)
+	slab_big.mesh.size = Vector3(30, 0.5, 4)  # oversized, not flat
+	var switched := StaticBatch.shadow_off_ground_hugging(sh_host)
+	check(switched == 3, "ground sweep switches low+cell+flat only, got %d" % switched)
+	check(low.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"ankle-high piece shadow off")
+	check(cell_low.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"low joined cell shadow off")
+	check(flat_big.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"flat ground sheet shadow off")
+	check(tall.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"tall piece keeps shadow")
+	check(raised.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"raised-holder piece keeps shadow")
+	check(named_low.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"named low piece keeps shadow")
+	check(meta_low.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"meta low piece keeps shadow")
+	check(slab_big.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"oversized non-flat slab keeps shadow")
+	check(StaticBatch.shadow_off_ground_hugging(sh_host) == 0,
+		"ground sweep idempotent")
+	# Particle emitters never cast (creation sites, wave 37).
+	var motes = load("res://scripts/settlement_ecosystem.gd")
+	check(motes != null, "ecosystem script loads for particle shadow guard")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

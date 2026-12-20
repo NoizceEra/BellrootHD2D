@@ -176,6 +176,7 @@ func burst(at: Vector3, c: Color, count := 24, spread := 2.5) -> void:
 	# Decorative-only particle budget: keep impact readability on mobile WebGL.
 	count = mini(count, 9 if Lite.on() else 30)
 	var p := CPUParticles3D.new()
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # fx never cast (wave 37)
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE * 0.09
 	box.material = glow(c, 3.0)

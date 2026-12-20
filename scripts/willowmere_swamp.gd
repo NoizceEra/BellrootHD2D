@@ -167,6 +167,7 @@ static func mist(world:Node3D,at:Vector3,extent:Vector2,count:int)->void:
 ## Drifting green-gold fireflies (soft glow dots), scoped to the region group.
 static func fireflies(world:Node3D,at:Vector3,extent:Vector3,amount:int)->void:
 	var p:=GPUParticles3D.new()
+	p.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # fx never cast (wave 37)
 	p.amount=maxi(amount,8)
 	p.lifetime=9.0
 	p.preprocess=9.0

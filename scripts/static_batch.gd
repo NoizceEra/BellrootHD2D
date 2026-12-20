@@ -339,6 +339,7 @@ static func merge(parent: Node, first := 0) -> void:
 			piece.visibility_range_end = 58.0
 			piece.visibility_range_end_margin = 6.0
 	cull_unmerged(parent, first)
+	shadow_off_ground_hugging(parent, first)
 
 ## Cull-only pass for pieces merge() must not touch (QA 2026-12-19
 ## census: 224 unnamed small primitives sat far-unculled at the orchard
@@ -431,6 +432,73 @@ static func cull_unmerged(parent: Node, first := 0) -> void:
 			continue
 		piece.visibility_range_end = 58.0
 		piece.visibility_range_end_margin = 6.0
+
+## Ground-hugging shadow sweep (opt wave 37 census): the sun redraws
+## every caster inside its 36 m / 2-split PSSM range, and ~23 surfaces
+## at the orchard spot (10 roots) were pieces whose whole world AABB
+## tops out at <= 0.35 m — flat path/road/rug slabs, puddle discs and
+## ankle-high stones (merged_prop_mesh remainders and prim singletons
+## that kept the authored default cast_shadow). Their cast shadow is
+## a <= 0.35 m sliver mostly hidden under the piece itself, but each
+## still costs a shadow-pass draw per split. Same findable guards as
+## cull_unmerged (unnamed, no script/groups/children; our own joined
+## cells may carry only their cell meta), descending plain unnamed
+## holders with transforms accumulated, so a low piece on a raised
+## holder (table, platform, interior floor) keeps its shadow — only
+## pieces that hug the world ground plane lose it. Oversized pieces
+## keep theirs unless truly flat (<= 0.08 m thick, top <= 0.12 m:
+## river/ground sheets whose shadow lands under themselves). Named,
+## grouped, meta-carrying or scripted pieces (actors, findable
+## composites, movers) are never touched. Callers' parents sit at
+## the world origin (main, region/room groups), so accumulated
+## transforms are world transforms. Idempotent; returns pieces
+## switched off. GPUParticles3D emitters get the same treatment at
+## their creation sites (motes/weather never cast).
+const GROUND_SHADOW_TOP := 0.35
+static func shadow_off_ground_hugging(parent: Node, first := 0) -> int:
+	var switched := 0
+	var stack: Array = []
+	for child in parent.get_children().slice(first):
+		stack.append([child, Transform3D.IDENTITY])
+	while not stack.is_empty():
+		var entry: Array = stack.pop_back()
+		var child: Node = entry[0]
+		var holder_xform: Transform3D = entry[1]
+		if child is Node3D and not child is GeometryInstance3D \
+				and child.get_script() == null \
+				and str(child.name).begins_with("@") \
+				and child.get_groups().is_empty() \
+				and child.get_meta_list().is_empty():
+			var xform := holder_xform * (child as Node3D).transform
+			for grandchild in child.get_children():
+				stack.append([grandchild, xform])
+			continue
+		if not child is MeshInstance3D or child.get_script() != null \
+				or child.get_child_count() > 0:
+			continue
+		var piece := child as MeshInstance3D
+		if not str(piece.name).begins_with("@") \
+				or not piece.get_groups().is_empty() or not piece.visible \
+				or piece.layers != 1 or piece.mesh == null \
+				or piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var meta_ok := true
+		for meta in piece.get_meta_list():
+			if meta != "kit_landmark_cell" and meta != "arraymesh_cell":
+				meta_ok = false
+				break
+		if not meta_ok:
+			continue
+		var wa: AABB = (holder_xform * piece.transform) * piece.mesh.get_aabb()
+		var top := wa.position.y + wa.size.y
+		if top > GROUND_SHADOW_TOP:
+			continue
+		if wa.size.length() >= MAX_SIZE \
+				and not (wa.size.y <= 0.08 and top <= 0.12):
+			continue
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		switched += 1
+	return switched
 
 ## Join kit landmarks into 16 m cells (placement 2026-12-19 census:
 ## scenery.landmark() kit pieces are 221 unnamed direct-world-child

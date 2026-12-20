@@ -998,3 +998,41 @@ ratchet holds.
 
 Next: ArrayMesh shadow casters; texture memory still the load
 driver.
+
+## Wave 37 (2026-12-19 night) — ground-hugging shadow sweep + particle casters off
+
+Ratchet first: holds (965 kit GLBs avg 41.3 KB/841 tris, 1522 total
+GLBs, colour 0 failures, 600 smoke files). Weakest: draw calls
+(orchard ~752 / roots ~1049 runtime vs 400 budget, wave 36). Audit
+(AABB-centre < 36 m, the sun's PSSM range; census <50 m orchard 354 /
+roots 238 shadow surfaces): the tall ArrayMesh casters are joined
+canopy/prop cells that must keep casting, but ~23 orchard / ~10 roots
+surfaces top out at <= 0.35 m (flat path/rug slabs, puddle discs,
+ankle-high merged-prop remainders) and every GPUParticles3D emitter
+(motes/weather/swamp fx, 4-5 surfaces/spot) kept the default
+cast_shadow — each redrawn into both PSSM splits for a shadow sliver
+hidden under itself.
+
+Shipped: `StaticBatch.shadow_off_ground_hugging` — same findable
+guards as cull_unmerged (unnamed, no script/groups/children; joined
+cells may carry only cell meta), plain-holder transforms accumulated
+so raised pieces keep casting; oversized pieces keep theirs unless
+truly flat (<= 0.08 m thick, top <= 0.12 m). Runs at merge() end
+(main/region/room streams) and in main after the join + game-phase
+cull. All six particle creation sites set cast_shadow OFF. No save
+change, no geometry/material change.
+
+Measured same-build: census shadow casters <50 m orchard 354 -> 319,
+roots 238 -> 212; in-frustum surfaces flat (141/146), frustum prims
+identical (232216/262258), resident surfaces flat (1914/1880).
+Runtime `--shot` (Compatibility, xvfb): orchard draws 752 -> 687,
+roots 1047 -> 958 (animated actors vary; census delta is exact).
+Screenshots colour-saturated (mean channel spread 81.8/61.1 vs
+81.3/60.9 before), tree/stall shadows intact. Guards: draw_call_cull
+504 -> 515/0 (low/cell/flat off; tall/raised/named/meta/slab keep;
+idempotent), opt_visibility 1320/0, draw census shadow floor
+117 -> 129 with named guards, check-only clean, ratchet holds.
+
+Next: remaining shadow casters are tall joined cells / MultiMesh
+tree patches / actor sprites (all load-bearing); texture memory is
+the load driver, then systems.

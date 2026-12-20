@@ -43,7 +43,8 @@ Opt wave 33: join_kit_landmarks also bakes late-phase PrimitiveMesh
 pieces on merge()'s 8 m grid (resident surfaces 2270 -> 2130 at
 orchard, runtime draws flat); named guard added, floors unchanged
 (coverage counts assignment sites, not joined pieces).
-Opt wave 34: range-preserving join opt-in for the world scenic
+Opt wave 37: ground-hugging shadow sweep + particle cast_shadow off
+(shadow-off floor 117 -> 129 = measured). Opt wave 34: range-preserving join opt-in for the world scenic
 pockets (11 holders x ~10 surfaces at range 48/28, largest named
 in-frustum family at orchard/roots, 10 surfaces each -> 2); named
 guards added, floors unchanged.
@@ -63,7 +64,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
     "visibility_range_end_assignments": 103,
-    "shadow_off_assignments": 117,
+    "shadow_off_assignments": 129,
     "static_batch_merge_calls": 12,
 }
 
@@ -103,6 +104,10 @@ GUARDS = {
         # cap/spot emissive pairs differing only in roughness share
         # one surface, roughness riding the constant-UV atlas.
         "baked.roughness_texture = ImageTexture.create_from_image(roughness_img)",
+        # Ground-hugging shadow sweep (opt wave 37): AABB top
+        # <= 0.35 m pieces skip both PSSM splits.
+        "static func shadow_off_ground_hugging",
+        "const GROUND_SHADOW_TOP := 0.35",
     ],
     # Scenic pockets join per material in place (opt wave 34).
     "scripts/world_scenic_pockets.gd": [
@@ -120,7 +125,10 @@ GUARDS = {
                         # fade out by the 58 m cull range on desktop/web,
                         # not only Lite-hidden.
                         "distance_fade_enabled = true",
-                        "distance_fade_begin = 42.0"],
+                        "distance_fade_begin = 42.0",
+                        # Ground-hugging sweep runs after the join
+                        # and game-phase cull (opt wave 37).
+                        "StaticBatch.shadow_off_ground_hugging(self, static_from)"],
     # Enemy actors (opt 2026-12-19): desktop sprite/plate range-cull
     # like chorlings; was Lite-only, ~278 far-unculled surfaces.
     "scripts/enemy.gd": [
@@ -184,6 +192,10 @@ GUARDS = {
     "scripts/game.gd": ["l.visibility_range_end = 58.0"],
     "scripts/town.gd": ["l.visibility_range_end = 58.0"],
     "scripts/cloudgrove.gd": ["sign.visibility_range_end = 58.0"],
+    # Particle emitters never cast (opt wave 37): motes/weather/fx
+    # kept the default cast_shadow and redrew per PSSM split.
+    "scripts/settlement_ecosystem.gd": [
+        "particles.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF"],
 }
 
 PATTERNS = {
