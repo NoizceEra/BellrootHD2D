@@ -174,12 +174,12 @@ func _init() -> void:
 		+ OpenSky.FIFTH_QUESTS.size() + OpenSky.SIXTH_QUESTS.size()
 		+ OpenSky.SEVENTH_QUESTS.size() + OpenSky.EIGHTH_QUESTS.size()
 		+ OpenSky.NINTH_QUESTS.size() + OpenSky.TENTH_QUESTS.size()
-		+ OpenSky.ELEVENTH_QUESTS.size() == 99,
-		"99 open-sky errands (90 -> 99 with eleventh)")
+		+ OpenSky.ELEVENTH_QUESTS.size() + OpenSky.TWELFTH_QUESTS.size() == 108,
+		"108 open-sky errands (99 -> 108 with twelfth)")
 	var os_rounds := [OpenSky.QUESTS, OpenSky.SECOND_QUESTS,
 		OpenSky.THIRD_QUESTS, OpenSky.FOURTH_QUESTS, OpenSky.FIFTH_QUESTS,
 		OpenSky.SIXTH_QUESTS, OpenSky.SEVENTH_QUESTS, OpenSky.EIGHTH_QUESTS,
-		OpenSky.NINTH_QUESTS, OpenSky.TENTH_QUESTS, OpenSky.ELEVENTH_QUESTS]
+		OpenSky.NINTH_QUESTS, OpenSky.TENTH_QUESTS, OpenSky.ELEVENTH_QUESTS, OpenSky.TWELFTH_QUESTS]
 	var os_pairings := {}
 	for round_quests in os_rounds:
 		for quest_id in round_quests:
