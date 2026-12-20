@@ -49,6 +49,10 @@ pockets (11 holders x ~10 surfaces at range 48/28, largest named
 in-frustum family at orchard/roots, 10 surfaces each -> 2); named
 guards added, floors unchanged.
 
+Wave 42 slice B: actor SpriteCull sweep + chorling shadow profile +
+empty plate/mark hiding; visibility floor 103 -> 131 and shadow-off 129 -> 132 (locked
+at measured actual post-#43, floors had lagged).
+
 Usage:
   python3 tools/draw_call_census.py           # report + check (exit 1 on regression)
   python3 tools/draw_call_census.py --json    # machine-readable report
@@ -63,8 +67,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 103,
-    "shadow_off_assignments": 129,
+    "visibility_range_end_assignments": 131,
+    "shadow_off_assignments": 132,
     "static_batch_merge_calls": 12,
 }
 
@@ -139,7 +143,8 @@ GUARDS = {
                         "distance_fade_begin = 42.0",
                         # Ground-hugging sweep runs after the join
                         # and game-phase cull (opt wave 37).
-                        "StaticBatch.shadow_off_ground_hugging(self, static_from)"],
+                        "StaticBatch.shadow_off_ground_hugging(self, static_from)",
+                        "SpriteCull.sweep(self)"],
     # Enemy actors (opt 2026-12-19): desktop sprite/plate range-cull
     # like chorlings; was Lite-only, ~278 far-unculled surfaces.
     "scripts/enemy.gd": [
@@ -164,7 +169,7 @@ GUARDS = {
     # unload radius on desktop.
     "scripts/world_stream.gd": ["UNLOAD_RADIUS := 82.0", "LOAD_RADIUS := 58.0",
                                 "node.visibility_range_end=58.0+spread"],
-    "scripts/region_stream.gd": ["visibility_range_end=52.0"],
+    "scripts/region_stream.gd": ["visibility_range_end=52.0", "SpriteCull.sweep(group)"],
     "scripts/lebellia_landmarks.gd": ["batch.visibility_range_end=75.0"],
     # Small-life clusters (opt 2026-12-18 21:45): local 12 m AABB batches.
     "scripts/lebellia_small_life.gd": ["node.visibility_range_end=58.0"],
@@ -210,6 +215,12 @@ GUARDS = {
     # kept the default cast_shadow and redrew per PSSM split.
     "scripts/settlement_ecosystem.gd": [
         "particles.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF"],
+    # Actor billboards (wave 42 slice B): un-authored Sprite3D ranged
+    # 58+6 (40+4 Lite) by sweep from main + region_stream, chorlings
+    # on the 24 m shadow profile, empty plates/marks hidden.
+    "scripts/sprite_cull.gd": ["const RANGE := 58.0",
+                               "sprite.visibility_range_end = range_end"],
+    "scripts/chorling.gd": ["Enemy.apply_shadow_profile(sprite, global_position.distance_squared_to(game.player.global_position))"],
 }
 
 PATTERNS = {

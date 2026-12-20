@@ -4,8 +4,8 @@
   "kit_avg_bytes_max": 42324,
   "kit_avg_tris_max": 841,
   "kit_glb_count_min": 965,
-  "smoke_file_count_min": 609,
-  "total_glb_count_min": 1522
+  "smoke_file_count_min": 622,
+  "total_glb_count_min": 1575
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1111,6 +1111,13 @@
    "improved": "Wave 41: #522 open-sky nineteenth 162->171 + core/keepers ninth Items 174->182 (17 chain-gated errands, journal 1021->1030, chain 45705/0, journal smoke 11392/0, selftest 0) and #525 absorb singleton vc pieces into joined cells (runtime draws orchard 627->624, roots 807->806, prims +~0.1%, colour 0; pair-join variants rejected with numbers). Smoke floor 606->609; manual draw ceilings tightened orchard 650->640, roots 850->820. Ratchet holds 965 kit avg 41.3KB/841, 1522 total, colour 0, placement 100%. No [deploy].",
    "lowest_dimension": "draw calls (orchard ~624/roots ~806 vs 400 budget; MultiMesh patches/actor sprites/labels/tall shadow cells next families), then texture memory/systems",
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total, colour 0, placement 100%, smoke files 609, journal 1030"
+  },
+  {
+   "date": "2026-12-20",
+   "wave": "wave 42 slice B (actor sprite/label draws)",
+   "improved": "Actor billboard family: SpriteCull sweep ranges un-authored Sprite3D/AnimatedSprite3D 58+6 (40+4 Lite) from main + region_stream like LabelCull \u2014 ~27 resident un-ranged sprites (8 wild Chorlings desktop, ambient Citizen/Worker/festival/domestic actors) -> 0 (transient pixelfx only); chorlings on 24 m enemy shadow profile (casters 24-50m 5/3/5 -> 0 per orchard/roots/village spot, shadow casters <50m orchard 250->245 roots 167->164); empty enemy plates/town quest marks hidden (in-frustum surfaces orchard 117->107 roots 126->121, prims identical, in-frustum actor counts unchanged). Runtime --shot draws FLAT orchard 624 roots 805 village 281 (empty Label3D submits no draw; far chorling casters outside shadow frustum at spots) \u2014 win is far/map-wide actor draws + CPU culling, ceilings not tightened. Guards sprite_range_cull 14/0, label3d_range_cull 17/0, draw_call_cull 444/0, chorling_abilities 742/0, selftest 0, census floors locked at measured post-#43 (visibility 103->131, shadow-off 129->132). Known-red pre-existing: town_daily_life 2 clearance failures on clean main. No [deploy].",
+   "lowest_dimension": "draw calls (orchard 624/roots 805 runtime vs 400 budget; world-root sprite shadow 24-50m + MultiMesh patches/tall shadow cells next), then texture memory/systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 623 (post-#43/#528 rebase), in-frustum surfaces orchard 107 roots 121, shadow casters <50m orchard 245 roots 164, runtime draws orchard 624 roots 805 village 281"
   }
  ],
  "main_at_seed": "cba07ca",

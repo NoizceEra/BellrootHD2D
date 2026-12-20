@@ -229,6 +229,9 @@ func _process(delta: float) -> void:
 	for id in marks:
 		if marks[id].visible:
 			marks[id].text = marker(id)
+			# Wave 42: most NPCs have no mark; an empty Label3D
+			# still submits a draw. Next frame re-shows via show_actor.
+			marks[id].visible = not marks[id].text.is_empty()
 
 ## The route stops in place while the player is reading, trading or crafting with its actor.
 func _walk_step(id: String, actor: Sprite3D, delta: float, speaking: bool) -> Vector3:

@@ -21,6 +21,7 @@ const Biome := preload("res://scripts/biome.gd")
 const PixelFX := preload("res://scripts/pixelfx.gd")
 const StaticBatch := preload("res://scripts/static_batch.gd")
 const LabelCull := preload("res://scripts/label_cull.gd")
+const SpriteCull := preload("res://scripts/sprite_cull.gd")
 const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Arrival := preload("res://scripts/town_arrival.gd")
 const VisualGrade := preload("res://scripts/visual_grade.gd")
@@ -170,6 +171,9 @@ func _ready() -> void:
 	# authored visibility_range_end drew map-wide; 82-86/spot >82 m).
 	# After game setup so town/game-phase labels are included; cull-only.
 	LabelCull.sweep(self)
+	# Wave 42: same for actor billboards with no authored range
+	# (wild Chorlings, ambient citizens/workers drew map-wide).
+	SpriteCull.sweep(self)
 	# QA 2026-12-19: game.setup builds its markers after the
 	# cull_unmerged above (sky-secret sphere+torus, story-marker
 	# pedestal+lamp under plain holders; their labels already cull

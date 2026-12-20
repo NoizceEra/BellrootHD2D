@@ -53,6 +53,11 @@ func _process(delta: float) -> void:
 	# befriended Chorlings you are not walking with rest out of sight
 	var shared:bool=is_instance_valid(game.shared_presence) and game.shared_presence.chorling_authority and game.shared_presence.uses_authoritative_movement()
 	visible = following() if shared else (not friend() and game.chorling_available(id)) or following()
+	# Wave 42: wild Chorlings cast double-sided at any distance
+	# (5/3/5 casters at 24-50 m per census spot); same 24 m profile
+	# as enemies/town NPCs. Lite keeps its authored shadow-off.
+	if visible and not Lite.on():
+		Enemy.apply_shadow_profile(sprite, global_position.distance_squared_to(game.player.global_position))
 	if not game.started or get_tree().paused:
 		return
 	# Resting friends retain and recover their own cooldowns; swapping cannot reset them.
