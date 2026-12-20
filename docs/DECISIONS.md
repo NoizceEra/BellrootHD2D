@@ -340,3 +340,6 @@ The owner confirmed that both tracks are theirs: the Muse agents' contributions 
 
 ## 2026-12-20 Sedge ending settled (owner)
 Wren and Sedge reunite, as in the section 11 answers. This replaces round 11's "alive, lantern lit, gone further east, no meeting". The lit lantern at the Great Plains waystation stays as the hero's first sign of him; the reunion itself is the finale beat. Wren's second lantern in the epilogue can stay. The Bell wording in the section 11 answers is still unreviewed against the older rule that the Bell's nature stays open.
+
+## 2026-12-20 The Bell: allude, never confirm (owner)
+Writers may hint at what the Bell is (the section 11 answers' technological-and-biological, frequency-keeping, reality-stabilising life is the pool of hints), but no line, page or quest may state it as fact. Rules: every hint is spoken by a person who could be wrong (an owl scholar, a turtle elder, UNAA-XII quoting an unresolved observation), at least two hints may contradict each other, and nothing in a chapter ending or the finale answers it. Who made it, why it cracked, and the meaning of XII stay open as before. The section 11 text is hint material, not canon fact.
