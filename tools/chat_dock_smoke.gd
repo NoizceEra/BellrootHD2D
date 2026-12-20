@@ -43,5 +43,13 @@ func _run() -> void:
 	ui.invite_responded.connect(func(ok: bool): answers.append(ok))
 	ui.show_party_invite("Moss")
 	_check(ui.invite_popup.visible and ui.invite_label.text.contains("Moss"), "invite popup shows inviter")
+	# Click/tap wiring (wave 27): the world layer must actually call the
+	# menu/popup and connect their signals, not leave them as dead UI.
+	var presence := FileAccess.get_file_as_string("res://scripts/world_presence.gd")
+	_check(presence.contains("chat_ui.show_player_menu("), "peer click opens player menu")
+	_check(presence.contains("chat_ui.player_action.connect(_on_player_action)"), "player menu actions connected")
+	_check(presence.contains("chat_ui.invite_responded.connect(_on_invite_responded)"), "invite popup answers connected")
+	_check(presence.contains("chat_ui.show_party_invite("), "invite arrival shows popup, not chat text")
+	_check(not presence.contains("Type /accept or /decline"), "no type-to-accept instruction left")
 	print("CHAT_DOCK_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
