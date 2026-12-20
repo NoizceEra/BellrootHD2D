@@ -132,6 +132,52 @@ func _init() -> void:
 		"cross-cell singletons do not join")
 	check(host3.get_child_count() == 2, "cross-cell pieces stay")
 
+	# Absorb-into-cell (opt wave 41): a shadow-off singleton in the
+	# neighbouring cell bakes into the joined cell when the union
+	# AABB stays <= 22 m diagonal and grows it <= 6 m; the cell
+	# count does not grow and vertex colours survive.
+	var host4 := Node3D.new()
+	get_root().add_child(host4)
+	_landmark(host4, Vector3(1, 0, 1), mat, Color.RED)
+	_landmark(host4, Vector3(14, 0, 14), mat, Color.GREEN)
+	var absorbed := _landmark(host4, Vector3(16.5, 0, 8), mat, Color.BLUE)
+	check(StaticBatch.join_kit_landmarks(host4) == 3,
+		"pair joins and singleton absorbs")
+	check(not is_instance_valid(absorbed) or absorbed.get_parent() == null,
+		"absorbed singleton removed from tree")
+	var cells4: Array = []
+	for child in host4.get_children():
+		if child.has_meta("kit_landmark_cell"):
+			cells4.append(child)
+	check(cells4.size() == 1, "absorb keeps one cell, got %d" % cells4.size())
+	if cells4.size() == 1:
+		var cell4 := cells4[0] as MeshInstance3D
+		check(int(cell4.get_meta("kit_landmark_cell")) == 3,
+			"cell meta counts absorbed piece")
+		var arrays4 := cell4.mesh.surface_get_arrays(0)
+		check((arrays4[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == 9,
+			"absorbed vertices baked")
+		check((arrays4[Mesh.ARRAY_COLOR] as PackedColorArray).has(Color.BLUE),
+			"absorbed vertex colour survives")
+		check(cell4.cast_shadow
+			== GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"absorb cell keeps shadow-off")
+
+	# Absorb refusals: shadow-on singleton (caster AABB expansion
+	# pulls cells into both PSSM splits) and a far singleton whose
+	# union diagonal exceeds the cap stay as authored.
+	var host5 := Node3D.new()
+	get_root().add_child(host5)
+	_landmark(host5, Vector3(1, 0, 1), mat, Color.RED)
+	_landmark(host5, Vector3(14, 0, 14), mat, Color.GREEN)
+	var caster5 := _landmark(host5, Vector3(16.5, 0, 8), mat, Color.BLUE)
+	caster5.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var far5 := _landmark(host5, Vector3(40, 0, 40), mat, Color.WHITE)
+	check(StaticBatch.join_kit_landmarks(host5) == 2,
+		"only the pair joins beside absorb refusals")
+	check(caster5.get_parent() == host5 and far5.get_parent() == host5,
+		"shadow-on and far singletons stay as authored")
+
 	# Call site stays wired after scenery builds.
 	var main_src := FileAccess.get_file_as_string("res://scripts/main.gd")
 	check(main_src.contains("StaticBatch.join_kit_landmarks(self, static_from)"),

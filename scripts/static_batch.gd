@@ -849,8 +849,35 @@ static func shadow_off_ground_hugging(parent: Node, first := 0) -> int:
 ## range, so far behaviour is unchanged (never widened to 58+6).
 ## range_margin < 0 (the default) keeps the historic behaviour:
 ## any margin joins and the cell fades at 58+6.
+##
+## Absorb-into-cell (opt wave 41 census): after the join, 108
+## eligible single-surface vertex-colour pieces stayed unjoined
+## (singleton 16 m cells / 10 m shadow clusters / fingerprint
+## singletons), each its own main draw. A shadow-off piece whose
+## material fingerprint and range match a cell baked in this same
+## call now bakes into that cell when the union AABB stays tight
+## (caps below); the cell count does not grow, so the piece's draw
+## simply disappears. Best-growth-first greedy; shadow-on,
+## multi-surface/remainder and guarded pieces are never absorbed.
 const LANDMARK_CELL := 16.0
 const ARRAYMESH_CLUSTER_RADIUS := 10.0  # shadow-on proximity cluster
+# Absorb caps (opt wave 41 census): a fully-unjoined single-surface
+# shadow-off piece may bake into a same-fingerprint/shadow/range
+# joined cell from this same call when the union AABB diagonal
+# stays <= 22 m and grows the cell diagonal by <= 6 m. Measured
+# runtime --shot (Compatibility/xvfb, same build): orchard draws
+# 627 -> 624, prims 592130 -> 592694 (+0.10%); roots draws
+# 807 -> 806, prims 648810 -> 649342 (+0.08%); village/fogwood
+# flat. Tighter caps (union <= 20/growth <= 2, <= 22/<= 4) absorbed
+# pieces outside the spot frustums and moved nothing; looser
+# (<= 24/<= 8) bought one more orchard draw for +1.0% prims.
+# Shadow-on absorb is excluded: expanding a caster cell's AABB
+# pulls it into both PSSM splits (orchard prims +3624, draws flat).
+# Singleton pair-joining was measured and rejected the same wave:
+# union <= 18/14/12 all raised orchard runtime draws (627 ->
+# 631/633/628) despite fewer resident surfaces.
+const ABSORB_MAX_UNION_DIAG := 22.0
+const ABSORB_MAX_GROWTH := 6.0
 
 static func join_kit_landmarks(parent: Node, first := 0,
 		named_scenic := false, range_end := 58.0,
@@ -859,6 +886,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 	var shadow_groups := {}
 	var prints := {}
 	var pieces: Array[MeshInstance3D] = []
+	var piece_entries := {}  # instance id -> [[surf, place, arrays, print_key]]
 	# [node, transform from parent] — descend plain unnamed holders
 	# only, exactly like cull_unmerged; named/meta/grouped/scripted
 	# holders (festival stations, heartroot, waterwheel) keep theirs.
@@ -951,9 +979,12 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		if not joinable:
 			continue
 		pieces.append(piece)
+		piece_entries[piece.get_instance_id()] = []
 		for s in surf_materials.size():
 			var material := surf_materials[s] as BaseMaterial3D
 			var print_key := _join_material_key(material, prints)
+			piece_entries[piece.get_instance_id()].append(
+				[s, place, surf_arrays[s], print_key])
 			if prim_mesh != null and range_margin < 0.0:
 				# Primitives are dense small pieces, not sparse props:
 				# merge()'s 8 m grid (both shadow modes) keeps baked
@@ -970,7 +1001,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 				var key := ["prim", cell, print_key, piece.cast_shadow]
 				if not groups.has(key):
 					groups[key] = {"cell": cell, "cell_size": CELL,
-						"material": material,
+						"material": material, "print_key": print_key,
 						"cast_shadow": piece.cast_shadow,
 						"entries": [], "pieces": {}}
 				groups[key].entries.append([piece, s, place, surf_arrays[s]])
@@ -982,7 +1013,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 				var key := [cell, print_key]
 				if not groups.has(key):
 					groups[key] = {"cell": cell, "cell_size": LANDMARK_CELL,
-						"material": material,
+						"material": material, "print_key": print_key,
 						"cast_shadow": piece.cast_shadow,
 						"entries": [], "pieces": {}}
 				groups[key].entries.append([piece, s, place, surf_arrays[s]])
@@ -991,6 +1022,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 				var key := print_key + "|shadow:" + str(piece.cast_shadow)
 				if not shadow_groups.has(key):
 					shadow_groups[key] = {"material": material,
+						"print_key": print_key,
 						"cast_shadow": piece.cast_shadow,
 						"entries": [], "pieces": {}, "places": {}}
 				shadow_groups[key].entries.append([piece, s, place, surf_arrays[s]])
@@ -1030,6 +1062,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 			centre /= members.size()
 			centre.y = 0.0
 			var group := {"centre": centre, "material": pool.material,
+				"print_key": pool.print_key,
 				"cast_shadow": pool.cast_shadow, "entries": [], "pieces": {}}
 			for piece: MeshInstance3D in members:
 				group.pieces[piece.get_instance_id()] = piece
@@ -1051,6 +1084,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 				baked[pid] = {}
 			baked[pid][entry[1]] = true
 	var count := 0
+	var baked_cells: Array = []  # {node, centre, aabb, print_key, cast_shadow, members}
 	for key in groups:
 		var group: Dictionary = groups[key]
 		if group.pieces.size() < 2:
@@ -1063,72 +1097,14 @@ static func join_kit_landmarks(parent: Node, first := 0,
 			var cell_size: float = group.cell_size
 			centre = Vector3((cell.x + 0.5) * cell_size, 0.0,
 				(cell.y + 0.5) * cell_size)
-		var vertices := PackedVector3Array()
-		var normals := PackedVector3Array()
-		var tangents := PackedFloat32Array()
-		var uvs := PackedVector2Array()
-		var colours := PackedColorArray()
-		var indices := PackedInt32Array()
+		var acc := _empty_join_acc()
 		var members := 0
 		for entry: Array in group.entries:
-			var piece := entry[0] as MeshInstance3D
 			members += 1
-			var arrays: Array = entry[3]
-			var place: Transform3D = entry[2]
-			place.origin -= centre
-			var base := vertices.size()
-			vertices.append_array(place * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array))
-			var normal_xform := place.basis.inverse().transposed()
-			var src_normals := arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array
-			for n in src_normals:
-				normals.append((normal_xform * n).normalized())
-			var src_tangents: Variant = arrays[Mesh.ARRAY_TANGENT]
-			var vert_count := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-			if src_tangents != null and src_tangents.size() >= vert_count * 4:
-				var flip := place.basis.determinant() < 0.0
-				for i in vert_count:
-					var t := (place.basis * Vector3(src_tangents[i * 4],
-						src_tangents[i * 4 + 1], src_tangents[i * 4 + 2])).normalized()
-					tangents.append_array(PackedFloat32Array([t.x, t.y, t.z,
-						-src_tangents[i * 4 + 3] if flip else src_tangents[i * 4 + 3]]))
-			else:
-				for i in vert_count:
-					tangents.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
-			var src_uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
-			if src_uvs != null and src_uvs.size() == vert_count:
-				uvs.append_array(src_uvs)
-			else:
-				for i in vert_count:
-					uvs.append(Vector2.ZERO)
-			var src_colours: Variant = arrays[Mesh.ARRAY_COLOR]
-			if src_colours != null and src_colours.size() == vert_count:
-				colours.append_array(src_colours)
-			else:
-				# Material does not read vertex colour as albedo
-				# (guard above); white keeps the array well-formed
-				# beside coloured pieces sharing the material.
-				for i in vert_count:
-					colours.append(Color.WHITE)
-			var src_indices: Variant = arrays[Mesh.ARRAY_INDEX]
-			if src_indices != null and not src_indices.is_empty():
-				for index in src_indices:
-					indices.append(base + index)
-			else:
-				for i in vert_count:
-					indices.append(base + i)
-		if members < 2 or vertices.is_empty():
+			_append_join_entry(acc, entry, centre)
+		if members < 2 or (acc.vertex as PackedVector3Array).is_empty():
 			continue
-		var data := []
-		data.resize(Mesh.ARRAY_MAX)
-		data[Mesh.ARRAY_VERTEX] = vertices
-		data[Mesh.ARRAY_NORMAL] = normals
-		data[Mesh.ARRAY_TANGENT] = tangents
-		data[Mesh.ARRAY_TEX_UV] = uvs
-		data[Mesh.ARRAY_COLOR] = colours
-		data[Mesh.ARRAY_INDEX] = indices
-		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
-		mesh.surface_set_material(0, group.material)
+		var mesh := _join_acc_mesh(acc, group.material)
 		var cell_node := MeshInstance3D.new()
 		cell_node.mesh = mesh
 		cell_node.cast_shadow = group.cast_shadow
@@ -1139,6 +1115,80 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		cell_node.set_meta("kit_landmark_cell", members)
 		cell_node.set_meta("arraymesh_cell", members)
 		parent.add_child(cell_node)
+		baked_cells.append({"node": cell_node, "centre": centre,
+			"aabb": Transform3D(Basis.IDENTITY, centre) * mesh.get_aabb(),
+			"print_key": group.print_key, "cast_shadow": group.cast_shadow,
+			"members": members, "absorbed": []})
+	# Absorb fully-unjoined single-surface pieces into tight-matching
+	# cells baked above (wave 41; caps at ABSORB_*). Candidates are
+	# scored by AABB-diagonal growth and assigned best-first; the
+	# union is recomputed against the cell's growing AABB, so a cell
+	# can never creep past the caps one small piece at a time.
+	var absorb_candidates: Array = []
+	var cell_buckets := {}
+	for ci in baked_cells.size():
+		var centre: Vector3 = baked_cells[ci].centre
+		var bucket := Vector2i(floori(centre.x / ABSORB_MAX_UNION_DIAG),
+			floori(centre.z / ABSORB_MAX_UNION_DIAG))
+		if not cell_buckets.has(bucket):
+			cell_buckets[bucket] = []
+		cell_buckets[bucket].append(ci)
+	for piece in pieces:
+		var pid := piece.get_instance_id()
+		if baked.has(pid) or piece_entries[pid].size() != 1 \
+				or piece.cast_shadow \
+					!= GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var pentry: Array = piece_entries[pid][0]
+		var piece_aabb: AABB = (pentry[1] as Transform3D) * piece.mesh.get_aabb()
+		var at: Vector3 = (pentry[1] as Transform3D).origin
+		var bucket := Vector2i(floori(at.x / ABSORB_MAX_UNION_DIAG),
+			floori(at.z / ABSORB_MAX_UNION_DIAG))
+		for dx in [-1, 0, 1]:
+			for dz in [-1, 0, 1]:
+				for ci in cell_buckets.get(bucket + Vector2i(dx, dz), []):
+					var cell_info: Dictionary = baked_cells[ci]
+					if cell_info.print_key != pentry[3] \
+							or cell_info.cast_shadow != piece.cast_shadow:
+						continue
+					var union: AABB = (cell_info.aabb as AABB).merge(piece_aabb)
+					var growth := union.size.length() \
+						- (cell_info.aabb as AABB).size.length()
+					if union.size.length() <= ABSORB_MAX_UNION_DIAG \
+							and growth <= ABSORB_MAX_GROWTH:
+						absorb_candidates.append([growth, pid, ci, piece_aabb])
+	absorb_candidates.sort_custom(
+		func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var absorbed_pids := {}
+	for cand in absorb_candidates:
+		var pid: int = cand[1]
+		if absorbed_pids.has(pid):
+			continue
+		var cell_info: Dictionary = baked_cells[cand[2]]
+		var union: AABB = (cell_info.aabb as AABB).merge(cand[3])
+		var growth := union.size.length() \
+			- (cell_info.aabb as AABB).size.length()
+		if union.size.length() > ABSORB_MAX_UNION_DIAG \
+				or growth > ABSORB_MAX_GROWTH:
+			continue
+		absorbed_pids[pid] = true
+		cell_info.aabb = union
+		cell_info.absorbed.append(pid)
+		baked[pid] = {0: true}
+	for cell_info in baked_cells:
+		if (cell_info.absorbed as Array).is_empty():
+			continue
+		var cell_node := cell_info.node as MeshInstance3D
+		var acc := _join_acc_from_mesh(cell_node.mesh as ArrayMesh)
+		for pid in cell_info.absorbed:
+			var pentry: Array = piece_entries[pid][0]
+			_append_join_entry(acc,
+				[null, pentry[0], pentry[1], pentry[2]], cell_info.centre)
+		cell_node.mesh = _join_acc_mesh(acc,
+			(cell_node.mesh as ArrayMesh).surface_get_material(0))
+		var members: int = cell_info.members + cell_info.absorbed.size()
+		cell_node.set_meta("kit_landmark_cell", members)
+		cell_node.set_meta("arraymesh_cell", members)
 	for piece in pieces:
 		var pid := piece.get_instance_id()
 		if not baked.has(pid):
@@ -1166,6 +1216,114 @@ static func join_kit_landmarks(parent: Node, first := 0,
 				remainder.surface_set_name(at, src.surface_get_name(surf))
 			piece.mesh = remainder
 	return count
+
+## Join-bake accumulator: packed surface arrays a group/absorb bake
+## appends entries into (value types, so they live in a Dictionary).
+static func _empty_join_acc() -> Dictionary:
+	return {"vertex": PackedVector3Array(), "normal": PackedVector3Array(),
+		"tangent": PackedFloat32Array(), "uv": PackedVector2Array(),
+		"color": PackedColorArray(), "index": PackedInt32Array()}
+
+
+## Seed an accumulator from a baked cell's single surface verbatim
+## (absorb rebuild: existing geometry is never re-transformed).
+static func _join_acc_from_mesh(mesh: ArrayMesh) -> Dictionary:
+	var arrays := mesh.surface_get_arrays(0)
+	var acc := _empty_join_acc()
+	acc.vertex = arrays[Mesh.ARRAY_VERTEX]
+	acc.normal = arrays[Mesh.ARRAY_NORMAL]
+	acc.tangent = arrays[Mesh.ARRAY_TANGENT]
+	acc.uv = arrays[Mesh.ARRAY_TEX_UV]
+	acc.color = arrays[Mesh.ARRAY_COLOR]
+	acc.index = arrays[Mesh.ARRAY_INDEX]
+	return acc
+
+
+## Bake one join entry ([piece, surf, place, arrays], place in
+## parent coords) into acc relative to the cell centre. Transforms
+## and vertex colours are baked; the authored mesh is never mutated.
+static func _append_join_entry(acc: Dictionary, entry: Array,
+		centre: Vector3) -> void:
+	# Pull locals and drop the acc references first: packed arrays
+	# are copy-on-write, so appending while acc also holds them
+	# would copy the whole accumulated surface per entry.
+	var vertices: PackedVector3Array = acc.vertex
+	var normals: PackedVector3Array = acc.normal
+	var tangents: PackedFloat32Array = acc.tangent
+	var uvs: PackedVector2Array = acc.uv
+	var colours: PackedColorArray = acc.color
+	var indices: PackedInt32Array = acc.index
+	acc.vertex = PackedVector3Array()
+	acc.normal = PackedVector3Array()
+	acc.tangent = PackedFloat32Array()
+	acc.uv = PackedVector2Array()
+	acc.color = PackedColorArray()
+	acc.index = PackedInt32Array()
+	var arrays: Array = entry[3]
+	var place: Transform3D = entry[2]
+	place.origin -= centre
+	var base := vertices.size()
+	vertices.append_array(place * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+	var normal_xform := place.basis.inverse().transposed()
+	var src_normals := arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array
+	for n in src_normals:
+		normals.append((normal_xform * n).normalized())
+	var src_tangents: Variant = arrays[Mesh.ARRAY_TANGENT]
+	var vert_count := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	if src_tangents != null and src_tangents.size() >= vert_count * 4:
+		var flip := place.basis.determinant() < 0.0
+		for i in vert_count:
+			var t := (place.basis * Vector3(src_tangents[i * 4],
+				src_tangents[i * 4 + 1], src_tangents[i * 4 + 2])).normalized()
+			tangents.append_array(PackedFloat32Array([t.x, t.y, t.z,
+				-src_tangents[i * 4 + 3] if flip else src_tangents[i * 4 + 3]]))
+	else:
+		for i in vert_count:
+			tangents.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+	var src_uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
+	if src_uvs != null and src_uvs.size() == vert_count:
+		uvs.append_array(src_uvs)
+	else:
+		for i in vert_count:
+			uvs.append(Vector2.ZERO)
+	var src_colours: Variant = arrays[Mesh.ARRAY_COLOR]
+	if src_colours != null and src_colours.size() == vert_count:
+		colours.append_array(src_colours)
+	else:
+		# Material does not read vertex colour as albedo (join guard);
+		# white keeps the array well-formed beside coloured pieces
+		# sharing the material.
+		for i in vert_count:
+			colours.append(Color.WHITE)
+	var src_indices: Variant = arrays[Mesh.ARRAY_INDEX]
+	if src_indices != null and not src_indices.is_empty():
+		for index in src_indices:
+			indices.append(base + index)
+	else:
+		for i in vert_count:
+			indices.append(base + i)
+	acc.vertex = vertices
+	acc.normal = normals
+	acc.tangent = tangents
+	acc.uv = uvs
+	acc.color = colours
+	acc.index = indices
+
+
+static func _join_acc_mesh(acc: Dictionary, material: Material) -> ArrayMesh:
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	data[Mesh.ARRAY_VERTEX] = acc.vertex
+	data[Mesh.ARRAY_NORMAL] = acc.normal
+	data[Mesh.ARRAY_TANGENT] = acc.tangent
+	data[Mesh.ARRAY_TEX_UV] = acc.uv
+	data[Mesh.ARRAY_COLOR] = acc.color
+	data[Mesh.ARRAY_INDEX] = acc.index
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	mesh.surface_set_material(0, material)
+	return mesh
+
 
 static func _is_static(node: Node) -> bool:
 	if not node is MeshInstance3D or node.get_script() != null or node.get_child_count() > 0:
