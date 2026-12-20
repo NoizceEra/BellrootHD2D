@@ -173,12 +173,13 @@ func _init() -> void:
 		+ OpenSky.THIRD_QUESTS.size() + OpenSky.FOURTH_QUESTS.size()
 		+ OpenSky.FIFTH_QUESTS.size() + OpenSky.SIXTH_QUESTS.size()
 		+ OpenSky.SEVENTH_QUESTS.size() + OpenSky.EIGHTH_QUESTS.size()
-		+ OpenSky.NINTH_QUESTS.size() + OpenSky.TENTH_QUESTS.size() == 90,
-		"90 open-sky errands (81 -> 90)")
+		+ OpenSky.NINTH_QUESTS.size() + OpenSky.TENTH_QUESTS.size()
+		+ OpenSky.ELEVENTH_QUESTS.size() == 99,
+		"99 open-sky errands (90 -> 99 with eleventh)")
 	var os_rounds := [OpenSky.QUESTS, OpenSky.SECOND_QUESTS,
 		OpenSky.THIRD_QUESTS, OpenSky.FOURTH_QUESTS, OpenSky.FIFTH_QUESTS,
 		OpenSky.SIXTH_QUESTS, OpenSky.SEVENTH_QUESTS, OpenSky.EIGHTH_QUESTS,
-		OpenSky.NINTH_QUESTS, OpenSky.TENTH_QUESTS]
+		OpenSky.NINTH_QUESTS, OpenSky.TENTH_QUESTS, OpenSky.ELEVENTH_QUESTS]
 	var os_pairings := {}
 	for round_quests in os_rounds:
 		for quest_id in round_quests:
@@ -313,9 +314,12 @@ func _init() -> void:
 			"open-sky tenth complete on return: " + quest_id)
 		check(os_flags.coins == coins_before + int(quest.coins),
 			"open-sky tenth coins once: " + quest_id)
-		var again: Dictionary = OpenSky.converse(os_flags, giver_source)
-		check(not again.changed and os_flags.coins == coins_before + int(quest.coins),
-			"open-sky tenth exactly-once, no next ask pressed: " + quest_id)
+		# No repeat reward; the eleventh ask now offers (wave 32)
+		# but is not pressed by this check.
+		check(os_flags.coins == coins_before + int(quest.coins)
+			and OpenSky.eleventh_state(os_flags,
+				OpenSky.eleventh_quest_of_giver(str(quest.giver))) == "offer",
+			"open-sky tenth exactly-once, eleventh offers next: " + quest_id)
 	check(os_flags.keys() == os_keys, "open-sky: no new save fields")
 	for key in os_flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch5os_"),
