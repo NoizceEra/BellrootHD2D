@@ -65,15 +65,17 @@ func _init() -> void:
 		+ Ring.SEVENTH_QUESTS.size() + Ring.EIGHTH_QUESTS.size()
 		+ Ring.NINTH_QUESTS.size() + Ring.TENTH_QUESTS.size()
 		+ Ring.ELEVENTH_QUESTS.size() + Ring.TWELFTH_QUESTS.size()
-		+ Ring.THIRTEENTH_QUESTS.size() + Ring.FOURTEENTH_QUESTS.size() == 280,
-		"280 ring errands (260 -> 280 with fourteenth)")
+		+ Ring.THIRTEENTH_QUESTS.size() + Ring.FOURTEENTH_QUESTS.size()
+		+ Ring.FIFTEENTH_QUESTS.size() == 300,
+		"300 ring errands (280 -> 300 with fifteenth)")
 	# Pairing uniqueness across all ten rounds.
 	var pairings := {}
 	for round_quests in [Ring.QUESTS, Ring.SECOND_QUESTS, Ring.THIRD_QUESTS,
 			Ring.FOURTH_QUESTS, Ring.FIFTH_QUESTS, Ring.SIXTH_QUESTS,
 			Ring.SEVENTH_QUESTS, Ring.EIGHTH_QUESTS,
 			Ring.NINTH_QUESTS, Ring.TENTH_QUESTS, Ring.ELEVENTH_QUESTS,
-			Ring.TWELFTH_QUESTS, Ring.THIRTEENTH_QUESTS, Ring.FOURTEENTH_QUESTS]:
+			Ring.TWELFTH_QUESTS, Ring.THIRTEENTH_QUESTS, Ring.FOURTEENTH_QUESTS,
+		Ring.FIFTEENTH_QUESTS]:
 		for quest_id in round_quests:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)

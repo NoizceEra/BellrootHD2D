@@ -95,7 +95,8 @@ func _init() -> void:
 		Ring.FOURTH_QUESTS, Ring.FIFTH_QUESTS, Ring.SIXTH_QUESTS,
 		Ring.SEVENTH_QUESTS, Ring.EIGHTH_QUESTS, Ring.NINTH_QUESTS,
 		Ring.TENTH_QUESTS, Ring.ELEVENTH_QUESTS, Ring.TWELFTH_QUESTS,
-		Ring.THIRTEENTH_QUESTS, Ring.FOURTEENTH_QUESTS]
+		Ring.THIRTEENTH_QUESTS, Ring.FOURTEENTH_QUESTS,
+		Ring.FIFTEENTH_QUESTS]
 	var total := 0
 	var pairings := {}
 	for round_quests in rounds:
@@ -104,8 +105,8 @@ func _init() -> void:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
 			pairings[pairing] = int(pairings.get(pairing, 0)) + 1
-	check(total == 280, "280 ring errands (260 -> 280 with fourteenth), got %d" % total)
-	check(pairings.size() == 280, "280 unique ring pairings")
+	check(total == 300, "300 ring errands (280 -> 300 with fifteenth), got %d" % total)
+	check(pairings.size() == 300, "300 unique ring pairings")
 	var givers := {}
 	var targets := {}
 	for quest_id in RING_ELEVENTH:
