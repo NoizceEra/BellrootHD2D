@@ -64,6 +64,8 @@ static func entries(flags: Dictionary) -> Array:
 	var view := _view(flags)
 	var rows: Array = []
 	# Inner Roads hinterland: keyed by resident, nine rounds.
+	# Row ids carry the round ("_ask1".."_ask9") so all 81 rows
+	# are unique, like every other family; save keys are untouched.
 	for id in Hinterland.RESIDENTS:
 		var resident: Dictionary = Hinterland.RESIDENTS[id]
 		var first := {
@@ -71,30 +73,30 @@ static func entries(flags: Dictionary) -> Array:
 			"target": _hinterland_target(resident.target),
 			"remind": resident.ask,
 		}
-		rows.append(_hinterland_row(id, first, Hinterland.state(view, id)))
+		rows.append(_hinterland_row(id + "_ask1", first, Hinterland.state(view, id)))
 	for id in Hinterland.SECOND:
-		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.SECOND[id]),
+		rows.append(_hinterland_row(id + "_ask2", _hinterland_quest(id, Hinterland.SECOND[id]),
 			Hinterland.second_state(view, id)))
 	for id in Hinterland.THIRD:
-		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.THIRD[id]),
+		rows.append(_hinterland_row(id + "_ask3", _hinterland_quest(id, Hinterland.THIRD[id]),
 			Hinterland.third_state(view, id)))
 	for id in Hinterland.FOURTH:
-		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.FOURTH[id]),
+		rows.append(_hinterland_row(id + "_ask4", _hinterland_quest(id, Hinterland.FOURTH[id]),
 			Hinterland.fourth_state(view, id)))
 	for id in Hinterland.FIFTH:
-		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.FIFTH[id]),
+		rows.append(_hinterland_row(id + "_ask5", _hinterland_quest(id, Hinterland.FIFTH[id]),
 			Hinterland.fifth_state(view, id)))
 	for id in Hinterland.SIXTH:
-		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.SIXTH[id]),
+		rows.append(_hinterland_row(id + "_ask6", _hinterland_quest(id, Hinterland.SIXTH[id]),
 			Hinterland.sixth_state(view, id)))
 	for id in Hinterland.SEVENTH:
-		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.SEVENTH[id]),
+		rows.append(_hinterland_row(id + "_ask7", _hinterland_quest(id, Hinterland.SEVENTH[id]),
 			Hinterland.seventh_state(view, id)))
 	for id in Hinterland.EIGHTH:
-		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.EIGHTH[id]),
+		rows.append(_hinterland_row(id + "_ask8", _hinterland_quest(id, Hinterland.EIGHTH[id]),
 			Hinterland.eighth_state(view, id)))
 	for id in Hinterland.NINTH:
-		rows.append(_hinterland_row(id, _hinterland_quest(id, Hinterland.NINTH[id]),
+		rows.append(_hinterland_row(id + "_ask9", _hinterland_quest(id, Hinterland.NINTH[id]),
 			Hinterland.ninth_state(view, id)))
 	# Single-dictionary families (chain-gated inside QUESTS).
 	_append_family(rows, view, "lebellia", "Lebellia ward neighbours",

@@ -1,5 +1,6 @@
 extends SceneTree
-## Journal waymarks (wave 18): the 540 resident kindness errands
+## Journal waymarks (wave 18): the resident kindness errands
+## (1021 at wave 40; count asserted below)
 ## across seven neighbour modules become journal-visible. Ledger
 ## is read-only over existing flags.chests/testimonies, states are
 ## each module's own verdicts, malformed saves are safe, and a
@@ -52,7 +53,7 @@ func _initialize() -> void:
 			"target display name: " + row.target)
 		check(row.state in valid_states, "valid state " + row.state)
 		check(row.next_step.length() > 10, "next step present: " + row.id)
-		var key: String = row.family + "/" + row.id + "/" + row.name
+		var key: String = row.family + "/" + row.id
 		check(not seen_ids.has(key), "unique row " + key)
 		seen_ids[key] = true
 	# Locked errands are never offered; offers name a waiting door.
