@@ -82,8 +82,9 @@ func _init() -> void:
 		+ OpenSky.FIFTEENTH_QUESTS.size()
 		+ OpenSky.SIXTEENTH_QUESTS.size()
 		+ OpenSky.SEVENTEENTH_QUESTS.size()
-		+ OpenSky.EIGHTEENTH_QUESTS.size() == 162,
-		"162 open-sky errands (153 -> 162)")
+		+ OpenSky.EIGHTEENTH_QUESTS.size()
+		+ OpenSky.NINETEENTH_QUESTS.size() == 171,
+		"171 open-sky errands (162 -> 171)")
 	var os_rounds := [OpenSky.QUESTS, OpenSky.SECOND_QUESTS,
 		OpenSky.THIRD_QUESTS, OpenSky.FOURTH_QUESTS, OpenSky.FIFTH_QUESTS,
 		OpenSky.SIXTH_QUESTS, OpenSky.SEVENTH_QUESTS, OpenSky.EIGHTH_QUESTS,
@@ -95,7 +96,8 @@ func _init() -> void:
 		OpenSky.FIFTEENTH_QUESTS,
 		OpenSky.SIXTEENTH_QUESTS,
 		OpenSky.SEVENTEENTH_QUESTS,
-		OpenSky.EIGHTEENTH_QUESTS]
+		OpenSky.EIGHTEENTH_QUESTS,
+		OpenSky.NINETEENTH_QUESTS]
 	var os_pairings := {}
 	for round_quests in os_rounds:
 		for quest_id in round_quests:
@@ -207,22 +209,23 @@ func _init() -> void:
 		check(OpenSky.eighteenth_state(os_flags, quest_id) == "complete"
 			and os_flags.coins == coins_before + int(quest.coins),
 			"open-sky eighteenth exactly-once: " + quest_id)
-	# Again-talk once the eighteenth is complete: done line only.
+	# Again-talk once the eighteenth is complete: the
+	# nineteenth ask opens (wave 41), no eighteenth reward twice.
 	var os_coins_done: int = os_flags.coins
 	var os_again: Dictionary = OpenSky.converse(os_flags,
 		os_source_of("plains-poppy"))
-	check(not os_again.changed and os_flags.coins == os_coins_done
+	check(os_again.changed and os_flags.coins == os_coins_done
 		and str(os_again.line).contains(
-			str(OpenSky.EIGHTEENTH_QUESTS["poppy_supper_for_bridgehead_eighteenth"].done)),
-		"open-sky eighteenth again-talk repeats done line only")
+			str(OpenSky.NINETEENTH_QUESTS["poppy_supper_for_lookout_nineteenth"].name)),
+		"open-sky again-talk opens nineteenth, no reward twice")
 	check(os_flags.keys() == os_keys, "open-sky eighteenth: no new save fields")
 	for key in os_flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch5os_"),
 			"open-sky eighteenth chests-only state: " + str(key))
 
 	# --- Core/keepers eighth structural (Items.QUESTS) ---
-	check(Items.QUESTS.size() == 174,
-		"Items quests 174 (166 -> 174), got %d" % Items.QUESTS.size())
+	check(Items.QUESTS.size() == 182,
+		"Items quests 182 (174 -> 182), got %d" % Items.QUESTS.size())
 	for quest_id in CORE_EIGHTH:
 		check(Items.QUESTS.has(quest_id), quest_id + " exists")
 		if not Items.QUESTS.has(quest_id):
@@ -261,17 +264,17 @@ func _init() -> void:
 		for quest_id in Items.QUESTS:
 			if str(Items.QUESTS[quest_id].giver) == giver:
 				count += 1
-		check(count == 8, giver + " gives eight asks, got %d" % count)
+		check(count == 9, giver + " gives nine asks, got %d" % count)
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1021,
-		"journal total 1021 (1012 -> 1021), got %d" % totals.total)
+	check(totals.total == 1030,
+		"journal total 1030 (1021 -> 1030), got %d" % totals.total)
 	var os_rows := 0
 	for row in Waymarks.entries({}):
 		if row.family == "open_sky":
 			os_rows += 1
-	check(os_rows == 162, "journal open-sky rows 162, got %d" % os_rows)
+	check(os_rows == 171, "journal open-sky rows 171, got %d" % os_rows)
 
 	check(OpenSky.eighteenth_state({}, "no_such_quest") == "",
 		"open-sky eighteenth unknown quest empty")
