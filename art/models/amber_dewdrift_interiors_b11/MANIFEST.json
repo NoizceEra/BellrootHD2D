@@ -1,0 +1,259 @@
+{
+  "kit": "amber_dewdrift_interiors_b11",
+  "generator": "tools/build_amber_dewdrift_interiors_b11.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "amber_possible_season_log_stand",
+      "tris": 356,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.804,
+        2.088,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -0.904,
+        0.0,
+        -0.5
+      ],
+      "bytes": 19544,
+      "description": "Possible-season log stand (amber_seedbank)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "amber_seed_drawer_label_press",
+      "tris": 448,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.964,
+        1.27
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 23220,
+      "description": "Seed drawer label press (amber_seedbank)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "amber_chorling_seed_tray",
+      "tris": 384,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.581,
+        1.207
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 24028,
+      "description": "Chorling seed tray (amber_seedbank)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "amber_latecomer_lamp_shelf",
+      "tris": 660,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.75,
+        2.185,
+        1.199
+      ],
+      "aabb_min_godot": [
+        -0.875,
+        -0.0,
+        -0.46
+      ],
+      "bytes": 34216,
+      "description": "Latecomer lamp shelf (amber_seedbank)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "amber_seed_packet_sealing_bench",
+      "tris": 364,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.234,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 17056,
+      "description": "Seed packet sealing bench (amber_seedbank)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "amber_sprout_counting_frame",
+      "tris": 600,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.91,
+        1.982,
+        1.054
+      ],
+      "aabb_min_godot": [
+        -0.955,
+        -0.014,
+        -0.34
+      ],
+      "bytes": 35924,
+      "description": "Sprout counting frame (amber_seedbank)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "dewdrift_spring_count_bead_frame",
+      "tris": 584,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.91,
+        1.982,
+        1.054
+      ],
+      "aabb_min_godot": [
+        -0.955,
+        -0.014,
+        -0.34
+      ],
+      "bytes": 35360,
+      "description": "Spring-count bead frame (dewdrift)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "dewdrift_sky_dew_jar_shelf",
+      "tris": 600,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.75,
+        2.195,
+        1.199
+      ],
+      "aabb_min_godot": [
+        -0.875,
+        -0.0,
+        -0.46
+      ],
+      "bytes": 29776,
+      "description": "Sky-dew jar shelf (dewdrift)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "dewdrift_seedling_shade_frame",
+      "tris": 436,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.8,
+        2.009,
+        1.187
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 20604,
+      "description": "Seedling shade frame (dewdrift)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "dewdrift_bell_chime_garden_rail",
+      "tris": 488,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.96,
+        1.982,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.014,
+        -0.35
+      ],
+      "bytes": 22976,
+      "description": "Bell-chime garden rail (dewdrift)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "dewdrift_root_basket_hanger",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.96,
+        2.031,
+        1.097
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.013,
+        -0.43
+      ],
+      "bytes": 21092,
+      "description": "Root basket hanger (dewdrift)",
+      "kit": "amber_dewdrift_interiors_b11"
+    },
+    {
+      "id": "dewdrift_watering_can_stand",
+      "tris": 616,
+      "meshes": 1,
+      "materials": [
+        "AmberDewdriftB11Vertex"
+      ],
+      "size_m": [
+        1.848,
+        1.45,
+        1.207
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 30108,
+      "description": "Watering can stand (dewdrift)",
+      "kit": "amber_dewdrift_interiors_b11"
+    }
+  ]
+}

@@ -3795,3 +3795,29 @@ pre-existing, not this slice. Inside 83/83, Placed 100%. Next
 placement: interiors alternate PLAN2 hanging_gardens/
 skyroot_archive/convocation/forbidden_library/proving grouping;
 perf after: cg_tie/cg_free -13 draws (story-file, coordinate).
+## Assets claim 2026-12-21 (ember/foundry-amber-dewdrift-b11-20261221)
+Next interior slice queued by cloudgrove b10 (#653): remaining
+7-tier pair amber_seedbank + dewdrift, 6 keeper-trade props each
+(12 props), following b10 pattern. Files: new
+tools/build_amber_dewdrift_interiors_b11.py,
+art/models/amber_dewdrift_interiors_b11/,
+scripts/amber_dewdrift_b11_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
+amber_dewdrift_interiors_b11 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 26.2KB/495 tris, max
+35.9KB/660), 6 keeper-trade props each in amber_seedbank
+(possible-season log stand, seed drawer label press, chorling
+seed tray, latecomer lamp shelf, seed packet sealing bench,
+sprout counting frame) and dewdrift (spring-count bead frame,
+sky-dew jar shelf, seedling shade frame, bell-chime garden
+rail, root basket hanger, watering can stand); both 7-tier.
+docs/AMBER_DEWDRIFT_INTERIORS_B11_KIT.md. Placement smoke
+498/0 (incl. interiors hook source-lock), selftest 660/0/0
+SCRIPT ERROR, Inside 83/83, holders bake into room surface
+via room-props join (#654) so no net new draws, none
+outdoors. Ledger (merged after b12 #668): kit GLBs 1145->1157, total
+1755->1767, smoke files 674->676, kit avg maxima
+39226->39090B / 775->772 tris. Next interior slice:
+remaining 7-tier pair (netmender/reedwatch_house/
+smithy/throne).
