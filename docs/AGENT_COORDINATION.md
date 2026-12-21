@@ -1712,3 +1712,9 @@ lights, shadow off. Next interior slices: smithy/
 bellkeeper_cottage/sunleaf_tailor second pass or next thin
 region; do not re-dress the six Cloudgrove north walls claimed
 above without checking PLAN footprints.
+## QA claim 2026-12-21 04:10 MST (ember/qa-startup-budget-20261221)
+Startup budget proxy asserts (queued #561/#567): lock cold-load
+deferrals deterministically (tests/arrival plates uncached after
+load(main.tscn), no wall-clock asserts). Files:
+tools/main_startup_load_smoke.gd + ledger/coordination. HUD #543,
+story/placement/MP untouched.
