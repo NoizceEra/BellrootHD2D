@@ -1647,3 +1647,13 @@ Fogwood draw profile (queued #558/#561): 468 ceiling vs 400 budget
 (draw_spot_census), cull/merge the dominator family following
 #277/#546/#561 patterns, tighten ceiling toward budget + smoke lock.
 No story/placement/HUD (#543)/MP files.
+QA 2026-12-21 result: Fogwood already under budget — ceiling 468 was
+Dec 18, never re-measured. On bce55513: census in-frustum 64
+surfaces/140972 prims est, far-unculled only 6 surfaces of >14m
+ground/structure planes (must stay); runtime --shot --fogwood
+draws=289 prims=151746, two identical runs. Ledger ceilings
+tightened to actual (468->289, 153784->151746); no code cull
+warranted. Snapshot draw-ceiling line still says Fogwood 468
+(retro-owned; superseded by this result + ledger).
+Next QA: startup budget proxy asserts (no wall-clock),
+town_daily_life runtime recheck, systems % denominator (carried).

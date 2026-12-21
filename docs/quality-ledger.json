@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 41955,
   "kit_avg_tris_max": 834,
   "kit_glb_count_min": 989,
-  "smoke_file_count_min": 635,
+  "smoke_file_count_min": 636,
   "total_glb_count_min": 1599
  },
  "budgets": {
@@ -1244,6 +1244,13 @@
    "improved": "Willowmere interiors batch 3: 12 lean turtle props (avg 27.6KB/547 tris, max 40.3KB/812) built+placed, 2 each in willow_reedmarket/willow_archive/willow_row_reed/willow_row_heron/willow_quay_hut/willow_sedge_kiosk, distinct from willowmere_interiors+willowmere_interiors_b2 layers; placement smoke added; kit avg maxima tightened 42131->41955B, 838->834 tris.",
    "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
    "metrics": "989 kit GLBs avg 41955B/834 tris, 1599 total, colour 0, placement 100%, smoke files 634"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "QA Fogwood draw re-measure + ceiling tighten",
+   "improved": "Fogwood ceiling 468 was a Dec 18 measurement never re-measured; queued #558/#561 as 468 vs 400 budget. Re-profiled on main bce55513: census in-frustum 64 surfaces/140972 prims est, far-unculled remainder only 6 surfaces of >14m ground/structure planes (must stay), runtime --shot --fogwood draws=289 prims=151746 on two identical runs (gl_compatibility). Global wins since Dec 18 (static-batch join, label/sprite cull, shadow profile, particle range-cull #561) already brought Fogwood under the 400 budget; no code cull warranted. Ceilings tightened to actual: fogwood_draw_calls_max 468->289, fogwood_prims_max 153784->151746. 2.5D untouched (fixed camera, sprite/picture-book frame verified in shot).",
+   "lowest_dimension": "systems % denominator missing (board Assets/Story/Perf seed-stale), then Multi merged-not-live (two-browser/schemas owed)",
+   "metrics": "Fogwood draws 289/400 budget, prims 151746; smoke floor 635->636 (=actual)"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -1253,8 +1260,8 @@
   "dashboard_story_pct_min": 79,
   "dashboard_systems_pct_min": 60,
   "dialogue_pct_min": 82,
-  "fogwood_draw_calls_max": 468,
-  "fogwood_prims_max": 153784,
+  "fogwood_draw_calls_max": 289,
+  "fogwood_prims_max": 151746,
   "interior_coverage_pct_min": 100,
   "orchard_draw_calls_max": 400,
   "orchard_prims_max": 396466,
