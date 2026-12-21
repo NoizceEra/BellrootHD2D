@@ -3399,3 +3399,20 @@ Note: story wave64 smoke hung 25min holding godot flock
 re-queued behind. Next QA: village shadow-caster/joined-cell
 prim profile near spot (lamp casters, census top MultiMesh
 4800/4100); Lite draws 230-266 vs 200.
+
+## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b10-20261221)
+Interior queue: cloudgrove_interiors_b10 — 12 NEW props, 6 each
+in nimbus_camp (Nimbus Wayfarer's Camp, Lark cartographer;
+last 6-PLAN-GLB room, queued by b9) and cloudbell (Cloudbell
+Bellhouse, 7-PLAN-GLB next tier). Nimbus: north inner-west
+(east of cot), NE corner, east north side-wall, south wall
+flanks, SW south flank — clear of hinterland b2 side props,
+cloudgrove b5 north pair, cot/table/inspect/gather/resident/
+entry spots. Cloudbell: north inner flanks, north + mid
+side-walls — clear of b1 bell frame, b3 pair, thin PLAN/PLAN2
+rows, bell posts, tuning plinth, inspect/entry spots.
+Files: tools/build_cloudgrove_interiors_b10.py,
+art/models/cloudgrove_interiors_b10/,
+scripts/cloudgrove_b10_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
