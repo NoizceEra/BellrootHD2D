@@ -3000,3 +3000,16 @@ Widen router lists + character-selection gate + presence-level
 socket integration test ratchet. Files: multiplayer/server/
 world_presence.js, server tests, coordination.
 Story/assets/placement/QA untouched.
+MP result: router now forwards party_marker/loot/ping/banner,
+commission_* and guild_motd/guild_events — four party features,
+commissions and guild MOTD-read/board were advertised + built +
+unit-tested but dead on the wire (unit tests bypass dispatch).
+Character-selection gate covers the newly routed types +
+chat_mute/chat_report/emote/party_leave. New socket-level
+ratchet test/world_presence_routing (solo guest probes each
+type, handler refusal proves routing; silence = dropped).
+Server 508/0/2skip, selftest 656/0/0 SCRIPT ERROR. Multi ~79%
+merged-not-live (no deploy; Render Dec 18 build, schemas
+012-015 + two-browser still owed). Audit-ranked next: whisper
+report context (recipient-only audience); encounter AOI +
+ephemeral; cooldown parity (chat_mute/save_get/character ops).
