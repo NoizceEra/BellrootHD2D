@@ -2338,3 +2338,18 @@ spots/camera clear, 2.5D walls only). Smoke thin_room
 underroot/routes.build (audit-ranked; streamed kit-landmark
 join deferred until QA Lite 52m fix lands, file/ordering
 overlap), interiors alternate after.
+## Ember assets claim 2026-12-21 (ember/foundry-willowmere-b4-20261221)
+Interior queue: willowmere_interiors_b4 — 12 NEW props, 2 each
+in willow_reedmarket, willow_archive, willow_row_reed,
+willow_row_heron, willow_quay_hut, willow_sedge_kiosk (north
+side-wall segments x=+-5.15, z=-3.3, yaw +-PI/2, scale 0.75;
+archive low north corners x=+-4.95, z=-3.95, scale 0.62 clearing
+archive shelves/globe; reedmarket west prop mid-west floor
+clearing inn beds), each distinct by keeper/trade; distinct
+from willowmere b1/b2/b3 and code furniture.
+Files: tools/build_willowmere_interiors_b4.py,
+art/models/willowmere_interiors_b4/,
+scripts/willowmere_b4_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement thin-rooms-b12 + story wave56 + QA frozen
+untouched.
