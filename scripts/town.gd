@@ -528,6 +528,8 @@ func dismantle(id: String) -> bool:
 
 ## Click on a bag item: drink it or wear it.
 func use(id: String) -> bool:
+	if not Items.ITEMS.has(id):
+		return game._deny("None left")
 	var it: Dictionary = Items.ITEMS[id]
 	var p: Node = game.player
 	if Items.count(game.flags, id) < 1:
