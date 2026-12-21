@@ -15,31 +15,32 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #573 + #543 (f76b1d9f) as of 2026-12-21 04:46 MST
-  retro (snapshot is retro-owned; FALLBACK: if snapshot as-of is
-  >20 PRs behind main, any merging lane may refresh ONLY this
-  snapshot block — retro still owns lessons. Quote numbers ONLY
-  with as-of PR; PR number != merge order, quote main SHA too).
-  Placement 100%, interiors 83/83 (100%), colour 0, smoke files
-  639 (floor tightened 638->639 this retro; lanes 633->638),
-  kit 1001 GLBs avg 41779B/830 tris (maxima = actual), total
-  GLBs 1611. All ratchets verified at actual 04:46 retro.
-  Draw ceilings (ledger): Fogwood 468, orchard 400, roots 350,
-  village spike 400 (lamp spike 767->374 #551, steady 353).
-  Board est: Overall ~98/120 held (#548); Assets/Story/Perf-QA
-  rows have NO current % source (ledger manual floors 91/79/60
-  are Dec 18 seeds — label stale, never quote as current);
-  systems % denominator STILL missing (carried 5 retros, QA owns;
-  lane-report board %s drift from this snapshot — reconcile basis
-  before quoting Overall/Multi above snapshot values).
-  Multi ~75% est merged-not-live (#570 commissions; Render still
-  Dec 18 build, schemas 012-015 + two-browser owed). Vercel quota
-  root cause fixed Dec 20 (only main deploys, dfde70dd);
-  bellroot.fun live via www redirect. Known-red: NONE open
-  (m32 fixed #310, opt_visibility #546, export audit #550).
-  Open claim: none in snapshot (#543 HUD merged f76b1d9f); check
-  live branches/PRs — gh API token invalid (401), git push works,
-  claims visible as remote branches.
+- Main through #596 (af79bfdc) as of 2026-12-21 06:46 MST retro
+  (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
+  merging lane may refresh ONLY this block. Quote numbers with
+  as-of PR + main SHA; PR number != merge order).
+  Placement 100%, interiors 83/83, thin-room audit COMPLETE
+  (#594, PLAN 73/146), colour 0, smoke files 647 (floor
+  645->647 this retro =actual), kit 1037 GLBs avg maxima
+  41130B/817 tris, total GLBs 1647. Ratchets =actual.
+  Draw/prim ceilings (ledger, #589/#595): Fogwood 289/151746,
+  orchard 365/371566, roots 312/428834, village steady
+  286/377462; Lite measured (draws 247-319 >200 budget,
+  village Lite prims 253972 >180k) — Lite cut is open QA work.
+  Board RE-BASED this retro (QA denominator #580 adopted, not
+  a regression): Overall ~88/120 (mean of 5 rows excl. Multi),
+  Assets ~102, Placed 100, Story ~72 provisional (33/46 scenes
+  equiv, recount slice owed), Inside 100, Perf/QA 64 (25 core
+  x4 + 5 stretch x4; 15 core + 1 stretch done). Old ~98 held
+  and Dec 18 seed floors 91/79/60 are retired — never quote.
+  % moves only with basis stated.
+  Multi ~77% est merged-not-live (#590 commission panel;
+  Render Dec 18 build, schemas 012-015 + two-browser owed =
+  known-red until run, MP owns). Known-red otherwise: NONE
+  (print-only audit closed #580, 0/640; orchard prim breach
+  #589 cleared #595, ceiling never raised).
+  Open claim: #593 willowmere b4 (assets). gh via
+  ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
@@ -2199,3 +2200,32 @@ server 475/0/2skip, selftest 652/0/0 SCRIPT ERROR.
 Multi ~77% merged-not-live. Next MP: report-flow hardening
 (shared store + dedupe + server-captured context, no schema);
 two-browser/schemas 012-015 prod still owed.
+## Retro 2026-12-21 06:46 MST (window #574-#596, 21 merges/2h)
+Metrics: duplicates 0, closed-unmerged 0, known-red 0 new
+(orchard prim breach #589 cleared #595), smoke floor 645->647
+=actual, kit 1001->1037 avg 41779B/830->41130B/817, thin-room
+audit complete #594, Multi ~75->~77 merged-not-live.
+Lessons -> rules (all lanes):
+36. Denominator adopted (#580 QA proposal, carried 5 retros):
+    board re-based Overall ~98->~88 with basis in snapshot;
+    Story ~72 provisional until recount slice. Re-basing with
+    stated basis is not %-backward; quoting retired seeds is.
+37. Placement smoke must prove live spawn, not PLAN data:
+    bark batch 9 props never spawned (early-return in
+    Interiors._room, found #578). New placement layers need a
+    source-lock or room-instantiation assert on the wiring path.
+38. Rebase --theirs != main (#587: dropped placement b11
+    entries); coordination diff vs main must be additions-only
+    before push. Force-push orphans claim SHA -> content:check
+    BASE_SHA failure; empty retrigger commit fixes it (#587/#591).
+39. Ceiling breach = known-red with owner, never raise ceiling
+    to pass (#589 orchard prims kept 396466, #595 cut -31k
+    pixel-identical, ceiling 371566). Ledger hand-edits: check
+    duplicate JSON keys (colour_failures_max duplicated, fixed
+    this retro; parsers silently dedupe).
+40. Story smoke ordinal-rename trap recurred waves 49/52/54/56
+    despite lesson: after any tier transform, grep for duplicate
+    ordinal constants/done-keys in os_rounds/hl_rounds/seeding
+    BEFORE running gates; protect prior-tier blocks first.
+Next: Story recount slice (basis for ~72), Lite draw cut
+toward 200 (QA), two-browser/schemas (MP, known-red).
