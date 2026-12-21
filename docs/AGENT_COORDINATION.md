@@ -1862,3 +1862,10 @@ bark branch + smoke source lock. Smoke thin_room 3220/0,
 selftest failures 0. Inside stays 83/83; thin PLAN 58/116.
 Next interior slice: Cloudgrove art-kit rooms audit
 (lapis_hearth/sage_house thinnest, 3 furnish rows each).
+
+## MP claim 2026-12-21 05:04 MST (ember/multiplayer-friend-meet-antigrief-20261221)
+Friend-meet anti-grief parity (ranked next in #575 audit):
+dedupe + mute/block/hidden filter + decline rest for meet
+invites in multiplayer/server + tests, mirroring party/trade.
+Story/assets/placement/QA/HUD untouched. Mail per-sender cap
+and commission client panel remain queued next.
