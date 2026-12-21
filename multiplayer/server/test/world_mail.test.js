@@ -1,6 +1,6 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict");
-const {createMailPresence,MAX_INBOX,EXPIRY_MS}=require("../world_mail");
+const {createMailPresence,MAX_INBOX,EXPIRY_MS,MAX_UNREAD_PER_SENDER}=require("../world_mail");
 const {createWorldSocial}=require("../world_social");
 // Fake durable directory: Alice/Bob/Cara/Dana are known characters in one
 // guild (Dana opted out of presence); Eve is known but guildless.
@@ -256,4 +256,34 @@ test("unread count on list/read/delete drives the badge and never goes negative"
  assert.equal(s.of(b.ws,"mail_letter")[1].unread,0,"re-read does not go negative");
  await s.mail.handle(b.ws,b.peer,{type:"mail_list"});
  assert.equal(s.of(b.ws,"mail_list")[1].unread,0);
+});
+
+test("one sender cannot fill the inbox: unread cap per sender, reading frees a slot",async()=>{
+ const s=setup();const a=s.join("Alice"),c=s.join("Cara");
+ for(let i=0;i<MAX_UNREAD_PER_SENDER;i++){
+  await s.mail.handle(a.ws,a.peer,{type:"mail_send",handle:"Bob",text:"letter "+i});
+  s.advance(2000);
+ }
+ assert.equal(s.of(a.ws,"mail_sent").length,MAX_UNREAD_PER_SENDER);
+ await s.mail.handle(a.ws,a.peer,{type:"mail_send",handle:"Bob",text:"one too many"});
+ assert.deepEqual(s.errors(a.ws),[],"capped send is silent, like mute/block");
+ assert.equal(s.of(a.ws,"mail_sent").length,MAX_UNREAD_PER_SENDER+1,"ack identical, read state not probeable");
+ assert.equal(s.mail.inboxSize("acct-b"),MAX_UNREAD_PER_SENDER,"nothing stored past the cap");
+ // Other senders are unaffected: the inbox is not locked out.
+ await s.mail.handle(c.ws,c.peer,{type:"mail_send",handle:"Bob",text:"cara can still write"});
+ assert.equal(s.of(c.ws,"mail_sent").length,1);
+ // A second character on Alice's account shares her cap.
+ const alt={id:"alt",name:"AliceAlt",joined:true,characterId:"c-alt",accountId:"acct-a",socialEnabled:true};
+ await s.mail.handle({},alt,{type:"mail_send",handle:"Bob",text:"alt character, same account"});
+ assert.equal(s.mail.inboxSize("acct-b"),MAX_UNREAD_PER_SENDER+1,"alt did not bypass the cap");
+ // Bob reading one of Alice's letters frees her slot.
+ const b=s.join("Bob");
+ await s.mail.handle(b.ws,b.peer,{type:"mail_list"});
+ const first=s.of(b.ws,"mail_list")[0].letters.find(l=>l.from==="Alice");
+ assert(!JSON.stringify(s.of(b.ws,"mail_list")[0]).includes("acct-"),"sender account never sent");
+ await s.mail.handle(b.ws,b.peer,{type:"mail_read",id:first.id});
+ s.advance(2000);
+ await s.mail.handle(a.ws,a.peer,{type:"mail_send",handle:"Bob",text:"room again"});
+ assert.equal(s.of(a.ws,"mail_sent").length,MAX_UNREAD_PER_SENDER+2,"reading freed a slot, letter stored");
+ assert.equal(s.mail.inboxSize("acct-b"),MAX_UNREAD_PER_SENDER+2);
 });

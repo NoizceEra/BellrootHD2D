@@ -1,7 +1,7 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path");
-const {createMailPresence,MAX_INBOX,EXPIRY_MS}=require("../world_mail");
+const {createMailPresence,MAX_INBOX,EXPIRY_MS,MAX_UNREAD_PER_SENDER}=require("../world_mail");
 
 // Durable mail (schema 013): letters survive a server restart when the
 // social_mail table exists, and degrade to the original in-memory store
@@ -90,13 +90,32 @@ test("durable mail survives restart: notice, list, read flag and delete persist"
 test("durable inbox cap and 14-day expiry prune the table",async()=>{
  const s=await setup();
  let run=s.first;const moss=run.join("Moss");
- for(let i=0;i<MAX_INBOX;i++){
+ // Per-sender unread cap: Moss alone cannot fill Fern's inbox.
+ for(let i=0;i<MAX_UNREAD_PER_SENDER;i++){
   await run.mail.handle(moss.ws,moss.peer,{type:"mail_send",handle:"Fern",text:"letter "+i});
   s.advance(2000);
  }
- assert.equal(run.of(moss.ws,"mail_sent").length,MAX_INBOX);
  await run.mail.handle(moss.ws,moss.peer,{type:"mail_send",handle:"Fern",text:"one too many"});
- assert.deepEqual(run.errors(moss.ws),["mail_inbox_full"],"cap enforced durably");
+ assert.deepEqual(run.errors(moss.ws),[],"per-sender cap swallowed silently, durably too");
+ // Fill the rest from other accounts to reach the total cap.
+ for(const name of ["Wren","Alder","Briar"]){
+  s.accounts[name]=await run.repository.ensureAccount("https://qa.test",name);
+  await run.repository.createCharacter(s.accounts[name],name,"hammer");
+  const sender=run.join(name);
+  for(let i=0;i<MAX_UNREAD_PER_SENDER;i++){
+   await run.mail.handle(sender.ws,sender.peer,{type:"mail_send",handle:"Fern",text:name+" "+i});
+   s.advance(2000);
+  }
+ }
+ assert.equal(run.of(moss.ws,"mail_sent").length,MAX_UNREAD_PER_SENDER+1,"acks include the swallowed letter");
+ s.advance(2000);
+ // Moss is sender-capped, so even a full inbox stays silent for him;
+ // Reed (uncapped) hears the explicit total-cap refusal.
+ await run.mail.handle(moss.ws,moss.peer,{type:"mail_send",handle:"Fern",text:"still too many"});
+ assert.deepEqual(run.errors(moss.ws),[],"capped sender cannot probe inbox fullness");
+ const reed=run.join("Reed");
+ await run.mail.handle(reed.ws,reed.peer,{type:"mail_send",handle:"Fern",text:"any room"});
+ assert.deepEqual(run.errors(reed.ws),["mail_inbox_full"],"total cap enforced durably");
  // Restart at the cap: still full, nothing silently dropped.
  run=await s.restart(run);
  const moss2=run.join("Moss"),fern=run.join("Fern");
@@ -166,8 +185,11 @@ test("in-memory letters merge in when the durable store appears mid-run",async()
    return [...stored.values()].filter(m=>m.recipient===account&&m.at>cutoff)
     .map(({recipient,sender,...m})=>m);
   },
-  async mailInsert(letter,cutoff,limit){
+  async mailInsert(letter,cutoff,limit,senderLimit){
    const box=await this.mailInbox(letter.recipient,cutoff);
+   const mine=[...stored.values()].filter(m=>m.recipient===letter.recipient&&
+    m.sender===letter.sender&&!m.read&&m.at>cutoff).length;
+   if(senderLimit!==undefined&&mine>=senderLimit)return "sender_cap";
    if(box.length>=limit)return false;
    stored.set(letter.id,{...letter,read:false});return true;
   },

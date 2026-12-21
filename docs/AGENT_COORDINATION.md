@@ -1974,3 +1974,18 @@ Next interior slice: remaining Cloudgrove art-kit nine
 forbidden_library 5 each, proving 7, eternal_palace/
 royal_aerie 8, grandmaster 12) — same south-flank pattern
 where free, verify IN layouts first.
+## MP claim 2026-12-21 (ember/multiplayer-mail-sender-cap-20261221)
+Mail per-sender cap: one sender must not fill a recipient's
+20-slot inbox. Files: multiplayer/server social/mail modules +
+tests, coordination. Client/assets/story/QA untouched.
+MP result: mail per-sender unread cap MAX_UNREAD_PER_SENDER=5
+(one account could fill all 20 inbox slots in ~34s and lock out
+everyone for 14 days). Reading frees the sender's slot; cap is
+per account (alt characters share it), checked before the total
+cap and swallowed silently like mute/block so senders cannot
+probe read state or inbox fullness. Enforced in both stores:
+memory letters carry internal sender; repository counts unread
+by sender inside the advisory-locked insert ("sender_cap"
+sentinel). Server tests + selftest 650/0. Next MP: commission
+client panel (world_presence.gd, HUD #543 merged); two-browser/
+schemas 012-015 prod still owed. Multi ~76% merged-not-live.
