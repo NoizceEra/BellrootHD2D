@@ -5,8 +5,9 @@ extends SceneTree
 ## reedwatch_house/amber_seedbank, batch 4 throne/dewdrift/
 ## cloudbell/driftglass/moonweave_reading/silverwind_herbarium,
 ## batch 5 the six lodges, batch 6 the hinterland resident
-## six, batch 7 the Lebellia civic six, each gain +2
-## second-instance area props (78, no
+## six, batch 7 the Lebellia civic six, batch 8 lebellia_hearth/
+## guildhall/archive + guild + bellkeeper_cottage + sunleaf_tailor,
+## each gain +2 second-instance area props (90, no
 ## new kit). Footprints (manifest size, yaw, scale) inside the
 ## 12x9 room and clear of entry corridor, entry/rest/inspect/
 ## chest/gather spots, root exits, and smithy forge/anvil/table.
@@ -42,7 +43,7 @@ func _initialize() -> void:
 			continue
 		for p in JSON.parse_string(f.get_as_text()).get("props", []):
 			sizes[kit + "/" + p.id] = Vector2(p.size_m[0], p.size_m[2])
-	check(Props.PLAN.size() == 39, "plan covers 39 thin rooms (%d)" % Props.PLAN.size())
+	check(Props.PLAN.size() == 45, "plan covers 45 thin rooms (%d)" % Props.PLAN.size())
 	var total := 0
 	for room in Props.PLAN:
 		check(Rooms.LIST.has(room), room + " is a real room")
@@ -51,7 +52,7 @@ func _initialize() -> void:
 			total += 1
 			_check_row(room, row, sizes)
 		_check_build(room)
-	check(total == 78, "78 second-instance props (%d)" % total)
+	check(total == 90, "90 second-instance props (%d)" % total)
 	print("thin room interior placement smoke: %d checks, failures: %d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -132,6 +133,12 @@ func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
 		"lebellia_conservatory": [Vector2(-5.1, 3.15), Vector2(5.1, 3.15), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-4.6, -2.8), Vector2(4.6, -2.8), Vector2(-4.6, -0.9), Vector2(4.6, -0.9)],
 		"lebellia_embassyhall": [Vector2(-5.1, 3.15), Vector2(5.1, 1.7), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-3.7, -1.9), Vector2(3.7, -1.9)],
 		"lebellia_freighthall": [Vector2(-5.1, 3.15), Vector2(5.1, 3.15), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-3.7, -1.9), Vector2(3.7, -1.9), Vector2(-4.5, -0.3), Vector2(4.5, -0.3)],
+		"lebellia_hearth": [Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(1.6, -3.85), Vector2(5.15, 1.2), Vector2(2.6, 1.2), Vector2(-4.9, -3.0)],
+		"lebellia_guildhall": [Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-2.4, -3.85), Vector2(2.4, -3.85), Vector2(-3, -1.8), Vector2(3, -1.8)],
+		"lebellia_archive": [Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-1.5, -3.85), Vector2(1.5, -3.85), Vector2(-4.5, -2.7), Vector2(3, -3)],
+		"guild": [Vector2(0, -3.8), Vector2(0, 0.2), Vector2(-4.3, 0.6), Vector2(5.1, -0.2), Vector2(-3, -1.8), Vector2(3, -1.8)],
+		"bellkeeper_cottage": [Vector2(-4.6, 3.4), Vector2(-2.5, 3.2), Vector2(3.0, 3.3), Vector2(-5.1, 0.7), Vector2(5.1, 0.9), Vector2(-4.6, -3.0)],
+		"sunleaf_tailor": [Vector2(0, -3.95), Vector2(0, 0.3), Vector2(5.15, 0.9), Vector2(-5.1, 0.3), Vector2(-5.15, 2.55), Vector2(-3.9, -1.8), Vector2(3.9, -1.8)],
 	}
 	if room.begins_with("lodge_"):
 		for fixed in [Vector2(-4.9, -3.0), Vector2(0, -2.22), Vector2(0, -3.2), Vector2(2.6, 1.2), Vector2(-3.5, 3.55), Vector2(3.5, 3.55)]:

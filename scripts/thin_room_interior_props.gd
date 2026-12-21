@@ -21,6 +21,19 @@ extends RefCounted
 ## chime curtain, and the Amber Seedbank sprout nursery +
 ## winnowing tray stands. South/side walls only, counters, vats,
 ## barrels, millstone, beds, desks and greenhouse beds clear.
+## Batch 8 (2026-12-21) does the same for the Lebellia b4 trio
+## (lebellia_hearth/guildhall/archive, 4 bespoke each), the
+## Windwrights' guild (4), bellkeeper_cottage and sunleaf_tailor
+## (5 each): the Hearthroot Inn gains a lily tea trolley east +
+## quilt drying rail west, Charter Hall a charter scroll case
+## rack north centre + public notice board east, Rootsong a map
+## tube rack NW + ward record pigeonholes SE, the guild a wind
+## chart rack + kite calibration frame on its free south wall,
+## the Bellkeeper Cottage a hanging herb rack west + rain cape
+## stand SE (north wall reserved for player furnishing), and
+## Sunleaf a moonreed loom frame NW + wide-brim hat stand NE.
+## Cloudgrove trio aether/starweft/nimbus deferred while the
+## assets cloudgrove_interiors_b4 claim is in flight.
 ## Batch 7 (2026-12-21) does the same for the Lebellia civic six
 ## (4 bespoke each; b2 hugs SW/east walls and b3 flanks the entry
 ## on the south wall, so both new props take the north-wall
@@ -237,6 +250,30 @@ const PLAN := {
 	"lebellia_freighthall": [
 		["lebellia_charter", "queue_rope_posts_lantern", -2.9, -3.85, 0.0, 0.62, Vector3(1.9, 1, 0.9)],
 		["cloudgrove_wave2", "rope_crate_stack", 2.9, -3.85, 0.0, 0.95, Vector3(1.5, 1, 1.1)],
+	],
+	"lebellia_hearth": [
+		["chimecross_interiors_b2", "inn_lily_tea_trolley", 5.15, -1.7, -PI / 2.0, 0.8, Vector3(0.9, 1, 1.9)],
+		["chimecross_interiors_b2", "inn_quilt_drying_rail", -5.15, -1.55, PI / 2.0, 0.8, Vector3(1.1, 1, 1.8)],
+	],
+	"lebellia_guildhall": [
+		["lebellia_charter", "charter_scroll_case_rack", 0.0, -3.85, 0.0, 0.8, Vector3(1.9, 1, 1.2)],
+		["lebellia_charter", "public_notice_board", 5.15, -1.8, -PI / 2.0, 0.8, Vector3(1.0, 1, 2.0)],
+	],
+	"lebellia_archive": [
+		["lebellia_archive", "map_tube_rack", -3.3, -3.85, 0.0, 0.8, Vector3(1.9, 1, 1.1)],
+		["lebellia_archive", "ward_record_pigeonholes", 4.85, 3.8, 0.0, 0.8, Vector3(2.0, 1, 1.1)],
+	],
+	"guild": [
+		["cloudgrove_academy_interiors_b4", "academy_wind_chart_rack", -2.9, 3.85, 0.0, 0.85, Vector3(1.9, 1, 1.2)],
+		["cloudgrove_academy_interiors_b4", "lab_kite_calibration_frame", 2.9, 3.85, 0.0, 0.85, Vector3(1.9, 1, 1.2)],
+	],
+	"bellkeeper_cottage": [
+		["chimecross_interiors", "hanging_herb_rack", -5.15, -1.2, PI / 2.0, 0.85, Vector3(0.9, 1, 2.1)],
+		["wardrobe", "rain_cape_stand", 5.15, 3.5, -PI / 2.0, 0.8, Vector3(1.6, 1, 1.7)],
+	],
+	"sunleaf_tailor": [
+		["hinterland_interiors", "moonreed_loom_frame", -4.6, -3.85, 0.0, 0.8, Vector3(2.2, 1, 1.1)],
+		["wardrobe", "hat_stand_wide_brim", 4.6, -3.8, 0.0, 0.8, Vector3(1.5, 1, 1.5)],
 	],
 }
 

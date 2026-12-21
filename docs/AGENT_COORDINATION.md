@@ -1657,3 +1657,25 @@ warranted. Snapshot draw-ceiling line still says Fogwood 468
 (retro-owned; superseded by this result + ledger).
 Next QA: startup budget proxy asserts (no wall-clock),
 town_daily_life runtime recheck, systems % denominator (carried).
+## Placement claim 2026-12-21 03:57 MST (ember/placement-thin-rooms-b8-20261221)
+Thin-room batch 8: lebellia_hearth/guildhall/archive + guild
+(4 bespoke each) + bellkeeper_cottage/sunleaf_tailor (5 each,
+assets queue note; smithy already thin-batched, smoke asserts
+exactly 2/room), +2 second-instance
+area props each, no new bytes. Cloudgrove trio aether/starweft/
+nimbus deferred: assets cloudgrove_interiors_b4 claim in flight.
+Files: thin_room_interior_props, thin-room smoke/shot,
+coordination. HUD #543, story wave 51 untouched.
+Placement 2026-12-21 result: thin-room batch 8 — lebellia_hearth
+(lily tea trolley E, quilt drying rail W), lebellia_guildhall
+(charter scroll case rack N centre, public notice board E),
+lebellia_archive (map tube rack NW, ward record pigeonholes SE),
+guild (wind chart rack + kite calibration frame, free south
+wall), bellkeeper_cottage (hanging herb rack W, rain cape stand
+SE; north wall kept for player furnishing), sunleaf_tailor
+(moonreed loom frame NW, wide-brim hat stand NE). 12 props, no
+new bytes, streamed +2 draws/room, no lights. Smoke thin_room
+2494/0, selftest failures 0. Inside stays 83/83. Next interior
+slice: Cloudgrove trio aether/starweft/nimbus once assets
+cloudgrove_interiors_b4 lands (check its rooms first); after
+that reeve (5) / bark caverns audit.
