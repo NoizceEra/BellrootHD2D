@@ -4557,3 +4557,14 @@ Next story slice: wave 72 open-sky fiftieth
 twenty-fifth (216->225, chain-gated on each giver's
 twenty-fourth from wave 70), journal/chain
 1444->1462.
+## MP claim 2026-12-21 (ember/multiplayer-player-menu-report-20261221)
+Player-menu report entry (queued by offline report-by-handle
+#670 result): click/tap menu has Invite/Whisper/Inspect/Trade/
+Commission but no Report; reporting needs typing /report Name
+reason. Add Report... opening a reason picker (Spam/Harassment/
+Abuse/Other + Back) in the same menu panel; picking a reason
+sends the existing chat_report packet addressed by picked peer
+id with handle riding along (offline fallback intact). Files:
+scripts/world_chat_ui.gd, scripts/world_presence.gd,
+tools/chat_dock_smoke.gd, coordination. Assets/story/placement/
+QA untouched; no server change.
