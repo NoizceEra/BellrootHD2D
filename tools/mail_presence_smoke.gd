@@ -37,6 +37,10 @@ func _run() -> void:
 	_check(world._parse_mail_command("/mail read x").action == "usage", "read without number is usage")
 	_check(world._parse_mail_command("/mail frobnicate").action == "usage", "unknown mail verb is usage")
 	_check(world._parse_mail_command("hello roots").is_empty(), "ordinary chat untouched")
+	# /report packet: handle always rides along for the offline
+	# fallback; target_id only when an online peer resolved.
+	_check(World._report_packet("Fern", "spam", "p9") == {"type": "chat_report", "handle": "Fern", "reason": "spam", "target_id": "p9"}, "report packet carries id + handle online")
+	_check(World._report_packet("Fern", "abuse", "") == {"type": "chat_report", "handle": "Fern", "reason": "abuse"}, "report packet is handle-only offline")
 	_check(world._parse_mail_command("/wave Fern").is_empty(), "emote untouched")
 	# Without mail_v1 the command explains itself instead of sending.
 	world._submit_chat("nearby", "/mail list")
