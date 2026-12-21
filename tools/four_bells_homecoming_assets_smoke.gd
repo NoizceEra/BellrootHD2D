@@ -2,7 +2,7 @@ extends SceneTree
 ## Loads every Four Bells Homecoming GLB in art/models/four_bells_homecoming/MANIFEST.json.
 ## Run after an import: godot --headless --path . --script res://tools/four_bells_homecoming_assets_smoke.gd
 const KIT := "four_bells_homecoming"
-const BUDGET := 1500
+const BUDGET := 1350
 var checks := 0
 var failures := 0
 

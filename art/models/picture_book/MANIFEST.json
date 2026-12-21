@@ -5,7 +5,7 @@
   "props": [
     {
       "id": "open_picture_book_stand",
-      "tris": 888,
+      "tris": 786,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
@@ -13,62 +13,62 @@
       "size_m": [
         2.748,
         1.82,
-        1.94
+        2.0
       ],
       "aabb_min_godot": [
         -1.366,
         0.0,
         -1.0
       ],
-      "bytes": 80820,
+      "bytes": 44172,
       "description": "Open picture book on a wooden stand (hero): teal cover, simple frog picture on the left page and lantern picture on the right, ribbon bookmark, closed book and lit lantern beside it",
       "kit": "picture_book"
     },
     {
       "id": "closed_picture_book_stack",
-      "tris": 726,
+      "tris": 638,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
       ],
       "size_m": [
-        2.483,
+        2.502,
         0.869,
-        1.843
+        1.9
       ],
       "aabb_min_godot": [
-        -1.231,
+        -1.25,
         0.0,
         -0.95
       ],
-      "bytes": 59276,
+      "bytes": 32304,
       "description": "Closed picture book stack: four books in plum, teal, russet and sky covers, blank-centre gold emblem on top, ribbon spilling out, spectacles resting on top, lit lantern and mug beside it",
       "kit": "picture_book"
     },
     {
       "id": "page_turning_lectern",
-      "tris": 818,
+      "tris": 713,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
       ],
       "size_m": [
-        2.602,
+        2.622,
         2.43,
-        1.94
+        2.0
       ],
       "aabb_min_godot": [
-        -1.28,
+        -1.3,
         0.0,
         -1.0
       ],
-      "bytes": 72328,
+      "bytes": 39068,
       "description": "Page-turning lectern: tall stone-based lectern with a russet open book (tree picture page), one cream page caught mid-turn in three curved segments, gold tassel and a lit lantern on the side arm",
       "kit": "picture_book"
     },
     {
       "id": "story_circle_rug",
-      "tris": 892,
+      "tris": 762,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
@@ -83,118 +83,118 @@
         0.0,
         -1.296
       ],
-      "bytes": 75156,
+      "bytes": 39924,
       "description": "Story circle rug: round woven rug in teal, cream, rose and gold rings, six cushions around it, open plum picture book on a low stand in the middle, two lit lanterns",
       "kit": "picture_book"
     },
     {
       "id": "cushion_ring_seat",
-      "tris": 820,
+      "tris": 734,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
       ],
       "size_m": [
-        3.176,
+        3.2,
         0.827,
-        2.231
+        2.3
       ],
       "aabb_min_godot": [
-        -1.526,
+        -1.55,
         0.0,
         -1.15
       ],
-      "bytes": 66232,
+      "bytes": 36596,
       "description": "Cushion ring seat: circular padded bench in eight coloured segments around a low round table with an open blank spread and mug, basket of closed books and a lit lantern beside it",
       "kit": "picture_book"
     },
     {
       "id": "lantern_reading_post",
-      "tris": 938,
+      "tris": 806,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
       ],
       "size_m": [
-        2.513,
+        2.532,
         2.495,
-        1.889
+        1.91
       ],
       "aabb_min_godot": [
-        -1.231,
+        -1.25,
         0.0,
         -0.95
       ],
-      "bytes": 84152,
+      "bytes": 44904,
       "description": "Lantern reading post: tall post with a lit lantern on a curved arm over a reading shelf holding an open sky-blue book (frog page), blank hanging sign and a cushioned stool below",
       "kit": "picture_book"
     },
     {
       "id": "bookmark_ribbon_stand",
-      "tris": 920,
+      "tris": 758,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
       ],
       "size_m": [
-        2.521,
+        2.54,
         1.78,
-        1.843
+        1.9
       ],
       "aabb_min_godot": [
-        -1.231,
+        -1.25,
         0.0,
         -0.95
       ],
-      "bytes": 72164,
+      "bytes": 37416,
       "description": "Bookmark ribbon stand: two bars hung with coloured bookmark ribbons, gold tassels and blank tags, closed teal book with blank-centre emblem at its foot, lit lantern beside it",
       "kit": "picture_book"
     },
     {
       "id": "inkwell_quill_desk",
-      "tris": 872,
+      "tris": 752,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
       ],
       "size_m": [
-        2.757,
+        2.8,
         1.526,
-        2.07
+        2.09
       ],
       "aabb_min_godot": [
-        -1.379,
+        -1.4,
         -0.0,
         -1.0
       ],
-      "bytes": 72884,
+      "bytes": 39032,
       "description": "Inkwell and quill desk: sloped writing desk with a blank page, inkwell with a white quill resting in it, closed plum book below, mug, cushioned stool and lit candle lantern beside it",
       "kit": "picture_book"
     },
     {
       "id": "picture_frame_easel",
-      "tris": 940,
+      "tris": 778,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
       ],
       "size_m": [
-        2.632,
+        2.652,
         2.01,
-        1.94
+        2.0
       ],
       "aabb_min_godot": [
-        -1.28,
+        -1.3,
         0.0,
         -1.0
       ],
-      "bytes": 80584,
+      "bytes": 41876,
       "description": "Picture frame easel: wooden easel holding a brass-framed picture-book page with a simple tree picture and plain sun dot, paint pots and brush jar at its foot, lit lantern beside it",
       "kit": "picture_book"
     },
     {
       "id": "chorling_story_perch",
-      "tris": 1296,
+      "tris": 1086,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
@@ -202,56 +202,56 @@
       "size_m": [
         2.974,
         2.19,
-        2.037
+        2.1
       ],
       "aabb_min_godot": [
         -1.452,
         0.0,
         -1.05
       ],
-      "bytes": 114960,
+      "bytes": 60040,
       "description": "Chorling story perch: open branch arch with nest bowl, warm song-light resting, three small lit hanging lanterns and an open swing perch over an open picture book, berry dish below, never caged",
       "kit": "picture_book"
     },
     {
       "id": "dewberry_snack_bowl_table",
-      "tris": 1098,
+      "tris": 928,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
       ],
       "size_m": [
-        2.807,
+        2.812,
         1.493,
-        2.037
+        2.1
       ],
       "aabb_min_godot": [
-        -1.385,
+        -1.39,
         0.0,
         -1.05
       ],
-      "bytes": 94772,
+      "bytes": 50060,
       "description": "Dewberry snack bowl table: round pedestal table with a heaped bowl of purple dewberries, open blank spread, mug, two cushioned stools and a lit lantern on the table",
       "kit": "picture_book"
     },
     {
       "id": "garden_wall_story_gate_miniature",
-      "tris": 894,
+      "tris": 814,
       "meshes": 1,
       "materials": [
         "PictureBookVertex"
       ],
       "size_m": [
-        2.713,
+        2.733,
         1.6,
-        1.94
+        2.0
       ],
       "aabb_min_godot": [
         -1.383,
         0.0,
         -1.0
       ],
-      "bytes": 80656,
+      "bytes": 44872,
       "description": "Garden-wall story gate miniature: tabletop model on a wooden plinth of the low garden wall with hedge puffs, tiny gate swung open, stepping stones, tiny tree and lit lantern, closed book and mug beside it for scale",
       "kit": "picture_book"
     }

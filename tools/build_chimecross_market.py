@@ -15,7 +15,7 @@ NO numerals, text or labels. Chorling perch is open, never caged.
 No open mystery (Bell maker/crack, XII, Listener, Chorling origins)
 is answered visually.
 """
-import bpy, bmesh, math, json, sys, random
+import bpy, bmesh, math, json, sys, random, struct
 from pathlib import Path
 from mathutils import Vector
 
@@ -24,7 +24,7 @@ args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 sheet_path = None
 if "--sheet" in args:
     i = args.index("--sheet"); sheet_path = Path(args[i + 1])
-TRI_BUDGET = 1500
+TRI_BUDGET = 1350  # QA 2026-12-21 landmark diet lock (was 1500)
 random.seed(1218)
 PAL = dict(stone='b8b0a0', stone2='98907e', stone3='76705f', cobble='9a948a',
            slate='5a7a8c', slate2='47626f', brass='b08a4c', gold='f2c14e',
@@ -56,9 +56,21 @@ def B(p, s, c, rot=(0, 0, 0)):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return paint(o, c)
 
-def C(p, r1, r2, h, c, n=8, rot=(0, 0, 0)):
+def C(p, r1, r2, h, c, n=7, rot=(0, 0, 0), cap='top'):
+    # QA 2026-12-21 landmark tri diet: strip the underside cap the
+    # fixed above-camera (2.5D) never sees; sideways-rotated cones
+    # keep both caps (ends face the camera). cap='none' (via L)
+    # strips both buried/jointed ends.
+    n = min(n, 8)  # segment cap: hero discs/barrels 9-12 -> 8 (octagon read kept)
     bpy.ops.mesh.primitive_cone_add(vertices=n, radius1=r1, radius2=r2, depth=h, location=p, rotation=rot)
-    return paint(bpy.context.object, c)
+    o = bpy.context.object
+    if cap != 'both' and rot[0] == 0 and rot[1] == 0:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        drop = [f for f in bm.faces if abs(f.normal.z) > 0.99
+                and (cap == 'none' or f.calc_center_median().z < 0)]
+        bmesh.ops.delete(bm, geom=drop, context='FACES_ONLY')
+        bm.to_mesh(o.data); bm.free()
+    return paint(o, c)
 
 def S(p, s, c, detail=0):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=detail, radius=1, location=p)
@@ -66,15 +78,15 @@ def S(p, s, c, detail=0):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return paint(o, c)
 
-def L(a, b, r1, r2, c, n=6):
+def L(a, b, r1, r2, c, n=5):
     a, b = Vector(a), Vector(b); d = b - a
-    o = C((a+b)/2, r1, r2, d.length, c, n)
+    o = C((a+b)/2, r1, r2, d.length, c, n, cap='none')
     o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
     return o
 
-def ring(p, r, t, c, rot=(0, 0, 0), maj=14, mnr=3):
+def ring(p, r, t, c, rot=(0, 0, 0), maj=10, mnr=3):
     bpy.ops.mesh.primitive_torus_add(location=p, rotation=rot, major_radius=r, minor_radius=t,
-                                     major_segments=maj, minor_segments=mnr)
+                                     major_segments=min(maj, 10), minor_segments=mnr)
     return paint(bpy.context.object, c)
 
 # ---------------- shared market helpers ----------------
@@ -634,6 +646,75 @@ for name, fn, desc in PROPS:
     dict(kit=kit, generator='tools/build_chimecross_market.py',
          tri_budget=TRI_BUDGET, props=rows), indent=2) + '\n')
 print('DONE', len(all_rows), flush=True)
+
+# Pack to tools/pack_kit_glbs.py format (quantized int8 normals,
+# ubyte COLOR_0, no UVs) so reruns stay lean without gltfpack.
+def pack_glb(path):
+    d = path.read_bytes()
+    clen, = struct.unpack_from('<I', d, 12)
+    g = json.loads(d[20:20+clen])
+    blen, = struct.unpack_from('<I', d, 20+clen)
+    buf = d[28+clen:28+clen+blen]
+    prim = g['meshes'][0]['primitives'][0]
+    def acc(name):
+        a = g['accessors'][prim['attributes'][name]] if name != 'indices' else g['accessors'][prim['indices']]
+        bv = g['bufferViews'][a['bufferView']]
+        off = bv.get('byteOffset', 0) + a.get('byteOffset', 0)
+        return a, buf[off:off+bv['byteLength']]
+    pa, pos = acc('POSITION'); na, nrm = acc('NORMAL')
+    ca, col = acc('COLOR_0'); ia, idx = acc('indices')
+    n = pa['count']
+    nf = struct.unpack('<%df' % (n*3), nrm[:n*12])
+    nq = bytearray()
+    for i in range(n):
+        for v in nf[i*3:i*3+3]:
+            nq.append(max(-127, min(127, round(v*127))) & 0xff)
+        nq.append(0)
+    cf = struct.unpack('<%df' % (n*3), col[:n*12])
+    cq = bytearray()
+    for i in range(n):
+        for v in cf[i*3:i*3+3]:
+            cq.append(max(0, min(255, round(v*255))))
+        cq.append(255)
+    parts = [(pos[:n*12], 34962, 12), (bytes(nq), 34962, 4),
+             (bytes(cq), 34962, 4), (idx, 34963, None)]
+    newbuf = bytearray(); views = []
+    for data, target, stride in parts:
+        view = {'buffer': 0, 'byteOffset': len(newbuf),
+                'byteLength': len(data), 'target': target}
+        if stride: view['byteStride'] = stride
+        views.append(view); newbuf += data
+        while len(newbuf) % 4: newbuf.append(0)
+    g['bufferViews'] = views
+    g['accessors'] = [
+        {'bufferView': 0, 'byteOffset': 0, 'componentType': 5126,
+         'count': n, 'type': 'VEC3', 'min': pa['min'], 'max': pa['max']},
+        {'bufferView': 1, 'byteOffset': 0, 'componentType': 5120,
+         'count': n, 'type': 'VEC3', 'normalized': True},
+        {'bufferView': 2, 'byteOffset': 0, 'componentType': 5121,
+         'count': n, 'type': 'VEC4', 'normalized': True},
+        {'bufferView': 3, 'byteOffset': 0, 'componentType': ia['componentType'],
+         'count': ia['count'], 'type': 'SCALAR'}]
+    prim['attributes'] = {'POSITION': 0, 'NORMAL': 1, 'COLOR_0': 2}
+    prim['indices'] = 3
+    g['buffers'] = [{'byteLength': len(newbuf)}]
+    js = json.dumps(g, separators=(',', ':')).encode()
+    js += b' ' * ((4 - len(js) % 4) % 4)
+    path.write_bytes(struct.pack('<III', 0x46546C67, 2,
+                     12+8+len(js)+8+len(newbuf))
+                     + struct.pack('<II', len(js), 0x4E4F534A) + js
+                     + struct.pack('<II', len(newbuf), 0x004E4942)
+                     + bytes(newbuf))
+    return path.stat().st_size
+
+
+for row in rows:
+    row['bytes'] = pack_glb(out / (row['id'] + '.glb'))
+(out / 'MANIFEST.json').write_text(json.dumps(
+    dict(kit=kit, generator='tools/build_chimecross_market.py',
+         tri_budget=TRI_BUDGET, props=rows), indent=2) + '\n')
+print('PACKED avg_bytes', sum(r['bytes'] for r in rows)//len(rows),
+      'avg_tris', sum(r['tris'] for r in rows)//len(rows), flush=True)
 
 if sheet_path:
     clear(); sheet_path.parent.mkdir(parents=True, exist_ok=True)

@@ -5,49 +5,49 @@
   "props": [
     {
       "id": "market_stall_canopy_crates",
-      "tris": 1468,
+      "tris": 1315,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        3.424,
+        3.6,
         2.755,
         2.423
       ],
       "aabb_min_godot": [
-        -1.712,
+        -1.8,
         -0.0,
         -1.15
       ],
-      "bytes": 131580,
+      "bytes": 71952,
       "description": "Market stall with striped teal/cream canopy, cloth-front counter, crates of peppers/pumpkins/dewberries, a loaf, sack, ground crate and hanging lanterns under a valance strip",
       "kit": "chimecross_market"
     },
     {
       "id": "harvest_cart_wheelbarrow",
-      "tris": 1432,
+      "tris": 1228,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        3.043,
+        3.2,
         1.685,
         2.317
       ],
       "aabb_min_godot": [
-        -1.522,
+        -1.6,
         -0.01,
         -1.05
       ],
-      "bytes": 117612,
+      "bytes": 61688,
       "description": "Harvest cart with big spoked wheels, slatted bed, handles and legs, loaded with pumpkins, wheat sheaves and a crate of greens",
       "kit": "chimecross_market"
     },
     {
       "id": "dewberry_jam_stand",
-      "tris": 1364,
+      "tris": 1185,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
@@ -62,196 +62,196 @@
         0.0,
         -0.95
       ],
-      "bytes": 115156,
+      "bytes": 61620,
       "description": "Dewberry jam stand: two-tier shelves of jam jars with cloth lids and blank labels, berry basket, blank round sign, striped awning and lantern",
       "kit": "chimecross_market"
     },
     {
       "id": "bell_pepper_garland_arch",
-      "tris": 1420,
+      "tris": 1192,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        3.16,
+        3.3,
         2.96,
         2.049
       ],
       "aabb_min_godot": [
-        -1.58,
+        -1.65,
         0.0,
         -1.0
       ],
-      "bytes": 125928,
+      "bytes": 65072,
       "description": "Arched market gateway strung with two sagging garlands of red/gold/green bell peppers, centre lantern and pepper planters",
       "kit": "chimecross_market"
     },
     {
       "id": "rain_barrel_gutter_spout",
-      "tris": 1236,
+      "tris": 1050,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        2.663,
+        2.8,
         2.611,
         2.191
       ],
       "aabb_min_godot": [
-        -1.331,
+        -1.4,
         0.0,
         -1.0
       ],
-      "bytes": 102288,
+      "bytes": 54100,
       "description": "Rain barrel under a slate eave: gutter trough with rainwater, downspout and drips, ripple ring, overflow tap, bucket, puddle and flower pots",
       "kit": "chimecross_market"
     },
     {
       "id": "village_well_bucket",
-      "tris": 1408,
+      "tris": 1154,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        2.758,
+        2.9,
         2.725,
         2.24
       ],
       "aabb_min_godot": [
-        -1.379,
+        -1.45,
         0.0,
         -1.05
       ],
-      "bytes": 116500,
+      "bytes": 59816,
       "description": "Village well with stone ring, slate pitched roof, winding roller and crank, rope-hung bucket of water, lantern and flower pots",
       "kit": "chimecross_market"
     },
     {
       "id": "bread_oven_outdoor",
-      "tris": 1324,
+      "tris": 1198,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        3.051,
+        3.2,
         3.056,
         2.2
       ],
       "aabb_min_godot": [
-        -1.522,
+        -1.6,
         0.0,
         -1.1
       ],
-      "bytes": 115564,
+      "bytes": 64032,
       "description": "Outdoor bread oven: mossy stone dome, glowing arched mouth with loaves on the sill, chimney with gentle smoke, wood pile, peel, flour sacks and loaf table",
       "kit": "chimecross_market"
     },
     {
       "id": "flower_cart_umbrella",
-      "tris": 1380,
+      "tris": 1180,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        3.295,
+        3.371,
         2.995,
         2.675
       ],
       "aabb_min_godot": [
-        -1.474,
+        -1.55,
         -0.005,
         -1.46
       ],
-      "bytes": 119308,
+      "bytes": 63392,
       "description": "Flower cart with spoked wheels and layered russet/cream umbrella, four pots of blooms and a watering can",
       "kit": "chimecross_market"
     },
     {
       "id": "notice_board_blank_ribbons",
-      "tris": 1352,
+      "tris": 1256,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        2.834,
+        2.903,
         2.34,
         1.9
       ],
       "aabb_min_godot": [
-        -1.331,
+        -1.4,
         0.0,
         -0.95
       ],
-      "bytes": 128136,
+      "bytes": 71960,
       "description": "Village notice board under a slate cap: pinned blank notes only (nothing written), festival ribbons on the corners, lantern and flower box",
       "kit": "chimecross_market"
     },
     {
       "id": "harvest_scarecrow_friendly",
-      "tris": 1462,
+      "tris": 1266,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        2.768,
+        2.9,
         2.76,
         2.0
       ],
       "aabb_min_godot": [
-        -1.379,
+        -1.45,
         0.0,
         -1.0
       ],
-      "bytes": 130056,
+      "bytes": 69428,
       "description": "Friendly harvest scarecrow with straw hat, rosy cheeks, patched shirt and scarf, straw hands, a small bird on one arm, crop rows and pumpkins",
       "kit": "chimecross_market"
     },
     {
       "id": "chorling_market_perch",
-      "tris": 1244,
+      "tris": 1060,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        2.568,
+        2.7,
         2.606,
         1.9
       ],
       "aabb_min_godot": [
-        -1.284,
+        -1.35,
         0.0,
         -0.95
       ],
-      "bytes": 113544,
+      "bytes": 60052,
       "description": "Open Chorling market perch (branch, swing, nest cushion, berry and water dishes) under a little striped awning, never caged",
       "kit": "chimecross_market"
     },
     {
       "id": "lantern_string_market_poles",
-      "tris": 1432,
+      "tris": 1239,
       "meshes": 1,
       "materials": [
         "ChimecrossMarketVertex"
       ],
       "size_m": [
-        3.519,
+        3.7,
         3.07,
         2.2
       ],
       "aabb_min_godot": [
-        -1.759,
+        -1.85,
         0.0,
         -1.1
       ],
-      "bytes": 126884,
+      "bytes": 67240,
       "description": "Pair of market poles with crossarms and two sagging strings of paper lanterns around one big amber lantern, planter boxes, a crate and a sack at the pole bases",
       "kit": "chimecross_market"
     }

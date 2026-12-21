@@ -3057,3 +3057,19 @@ ceilings to actual, never raise. Files: kit build scripts
 + GLBs as measured, vertex_color/draw smokes, ledger,
 coordination. QA lite-join (static_batch/main/world_stream),
 story w61 untouched.
+QA result: kit-landmark tri diet landed — four_bells/
+market/wren/picture_book helpers cap-strip cone undersides
+(sideways cones keep both caps) + limb ends, cone segments
+capped at 8, ring major at 10, C default 8->7, L 6->5;
+pack_glb embedded (reruns stay packed, MANIFEST bytes now
+packed-actual). Kit tris 59192->50380 (-8812, -14.9%),
+GLB bytes -8..-10%, kit avg maxima 40199B/797->39912B/789,
+TRI_BUDGET locked 1350/1350/1200/1150, exact per-kit tri
+totals in vertex_color smoke 575/0; assets+placement
+smokes 98/837/98/429/98/478/98/465 all 0 failures.
+Census frustum village 289326->282704, Lite 227114->
+220492; runtime village flat 284/377442, Lite 230/252010
+(LODs absorb, ceilings kept). Fogwood Lite re-measured
+245/75892 vs ceilings 243/74322 (was 81550, known-red
+QA-owned, not raised). Next QA: fogwood Lite prim diet;
+lite-join still owns village cells.

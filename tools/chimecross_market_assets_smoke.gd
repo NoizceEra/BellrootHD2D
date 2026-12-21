@@ -2,7 +2,7 @@ extends SceneTree
 ## Loads every Chimecross Market & Harvest GLB in art/models/chimecross_market/MANIFEST.json.
 ## Run after an import: godot --headless --path . --script res://tools/chimecross_market_assets_smoke.gd
 const KIT := "chimecross_market"
-const BUDGET := 1500
+const BUDGET := 1350
 var checks := 0
 var failures := 0
 
