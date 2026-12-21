@@ -3633,3 +3633,22 @@ keep_far_* exemptions honoured, desktop untouched. Files:
 scripts/label_cull.gd, scripts/sprite_cull.gd, label/sprite
 range smokes, ledger if ceilings move, coordination.
 Placement b19/assets/story/MP claims untouched.
+QA result: Lite label/sprite cap landed. LabelCull gains the
+Lite branch it never had (landmark labels stamp 40+4 on Lite,
+was 58+6) and both sweeps clamp authored ranges to 40+4 on Lite
+via minf — authored 58+6 labels (gather signs, town marks) and
+sprites (gardener/merchant/resident/murmur) drew to 64 m, past
+the 40+4 _lite_clamp promises labels/sprites. Tight authored
+ranges + keep_far_* untouched, desktop unchanged, clamped count
+returned, lite_override param lets smokes force both branches.
+Lite census: labels at 58 m 277 -> 0, 0 labels/sprites past
+40+4. Smokes label 27/0 desktop + 28/0 Lite, sprite 30/0 +
+31/0, qa_lite_environment 14/0 Lite, selftest 660 PASS/0
+failures/0 SCRIPT ERROR, ratchet holds (smoke floor 666->670).
+Lite --shot draws/prims village 227/249049, orchard
+260/71859, roots 247/86733, fogwood 234/53801: draws +3-4 over
+ceilings at village/roots/fogwood is drift from waves since
+#657 (this slice only removes draws), ceilings kept, prims
+inside ceilings. 2.5D unchanged (range only, camera/sprites
+untouched). Next QA: desktop joined-cell prim diet (village
+377419 vs 350k) or Lite draw drift hunt (+3-4 since #657).

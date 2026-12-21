@@ -17,17 +17,32 @@ extends RefCounted
 ## Exemption: set_meta("keep_far_label", true) on a label that must
 ## draw at any distance. Transient labels spawned during play
 ## (combat warnings, captions) are short-lived and not swept.
+## QA 2026-12-21 Lite cap: this sweep had no Lite branch, so
+## landmark labels stamped 58+6 on Lite and authored 58+6 labels
+## (gather signs, town marks) were skipped entirely — both drew to
+## 64 m, past the 40+4 Lite range _lite_clamp's comment promises
+## for labels/sprites. On Lite, landmark labels stamp 40+4 and
+## authored ranges clamp to 40+4 via minf; tight authored ranges
+## and keep_far_label are untouched, desktop is unchanged.
+
+const Lite := preload("res://scripts/lite.gd")
 
 const LANDMARK_HEIGHT := 0.34
 const LANDMARK_RANGE := 58.0
 const LANDMARK_MARGIN := 6.0
+const LITE_RANGE := 40.0
+const LITE_MARGIN := 4.0
 const PLATE_RANGE := 40.0
 const PLATE_MARGIN := 4.0
 
 
-static func sweep(root: Node) -> Dictionary:
+## lite_override: -1 = Lite.on(), 0 = force desktop, 1 = force Lite
+## (smokes exercise both branches in one process).
+static func sweep(root: Node, lite_override: int = -1) -> Dictionary:
+	var lite := Lite.on() if lite_override < 0 else lite_override == 1
 	var seen := 0
 	var ranged := 0
+	var clamped := 0
 	var exempt := 0
 	var labels: Array = []
 	if root is Label3D:
@@ -36,17 +51,27 @@ static func sweep(root: Node) -> Dictionary:
 	for node in labels:
 		var label := node as Label3D
 		seen += 1
-		if label.visibility_range_end > 0.0:
-			continue
 		if label.has_meta("keep_far_label"):
 			exempt += 1
 			continue
+		if label.visibility_range_end > 0.0:
+			if lite and (label.visibility_range_end > LITE_RANGE
+					or label.visibility_range_end_margin > LITE_MARGIN):
+				label.visibility_range_end = minf(
+					label.visibility_range_end, LITE_RANGE)
+				label.visibility_range_end_margin = minf(
+					label.visibility_range_end_margin, LITE_MARGIN)
+				clamped += 1
+			continue
 		var height := float(label.font_size) * label.pixel_size
 		if height >= LANDMARK_HEIGHT:
-			label.visibility_range_end = LANDMARK_RANGE
-			label.visibility_range_end_margin = LANDMARK_MARGIN
+			label.visibility_range_end = \
+				LITE_RANGE if lite else LANDMARK_RANGE
+			label.visibility_range_end_margin = \
+				LITE_MARGIN if lite else LANDMARK_MARGIN
 		else:
 			label.visibility_range_end = PLATE_RANGE
 			label.visibility_range_end_margin = PLATE_MARGIN
 		ranged += 1
-	return {"seen": seen, "ranged": ranged, "exempt": exempt}
+	return {"seen": seen, "ranged": ranged, "clamped": clamped,
+		"exempt": exempt}
