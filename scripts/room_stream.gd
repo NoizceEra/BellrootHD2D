@@ -32,6 +32,7 @@ func ensure(id: String)->void:
 	for n in nodes:
 		n.reparent(group,true)
 	StaticBatch.merge(group)
+	StaticBatch.join_room_props(group)
 	world.shadow_cull.register(group)
 	world.shadow_cull.invalidate()
 	live[id]=group

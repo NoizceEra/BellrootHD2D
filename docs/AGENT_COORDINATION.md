@@ -3461,3 +3461,38 @@ kit avg maxima 39578->39434B / 782->779 tris. Next interior
 slice: remaining 7-tier pair (amber_seedbank/dewdrift/
 driftglass/moonweave_reading/netmender/reedwatch_house/
 smithy/throne).
+## Placement claim 2026-12-21 (ember/placement-room-props-join-20261221)
+Perf slice (queued by #648; streamed join #615 already landed,
+so audit-ranked next): interior kit props never join — all 31
+*_interior_props hooks spawn raw GLB holders (named, *_kind/
+*_room meta, shared vertex material override, shadow off), and
+room_stream's StaticBatch.merge cannot touch GLB instances.
+566 prop rows / 83 rooms, median 8 draws/room, max 14. Add
+StaticBatch.join_room_props(group) matching only that exact
+signature, bake to one surface, call in room_stream.ensure
+after merge, before shadow_cull.register. Colliders/spots are
+separate; no runtime name/meta lookup exists. Files:
+scripts/static_batch.gd, scripts/room_stream.gd, new
+tools/room_props_join_smoke.gd, coordination. Assets
+cloudgrove-b10/story wave64/QA village/MP untouched.
+Placement result: room-props join landed.
+StaticBatch.join_room_props(group) in room_stream.ensure after
+merge, before shadow_cull.register: holders matching the exact
+interior-prop signature (named, *_kind/*_room meta only, shared
+vertex-colour override, shadow off, range 0) bake into one
+surface per room; scripted/grouped/invisible/extra-meta/
+colour-less/shadow-on/ranged refused whole. Census all 83
+rooms through room_stream: 83/83 joined, 578 kinds (566
+pre-b10 + 12 b10), 0 holders left, min 2 max 14 per room,
+draws -(props-1) in the occupied room, prims/tris/range/
+shadow unchanged, colliders/spots/refresh_home intact, 2.5D
+authored camera unchanged (inn shot verified). Smoke
+room_props_join 72/0 (synthetic signature/refusals + 6 real
+rooms + unload/re-ensure), thin_room 5783/0, streamed_join
+64/0, draw_call_cull 453/0, opt_visibility 1392/0,
+kit_landmark_join 32/0, selftest 0 failures. Inside 83/83,
+Placed 100%. Next placement: interiors alternate — thin
+PLAN2 next grouping from remaining 43 PLAN rooms; perf queue
+after: JOIN_EXCLUDE holders (LanternVigil/FenGather in-place
+join + range/shadow stamp, #627 precedent; OpenSkyNeighbours
+is story-file, coordinate first).

@@ -1248,6 +1248,137 @@ static func join_kit_landmarks(parent: Node, first := 0,
 			piece.mesh = remainder
 	return count
 
+## Room-props join (placement 2026-12-21): interior kit props are the
+## one family no join ever reached. All 31 *_interior_props hooks
+## spawn raw GLB holders — named, exactly *_kind/*_room meta, every
+## mesh on the shared vertex-colour material_override, shadow off,
+## range 0 — and merge() cannot touch GLB instances, so each of the
+## 566 prop rows across 83 rooms (median 8/room, max 14) stayed its
+## own main-pass draw in the room the player stands in. This joins
+## holders matching that exact signature into one surface per
+## material. Anything else (scripted/grouped/invisible/extra-meta
+## holders, non-ArrayMesh or colour-less surfaces, surface
+## overrides, negative-determinant transforms, shadow casters,
+## ranged pieces) is refused whole and left as authored. Colliders
+## are separate bodies and room spots are coordinate functions, so
+## neither is touched; no runtime code looks props up by name/meta
+## (placement smokes call the builders directly, bypassing
+## room_stream). Range stays 0 and shadow stays off: behaviour
+## identical, prims/tris identical, draws -(props-1) per room.
+## Returns the number of prop holders joined.
+static func join_room_props(parent: Node) -> int:
+	var buckets := {}  # material instance id -> {material, holders, kinds, entries, centre}
+	for child in parent.get_children():
+		if not child is Node3D or child is GeometryInstance3D \
+				or child.get_script() != null \
+				or not child.get_groups().is_empty() \
+				or not (child as Node3D).visible:
+			continue
+		var meta := child.get_meta_list()
+		if meta.size() != 2:
+			continue
+		var kind_key := ""
+		var room_key := ""
+		for key in meta:
+			if str(key).ends_with("_kind"):
+				kind_key = str(key)
+			elif str(key).ends_with("_room"):
+				room_key = str(key)
+		if kind_key.is_empty() or room_key.is_empty() \
+				or kind_key.trim_suffix("_kind") != room_key.trim_suffix("_room"):
+			continue
+		var holder := child as Node3D
+		var entries: Array = []
+		var material: Material = null
+		var ok := true
+		var stack: Array = []
+		for grandchild in holder.get_children():
+			stack.append([grandchild, holder.transform])
+		while ok and not stack.is_empty():
+			var entry: Array = stack.pop_back()
+			var node: Node = entry[0]
+			var place: Transform3D = entry[1]
+			if not node is Node3D or node.get_script() != null \
+					or not node.get_groups().is_empty() \
+					or not node.get_meta_list().is_empty() \
+					or not (node as Node3D).visible:
+				ok = false
+				break
+			place = place * (node as Node3D).transform
+			if not node is MeshInstance3D:
+				if node.get_child_count() == 0:
+					ok = false
+					break
+				for grandchild in node.get_children():
+					stack.append([grandchild, place])
+				continue
+			var piece := node as MeshInstance3D
+			var mesh := piece.mesh as ArrayMesh
+			if piece.get_child_count() > 0 or mesh == null \
+					or piece.layers != 1 \
+					or piece.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
+					or piece.visibility_range_end != 0.0 \
+					or not piece.material_override is BaseMaterial3D \
+					or not (piece.material_override as BaseMaterial3D).vertex_color_use_as_albedo \
+					or place.basis.determinant() <= 0.0:
+				ok = false
+				break
+			if material == null:
+				material = piece.material_override
+			elif piece.material_override != material:
+				ok = false
+				break
+			for s in mesh.get_surface_count():
+				if mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES \
+						or piece.get_surface_override_material(s) != null:
+					ok = false
+					break
+				var arrays := mesh.surface_get_arrays(s)
+				var verts: Variant = arrays[Mesh.ARRAY_VERTEX]
+				var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
+				var colours: Variant = arrays[Mesh.ARRAY_COLOR]
+				if verts == null or verts.is_empty() \
+						or normals == null or normals.size() != verts.size() \
+						or colours == null or colours.size() != verts.size():
+					ok = false
+					break
+				entries.append([null, s, place, arrays])
+		if not ok or entries.is_empty() or material == null:
+			continue
+		var id := material.get_instance_id()
+		if not buckets.has(id):
+			buckets[id] = {"material": material, "holders": [],
+				"kinds": [], "entries": [], "centre": Vector3.ZERO}
+		var bucket: Dictionary = buckets[id]
+		(bucket.holders as Array).append(holder)
+		(bucket.kinds as Array).append(str(holder.get_meta(kind_key)))
+		(bucket.entries as Array).append_array(entries)
+		bucket.centre = (bucket.centre as Vector3) + holder.position
+		buckets[id] = bucket
+	var joined := 0
+	for bucket: Dictionary in buckets.values():
+		var holders: Array = bucket.holders
+		if holders.size() < 2:
+			continue
+		var centre: Vector3 = (bucket.centre as Vector3) / holders.size()
+		var acc := _empty_join_acc()
+		for entry: Array in bucket.entries:
+			_append_join_entry(acc, entry, centre)
+		var node := MeshInstance3D.new()
+		node.name = "RoomPropsJoined"
+		node.mesh = _join_acc_mesh(acc, bucket.material)
+		node.material_override = bucket.material
+		node.position = centre
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.set_meta("room_props_joined", bucket.kinds)
+		parent.add_child(node)
+		for holder: Node3D in holders:
+			parent.remove_child(holder)
+			holder.queue_free()
+		joined += holders.size()
+	return joined
+
+
 ## Join-bake accumulator: packed surface arrays a group/absorb bake
 ## appends entries into (value types, so they live in a Dictionary).
 static func _empty_join_acc() -> Dictionary:
