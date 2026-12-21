@@ -1640,3 +1640,10 @@ streamed, none outdoors, no new lights, shadow off. Next interior
 slices: smithy/bellkeeper_cottage/sunleaf_tailor second pass or
 next thin region; do not re-dress the six Willowmere north walls
 claimed above without checking PLAN footprints.
+
+## QA claim 2026-12-21 03:37 MST (ember/qa-fogwood-draw-20261221)
+Fogwood draw profile (queued #558/#561): 468 ceiling vs 400 budget
+(ledger lowest_dimension). Slice: profile Fogwood spot by family/band
+(draw_spot_census), cull/merge the dominator family following
+#277/#546/#561 patterns, tighten ceiling toward budget + smoke lock.
+No story/placement/HUD (#543)/MP files.
