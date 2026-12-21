@@ -2604,6 +2604,33 @@ ERRORs on clean main unchanged. Inside 83/83, Placed 100%.
 Next placement: interiors alternate (thin-room 6-GLB tier /
 population audit); QA lite-join-cells still owns
 static_batch/main.
+## MP claim 2026-12-21 (ember/multiplayer-report-context-20261221)
+Nearby/party report-context retention (queued by #601/#610):
+nearby + party lines are retained nowhere today, so a report
+captures only world-chat evidence. Add a shared server-wide
+bounded ring (injected like reportStore/worldHistory) holding
+recent nearby/party lines for report context only — never on
+the wire, never in join history, whisper excluded (private 1:1
+stays unretained), TTL + cap bounded, matched by account like
+world lines. Files: multiplayer/server/world_social.js,
+world_presence.js, server tests, coordination.
+Story w59/placement/QA claims untouched.
+MP result: nearby/party report-context retention — shared bounded
+ring (cap 300, 10-min TTL, injected like reportStore) holds
+nearby/party lines for report context only: never on the wire,
+never in join history, whisper/guild/emotes unretained. Capture
+is audience-gated (line records delivered-to identity keys;
+mute/block-filtered peers are not audience), so a stranger
+cannot extract party lines they never saw; world lines stay
+ungated and now key by reportIdentity (acct_ reconnect gap
+closed). recent_lines merges world+nearby+party chronologically,
+still last 3 within 10 min, region server-captured. Chat
+foundation doc retention wording updated to match. New test
+world_report_context 9/9 (audience/stranger/muted/whisper/cap/
+TTL/join-history/guest), server 500/0/2skip, selftest
+654/0/0 SCRIPT ERROR. Multi ~78% merged-not-live. Next MP:
+durable report evidence spec (schema-gated); two-browser/
+schemas 012-015 prod still owed.
 
 ## Story claim 2026-12-21 09:02 MST (ember/story-wave59-opensky37-core18-20261221)
 Wave 59: open-sky thirty-seventh asks (+1 plains wrapping

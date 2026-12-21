@@ -7,7 +7,7 @@
 ## Added to the actual Godot game
 - A small collapsible **World chat** HUD with World and Nearby channels, send box and recent messages. Chat appears after successful public-world connection; offline game still works.
 - The server assigns sender ID/name and time. No guest can provide the sender identity for an outgoing message.
-- World chat keeps the latest 30 messages **only in RAM** and returns the most recent 15 to a joining player. Nearby chat is sent to players within 22 world units. Message length is capped at 180 characters, links/control characters are rejected, rate is limited to 1 message per 1.8 seconds. The UI has no rich text/HTML parsing. These safeguards do not replace moderation, reporting or data-retention policies.
+- World chat keeps the latest 30 messages **only in RAM** and returns the most recent 15 to a joining player. Nearby chat is sent to players within 22 world units. Nearby and party lines are retained in RAM only (bounded ring, 10 minutes) solely as report-moderation context, attachable only by a player the line was actually delivered to; whisper lines are never retained. Nothing is persisted. Message length is capped at 180 characters, links/control characters are rejected, rate is limited to 1 message per 1.8 seconds. The UI has no rich text/HTML parsing. These safeguards do not replace moderation, reporting or data-retention policies.
 - Existing /world presence, guest reconnect, opt-in server-controlled movement and old /ws training area remain in place.
 
 ## Database-backed character authority (requires verified OIDC and DB)
