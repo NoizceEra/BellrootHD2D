@@ -2683,3 +2683,33 @@ Placed 100%. Interior audit: 73 PLAN rooms + 18 second-pass;
 next 6-GLB groupings perch/zephyr/guild + academy trio (perch/
 zephyr assets b6 in flight), then Lebellia b4 trio + lodge_marsh.
 Next placement: perf slice (interiors alternate done).
+## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b6-20261221)
+Interior queue: cloudgrove_interiors_b6 — 12 NEW props, 6 each
+in perch (The Perch Inn, Cirro) and zephyr (Zephyr Observatory,
+Aster), 6-GLB thinnest tier per placement b15 audit (b1 pair +
+b5 north pair + thin-room pair each; b2/b3 placed none here).
+West/east wall segments + south entry flanks, clear of beds,
+counter, hospitality table/patrons, roost bunk, owl/chorling
+thin pair, code lens/barrels, chart table/telescope, orrery/
+meteor north pair, easel/lens-cradle thin pair, keeper spots.
+Files: tools/build_cloudgrove_interiors_b6.py,
+art/models/cloudgrove_interiors_b6/,
+scripts/cloudgrove_b6_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
+cloudgrove_interiors_b6 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 22.7KB/416 tris, max
+38.7KB/636), 6 keeper-trade props each in perch (Cirro:
+sway-bed ladder stand, breakfast cauldron stand, wind arrival
+board, luggage saddle rack, feather quilt mending bench,
+chorling lamp ladder) and zephyr (Aster: missing-year blank
+frame, windscript listening horn stand, star drift abacus
+rack, lens frost-cover cradle, chart weight press, night-
+watch perch rail), west/east wall segments + south entry
+flanks; docs/CLOUDGROVE_INTERIORS_B6_KIT.md. Placement smoke
+462/0 (incl. interiors hook source-lock), selftest 656/0/0
+SCRIPT ERROR, Inside 83/83, +6 draws/room, none outdoors.
+Ledger (recomputed after merging main incl. #616-#618): kit
+GLBs 1061->1073, total 1671->1683, smoke files 651->653, kit
+avg maxima 40712->40511B / 808->804 tris. Next interior
+slice: audit thinnest rooms again (perch/zephyr now 12 GLB).
