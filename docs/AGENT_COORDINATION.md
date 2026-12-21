@@ -1838,3 +1838,27 @@ layers; bellkeeper north wall kept for player furnishing.
 Smoke chimecross_b3 467/0. +2 draws/room streamed, no lights.
 Next interior slice: next thin region / second pass; do not
 re-dress these six rooms' claimed spots without checking PLAN.
+
+## Placement claim 2026-12-21 04:52 MST (ember/placement-thin-rooms-b10-20261221)
+Thin-room batch 10: remaining bark four
+(starweft_orrery/starpip_nest/shellsong_cistern/inknewt_nest,
+queued batch 9 #573) + next thinnest rooms from audit,
++2 second-instance area props each, no new bytes.
+Files: thin_room_interior_props, thin-room smoke/shot,
+coordination. Assets chimecross b3, QA boot-phase2 untouched.
+Placement 2026-12-21 result: thin-room batch 10 — remaining
+bark four (starweft_orrery map board + driftglass sorter,
+starpip_nest starpip perch + skydew still, shellsong_cistern
+highwater post + undated drawing easel, inknewt_nest shell
+perch + rain basin; south flanks) + academy trio side walls
+(cloudgrove_academy council perch arc + blue ink desk,
+cloudgrove_laboratory shard cabinet + herb press table,
+cloudgrove_scriptorium ledger stand + seed journal desk).
+14 second-instance props, no new bytes, streamed +2 draws/room,
+no lights. WIRING FIX: bark rooms early-return in
+Interiors._room before shared prop builds, so batch 9's bark
+props never spawned live; thin build now called inside the
+bark branch + smoke source lock. Smoke thin_room 3220/0,
+selftest failures 0. Inside stays 83/83; thin PLAN 58/116.
+Next interior slice: Cloudgrove art-kit rooms audit
+(lapis_hearth/sage_house thinnest, 3 furnish rows each).

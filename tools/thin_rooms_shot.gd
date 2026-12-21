@@ -1,5 +1,5 @@
 extends SceneTree
-## QA shot: thin-room enrichment batches 1-9 (51 rooms) with
+## QA shot: thin-room enrichment batches 1-10 (58 rooms) with
 ## enrichment props (plus each room's existing bespoke prop).
 ## Run: godot --path . --script res://tools/thin_rooms_shot.gd -- <out.png>
 const Props := preload("res://scripts/thin_room_interior_props.gd")
@@ -56,6 +56,13 @@ const EXISTING := {
 	"shellsong_grotto": ["hinterland_interiors_b3", "shellsong_thimblecrab_shell_perch", 0.0, -3.0, 0.0, 0.8],
 	"bramble_archive": ["hinterland_interiors", "oldroot_calendar_ring", 0.0, -3.0, 0.0, 0.75],
 	"wickbun_nest": ["chorling_habitats", "chorling_travel_cushion", 0.0, -3.0, 0.0, 0.8],
+	"starweft_orrery": ["hinterland_interiors_b2", "starweft_star_chart_desk", 0.0, -3.0, 0.0, 0.8],
+	"starpip_nest": ["chorling_habitats", "puffernote_wind_perch", 0.0, -3.0, 0.0, 0.8],
+	"shellsong_cistern": ["hinterland_interiors", "shellsong_listening_shells", 0.0, -3.0, 0.0, 0.8],
+	"inknewt_nest": ["chorling_habitats", "lilychime_lily_pad_ring", 0.0, -3.0, 0.0, 0.7],
+	"cloudgrove_academy": ["cloudgrove_academy_interiors_b4", "academy_first_flight_slate", 0.0, -3.2, 0.0, 0.85],
+	"cloudgrove_laboratory": ["cloudgrove_academy_interiors_b4", "lab_lens_grinding_bench", 0.0, -3.2, 0.0, 0.85],
+	"cloudgrove_scriptorium": ["cloudgrove_academy_interiors_b4", "script_perch_copyist_desk", 0.0, -3.2, 0.0, 0.85],
 }
 
 func _place(world: Node3D, c: Vector3, kit: String, kind: String,
@@ -123,8 +130,8 @@ func _initialize() -> void:
 		for row in Props.PLAN[id]:
 			_place(world, c, row[0], row[1], row[2], row[3], row[4], row[5])
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 140, 130)
-	cam.look_at_from_position(cam.position, Vector3(0, 0, 42), Vector3.UP)
+	cam.position = Vector3(0, 152, 142)
+	cam.look_at_from_position(cam.position, Vector3(0, 0, 53), Vector3.UP)
 	cam.fov = 42
 	world.add_child(cam)
 	cam.current = true

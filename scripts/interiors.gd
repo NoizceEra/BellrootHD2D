@@ -817,6 +817,9 @@ static func _room(world: Node, id: String) -> void:
 	if Bark.ROOMS.has(id):
 		preload("res://scripts/bark_cavern_art.gd").build(world,id,c)
 		if id==Skyroot.ORRERY:preload("res://scripts/cloudgrove_skyroot_art.gd").orrery(world as Node3D,c)
+		# Thin-room props stream with bark rooms too (batch 9/10);
+		# this branch returns before the shared prop builds below.
+		preload("res://scripts/thin_room_interior_props.gd").build(world,id,c)
 		return
 	if id=="willow_reedmarket":
 		var label:=Label3D.new()

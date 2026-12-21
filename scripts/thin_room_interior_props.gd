@@ -103,6 +103,18 @@ extends RefCounted
 ## keeper tool wall + offering shelf, Wickbun Sanctuary bark
 ## perch + moss cradle (open, never boxed). Each cavern reads
 ## as the place above it.
+## Batch 10 (2026-12-21) finishes the bark caverns (remaining
+## four, same south-flank band) and the academy trio (4 bespoke
+## b4 each; south/north taken by b4, so side walls): Sunken
+## Orrery upside-down map board + driftglass sorter, Starpip
+## Nest starpip perch + skydew still, Ancient Cistern
+## highwater mark post + undated drawing easel, Inknewt Pool
+## thimblecrab shell perch + rain basin; Grand Academy council
+## perch arc west + blue ink desk east-south (dissertation desk
+## and spot clear), Lenswright Laboratory driftglass shard
+## cabinet + herb press table on the side walls (alchemy,
+## astrolabe, gardens clear), Windscript Scriptorium crossing
+## ledger stand + seed journal desk between the copyist desks.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -310,6 +322,34 @@ const PLAN := {
 	"wickbun_nest": [
 		["hinterland_interiors_b3", "bramble_wickbun_bark_perch", -2.45, 3.85, 0.0, 0.8, Vector3(1.8, 1, 1.3)],
 		["chorling_habitats", "mossbell_moss_cradle", 2.45, 3.7, 0.0, 0.8, Vector3(1.6, 1, 1.6)],
+	],
+	"starweft_orrery": [
+		["hinterland_interiors_b2", "nimbus_upside_down_map_board", -2.45, 3.85, 0.0, 0.8, Vector3(1.6, 1, 1.1)],
+		["hinterland_interiors_b2", "nimbus_driftglass_sorter", 2.45, 3.85, 0.0, 0.8, Vector3(1.6, 1, 1.2)],
+	],
+	"starpip_nest": [
+		["hinterland_interiors_b2", "starweft_starpip_perch", -2.45, 3.85, 0.0, 0.8, Vector3(1.5, 1, 1.1)],
+		["hinterland_interiors_b2", "starweft_skydew_still", 2.45, 3.85, 0.0, 0.8, Vector3(1.5, 1, 1.2)],
+	],
+	"shellsong_cistern": [
+		["hinterland_interiors_b3", "moonreed_highwater_mark_post", -2.45, 3.85, 0.0, 0.8, Vector3(1.7, 1, 1.1)],
+		["hinterland_interiors_b3", "shellsong_undated_drawing_easel", 2.45, 3.85, 0.0, 0.8, Vector3(1.5, 1, 1.1)],
+	],
+	"inknewt_nest": [
+		["hinterland_interiors_b3", "shellsong_thimblecrab_shell_perch", -2.45, 3.8, 0.0, 0.75, Vector3(1.6, 1, 1.4)],
+		["chorling_habitats", "drizzlet_rain_basin", 2.45, 3.7, 0.0, 0.7, Vector3(1.7, 1, 1.4)],
+	],
+	"cloudgrove_academy": [
+		["cloudgrove_interiors_b3", "skyhall_council_perch_arc", -5.15, 0.6, PI / 2.0, 0.75, Vector3(1.1, 1, 1.9)],
+		["cloudgrove_interiors_b3", "moonweave_blue_ink_desk", 5.15, 2.9, -PI / 2.0, 0.8, Vector3(1.3, 1, 1.8)],
+	],
+	"cloudgrove_laboratory": [
+		["cloudgrove_interiors_b3", "driftglass_shard_cabinet", -5.15, -0.4, PI / 2.0, 0.8, Vector3(1.1, 1, 1.8)],
+		["cloudgrove_interiors_b3", "silverwind_herb_press_table", 5.15, -0.4, -PI / 2.0, 0.8, Vector3(1.3, 1, 1.7)],
+	],
+	"cloudgrove_scriptorium": [
+		["cloudgrove_interiors_b3", "moonweave_crossing_ledger_stand", -5.15, 0.35, PI / 2.0, 0.85, Vector3(1.3, 1, 1.5)],
+		["cloudgrove_interiors_b3", "silverwind_seed_journal_desk", 5.15, 0.35, -PI / 2.0, 0.8, Vector3(1.3, 1, 1.7)],
 	],
 }
 
