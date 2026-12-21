@@ -1294,6 +1294,13 @@
    "improved": "Frozen-spot re-measure at HEAD 595eff4a (#583) + first Lite measurement: 4 spots x full/Lite x 2 reps, runtime --shot gl_compatibility 1280x720, every pair identical (deterministic). Full draws/prims: orchard 365/402154, roots 312/428834, fogwood 289/151746 (exactly at ceiling), village steady 286/377462. Lite: orchard 319/161998, roots 296/174758, fogwood 250/74322, village 247/253972. Tightened orchard draws 400->365, roots 350->312 and roots prims 508412->428834; added village steady + all Lite ceilings at actual. REGRESSION NOTE: orchard prims actual 402154 breaches the 396466 ceiling by 5688 - ceiling kept, not raised; prim-reduction slice queued. Budget truth: desktop draws all under 400 but prims over 350k at orchard/roots/village; Lite prims under 180k except village 253972, Lite draws 247-319 all over the 200 budget (Lite cuts shadow-pass prims ~60% but resident surfaces barely move). --shot and draw census now print lite= so a silently-desktop run cannot pass as Lite.",
    "lowest_dimension": "Lite draw calls 247-319 vs 200 budget; orchard prims ceiling breached; desktop prims over 350k at 3 of 4 spots",
    "metrics": "16 shot runs deterministic; ceilings orchard 365, roots 312/428834, village 286/377462, lite ceilings added x8"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "ember/qa-orchard-prim-cut-20261221",
+   "improved": "Orchard prim regression cleared: village tuft blade was a 4-seg CylinderMesh with rings=1 + caps = 20 prims/instance x2600; top is a point, bottom buried, so rings=0 cap_top/bottom=false = 8 prims, same silhouette. Region-vistas grass blade same cut (142/zone). Runtime --shot orchard prims 402460->371260 (-31200 exactly), draws unchanged 372, screenshot pixel-identical (mean/max diff 0.0). Ceiling orchard_prims_max 396466->371566 (actual + 306 observed animation variance between reps). Blade prims locked at 8 in qa_lite_environment_smoke. Audit-ranked next: flower mesh 7->5 heads (-33k, gets orchard under 350k budget), flora patch cells 24->12m (draw-ceiling risk), Lite 52m sweep fix (assigns not min, blocks join eligibility).",
+   "lowest_dimension": "Lite draw calls 247-319 vs 200 budget; desktop prims over 350k at orchard/roots/village",
+   "metrics": "orchard prims 371260 vs ceiling 371566; draws unchanged; pixel-identical A/B"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -1311,7 +1318,7 @@
   "orchard_draw_calls_max": 365,
   "orchard_lite_draw_calls_max": 319,
   "orchard_lite_prims_max": 161998,
-  "orchard_prims_max": 396466,
+  "orchard_prims_max": 371566,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
   "roots_draw_calls_max": 312,

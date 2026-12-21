@@ -48,6 +48,16 @@ func _run() -> void:
 		check(int(tufts.get_meta("placed_instances", -1)) == expected,
 			"every tuft instance placed placed=%s expected=%d" % [tufts.get_meta("placed_instances", -1), expected])
 		check(tufts.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "tufts cast no shadow")
+		# Prim lock (QA 2026-12-21): blade is one 4-seg cone band, no
+		# caps = 8 prims/instance; rings/caps regressed orchard prims
+		# past its ceiling (20/instance x 2600).
+		var blade_prims := 0
+		var blade_mesh := tufts.multimesh.mesh
+		for s in blade_mesh.get_surface_count():
+			var arrays := blade_mesh.surface_get_arrays(s)
+			var idx: Variant = arrays[Mesh.ARRAY_INDEX]
+			blade_prims += (idx.size() / 3) if idx != null and idx.size() > 0 else 0
+		check(blade_prims == 8, "tuft blade prims/instance == 8 got %d" % blade_prims)
 	print("QA_LITE_ENVIRONMENT_%s: checks=%d failures=%d lite=%s compat=%s" % [
 		"PASS" if failures == 0 else "FAIL", checks, failures, Lite.on(), compat])
 	quit(1 if failures > 0 else 0)
