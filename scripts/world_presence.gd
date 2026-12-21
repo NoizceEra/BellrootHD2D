@@ -95,6 +95,7 @@ func _attach_settlement()->void:
 var economy_ui: CanvasLayer
 var economy_enabled := false
 var marketplace_enabled:=false
+var commission_enabled:=false
 var lebellia_calendar:Dictionary={}
 var social_ui: CanvasLayer
 var social_enabled := false
@@ -740,7 +741,7 @@ func _submit_chat(channel: String, message: String) -> void:
 	if message=="/marketplace":
 		if marketplace_enabled and economy_enabled and not awaiting_character:
 			_attach_economy()
-			economy_ui.tabs.select(4)
+			economy_ui.tabs.select(economy_ui._market_tab())
 			economy_ui.show_panel()
 			economy_ui._render()
 		elif chat_ui!=null:chat_ui.show_notice("Player marketplace is not enabled on this server.")
@@ -755,6 +756,17 @@ func _submit_chat(channel: String, message: String) -> void:
 		return
 	if message.begins_with("/trade "):
 		_request_trade(message.trim_prefix("/trade ").strip_edges())
+		return
+	if message=="/commission" or message.begins_with("/commission "):
+		if commission_enabled and economy_enabled and not awaiting_character:
+			var handle:=message.trim_prefix("/commission").strip_edges()
+			if handle.is_empty():
+				_attach_economy()
+				economy_ui.tabs.select(4)
+				economy_ui.show_panel()
+			else:
+				_request_commission(handle)
+		elif chat_ui!=null:chat_ui.show_notice("Commissions need a verified character and a newer shared-world server.")
 		return
 	if message in ["/friends", "/guild", "/social"]:
 		if not open_social_section("guild" if message=="/guild" else "friends") and is_instance_valid(chat_ui):
@@ -1223,6 +1235,13 @@ func shared_skill_cast(slot: int) -> void:
 	if last_server_position.distance_to(center) <= 4.5:
 		_send({"type":"encounter_skill","target_id":str(encounter_state.get("id", "grove_sentinel")),"slot":slot})
 
+func _request_commission(handle: String) -> void:
+	var target := _peer_id_for_name(handle)
+	if commission_enabled and economy_enabled and not target.is_empty():
+		_send({"type":"commission_open","target_id":target})
+	elif chat_ui != null:
+		chat_ui.show_notice("Nearby crafter unavailable. Commissions meet at the base workshop.")
+
 func _request_trade(handle: String) -> void:
 	var target := _peer_id_for_name(handle)
 	if economy_enabled and not target.is_empty():
@@ -1242,9 +1261,11 @@ func _attach_economy() -> void:
 		return
 	economy_ui = preload("res://scripts/world_economy_ui.gd").new()
 	economy_ui.marketplace_enabled=marketplace_enabled
+	economy_ui.commission_enabled=commission_enabled
 	add_child(economy_ui)
 	economy_ui.requested.connect(func(packet: Dictionary): _send(packet))
 	economy_ui.trade_target.connect(_request_trade)
+	economy_ui.commission_target.connect(_request_commission)
 
 func social_available()->bool:
 	return connected and joined and social_enabled and not awaiting_character and not regional_suspended
@@ -1371,6 +1392,11 @@ func _on_player_action(action: String, player_name: String) -> void:
 				_send({"type":"trade_open","target_id":target_id})
 			else:
 				chat_ui.show_notice("Nearby trade partner unavailable.")
+		"commission":
+			if commission_enabled and economy_enabled and not target_id.is_empty():
+				_send({"type":"commission_open","target_id":target_id})
+			else:
+				chat_ui.show_notice("Nearby crafter unavailable. Commissions meet at the base workshop.")
 		_:
 			pass # whisper: chat entry already prefilled "/w Name "
 
@@ -1458,6 +1484,7 @@ func _clear() -> void:
 	living_view=null
 	economy_enabled = false
 	marketplace_enabled=false
+	commission_enabled=false
 	if economy_ui != null and is_instance_valid(economy_ui):
 		economy_ui.queue_free()
 	economy_ui = null
@@ -1771,13 +1798,14 @@ func _receive(data: Dictionary) -> void:
 			guild_hall_enabled = _feature(data, "guild_hall_v1")
 			economy_enabled = _feature(data, "economy_v1")
 			marketplace_enabled=economy_enabled and _feature(data, "marketplace_v1")
+			commission_enabled=economy_enabled and _feature(data, "commission_v1")
 			settlement_enabled=_feature(data, "settlements_v1")
 			_attach_settlement()
 			living_enabled = _feature(data, "living_world_v1")
 			if living_enabled:
 				_attach_living()
 			if economy_enabled and chat_ui != null:
-				chat_ui.show_notice("Economy: /inventory, /market, /craft, /trade")
+				chat_ui.show_notice("Economy: /inventory, /market, /craft, /trade"+(", /commission" if commission_enabled else ""))
 			if social_enabled and chat_ui != null:
 				chat_ui.show_notice("Social: /friends, /guild, /g message" + (", /mail, /guild roster" if mail_enabled else "") + (", /motd" if guild_motd_enabled else "") + (", /events" if guild_events_enabled else ""))
 				if data.get("rendezvous_unavailable",false):
@@ -2032,6 +2060,16 @@ func _receive(data: Dictionary) -> void:
 			economy_ui.apply_trade(data)
 			if needs_inventory:
 				_send({"type":"economy_get"})
+		"commission_state":
+			if commission_enabled:
+				_attach_economy()
+				var needs_bag: bool = economy_ui.state.is_empty()
+				economy_ui.apply_commission(data)
+				if needs_bag:
+					_send({"type":"economy_get"})
+		"commission_closed":
+			if economy_ui != null and is_instance_valid(economy_ui):
+				economy_ui.close_commission(str(data.get("notice","Commission closed.")))
 		"trade_closed":
 			if economy_ui != null and is_instance_valid(economy_ui):
 				economy_ui.close_trade(str(data.get("notice","Trade closed.")))
