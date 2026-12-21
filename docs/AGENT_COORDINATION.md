@@ -1570,3 +1570,11 @@ Multi ~72->~73% merged-not-live. Lessons -> rules:
 Next improvement: systems % denominator audit (QA, carried 4x —
    board Assets/Story/Perf rows are seed-stale until then);
    two-browser + schemas 012-015 (MP) to move Multi % live.
+
+## QA claim 2026-12-21 03:07 MST (ember/qa-particle-cull-20261221)
+Particle range-cull lock (queued #558): 3 fixed ambient builders
+(settlement_ecosystem motes, swamp_deep dragonflies, willowmere_swamp
+fireflies) set visibility_aabb but no visibility_range_end, so ~600
+particles simulate/draw from any distance. Slice: 58m+spread cull
+(margin 6, mist pattern) + smoke lock. Player-following main
+fireflies/weather and combat one-shots excluded. No other lanes' files.
