@@ -2793,3 +2793,33 @@ Next story slice: wave 61 open-sky thirty-ninth
 (+3 plains/+2 windgrass, 342->351) + core/keepers
 nineteenth (Items quests 254->262), journal/chain
 1300->1309.
+
+## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b7-20261221)
+Interior queue: cloudgrove_interiors_b7 — 12 NEW props, 6 each
+in guild (Windwrights' Guild, Zephyra) and
+cloudgrove_laboratory (Lenswright Laboratory), thinnest tier
+after b6 (6 tier GLB each; guild 0 furnish GLB, laboratory 11
+total incl. furnish — audit 2026-12-21). North flanks/corners +
+west/east wall segments, clear of banner/charter table/perch
+ring/ledger desk/thin south pair, alchemy benches/astrolabe/
+gardens/thin side pair/south b4 pair, keeper + spots.
+Files: tools/build_cloudgrove_interiors_b7.py,
+art/models/cloudgrove_interiors_b7/,
+scripts/cloudgrove_b7_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
+cloudgrove_interiors_b7 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 25.2KB/490 tris, max
+32.3KB/618), 6 keeper-trade props each in guild (Zephyra:
+tether coil winch stand, skywrought shear press, kite spar
+sorting rack, rope splice bench, gust gauge test frame,
+apprentice harness stand) and cloudgrove_laboratory (lens
+blank sorting cabinet, prism angle test bench, grinding
+slurry filter stand, wind current smoke tunnel, missing-
+year sample case, lens coating kettle stand), north
+flanks/corners + west/east wall segments;
+docs/CLOUDGROVE_INTERIORS_B7_KIT.md. Placement smoke 486/0
+(incl. interiors hook source-lock), selftest 656/0/0 SCRIPT
+ERROR, Inside 83/83, +6 draws/room, none outdoors. Next
+interior slice: scriptorium + academy (6 tier GLB) or
+Lebellia b4 trio + lodge_marsh, same tier.
