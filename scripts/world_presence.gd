@@ -28,6 +28,30 @@ static func resolve_endpoint(arg_url: String, env_url: String, web: bool) -> Str
 	if not chosen.is_empty():
 		return chosen
 	return DEFAULT_WORLD_URL if web else ""
+
+## Packet-field coercion (mirrors world_social_ui): a corrupt or
+## version-skewed packet must never abort a notice render halfway —
+## typed Array/Dictionary assignment and int()/bool() throw SCRIPT
+## ERRORs on wrong-typed values. Malformed fields normalize to
+## empty/default; well-formed packets render exactly as before.
+static func _rows(value: Variant) -> Array:
+	return value if value is Array else []
+static func _dict(value: Variant) -> Dictionary:
+	return value if value is Dictionary else {}
+static func _dict_rows(value: Variant) -> Array:
+	return _rows(value).filter(func(row): return row is Dictionary)
+static func _feature(data: Dictionary, name: String) -> bool:
+	return name in _rows(data.get("features"))
+static func _flag(value: Variant, fallback: bool = false) -> bool:
+	if value is bool: return value
+	if value is int or value is float: return value != 0
+	return fallback
+static func _num(value: Variant, fallback: int = 0) -> int:
+	if value is int: return value
+	if value is float: return int(value) if is_finite(value) else fallback
+	if value is bool: return 1 if value else 0
+	if value is String and value.is_valid_int(): return value.to_int()
+	return fallback
 var game: Node
 var socket := WebSocketPeer.new()
 var endpoint := ""
@@ -692,11 +716,11 @@ static func guild_event_matches(ev: Dictionary, query: String) -> bool:
 	if q.is_empty():
 		return true
 	if q == "mine":
-		return bool(ev.get("rsvped", false))
+		return _flag(ev.get("rsvped"))
 	for field in ["title", "when", "note", "by"]:
 		if str(ev.get(field, "")).to_lower().contains(q):
 			return true
-	for name in ev.get("rsvps", []):
+	for name in _rows(ev.get("rsvps")):
 		if str(name).to_lower().contains(q):
 			return true
 	return false
@@ -1677,7 +1701,7 @@ func _receive(data: Dictionary) -> void:
 				regional_suspended=true
 				_set_link("offline","Local exploration / shared region unavailable")
 				return
-			if joined_map=="willowmere_fen" and not "willowmere_fen_v1" in data.get("features",[]):
+			if joined_map=="willowmere_fen" and not _feature(data, "willowmere_fen_v1"):
 				unsupported_region=joined_map
 				socket.close(1000,"Fen capability missing")
 				_clear()
@@ -1685,7 +1709,7 @@ func _receive(data: Dictionary) -> void:
 				_set_link("offline","Shared Fen unavailable; local chapter remains safe")
 				return
 			if joined_map=="cloudgrove":
-				silverwind_support=1 if "silverwind_v1" in data.get("features",[]) else 0
+				silverwind_support=1 if _feature(data, "silverwind_v1") else 0
 				if silverwind_support==0 and _map_id().is_empty():
 					socket.close(1000,"extension not supported")
 					_clear()
@@ -1697,49 +1721,49 @@ func _receive(data: Dictionary) -> void:
 				return
 			connected = true
 			connecting = false
-			if "world_chat_v1" in data.get("features", []):
+			if _feature(data, "world_chat_v1"):
 				_attach_chat()
-			if "shared_encounter_v1" in data.get("features", []):
+			if _feature(data, "shared_encounter_v1"):
 				_attach_encounter()
-			if "world_interactables_v1" in data.get("features", []):
+			if _feature(data, "world_interactables_v1"):
 				_attach_bell()
 			server_input_mode = str(data.get("movement_protocol", "legacy")) == "input_v1"
-			awaiting_character = authed and "character_storage_v1" in data.get("features", [])
-			large_cloud_save="large_cloud_save_v1" in data.get("features",[])
+			awaiting_character = authed and _feature(data, "character_storage_v1")
+			large_cloud_save=_feature(data, "large_cloud_save_v1")
 			create_attempts = 0
-			shared_skills_enabled = "shared_skill_cast_v1" in data.get("features", [])
-			extended_skills_enabled = "extended_skills_v1" in data.get("features", [])
-			dungeons_enabled = "dungeons_v1" in data.get("features", [])
-			social_enabled = "persistent_social_v1" in data.get("features", [])
-			mail_enabled = "mail_v1" in data.get("features", [])
+			shared_skills_enabled = _feature(data, "shared_skill_cast_v1")
+			extended_skills_enabled = _feature(data, "extended_skills_v1")
+			dungeons_enabled = _feature(data, "dungeons_v1")
+			social_enabled = _feature(data, "persistent_social_v1")
+			mail_enabled = _feature(data, "mail_v1")
 			if social_ui != null and is_instance_valid(social_ui):social_ui.mail_enabled=mail_enabled
-			guild_presence_enabled = "guild_presence_v1" in data.get("features", [])
-			guild_motd_enabled = "guild_motd_v1" in data.get("features", [])
-			guild_events_enabled = "guild_events_v1" in data.get("features", [])
-			guild_event_remind_enabled = "guild_event_remind_v1" in data.get("features", [])
+			guild_presence_enabled = _feature(data, "guild_presence_v1")
+			guild_motd_enabled = _feature(data, "guild_motd_v1")
+			guild_events_enabled = _feature(data, "guild_events_v1")
+			guild_event_remind_enabled = _feature(data, "guild_event_remind_v1")
 			if social_ui != null and is_instance_valid(social_ui): social_ui.guild_motd_enabled=guild_motd_enabled
-			who_enabled = "who_v1" in data.get("features", [])
-			lfg_enabled = "lfg_v1" in data.get("features", [])
+			who_enabled = _feature(data, "who_v1")
+			lfg_enabled = _feature(data, "lfg_v1")
 			if social_ui != null and is_instance_valid(social_ui):social_ui.lfg_enabled=lfg_enabled
-			ready_check_enabled = "ready_check_v1" in data.get("features", [])
-			duel_enabled = "duel_v1" in data.get("features", [])
-			inspect_enabled = "inspect_v1" in data.get("features", [])
-			titles_enabled = "titles_v1" in data.get("features", [])
-			away_enabled = "away_status_v1" in data.get("features", [])
-			markers_enabled = "party_markers_v1" in data.get("features", [])
-			ping_enabled = "party_ping_v1" in data.get("features", [])
-			banner_enabled = "party_banner_v1" in data.get("features", [])
-			loot_enabled = "loot_rules_v1" in data.get("features", [])
-			ignore_enabled = "friends_ignore_v1" in data.get("features", [])
-			friend_notes_enabled = "friend_notes_v1" in data.get("features", [])
+			ready_check_enabled = _feature(data, "ready_check_v1")
+			duel_enabled = _feature(data, "duel_v1")
+			inspect_enabled = _feature(data, "inspect_v1")
+			titles_enabled = _feature(data, "titles_v1")
+			away_enabled = _feature(data, "away_status_v1")
+			markers_enabled = _feature(data, "party_markers_v1")
+			ping_enabled = _feature(data, "party_ping_v1")
+			banner_enabled = _feature(data, "party_banner_v1")
+			loot_enabled = _feature(data, "loot_rules_v1")
+			ignore_enabled = _feature(data, "friends_ignore_v1")
+			friend_notes_enabled = _feature(data, "friend_notes_v1")
 			if social_ui != null and is_instance_valid(social_ui): social_ui.friend_notes_enabled=friend_notes_enabled
-			housing_enabled = "shared_housing_v1" in data.get("features", [])
-			guild_hall_enabled = "guild_hall_v1" in data.get("features", [])
-			economy_enabled = "economy_v1" in data.get("features", [])
-			marketplace_enabled=economy_enabled and "marketplace_v1" in data.get("features",[])
-			settlement_enabled="settlements_v1" in data.get("features",[])
+			housing_enabled = _feature(data, "shared_housing_v1")
+			guild_hall_enabled = _feature(data, "guild_hall_v1")
+			economy_enabled = _feature(data, "economy_v1")
+			marketplace_enabled=economy_enabled and _feature(data, "marketplace_v1")
+			settlement_enabled=_feature(data, "settlements_v1")
 			_attach_settlement()
-			living_enabled = "living_world_v1" in data.get("features", [])
+			living_enabled = _feature(data, "living_world_v1")
 			if living_enabled:
 				_attach_living()
 			if economy_enabled and chat_ui != null:
@@ -1748,11 +1772,11 @@ func _receive(data: Dictionary) -> void:
 				chat_ui.show_notice("Social: /friends, /guild, /g message" + (", /mail, /guild roster" if mail_enabled else "") + (", /motd" if guild_motd_enabled else "") + (", /events" if guild_events_enabled else ""))
 				if data.get("rendezvous_unavailable",false):
 					chat_ui.show_notice("Rendezvous expired or friend's instance is full.")
-			appearance_enabled = "world_appearance_v1" in data.get("features", [])
-			field_wardrobe_enabled = "field_wardrobe_v1" in data.get("features", [])
-			companion_visual_enabled="companion_visual_v1" in data.get("features",[])
-			chorling_authority="chorling_authority_v1" in data.get("features",[])
-			chorling_forms_enabled="chorling_forms_v1" in data.get("features",[])
+			appearance_enabled = _feature(data, "world_appearance_v1")
+			field_wardrobe_enabled = _feature(data, "field_wardrobe_v1")
+			companion_visual_enabled=_feature(data, "companion_visual_v1")
+			chorling_authority=_feature(data, "chorling_authority_v1")
+			chorling_forms_enabled=_feature(data, "chorling_forms_v1")
 			last_sent_companion="?"
 			last_sent_look = ""
 			if server_input_mode:
@@ -2098,9 +2122,9 @@ func _receive(data: Dictionary) -> void:
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var member_names: Array[String] = []
-				for member in data.get("members", []):
+				for member in _rows(data.get("members")):
 					if member is Dictionary:
-						member_names.append(str(member.get("name", "Adventurer")) + (" (leader)" if str(member.get("id", "")) == party_leader_id else "") + ("" if bool(member.get("online", true)) else " (away)"))
+						member_names.append(str(member.get("name", "Adventurer")) + (" (leader)" if str(member.get("id", "")) == party_leader_id else "") + ("" if _flag(member.get("online"), true) else " (away)"))
 				var party_line := "Party: " + ", ".join(member_names)
 				if not party_banner.is_empty():
 					party_line += " — Banner: " + party_banner
@@ -2207,7 +2231,7 @@ func _receive(data: Dictionary) -> void:
 				var ready_names: Array[String] = []
 				var waiting_names: Array[String] = []
 				var not_ready_names: Array[String] = []
-				for member in data.get("members", []):
+				for member in _rows(data.get("members")):
 					if member is Dictionary:
 						var member_name := str(member.get("name", "Adventurer"))
 						if member.get("ready") == true:
@@ -2285,7 +2309,7 @@ func _receive(data: Dictionary) -> void:
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Report noted for this server session")
 		"mail_notice":
-			_set_mail_unread(int(data.get("unread", 0)))
+			_set_mail_unread(_num(data.get("unread", 0)))
 			if mail_unread > 0 and chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You have %d unread letter%s — /mail list to read" % [mail_unread, "" if mail_unread == 1 else "s"])
 		"mail_sent":
@@ -2293,11 +2317,11 @@ func _receive(data: Dictionary) -> void:
 				chat_ui.show_notice("Letter sent to " + str(data.get("handle", "Adventurer")))
 		"mail_list":
 			mail_ids = []
-			var letters: Array = data.get("letters", [])
+			var letters: Array = _dict_rows(data.get("letters"))
 			if data.has("unread"):
-				_set_mail_unread(int(data.unread))
+				_set_mail_unread(_num(data.get("unread")))
 			else:
-				_set_mail_unread(letters.filter(func(l): return l is Dictionary and not bool(l.get("read", false))).size())
+				_set_mail_unread(letters.filter(func(l): return l is Dictionary and not _flag(l.get("read"))).size())
 			for letter in letters:
 				if letter is Dictionary:
 					mail_ids.append(str(letter.get("id", "")))
@@ -2309,11 +2333,11 @@ func _receive(data: Dictionary) -> void:
 				else:
 					chat_ui.show_notice("Mailbox (%d) — /mail read N, /mail delete N:" % letters.size())
 					for i in letters.size():
-						var letter: Dictionary = letters[i]
-						chat_ui.show_notice("%d. %s%s: %s" % [i + 1, "• " if not bool(letter.get("read", false)) else "", str(letter.get("from", "Adventurer")), str(letter.get("preview", ""))])
+						var letter: Dictionary = _dict(letters[i])
+						chat_ui.show_notice("%d. %s%s: %s" % [i + 1, "• " if not _flag(letter.get("read")) else "", str(letter.get("from", "Adventurer")), str(letter.get("preview", ""))])
 		"mail_letter":
 			if data.has("unread"):
-				_set_mail_unread(int(data.unread))
+				_set_mail_unread(_num(data.get("unread")))
 			if social_ui != null and is_instance_valid(social_ui):
 				social_ui.apply_mail_letter(data)
 			if chat_ui != null and is_instance_valid(chat_ui):
@@ -2323,21 +2347,21 @@ func _receive(data: Dictionary) -> void:
 			if social_ui != null and is_instance_valid(social_ui):
 				social_ui.apply_mail_deleted(str(data.get("id", "")))
 			if data.has("unread"):
-				_set_mail_unread(int(data.unread))
+				_set_mail_unread(_num(data.get("unread")))
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.show_notice("Letter deleted (%d remaining)" % int(data.get("remaining", 0)))
+				chat_ui.show_notice("Letter deleted (%d remaining)" % _num(data.get("remaining")))
 		"guild_presence":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Guild — " + str(data.get("name", "your guild")) + ":")
-				for member in data.get("members", []):
+				for member in _rows(data.get("members")):
 					if member is Dictionary:
 						var seen := ""
-						if not bool(member.get("online", false)) and member.get("last_seen") != null:
-							seen = " (last seen " + Time.get_datetime_string_from_unix_time(int(int(member.last_seen) / 1000)).replace("T", " ") + " UTC)"
-						chat_ui.show_notice("%s %s (%s)%s" % ["●" if bool(member.get("online", false)) else "○", str(member.get("handle", "Adventurer")), str(member.get("role", "member")), seen])
+						if not _flag(member.get("online")) and member.get("last_seen") != null:
+							seen = " (last seen " + Time.get_datetime_string_from_unix_time(int(_num(member.get("last_seen")) / 1000)).replace("T", " ") + " UTC)"
+						chat_ui.show_notice("%s %s (%s)%s" % ["●" if _flag(member.get("online")) else "○", str(member.get("handle", "Adventurer")), str(member.get("role", "member")), seen])
 		"guild_presence_event":
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.show_notice("%s %s the shared world" % [str(data.get("handle", "A guildmate")), "joined" if bool(data.get("online", false)) else "left"])
+				chat_ui.show_notice("%s %s the shared world" % [str(data.get("handle", "A guildmate")), "joined" if _flag(data.get("online")) else "left"])
 			if social_panel_open() and social_ui.section == "guild":
 				_send({"type":"social_get"})
 		"guild_motd_event":
@@ -2352,9 +2376,9 @@ func _receive(data: Dictionary) -> void:
 				_send({"type":"social_get"})
 		"guild_events":
 			guild_event_ids = []
-			var board: Array = data.get("events", [])
+			var board: Array = _dict_rows(data.get("events"))
 			for ev0 in board:
-				if ev0 is Dictionary: guild_event_ids.append(int(ev0.get("id", 0)))
+				if ev0 is Dictionary: guild_event_ids.append(_num(ev0.get("id")))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var query := guild_event_filter_query
 				guild_event_filter_query = ""
@@ -2372,15 +2396,15 @@ func _receive(data: Dictionary) -> void:
 						if shown == 0:
 							chat_ui.show_notice("No guild events match — /events shows the whole board.")
 					for i in board.size():
-						var ev: Dictionary = board[i]
+						var ev: Dictionary = _dict(board[i])
 						var line := "%d. %s — %s (by %s)" % [i + 1, str(ev.get("title", "")), str(ev.get("when", "")), str(ev.get("by", ""))]
 						if not str(ev.get("note", "")).is_empty(): line += " · " + str(ev.get("note", ""))
-						var going: Array = ev.get("rsvps", [])
+						var going: Array = _rows(ev.get("rsvps")).map(func(n): return str(n))
 						line += " · going: " + (", ".join(going) if not going.is_empty() else "nobody yet")
-						if bool(ev.get("rsvped", false)): line += " (you are signed up)"
+						if _flag(ev.get("rsvped")): line += " (you are signed up)"
 						line += " · /event rsvp %d" % (i + 1)
-						if bool(ev.get("can_remind", false)) and guild_event_remind_enabled: line += ", /event remind %d" % (i + 1)
-						if bool(ev.get("can_cancel", false)): line += ", /event cancel %d" % (i + 1)
+						if _flag(ev.get("can_remind")) and guild_event_remind_enabled: line += ", /event remind %d" % (i + 1)
+						if _flag(ev.get("can_cancel")): line += ", /event cancel %d" % (i + 1)
 						if guild_event_matches(ev, query):
 							chat_ui.show_notice(line)
 		"guild_event_reminder":
@@ -2391,9 +2415,9 @@ func _receive(data: Dictionary) -> void:
 				chat_ui.show_notice("New guild event: %s — %s (by %s). /events to see the board." % [str(data.get("title", "")), str(data.get("when", "")), str(data.get("by", ""))])
 		"who":
 			who_names.clear()
-			var players: Array = data.get("players", [])
+			var players: Array = _dict_rows(data.get("players"))
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.show_notice("Online in the shared world (%d):" % int(data.get("total", players.size())))
+				chat_ui.show_notice("Online in the shared world (%d):" % _num(data.get("total"), players.size()))
 				for entry in players:
 					if entry is Dictionary:
 						var line := "● " + str(entry.get("name", "Adventurer"))
@@ -2406,14 +2430,14 @@ func _receive(data: Dictionary) -> void:
 							line += " — " + calling
 						if not region.is_empty():
 							line += " · " + region
-						if bool(entry.get("in_party", false)):
+						if _flag(entry.get("in_party")):
 							line += " (in a party)"
-						if bool(entry.get("away", false)):
+						if _flag(entry.get("away")):
 							line += " (away: " + str(entry.get("away_message", "")) + ")"
-						if bool(entry.get("self", false)):
+						if _flag(entry.get("self")):
 							line += " (you)"
 						chat_ui.show_notice(line)
-				if bool(data.get("truncated", false)):
+				if _flag(data.get("truncated")):
 					chat_ui.show_notice("…and more — filter with /who name-or-region")
 				chat_ui.show_notice("Whisper anyone listed with /w Name message")
 			for entry in players:
@@ -2475,7 +2499,7 @@ func _receive(data: Dictionary) -> void:
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if bool(data.get("away", false)):
 					var away_line := "You are away: " + str(data.get("away_message", "")) + " — /back when you return"
-					if bool(data.get("hidden", false)):
+					if _flag(data.get("hidden")):
 						away_line += " (your presence is hidden, so others will not see this)"
 					chat_ui.show_notice(away_line)
 				else:
@@ -2494,12 +2518,12 @@ func _receive(data: Dictionary) -> void:
 				chat_ui.show_notice(str(data.get("name", "They")) + " is away: " + str(data.get("message", "")))
 		"lfg":
 			lfg_names.clear()
-			var seekers: Array = data.get("players", [])
+			var seekers: Array = _dict_rows(data.get("players"))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if seekers.is_empty():
 					chat_ui.show_notice("Nobody is looking for a group right now — list yourself with /lfg what-you-want-to-run")
 				else:
-					chat_ui.show_notice("Looking for a group (%d):" % int(data.get("total", seekers.size())))
+					chat_ui.show_notice("Looking for a group (%d):" % _num(data.get("total"), seekers.size()))
 					for entry in seekers:
 						if entry is Dictionary:
 							var line := "● " + str(entry.get("name", "Adventurer"))
@@ -2511,19 +2535,19 @@ func _receive(data: Dictionary) -> void:
 							if not calling.is_empty():
 								line += " — " + calling
 							if entry.get("level") != null:
-								line += " Lv" + str(int(entry.level))
+								line += " Lv" + str(_num(entry.get("level")))
 							if not region.is_empty():
 								line += " · " + region
 							var note := str(entry.get("note", ""))
 							line += " — " + (note if not note.is_empty() else "looking for a party")
-							line += " (%d min left)" % int(entry.get("minutes_left", 0))
-							if bool(entry.get("self", false)):
+							line += " (%d min left)" % _num(entry.get("minutes_left"))
+							if _flag(entry.get("self")):
 								line += " (you)"
 							chat_ui.show_notice(line)
-					if bool(data.get("truncated", false)):
+					if _flag(data.get("truncated")):
 						chat_ui.show_notice("…and more — filter with /lfg list name-region-or-note")
 					chat_ui.show_notice("Whisper a seeker with /w Name message, or /invite Name when you are nearby")
-					if not bool(data.get("self_listed", false)):
+					if not _flag(data.get("self_listed")):
 						chat_ui.show_notice("List yourself with /lfg what-you-want-to-run (30 minutes, /lfg off to clear)")
 			for entry in seekers:
 				if entry is Dictionary and str(entry.get("id", "")) != peer_id:
@@ -2532,18 +2556,18 @@ func _receive(data: Dictionary) -> void:
 		"lfg_ack":
 			if social_ui != null and is_instance_valid(social_ui):social_ui.apply_lfg_ack(data)
 			if chat_ui != null and is_instance_valid(chat_ui):
-				if bool(data.get("listed", false)):
+				if _flag(data.get("listed")):
 					var note := str(data.get("note", ""))
-					chat_ui.show_notice("You are listed as looking for a group%s for %d minutes — /lfg off clears it, joining a party clears it too" % [(" — " + note) if not note.is_empty() else "", int(data.get("minutes_left", 30))])
-					if bool(data.get("hidden", false)):
+					chat_ui.show_notice("You are listed as looking for a group%s for %d minutes — /lfg off clears it, joining a party clears it too" % [(" — " + note) if not note.is_empty() else "", _num(data.get("minutes_left"), 30)])
+					if _flag(data.get("hidden")):
 						chat_ui.show_notice("Note: your presence is set to hidden, so other players will not see your listing until you share presence again")
-				elif bool(data.get("was_listed", false)):
+				elif _flag(data.get("was_listed")):
 					chat_ui.show_notice("Your looking-for-group listing is cleared")
 				else:
 					chat_ui.show_notice("You were not listed as looking for a group")
 		"chat_history":
 			if chat_ui != null and is_instance_valid(chat_ui):
-				for chat in data.get("messages", []):
+				for chat in _rows(data.get("messages")):
 					if chat is Dictionary:
 						chat_ui.add_message(str(chat.get("name", "")), str(chat.get("text", "")), str(chat.get("channel", "world")))
 		"chat":
@@ -3057,13 +3081,13 @@ func _qa_apply_view(data:Dictionary)->bool:
 func _qa_receive(data:Dictionary)->void:
 	match str(data.get("type","")):
 		"welcome":
-			if qa_pending!="join" or not "underroot_qa_exclusive_v1" in data.get("features",[]):qa_end("exclusive capability missing");return
+			if qa_pending!="join" or not _feature(data, "underroot_qa_exclusive_v1"):qa_end("exclusive capability missing");return
 			peer_id=str(data.get("id",""))
-			qa_encounters_enabled="underroot_qa_encounters_v1" in data.get("features",[])
-			qa_vault_enabled="underroot_qa_vault_v1" in data.get("features",[])
-			qa_companions_enabled="underroot_qa_companions_v1" in data.get("features",[])
-			qa_exchange_enabled="underroot_qa_exchange_v1" in data.get("features",[])
-			qa_economy_enabled=qa_exchange_enabled and "underroot_qa_economy_v1" in data.get("features",[])
+			qa_encounters_enabled=_feature(data, "underroot_qa_encounters_v1")
+			qa_vault_enabled=_feature(data, "underroot_qa_vault_v1")
+			qa_companions_enabled=_feature(data, "underroot_qa_companions_v1")
+			qa_exchange_enabled=_feature(data, "underroot_qa_exchange_v1")
+			qa_economy_enabled=qa_exchange_enabled and _feature(data, "underroot_qa_economy_v1")
 			connected=true
 			connecting=false
 			qa_pending="account"
