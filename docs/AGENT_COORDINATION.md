@@ -1700,3 +1700,15 @@ only, decline rests pair. New test/world_commission 4/4. Client
 wiring next after HUD #543 (world_presence.gd claimed). Next MP:
 commission client panel post-#543; invite anti-grief completion
 (friend-meet/guild decline); mail per-sender cap; two-browser/schemas.
+## Ember assets 2026-12-21 (ember/foundry-cloudgrove-interiors-b4-20261221)
+Interior queue: cloudgrove_interiors_b5 built+placed, 2 props each
+in aether_windhouse, starweft_lens, nimbus_camp, perch, kitefen,
+zephyr — owl/sky identity, distinct from hinterland_b2 +
+cloudgrove + thin-room layers in the same rooms. All twelve take
+the free north-wall band (z -3.1, scale 0.85); entry corridor and
+rest/inspect/chest/gather/counter/resident spots clear (placement
+smoke). +2 draw calls/room streamed, none outdoors, no new
+lights, shadow off. Next interior slices: smithy/
+bellkeeper_cottage/sunleaf_tailor second pass or next thin
+region; do not re-dress the six Cloudgrove north walls claimed
+above without checking PLAN footprints.
