@@ -221,8 +221,9 @@ func _init() -> void:
 		+ OpenSky.NINETEENTH_QUESTS.size()
 		+ OpenSky.TWENTIETH_QUESTS.size()
 		+ OpenSky.TWENTY_FIRST_QUESTS.size()
-		+ OpenSky.TWENTY_SECOND_QUESTS.size() == 198,
-		"198 open-sky errands (189 -> 198)")
+		+ OpenSky.TWENTY_SECOND_QUESTS.size()
+		+ OpenSky.TWENTY_THIRD_QUESTS.size() == 207,
+		"207 open-sky errands (198 -> 207)")
 	var os_rounds := [OpenSky.QUESTS, OpenSky.SECOND_QUESTS,
 		OpenSky.THIRD_QUESTS, OpenSky.FOURTH_QUESTS, OpenSky.FIFTH_QUESTS,
 		OpenSky.SIXTH_QUESTS, OpenSky.SEVENTH_QUESTS, OpenSky.EIGHTH_QUESTS,
@@ -345,8 +346,8 @@ func _init() -> void:
 			"open-sky sixteenth chests-only state: " + str(key))
 
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1084,
-		"journal total 1084 (1057 -> 1084), got %d" % totals.total)
+	check(totals.total == 1093,
+		"journal total 1093 (1084 -> 1093), got %d" % totals.total)
 	var ring_rows := 0
 	var os_rows := 0
 	for row in Waymarks.entries({}):
@@ -355,7 +356,7 @@ func _init() -> void:
 		if row.family == "open_sky":
 			os_rows += 1
 	check(ring_rows == 380, "journal ring rows 380, got %d" % ring_rows)
-	check(os_rows == 198, "journal open-sky rows 198, got %d" % os_rows)
+	check(os_rows == 207, "journal open-sky rows 207, got %d" % os_rows)
 
 	check(Ring.eighteenth_state({}, "no_such_quest") == "",
 		"ring eighteenth unknown quest empty")
