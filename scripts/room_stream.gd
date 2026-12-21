@@ -32,6 +32,8 @@ func ensure(id: String)->void:
 	for n in nodes:
 		n.reparent(group,true)
 	StaticBatch.merge(group)
+	world.shadow_cull.register(group)
+	world.shadow_cull.invalidate()
 	live[id]=group
 	if id=="bellkeeper_cottage":
 		refresh_home()
