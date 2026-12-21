@@ -758,6 +758,8 @@ func _build_bottom() -> void:
 		s.panel.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 				game.town.quick(i))
+		s.panel.mouse_entered.connect(func(): show_quick_tip(i))
+		s.panel.mouse_exited.connect(func(): hide_tip())
 		row.add_child(s.panel)
 		quick_slots.append(s)
 	xp_bar = _bar(dv, "gold", 420, 15, 10)
@@ -845,7 +847,7 @@ func _build_overlays() -> void:
 	var help_row := HBoxContainer.new()
 	help_row.add_theme_constant_override("separation", 28)
 	help_panel.add_child(help_row)
-	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nClick / tap a player    invite, whisper, inspect, trade\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nClick the minimap for the map; click the quest notes for the journal.\nH    controls (this panel)\nEsc    close / pause (rename your frog and save live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nClick / tap a player    invite, whisper, inspect, trade\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nClick the minimap for the map; click the quest notes for the journal.\nH    controls (this panel)\nEsc    close / pause (rename your frog and save live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
 	help_pad.visible = false
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
@@ -1259,12 +1261,43 @@ func _skill_tint(t: TextureRect, icon: String, element: String) -> void:
 	t.set_meta("ui_skill_light", tint)
 	t.modulate = Color.WHITE if (icon.begins_with("skill_") or ui_skin == "storybook") and ResourceLoader.exists("res://art/storybook/icon_%s.png" % icon, "Texture2D") else tint
 
+## One tooltip text per slot, shared by desktop hover and touch hold-to-inspect
+## (the dock is hidden on touch, so discs had no way to explain themselves).
+func slot_tip(i: int) -> String:
+	var a: Dictionary = game.player.ability(i)
+	if a.is_empty():
+		return "Empty slot %d. Equip a skill in Skills [K]." % (i + 1)
+	var c: Dictionary = Data.CLASSES[game.player.class_id]
+	return "%s\n%s%s\nCost %d %s    Cooldown %.1fs" % [a.name, a.tip, "\n%s: %s" % [SkillPanel.Skills.MODS[a.mod].name, SkillPanel.Skills.MODS[a.mod].tip] if a.mod != "" else "", a.cost, c.resource, a.cd]
+
+func show_slot_tip(i: int) -> void:
+	tooltip_label.text = slot_tip(i)
+	tooltip.visible = true
+
+## Quick slots silently prefer Hearth Stew; name what will actually be drunk.
+func quick_tip(i: int) -> String:
+	var choices: Array = [["potion_red", "stew"], ["potion_blue", "stew"], ["tonic"]][i]
+	for id in choices:
+		var have: int = Items.count(game.flags, id)
+		if have > 0:
+			var item: Dictionary = Items.ITEMS[id]
+			return "Next drink: %s (x%d)\n%s" % [item.name, have, item.desc]
+	var first: Dictionary = Items.ITEMS[choices[0]]
+	return "%s (x0)\n%s\nNone in your bag" % [first.name, first.desc]
+
+func show_quick_tip(i: int) -> void:
+	tooltip_label.text = quick_tip(i)
+	tooltip.visible = true
+
+func hide_tip() -> void:
+	if tooltip != null:
+		tooltip.visible = false
+
 func rebuild_hotbar() -> void:
 	for s in slots:
 		hotbar.remove_child(s.panel)
 		s.panel.queue_free()
 	slots.clear()
-	var c: Dictionary = Data.CLASSES[game.player.class_id]
 	for i in SkillPanel.Skills.SLOT_COUNT:
 		var a: Dictionary = game.player.ability(i)
 		var s := _action_slot(str(i + 1), 60.0)
@@ -1281,10 +1314,8 @@ func rebuild_hotbar() -> void:
 		s.panel.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 				game.cast_slot(i))
-		s.panel.mouse_entered.connect(func():
-			tooltip_label.text = "%s\n%s%s\nCost %d %s    Cooldown %.1fs" % [a.name, a.tip, "\n%s: %s" % [SkillPanel.Skills.MODS[a.mod].name, SkillPanel.Skills.MODS[a.mod].tip] if a.mod != "" else "", a.cost, c.resource, a.cd]
-			tooltip.visible = true)
-		s.panel.mouse_exited.connect(func(): tooltip.visible = false)
+		s.panel.mouse_entered.connect(func(): show_slot_tip(i))
+		s.panel.mouse_exited.connect(func(): hide_tip())
 		hotbar.add_child(s.panel)
 		slots.append(s)
 	portrait.texture = Hero.portrait(game.player.look_id())
