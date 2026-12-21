@@ -2401,3 +2401,15 @@ so they fail range==58 join eligibility in Lite. Fix: minf guard
 scripts/main.gd, scripts/region_stream.gd, qa_lite_environment
 smoke lock, ledger, coordination. Assets willowmere-b4 (#593)/
 story/MP/placement untouched.
+QA 2026-12-21 result: Lite sweep fix landed. _lite_clamp() after
+join + game/ecosystem builders, minf end+margin<=52 (joined
+58+6->46+6), labels/sprites skipped; region_stream minf guard.
+Lite draws orchard 319->283, roots 296->264, fogwood 250->243,
+village 247->230; ceilings tightened. Roots/village prim
+ceilings tightened (163824/252110 actual). Orchard prims 161582
+vs 143532 ceiling + fogwood 81550 vs 74322 = known-red QA-owned
+(joined-cell origins pull far pieces in; under 180k Lite budget;
+ceilings not raised). Smoke qa_lite_environment 14/0 Lite,
+12/0 desktop, census holds, selftest 0 failures. Next QA: Lite
+join cell split / flora patch cells (orchard+fogwood prim
+ceilings), roots/village desktop prims over 350k.
