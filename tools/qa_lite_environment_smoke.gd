@@ -58,6 +58,48 @@ func _run() -> void:
 			var idx: Variant = arrays[Mesh.ARRAY_INDEX]
 			blade_prims += (idx.size() / 3) if idx != null and idx.size() > 0 else 0
 		check(blade_prims == 8, "tuft blade prims/instance == 8 got %d" % blade_prims)
+	# Lite sweep lock (QA 2026-12-21): the flat 52.0 assign raised
+	# tight authored Lite ranges (28 pockets/blooms, 36 flora, 40
+	# town) and, running before join_kit_landmarks, rewrote 58-range
+	# pieces to 52 so the Lite join never ran. Clamp now sits after
+	# the join with a minf guard; labels/sprites belong to
+	# LabelCull/SpriteCull. Census every small non-label/sprite
+	# geometry piece in the built tree.
+	var over := 0
+	var unstamped := 0
+	var at_cap := 0
+	var tight := 0
+	var first_over := ""
+	for node in main.find_children("*", "GeometryInstance3D", true, false):
+		if node is Label3D or node is Sprite3D or node is AnimatedSprite3D:
+			continue
+		var g := node as GeometryInstance3D
+		if g.get_aabb().size.length() >= 40.0:
+			continue
+		var r := g.visibility_range_end
+		if Lite.on():
+			if r == 0.0:
+				unstamped += 1
+			elif r + g.visibility_range_end_margin > 52.001:
+				over += 1
+				if first_over.is_empty():
+					first_over = "%s range=%.1f" % [g.name, r]
+			elif is_equal_approx(r, 52.0):
+				at_cap += 1
+			elif r <= 40.0:
+				tight += 1
+		elif is_equal_approx(r, 58.0):
+			at_cap += 1
+		elif is_equal_approx(r, 48.0) or is_equal_approx(r, 56.0) or is_equal_approx(r, 80.0):
+			tight += 1
+	if Lite.on():
+		check(over == 0, "lite no small geometry ranged past 52+margin over=%d first=%s" % [over, first_over])
+		check(unstamped == 0, "lite every small geometry stamped unstamped=%d" % unstamped)
+		check(at_cap > 0, "lite joined/clamped cells at 52 count=%d" % at_cap)
+		check(tight > 0, "lite tight authored ranges survive (<=40) count=%d" % tight)
+	else:
+		check(at_cap > 0, "desktop joined cells stay 58 count=%d" % at_cap)
+		check(tight > 0, "desktop authored 48/56/80 ranges survive count=%d" % tight)
 	print("QA_LITE_ENVIRONMENT_%s: checks=%d failures=%d lite=%s compat=%s" % [
 		"PASS" if failures == 0 else "FAIL", checks, failures, Lite.on(), compat])
 	quit(1 if failures > 0 else 0)

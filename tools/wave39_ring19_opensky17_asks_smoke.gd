@@ -367,8 +367,8 @@ func _init() -> void:
 			"open-sky seventeenth chests-only state: " + str(key))
 
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1255,
-		"journal total 1255 (1246 -> 1255), got %d" % totals.total)
+	check(totals.total == 1273,
+		"journal total 1273 (1255 -> 1273), got %d" % totals.total)
 	var ring_rows := 0
 	var os_rows := 0
 	for row in Waymarks.entries({}):
@@ -377,7 +377,7 @@ func _init() -> void:
 		if row.family == "open_sky":
 			os_rows += 1
 	check(ring_rows == 380, "journal ring rows 380, got %d" % ring_rows)
-	check(os_rows == 315, "journal open-sky rows 315, got %d" % os_rows)
+	check(os_rows == 324, "journal open-sky rows 324, got %d" % os_rows)
 
 	check(Ring.nineteenth_state({}, "no_such_quest") == "",
 		"ring nineteenth unknown quest empty")

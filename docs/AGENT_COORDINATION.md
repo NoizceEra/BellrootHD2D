@@ -2281,6 +2281,7 @@ ERROR. No new bytes/draws; ~4 batches out of PSSM splits.
 Next placement: streamed-region kit-landmark join or
 Underroot prim join (audit-ranked, medium risk); interiors
 alternate per mandate.
+
 ## MP claim 2026-12-21 (ember/multiplayer-report-hardening-20261221)
 Report-flow hardening (queued next MP slice): shared server-wide
 report store injected like lfgBoard/worldHistory (was per-instance),
@@ -2311,6 +2312,165 @@ selftest 654/0/0 SCRIPT ERROR. Multi ~77% merged-not-live. Next MP: durable repo
 evidence spec (schema-gated, owner/prod decision) or nearby/party
 context retention decision; two-browser/schemas still owed.
 
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b14-20261221)
+Interiors alternate (last placement was perf #602): thin-room
+batch 14, second pass on the thinnest 5-GLB tier — smithy,
+throne, netmender, cloudbell, cloudgrove_forgotten_citadel,
+dewdrift — +2 second-instance area props each (12, no new
+bytes) via a new PLAN2 section in thin_room_interior_props.gd
+(PLAN stays 73 rooms/146; PLAN2 6 rooms/12). Bark/rootway
+rooms thinner on GLB count but procedurally dense with
+exit/cache bands; Willowmere claimed by assets b4 #593.
+Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd,
+tools/thin_rooms_shot.gd, coordination. Assets/QA/story/MP
+untouched.
+Placement result: thin-room batch 14 second pass — smithy,
+throne, netmender, cloudbell, cloudgrove_forgotten_citadel,
+dewdrift +2 second-instance area props each (12, no new
+bytes) via PLAN2 in thin_room_interior_props.gd (PLAN
+73/146 unchanged, PLAN2 6/12; build() spawns both, streamed
+with room, shared vertex material, shadow off, colliders,
+spots/camera clear, 2.5D walls only). Smoke thin_room
+4346/0 (incl. PLAN2 clearance vs PLAN pairs), selftest
+654 PASS/0 failures/0 SCRIPT ERROR. Inside 83/83, Placed
+100%. Next placement: perf — Underroot prim join at end of
+underroot/routes.build (audit-ranked; streamed kit-landmark
+join deferred until QA Lite 52m fix lands, file/ordering
+overlap), interiors alternate after.
+## MP claim 2026-12-21 (ember/multiplayer-mob-rekill-20261221)
+Living-mob re-kill payout: receipt key was wall-clock minute bucket
+(respawn 25s), so a legit re-kill in the same minute silently paid
+0 XP/loot (guest seen-set + durable receipt dedupe), party share
+included. Key by defeat revision+time instead; replay still dedupes.
+Files: multiplayer/server/world_living.js, server tests,
+coordination. Assets #593/story/placement/QA untouched.
+MP result: living-mob re-kill pays again — receipt key is now the
+defeat event (revision+defeat time) instead of the wall-clock minute
+bucket that silently deduped re-kills after the 25s respawn (0 XP/
+loot, party share included; boundary-straddling kills paid twice).
+Replayed defeat still dedupes; gather minute bucket untouched
+(intentional, signalled). New test world_living_mob_rekill 1/1
+(fails pre-fix), server 486/0/2skip. Multi ~78% merged-not-live.
+Next MP: title/away nameplate AOI gate (instance-wide broadcast
+today, audit 2026-12-21) or durable report evidence; two-browser/
+schemas 012-015 prod still owed.
+## Ember assets claim 2026-12-21 (ember/foundry-willowmere-b4-20261221)
+Interior queue: willowmere_interiors_b4 — 12 NEW props, 2 each
+in willow_reedmarket, willow_archive, willow_row_reed,
+willow_row_heron, willow_quay_hut, willow_sedge_kiosk (north
+side-wall segments x=+-5.15, z=-3.3, yaw +-PI/2, scale 0.75;
+archive low north corners x=+-4.95, z=-3.95, scale 0.62 clearing
+archive shelves/globe; reedmarket west prop mid-west floor
+clearing inn beds), each distinct by keeper/trade; distinct
+from willowmere b1/b2/b3 and code furniture.
+Files: tools/build_willowmere_interiors_b4.py,
+art/models/willowmere_interiors_b4/,
+scripts/willowmere_b4_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement thin-rooms-b12 + story wave56 + QA frozen
+untouched.
+Ember assets 2026-12-21 result: willowmere_interiors_b4 built+
+placed, 2 keeper-trade props each on the north side-wall
+segments of willow_reedmarket/willow_row_reed/willow_row_heron/
+willow_quay_hut/willow_sedge_kiosk (archive low north corners
+clearing shelves/globe; reedmarket boot rack mid-west floor
+clearing inn beds) — each room distinct by keeper/trade,
+distinct from willowmere b1+b2+b3+code furniture layers.
+Smoke willowmere_b4 435/0, selftest 652/0. Avg 23.4KB/432 tris.
++2 draws/room streamed, no lights. Next interior slice: next
+thin region / observatory+posthouse second pass; do not
+re-dress these rooms' claimed spots without checking PLAN.
+Assets result: willowmere b4 recovered after main moved
+#591->#603 (PR #593 conflicting, no live lane): rebased,
+coordination additions-only, ledger = main + kit 1049 avg
+40927B/813 (ratchet holds, smoke files 648). Placement
+smoke 435/0, selftest 654/0/0 SCRIPT ERROR (first run
+653/1 "original look can be restored" flake, clean rerun).
+Next assets: sunleaf/reeve kit or Cloudgrove trio second
+pass (check b5/b6 + thin b14 claims first).
+
+## QA claim 2026-12-21 (ember/qa-lite-sweep-fix-20261221)
+Lite 52m sweep fix (audit-ranked next from #595/#599): the flat
+visibility_range_end=52.0 assign in main.gd _scenery + region_stream
+_apply_lite raises tight authored Lite ranges (28/32/36/40) and,
+running before join_kit_landmarks, rewrites 58-range pieces to 52
+so they fail range==58 join eligibility in Lite. Fix: minf guard
+(never raise an authored range; 0/unset -> 52) + clamp joined
+58 cells to 52 after join_kit_landmarks in main. Files:
+scripts/main.gd, scripts/region_stream.gd, qa_lite_environment
+smoke lock, ledger, coordination. Assets willowmere-b4 (#593)/
+story/MP/placement untouched.
+QA 2026-12-21 result: Lite sweep fix landed. _lite_clamp() after
+join + game/ecosystem builders, minf end+margin<=52 (joined
+58+6->46+6), labels/sprites skipped; region_stream minf guard.
+Lite draws orchard 319->283, roots 296->264, fogwood 250->243,
+village 247->230; ceilings tightened. Roots/village prim
+ceilings tightened (163824/252110 actual). Orchard prims 161582
+vs 143532 ceiling + fogwood 81550 vs 74322 = known-red QA-owned
+(joined-cell origins pull far pieces in; under 180k Lite budget;
+ceilings not raised). Smoke qa_lite_environment 14/0 Lite,
+12/0 desktop, census holds, selftest 0 failures. Next QA: Lite
+join cell split / flora patch cells (orchard+fogwood prim
+ceilings), roots/village desktop prims over 350k.
+## Story claim 2026-12-21 07:00 MST (ember/story-wave58-opensky36-hinterland18-20261221)
+Wave 58: open-sky thirty-sixth asks (+3 plains/+3 windgrass,
+315->324) + hinterland eighteenth asks (153->162, second visits
+to tenth-ask doors), journal/chain 1255->1273. Files:
+scripts/ch5_open_sky_neighbours.gd, scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave smokes,
+new wave58 smoke, coordination. Assets willowmere-b4 (#593)
+untouched; no other story claim open.
+
+## Placement claim 2026-12-21 (ember/placement-underroot-prim-join-20261221)
+Perf slice (queued by #604; interiors alternate after): Underroot
+prim join at end of underroot/routes.build — region_stream's
+StaticBatch.merge(group) only sees direct children, so the nested
+Underroot preview tree (Props boxes/cylinders under plain named
+containers) never joins. Add recursive merge_tree to static_batch
+(plain containers only, scripted subtrees untouched) and call it in
+routes.build. Files: scripts/static_batch.gd,
+scripts/underroot/routes.gd, opt_visibility smoke locks,
+coordination. Assets #593/b6, QA lite-sweep, story w58, MP
+untouched.
+Placement result: Underroot prim join landed. routes.build
+ranges nested Props prims 58+6 (like story/regional GLBs),
+proximity-cluster joins via join_kit_landmarks(node,0,true,
+58,6) + shadow_off_ground_hugging; scripted life/fauna and
+meta holders untouched (ch4 resident figures gained no_join
+meta). Std meshes: landing 226->84, refuge 279->147,
+hushbell 388->100, accord 154->91, lumenwater 188->98,
+archive 131->83, annex 274->90, vault 115->67 (total
+1755->760, -57%; Lite 1630->707). No new bytes/prims/tris.
+Smoke opt_visibility 1392/0 (+34 locks: per-region mesh
+ceilings measured+5, range-0 <=16, resident intact, margin
+source lock), selftest 654 PASS/0 failures/0 SCRIPT ERROR.
+Inside 83/83, Placed 100%. Next placement: interiors
+alternate (thin-room second pass next tier / population
+audit); streamed kit-landmark join unblocked by QA #606.
+## MP claim 2026-12-21 (ember/multiplayer-nameplate-aoi-20261221)
+Title/away nameplate AOI gate (audit-ranked next from mob-rekill
+#605): title/away broadcasts are instance-wide today; gate to
+AOI-visible peers (party/roster surfaces keep their own state),
+with current state delivered on visibility gain. Files:
+multiplayer/server/*.js, server tests, coordination.
+Assets/story/placement/QA untouched.
+MP result: title/away nameplate events AOI-gated — title_event/
+away_event now go only to viewers whose AOI visible set contains
+the actor (enter 28u/exit 34u hysteresis respected, matching
+move/appearance), not the whole instance (was up to 29 sockets per
+toggle, comments claimed "nearby" with no near() call). Far viewers
+lose nothing: player_join/welcome summaries already carry current
+title+away, /who/inspect/whisper-notice read fresh at any distance,
+party/guild/friends never used these events. Mute/block unchanged.
+Harness peers without visible sets fall back to 34u distance.
+New test world_nameplate_aoi 5/5 (incl. socket join-summary seed),
+server 491/0/2skip, selftest 654/0/0 SCRIPT ERROR. Multi ~78%
+merged-not-live. Next MP: durable report evidence spec
+(schema-gated) or nearby/party context retention; two-browser/
+schemas 012-015 prod still owed. Hidden-presence client wording
+("others will not see this") vs visible nameplate = separate call.
+
 ## Ember assets claim 2026-12-21 (ember/foundry-lebellia-civic-b6-20261221)
 Interior queue: lebellia_civic_interiors_b6 — 12 NEW props, 6 each
 in lebellia_observatory (Surveyor Vesper) and lebellia_posthouse
@@ -2337,8 +2497,9 @@ dispatch bell rope stand), north/mid side walls (posthouse
 north z=-2.95 clearing pigeonholes) + south entry flanks;
 docs/LEBELLIA_CIVIC_INTERIORS_B6_KIT.md. Placement smoke
 432/0 (incl. interiors hook source-lock), Inside 83/83,
-+6 draws/room, none outdoors. Ledger: kit GLBs 1037->1049,
-total 1647->1659, smoke files 647->648, kit avg maxima
-41130->40910B / 817->812 tris. Next interior slice: audit
++6 draws/room, none outdoors. Ledger (recomputed after
+merging main incl. willowmere b4 #593): kit GLBs 1049->1061,
+total 1659->1671, smoke files 650, kit avg maxima
+40927->40712B / 813->808 tris. Next interior slice: audit
 thinnest rooms again (all capital civic rooms now have a
 bespoke kit).

@@ -139,6 +139,9 @@ func _ready() -> void:
 	# 06:15 other-ArrayMesh extension also joins shadow-on merged
 	# props / pre-foundry landmarks per material + shadow (10 m clusters).
 	StaticBatch.join_kit_landmarks(self, static_from)
+	# QA 2026-12-21: Lite clamp (_lite_clamp) runs below, after the
+	# join AND after game/ecosystem builders — clamping here left
+	# 157 game-phase pieces at 58 and 20 unstamped (smoke census).
 	# Opt wave 37: joined cells / scenery-phase pieces that hug the
 	# ground (AABB top <= 0.35 m) skip the shadow pass; see
 	# StaticBatch.shadow_off_ground_hugging.
@@ -169,6 +172,7 @@ func _ready() -> void:
 	add_child(game)
 	game.setup(self, player)
 	load("res://scripts/settlement_ecosystem.gd").build(self,"chimecross")
+	_lite_clamp()
 	# QA 2026-12-19: range-cull far Label3D (nameplates/signs with no
 	# authored visibility_range_end drew map-wide; 82-86/spot >82 m).
 	# After game setup so town/game-phase labels are included; cull-only.
@@ -600,6 +604,26 @@ func _regions() -> void:
 	for at in [Vector3(11, 0, 3), Vector3(20, 0, -2), Vector3(31, 0, 3), Vector3(40, 0, 3.6)]:
 		_lamp(at, false)
 
+func _lite_clamp() -> void:
+	# QA 2026-12-21 Lite clamp: after join_kit_landmarks so joined
+	# 58+6 cells clamp to 46+6 (end+margin <= 52; 52+6 measured
+	# orchard Lite prims 170496 vs 143532 ceiling — cell origins
+	# pull far pieces in), and after game/ecosystem builders
+	# so their pieces are covered too. Tight authored ranges
+	# survive via minf; un-ranged named pieces stamp 52.
+	# Labels/sprites are LabelCull/SpriteCull's (Lite 40+4) —
+	# never pre-stamp them. AABB diag >= 40 (ground, long walls,
+	# backdrop) untouched.
+	if not Lite.on():
+		return
+	for node in find_children("*", "GeometryInstance3D", true, false):
+		if node is Label3D or node is Sprite3D or node is AnimatedSprite3D:
+			continue
+		var g := node as GeometryInstance3D
+		if g.get_aabb().size.length() < 40.0:
+			var cap := 52.0 - g.visibility_range_end_margin
+			g.visibility_range_end = cap if g.visibility_range_end == 0.0 else minf(g.visibility_range_end, cap)
+
 func _scenery() -> void:
 	var important: Array = [Game.HOME, Game.BOSS_AT, Game.WORKBENCH, Vector3(2.8, 0, -1.4)]
 	for s in Game.SPAWNS:
@@ -636,12 +660,11 @@ func _scenery() -> void:
 		important.append(Vector3((body as Node3D).position.x, 0, (body as Node3D).position.z))
 	preload("res://scripts/world_scenic_pockets.gd").surface(self,important,Lite.on())
 	scenery_builder.build(self, important)
-	if Lite.on():
-		for node in find_children("*", "GeometryInstance3D", true, false):
-			var g := node as GeometryInstance3D
-			# leave the ground, long walls and backdrop; drop small things far from the camera
-			if g.get_aabb().size.length() < 40.0:
-				g.visibility_range_end = 52.0
+	# QA 2026-12-21: no Lite sweep here. The old flat 52.0 assign ran
+	# before cull_unmerged/join_kit_landmarks, raising tight authored
+	# Lite ranges (28/32/36/40) and rewriting 58-range pieces to 52 so
+	# they failed range==58 join eligibility (Lite join never ran).
+	# The clamp now lives in _ready after the join.
 
 ## The walled bell tower yard, closed until the sluices run and the Rain Bell is forged.
 func _tower() -> void:

@@ -438,10 +438,42 @@ const PLAN := {
 	],
 }
 
+## Second pass (batch 14): rooms already in PLAN gaining a
+## further +2. Same row shape as PLAN.
+const PLAN2 := {
+	"smithy": [
+		["chimecross_interiors_b3", "mill_flour_dust_bellows_stand", -5.15, -0.9, PI / 2.0, 0.85, Vector3(1.0, 1, 1.5)],
+		["lebellia_civic_interiors_b2", "exchange_saffron_scales", 4.55, 3.75, 0.0, 0.75, Vector3(1.9, 1, 1.3)],
+	],
+	"throne": [
+		["cloudgrove_interiors_b2", "guild_feather_ledger_desk", -2.9, 3.85, 0.0, 0.8, Vector3(2.0, 1, 1.4)],
+		["cloudgrove_academy_interiors_b4", "academy_first_flight_slate", 2.9, 3.85, 0.0, 0.8, Vector3(1.8, 1, 1.2)],
+	],
+	"netmender": [
+		["cloudgrove_interiors_b2", "reeve_lantern_rack", -2.9, 3.85, 0.0, 0.75, Vector3(2.0, 1, 1.2)],
+		["cloudgrove_interiors", "kitefen_kite_workbench", 5.15, -2.3, -PI / 2.0, 0.8, Vector3(1.4, 1, 2.0)],
+	],
+	"cloudbell": [
+		["chimecross_interiors_b3", "keeper_bell_rope_coil_stand", -4.85, -3.8, 0.0, 0.8, Vector3(1.8, 1, 1.2)],
+		["chimecross_interiors_b3", "smithy_bell_clapper_display_rack", 4.85, -3.8, 0.0, 0.8, Vector3(1.8, 1, 1.2)],
+	],
+	"cloudgrove_forgotten_citadel": [
+		["cloudgrove_interiors_b3", "driftglass_ledger_sorting_desk", -2.9, 3.85, 0.0, 0.8, Vector3(1.8, 1, 1.4)],
+		["cloudgrove_story", "seal_stamp_desk", 2.9, 3.85, 0.0, 0.7, Vector3(1.7, 1, 1.4)],
+	],
+	"dewdrift": [
+		["cloudgrove_interiors_b3", "silverwind_herb_press_table", -5.0, -3.85, 0.0, 0.65, Vector3(1.5, 1, 1.2)],
+		["hinterland_interiors", "clover_petal_planters", 5.0, -3.85, 0.0, 0.65, Vector3(1.7, 1, 1.0)],
+	],
+}
+
 static func build(world: Node, id: String, c: Vector3) -> void:
-	if not PLAN.has(id):
-		return
-	for row in PLAN[id]:
+	var rows: Array = []
+	if PLAN.has(id):
+		rows.append_array(PLAN[id])
+	if PLAN2.has(id):
+		rows.append_array(PLAN2[id])
+	for row in rows:
 		var path := "res://art/models/%s/%s.glb" % [row[0], row[1]]
 		if not ResourceLoader.exists(path, "PackedScene"):
 			continue

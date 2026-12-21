@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 40910,
-  "kit_avg_tris_max": 812,
-  "kit_glb_count_min": 1049,
-  "smoke_file_count_min": 648,
-  "total_glb_count_min": 1659
+  "kit_avg_bytes_max": 40712,
+  "kit_avg_tris_max": 808,
+  "kit_glb_count_min": 1061,
+  "smoke_file_count_min": 650,
+  "total_glb_count_min": 1671
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1310,9 +1310,23 @@
   },
   {
    "date": "2026-12-21",
-   "improved": "Lebellia civic interiors batch 6: 12 lean keeper-trade props (avg 21.9KB/410 tris, max 33.1KB/640) built+placed, 6 each in lebellia_observatory (Surveyor Vesper) and lebellia_posthouse (Postkeeper Lint), the two capital civic rooms with no bespoke kit yet, on north/mid side-wall segments (posthouse north pair nudged to z=-2.95 clearing pigeonholes) and south entry flanks, distinct from thin-room pair+code furniture; placement smoke 432/0 (incl. interiors hook source-lock); kit avg maxima tightened 41130->40910B, 817->812 tris.",
+   "improved": "Willowmere interiors batch 4: 12 lean keeper-trade props (avg 23.4KB/432 tris, max 31.5KB/612) built+placed on north side-wall segments (archive north corners, reedmarket boot rack mid-west floor), 2 each in willow_reedmarket/willow_archive/willow_row_reed/willow_row_heron/willow_quay_hut/willow_sedge_kiosk, distinct from willowmere b1+b2+b3+code furniture layers; placement smoke 435/0; kit avg maxima tightened 41130->40927B, 817->813 tris.",
    "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
-   "metrics": "1049 kit GLBs avg 40910B/812 tris, 1659 total, colour 0, placement 100%, smoke files 648",
+   "metrics": "1049 kit GLBs avg 40927B/813 tris, 1659 total, colour 0, placement 100%, smoke files 647",
+   "wave": "ember/foundry-willowmere-b4-20261221"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "ember/qa-lite-sweep-fix-20261221",
+   "improved": "Lite 52m sweep fix: flat visibility_range_end=52.0 in main _scenery + region_stream _apply_lite raised tight authored Lite ranges (28 pockets/blooms, 32 fauna, 36 flora, 40 town) and pre-stamped 58-range pieces 52 before join_kit_landmarks, so the Lite join never ran; labels/sprites pre-stamped ahead of LabelCull/SpriteCull. Fix: _lite_clamp() after join AND game/ecosystem builders (right-after-join left 157 game-phase pieces at 58 + 20 unstamped), minf end+margin<=52 (joined 58+6 -> 46+6; 52+6 measured orchard prims 170496), labels/sprites skipped; region_stream same minf. Lite draws orchard 319->283, roots 296->264, fogwood 250->243, village 247->230, ceilings tightened to actual; roots prims 163824 / village 252110 ceilings +306. Orchard prims 161582 vs 143532 ceiling, fogwood 81550 vs 74322: joined-cell origins pull far pieces in, ceilings NOT raised, known-red QA-owned, both under 180k Lite budget. Desktop orchard 367/333406 (draw ceiling 365 pre-existing drift). Locked qa_lite_environment_smoke census 14/0 Lite 12/0 desktop; census literal updated. Next: Lite join cell split / flora patch cells, roots/village desktop prims over 350k.",
+   "lowest_dimension": "Lite draw calls 230-283 vs 200 budget; orchard/fogwood Lite prim ceilings breached (known-red, under budget)",
+   "metrics": "lite draws orchard 283 roots 264 fogwood 243 village 230; prims 161582/163824/81550/252110"
+  },
+  {
+   "date": "2026-12-21",
+   "improved": "Lebellia civic interiors batch 6 (recovery finish of prior run's unpushed slice): 12 lean keeper-trade props (avg 21.9KB/410 tris, max 33.1KB/640) built+placed, 6 each in lebellia_observatory (Surveyor Vesper) and lebellia_posthouse (Postkeeper Lint), the two capital civic rooms with no bespoke kit yet, on north/mid side-wall segments (posthouse north pair nudged to z=-2.95 clearing pigeonholes) and south entry flanks, distinct from thin-room pair+code furniture; placement smoke 432/0 (incl. interiors hook source-lock); kit avg maxima tightened 40927->40712B, 813->808 tris after merging main incl. willowmere b4 (#593).",
+   "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
+   "metrics": "1061 kit GLBs avg 40712B/808 tris, 1671 total, colour 0, placement 100%, smoke files 650",
    "wave": "ember/foundry-lebellia-civic-b6-20261221"
   }
  ],
@@ -1324,24 +1338,24 @@
   "dashboard_systems_pct_min": 60,
   "dialogue_pct_min": 82,
   "fogwood_draw_calls_max": 289,
-  "fogwood_lite_draw_calls_max": 250,
+  "fogwood_lite_draw_calls_max": 243,
   "fogwood_lite_prims_max": 74322,
   "fogwood_prims_max": 151746,
   "interior_coverage_pct_min": 100,
   "orchard_draw_calls_max": 365,
-  "orchard_lite_draw_calls_max": 319,
+  "orchard_lite_draw_calls_max": 283,
   "orchard_lite_prims_max": 143532,
   "orchard_prims_max": 334018,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
   "roots_draw_calls_max": 312,
-  "roots_lite_draw_calls_max": 296,
-  "roots_lite_prims_max": 174758,
+  "roots_lite_draw_calls_max": 264,
+  "roots_lite_prims_max": 164130,
   "roots_prims_max": 428834,
   "scenes_pct_min": 79,
   "village_draw_calls_max": 286,
-  "village_lite_draw_calls_max": 247,
-  "village_lite_prims_max": 253972,
+  "village_lite_draw_calls_max": 230,
+  "village_lite_prims_max": 252416,
   "village_prims_max": 377462,
   "village_spike_draw_calls_max": 400
  },

@@ -1,0 +1,259 @@
+{
+  "kit": "willowmere_interiors_b4",
+  "generator": "tools/build_willowmere_interiors_b4.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "reedmarket_mud_boot_drying_rack",
+      "tris": 348,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.6,
+        1.828,
+        1.203
+      ],
+      "aabb_min_godot": [
+        -0.8,
+        0.0,
+        -0.57
+      ],
+      "bytes": 18008,
+      "description": "Guest mud boots drying over a drip trough (willow_reedmarket)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "reedmarket_guest_shell_hook_rack",
+      "tris": 444,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.48,
+        2.008,
+        0.984
+      ],
+      "aabb_min_godot": [
+        -0.74,
+        0.0,
+        -0.38
+      ],
+      "bytes": 22852,
+      "description": "Shell guest hooks with hanging wraps (willow_reedmarket)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "archive_flood_account_comparison_stand",
+      "tris": 280,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.6,
+        1.797,
+        0.986
+      ],
+      "aabb_min_godot": [
+        -0.8,
+        0.0,
+        -0.39
+      ],
+      "bytes": 15876,
+      "description": "Low stand comparing the two flood accounts (willow_archive)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "archive_root_journey_scroll_cradle",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.624,
+        1.476,
+        0.996
+      ],
+      "aabb_min_godot": [
+        -0.812,
+        0.0,
+        -0.4
+      ],
+      "bytes": 17812,
+      "description": "Low cradle of lost-root and journey scrolls (willow_archive)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "reedsmith_wet_reed_steaming_rack",
+      "tris": 612,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.56,
+        1.958,
+        1.146
+      ],
+      "aabb_min_godot": [
+        -0.78,
+        0.0,
+        -0.55
+      ],
+      "bytes": 30024,
+      "description": "Wet reed bundles steaming over a copper basin (willow_row_reed)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "reedsmith_finished_braid_hanging_rail",
+      "tris": 560,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.86,
+        2.031,
+        0.92
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 31500,
+      "description": "Finished lantern braids hanging on a rail (willow_row_reed)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "heron_wading_stilt_rack",
+      "tris": 372,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.451,
+        1.95,
+        1.32
+      ],
+      "aabb_min_godot": [
+        -0.725,
+        0.0,
+        -0.724
+      ],
+      "bytes": 20564,
+      "description": "Marsh wading stilts bundled in a rack (willow_row_heron)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "heron_molted_feather_sorting_stand",
+      "tris": 488,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.495,
+        1.096
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.5
+      ],
+      "bytes": 28028,
+      "description": "Graded molted-feather sorting trays (willow_row_heron)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "quay_lantern_wick_trimming_bench",
+      "tris": 480,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.58,
+        1.096
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.5
+      ],
+      "bytes": 24496,
+      "description": "Lantern wick-trimming bench with wick coils (willow_quay_hut)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "quay_boat_hook_rack",
+      "tris": 340,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.426,
+        1.936,
+        1.27
+      ],
+      "aabb_min_godot": [
+        -0.7,
+        0.0,
+        -0.674
+      ],
+      "bytes": 18660,
+      "description": "Boat hooks racked with blank berth tags (willow_quay_hut)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "sedge_germination_test_tray_stand",
+      "tris": 528,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.5,
+        1.95,
+        0.956
+      ],
+      "aabb_min_godot": [
+        -0.75,
+        0.0,
+        -0.36
+      ],
+      "bytes": 28536,
+      "description": "Seed germination test trays on shelves (willow_sedge_kiosk)",
+      "kit": "willowmere_interiors_b4"
+    },
+    {
+      "id": "sedge_dried_seed_pod_sorting_table",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB4Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.52,
+        1.096
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.5
+      ],
+      "bytes": 24188,
+      "description": "Dried seed-pod sorting trays (willow_sedge_kiosk)",
+      "kit": "willowmere_interiors_b4"
+    }
+  ]
+}

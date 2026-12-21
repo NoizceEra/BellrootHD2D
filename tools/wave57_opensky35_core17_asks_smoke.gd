@@ -254,10 +254,10 @@ func _init() -> void:
 	var os_coins_done: int = os_flags.coins
 	var os_again: Dictionary = OpenSky.converse(os_flags,
 		os_source_of("plains-poppy"))
-	check(not os_again.changed and os_flags.coins == os_coins_done
+	check(os_again.changed and os_flags.coins == os_coins_done
 		and str(os_again.line).contains(
-			str(OpenSky.THIRTY_FIFTH_QUESTS["poppy_supper_for_milestone_thirty_fifth"].done)),
-		"open-sky thirty-fifth again-talk repeats done line only")
+			str(OpenSky.THIRTY_SIXTH_QUESTS["poppy_supper_for_bridgehead_thirty_sixth"].name)),
+		"open-sky again-talk opens thirty-sixth, no reward twice")
 	check(os_flags.keys() == os_keys,
 		"open-sky thirty-fifth: no new save fields")
 	for key in os_flags.chests:
@@ -309,13 +309,13 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1255,
-		"journal total 1255 (1246 -> 1255), got %d" % totals.total)
+	check(totals.total == 1273,
+		"journal total 1273 (1255 -> 1273), got %d" % totals.total)
 	var os_rows := 0
 	for row in Waymarks.entries({}):
 		if row.family == "open_sky":
 			os_rows += 1
-	check(os_rows == 315, "journal open-sky rows 315, got %d" % os_rows)
+	check(os_rows == 324, "journal open-sky rows 324, got %d" % os_rows)
 
 	check(OpenSky.thirty_fifth_state({}, "no_such_quest") == "",
 		"open-sky thirty-fifth unknown quest empty")
