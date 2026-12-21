@@ -21,6 +21,15 @@ extends RefCounted
 ## chime curtain, and the Amber Seedbank sprout nursery +
 ## winnowing tray stands. South/side walls only, counters, vats,
 ## barrels, millstone, beds, desks and greenhouse beds clear.
+## Batch 4 (2026-12-21) does the same for the Cloudgrove six
+## (3 bespoke GLBs each): the Skyhall gains council banner stand +
+## scholar perch stand between its pillars, Dewdrift a hanging
+## planter + skydew still, Cloudbell a bell lantern + wind chime
+## cluster, Driftglass a route board + correspondence cabinet,
+## Moonweave a windscript drying rack + feather quill cabinet,
+## and Silverwind a wind chart rack + herb crate stack. South
+## entry flank or mid side walls only; dais, pillars, beds,
+## bells, plinth, shelves, globe and b3 corners clear.
 ## no new bytes. Tansy's smithy reads as a bellsmith's workshop
 ## (bell mould rack east, polishing bench west, forge/kettle/
 ## anvil untouched); each rootway is dressed by its two endpoint
@@ -100,6 +109,30 @@ const PLAN := {
 	"amber_seedbank": [
 		["willowmere_interiors_b2", "sedge_sprout_nursery_rack", -2.9, 3.85, 0.0, 0.85, Vector3(1.9, 1, 1.2)],
 		["willowmere_interiors_b2", "sedge_seed_winnowing_tray_stand", 2.9, 3.7, 0.0, 0.85, Vector3(1.8, 1, 1.7)],
+	],
+	"throne": [
+		["cloudgrove_interiors_b2", "guild_banner_stand", -5.15, -0.9, PI / 2.0, 0.85, Vector3(1.1, 1, 2.0)],
+		["cloudgrove_academy_interiors_b4", "academy_scholar_perch_stand", 5.15, -0.9, -PI / 2.0, 0.85, Vector3(1.2, 1, 1.8)],
+	],
+	"dewdrift": [
+		["cloudgrove_wave2", "hanging_planter", -2.9, 3.9, 0.0, 1.1, Vector3(1.0, 1, 0.6)],
+		["hinterland_interiors_b2", "starweft_skydew_still", 2.9, 3.85, 0.0, 0.85, Vector3(1.7, 1, 1.3)],
+	],
+	"cloudbell": [
+		["cloudgrove_wave2", "bell_lantern", -2.9, 3.9, 0.0, 1.15, Vector3(1.0, 1, 0.6)],
+		["cloudgrove_wave2", "wind_chime_cluster", 2.9, 3.9, 0.0, 1.15, Vector3(1.0, 1, 0.6)],
+	],
+	"driftglass": [
+		["cloudgrove_interiors_b2", "reeve_route_board", -2.9, 3.85, 0.0, 0.78, Vector3(2.4, 1, 0.9)],
+		["cloudgrove_academy_interiors_b4", "academy_correspondence_cabinet", 2.9, 3.85, 0.0, 0.85, Vector3(1.9, 1, 1.3)],
+	],
+	"moonweave_reading": [
+		["cloudgrove_academy_interiors_b4", "script_windscript_drying_rack", -2.9, 3.85, 0.0, 0.85, Vector3(1.9, 1, 1.2)],
+		["cloudgrove_academy_interiors_b4", "script_feather_quill_cabinet", 2.9, 3.85, 0.0, 0.85, Vector3(1.9, 1, 1.3)],
+	],
+	"silverwind_herbarium": [
+		["cloudgrove_academy_interiors_b4", "academy_wind_chart_rack", -2.9, 3.85, 0.0, 0.85, Vector3(1.9, 1, 1.2)],
+		["cloudgrove_wave2", "rope_crate_stack", 2.9, 3.85, 0.0, 0.9, Vector3(1.4, 1, 1.1)],
 	],
 }
 

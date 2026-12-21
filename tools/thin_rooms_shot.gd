@@ -1,5 +1,5 @@
 extends SceneTree
-## QA shot: thin-room enrichment batches 1-3 (15 rooms) with
+## QA shot: thin-room enrichment batches 1-4 (21 rooms) with
 ## enrichment props (plus each room's existing bespoke prop).
 ## Run: godot --path . --script res://tools/thin_rooms_shot.gd -- <out.png>
 const Props := preload("res://scripts/thin_room_interior_props.gd")
@@ -20,6 +20,12 @@ const EXISTING := {
 	"netmender": ["cloudgrove_interiors_b2", "netmender_net_frame", 2.6, -3.85, 0.0, 1.0],
 	"reedwatch_house": ["sunleaf_satellites", "reedwatch_water_bells", -3.2, -3.8, 0.0, 1.0],
 	"amber_seedbank": ["sunleaf_satellites", "amber_seed_sorting", -3.1, -3.8, 0.0, 1.0],
+	"throne": ["cloudgrove_interiors", "skyhall_windscript_dais", 0.0, -3.2, 0.0, 0.8],
+	"dewdrift": ["cloudgrove_interiors", "dewdrift_nursery_tray", 0.0, -3.6, 0.0, 1.0],
+	"cloudbell": ["cloudgrove_interiors", "cloudbell_bell_frame", 5.0, 1.2, -PI / 2.0, 1.0],
+	"driftglass": ["cloudgrove_interiors", "driftglass_route_shelf", 0.0, -3.6, 0.0, 1.0],
+	"moonweave_reading": ["cloudgrove_interiors", "moonweave_reading_nook", 0.0, -3.2, 0.0, 1.0],
+	"silverwind_herbarium": ["cloudgrove_interiors", "silverwind_herbarium_baskets", 0.0, -3.5, 0.0, 1.0],
 }
 
 func _place(world: Node3D, c: Vector3, kit: String, kind: String,
@@ -87,8 +93,8 @@ func _initialize() -> void:
 		for row in Props.PLAN[id]:
 			_place(world, c, row[0], row[1], row[2], row[3], row[4], row[5])
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 66, 54)
-	cam.look_at_from_position(cam.position, Vector3(0, 0, 1), Vector3.UP)
+	cam.position = Vector3(0, 84, 76)
+	cam.look_at_from_position(cam.position, Vector3(0, 0, 21), Vector3.UP)
 	cam.fov = 42
 	world.add_child(cam)
 	cam.current = true

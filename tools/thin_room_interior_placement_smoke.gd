@@ -2,8 +2,9 @@ extends SceneTree
 ## Thin-room interior enrichment: batch 1 smithy + bramble/sky/fen
 ## rootways, batch 2 lebellia_observatory/posthouse + perch/
 ## kitefen/zephyr, batch 3 store/brewery/mill/netmender/
-## reedwatch_house/amber_seedbank, each gain +2 second-instance
-## area props (30, no
+## reedwatch_house/amber_seedbank, batch 4 throne/dewdrift/
+## cloudbell/driftglass/moonweave_reading/silverwind_herbarium,
+## each gain +2 second-instance area props (42, no
 ## new kit). Footprints (manifest size, yaw, scale) inside the
 ## 12x9 room and clear of entry corridor, entry/rest/inspect/
 ## chest/gather spots, root exits, and smithy forge/anvil/table.
@@ -32,14 +33,14 @@ func check(ok: bool, label: String) -> void:
 
 func _initialize() -> void:
 	var sizes := {}
-	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_interiors", "wardrobe", "willowmere_interiors", "willowmere_interiors_b2"]:
+	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_interiors", "wardrobe", "willowmere_interiors", "willowmere_interiors_b2", "cloudgrove_wave2", "cloudgrove_academy_interiors_b4"]:
 		var f := FileAccess.open("res://art/models/%s/MANIFEST.json" % kit, FileAccess.READ)
 		check(f != null, kit + " manifest readable")
 		if f == null:
 			continue
 		for p in JSON.parse_string(f.get_as_text()).get("props", []):
 			sizes[kit + "/" + p.id] = Vector2(p.size_m[0], p.size_m[2])
-	check(Props.PLAN.size() == 15, "plan covers 15 thin rooms (%d)" % Props.PLAN.size())
+	check(Props.PLAN.size() == 21, "plan covers 21 thin rooms (%d)" % Props.PLAN.size())
 	var total := 0
 	for room in Props.PLAN:
 		check(Rooms.LIST.has(room), room + " is a real room")
@@ -48,7 +49,7 @@ func _initialize() -> void:
 			total += 1
 			_check_row(room, row, sizes)
 		_check_build(room)
-	check(total == 30, "30 second-instance props (%d)" % total)
+	check(total == 42, "42 second-instance props (%d)" % total)
 	print("thin room interior placement smoke: %d checks, failures: %d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -111,6 +112,12 @@ func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
 		"netmender": [Vector2(-4.6, -3.0), Vector2(2.8, -1.2), Vector2(2.6, -3.85), Vector2(-3.4, -0.6), Vector2(-5.2, 2.2)],
 		"reedwatch_house": [Vector2(-3.2, -3.8), Vector2(-5.25, 0.8), Vector2(4.3, 0.9), Vector2(0, -3.35), Vector2(-3.8, -1.5), Vector2(3.8, -1.5)],
 		"amber_seedbank": [Vector2(-3.1, -3.8), Vector2(3.0, -3.75), Vector2(0, 0.2), Vector2(-4.8, 2.4), Vector2(4.8, 2.4), Vector2(-4.8, 0.2), Vector2(4.8, 0.2)],
+		"throne": [Vector2(0, -3.2), Vector2(-5.1, 3.15), Vector2(5.1, 3.15), Vector2(-4.4, -2.6), Vector2(4.4, -2.6), Vector2(-4.4, 0.8), Vector2(4.4, 0.8)],
+		"dewdrift": [Vector2(0, -3.6), Vector2(-3.2, -3.55), Vector2(3.2, -3.55), Vector2(-4.8, 2.4), Vector2(4.8, 2.4), Vector2(-4.8, 0.2), Vector2(4.8, 0.2)],
+		"cloudbell": [Vector2(5.0, 1.2), Vector2(-5.1, 2.9), Vector2(5.1, 3.55), Vector2(-3.8, -1.5), Vector2(3.8, -1.5), Vector2(0, -3.35)],
+		"driftglass": [Vector2(0, -3.6), Vector2(-5.1, 3.15), Vector2(5.1, 3.15), Vector2(-4.5, 1.2), Vector2(4.5, 1.2), Vector2(3, -3)],
+		"moonweave_reading": [Vector2(0, -3.2), Vector2(-5.1, 3.15), Vector2(5.1, 3.15), Vector2(-4.5, 1.2), Vector2(4.5, 1.2), Vector2(3, -3)],
+		"silverwind_herbarium": [Vector2(0, -3.5), Vector2(-3.2, -3.55), Vector2(3.2, -3.55), Vector2(-4.8, 2.4), Vector2(4.8, 2.4), Vector2(-4.8, 0.2), Vector2(4.8, 0.2)],
 	}
 	if FIXED.has(room):
 		for fixed in FIXED[room]:
