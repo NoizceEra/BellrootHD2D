@@ -1,0 +1,259 @@
+{
+  "kit": "cloudgrove_interiors_b6",
+  "generator": "tools/build_cloudgrove_interiors_b6.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "perch_sway_bed_ladder_stand",
+      "tris": 368,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.64,
+        2.029,
+        0.911
+      ],
+      "aabb_min_godot": [
+        -0.82,
+        -0.013,
+        -0.303
+      ],
+      "bytes": 20704,
+      "description": "Sway-bed hammock ladder stand with quilt (perch)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "perch_breakfast_cauldron_stand",
+      "tris": 356,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.45,
+        1.6,
+        0.988
+      ],
+      "aabb_min_godot": [
+        -0.725,
+        0.0,
+        -0.38
+      ],
+      "bytes": 17516,
+      "description": "Breakfast cauldron stand with bowls and mugs (perch)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "perch_wind_arrival_board",
+      "tris": 304,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.4,
+        1.895,
+        0.958
+      ],
+      "aabb_min_godot": [
+        -0.7,
+        0.0,
+        -0.37
+      ],
+      "bytes": 16112,
+      "description": "Wind arrival pennant board with guest ledger (perch)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "perch_luggage_saddle_rack",
+      "tris": 444,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.71,
+        1.932,
+        0.905
+      ],
+      "aabb_min_godot": [
+        -0.855,
+        -0.014,
+        -0.316
+      ],
+      "bytes": 23820,
+      "description": "Luggage saddle rack with packs and boots (perch)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "perch_feather_quilt_mending_bench",
+      "tris": 436,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.42,
+        1.116
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        0.0,
+        -0.5
+      ],
+      "bytes": 23592,
+      "description": "Feather quilt mending bench with stuffing basket (perch)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "perch_chorling_lamp_ladder",
+      "tris": 384,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.35,
+        2.085,
+        0.983
+      ],
+      "aabb_min_godot": [
+        -0.675,
+        0.0,
+        -0.375
+      ],
+      "bytes": 20944,
+      "description": "Chorling lamp ladder with nest cushion (perch)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "zephyr_missing_year_blank_frame",
+      "tris": 496,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.81,
+        2.031,
+        0.912
+      ],
+      "aabb_min_godot": [
+        -0.905,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 27744,
+      "description": "Missing-year blank chart frame with empty ring (zephyr)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "zephyr_windscript_listening_horn_stand",
+      "tris": 404,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.454,
+        2.009,
+        0.978
+      ],
+      "aabb_min_godot": [
+        -0.72,
+        0.0,
+        -0.37
+      ],
+      "bytes": 21104,
+      "description": "Windscript listening horns with ribbons (zephyr)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "zephyr_star_drift_abacus_rack",
+      "tris": 636,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.71,
+        1.982,
+        0.905
+      ],
+      "aabb_min_godot": [
+        -0.855,
+        -0.014,
+        -0.316
+      ],
+      "bytes": 38660,
+      "description": "Star drift abacus rack with tally book (zephyr)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "zephyr_lens_frost_cover_cradle",
+      "tris": 352,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.55,
+        1.423,
+        1.008
+      ],
+      "aabb_min_godot": [
+        -0.775,
+        0.0,
+        -0.4
+      ],
+      "bytes": 18652,
+      "description": "Lens frost-cover cradle with spare caps (zephyr)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "zephyr_chart_weight_press",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.665,
+        1.116
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        0.0,
+        -0.5
+      ],
+      "bytes": 21336,
+      "description": "Chart weight press with brass weights (zephyr)",
+      "kit": "cloudgrove_interiors_b6"
+    },
+    {
+      "id": "zephyr_night_watch_perch_rail",
+      "tris": 446,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB6Vertex"
+      ],
+      "size_m": [
+        1.45,
+        1.828,
+        0.988
+      ],
+      "aabb_min_godot": [
+        -0.725,
+        -0.002,
+        -0.38
+      ],
+      "bytes": 22320,
+      "description": "Night-watch owl perch rail with lamp and stool (zephyr)",
+      "kit": "cloudgrove_interiors_b6"
+    }
+  ]
+}
