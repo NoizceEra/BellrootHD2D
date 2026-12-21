@@ -967,7 +967,10 @@ func run() -> void:
 	check(town.finish("bramble_glove_hook_rail") and town.quest_of("bramble") == "bramble_glove_tie_rail_hooks", "finished eighteenth ask is not offered again, its nineteenth ask is")
 	check(town.accept("bramble_glove_tie_rail_hooks"), "nineteenth ask can be accepted")
 	Items.add(f, "feather", 5)
-	check(town.finish("bramble_glove_tie_rail_hooks") and town.quest_of("bramble") == "", "finished nineteenth ask is not offered again, chain ends")
+	check(town.finish("bramble_glove_tie_rail_hooks") and town.quest_of("bramble") == "bramble_glove_rail_tie_hooks", "finished nineteenth ask is not offered again, its twentieth ask is")
+	check(town.accept("bramble_glove_rail_tie_hooks"), "twentieth ask can be accepted")
+	Items.add(f, "bark", 5)
+	check(town.finish("bramble_glove_rail_tie_hooks") and town.quest_of("bramble") == "", "finished twentieth ask is not offered again, chain ends")
 	town.accept("pests")
 	var imp: Node = game.enemies.filter(func(e): return e.kind == "imp")[0]
 	coins_before = f.coins

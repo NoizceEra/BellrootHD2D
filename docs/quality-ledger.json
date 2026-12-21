@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 39727,
   "kit_avg_tris_max": 785,
   "kit_glb_count_min": 1109,
-  "smoke_file_count_min": 660,
+  "smoke_file_count_min": 661,
   "total_glb_count_min": 1719
  },
  "budgets": {
@@ -1382,7 +1382,7 @@
    "date": "2026-12-21",
    "improved": "Lebellia civic interiors b7: 12 lean props (avg 22.8KB/435 tris, max 30.7KB/596) built+placed, 6 keeper-trade props each in lebellia_guildhall (Charter Hall) and lebellia_archive (Rootsong Reading Hall), the b4-trio rooms queued after cloudgrove b8; placement smoke 570/0, Inside 83/83, +6 draws/room, none outdoors.",
    "lowest_dimension": "village desktop prims vs 350k budget + Lite vs 180k (QA village-landmark diet #636 in flight), then interior thin-room audit",
-   "metrics": "1109 kit GLBs, 0 colour failures, avg 39727B/785 tris, 1719 total GLBs, 660 smoke files, interiors 83/83",
+   "metrics": "1109 kit GLBs, 0 colour failures, avg 39727B/785 tris, 1719 total GLBs, 661 smoke files, interiors 83/83",
    "wave": "ember/foundry-lebellia-civic-b7-20261221"
   }
  ],

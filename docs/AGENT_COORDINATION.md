@@ -3071,8 +3071,8 @@ promise cabinet), north/south corners + side walls;
 docs/LEBELLIA_CIVIC_INTERIORS_B7_KIT.md. Placement smoke
 570/0 (incl. interiors hook source-lock), Inside 83/83,
 +6 draws/room, none outdoors. Ledger (recomputed after
-merging main incl. #636/#637): kit GLBs 1097->1109,
-total 1707->1719, smoke files 660, kit avg maxima
+merging main incl. #636/#637/#639/#640): kit GLBs
+1097->1109, total 1707->1719, smoke files 661, kit avg maxima
 39912->39727B / 789->785 tris. Next interior slice:
 lebellia_hearth (last b4-trio room) + lodge_marsh, or audit
 thinnest rooms again.
@@ -3133,3 +3133,32 @@ Next story slice: wave 63 open-sky forty-first
 twentieth (Items quests 262->270, chain-gated on each
 giver's nineteenth from wave 61), journal/chain
 1327->1336.
+## Story claim 2026-12-21 (ember/story-wave63-opensky41-core20-20261221)
+Wave 63: open-sky forty-first asks (+2 plains / +4
+windgrass home-side next offset, 360->369, none repeats
+fortieth door, targets once) + core/keepers twentieth
+asks (Items quests 262->270, chain-gated on each giver's
+nineteenth from wave 61), journal/chain 1327->1336.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/tests.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave63 smoke. Assets/QA/MP/placement
+untouched; no other story claim open.
+Story wave 63 result: open-sky forty-first 360->369
+(+2 plains / +4 windgrass home-side next offset, none
+repeats fortieth door, targets once) + core/keepers
+twentieth (Items quests 262->270, chain-gated on each
+giver's nineteenth from wave 61), journal/chain
+1327->1336. Coin ceilings consciously raised in-PR:
+errand issuance +4,581 -> 357,590 incl. start,
+Items.QUESTS +2,960 -> 66,020. Smoke floor ratcheted
+658->660 in-PR (659 actual + wave63 smoke). Smokes
+wave63 1094/0, chain 60600/0 errands=1336
+residents=97, journal 14758/0, regressions
+27/30/33-62 green, selftest 660 PASS failures 0,
+0 SCRIPT ERROR.
+Next story slice: wave 64 open-sky forty-second
+(+3 plains / +1 windgrass wrapping past own door,
+369->378) + hinterland twenty-first (180->189,
+chain-gated on each giver's twentieth from wave 62),
+journal/chain 1336->1354.
