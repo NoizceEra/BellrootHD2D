@@ -160,6 +160,11 @@ const TITLES=[
  {id:"good_company",label:"Good Company",requirement:"choose it while in a party",earned:p=>!!p.partyId},
 ];
 const TITLE_COOLDOWN_MS=2000;
+// Chat mute toggle: a state-changing toggle also fires a durable
+// account-mute DB write in presence, so toggles cool down like the
+// other social writes; a no-op toggle (already in the desired state)
+// acks free and writes nothing, like chat dedupe.
+const MUTE_COOLDOWN_MS=500;
 // Away status (away_status_v1): /away [note] + /back. Session-only like
 // titles/LFG: nothing persisted, disconnect/character switch clears it,
 // no schema. Note goes through the chat sanitizer (control/bidi stripped,
@@ -405,13 +410,31 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    }
    if(!peer.muted)peer.muted=new Set();
    if(!peer.mutedAccounts)peer.mutedAccounts=new Set();
-   if(msg.muted===false){
+   const want=msg.muted!==false;
+   // No-op toggle: ack the current state free — no cooldown spent and
+   // presence persists nothing (it keys the DB write on a real change).
+   // Both sets must already agree: after a reconnect the durable
+   // account mute is loaded while the session set is empty, and an
+   // unmute then is a real change, not a no-op.
+   const accountMuted=target.accountId?peer.mutedAccounts.has(target.accountId):want;
+   if(peer.muted.has(msg.target_id)===want&&accountMuted===want){
+    send(ws,{type:"chat_mute_ack",id:msg.target_id,muted:want});return true;
+   }
+   if(want&&!(peer.muted.size<100&&peer.mutedAccounts.size<100)){
+    send(ws,{type:"error",code:"mute_limit"});return true;
+   }
+   const now=clock();
+   if(now-(peer.lastMuteAt??-Infinity)<MUTE_COOLDOWN_MS){
+    send(ws,{type:"error",code:"mute_cooldown"});return true;
+   }
+   peer.lastMuteAt=now;
+   if(!want){
     peer.muted.delete(msg.target_id);
     if(target.accountId)peer.mutedAccounts.delete(target.accountId);
-   }else if(peer.muted.size<100&&peer.mutedAccounts.size<100){
+   }else{
     peer.muted.add(msg.target_id);
     if(target.accountId)peer.mutedAccounts.add(target.accountId);
-   }else {send(ws,{type:"error",code:"mute_limit"});return true}
+   }
    send(ws,{type:"chat_mute_ack",id:msg.target_id,muted:peer.muted.has(msg.target_id)});
    return true;
   }
@@ -567,4 +590,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  return {handle,onJoin,reportCount:()=>store.reports.length,
   reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};
 }
-module.exports={createWorldSocial,createReportStore,fileReport,REPORT_REASONS:REASONS,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,CONTEXT_WHISPER_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
+module.exports={createWorldSocial,createReportStore,fileReport,REPORT_REASONS:REASONS,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,CONTEXT_WHISPER_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,MUTE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};

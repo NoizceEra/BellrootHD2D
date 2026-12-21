@@ -64,7 +64,7 @@ test("without schema 012 the ignore still applies for the session and lists",asy
   assert.deepEqual(h.state("ws-moss").mutes,["Fern"],"session ignore listed");
   assert.equal(h.state("ws-moss").mutes_available,false);
   assert(h.sent.some(e=>e.m.type==="social_notice"&&e.m.notice.includes("Ignoring Fern")),"friendly notice");
-  moss.lastSocial=0;
+  moss.lastSocial=0;moss.lastMuteAt=0;
   await h.controller.handle("ws-moss",moss,{type:"social_action",action:"unmute",handle:"Fern"});
   assert(!moss.mutedAccounts.has(a.Fern));
   assert.deepEqual(h.state("ws-moss").mutes,[]);

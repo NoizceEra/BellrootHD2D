@@ -200,6 +200,18 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     if(typeof social.setMuteByHandle!=="function")throw Error("social_mute_unavailable");
     if(!p.ignoreHandles)p.ignoreHandles=new Map();
     if(action==="mute"&&p.ignoreHandles.size>=100)throw Error("social_mute_limit");
+    // Parity with chat_mute: both paths write the same durable row,
+    // so they share the 500ms toggle stamp (alternating /mute and
+    // /ignore must not double the write rate), and a repeat ignore
+    // of someone already ignored this session writes nothing.
+    const known=[...p.ignoreHandles.values()].find(h=>typeof msg.handle==="string"&&h.toLowerCase()===msg.handle.toLowerCase());
+    if(action==="mute"&&known){
+     await snapshot(ws,p);
+     send(ws,{type:"social_notice",notice:"Ignoring "+known+" — their chat, whispers, letters and presence are hidden from you."});
+     return true;
+    }
+    if(clock()-(p.lastMuteAt??-Infinity)<500)throw Error("social_cooldown");
+    p.lastMuteAt=clock();
     const result=await social.setMuteByHandle(p.accountId,msg.handle,action==="mute");
     if(!p.mutedAccounts)p.mutedAccounts=new Set();
     if(!p.muted)p.muted=new Set();

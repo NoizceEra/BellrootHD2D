@@ -106,7 +106,7 @@ test("without schema 015 notes live in memory; wire hides ignored + ids",async()
   moss.lastSocial=0;
   await h.controller.handle("ws-moss",moss,{type:"social_action",action:"mute",handle:"Fern"});
   assert.equal(h.state("ws-moss").friends.find(f=>f.handle==="Fern").note,"","ignored: note hidden");
-  moss.lastSocial=0;
+  moss.lastSocial=0;moss.lastMuteAt=0;
   await h.controller.handle("ws-moss",moss,{type:"social_action",action:"unmute",handle:"Fern"});
   assert.equal(h.state("ws-moss").friends.find(f=>f.handle==="Fern").note,"met at the bell","unignore restores");
   // Friendly error codes only, nothing half-applied.
