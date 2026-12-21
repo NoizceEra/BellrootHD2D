@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 40927,
   "kit_avg_tris_max": 813,
   "kit_glb_count_min": 1049,
-  "smoke_file_count_min": 647,
+  "smoke_file_count_min": 649,
   "total_glb_count_min": 1659
  },
  "budgets": {
@@ -1321,6 +1321,13 @@
    "improved": "Lite 52m sweep fix: flat visibility_range_end=52.0 in main _scenery + region_stream _apply_lite raised tight authored Lite ranges (28 pockets/blooms, 32 fauna, 36 flora, 40 town) and pre-stamped 58-range pieces 52 before join_kit_landmarks, so the Lite join never ran; labels/sprites pre-stamped ahead of LabelCull/SpriteCull. Fix: _lite_clamp() after join AND game/ecosystem builders (right-after-join left 157 game-phase pieces at 58 + 20 unstamped), minf end+margin<=52 (joined 58+6 -> 46+6; 52+6 measured orchard prims 170496), labels/sprites skipped; region_stream same minf. Lite draws orchard 319->283, roots 296->264, fogwood 250->243, village 247->230, ceilings tightened to actual; roots prims 163824 / village 252110 ceilings +306. Orchard prims 161582 vs 143532 ceiling, fogwood 81550 vs 74322: joined-cell origins pull far pieces in, ceilings NOT raised, known-red QA-owned, both under 180k Lite budget. Desktop orchard 367/333406 (draw ceiling 365 pre-existing drift). Locked qa_lite_environment_smoke census 14/0 Lite 12/0 desktop; census literal updated. Next: Lite join cell split / flora patch cells, roots/village desktop prims over 350k.",
    "lowest_dimension": "Lite draw calls 230-283 vs 200 budget; orchard/fogwood Lite prim ceilings breached (known-red, under budget)",
    "metrics": "lite draws orchard 283 roots 264 fogwood 243 village 230; prims 161582/163824/81550/252110"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "ember/retro-20261221-0846",
+   "improved": "Retro 08:46 audit #597-#610+#593: smoke floor 647->649 =actual (#593/#608 smokes landed unratcheted - lanes bump floor same PR as new smoke); snapshot refreshed #610 c49be274; Multi canonical ~78 (77->82->78 unbased drift flagged); known-red Lite prim ceilings orchard 161582/143532 fogwood 81550/74322 + orchard draws 367/365, ceilings not raised; seed dashboard floors annotated retired in note.",
+   "lowest_dimension": "Lite draws 230-283 vs 200 budget + Lite prim ceiling breaches; Story % recount owed",
+   "metrics": "kit 1049 avg 40927B/813, total GLBs 1659, smoke 649, placement 100%, inside 83/83, Multi ~78 merged-not-live, Overall ~88 basis #596"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -1352,7 +1359,7 @@
   "village_prims_max": 377462,
   "village_spike_draw_calls_max": 400
  },
- "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",
+ "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR. RETIRED Dec 21 retro: manual dashboard_*_pct_min/scenes_pct_min/dialogue_pct_min are Dec-18 seed floors (QA denominator #580 adopted; board in AGENT_COORDINATION snapshot) - no tool reads them, never quote (story seed 79 > re-based ~72). png_count_max undefined subset, do not gate on it.",
  "schema": 1,
  "updated": "2026-12-21"
 }
