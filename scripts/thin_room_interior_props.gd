@@ -21,6 +21,16 @@ extends RefCounted
 ## chime curtain, and the Amber Seedbank sprout nursery +
 ## winnowing tray stands. South/side walls only, counters, vats,
 ## barrels, millstone, beds, desks and greenhouse beds clear.
+## Batch 5 (2026-12-21) does the same for the six lodges
+## (4 bespoke GLBs each, thinnest set after batch 4; Willowmere
+## rooms claimed by assets willowmere b3, untouched): Reedmarsh
+## reed basket stack + reed bundle sorter, Amber wind vane bench
+## + kite silk rack, Glasswater reed filter press + ferment
+## crocks, Emberdeep kettle stove + root candle stand, Starfall
+## star chart desk + starpip perch, Last Lantern waystone perch
+## shelf + trail marker rack. South ends of the side walls only;
+## bed NW, keeper/counter centre-north, hospitality table,
+## lodge b1 side-wall pair and b2 south-wall pair clear.
 ## Batch 4 (2026-12-21) does the same for the Cloudgrove six
 ## (3 bespoke GLBs each): the Skyhall gains council banner stand +
 ## scholar perch stand between its pillars, Dewdrift a hanging
@@ -133,6 +143,29 @@ const PLAN := {
 	"silverwind_herbarium": [
 		["cloudgrove_academy_interiors_b4", "academy_wind_chart_rack", -2.9, 3.85, 0.0, 0.85, Vector3(1.9, 1, 1.2)],
 		["cloudgrove_wave2", "rope_crate_stack", 2.9, 3.85, 0.0, 0.9, Vector3(1.4, 1, 1.1)],
+	],	"lodge_marsh": [
+		["willowmere_interiors", "reed_basket_stack", -5.15, 2.85, PI / 2.0, 0.8, Vector3(1.2, 1, 1.8)],
+		["willowmere_interiors_b2", "reedsmith_reed_bundle_sorter", 5.15, 2.85, -PI / 2.0, 0.8, Vector3(1.3, 1, 1.8)],
+	],
+	"lodge_amber": [
+		["hinterland_interiors_b2", "aether_wind_vane_bench", -5.15, 2.85, PI / 2.0, 0.8, Vector3(1.3, 1, 1.7)],
+		["hinterland_interiors_b2", "aether_kite_silk_rack", 5.15, 2.85, -PI / 2.0, 0.8, Vector3(1.2, 1, 1.6)],
+	],
+	"lodge_glass": [
+		["chimecross_interiors_b2", "brew_reed_filter_press", -5.15, 2.85, PI / 2.0, 0.8, Vector3(1.1, 1, 1.7)],
+		["chimecross_interiors_b2", "brew_lily_ferment_crocks", 5.15, 2.85, -PI / 2.0, 0.8, Vector3(1.3, 1, 1.8)],
+	],
+	"lodge_ember": [
+		["chimecross_interiors", "kettle_stove", -5.15, 2.85, PI / 2.0, 0.8, Vector3(1.1, 1, 1.8)],
+		["hinterland_interiors_b3", "oldroot_root_candle_stand", 5.15, 2.85, -PI / 2.0, 0.8, Vector3(1.2, 1, 1.6)],
+	],
+	"lodge_star": [
+		["hinterland_interiors_b2", "starweft_star_chart_desk", -5.15, 2.85, PI / 2.0, 0.8, Vector3(1.3, 1, 1.7)],
+		["hinterland_interiors_b2", "starweft_starpip_perch", 5.15, 2.85, -PI / 2.0, 0.8, Vector3(1.2, 1, 1.6)],
+	],
+	"lodge_root": [
+		["hinterland_interiors_b3", "oldroot_waystone_perch_shelf", -5.15, 2.85, PI / 2.0, 0.8, Vector3(1.2, 1, 1.8)],
+		["hinterland_interiors_b3", "bramble_trail_marker_rack", 5.15, 2.85, -PI / 2.0, 0.8, Vector3(1.2, 1, 1.8)],
 	],
 }
 

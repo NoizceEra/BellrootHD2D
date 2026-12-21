@@ -1,5 +1,5 @@
 extends SceneTree
-## QA shot: thin-room enrichment batches 1-4 (21 rooms) with
+## QA shot: thin-room enrichment batches 1-5 (27 rooms) with
 ## enrichment props (plus each room's existing bespoke prop).
 ## Run: godot --path . --script res://tools/thin_rooms_shot.gd -- <out.png>
 const Props := preload("res://scripts/thin_room_interior_props.gd")
@@ -26,6 +26,12 @@ const EXISTING := {
 	"driftglass": ["cloudgrove_interiors", "driftglass_route_shelf", 0.0, -3.6, 0.0, 1.0],
 	"moonweave_reading": ["cloudgrove_interiors", "moonweave_reading_nook", 0.0, -3.2, 0.0, 1.0],
 	"silverwind_herbarium": ["cloudgrove_interiors", "silverwind_herbarium_baskets", 0.0, -3.5, 0.0, 1.0],
+	"lodge_marsh": ["lodge_interiors", "marsh_plank_rack", -5.15, 0.9, PI / 2.0, 1.0],
+	"lodge_amber": ["lodge_interiors", "amber_chime_rack", -5.15, 1.35, PI / 2.0, 1.0],
+	"lodge_glass": ["lodge_interiors", "glass_brewing_stand", -5.15, 0.25, PI / 2.0, 1.0],
+	"lodge_ember": ["lodge_interiors", "ember_tonic_crates", -5.1, 0.9, PI / 2.0, 1.0],
+	"lodge_star": ["lodge_interiors", "star_chart_desk", -5.05, 1.3, PI / 2.0, 1.0],
+	"lodge_root": ["lodge_interiors", "root_shard_lamp_bench", -5.05, 0.4, PI / 2.0, 1.0],
 }
 
 func _place(world: Node3D, c: Vector3, kit: String, kind: String,
@@ -61,7 +67,7 @@ func _initialize() -> void:
 	var rooms := Props.PLAN.keys()
 	for i in rooms.size():
 		var id: String = rooms[i]
-		var c := Vector3((i % 3) * 13.5 - 13.5, 0, (i / 3) * 10.5 - 10.5)
+		var c := Vector3((i % 5) * 13.5 - 27.0, 0, (i / 5) * 10.5 - 10.5)
 		var floor_mi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(12, 0.2, 9)
@@ -93,8 +99,8 @@ func _initialize() -> void:
 		for row in Props.PLAN[id]:
 			_place(world, c, row[0], row[1], row[2], row[3], row[4], row[5])
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 84, 76)
-	cam.look_at_from_position(cam.position, Vector3(0, 0, 21), Vector3.UP)
+	cam.position = Vector3(0, 92, 82)
+	cam.look_at_from_position(cam.position, Vector3(0, 0, 16), Vector3.UP)
 	cam.fov = 42
 	world.add_child(cam)
 	cam.current = true

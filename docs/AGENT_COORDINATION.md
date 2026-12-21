@@ -193,6 +193,11 @@ early; merge on green (selftest 0 failures); delete merged branches.
   chimes, route-board/correspondence, drying-rack/quill,
   wind-chart/crates). Inside stays 83/83 uniquely dressed.
   Next interior slice: re-audit thinnest tier (4 bespoke each).
+  Placement 2026-12-21 thin-room batch 5: six lodges (4 bespoke
+  each) +2 second-instance area props each on south side walls
+  (12, no new bytes; Willowmere rooms assets-claimed, untouched).
+  Inside stays 83/83 uniquely dressed. Next interior slice:
+  hinterland resident six / Lebellia civic six (4 bespoke each).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
   hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
