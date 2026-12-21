@@ -1191,6 +1191,32 @@ const QUESTS := {
 		"ask": "Cloths hang soft and even along the padded hook rail now, and the snow still keeps its own counsel. Five Rootbark for ties along the towel-hook rail, so each cloth keeps its place beside the cup rail through the cold — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
 	"cog_lantern_stand_hook_ties": {"giver": "cog", "name": "Ties Along the Lid-Rail Hooks", "kind": "bring", "target": "spark", "count": 5, "after": ["cog_lantern_stand_rail_hooks"], "coins": 500, "xp": 1040, "reward": {"tonic": 3},
 		"ask": "Spare lids and cloths wait known on the hooks along the lid rail now, and every small tool rests in reach beneath the reading lamp. Five Drumsparks to warm ties along the rail hooks, so nothing small wanders between tinkerings — free power is best shared warm, and a steady light makes for a safe walk home."},
+	# Chapter I core + guardian-road keepers sixteenth asks
+	# (wave 55): the Chimecross core (tansy/puddle/barley/
+	# bramble) and the keepers (morel/wick/frost/cog) each give
+	# a sixteenth ask after their fifteenth, carrying the
+	# rail hooks, the handle wrap, the hook ties, the rail
+	# hooks, the rail ties, the tie hooks, the rail ties and
+	# the hook ties one neighbourly step further. Existing
+	# givers/materials/rewards only; no new quest fields (no
+	# save-format change); no old question settled; Chorlings
+	# free; every ask ends on light/home/warm.
+	"tansy_brazier_stool_hook_ties": {"giver": "tansy", "name": "Ties for the Rail Hooks", "kind": "bring", "target": "bark", "count": 5, "after": ["tansy_brazier_stool_rail_hooks"], "coins": 260, "xp": 740, "reward": {"tonic": 3},
+		"ask": "Spare ties wait soft beside the shade hooks on their padded rail hooks now, and the forge light still walks everyone home. Five Rootbark for ties along the rail hooks, so no tie swings loose when the brazier breathes warm — bells remember kind hands, and kind hands learn patience before the hammer, then rest warm."},
+	"puddle_cauldron_wrap_ties": {"giver": "puddle", "name": "Ties for the Handle Wrap", "kind": "bring", "target": "feather", "count": 5, "after": ["puddle_cauldron_handle_wrap"], "coins": 270, "xp": 750, "reward": {"potion_blue": 3},
+		"ask": "Warm hands and cool hands alike lift the basket lid easy by its wrapped handle now, and the stories still run longer than the ladlefuls. Five Gale Feathers to soften ties along the handle wrap, so the wrap stays snug between pours — a brew judged by its bubbles deserves company, and nobody leaves before the lantern light walks them home."},
+	"barley_gate_bench_tie_hooks": {"giver": "barley", "name": "Hooks for the Rail Ties", "kind": "bring", "target": "feather", "count": 5, "after": ["barley_gate_bench_hook_ties"], "coins": 300, "xp": 780, "reward": {"potion_red": 3},
+		"ask": "No lantern swings loose on its tied rail hook now, even when the orchard wind gets playful, and resting feet stay dry above the cold ground. Five Gale Feathers to pad hooks beside the rail ties, so each tie rests known between lanterns — a keeper climbs careful, and the orchard should hold its warm light for guests as well as kin."},
+	"bramble_glove_hook_ties": {"giver": "bramble", "name": "Ties for the Lid-Rail Hooks", "kind": "bring", "target": "bark", "count": 5, "after": ["bramble_glove_rail_hooks"], "coins": 300, "xp": 740, "reward": {"stew": 3},
+		"ask": "Spare tags wait soft and dry on the hooks along the lid rail now, folded once with thanks tucked in the cuff. Five Rootbark for ties along the rail hooks, so no tag drifts when the sorting basket is lifted warm — late arrivals should find the light on, warm and a little like home."},
+	"morel_hearth_shelf_rail_tie_hooks": {"giver": "morel", "name": "Hooks for the Rail Ties", "kind": "bring", "target": "bark", "count": 5, "after": ["morel_hearth_shelf_rail_ties"], "coins": 350, "xp": 860, "reward": {"tonic": 3},
+		"ask": "Spare ties rest even along the hook rail now, and the steeping caps still glow brighter after rain, as they do. Five Rootbark for hooks beside the rail ties, so each tie keeps its own place between readings — gatherers take what is offered, never all of it, and the glow marks the path home."},
+	"wick_fog_bell_hook_rail": {"giver": "wick", "name": "A Rail for the Tie Hooks", "kind": "bring", "target": "feather", "count": 5, "after": ["wick_fog_bell_tie_hooks"], "coins": 320, "xp": 920, "reward": {"potion_blue": 3},
+		"ask": "Each cover tie rests known on its hook beside the cushion now, and bell and lamp still agree about the path. Five Gale Feathers to pad a rail for the tie hooks, so the hooks hang soft and even for walkers who settle warm a moment — keep to the lanterns, listen for the bell, and the light will see you home."},
+	"frost_kettle_tie_hooks": {"giver": "frost", "name": "Hooks for the Rail Ties", "kind": "bring", "target": "feather", "count": 5, "after": ["frost_kettle_rail_ties"], "coins": 330, "xp": 1000, "reward": {"tonic": 3},
+		"ask": "Each cloth keeps its place beside the cup rail through the cold now, tied soft along the towel-hook rail, and the snow still keeps its own counsel. Five Gale Feathers to pad hooks beside the rail ties, so cloths hang even through the coldest evenings — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
+	"cog_lantern_stand_tie_hooks": {"giver": "cog", "name": "Hooks for the Rail-Hook Ties", "kind": "bring", "target": "bark", "count": 5, "after": ["cog_lantern_stand_hook_ties"], "coins": 510, "xp": 1070, "reward": {"tonic": 3},
+		"ask": "Nothing small wanders between tinkerings on the warmed ties along the rail hooks now, and every small tool rests in reach beneath the reading lamp. Five Rootbark for hooks beside the hook ties, so spare lids and cloths wait known and handy — free power is best shared warm, and a steady light makes for a safe walk home."},
 }
 
 ## The board offers these in turn, forever.
