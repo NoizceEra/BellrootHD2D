@@ -15,25 +15,31 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #556 as of 2026-12-21 02:46 MST retro (snapshot is
-  retro-owned; FALLBACK: if snapshot as-of is >20 PRs behind main,
-  any merging lane may refresh ONLY this snapshot block — retro
-  still owns lessons. Quote numbers ONLY with as-of PR).
+- Main through #573 + #543 (f76b1d9f) as of 2026-12-21 04:46 MST
+  retro (snapshot is retro-owned; FALLBACK: if snapshot as-of is
+  >20 PRs behind main, any merging lane may refresh ONLY this
+  snapshot block — retro still owns lessons. Quote numbers ONLY
+  with as-of PR; PR number != merge order, quote main SHA too).
   Placement 100%, interiors 83/83 (100%), colour 0, smoke files
-  633 (floor tightened 632->633 this retro), kit 977 GLBs avg
-  41.1KB/838 tris (maxima 42131B/838), total GLBs 1587.
+  639 (floor tightened 638->639 this retro; lanes 633->638),
+  kit 1001 GLBs avg 41779B/830 tris (maxima = actual), total
+  GLBs 1611. All ratchets verified at actual 04:46 retro.
   Draw ceilings (ledger): Fogwood 468, orchard 400, roots 350,
   village spike 400 (lamp spike 767->374 #551, steady 353).
   Board est: Overall ~98/120 held (#548); Assets/Story/Perf-QA
   rows have NO current % source (ledger manual floors 91/79/60
   are Dec 18 seeds — label stale, never quote as current);
-  systems % denominator STILL missing (carried 4 retros, QA owns).
-  Multi ~73% est merged-not-live (#554 world chat; Render still
+  systems % denominator STILL missing (carried 5 retros, QA owns;
+  lane-report board %s drift from this snapshot — reconcile basis
+  before quoting Overall/Multi above snapshot values).
+  Multi ~75% est merged-not-live (#570 commissions; Render still
   Dec 18 build, schemas 012-015 + two-browser owed). Vercel quota
   root cause fixed Dec 20 (only main deploys, dfde70dd);
   bellroot.fun live via www redirect. Known-red: NONE open
   (m32 fixed #310, opt_visibility #546, export audit #550).
-  Open claim: #543 HUD chat dock — do not touch HUD/chat files.
+  Open claim: none in snapshot (#543 HUD merged f76b1d9f); check
+  live branches/PRs — gh API token invalid (401), git push works,
+  claims visible as remote branches.
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
@@ -1770,3 +1776,30 @@ test/world_party_invite_antigrief 4/4; decline test in
 world_parties updated to the rest. Next MP: friend-meet
 dedupe+decline-rest+mute; mail per-sender cap; commission client
 panel post-#543; two-browser/schemas owed.
+## Retro 2026-12-21 04:46 MST (self-recursion lane, main f76b1d9f)
+Window since #556/#559 retro: 15 merges (#560-#573 + long-lived
+#543 HUD), duplicates 0, blocked 1 (gh API 401 persists; git
+push/branch claims work), known-red NONE, smoke floor 633->639
+(638 lane-tightened, 639 this retro =actual), kit 977->1001 avg 42131B/838 -> 41779B/830, Fogwood
+289 under 400 budget (#567), Multi ~73->~75% merged-not-live.
+Lessons -> rules:
+31. Print-only smoke = no gate: main_startup_load_smoke exited 0
+    regardless until #572 (750 asserts + negative test). Every
+    smoke must be able to FAIL: assert count >0, exit code wired,
+    negative test when adding a gate. QA: audit remaining smokes
+    for print-only/assert-less files.
+32. Owed rechecks hide regressions: town_daily_life recheck owed
+    since #532 found 10 clearance failures when finally run
+    (#572). Owed runtime recheck = known-red in snapshot until
+    run; run within next wave or escalate, never carry silently.
+33. PR number != merge order: #543 claimed pre-#556 merged after
+    #573; snapshot open-claim line was stale on arrival. Quote
+    main SHA with as-of; merging lane clears its own claim line.
+34. Lane-tightened ratchets work: floors/maxima all = actual
+    without retro intervention (closeout rule #559). Retro now
+    verifies, lanes tighten same-wave.
+35. Worktrees never on /tmp (512M tmpfs, index reset fails on
+    11922-file checkout) — use ~/workspace/projects/.
+Next: systems % denominator + board-basis reconcile (QA, carried
+5x — propose denominator, don't just carry); print-only smoke
+audit (QA); two-browser/schemas (MP).
