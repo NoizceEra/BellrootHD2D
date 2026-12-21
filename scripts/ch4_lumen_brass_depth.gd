@@ -707,6 +707,7 @@ static func decorate(parent: Node3D, region_id: String) -> void:
 			continue
 		var node := Node3D.new()
 		node.name = "Resident_" + source_id
+		node.set_meta("no_join", true)  # figures stay whole; prim join skips meta holders
 		node.position = resident.at
 		group.add_child(node)
 		Props.cylinder(node, Vector3(0, .43, 0), .32, .45, .68,

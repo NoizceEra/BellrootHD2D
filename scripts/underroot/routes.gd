@@ -81,7 +81,28 @@ static func build(id:String,lite:bool)->Node3D:
 		var target:String=LINKS[id][side]
 		marker(node,PORTS[side],"Return to Lebellia" if target=="lebellia" else "Old trade stair" if target=="lebellia_trade" else "To "+NAMES[target])
 	# Prim join: region_stream's StaticBatch.merge(group) only sees the
-	# preview node itself, so nested Props prims never joined. Merge the
-	# whole authored tree here (scripted life/fauna untouched).
-	preload("res://scripts/static_batch.gd").merge_tree(node)
+	# preview node itself, so nested Props prims (range-0, shadow-on)
+	# never joined or culled. Range them like the story/regional GLBs
+	# already ship (58+6), then proximity-cluster join + ground-hugging
+	# shadow sweep. Scripted life/fauna and meta holders (residents,
+	# story kits) are untouched; >=14m floor/wall slabs stay unculled.
+	_range_prims(node,Vector3.ONE)
+	var batch=preload("res://scripts/static_batch.gd")
+	batch.join_kit_landmarks(node,0,true,58.0,6.0)
+	batch.shadow_off_ground_hugging(node)
 	return node
+static func _range_prims(node:Node,holder_scale:Vector3)->void:
+	for child in node.get_children():
+		if child.get_script()!=null or not child.get_meta_list().is_empty():continue
+		if child is MeshInstance3D:
+			var piece:=child as MeshInstance3D
+			var mesh:=piece.mesh as PrimitiveMesh
+			if mesh==null or piece.get_child_count()>0 or not piece.visible:continue
+			if not str(piece.name).begins_with("@") or not piece.get_groups().is_empty():continue
+			if piece.visibility_range_end>0.0:continue
+			var diag:=(mesh.get_aabb().size*holder_scale*piece.scale.abs()).length()
+			if diag>=14.0:continue
+			piece.visibility_range_end=58.0
+			piece.visibility_range_end_margin=6.0
+		elif child is Node3D:
+			_range_prims(child,holder_scale*(child as Node3D).scale.abs())

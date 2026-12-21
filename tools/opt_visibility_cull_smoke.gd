@@ -331,55 +331,30 @@ func _init() -> void:
 			p_entry = p_dir.get_next()
 		p_dir.list_dir_end()
 	check(p_sites >= 3, "particle sites audited: %d" % p_sites)
-	# Underroot prim join (placement 2026-12-21): routes.build merge_tree
-	# joins nested Props prims region_stream's direct-children merge missed
-	# (std meshes 1755 -> 1251 across 8 regions). Ceilings = measured + 4;
-	# unjoined counts sit 23..180 above them, so losing the join fails here.
+	# Underroot prim join (placement 2026-12-21): routes.build ranges
+	# nested Props prims 58+6 and proximity-cluster joins them
+	# (region_stream's direct-children merge missed the nested tree).
+	# Std surfaces 1755 -> 760 across 8 regions; ceilings = measured
+	# + 5, unjoined counts sit 40..280 above them.
 	var routes: GDScript = preload("res://scripts/underroot/routes.gd")
-	var ceilings := {"underroot_landing": 202, "underroot_refuge": 229, "underroot_hushbell": 212, "underroot_accord": 119, "underroot_lumenwater": 174, "underroot_archive": 110, "underroot_annex": 141, "underroot_vault": 96}
+	var ceilings := {"underroot_landing": 89, "underroot_refuge": 152, "underroot_hushbell": 105, "underroot_accord": 97, "underroot_lumenwater": 103, "underroot_archive": 90, "underroot_annex": 95, "underroot_vault": 72}
 	for id in routes.IDS:
 		var region: Node3D = routes.build(id, false)
 		root.add_child(region)
-		var mesh_count := region.find_children("*", "MeshInstance3D", true, false).size()
-		check(mesh_count <= ceilings[id], "underroot prim join %s meshes %d <= %d" % [id, mesh_count, ceilings[id]])
+		var meshes := region.find_children("*", "MeshInstance3D", true, false)
+		check(meshes.size() <= ceilings[id], "underroot prim join %s meshes %d <= %d" % [id, meshes.size(), ceilings[id]])
+		var unculled := 0
+		for m in meshes:
+			if (m as MeshInstance3D).visibility_range_end == 0.0:
+				unculled += 1
+		check(unculled <= 16, "underroot %s range-0 surfaces %d <= 16 (floor/wall slabs + residents)" % [id, unculled])
+		for r in region.find_children("Resident_*", "Node3D", true, false):
+			if r.has_meta("no_join"):
+				check(r.find_children("*", "MeshInstance3D", false, false).size() == 2, "resident figure intact " + str(r.name))
 		root.remove_child(region)
 		region.free()
-	# merge_tree guards: scripted subtree and mesh-instance subtree untouched,
-	# plain-container prims join with triangles preserved.
-	var batch: GDScript = preload("res://scripts/static_batch.gd")
-	var host := Node3D.new()
-	root.add_child(host)
-	var plain := Node3D.new()
-	plain.name = "PlainBox"
-	host.add_child(plain)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#a77743")
-	for i in 3:
-		var piece := MeshInstance3D.new()
-		var shape := BoxMesh.new()
-		shape.size = Vector3.ONE
-		piece.mesh = shape
-		piece.material_override = mat
-		piece.position = Vector3(i, 0, 0)
-		plain.add_child(piece)
-	var scripted := Node3D.new()
-	scripted.set_script(preload("res://scripts/underroot/refuge_life.gd"))
-	host.add_child(scripted)
-	for i in 2:
-		var piece := MeshInstance3D.new()
-		var shape := BoxMesh.new()
-		shape.size = Vector3.ONE
-		piece.mesh = shape
-		piece.material_override = mat
-		piece.position = Vector3(i, 2, 0)
-		scripted.add_child(piece)
-	batch.merge_tree(host)
-	check(plain.get_child_count() == 1, "merge_tree joins plain container prims")
-	check(scripted.get_child_count() == 2, "merge_tree leaves scripted subtree alone")
-	var joined := plain.get_child(0) as MeshInstance3D
-	check(joined != null and joined.mesh is ArrayMesh and joined.mesh.get_faces().size() == 108, "merge_tree preserves triangles")
-	root.remove_child(host)
-	host.free()
+	# Margin 6.0 is load-bearing: -1 (grid cells) halves the win silently.
+	check("join_kit_landmarks(node,0,true,58.0,6.0)" in FileAccess.get_file_as_string("res://scripts/underroot/routes.gd"), "underroot join margin lock")
 	print("unculled-multimesh lock: wall %d batches/%d inst, civic %d, cg-life %d, sites %d" % [wall_batches, wall_instances, civic_batches, cg_clusters, sites])
 	print("opt_visibility_cull_smoke: %d checks, %d failures (district cells %d, vine cells %d/%d leaves)" % [checks, failures, cells, vine_cells, vine_leaves])
 	quit(1 if failures else 0)
