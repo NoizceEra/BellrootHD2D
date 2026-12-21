@@ -77,6 +77,14 @@ extends SceneTree
 ## Merged quest tables, tier dispatch and voice->source maps
 ## are cached for the same reason; they are read-only here.
 ##
+## Coin faucet ceiling (wave 31 audit): one-time errand issuance
+## is 324,313 chimes across these modules + hinterland + wayside
+## (324,353 with the 40 starting balance) and 57,380 across
+## Items.QUESTS, against mostly one-time sinks. The ceilings
+## below freeze that total: a future errand wave must raise one
+## consciously in the same PR, with the sink that pays for it,
+## instead of minting silently. Per-errand cap 660 = today's max.
+##
 ## Tools-only; no save-format change, no mystery answered.
 ## Run: godot --headless --path . --script res://tools/ch345_chain_integrity_smoke.gd
 const Lore = preload("res://scripts/lore.gd")
@@ -802,6 +810,8 @@ func structural() -> void:
 				and not quest.material in Items.STORY_ITEMS
 				and int(quest.count) > 0 and int(quest.coins) > 0,
 				"reward real, bag-only, positive: " + at)
+			check(int(quest.coins) <= 660,
+				"errand coin cap 660: %s pays %d" % [at, int(quest.coins)])
 			for field in ["name", "ask", "remind", "target_line", "done"]:
 				check(not str(quest.get(field, "")).is_empty(),
 					"field present (%s): %s" % [field, at])
@@ -827,6 +837,15 @@ func structural() -> void:
 				seen[cur] = true
 				cur = str(all_quests(m)[cur].get("after", ""))
 			check(acyclic, "after chain acyclic: " + at)
+	# Items.QUESTS issuance ceiling (see header): core/keeper asks
+	# are not played above, so sum their table directly.
+	var items_coins := 0
+	for quest_id in Items.QUESTS:
+		items_coins += int(Items.QUESTS[quest_id].coins)
+		check(int(Items.QUESTS[quest_id].coins) <= 660,
+			"errand coin cap 660: items:%s" % quest_id)
+	check(items_coins <= 57380,
+		"Items.QUESTS coin issuance ceiling 57380, got %d -- raise consciously with a sink" % items_coins)
 	# Ch II hinterland: same disjointness ledger, adapted shape.
 	check(Hinterland.RESIDENTS.size() >= 9, "hinterland resident floor 9")
 	check(Hinterland.SECOND.size() == Hinterland.RESIDENTS.size(),
@@ -1983,6 +2002,9 @@ func playthrough(reverse: bool) -> void:
 	check(remaining == 0,
 		"%s all errands completable on one save, %d stuck" % [
 			order_label, remaining])
+	check(expected_coins <= 324353,
+		"%s errand coin issuance ceiling 324353 (incl. 40 start), got %d -- raise consciously with a sink" % [
+			order_label, expected_coins])
 	states = _current_states(flags)
 	for ref in refs:
 		var end_state: String = states[ref[0] + ":" + ref[2]]
