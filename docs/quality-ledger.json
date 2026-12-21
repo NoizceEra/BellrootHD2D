@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 40712,
-  "kit_avg_tris_max": 808,
-  "kit_glb_count_min": 1061,
-  "smoke_file_count_min": 651,
-  "total_glb_count_min": 1671
+  "kit_avg_bytes_max": 40511,
+  "kit_avg_tris_max": 804,
+  "kit_glb_count_min": 1073,
+  "smoke_file_count_min": 653,
+  "total_glb_count_min": 1683
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1335,6 +1335,13 @@
    "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
    "metrics": "1061 kit GLBs avg 40712B/808 tris, 1671 total, colour 0, placement 100%, smoke files 650",
    "wave": "ember/foundry-lebellia-civic-b6-20261221"
+  },
+  {
+   "date": "2026-12-21",
+   "improved": "Cloudgrove interiors batch 6: 12 lean keeper-trade props (avg 22.7KB/416 tris, max 38.7KB/636) built+placed, 6 each in perch (Cirro) and zephyr (Aster), the 6-GLB thinnest-tier sky rooms, on west/east wall segments and south entry flanks, distinct from b1/b5/thin-room props+code furniture; placement smoke 462/0 (incl. interiors hook source-lock), selftest 656/0; kit avg maxima tightened 40712->40511B, 808->804 tris after merging main incl. #616-#618.",
+   "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
+   "metrics": "1073 kit GLBs avg 40511B/804 tris, 1683 total, colour 0, placement 100%, smoke files 653",
+   "wave": "ember/foundry-cloudgrove-b6-20261221"
   }
  ],
  "main_at_seed": "cba07ca",

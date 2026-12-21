@@ -62,7 +62,7 @@ func _initialize() -> void:
 				mesh.material_override = Scenery.vertex_material(false)
 				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 12.5, 14.5)
+	cam.position = Vector3(0, 14.5, 17.5)
 	cam.look_at_from_position(cam.position, Vector3(0, 0, -0.5), Vector3.UP)
 	cam.fov = 50
 	world.add_child(cam)
