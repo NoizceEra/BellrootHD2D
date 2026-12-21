@@ -126,6 +126,7 @@ var bell_marker: Node3D
 var bell_state: Dictionary = {}
 var encounter_state: Dictionary = {}
 var peer_names: Dictionary = {}
+var picked_peer_id := "" # peer clicked/tapped for the player menu; id, not name, so duplicate names still work
 var pending_party_invite := ""
 var pending_party_invite_expires_at := 0.0
 var party_member_count := 0
@@ -1282,12 +1283,86 @@ func _attach_encounter() -> void:
 		if connected and server_input_mode and not awaiting_character:
 			_send({"type":"encounter_support","action":action}))
 
+## Click/tap a nearby player or their nameplate -> context menu
+## (Invite/Whisper/Inspect/Trade), owner 2026-12-20. Peers have no
+## collision shapes, so picking is screen-space like game.pick_target;
+## touch taps arrive as left clicks. GUI clicks (chat dock, HUD buttons)
+## are handled before _unhandled_input, so they never open the menu.
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if peers.is_empty() or chat_ui == null or not is_instance_valid(chat_ui):
+		return
+	if game == null or not is_instance_valid(game) or game.input_locked():
+		return
+	if game.hud != null and game.hud.touch.visible and game.hud.touch.covers(event.position):
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var best := 70.0
+	var best_id := ""
+	for id in peers.keys():
+		if str(id) == peer_id:
+			continue
+		var actor = peers[id]
+		if actor == null or not is_instance_valid(actor):
+			continue
+		for lift in [1.0, 2.05]: # body, then nameplate
+			var point: Vector3 = actor.global_position + Vector3(0, lift, 0)
+			if cam.is_position_behind(point):
+				continue
+			var d := cam.unproject_position(point).distance_to(event.position)
+			if d < best:
+				best = d
+				best_id = str(id)
+	if best_id.is_empty():
+		return
+	picked_peer_id = best_id
+	chat_ui.show_player_menu(str(peer_names.get(best_id, "Adventurer")), event.position)
+	get_viewport().set_input_as_handled()
+
+## Player-menu buttons send the same packets as /invite, /inspect and
+## /trade, addressed by the picked peer id. Whisper is already prefilled
+## in the chat entry by the UI, so it needs nothing here.
+func _on_player_action(action: String, player_name: String) -> void:
+	var target_id := picked_peer_id
+	if target_id.is_empty() or str(peer_names.get(target_id, "")) != player_name:
+		target_id = _peer_id_for_name(player_name)
+	match action:
+		"invite":
+			if target_id.is_empty():
+				chat_ui.show_notice("Nearby player not found or name ambiguous")
+			else:
+				_send({"type":"party_invite","target_id":target_id})
+		"inspect":
+			if not inspect_enabled:
+				chat_ui.show_notice("Player profiles need a newer shared-world server — try again after it updates")
+			elif target_id.is_empty():
+				chat_ui.show_notice("Player not found or name ambiguous — inspect someone nearby, a party member, or run /who first")
+			else:
+				_send({"type":"inspect","target_id":target_id})
+		"trade":
+			if economy_enabled and not target_id.is_empty():
+				_send({"type":"trade_open","target_id":target_id})
+			else:
+				chat_ui.show_notice("Nearby trade partner unavailable.")
+		_:
+			pass # whisper: chat entry already prefilled "/w Name "
+
+## Invite popup Accept/Decline reuses the /accept and /decline paths,
+## including the 30s expiry check.
+func _on_invite_responded(accepted: bool) -> void:
+	_submit_chat("nearby", "/accept" if accepted else "/decline")
+
 func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		return
 	chat_ui = ChatUI.new()
 	add_child(chat_ui)
 	chat_ui.submitted.connect(_submit_chat)
+	chat_ui.player_action.connect(_on_player_action)
+	chat_ui.invite_responded.connect(_on_invite_responded)
 	chat_ui.mail_requested.connect(func():
 		if mail_enabled:
 			_send({"type":"mail_list"})
@@ -2011,7 +2086,8 @@ func _receive(data: Dictionary) -> void:
 			pending_party_invite = str(data.get("invite_id", ""))
 			pending_party_invite_expires_at = float(data.get("expires_at", 0.0))
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.show_notice("%s invited you to a party. Type /accept or /decline." % str(data.get("name", "Adventurer")))
+				chat_ui.show_party_invite(str(data.get("name", "Adventurer")))
+				chat_ui.show_notice("%s invited you to a party." % str(data.get("name", "Adventurer")))
 		"party_invite_sent":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Party invitation sent")
