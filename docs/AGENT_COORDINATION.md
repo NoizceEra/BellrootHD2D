@@ -15,31 +15,31 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #632 (9c5b375d) as of 2026-12-21 10:46 MST retro
+- Main through #648 (30eb4656) as of 2026-12-21 12:46 MST retro
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  24/48 (#629), colour 0, smoke files 658 (floor 657->658 this
-  retro =actual; #632 smoke landed unratcheted), kit 1097 GLBs
-  avg maxima 40199B/797 tris, total GLBs 1707.
-  Perf (#623/#627/#631): roots prims 359934->312528 (<350k),
-  orchard Lite 161582->139338 UNDER 143532 ceiling (known-red
-  FIXED), village runtime flat 377442/252010 (census -12244,
-  LODs absorb — census != runtime, claim from --shot only),
-  draw drift +2 x3 ceilings NOT raised. Lite draws still >200
-  budget, fogwood Lite prims + village landmark diet = QA open.
+  30/60 (#648), colour 0, smoke files 663 (floor 663=actual,
+  lanes self-ratcheted), kit 1121 GLBs avg maxima 39578B/782
+  tris, total GLBs 1731.
+  Perf: fogwood Lite known-red CLEARED (#645 240 draws/71346
+  prims), orchard Lite 266/96573, roots Lite 249/106605;
+  village still over budget desktop 284/377452 vs 350k, Lite
+  230/252020 vs 180k (QA open; #636 census down, runtime
+  flat). draw_call_cull vista 453/1 pre-existing on main
+  (#642, QA-owned, not folded into green).
   Board (QA denominator #580, basis as-of #596, no row
   re-based since): Overall ~88/120 (mean of 5 rows excl.
   Multi), Assets ~102, Placed 100, Story ~72 provisional
-  (recount owed; wave61 #632 journal 1300->1309), Inside 100,
-  Perf/QA 64. Multi ~78% est merged-not-live as-of #626
-  (server 507/0/2skip; basis held #616/#621/#626, no drift;
-  Render Dec 18 build, schemas 012-015 + two-browser owed =
-  known-red, MP owns).
-  Open claims: QA village-landmark-diet + lite-join-cells
-  branches, MP route-advertised branch. 20 open PRs are stale
-  drafts <=#44 (Dec 6-17) — not live claims.
+  (recount owed; wave63 #640 journal 1327->1336), Inside 100,
+  Perf/QA 64. Multi ~79% est merged-not-live as-of #641
+  (server 510/0/2skip; basis #633 routing + #641 whisper
+  report; Render Dec 18 build, schemas 012-015 + two-browser
+  owed = known-red, MP owns).
+  Open claims: #647 wave40 (studio), MP encounter-aoi, story
+  wave64, QA village-prims2, assets willowmere-b4 branches.
+  20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -691,6 +691,22 @@ now a checklist, not advice. Before building any slice:
     verify offset cycle vs ring size before transforming.
     Smoke floor bumps in the SAME PR as the new smoke
     (recurred #632, floor 657 vs actual 658; retro tightened).
+13. Advertised != routed: new packet types need a socket-level
+    dispatch probe in the same PR — party/commission/guild
+    handlers were built+unit-tested but dead on the wire
+    because unit tests bypass dispatch (#633).
+14. Room placement smokes pin fixed points for ALL prior
+    layers in that room, not just your layer: PLAN2
+    lodge_marsh pair overlapped lodge b3 north flanks
+    (#629 vs #581, fixed #648).
+15. Packed arrays from a Dictionary are copies (recurred
+    #642 UV/colour appends never wrote back; first #277):
+    mutate locals, store back, smoke asserts surface data.
+16. Parallel ledger entries go stale in text even when the
+    ledger file is right (b7 #638 + b9 #646 both wrote
+    kit 1097->1109; final 1121): recompute ledger after
+    merging latest main before push; ledger file is truth,
+    coordination numbers quote as-of PR.
 Godot gates: warm .godot cache, untracked *.import sidecars copied
 from main checkout, AND a headless --import pass in fresh
 worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
@@ -3303,6 +3319,26 @@ next PLAN2 grouping from the remaining 43 PLAN rooms.
 Next placement: perf slice (interiors alternate done),
 streamed-region kit-landmark join audit-ranked.
 
+## Retro 2026-12-21 12:46 MST (main 30eb4656 #648, since #635)
+Window: 12 merges (#636-#646, #638, #648; #647 open),
+duplicates 0, blocked 0 new, flakes 0 reported, red-on-main
+0 new (draw_call_cull vista 453/1 pre-existing, QA-owned).
+Smoke floor 658->663 (=actual, lanes self-ratcheted), kit
+1097->1121 avg maxima 40199B/797 -> 39578B/782, total GLBs
+1707->1731, thin PLAN2 24/48->30/60, server 507->510/0/2skip,
+selftest 660/0. Fogwood Lite known-red CLEARED (#645);
+village prims still over budget both modes (QA open).
+Cleanup: 220 duplicate icon staging PNGs deleted (#644).
+Lessons -> checklist 13-16 above: socket dispatch probe
+(#633), all-layer room fixed points (#648), packed-array
+copy-on-write recurrence (#642), parallel ledger basis
+(#638/#646). Multi ~79 basis #633/#641, no drift. Board held
+Overall ~88 basis #596 — Story + Perf/QA recounts still owed
+before any row moves (carried; one recount per retro).
+Next improvement: Perf/QA recount (fogwood/orchard/roots
+Lite cleared since basis) or Story journal recount (1336
+errands); MP live-verify (schemas/two-browser) before more
+report-surface hardening.
 ## MP claim 2026-12-21 (ember/multiplayer-encounter-aoi-20261221)
 Encounter AOI + ephemeral events (audit-ranked next after #641):
 encounter state/hit/pulse/support/tactic broadcasts are
