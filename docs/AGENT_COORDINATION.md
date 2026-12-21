@@ -3561,3 +3561,16 @@ selftest 660/0/0 SCRIPT ERROR. Multi ~80% merged-not-live (no
 deploy; Render Dec 18 build, schemas 012-015 + two-browser still
 owed). Audit-ranked next: sentinel contributor leash-prune;
 offline report-by-handle.
+
+## MP claim 2026-12-21 (ember/multiplayer-sentinel-leash-20261221)
+Sentinel contributor leash-prune (queued by cooldown-parity #659
+result): the abandon/out-of-leash contributor prune + HP reset in
+world_encounter update() is gated on the AI branch, so Sky Warden
+resets on abandonment but the Grove Sentinel never does — chip
+damage, contributor_count and pulse cycling persist indefinitely
+while the contributor stays online anywhere on the map, and stale
+damage keeps tactic/chorling gates satisfied on return. Hoist
+prune+reset for all encounters (Sentinel home=POSITION, leash
+mirrors Sky Warden, just outside strike range), broadcast on
+prune. Files: multiplayer/server/world_encounter.js, server
+tests, coordination. Assets/story/placement/QA untouched.
