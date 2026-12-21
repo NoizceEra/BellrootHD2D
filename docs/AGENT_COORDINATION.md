@@ -15,30 +15,33 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #661 (0b5d762e) as of 2026-12-21 14:47 MST retro
+- Main through #675 (6fcefa54) as of 2026-12-21 16:46 MST retro
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  36/72 (#661), colour 0, smoke files 666 (floor 666=actual,
-  lanes self-ratcheted), kit 1133 GLBs avg maxima 39434B/779
-  tris, total GLBs 1743. Room props joined 578/83 surfaces
+  36/72 (#661), colour 0, smoke files 678 (floor 678=actual,
+  lanes self-ratcheted), kit 1169 GLBs avg maxima 38921B/769
+  tris, total GLBs 1779. Room props joined 578/83 surfaces
   (#654, draws -(props-1) in occupied room).
-  Perf: Lite cap 52->48m (#657) village 223/248853, orchard
-  260/71859, roots 244/86539, fogwood 230/53605 (all Lite,
-  vs 180k prim budget village still over); village desktop
-  285/377419 vs 350k still over (shadow/joined-cell bound,
-  QA open). draw_call_cull vista known-red CLOSED (#651,
-  stale .godot cache, lock 23973, 453/0).
+  Perf: Lite label/sprite cap 32+4 (#673) roots 243, orchard
+  255, fogwood 233, village 227 Lite draws; village prims
+  still over (Lite 249049 vs 180k, desktop 377623 vs 350k,
+  QA joined-cell diet open). #657 ceilings were pre-rebase
+  actuals — phantom drift, see checklist 21. ren08 900s
+  timeout + ren10 pre-existing fails (#671) = known-red,
+  QA owns recheck (checklist 23).
   Board (QA denominator #580, basis as-of #596, no row
   re-based since): Overall ~88/120 (mean of 5 rows excl.
   Multi), Assets ~102, Placed 100, Story ~72 provisional
-  (recount owed; wave64 #652 journal 1336->1354), Inside 100,
-  Perf/QA 64. Multi ~80% est merged-not-live as-of #659
-  (server 514/0/2skip; basis #650 encounter AOI + #659
-  cooldown parity; Render Dec 18 build, schemas 012-015 +
+  (recount owed; wave65 #663 journal 1354->1363), Inside 100,
+  Perf/QA 64. Multi ~80% est merged-not-live as-of #670
+  (server 524/0/2skip; basis #664 sentinel parity + #670
+  offline report; Render Dec 18 build, schemas 012-015 +
   two-browser owed = known-red, MP owns).
-  Open claims: #662 assets amber/dewdrift b11. 20 open PRs
+  Open claims (worktrees, no PR yet): assets b13 landed
+  #675, next smithy/throne; placement b20, story wave66,
+  QA village prim diet, MP player-menu report. 20 open PRs
   are stale drafts <=#44 (Dec 6-17) — not claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
@@ -730,6 +733,30 @@ now a checklist, not advice. Before building any slice:
     no-op acks free/no DB write, stamps cleared on legit
     select/conflict re-reads, bounded client retry — a gate
     stock client trips is a bug, not protection.
+21. Ceilings measured pre-rebase invent drift: #657 Lite
+    ceilings were pre-rebase actuals, so #667 read +3-4
+    "drift" and #673 had to re-baseline village/fogwood
+    Lite + village desktop upward. Measure draw/prim
+    ceilings AFTER merging latest main, quote basis SHA;
+    upward re-baseline only with merged-main proof the
+    ceiling never held there, else known-red (rule 8).
+22. Authored != visible: PaletteFlora/MeadowBlooms were
+    origin-centred, drew only where no instances sat and
+    never in-zone (x110-290 past range) until #673
+    recentred them. Scatter/placement smokes assert
+    instances land inside the intended zone/shot, not
+    just census presence (kin to #578 live-spawn rule).
+23. Timeout/pre-existing fail in a result is a known-red,
+    not a footnote: ren08 timed out 900s (siltvault SCRIPT
+    ERROR) and ren10 Lite fails were noted "pre-existing"
+    in #671 with no owner. Name owner + next-wave expiry
+    in the snapshot (like owed rechecks, rule 17/32).
+24. One lock path only: retro 16:46 found three flock
+    paths live at once (/tmp/bellroot-godot.lock,
+    projects/bellroot-godot.lock, projects/.bellroot-
+    godot.lock) — three Godot runs "serialized" against
+    different locks. Canonical = /tmp/bellroot-godot.lock;
+    grep your command before running.
 Godot gates: warm .godot cache, untracked *.import sidecars copied
 from main checkout, AND a headless --import pass in fresh
 worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
@@ -3913,3 +3940,22 @@ none outdoors. Ledger: kit GLBs 1157->1169, total
 1767->1779, smoke files 677->678, kit avg maxima
 39090->38921B / 772->769 tris. Next interior slice:
 remaining 7-tier pair smithy + throne.
+
+## Retro 2026-12-21 16:46 MST (main 6fcefa54 #675, since #661)
+Metrics: 14 merges/2h (#662-#675 incl. retro #665); duplicates
+0; blocked 0; timeout 1 (ren08 900s, #671); flakes 0 named
+(ren10 pre-existing fails unowned -> known-red QA); smoke
+floor 666->678 (=actual, lane-tightened); kit 1133->1169 avg
+maxima 39434B/779->38921B/769, total 1743->1779; server
+514->524/0/2skip; journal 1354->1363; Multi ~80 held basis
+#664/#670 merged-not-live; board held Overall ~88 basis #596.
+Lessons -> checklist 21-23 above: ceilings measured after
+merging latest main (#657 pre-rebase ceilings -> phantom
+drift #667, upward re-baseline #673); authored scatter must
+assert in-zone visibility (PaletteFlora/MeadowBlooms invisible
+until #673); timeout/pre-existing fails get owner+expiry
+(ren08/ren10 #671). Parallel ledger recompute worked (#662
+ledger written after b12 #668, final 1157; b13 #675 ->1169).
+Next: Perf/QA recount (Lite caps since basis) or Story
+recount (1363); MP live-verify/schemas 012-015/two-browser
+owed; ren08/ren10 recheck (QA).
