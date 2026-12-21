@@ -11,8 +11,8 @@ const Touch := preload("res://scripts/touch.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 const PixelUI := preload("res://scripts/pixel_ui.gd")
 ## id, label, key
-const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["wardrobe", "Wardrobe", "V"], ["companions", "Chorlings", "P"], ["options", "Options", "O"]]
-const MENU_GROUPS := [["Character", "hero", ["hero", "skills", "wardrobe"]], ["Satchel", "bag", ["bag"]], ["Journal", "journal", ["journal"]], ["World", "map", ["map"]], ["Social", "companions", ["companions", "friends", "guild", "chat"]]]
+const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["wardrobe", "Wardrobe", "V"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["companions", "Chorlings", "P"], ["options", "Options", "O"]] # flip order matches nav_bar tab order
+const MENU_GROUPS := [["Character", "hero", ["hero", "skills", "wardrobe"]], ["Satchel", "bag", ["bag"]], ["Journal", "journal", ["journal"]], ["World", "map", ["map"]], ["Social", "companions", ["companions", "friends", "guild", "group", "mail", "chat"]]]
 const GOLD := Color("c89a3a")
 const INK := Color(0.055, 0.045, 0.095, 0.92)
 const PARCH_INK := Color("3a2410")
@@ -1395,7 +1395,7 @@ func nav_bar(parent: Node, current: String) -> void:
 		var button:=_nav_button(grid,label,func():_classic_menu_tab(id),current==id,width)
 		button.set_meta("classic_destination",id)
 		var shortcut:String={"bag":" (I)","skills":" (K)","journal":" (J)","map":" (M)","wardrobe":" (V)","companions":" (P)","options":" (O)","close":" (Esc)"}.get(id,"")
-		button.tooltip_text=entry[1]+shortcut
+		button.tooltip_text=("Chorlings, party & mail"+shortcut) if id=="companions" else entry[1]+shortcut
 		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		if touch.active:
@@ -1405,9 +1405,9 @@ func nav_bar(parent: Node, current: String) -> void:
 		var social:=HBoxContainer.new()
 		social.add_theme_constant_override("separation",5)
 		parent.add_child(social)
-		for id in ["friends","guild","group","chat"]:
+		for id in ["friends","guild","group","mail","chat"]:
 			var target:String=id
-			_nav_button(social,id.capitalize(),func():open_menu(target),false,80.0)
+			_nav_button(social,"Party" if id=="group" else id.capitalize(),func():open_menu(target),false,80.0)
 
 func close_menu_pages() -> void:
 	if skill_panel.visible:
@@ -1418,7 +1418,7 @@ func close_menu_pages() -> void:
 func open_menu(id: String) -> void:
 	if not game.started or pause_menu.visible:
 		return
-	if id in ["friends","guild","group","chat"]:
+	if id in ["friends","guild","group","mail","chat"]:
 		var presence:Node=game.shared_presence
 		if not is_instance_valid(presence) or not presence.connected or not presence.joined:
 			toast("Join the shared world to use social features.")
@@ -1436,7 +1436,7 @@ func open_menu(id: String) -> void:
 				toast("Looking for group needs a newer shared-world server.")
 				return
 		elif not presence.social_available():
-			toast("Friends and guilds require enabled verified-account storage.")
+			toast("Friends, guilds and mail require enabled verified-account storage.")
 			return
 		close_menu_pages()
 		presence.open_social_section(id)

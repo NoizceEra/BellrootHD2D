@@ -7,3 +7,5 @@ build/
 multiplayer/server/node_modules/
 discord-bot/node_modules/
 .vercel
+__pycache__/
+*.pyc

@@ -1,0 +1,259 @@
+{
+  "kit": "lebellia_civic_interiors_b6",
+  "generator": "tools/build_lebellia_civic_interiors_b6.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "observatory_charter_route_cord_board",
+      "tris": 316,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        1.602,
+        1.975,
+        0.979
+      ],
+      "aabb_min_godot": [
+        -0.802,
+        0.0,
+        -0.375
+      ],
+      "bytes": 18912,
+      "description": "Charter route cord board with blank chart and pins (lebellia_observatory)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "observatory_lens_cleaning_bench",
+      "tris": 446,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.475,
+        1.096
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.5
+      ],
+      "bytes": 21408,
+      "description": "Lens cleaning bench with discs, cloth and hand telescope (lebellia_observatory)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "observatory_survey_chain_reel_rack",
+      "tris": 536,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        1.501,
+        1.653,
+        0.966
+      ],
+      "aabb_min_godot": [
+        -0.771,
+        0.0,
+        -0.37
+      ],
+      "bytes": 28056,
+      "description": "Survey chain reels with stakes and flags (lebellia_observatory)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "observatory_star_fixing_slate_stand",
+      "tris": 380,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        1.76,
+        1.982,
+        0.938
+      ],
+      "aabb_min_godot": [
+        -0.88,
+        -0.014,
+        -0.334
+      ],
+      "bytes": 21376,
+      "description": "Star-fixing slate easel with star pins (lebellia_observatory)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "observatory_rumor_checking_ledger_desk",
+      "tris": 430,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        2.0,
+        1.321,
+        1.124
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        0.0,
+        -0.5
+      ],
+      "bytes": 23336,
+      "description": "Rumor-checking ledger desk with chart rolls and magnifier (lebellia_observatory)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "observatory_lower_survey_marker_crate",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        1.769,
+        1.82,
+        1.024
+      ],
+      "aabb_min_godot": [
+        -0.899,
+        0.0,
+        -0.425
+      ],
+      "bytes": 19456,
+      "description": "Crate of lower survey route markers and stones (lebellia_observatory)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "posthouse_uncharted_letter_blank_shelf",
+      "tris": 508,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        1.42,
+        2.0,
+        0.959
+      ],
+      "aabb_min_godot": [
+        -0.71,
+        0.0,
+        -0.375
+      ],
+      "bytes": 29824,
+      "description": "Blank-letter pigeonhole shelf for uncharted letters (lebellia_posthouse)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "posthouse_wax_seal_warming_stand",
+      "tris": 392,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        1.529,
+        1.14,
+        0.976
+      ],
+      "aabb_min_godot": [
+        -0.725,
+        0.0,
+        -0.38
+      ],
+      "bytes": 19300,
+      "description": "Wax seal warming stand with brazier, pots and stamps (lebellia_posthouse)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "posthouse_traveler_bundle_tie_rack",
+      "tris": 640,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        1.86,
+        2.001,
+        0.974
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.013,
+        -0.37
+      ],
+      "bytes": 33060,
+      "description": "Traveler bundle tie rack with twine spool (lebellia_posthouse)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "posthouse_road_home_parcel_cradle",
+      "tris": 260,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        1.6,
+        1.495,
+        1.016
+      ],
+      "aabb_min_godot": [
+        -0.8,
+        0.0,
+        -0.42
+      ],
+      "bytes": 13468,
+      "description": "Road-home parcel cradle with twine-tied parcels (lebellia_posthouse)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "posthouse_returned_letter_reading_desk",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        2.0,
+        1.341,
+        1.124
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        0.0,
+        -0.5
+      ],
+      "bytes": 17936,
+      "description": "Returned-letter reading desk with lamp and letter stack (lebellia_posthouse)",
+      "kit": "lebellia_civic_interiors_b6"
+    },
+    {
+      "id": "posthouse_dispatch_bell_rope_stand",
+      "tris": 320,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB6Vertex"
+      ],
+      "size_m": [
+        1.36,
+        2.014,
+        1.036
+      ],
+      "aabb_min_godot": [
+        -0.68,
+        0.0,
+        -0.42
+      ],
+      "bytes": 16592,
+      "description": "Dispatch bell and rope stand with dispatch blanks (lebellia_posthouse)",
+      "kit": "lebellia_civic_interiors_b6"
+    }
+  ]
+}
