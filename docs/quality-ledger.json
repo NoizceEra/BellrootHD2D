@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 40199,
-  "kit_avg_tris_max": 797,
-  "kit_glb_count_min": 1097,
-  "smoke_file_count_min": 658,
-  "total_glb_count_min": 1707
+  "kit_avg_bytes_max": 40011,
+  "kit_avg_tris_max": 793,
+  "kit_glb_count_min": 1109,
+  "smoke_file_count_min": 659,
+  "total_glb_count_min": 1719
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1370,6 +1370,13 @@
    "lowest_dimension": "village desktop prims 377442 vs 350k budget + Lite 252010 vs 180k (joined-cell/kit-landmark diet next; lite-join claim owns cell split), then fogwood Lite prims known-red",
    "metrics": "village 284 draws/377442 prims, village Lite 230/252010, orchard 367/273538, orchard Lite 285/139338, roots 314/310722, fogwood 291/130226",
    "wave": "ember/qa-village-prims-20261221"
+  },
+  {
+   "date": "2026-12-21",
+   "improved": "Lebellia civic interiors b7: 12 lean props (avg 22.8KB/435 tris, max 30.7KB/596) built+placed, 6 keeper-trade props each in lebellia_guildhall (Charter Hall) and lebellia_archive (Rootsong Reading Hall), the b4-trio rooms queued after cloudgrove b8; placement smoke 570/0, Inside 83/83, +6 draws/room, none outdoors.",
+   "lowest_dimension": "village desktop prims vs 350k budget + Lite vs 180k (QA village-landmark diet #636 in flight), then interior thin-room audit",
+   "metrics": "1109 kit GLBs, 0 colour failures, avg 40011B/793 tris, 1719 total GLBs, 659 smoke files, interiors 83/83",
+   "wave": "ember/foundry-lebellia-civic-b7-20261221"
   }
  ],
  "main_at_seed": "cba07ca",
