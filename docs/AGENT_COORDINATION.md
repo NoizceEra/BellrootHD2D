@@ -3763,3 +3763,15 @@ Server 524/0/2skip (9 new world_chat_report_offline), mail smoke
 (no deploy; Render Dec 18 build, schemas 012-015 + two-browser
 still owed). Next: two-browser post-[deploy]; player-menu report
 entry (needs reason picker).
+## Placement claim 2026-12-21 (ember/placement-vigil-fen-join-20261221)
+Perf slice (queued by thin-room b19 #661, audited GO): JOIN_EXCLUDE
+toggle holders LanternVigil (8 prims, willowmere) + FenGather_ x5
+(2 prims + label each, fen) are range-0/shadow-on raw prims; join
+in place under the named holder via StaticBatch.merge(marker)
+(vigil 8->2 by material, gathers singleton-stamped 58+6), shadow
+off, bundle FenRepair_ x2 range/shadow stamp. Toggle contracts
+(refresh_festival/refresh_markers) and JOIN_EXCLUDE protection
+unchanged; flip streamed_join locks, tighten willowmere/fen
+ceilings. Files: scripts/willowmere.gd, scripts/willowmere_fen.gd,
+tools/streamed_join_smoke.gd, new tools/vigil_fen_join_smoke.gd,
+shot, coordination. Assets b11/story wave65/QA/MP untouched.
