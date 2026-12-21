@@ -2713,3 +2713,15 @@ Ledger (recomputed after merging main incl. #616-#618): kit
 GLBs 1061->1073, total 1671->1683, smoke files 651->653, kit
 avg maxima 40712->40511B / 808->804 tris. Next interior
 slice: audit thinnest rooms again (perch/zephyr now 12 GLB).
+## MP claim 2026-12-21 (ember/multiplayer-guild-report-context-20261221)
+Guild-chat report-context retention (follow-up to #616): guild
+lines bypass world_social and are retained nowhere, so a guild
+abuse report captures no guild evidence. Inject the shared
+chatContextStore into the social controller, retain delivered
+guild lines audience-gated like nearby/party (mute/block-filtered
+guildmates are not audience; whisper stays unretained). Ride-
+along bug fix (audit): setting/clearing guild MOTD unconditionally
+deletes the guild event board (world_social_repository.js) —
+remove + regression test. Files: multiplayer/server/
+world_social.js, world_social_controller.js, world_presence.js,
+world_social_repository.js, server tests, coordination.
