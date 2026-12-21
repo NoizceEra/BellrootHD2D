@@ -2693,6 +2693,7 @@ static func _social_error_text(code: String) -> String:
 		"social_note_limit": "Friend notes are full right now — try again later.",
 		"social_invalid_action": "That social action is not available.",
 		"social_busy": "The grove is busy — try again in a moment.",
+		"social_meet_cooldown": "That rendezvous request is already waiting, or was just declined — give it a little while.",
 		"social_storage_unavailable": "Social records are unavailable right now — try again shortly.",
 		"guild_required": "You are not in a guild yet.",
 		"guild_invalid_name_or_member": "That guild name cannot be used, or you are already in a guild.",

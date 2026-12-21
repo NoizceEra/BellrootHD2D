@@ -5,6 +5,19 @@ const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const {createMailPresence}=require("./world_mail");
 function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null}){
  const social=repository?.social, rendezvous=new Map(),travel=new Map();
+ // Meet-invite anti-grief (mirrors party #575 / trade #557): mute/block
+ // (session peer ids + cached durable account sets) and hidden presence
+ // in either direction refuse generically and the target is never
+ // notified; one pending invite per source+target, at most 3 pending
+ // per source; a recipient decline rests the account pair 30s both
+ // directions so Dismiss cannot be answered with a fresh popup.
+ const meetCooldowns=new Map(); // sorted account pair -> until
+ const MEET_DECLINE_COOLDOWN_MS=30000, MEET_PENDING_PER_SOURCE=3;
+ const meetPairKey=(a,b)=>a<b?a+"\0"+b:b+"\0"+a;
+ const meetFiltered=(a,b)=>{
+  const one=(x,y)=>x.muted?.has(y.id)||!!y.accountId&&(!!x.blockedAccounts?.has(y.accountId)||!!x.mutedAccounts?.has(y.accountId));
+  return a.showPresence===false||b.showPresence===false||one(a,b)||one(b,a);
+ };
  const mailPresence=createMailPresence({send,everyone,clock,directory:social||null});
  const online=id=>[...everyone].find(([ws,p])=>p.joined&&!p.homePhase&&p.characterId&&p.accountId===id);
  const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;
@@ -126,19 +139,38 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
    }
    if(action==="friend_meet"){
     const id=await social.canMeet(p.accountId,msg.handle),entry=online(id);
-    if(!entry||entry[1].inst.dungeons.locked(entry[1])||p.inst.dungeons.locked(p))throw Error("social_target_unavailable");
+    if(!entry||!entry[1].socialEnabled||entry[1].inst.dungeons.locked(entry[1])||p.inst.dungeons.locked(p)||meetFiltered(p,entry[1]))throw Error("social_target_unavailable");
     // Consent is an ephemeral, expiring invitation, not a teleport.
     for(const [key,r]of rendezvous)if(r.expires<=clock())rendezvous.delete(key);
-    if(rendezvous.size>=200)throw Error("social_busy");
+    for(const [key,until]of meetCooldowns)if(until<=clock())meetCooldowns.delete(key);
+    let pendingFromSource=0;
+    for(const r of rendezvous.values()){
+     if(r.source!==p.accountId)continue;
+     if(r.target===id)throw Error("social_meet_cooldown");
+     pendingFromSource++;
+    }
+    if((meetCooldowns.get(meetPairKey(p.accountId,id))||0)>clock())throw Error("social_meet_cooldown");
+    if(pendingFromSource>=MEET_PENDING_PER_SOURCE||rendezvous.size>=200)throw Error("social_busy");
     const token=randomUUID();rendezvous.set(token,{source:p.accountId,target:id,expires:clock()+30000,sourceHandle:p.name});
     send(entry[0],{type:"social_meet_invite",invite_id:token,handle:p.name});send(ws,{type:"social_notice",notice:"Rendezvous request sent."});return true;
+   }
+   if(action==="meet_decline"){
+    const r=rendezvous.get(msg.invite_id);
+    // Stale/foreign decline is harmless: same refusal as a stale
+    // accept, and it never deletes another peer's pending invite.
+    if(!r||r.target!==p.accountId||r.expires<=clock())throw Error("social_target_unavailable");
+    rendezvous.delete(msg.invite_id);
+    meetCooldowns.set(meetPairKey(r.source,p.accountId),clock()+MEET_DECLINE_COOLDOWN_MS);
+    const src=online(r.source);
+    if(src)send(src[0],{type:"social_notice",notice:p.name+" declined the rendezvous — give them a little while before asking again."});
+    return true;
    }
    if(action==="meet_accept"){
     const r=rendezvous.get(msg.invite_id);
     if(!r||r.target!==p.accountId||r.expires<=clock())throw Error("social_target_unavailable");
     rendezvous.delete(msg.invite_id);
     const src=online(r.source);
-    if(!src||src[1].inst.dungeons.locked(src[1])||p.inst.dungeons.locked(p))throw Error("social_target_unavailable");
+    if(!src||src[1].inst.dungeons.locked(src[1])||p.inst.dungeons.locked(p)||meetFiltered(src[1],p))throw Error("social_target_unavailable");
     await social.canMeet(r.source,p.name);
     await social.canMeet(p.accountId,src[1].name);
     for(const [key,t]of travel)if(t.expires<=clock())travel.delete(key);

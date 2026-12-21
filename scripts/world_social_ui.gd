@@ -707,7 +707,7 @@ func apply_state(data: Dictionary) -> void:
 	if not pending_meet.is_empty():
 		_label(meet_label+" requests a rendezvous.")
 		_button(body, "Accept rendezvous", func(): _act("meet_accept",{"invite_id":pending_meet}); pending_meet=""; apply_state(state))
-		_button(body, "Dismiss", func(): pending_meet=""; apply_state(state))
+		_button(body, "Dismiss", func(): _act("meet_decline",{"invite_id":pending_meet}); pending_meet=""; apply_state(state))
 	if section=="friends":
 		var friend_rows: Array = _rows(state.get("friends"))
 		var online_count := friend_rows.filter(func(f): return f is Dictionary and str(f.get("status",""))=="friend" and _flag(f.get("online",false))).size()
