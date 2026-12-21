@@ -29,6 +29,11 @@
 const {randomUUID}=require("node:crypto");
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const MAX_INBOX=20,MAX_BODY=280,EXPIRY_MS=14*86400000,COOLDOWN_MS=1800;
+// One sender may hold at most this many UNREAD letters in a recipient's
+// inbox, so a single account cannot fill all MAX_INBOX slots (~36s at
+// the shared cooldown) and lock out everyone else. Reading a letter
+// frees the sender's slot: engagement is the recipient's consent signal.
+const MAX_UNREAD_PER_SENDER=5;
 const MAX_ACCOUNTS=2000,MAX_LAST_SEEN=5000;
 const HANDLE=/^[a-zA-Z0-9_]{2,20}$/;
 function sanitizeMail(input){
@@ -190,27 +195,44 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
   // Mute/block: ack identically, store nothing, signal nothing.
   const filtered=typeof directory.mailFiltered==="function"&&await directory.mailFiltered(target.account_id,peer.accountId);
   if(!filtered){
-   const memory=prune(target.account_id,now);
-   let unread;
+   // Per-sender unread cap is checked before the total cap and, like
+   // mute/block, swallowed silently: an explicit refusal would let the
+   // sender probe whether the recipient has read their letters.
+   let unread=null;
    if(await durable()){
-    // Cap counts both stores; the repository enforces its share inside
+    // Caps count both stores; the repository enforces its share inside
     // the insert transaction so concurrent senders cannot overfill.
-    if(memory.length>=MAX_INBOX){error("mail_inbox_full");return true}
-    const stored=await directory.mailInsert(
-     {id:randomUUID(),recipient:target.account_id,sender:peer.accountId,
-      from_handle:peer.name,text:body,at:now},
-     now-EXPIRY_MS,MAX_INBOX-memory.length);
-    if(!stored){error("mail_inbox_full");return true}
-    unread=(await loadBox(target.account_id,now)).filter(m=>!m.read).length;
+    const memory=prune(target.account_id,now);
+    const mine=memory.filter(m=>!m.read&&m.sender===peer.accountId).length;
+    if(mine<MAX_UNREAD_PER_SENDER){
+     // No total pre-check here: the repository checks the sender cap
+     // first, so a capped sender stays silent even when memory is full.
+     const stored=await directory.mailInsert(
+      {id:randomUUID(),recipient:target.account_id,sender:peer.accountId,
+       from_handle:peer.name,text:body,at:now},
+      now-EXPIRY_MS,MAX_INBOX-memory.length,MAX_UNREAD_PER_SENDER-mine);
+     if(stored==="sender_cap")unread=null;
+     else if(!stored){error("mail_inbox_full");return true}
+     else unread=(await loadBox(target.account_id,now)).filter(m=>!m.read).length;
+    }
    }else{
-    if(memory.length>=MAX_INBOX){error("mail_inbox_full");return true}
-    if(!inboxes.has(target.account_id)&&inboxes.size>=MAX_ACCOUNTS){error("mail_unavailable");return true}
-    memory.push({id:randomUUID(),from_handle:peer.name,text:body,at:now,read:false});
-    inboxes.set(target.account_id,memory);
-    unread=memory.filter(m=>!m.read).length;
+    // Re-prune after the awaits above so the check and push are atomic
+    // against a concurrent send from the same account.
+    const memory=prune(target.account_id,now);
+    const mine=memory.filter(m=>!m.read&&m.sender===peer.accountId).length;
+    if(mine<MAX_UNREAD_PER_SENDER){
+     if(memory.length>=MAX_INBOX){error("mail_inbox_full");return true}
+     if(!inboxes.has(target.account_id)&&inboxes.size>=MAX_ACCOUNTS){error("mail_unavailable");return true}
+     // sender is server-internal (per-sender cap); never sent to clients.
+     memory.push({id:randomUUID(),sender:peer.accountId,from_handle:peer.name,text:body,at:now,read:false});
+     inboxes.set(target.account_id,memory);
+     unread=memory.filter(m=>!m.read).length;
+    }
    }
-   const entry=onlineEntry(target.account_id);
-   if(entry&&entry[1].socialEnabled)send(entry[0],{type:"mail_notice",unread});
+   if(unread!==null){
+    const entry=onlineEntry(target.account_id);
+    if(entry&&entry[1].socialEnabled)send(entry[0],{type:"mail_notice",unread});
+   }
   }
   peer.lastChatAt=now;
   rememberChat(peer.recentChats||=[],dedupeChannel,body,now);
@@ -221,4 +243,4 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
   inboxSize:accountId=>prune(accountId,clock()).length,
   lastSeenAt:accountId=>lastSeen.get(accountId)||null};
 }
-module.exports={createMailPresence,sanitizeMail,MAX_INBOX,MAX_BODY,EXPIRY_MS};
+module.exports={createMailPresence,sanitizeMail,MAX_INBOX,MAX_BODY,EXPIRY_MS,MAX_UNREAD_PER_SENDER};

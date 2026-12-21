@@ -614,12 +614,16 @@ function createSocialRepository(pool,tx){
   await mailPrune(pool,account,cutoffMs);
   return (await rows(pool,"SELECT mail_id,from_handle,body,is_read,created_at FROM social_mail WHERE recipient=$1 ORDER BY created_at ASC,mail_id ASC",[account])).map(mailRow);
  }
- // Returns false when the (pruned) inbox is already at the limit; the
- // advisory lock serializes mail writes so the cap holds under races.
- async function mailInsert(letter,cutoffMs,limit){
+ // Returns false when the (pruned) inbox is already at the limit, or
+ // "sender_cap" when the sender already holds senderLimit unread
+ // letters there (checked first, so a capped sender cannot probe
+ // inbox fullness); the advisory lock serializes mail writes so both
+ // caps hold under races.
+ async function mailInsert(letter,cutoffMs,limit,senderLimit){
   return tx(async c=>{
    await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
    await mailPrune(c,letter.recipient,cutoffMs);
+   if(senderLimit!==undefined&&await count(c,"SELECT count(*) AS total FROM social_mail WHERE recipient=$1 AND sender=$2 AND NOT is_read",[letter.recipient,letter.sender])>=senderLimit)return "sender_cap";
    if(await count(c,"SELECT count(*) AS total FROM social_mail WHERE recipient=$1",[letter.recipient])>=limit)return false;
    await c.query("INSERT INTO social_mail(mail_id,recipient,sender,from_handle,body,created_at) VALUES($1,$2,$3,$4,$5,$6)",
     [letter.id,letter.recipient,letter.sender,letter.from_handle,letter.text,new Date(letter.at)]);
