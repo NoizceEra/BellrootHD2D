@@ -630,6 +630,18 @@ func activate() -> void:
 	joined = false
 	elapsed = 0.0
 
+# /report packet: the handle always rides along, so if they logged
+# off (or log off before the packet lands) the server resolves the
+# handle against known characters instead of refusing the report.
+# Ambiguous/offline names send handle-only; the server refuses
+# generically when no such character exists (guests stay
+# unreportable by name).
+static func _report_packet(report_name: String, report_reason: String, target_id: String) -> Dictionary:
+	var packet := {"type": "chat_report", "handle": report_name, "reason": report_reason}
+	if not target_id.is_empty():
+		packet["target_id"] = target_id
+	return packet
+
 func _peer_id_for_name(name: String) -> String:
 	var found := ""
 	for source in [peer_names, lfg_names]:
@@ -1153,11 +1165,12 @@ func _submit_chat(channel: String, message: String) -> void:
 		if report_name.is_empty() or not (report_reason in ["spam","harassment","abuse","other"]):
 			chat_ui.show_notice("Use /report Name spam|harassment|abuse|other")
 			return
-		var target_id := _peer_id_for_name(report_name)
-		if target_id.is_empty():
-			chat_ui.show_notice("Player not found or name is ambiguous")
-			return
-		_send({"type":"chat_report","target_id":target_id,"reason":report_reason})
+		# Handle always rides along: if they logged off (or log off
+		# before the packet lands) the server resolves the handle
+		# against known characters instead of refusing the report.
+		# Ambiguous online names still send handle-only; the server
+		# refuses generically when no such character exists.
+		_send(_report_packet(report_name, report_reason, _peer_id_for_name(report_name)))
 		return
 	if message == "/title" or message.begins_with("/title ") or message == "/titles":
 		if not titles_enabled:
@@ -2770,7 +2783,7 @@ func _receive(data: Dictionary) -> void:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy", "invalid_title", "title_not_earned", "title_cooldown", "invalid_away", "away_cooldown", "invalid_report", "report_rate_limited", "mute_cooldown"]):
-					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment", "invalid_report": "That report could not be sent — use /report Name spam|harassment|abuse|other, or /mail report N reason before deleting the letter", "report_rate_limited": "Reports are capped for a little while — mute or ignore them meanwhile", "mute_cooldown": "Give mutes a breath — try again in a moment"}.get(code, "That message could not be sent")
+					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment", "invalid_report": "That report could not be sent — use /report Name spam|harassment|abuse|other (account holders stay reportable after logging off), or /mail report N reason before deleting the letter", "report_rate_limited": "Reports are capped for a little while — mute or ignore them meanwhile", "mute_cooldown": "Give mutes a breath — try again in a moment"}.get(code, "That message could not be sent")
 					chat_ui.show_notice(friendly)
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":

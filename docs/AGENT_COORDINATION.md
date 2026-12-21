@@ -3743,3 +3743,23 @@ guest (no existence oracle). Files: multiplayer/server/
 world_social.js (+ wiring), scripts/world_presence.gd client
 fallback, server tests, coordination. Assets/story/placement/
 QA untouched.
+MP result: offline report-by-handle landed. chat_report with no
+resolving online peer falls back to msg.handle via the mail
+directory (repository.social injected into world_social; existing
+character handles only, guest offenders stay unreportable), same
+shared store/dedupe/rate cap keyed acct:<uuid> (dedupes vs online
++ mail reports), context attaches by account so recent
+world/audience-gated lines survive logoff, canonical handle stored,
+ack echoes only client input. Self/nonexistent/guest/malformed/
+bad-reason/no-directory/DB-failure all one generic invalid_report;
+1s per-peer lookup spacing bounds probing, refusals spend no
+budget; online same-name guest/other-account makes the handle
+ambiguous (generic refusal, no misattribution), resolved account
+online files as the online peer; reporter leaving mid-lookup files
+nothing. Client /report always sends handle (+target_id when
+resolved) via _report_packet; invalid_report notice updated.
+Server 524/0/2skip (9 new world_chat_report_offline), mail smoke
+62/0, selftest 660/0/0 SCRIPT ERROR. Multi ~80% merged-not-live
+(no deploy; Render Dec 18 build, schemas 012-015 + two-browser
+still owed). Next: two-browser post-[deploy]; player-menu report
+entry (needs reason picker).

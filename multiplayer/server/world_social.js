@@ -28,6 +28,7 @@ const REASONS=new Set(["spam","harassment","abuse","other"]);
 // notified. Nothing is persisted: a restart clears reports and windows.
 const REPORT_CAP=100, REPORT_MAX=5, REPORT_WINDOW_MS=600000;
 const REPORT_DEDUPE_MS=600000, REPORT_CONTEXT_LINES=3, REPORT_CONTEXT_MS=600000, REPORT_WINDOWS_MAX=10000;
+const REPORT_LOOKUP_COOLDOWN_MS=1000; // offline handle lookups per peer
 function createReportStore(){return {reports:[],windows:new Map()}}
 // Shared filing for every report surface (chat here, mail in
 // world_mail.js): same-reporter/target dedupe inside REPORT_DEDUPE_MS
@@ -190,7 +191,7 @@ function sanitizeMessage(input){
  if(content.length<1||content.length>MAX_MESSAGE||/https?:\/\/|www\./i.test(content))return null;
  return content;
 }
-function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null,lfgBoard=null,worldHistory=null,reportStore=null,contextStore=null}){
+function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null,lfgBoard=null,worldHistory=null,reportStore=null,contextStore=null,directory=null}){
  const world=everyone||peers; // server-wide view for /who + whisper reach
  // Shared across instances when presence injects one board, so the LFG
  // list is server-wide like /who instead of fragmenting per instance.
@@ -443,41 +444,93 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    // offenders must be reportable from any map), not just this
    // instance. Hidden presence / mute / block never shield a target:
    // reporting is exactly how a hidden or blocked offender is flagged.
-   // One generic invalid_report covers unknown, offline, self (incl.
-   // a second session of the same account) and bad reason alike.
+   // One generic invalid_report covers unknown, self (incl. a second
+   // session of the same account) and bad reason alike. An offender
+   // who logged off first stays reportable by handle: when no online
+   // peer resolves, msg.handle goes through the mail directory
+   // (existing character handles only, so guest offenders with no
+   // character row stay unreportable) and files into the same shared
+   // store/dedupe/rate cap, keyed acct:<uuid> so it dedupes against
+   // an online or mail report of the same account. Self, nonexistent
+   // and guest handles are the same generic refusal (mail_send
+   // already reveals handle existence; this adds no new oracle).
+   // Context still attaches by account, so their recent
+   // world/audience-gated lines survive the logoff as evidence.
+   const sourceKey=reportIdentity(peer);
+   // Shared filing for an online peer or a synthetic offline target
+   // {id:null,name:canonicalHandle,accountId,inst:null,offline:true}.
+   const fileChatReport=(target)=>{
+    const targetKey=target.offline?"acct:"+target.accountId:reportIdentity(target);
+    if(targetKey===sourceKey){send(ws,{type:"error",code:"invalid_report"});return}
+    const now=clock();
+    const filed=fileReport(store,{sourceKey,targetKey,targetAccount:target.accountId||null},now,()=>{
+     // Server-captured context: who/where from server state, plus the
+     // target's recent lines across world (shared history) and nearby/
+     // party/guild/whisper (context ring, audience-gated so a whisper
+     // attaches only for its recipient), matched by account when known
+     // so a reconnect (or a logoff) keeps the evidence, merged
+     // chronologically. Client sends only target_id/handle + reason;
+     // nothing here is client-authored.
+     const mine=(accountId,id,key)=>key===targetKey||
+      (target.accountId?accountId===target.accountId:id===target.id);
+     const recentLines=[
+      ...history.filter(m=>mine(m.accountId,m.event.id,m.key)&&now-m.event.at<=REPORT_CONTEXT_MS)
+       .map(m=>({channel:"world",text:m.event.text,at:m.event.at})),
+      ...context.lines.filter(l=>mine(l.accountId,l.id,l.key)&&now-l.at<=REPORT_CONTEXT_MS&&
+        Array.isArray(l.audience)&&l.audience.includes(sourceKey))
+       .map(l=>({channel:l.channel,text:l.text,at:l.at,region:l.region})),
+     ].sort((a,b)=>a.at-b.at).slice(-REPORT_CONTEXT_LINES);
+     const sameInstance=!peer.inst||!target.inst||peer.inst===target.inst;
+     return {source_id:peer.id,source_key:sourceKey,source_name:peer.name,source_account:peer.accountId||null,
+      source_region:typeof peer.inst?.map==="string"?peer.inst.map:null,
+      target_id:target.id,target_key:targetKey,target_name:target.name,target_account:target.accountId||null,
+      target_region:typeof target.inst?.map==="string"?target.inst.map:null,
+      nearby:!target.offline&&sameInstance&&near(peer,target,22),
+      ...(target.offline?{offline:true}:{}),reason:msg.reason,at:now,recent_lines:recentLines};
+    });
+    if(filed==="rate_limited"){send(ws,{type:"error",code:"report_rate_limited"});return}
+    send(ws,{type:"chat_report_ack",target_id:typeof msg.target_id==="string"?msg.target_id:null});
+   };
    let target=null;
    if(typeof msg.target_id==="string"&&msg.target_id!==peer.id&&REASONS.has(msg.reason))
     for(const other of world.values())if(other.joined&&canReceive(other)&&other.id===msg.target_id){target=other;break}
-   const sourceKey=reportIdentity(peer),targetKey=target?reportIdentity(target):null;
-   if(!target||targetKey===sourceKey){
+   if(target){fileChatReport(target);return true}
+   if(!REASONS.has(msg.reason)||typeof msg.handle!=="string"||!directory||typeof directory.mailTarget!=="function"){
     send(ws,{type:"error",code:"invalid_report"});return true;
    }
-   const now=clock();
-   const filed=fileReport(store,{sourceKey,targetKey,targetAccount:target.accountId||null},now,()=>{
-    // Server-captured context: who/where from server state, plus the
-    // target's recent lines across world (shared history) and nearby/
-    // party/guild/whisper (context ring, audience-gated so a whisper
-    // attaches only for its recipient), matched by account when known so a
-    // reconnect keeps the evidence, merged chronologically. Client
-    // sends only target_id + reason; nothing here is client-authored.
-    const mine=(accountId,id,key)=>key===targetKey||
-     (target.accountId?accountId===target.accountId:id===target.id);
-    const recentLines=[
-     ...history.filter(m=>mine(m.accountId,m.event.id,m.key)&&now-m.event.at<=REPORT_CONTEXT_MS)
-      .map(m=>({channel:"world",text:m.event.text,at:m.event.at})),
-     ...context.lines.filter(l=>mine(l.accountId,l.id,l.key)&&now-l.at<=REPORT_CONTEXT_MS&&
-       Array.isArray(l.audience)&&l.audience.includes(sourceKey))
-      .map(l=>({channel:l.channel,text:l.text,at:l.at,region:l.region})),
-    ].sort((a,b)=>a.at-b.at).slice(-REPORT_CONTEXT_LINES);
-    const sameInstance=!peer.inst||!target.inst||peer.inst===target.inst;
-    return {source_id:peer.id,source_key:sourceKey,source_name:peer.name,source_account:peer.accountId||null,
-     source_region:typeof peer.inst?.map==="string"?peer.inst.map:null,
-     target_id:target.id,target_key:targetKey,target_name:target.name,target_account:target.accountId||null,
-     target_region:typeof target.inst?.map==="string"?target.inst.map:null,
-     nearby:sameInstance&&near(peer,target,22),reason:msg.reason,at:now,recent_lines:recentLines};
-   });
-   if(filed==="rate_limited"){send(ws,{type:"error",code:"report_rate_limited"});return true}
-   send(ws,{type:"chat_report_ack",target_id:msg.target_id});
+   // The offline branch costs a directory lookup, unlike the free
+   // online refusal: space lookups per peer so handle probing cannot
+   // turn into a query flood. Refusals spend no report budget,
+   // exactly like the online path.
+   const lookupAt=clock();
+   if(lookupAt-(peer.lastReportLookupAt??-Infinity)<REPORT_LOOKUP_COOLDOWN_MS){
+    send(ws,{type:"error",code:"invalid_report"});return true;
+   }
+   peer.lastReportLookupAt=lookupAt;
+   void (async()=>{
+    let row=null;
+    try{row=await directory.mailTarget(msg.handle,peer.accountId||null)}catch{row=null}
+    // Reporter left (or switched character) during the lookup: file
+    // nothing, ack nothing.
+    if(!peer.joined||![...world.values()].includes(peer))return;
+    if(!row||!row.account_id||row.account_id===peer.accountId){
+     send(ws,{type:"error",code:"invalid_report"});return;
+    }
+    // Misattribution guard: a guest (or another account) online under
+    // the same display name makes the handle ambiguous — the abuse
+    // the reporter saw may be theirs, not the account holder's.
+    // Refuse generically; if the resolved account itself is online,
+    // file against that peer exactly like the online path.
+    const wanted=(typeof row.handle==="string"?row.handle:msg.handle).toLowerCase();
+    let online=null;
+    for(const other of world.values()){
+     if(!other.joined||other===peer||typeof other.name!=="string"||other.name.toLowerCase()!==wanted)continue;
+     if(other.accountId===row.account_id){if(canReceive(other))online=other}
+     else{send(ws,{type:"error",code:"invalid_report"});return}
+    }
+    fileChatReport(online||{id:null,name:typeof row.handle==="string"?row.handle:msg.handle,
+     accountId:row.account_id,inst:null,offline:true});
+   })();
    return true;
   }
   if(msg.type==="emote"){
@@ -590,4 +643,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  return {handle,onJoin,reportCount:()=>store.reports.length,
   reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};
 }
-module.exports={createWorldSocial,createReportStore,fileReport,REPORT_REASONS:REASONS,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,CONTEXT_WHISPER_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,MUTE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
+module.exports={createWorldSocial,createReportStore,fileReport,REPORT_REASONS:REASONS,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,CONTEXT_WHISPER_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_LOOKUP_COOLDOWN_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,MUTE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};

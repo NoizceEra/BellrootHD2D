@@ -98,7 +98,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
-  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore,contextStore:chatContextStore});
+  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore,contextStore:chatContextStore,directory:repository?.social||null});
   inst.progression=createWorldProgression({send:emit,peers,repository});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
