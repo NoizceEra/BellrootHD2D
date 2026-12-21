@@ -22,14 +22,14 @@ const REASONS=new Set(["spam","harassment","abuse","other"]);
 // and the same-reporter/target dedupe survive reconnects and
 // instance hops instead of resetting with each new peer object. Each
 // record carries server-captured context only (names, regions, nearby
-// flag, the target's last world/nearby/party lines); account
+// flag, the target's last world/nearby/party/guild lines); account
 // ids stay server-side and never go on the wire, and the target is never
 // notified. Nothing is persisted: a restart clears reports and windows.
 const REPORT_CAP=100, REPORT_MAX=5, REPORT_WINDOW_MS=600000;
 const REPORT_DEDUPE_MS=600000, REPORT_CONTEXT_LINES=3, REPORT_CONTEXT_MS=600000, REPORT_WINDOWS_MAX=10000;
 function createReportStore(){return {reports:[],windows:new Map()}}
-// Nearby/party context retention: those channels have no join history,
-// so without this a report about nearby/party abuse captured no lines
+// Nearby/party/guild context retention: those channels have no join
+// history, so without this a report about their abuse captured no lines
 // at all. One shared server-wide ring (injected like the report store,
 // since nearby/party delivery is per-instance but a report may be filed
 // from any map) holds recent nearby/party lines for report context
@@ -44,6 +44,14 @@ function createReportStore(){return {reports:[],windows:new Map()}}
 // is persisted; a restart clears the ring with the reports.
 const CONTEXT_CAP=300;
 function createChatContextStore(){return {lines:[]}}
+// Shared by world_social (nearby/party) and the social controller
+// (guild chat, which bypasses world_social): one ring, one cap/TTL,
+// audience = identity keys actually delivered to, sender excluded.
+function retainContextLine(context,line){
+ context.lines.push(line);
+ while(context.lines.length&&(line.at-context.lines[0].at>REPORT_CONTEXT_MS||context.lines.length>CONTEXT_CAP))
+  context.lines.shift();
+}
 // acct_ peer ids are a stable HMAC of the verified identity (present
 // whenever OIDC verifies, repository or not); accountId is next, then
 // the guest session id (stable while the guest token resumes).
@@ -385,7 +393,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    win.count++;
    // Server-captured context: who/where from server state, plus the
    // target's recent lines across world (shared history) and nearby/
-   // party (context ring), matched by account when known so a
+   // party/guild (context ring), matched by account when known so a
    // reconnect keeps the evidence, merged chronologically. Client
    // sends only target_id + reason; nothing here is client-authored.
    const mine=(accountId,id,key)=>key===targetKey||
@@ -505,11 +513,9 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    // Retain for report context only (see createChatContextStore):
    // bounded ring, aged out with the context window, audience-gated
    // at capture. Retention grants nobody a new audience.
-   context.lines.push({channel,text:content,at:now,id:peer.id,accountId:peer.accountId||null,
+   retainContextLine(context,{channel,text:content,at:now,id:peer.id,accountId:peer.accountId||null,
     key:reportIdentity(peer),audience,
     region:typeof peer.inst?.map==="string"?peer.inst.map:null});
-   while(context.lines.length&&(now-context.lines[0].at>REPORT_CONTEXT_MS||context.lines.length>CONTEXT_CAP))
-    context.lines.shift();
   }
   return true;
  }
@@ -519,4 +525,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  return {handle,onJoin,reportCount:()=>store.reports.length,
   reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};
 }
-module.exports={createWorldSocial,createReportStore,createChatContextStore,CONTEXT_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
+module.exports={createWorldSocial,createReportStore,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};

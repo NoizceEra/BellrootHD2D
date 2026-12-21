@@ -48,14 +48,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const lfgBoard=new Map(); // lfg_v1: one server-wide in-memory board (never persisted)
  const worldChatHistory=[]; // world chat: one server-wide history across maps/instances
  const reportStore=createReportStore(); // reports: one server-wide store across maps/instances
- const chatContextStore=createChatContextStore(); // nearby/party lines retained for report context only
+ const chatContextStore=createChatContextStore(); // nearby/party/guild lines retained for report context only
  const transport=createTransport();
  const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const chorlingCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const reservations=new Map();
  const positionWrites=new Map();
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
- const socialController=createSocialController({repository,everyone,send:emit,onMutate:(p,action)=>{
+ const socialController=createSocialController({repository,everyone,send:emit,contextStore:chatContextStore,onMutate:(p,action)=>{
   // A mid-session block/unblock must filter chat without a reconnect.
   if(action==="block"||action==="unblock"||action==="privacy")void refreshSocialFilters(p).catch(()=>{});
  }});
