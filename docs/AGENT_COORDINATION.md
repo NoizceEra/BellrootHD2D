@@ -3884,3 +3884,14 @@ culled). Smokes label 28/0+29/0 Lite, sprite 30/0+31/0,
 visual_beauty PASS both. 2.5D unchanged. Next QA: desktop
 joined-cell prim diet (village 377623 vs 350k) or census
 frustum model fix (empty-AABB MultiMesh overcounted).
+
+## Assets claim 2026-12-21 (ember/foundry-interiors-b13-20261221)
+Next interior slice queued by amber/dewdrift b11 (#662) and
+driftglass/moonweave b12 (#668): remaining 7-tier pair
+netmender + reedwatch_house, 6 keeper-trade props each (12
+props), following b12 pattern. Files: new
+tools/build_netmender_reedwatch_interiors_b13.py,
+art/models/netmender_reedwatch_interiors_b13/,
+scripts/netmender_reedwatch_b13_interior_props.gd, one hook
+line in scripts/interiors.gd, placement smoke/rooms shot,
+kit doc, ledger. Placement/QA/story/MP lanes untouched.
