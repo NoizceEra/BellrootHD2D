@@ -3416,3 +3416,20 @@ art/models/cloudgrove_interiors_b10/,
 scripts/cloudgrove_b10_interior_props.gd, one hook line in
 scripts/interiors.gd, placement smoke/rooms shot, kit doc,
 ledger. Placement/QA/story/MP lanes untouched.
+cloudgrove_interiors_b10 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 25.9KB/495 tris, max
+34.4KB/712), 6 keeper-trade props each in nimbus_camp (route
+thread spool rack, sky-current kite cradle, waypoint lantern
+shelf, map drying line frame, travelling kettle tripod, pack
+mending bench) and cloudbell (clapper felt press, bell rope
+splice bench, handbell polishing rack, wind-arrival chime
+frame, tuning mallet cabinet, bell mould sand box); nimbus
+was the last 6-PLAN-GLB room, cloudbell 7-tier.
+docs/CLOUDGROVE_INTERIORS_B10_KIT.md. Placement smoke 456/0
+(incl. interiors hook source-lock), selftest 660/0/0 SCRIPT
+ERROR, Inside 83/83, +6 draws/room, none outdoors. Ledger:
+kit GLBs 1121->1133, total 1731->1743, smoke files 663->664,
+kit avg maxima 39578->39434B / 782->779 tris. Next interior
+slice: remaining 7-tier pair (amber_seedbank/dewdrift/
+driftglass/moonweave_reading/netmender/reedwatch_house/
+smithy/throne).
