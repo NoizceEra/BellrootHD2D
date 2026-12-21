@@ -140,6 +140,19 @@ extends RefCounted
 ## sigil, arch, beacons, reliquary, lens, divans, lanterns,
 ## tapestries, dispatch, weapons, entry, inspect and claim
 ## spots clear. Thin-room audit complete: 73 rooms, 146 props.
+## Batch 15 (2026-12-21) second pass for the remaining 5-GLB
+## tier five + kitefen (6-GLB): the Amber Seedbank gains a seed
+## cabinet + seed sorting table in its south corners past the
+## greenhouse beds, Reedwatch House a tide bell frame on the
+## free NE north flank + flood mark pole on the west wall,
+## Driftglass a driftglass sorter + upside-down map board on
+## the north corners, Moonweave a blank-folio press + perch
+## copyist desk on the north corners, Silverwind a dew funnel
+## rack + petal planters in its south corners, and Kitefen its
+## own wind-knot tying frame + pigment paint-pot shelf on the
+## north flanks. Observatory/posthouse left to the assets civic
+## b6 kit; beds, shelves, globe, bells, plinth, tables, thin
+## pairs and spots clear.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -438,7 +451,7 @@ const PLAN := {
 	],
 }
 
-## Second pass (batch 14): rooms already in PLAN gaining a
+## Second pass (batches 14-15): rooms already in PLAN gaining a
 ## further +2. Same row shape as PLAN.
 const PLAN2 := {
 	"smithy": [
@@ -464,6 +477,30 @@ const PLAN2 := {
 	"dewdrift": [
 		["cloudgrove_interiors_b3", "silverwind_herb_press_table", -5.0, -3.85, 0.0, 0.65, Vector3(1.5, 1, 1.2)],
 		["hinterland_interiors", "clover_petal_planters", 5.0, -3.85, 0.0, 0.65, Vector3(1.7, 1, 1.0)],
+	],
+	"amber_seedbank": [
+		["willowmere_interiors", "sedge_seed_cabinet", -4.85, 3.95, 0.0, 0.62, Vector3(1.8, 1, 0.7)],
+		["hinterland_interiors", "clover_seed_sorting_table", 4.85, 3.85, 0.0, 0.7, Vector3(1.6, 1, 1.2)],
+	],
+	"reedwatch_house": [
+		["willowmere_interiors_b2", "quay_tide_bell_frame", 3.6, -3.8, 0.0, 0.75, Vector3(1.6, 1, 1.1)],
+		["willowmere_interiors_b2", "archive_flood_mark_pole", -5.15, -1.9, PI / 2.0, 0.75, Vector3(1.1, 1, 1.5)],
+	],
+	"driftglass": [
+		["hinterland_interiors_b2", "nimbus_driftglass_sorter", -3.6, -3.85, 0.0, 0.75, Vector3(1.5, 1, 1.1)],
+		["hinterland_interiors_b2", "nimbus_upside_down_map_board", 4.85, -3.85, 0.0, 0.7, Vector3(1.4, 1, 0.9)],
+	],
+	"moonweave_reading": [
+		["cloudgrove_academy_interiors_b4", "script_blank_folio_press", -3.6, -3.9, 0.0, 0.72, Vector3(1.4, 1, 1.3)],
+		["cloudgrove_academy_interiors_b4", "script_perch_copyist_desk", 4.85, -3.85, 0.0, 0.7, Vector3(1.4, 1, 1.2)],
+	],
+	"silverwind_herbarium": [
+		["cloudgrove_interiors_b3", "dewdrift_dew_funnel_rack", -4.85, 3.9, 0.0, 0.7, Vector3(1.6, 1, 1.0)],
+		["hinterland_interiors", "clover_petal_planters", 4.85, 3.9, 0.0, 0.62, Vector3(1.6, 1, 0.9)],
+	],
+	"kitefen": [
+		["cloudgrove_interiors_b5", "kitefen_wind_knot_tying_frame", -3.6, -3.85, 0.0, 0.75, Vector3(1.6, 1, 1.0)],
+		["cloudgrove_interiors_b5", "kitefen_pigment_paint_pot_shelf", 3.6, -3.85, 0.0, 0.75, Vector3(1.6, 1, 1.0)],
 	],
 }
 
