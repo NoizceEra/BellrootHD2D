@@ -3399,3 +3399,15 @@ Note: story wave64 smoke hung 25min holding godot flock
 re-queued behind. Next QA: village shadow-caster/joined-cell
 prim profile near spot (lamp casters, census top MultiMesh
 4800/4100); Lite draws 230-266 vs 200.
+
+## Story claim 2026-12-21 (ember/story-wave64-opensky42-hinterland21-20261221)
+Wave 64: open-sky forty-second asks (+3 plains / +1
+windgrass wrapping past own door, 369->378, none repeats
+forty-first door, targets once) + hinterland twenty-first
+asks (180->189, chain-gated on each giver's twentieth
+from wave 62), journal/chain 1336->1354.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave64 smoke. Assets/QA/MP/placement
+untouched; no other story claim open.
