@@ -28,6 +28,48 @@ const REASONS=new Set(["spam","harassment","abuse","other"]);
 const REPORT_CAP=100, REPORT_MAX=5, REPORT_WINDOW_MS=600000;
 const REPORT_DEDUPE_MS=600000, REPORT_CONTEXT_LINES=3, REPORT_CONTEXT_MS=600000, REPORT_WINDOWS_MAX=10000;
 function createReportStore(){return {reports:[],windows:new Map()}}
+// Shared filing for every report surface (chat here, mail in
+// world_mail.js): same-reporter/target dedupe inside REPORT_DEDUPE_MS
+// (any reason; cycling reasons must not multiply reports) stores
+// nothing and spends no rate budget, so repeat clicks cannot evict
+// other reports; then the per-reporter window cap; then the record
+// (built lazily, so context capture is skipped on dedupe/rate-limit)
+// joins the bounded store, evicting fairly: the oldest report from
+// whichever source holds the most retained reports goes first, so one
+// prolific reporter cannot flush everyone else's evidence. Returns
+// "filed" | "duplicate" | "rate_limited"; callers ack filed and
+// duplicate identically so the ack leaks no dedupe/store state.
+function fileReport(store,{sourceKey,targetKey,targetAccount=null,mailId=null},now,buildRecord){
+ // Dedupe matches on target account when both sides know it: a chat
+ // report keys an OIDC peer as peer:acct_<hmac> while an offline mail
+ // report can only key acct:<uuid>, and the same person must not be
+ // double-filed across channels. A mail report also dedupes per
+ // letter with no time expiry while retained (one letter = one
+ // report per reporter), so it cannot be re-filed every window.
+ if(store.reports.some(r=>r.source_key===sourceKey&&(
+   (mailId&&r.mail_id===mailId)||
+   (now-r.at<REPORT_DEDUPE_MS&&(r.target_key===targetKey||
+     (targetAccount&&r.target_account===targetAccount))))))
+  return "duplicate";
+ let win=store.windows.get(sourceKey);
+ if(!win||now-win.start>REPORT_WINDOW_MS){
+  if(!win&&store.windows.size>=REPORT_WINDOWS_MAX){
+   for(const [k,w]of store.windows)if(now-w.start>REPORT_WINDOW_MS)store.windows.delete(k);
+   if(store.windows.size>=REPORT_WINDOWS_MAX)store.windows.delete(store.windows.keys().next().value);
+  }
+  win={start:now,count:0};store.windows.set(sourceKey,win);
+ }
+ if(win.count>=REPORT_MAX)return "rate_limited";
+ win.count++;
+ store.reports.push(buildRecord());
+ while(store.reports.length>REPORT_CAP){
+  const counts=new Map();
+  for(const r of store.reports)counts.set(r.source_key,(counts.get(r.source_key)||0)+1);
+  const most=Math.max(...counts.values());
+  store.reports.splice(store.reports.findIndex(r=>counts.get(r.source_key)===most),1);
+ }
+ return "filed";
+}
 // Nearby/party/guild context retention: those channels have no join
 // history, so without this a report about their abuse captured no lines
 // at all. One shared server-wide ring (injected like the report store,
@@ -373,53 +415,29 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
     send(ws,{type:"error",code:"invalid_report"});return true;
    }
    const now=clock();
-   // Idempotent re-report: same reporter -> target inside the dedupe
-   // window (any reason; cycling reasons must not multiply reports)
-   // stores nothing and spends no rate budget, so repeat clicks cannot
-   // evict other reports. The ack is identical to a fresh report's, so
-   // it leaks no dedupe/store state.
-   if(store.reports.some(r=>r.source_key===sourceKey&&r.target_key===targetKey&&now-r.at<REPORT_DEDUPE_MS)){
-    send(ws,{type:"chat_report_ack",target_id:msg.target_id});return true;
-   }
-   let win=store.windows.get(sourceKey);
-   if(!win||now-win.start>REPORT_WINDOW_MS){
-    if(!win&&store.windows.size>=REPORT_WINDOWS_MAX){
-     for(const [k,w]of store.windows)if(now-w.start>REPORT_WINDOW_MS)store.windows.delete(k);
-     if(store.windows.size>=REPORT_WINDOWS_MAX)store.windows.delete(store.windows.keys().next().value);
-    }
-    win={start:now,count:0};store.windows.set(sourceKey,win);
-   }
-   if(win.count>=REPORT_MAX){send(ws,{type:"error",code:"report_rate_limited"});return true}
-   win.count++;
-   // Server-captured context: who/where from server state, plus the
-   // target's recent lines across world (shared history) and nearby/
-   // party/guild (context ring), matched by account when known so a
-   // reconnect keeps the evidence, merged chronologically. Client
-   // sends only target_id + reason; nothing here is client-authored.
-   const mine=(accountId,id,key)=>key===targetKey||
-    (target.accountId?accountId===target.accountId:id===target.id);
-   const recentLines=[
-    ...history.filter(m=>mine(m.accountId,m.event.id,m.key)&&now-m.event.at<=REPORT_CONTEXT_MS)
-     .map(m=>({channel:"world",text:m.event.text,at:m.event.at})),
-    ...context.lines.filter(l=>mine(l.accountId,l.id,l.key)&&now-l.at<=REPORT_CONTEXT_MS&&
-      Array.isArray(l.audience)&&l.audience.includes(sourceKey))
-     .map(l=>({channel:l.channel,text:l.text,at:l.at,region:l.region})),
-   ].sort((a,b)=>a.at-b.at).slice(-REPORT_CONTEXT_LINES);
-   const sameInstance=!peer.inst||!target.inst||peer.inst===target.inst;
-   store.reports.push({source_id:peer.id,source_key:sourceKey,source_name:peer.name,source_account:peer.accountId||null,
-    source_region:typeof peer.inst?.map==="string"?peer.inst.map:null,
-    target_id:target.id,target_key:targetKey,target_name:target.name,target_account:target.accountId||null,
-    target_region:typeof target.inst?.map==="string"?target.inst.map:null,
-    nearby:sameInstance&&near(peer,target,22),reason:msg.reason,at:now,recent_lines:recentLines});
-   // Bounded, evicting fairly: the oldest report from whichever source
-   // currently holds the most retained reports goes first, so one
-   // prolific reporter cannot flush everyone else's evidence.
-   while(store.reports.length>REPORT_CAP){
-    const counts=new Map();
-    for(const r of store.reports)counts.set(r.source_key,(counts.get(r.source_key)||0)+1);
-    const most=Math.max(...counts.values());
-    store.reports.splice(store.reports.findIndex(r=>counts.get(r.source_key)===most),1);
-   }
+   const filed=fileReport(store,{sourceKey,targetKey,targetAccount:target.accountId||null},now,()=>{
+    // Server-captured context: who/where from server state, plus the
+    // target's recent lines across world (shared history) and nearby/
+    // party/guild (context ring), matched by account when known so a
+    // reconnect keeps the evidence, merged chronologically. Client
+    // sends only target_id + reason; nothing here is client-authored.
+    const mine=(accountId,id,key)=>key===targetKey||
+     (target.accountId?accountId===target.accountId:id===target.id);
+    const recentLines=[
+     ...history.filter(m=>mine(m.accountId,m.event.id,m.key)&&now-m.event.at<=REPORT_CONTEXT_MS)
+      .map(m=>({channel:"world",text:m.event.text,at:m.event.at})),
+     ...context.lines.filter(l=>mine(l.accountId,l.id,l.key)&&now-l.at<=REPORT_CONTEXT_MS&&
+       Array.isArray(l.audience)&&l.audience.includes(sourceKey))
+      .map(l=>({channel:l.channel,text:l.text,at:l.at,region:l.region})),
+    ].sort((a,b)=>a.at-b.at).slice(-REPORT_CONTEXT_LINES);
+    const sameInstance=!peer.inst||!target.inst||peer.inst===target.inst;
+    return {source_id:peer.id,source_key:sourceKey,source_name:peer.name,source_account:peer.accountId||null,
+     source_region:typeof peer.inst?.map==="string"?peer.inst.map:null,
+     target_id:target.id,target_key:targetKey,target_name:target.name,target_account:target.accountId||null,
+     target_region:typeof target.inst?.map==="string"?target.inst.map:null,
+     nearby:sameInstance&&near(peer,target,22),reason:msg.reason,at:now,recent_lines:recentLines};
+   });
+   if(filed==="rate_limited"){send(ws,{type:"error",code:"report_rate_limited"});return true}
    send(ws,{type:"chat_report_ack",target_id:msg.target_id});
    return true;
   }
@@ -525,4 +543,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  return {handle,onJoin,reportCount:()=>store.reports.length,
   reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};
 }
-module.exports={createWorldSocial,createReportStore,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
+module.exports={createWorldSocial,createReportStore,fileReport,REPORT_REASONS:REASONS,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};

@@ -2,6 +2,7 @@
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path");
 const {createMailPresence,MAX_INBOX,EXPIRY_MS,MAX_UNREAD_PER_SENDER}=require("../world_mail");
+const {createReportStore}=require("../world_social");
 
 // Durable mail (schema 013): letters survive a server restart when the
 // social_mail table exists, and degrade to the original in-memory store
@@ -183,7 +184,7 @@ test("in-memory letters merge in when the durable store appears mid-run",async()
   async mailReady(){return ready},
   async mailInbox(account,cutoff){
    return [...stored.values()].filter(m=>m.recipient===account&&m.at>cutoff)
-    .map(({recipient,sender,...m})=>m);
+    .map(({recipient,...m})=>m);
   },
   async mailInsert(letter,cutoff,limit,senderLimit){
    const box=await this.mailInbox(letter.recipient,cutoff);
@@ -195,14 +196,15 @@ test("in-memory letters merge in when the durable store appears mid-run",async()
   },
   async mailMarkRead(account,id){
    const m=stored.get(id);if(!m||m.recipient!==account)return null;
-   m.read=true;const {recipient,sender,...letter}=m;return letter;
+   m.read=true;const {recipient,...letter}=m;return letter;
   },
   async mailDelete(account,id){
    const m=stored.get(id);if(!m||m.recipient!==account)return null;
    stored.delete(id);return (await this.mailInbox(account,0)).length;
   }};
  const everyone=new Map();
- const mail=createMailPresence({send:(ws,msg)=>seen.push({ws,msg}),everyone,clock:()=>now,directory});
+ const reportStore=createReportStore();
+ const mail=createMailPresence({send:(ws,msg)=>seen.push({ws,msg}),everyone,clock:()=>now,directory,reportStore});
  const alice={name:"Alice"},aPeer={id:"a",name:"Alice",joined:true,characterId:"ca",accountId:"acct-a",socialEnabled:true};
  const bob={name:"Bob"},bPeer={id:"b",name:"Bob",joined:true,characterId:"cb",accountId:"acct-b",socialEnabled:true};
  everyone.set(alice,aPeer);everyone.set(bob,bPeer);
@@ -214,6 +216,11 @@ test("in-memory letters merge in when the durable store appears mid-run",async()
  const letters=seen.filter(e=>e.msg.type==="mail_list")[0].msg.letters;
  assert.deepEqual(letters.map(l=>l.preview),["before the schema","after the schema"],
   "both stores listed together");
+ // A durable letter is reportable: sender resolves from the stored row.
+ await mail.handle(bob,bPeer,{type:"mail_report",id:letters[1].id,reason:"spam"});
+ assert.equal(seen.filter(e=>e.msg.type==="mail_report_ack").length,1);
+ assert.equal(reportStore.reports[0].target_account,"acct-a");
+ assert.equal(reportStore.reports[0].recent_lines[0].text,"after the schema");
  await mail.handle(bob,bPeer,{type:"mail_read",id:letters[0].id});
  await mail.handle(bob,bPeer,{type:"mail_delete",id:letters[1].id});
  assert.equal(seen.filter(e=>e.msg.type==="mail_deleted")[0].msg.remaining,1);
