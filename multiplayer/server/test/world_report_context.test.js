@@ -1,6 +1,6 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict");
-const {createWorldSocial,createReportStore,createChatContextStore,CONTEXT_CAP,REPORT_CONTEXT_MS}=require("../world_social");
+const {createWorldSocial,createReportStore,createChatContextStore,CONTEXT_CAP,CONTEXT_WHISPER_CAP,REPORT_CONTEXT_MS}=require("../world_social");
 
 // Two instances sharing everyone/history/reportStore/contextStore exactly
 // as world_presence wires them: nearby/party delivery is per-instance,
@@ -50,12 +50,55 @@ test("world, nearby and party lines merge chronologically, capped at three",()=>
  assert.deepEqual(f.store.reports[0].recent_lines.map(l=>l.text),["n1","p1","n2"]);
 });
 
-test("whisper lines are never retained",()=>{
+test("delivered whisper attaches only to the recipient's report",()=>{
  const f=fixture();
  f.socialCloud.handle(f.wa,f.alice,{type:"chat",channel:"whisper",target_id:"b",text:"private jab"});
- assert.equal(f.context.lines.length,0,"whisper stays unretained");
+ assert.equal(f.context.lines.length,1,"delivered whisper retained for report context");
+ assert.deepEqual(f.context.lines[0].audience,["acct:acct-b"],"audience is the recipient alone");
+ // A third party reporting the sender extracts nothing private.
+ const carol={id:"c",name:"Carol",joined:true,x:0,z:0,accountId:"acct-c",inst:f.bob.inst},wc={};
+ f.everyone.set(wc,carol);
+ f.socialChime.handle(wc,carol,{type:"chat_report",target_id:"a",reason:"harassment"});
+ assert.deepEqual(f.store.reports[0].recent_lines,[],"bystander report gets no whisper line");
+ // The recipient's own report carries the line they received.
+ report(f);
+ assert.deepEqual(f.store.reports[1].recent_lines.map(l=>[l.channel,l.text,l.region]),
+  [["whisper","private jab","cloudgrove"]]);
+ // Ack still leaks nothing; target never notified.
+ assert(!f.seen.some(e=>e.ws===f.wa&&e.msg.type==="chat_report_ack"));
+ assert.deepEqual(Object.keys(f.seen.at(-1).msg).sort(),["target_id","type"]);
+});
+
+test("filtered whisper is never retained; sender cannot attach own whisper",()=>{
+ const f=fixture();
+ f.bob.blockedAccounts=new Set(["acct-a"]);
+ f.socialCloud.handle(f.wa,f.alice,{type:"chat",channel:"whisper",target_id:"b",text:"blocked jab"});
+ assert.equal(f.context.lines.length,0,"undelivered whisper seeds no evidence");
  report(f);
  assert.deepEqual(f.store.reports[0].recent_lines,[]);
+ // Delivered the other way: Alice reporting Bob gets Bob's line to
+ // her (she was its recipient), never her own line to Bob.
+ f.bob.blockedAccounts.clear();
+ f.socialChime.handle(f.wb,f.bob,{type:"chat",channel:"whisper",target_id:"a",text:"reply jab"});
+ f.socialCloud.handle(f.wa,f.alice,{type:"chat_report",target_id:"b",reason:"harassment"});
+ assert.deepEqual(f.store.reports[1].recent_lines.map(l=>l.text),["reply jab"]);
+});
+
+test("whisper lines hold at most their sub-cap of the context ring",()=>{
+ const f=fixture();
+ // Seed non-whisper evidence, then flood whispers past the sub-cap.
+ f.peersCloud.set(f.wb,f.bob);
+ f.socialCloud.handle(f.wa,f.alice,{type:"chat",channel:"nearby",text:"nearby evidence"});
+ for(let i=0;i<CONTEXT_WHISPER_CAP+5;i++){
+  const p={id:"w"+i,name:"W"+i,joined:true,x:0,z:0,accountId:"acct-w"+i,inst:f.alice.inst};
+  f.everyone.set({},p);
+  f.socialCloud.handle({},p,{type:"chat",channel:"whisper",target_id:"b",text:"whisper "+i});
+ }
+ const whispers=f.context.lines.filter(l=>l.channel==="whisper");
+ assert.equal(whispers.length,CONTEXT_WHISPER_CAP);
+ assert.equal(whispers[0].text,"whisper 5","oldest whisper evicted first");
+ assert(f.context.lines.some(l=>l.text==="nearby evidence"),
+  "whisper flood cannot evict nearby/party/guild evidence");
 });
 
 test("only the target's fresh lines attach; account match survives reconnect",()=>{
