@@ -5,8 +5,8 @@
 // block/unblock/mute actions). A one-way block stops the blocker receiving
 // the blocked account; it never silences the blocker for anyone else and
 // does not signal the blocked party. Session peer-id mute remains as the
-// guest fallback. Reports are still limited in-memory only; no durable
-// moderation evidence or moderation dashboard yet.
+// guest fallback. Reports live in one shared in-memory store (below);
+// no durable moderation evidence or moderation dashboard yet.
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const CHANNELS=new Set(["world","nearby","party","whisper"]);
 // Proximity emotes: fixed allowlist, server-authored verb phrase (clients
@@ -14,6 +14,27 @@ const CHANNELS=new Set(["world","nearby","party","whisper"]);
 // peers within nearby range (22) plus the sender echo; never in history.
 const EMOTES={wave:"waves",bow:"bows",cheer:"cheers",clap:"claps",laugh:"laughs",dance:"dances among the roots",sit:"sits down to rest",thank:"offers thanks"};
 const REASONS=new Set(["spam","harassment","abuse","other"]);
+// Reports: one server-wide in-memory store injected by presence (like
+// lfgBoard/worldHistory), so a report filed from any map/instance lands
+// in the same bounded list instead of fragmenting per instance, and the
+// session_reports metric reads it once. Identity is account-keyed when
+// signed in (guest peer id otherwise), so the 5-per-10-minutes rate cap
+// and the same-reporter/target dedupe survive reconnects and
+// instance hops instead of resetting with each new peer object. Each
+// record carries server-captured context only (names, regions, nearby
+// flag, the target's last world-chat lines from shared history); account
+// ids stay server-side and never go on the wire, and the target is never
+// notified. Nothing is persisted: a restart clears reports and windows.
+const REPORT_CAP=100, REPORT_MAX=5, REPORT_WINDOW_MS=600000;
+const REPORT_DEDUPE_MS=600000, REPORT_CONTEXT_LINES=3, REPORT_CONTEXT_MS=600000, REPORT_WINDOWS_MAX=10000;
+function createReportStore(){return {reports:[],windows:new Map()}}
+// acct_ peer ids are a stable HMAC of the verified identity (present
+// whenever OIDC verifies, repository or not); accountId is next, then
+// the guest session id (stable while the guest token resumes).
+function reportIdentity(p){
+ if(typeof p.id==="string"&&p.id.startsWith("acct_"))return "peer:"+p.id;
+ return p.accountId?"acct:"+p.accountId:"peer:"+p.id;
+}
 const MAX_MESSAGE=180, HISTORY=30, COOLDOWN_MS=1800;
 // /who online list (who_v1): server-wide, bounded, region-only (never
 // coordinates or account ids). Presence opt-out (showPresence===false,
@@ -83,7 +104,7 @@ function sanitizeMessage(input){
  if(content.length<1||content.length>MAX_MESSAGE||/https?:\/\/|www\./i.test(content))return null;
  return content;
 }
-function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null,lfgBoard=null,worldHistory=null}){
+function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null,lfgBoard=null,worldHistory=null,reportStore=null}){
  const world=everyone||peers; // server-wide view for /who + whisper reach
  // Shared across instances when presence injects one board, so the LFG
  // list is server-wide like /who instead of fragmenting per instance.
@@ -92,10 +113,10 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  // injects one shared history so the channel and its join backlog span
  // every map and overflow instance instead of fragmenting per instance.
  // Nearby (22u) and party stay instance-scoped (parties are per
- // instance by construction). Reports stay per-instance.
- const history=worldHistory||[],reports=[];
+ // instance by construction). Reports use the shared store above.
+ const history=worldHistory||[];
+ const store=reportStore||createReportStore();
  function findPeer(id){return [...peers.values()].find(p=>p.joined&&p.id===id)||null}
- function idExists(id){return !!findPeer(id)}
  // Recipient-side filter: true when `other` must not receive from `sender`.
  function filtered(other,sender){
   if(other.muted?.has(sender.id))return true;
@@ -302,14 +323,59 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    return true;
   }
   if(msg.type==="chat_report"){
-   if(typeof msg.target_id!=="string"||msg.target_id===peer.id||!idExists(msg.target_id)||!REASONS.has(msg.reason)){
+   // Target resolves server-wide (world chat spans maps, so its
+   // offenders must be reportable from any map), not just this
+   // instance. Hidden presence / mute / block never shield a target:
+   // reporting is exactly how a hidden or blocked offender is flagged.
+   // One generic invalid_report covers unknown, offline, self (incl.
+   // a second session of the same account) and bad reason alike.
+   let target=null;
+   if(typeof msg.target_id==="string"&&msg.target_id!==peer.id&&REASONS.has(msg.reason))
+    for(const other of world.values())if(other.joined&&canReceive(other)&&other.id===msg.target_id){target=other;break}
+   const sourceKey=reportIdentity(peer),targetKey=target?reportIdentity(target):null;
+   if(!target||targetKey===sourceKey){
     send(ws,{type:"error",code:"invalid_report"});return true;
    }
    const now=clock();
-   if(!peer.reportWindow||now-peer.reportWindow>600000){peer.reportWindow=now;peer.reportCount=0}
-   if(++peer.reportCount>5){send(ws,{type:"error",code:"report_rate_limited"});return true}
-   reports.push({source_id:peer.id,target_id:msg.target_id,reason:msg.reason,at:now});
-   if(reports.length>100)reports.shift();
+   // Idempotent re-report: same reporter -> target inside the dedupe
+   // window (any reason; cycling reasons must not multiply reports)
+   // stores nothing and spends no rate budget, so repeat clicks cannot
+   // evict other reports. The ack is identical to a fresh report's, so
+   // it leaks no dedupe/store state.
+   if(store.reports.some(r=>r.source_key===sourceKey&&r.target_key===targetKey&&now-r.at<REPORT_DEDUPE_MS)){
+    send(ws,{type:"chat_report_ack",target_id:msg.target_id});return true;
+   }
+   let win=store.windows.get(sourceKey);
+   if(!win||now-win.start>REPORT_WINDOW_MS){
+    if(!win&&store.windows.size>=REPORT_WINDOWS_MAX){
+     for(const [k,w]of store.windows)if(now-w.start>REPORT_WINDOW_MS)store.windows.delete(k);
+     if(store.windows.size>=REPORT_WINDOWS_MAX)store.windows.delete(store.windows.keys().next().value);
+    }
+    win={start:now,count:0};store.windows.set(sourceKey,win);
+   }
+   if(win.count>=REPORT_MAX){send(ws,{type:"error",code:"report_rate_limited"});return true}
+   win.count++;
+   // Server-captured context: who/where from server state, plus the
+   // target's recent world-chat lines (shared history, matched by
+   // account when known so a reconnect keeps the evidence). Client
+   // sends only target_id + reason; nothing here is client-authored.
+   const recentLines=history.filter(m=>(target.accountId?m.accountId===target.accountId:m.event.id===target.id)&&now-m.event.at<=REPORT_CONTEXT_MS)
+    .slice(-REPORT_CONTEXT_LINES).map(m=>({channel:"world",text:m.event.text,at:m.event.at}));
+   const sameInstance=!peer.inst||!target.inst||peer.inst===target.inst;
+   store.reports.push({source_id:peer.id,source_key:sourceKey,source_name:peer.name,source_account:peer.accountId||null,
+    source_region:typeof peer.inst?.map==="string"?peer.inst.map:null,
+    target_id:target.id,target_key:targetKey,target_name:target.name,target_account:target.accountId||null,
+    target_region:typeof target.inst?.map==="string"?target.inst.map:null,
+    nearby:sameInstance&&near(peer,target,22),reason:msg.reason,at:now,recent_lines:recentLines});
+   // Bounded, evicting fairly: the oldest report from whichever source
+   // currently holds the most retained reports goes first, so one
+   // prolific reporter cannot flush everyone else's evidence.
+   while(store.reports.length>REPORT_CAP){
+    const counts=new Map();
+    for(const r of store.reports)counts.set(r.source_key,(counts.get(r.source_key)||0)+1);
+    const most=Math.max(...counts.values());
+    store.reports.splice(store.reports.findIndex(r=>counts.get(r.source_key)===most),1);
+   }
    send(ws,{type:"chat_report_ack",target_id:msg.target_id});
    return true;
   }
@@ -402,6 +468,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  function onJoin(ws,peer){
   send(ws,{type:"chat_history",messages:history.filter(m=>!peer.muted?.has(m.event.id)&&!(m.accountId&&(peer.blockedAccounts?.has(m.accountId)||peer.mutedAccounts?.has(m.accountId)))).slice(-15).map(m=>m.event)});
  }
- return {handle,onJoin,reportCount:()=>reports.length,sanitizeMessage};
+ return {handle,onJoin,reportCount:()=>store.reports.length,
+  reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};
 }
-module.exports={createWorldSocial,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
+module.exports={createWorldSocial,createReportStore,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
