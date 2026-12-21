@@ -41,5 +41,14 @@ func _initialize() -> void:
 	check(hud.contains("game.save_summary()"), "hud reads save summary")
 	check(hud.contains("Lv %d"), "continue shows saved level")
 	check(hud.contains("is saved on this device"), "replace dialog names saved journey")
+	# Rename later + quiet autosave notice (wave 30): pause menu only,
+	# frozen panels untouched; notice throttled, manual saves skip it.
+	check(hud.contains("Rename your frog"), "pause menu offers rename")
+	check(hud.contains("game.set_player_name(rename_entry.text)"), "rename reuses validated setter")
+	check(hud.contains("You are %s now."), "rename confirms new name")
+	check(game.contains("func save_game(manual := false)"), "save distinguishes manual")
+	check(game.contains('hud.add_line("Progress saved")'), "checkpoint notice in log")
+	check(game.contains("last_save_notice_msec"), "save notice throttled")
+	check(hud.contains("game.save_game(true)"), "manual save skips log notice")
 	print("player_name_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
