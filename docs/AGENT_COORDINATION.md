@@ -3043,3 +3043,17 @@ merged-not-live (no deploy; Render Dec 18 build, schemas
 012-015 + two-browser still owed). Audit-ranked next: whisper
 report context (recipient-only audience); encounter AOI +
 ephemeral; cooldown parity (chat_mute/save_get/character ops).
+
+
+## QA claim 2026-12-21 (ember/qa-village-landmark-diet-20261221)
+Village joined-cell kit-landmark tri diet (queued by QA
+village-prims #631 result): four_bells/market/wren/
+picture_book kit GLBs avg ~1200-1400 tris sit in village
+joined cells; village desktop prims 377442 vs 350k budget,
+Lite 252010 vs 180k. Diet the measured primitive dominator
+in those kits' build scripts (2.5D picture-book look kept,
+bounds/placement unchanged), regenerate + repack, tighten
+ceilings to actual, never raise. Files: kit build scripts
++ GLBs as measured, vertex_color/draw smokes, ledger,
+coordination. QA lite-join (static_batch/main/world_stream),
+story w61 untouched.
