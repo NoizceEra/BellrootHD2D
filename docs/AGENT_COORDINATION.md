@@ -2937,3 +2937,14 @@ ERROR, Inside 83/83, +6 draws/room, none outdoors. Ledger:
 kit GLBs 1085->1097, total 1695->1707, smoke files 656->657,
 kit avg maxima 40341->40199B / 800->797 tris. Next interior
 slice: Lebellia b4 trio + lodge_marsh (6 tier GLB).
+
+## QA claim 2026-12-21 (ember/qa-village-prims-20261221)
+Village prim profile/fix (queued by QA scatter cap-strip
+#623 result): village desktop prims 377428 vs 350k budget,
+Lite 251996 vs 180k; census world-root joined 175562 +
+multimesh 79540, tufts 20800. Profile village spot by
+family, strip/cull the measured dominator (2.5D camera-above
+frame), tighten ceilings to actual, never raise. Files:
+scatter GLBs + build scripts as measured, vertex_color /
+draw smokes, ledger, coordination. QA lite-join
+(static_batch/main/world_stream), story w60 untouched.
