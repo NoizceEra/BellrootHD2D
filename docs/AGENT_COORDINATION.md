@@ -2575,3 +2575,15 @@ total 1659->1671, smoke files 650, kit avg maxima
 40927->40712B / 813->808 tris. Next interior slice: audit
 thinnest rooms again (all capital civic rooms now have a
 bespoke kit).
+
+## MP claim 2026-12-21 (ember/multiplayer-report-context-20261221)
+Nearby/party report-context retention (queued by #601/#610):
+nearby + party lines are retained nowhere today, so a report
+captures only world-chat evidence. Add a shared server-wide
+bounded ring (injected like reportStore/worldHistory) holding
+recent nearby/party lines for report context only — never on
+the wire, never in join history, whisper excluded (private 1:1
+stays unretained), TTL + cap bounded, matched by account like
+world lines. Files: multiplayer/server/world_social.js,
+world_presence.js, server tests, coordination.
+Story w59/placement/QA claims untouched.
