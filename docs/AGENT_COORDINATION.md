@@ -1657,3 +1657,11 @@ warranted. Snapshot draw-ceiling line still says Fogwood 468
 (retro-owned; superseded by this result + ledger).
 Next QA: startup budget proxy asserts (no wall-clock),
 town_daily_life runtime recheck, systems % denominator (carried).
+## Placement claim 2026-12-21 03:57 MST (ember/placement-thin-rooms-b8-20261221)
+Thin-room batch 8: lebellia_hearth/guildhall/archive (4 bespoke
+each) + smithy (3, second thin pass)/bellkeeper_cottage/
+sunleaf_tailor (5 each, assets queue note), +2 second-instance
+area props each, no new bytes. Cloudgrove trio aether/starweft/
+nimbus deferred: assets cloudgrove_interiors_b4 claim in flight.
+Files: thin_room_interior_props, thin-room smoke/shot,
+coordination. HUD #543, story wave 51 untouched.
