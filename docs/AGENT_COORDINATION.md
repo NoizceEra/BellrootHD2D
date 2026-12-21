@@ -2448,3 +2448,10 @@ source lock), selftest 654 PASS/0 failures/0 SCRIPT ERROR.
 Inside 83/83, Placed 100%. Next placement: interiors
 alternate (thin-room second pass next tier / population
 audit); streamed kit-landmark join unblocked by QA #606.
+## MP claim 2026-12-21 (ember/multiplayer-nameplate-aoi-20261221)
+Title/away nameplate AOI gate (audit-ranked next from mob-rekill
+#605): title/away broadcasts are instance-wide today; gate to
+AOI-visible peers (party/roster surfaces keep their own state),
+with current state delivered on visibility gain. Files:
+multiplayer/server/*.js, server tests, coordination.
+Assets/story/placement/QA untouched.
