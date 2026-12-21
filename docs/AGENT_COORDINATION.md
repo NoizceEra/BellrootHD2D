@@ -1753,3 +1753,20 @@ Inside stays 83/83 uniquely dressed; thin PLAN 51 rooms/102
 props. Next interior slice: remaining bark four
 (starweft_orrery/starpip_nest/shellsong_cistern/inknewt_nest,
 same south-flank pattern), then academy trio side walls.
+
+## MP claim 2026-12-21 04:34 MST (ember/multiplayer-social-antigrief-20261221)
+Social-invite anti-grief audit ranked party invite first (stranger
+popup, mute/hidden ignored, decline -> 3s re-spam): party-invite
+parity with duel/trade in world_parties.js + tests. Friend-meet
+dedupe/decline/mute and mail per-sender cap are the ranked next
+slices. HUD #543, story/assets/placement/QA untouched.
+MP 2026-12-21 result: party invites now refuse generically
+(party_target_unavailable, target never notified, no cooldown spent)
+when either side muted/blocked the other (session + cached durable
+sets) or hid presence; accept re-validates the same filter; recipient
+decline rests the pair 30s both directions (party_invite_cooldown),
+freed slot still serves other targets. New
+test/world_party_invite_antigrief 4/4; decline test in
+world_parties updated to the rest. Next MP: friend-meet
+dedupe+decline-rest+mute; mail per-sender cap; commission client
+panel post-#543; two-browser/schemas owed.

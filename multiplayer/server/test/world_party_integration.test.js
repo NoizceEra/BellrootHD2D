@@ -81,7 +81,7 @@ test("abnormal drop holds party seat; guest reconnect restores it, clean close d
 });
 test("real WebSocket decline notifies inviter; leader kick removes member",async()=>{
  const old=process.env.BELLROOT_PUBLIC_WORLD_ENABLED;process.env.BELLROOT_PUBLIC_WORLD_ENABLED="true";
- let app,a,b;
+ let app,a,b,c;
  try{
   app=createApp({host:"127.0.0.1",port:0});const base="ws://127.0.0.1:"+(await app.start()).port+"/world";
   a=await connect(base);b=await connect(base);const wa=listen(a),wb=listen(b);
@@ -94,23 +94,29 @@ test("real WebSocket decline notifies inviter; leader kick removes member",async
   b.send(JSON.stringify({type:"party_decline",invite_id:invite.invite_id}));
   const declined=await wa(m=>m.type==="party_invite_declined");
   assert.equal(declined.by,bb.id);
-  // Re-invite (past the 3s invite cooldown), accept, then leader kicks.
+  // Decline rests the pair: re-invite past the 3s cooldown still refuses.
   await new Promise(r=>setTimeout(r,3100));
   a.send(JSON.stringify({type:"party_invite",target_id:bb.id}));
-  const invite2=await wb(m=>m.type==="party_invite"&&m.invite_id!==invite.invite_id);
-  b.send(JSON.stringify({type:"party_accept",invite_id:invite2.invite_id}));
+  assert.equal((await wa(m=>m.type==="error"&&m.code==="party_invite_cooldown")).code,"party_invite_cooldown");
+  // A different target accepts, then the leader kicks them.
+  c=await connect(base);const wc=listen(c);
+  c.send(JSON.stringify({type:"join",name:"KickC",class_id:"sage"}));
+  const cc=await wc(m=>m.type==="welcome");
+  a.send(JSON.stringify({type:"party_invite",target_id:cc.id}));
+  const invite2=await wc(m=>m.type==="party_invite");
+  c.send(JSON.stringify({type:"party_accept",invite_id:invite2.invite_id}));
   await wa(m=>m.type==="party_state"&&m.members.length===2);
   // Non-leader kick is refused over the wire too.
-  b.send(JSON.stringify({type:"party_kick",target_id:aa.id}));
-  assert.equal((await wb(m=>m.type==="error"&&m.code==="party_kick_unavailable")).code,"party_kick_unavailable");
-  a.send(JSON.stringify({type:"party_kick",target_id:bb.id}));
-  const kicked=await wb(m=>m.type==="party_kicked");
+  c.send(JSON.stringify({type:"party_kick",target_id:aa.id}));
+  assert.equal((await wc(m=>m.type==="error"&&m.code==="party_kick_unavailable")).code,"party_kick_unavailable");
+  a.send(JSON.stringify({type:"party_kick",target_id:cc.id}));
+  const kicked=await wc(m=>m.type==="party_kicked");
   assert.equal(kicked.by,aa.id);
   const shrunk=await wa(m=>m.type==="party_state"&&m.members.length===1);
   assert.equal(shrunk.members[0].id,aa.id);
-  assert.equal((await wa(m=>m.type==="party_kick_sent")).target,bb.id);
+  assert.equal((await wa(m=>m.type==="party_kick_sent")).target,cc.id);
  }finally{
-  for(const ws of [a,b])if(ws)ws.terminate();
+  for(const ws of [a,b,c])if(ws)ws.terminate();
   if(app)await app.close();
   if(old===undefined)delete process.env.BELLROOT_PUBLIC_WORLD_ENABLED;else process.env.BELLROOT_PUBLIC_WORLD_ENABLED=old;
  }
