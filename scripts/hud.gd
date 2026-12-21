@@ -9,6 +9,7 @@ const Items := preload("res://scripts/items.gd")
 const Windows := preload("res://scripts/windows.gd")
 const Touch := preload("res://scripts/touch.gd")
 const DeathPlaque := preload("res://scripts/death_plaque.gd")
+const VitalsLine := preload("res://scripts/vitals_line.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 const PixelUI := preload("res://scripts/pixel_ui.gd")
 ## id, label, key
@@ -1831,8 +1832,8 @@ func refresh(delta: float) -> void:
 	coin_label.text = str(game.flags.coins)
 	_label_ink(me_name, Data.COLORS[p.element])
 	_set_bar(hp_bar, p.hp, p.max_hp, "%d / %d%s" % [ceili(p.hp), int(p.max_hp), "   +%d" % ceili(p.shield) if p.shield > 0 else ""])
-	_set_bar(mp_bar, p.mana, p.max_mana, "%s %d" % [c.resource, int(p.mana)])
-	me_status.text = "  ".join(p.statuses.keys())
+	_set_bar(mp_bar, p.mana, p.max_mana, "%s %d / %d" % [c.resource, int(p.mana), int(p.max_mana)])
+	me_status.text = VitalsLine.status_line(p.statuses, p.buff_time)
 	me_status.visible = me_status.text != ""
 	if p.level >= SkillPanel.Skills.LEVEL_CAP:
 		_set_bar(xp_bar, 1, 1, "Level %d  -  maximum" % p.level)
@@ -1902,7 +1903,7 @@ func refresh(delta: float) -> void:
 		if t.element != "none":
 			info += "    Resists: %s" % Data.ELEMENT_NAMES.get(t.element, t.element.capitalize())
 		if not t.statuses.is_empty():
-			info += "    [%s]" % ", ".join(t.statuses.keys())
+			info += "    [%s]" % VitalsLine.status_line(t.statuses, 0.0)
 		target_info.text = info
 		_label_ink(target_info, Data.COLORS.get(t.weak, Color.WHITE))
 	for i in slots.size():
@@ -1940,6 +1941,16 @@ func refresh(delta: float) -> void:
 	elif pad:
 		prompt.text = prompt.text.replace("[E]", "(A)")
 		dodge_label.text = dodge_label.text.replace("Space", "(B)")
+	# Low health (Wave 46): the vignette pulses but never said to drink.
+	# The prompt panel teaches the right input for this device, only
+	# while a drink is in the bag and off cooldown; a real nearby
+	# prompt still wins, and this outranks the onboarding hint.
+	if prompt.text == "" and not blocking() and not windows.visible and not bigmap.visible and not help_panel.visible:
+		var drinks: int = Items.count(game.flags, "potion_red") + Items.count(game.flags, "stew")
+		var drink_action: String = "tap the red potion button" if touch.active else ("press " + game.gamepad.QUICK_GLYPHS[0] if pad else "press R")
+		prompt.text = VitalsLine.low_hp_line(p.hp, p.max_hp, p.alive, drinks, game.town.use_cd <= 0.0, hud_combat, drink_action)
+		if prompt.text != "":
+			points_label.text = ""  # same spot as the prompt panel; health wins
 	if prompt.text == "" and not blocking() and not windows.visible and not bigmap.visible and not help_panel.visible:
 		prompt.text = onboarding_hint(bool(game.flags.get("talked", false)), int(game.flags.get("kills", 0)), touch.active, pad)
 	help_keys.visible = not pad
