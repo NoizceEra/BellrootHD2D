@@ -1818,7 +1818,12 @@ func refresh(delta: float) -> void:
 	objective_panel.visible = not immersive
 	location_panel.visible = not immersive
 	dock.visible = not touch.active and not immersive
-	log_label.visible = not touch.active and not immersive and (full or hud_combat) and view.x >= 960.0 and not system_sink.is_valid()
+	# Fresh lines (quest accepted, loot, rewards) must be seen even on
+	# the default adaptive HUD / touch / narrow windows; the label hides
+	# again once they age out. Immersive stays decluttered by choice,
+	# and the chat dock still owns the log in shared world.
+	var fresh_log := lines.any(func(line): return float(line.age) < 9.0)
+	log_label.visible = not immersive and not system_sink.is_valid() and (fresh_log or (not touch.active and (full or hud_combat) and view.x >= 960.0))
 	weather_tip.visible = full and not touch.active and view.x >= 960.0
 	# Streaming or teardown can invalidate a tracked target between frames.
 	if not is_instance_valid(game.target):game.target=null
