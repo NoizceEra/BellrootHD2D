@@ -1718,3 +1718,14 @@ deferrals deterministically (tests/arrival plates uncached after
 load(main.tscn), no wall-clock asserts). Files:
 tools/main_startup_load_smoke.gd + ledger/coordination. HUD #543,
 story/placement/MP untouched.
+QA 2026-12-21 result: main_startup_load_smoke now asserts (was
+print-only): 9 deferred resources uncached after load(main.tscn)
+(tests/plates/film/aurora/village ogg/largest GLB/2 on-demand
+scripts), 7 eager anti-vacuous, static preload-closure ratchet
+377 res/338 gd/24 glb/3 png/5 ttf/8,725,868B, ceilings just above
+actual, no wall-clock. Negative test proven (ceiling-1 -> exit 1).
+town_daily_life runtime recheck (owed since #532) RAN and found
+10 clearance failures both modes: survey/tea scenes overlapped
+later-placed prop colliders; nudged survey z 0->-2, tea z -12->-11
+(grid-probed clear rows). Next QA: systems % denominator (carried),
+second-phase boot cache asserts, two-browser/schemas owed (MP).
