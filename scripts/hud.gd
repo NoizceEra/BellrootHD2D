@@ -633,6 +633,18 @@ func _build_right() -> void:
 	minimap.size = Vector2(174, 174)
 	lens.add_child(minimap)
 	_overlay(dial, "ring_map", Rect2(0, 0, 190, 190))
+	# Click/tap the minimap for the world map, like every MMORPG player tries.
+	var open_map := func(ev):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			if bigmap.visible:
+				_show_map(false)
+			else:
+				open_menu("map")
+	for part in [dial, minimap]:
+		part.mouse_filter = Control.MOUSE_FILTER_STOP
+		part.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		part.tooltip_text = "World map (M)"
+		part.gui_input.connect(open_map)
 	v.add_child(dial)
 	var plaque := _panel(10, "bloom_hud")
 	plaque.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -664,6 +676,14 @@ func _build_right() -> void:
 	bag_label = _ink(_label(qv, "", 12), Color("2a5a2a"))
 	bag_label.custom_minimum_size = Vector2(206, 0)
 	bag_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Click/tap the quest tracker for the journal page behind it.
+	q.mouse_filter = Control.MOUSE_FILTER_STOP
+	q.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	q.tooltip_text = "Journal (J)"
+	q.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			if not (windows.visible and windows.mode == "journal"):
+				open_menu("journal"))
 	v.add_child(q)
 	objective_panel = q
 	_pin(v, 1.0, 0.0, Vector2(-10, 8))
@@ -758,7 +778,7 @@ func _build_bottom() -> void:
 	menu.add_theme_constant_override("v_separation", 4)
 	corner.add_child(menu)
 	# Two roomy columns: each label fits on one line, with its hotkey after a dot and the full name on hover.
-	for entry in [["Bag · I", "Inventory (I)", func(): open_menu("bag")], ["Hero", "Hero sheet", func(): open_menu("hero")], ["Skills · K", "Skills (K)", func(): open_menu("skills")], ["Journal · J", "Journal (J)", func(): open_menu("journal")], ["Map · M", "World map (M)", func(): open_menu("map")], ["Menu", "Pause menu (Esc)", func(): set_paused(true)]]:
+	for entry in [["Bag · I", "Inventory (I)", func(): open_menu("bag")], ["Hero", "Hero sheet", func(): open_menu("hero")], ["Skills · K", "Skills (K)", func(): open_menu("skills")], ["Journal · J", "Journal (J)", func(): open_menu("journal")], ["Map · M", "World map (M)", func(): open_menu("map")], ["Menu", "Pause menu (Esc)", func(): set_paused(true)], ["Help · H", "Controls (H)", func(): toggle_help()]]:
 		var b := _button(menu, entry[0], entry[2], 98.0)
 		b.custom_minimum_size.y = 38
 		b.add_theme_font_size_override("font_size", 14)
@@ -822,7 +842,7 @@ func _build_overlays() -> void:
 	var help_row := HBoxContainer.new()
 	help_row.add_theme_constant_override("separation", 28)
 	help_panel.add_child(help_row)
-	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nR F G    drink potions\nEsc    close / pause\nTouch: left stick moves, buttons on the right act, tap a foe to target. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target\nClick / tap a player    invite, whisper, inspect, trade\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nClick the minimap for the map; click the quest notes for the journal.\nH    controls (this panel)\nEsc    close / pause (rename your frog and save live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
 	help_pad.visible = false
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
@@ -1134,6 +1154,9 @@ func _build_pause() -> void:
 	_centre_text(pv, "Your journey waits here.", 15, Color("e6d5b1"))
 	divider(pv)
 	_button(pv, "Resume", func(): set_paused(false))
+	_button(pv, "Controls / Help", func():
+		set_paused(false)
+		toggle_help())
 	_button(pv, "Options", func():
 		set_paused(false)
 		open_menu("options"))

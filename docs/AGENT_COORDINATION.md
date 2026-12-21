@@ -2713,6 +2713,62 @@ Ledger (recomputed after merging main incl. #616-#618): kit
 GLBs 1061->1073, total 1671->1683, smoke files 651->653, kit
 avg maxima 40712->40511B / 808->804 tris. Next interior
 slice: audit thinnest rooms again (perch/zephyr now 12 GLB).
+## MP claim 2026-12-21 (ember/multiplayer-guild-report-context-20261221)
+Guild-chat report-context retention (follow-up to #616): guild
+lines bypass world_social and are retained nowhere, so a guild
+abuse report captures no guild evidence. Inject the shared
+chatContextStore into the social controller, retain delivered
+guild lines audience-gated like nearby/party (mute/block-filtered
+guildmates are not audience; whisper stays unretained). Ride-
+along bug fix (audit): setting/clearing guild MOTD unconditionally
+deletes the guild event board (world_social_repository.js) —
+remove + regression test. Files: multiplayer/server/
+world_social.js, world_social_controller.js, world_presence.js,
+world_social_repository.js, server tests, coordination.
+MP result: guild lines now retained in the shared context ring,
+audience-gated like nearby/party (shared retainContextLine +
+reportIdentity exported from world_social; controller injected
+with chatContextStore; single timestamp per guild line). Muted/
+blocked guildmates and non-guild strangers attach nothing;
+whisper stays unretained. Ride-along fix: MOTD set/clear no
+longer deletes the guild event board (unconditional
+guildEventMemory.delete removed; regression test post+RSVP ->
+set -> clear -> board intact). New tests: guild report context
++ MOTD board survival. Server 502/0/2skip, selftest 656/0/0
+SCRIPT ERROR. Multi ~78% merged-not-live. Next MP: mail report
+path (offline sender currently unreportable; audit-ranked);
+two-browser/schemas 012-015 prod still owed.
+
+## QA claim 2026-12-21 (ember/qa-scatter-cap-strip-20261221)
+Scatter cap-strip (queued by QA lite-join-cells result): roots
+desktop prims 359934 + village 377542 still over 350k budget.
+Strip hidden cone caps in scatter GLBs — fern limb caps,
+flower stem/leaf caps + petal/eye undersides, shroom_small
+stem caps + cap/spot undersides, lilypad pad/flower undersides
+(camera-above 2.5D frame; visible top caps kept). Est. fern
+162->108, flowers 250->190, shroom_small 228->174, lilypad
+140->101 tris/instance. Files: tools/build_art.py cone/limb
+cap param (default both, other builders unchanged),
+tools/build_scenery.py, art/models/{fern,flowers_*,
+shroom_*_small,lilypad}.glb, vertex_color smoke locks,
+ledger ceilings, coordination. QA lite-join (static_batch/
+main/world_stream), story w60, assets cloudgrove b6, MP
+guild, placement untouched.
+QA result: scatter cap-strip landed — cone/limb cap param
+(default both), fern 162->108, flowers 250->190,
+shroom_small 228->174, lilypad 140->101 tris/instance,
+AABB/materials unchanged, top caps kept. Desktop --shot
+prims: roots 359934->312528 (312 draws, under 350k),
+orchard 333712->298156 (367 draws, ceiling drift kept),
+fogwood 151746->131812 (289), village 377542->377428
+(282; scatter not dominator — census world-root joined
+175562 + multimesh 79540, tufts 20800). Ceilings actual
++306: roots 428834->312834, orchard 334018->298462,
+fogwood 151746->132118. Smoke
+vertex_color 512/0 exact tri locks, selftest 656/0/0
+SCRIPT ERROR. Next QA: village world-root prim profile
+(joined-cell contents / flora patch cells), village Lite
+prims 251996 vs 180k; QA lite-join still unmerged.
 
 ## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b7-20261221)
 Interior queue: cloudgrove_interiors_b7 — 12 NEW props, 6 each
@@ -2728,3 +2784,18 @@ art/models/cloudgrove_interiors_b7/,
 scripts/cloudgrove_b7_interior_props.gd, one hook line in
 scripts/interiors.gd, placement smoke/rooms shot, kit doc,
 ledger. Placement/QA/story/MP lanes untouched.
+cloudgrove_interiors_b7 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 25.2KB/490 tris, max
+32.3KB/618), 6 keeper-trade props each in guild (Zephyra:
+tether coil winch stand, skywrought shear press, kite spar
+sorting rack, rope splice bench, gust gauge test frame,
+apprentice harness stand) and cloudgrove_laboratory (lens
+blank sorting cabinet, prism angle test bench, grinding
+slurry filter stand, wind current smoke tunnel, missing-
+year sample case, lens coating kettle stand), north
+flanks/corners + west/east wall segments;
+docs/CLOUDGROVE_INTERIORS_B7_KIT.md. Placement smoke 486/0
+(incl. interiors hook source-lock), selftest 656/0/0 SCRIPT
+ERROR, Inside 83/83, +6 draws/room, none outdoors. Next
+interior slice: scriptorium + academy (6 tier GLB) or
+Lebellia b4 trio + lodge_marsh, same tier.

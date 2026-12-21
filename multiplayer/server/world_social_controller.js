@@ -1,9 +1,9 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
-const {sanitizeMessage}=require("./world_social");
+const {sanitizeMessage,retainContextLine,reportIdentity}=require("./world_social");
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const {createMailPresence}=require("./world_mail");
-function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null}){
+function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null,contextStore=null}){
  const social=repository?.social, rendezvous=new Map(),travel=new Map();
  // Meet-invite anti-grief (mirrors party #575 / trade #557): mute/block
  // (session peer ids + cached durable account sets) and hidden presence
@@ -126,10 +126,23 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     if(!content)throw Error("invalid_chat");
     if(isDuplicateChat(p.recentChats,"guild",content,clock()))throw Error("chat_duplicate");
     if(clock()-(p.lastChatAt||0)<1800)throw Error("chat_cooldown");
-    const recipients=await social.guildRecipients(p.accountId);if(everyone.get(ws)!==p)return true;p.lastChatAt=clock();rememberChat(p.recentChats||=[], "guild",content,p.lastChatAt);
+    const recipients=await social.guildRecipients(p.accountId);if(everyone.get(ws)!==p)return true;const now=clock();p.lastChatAt=now;rememberChat(p.recentChats||=[], "guild",content,now);
+    const audience=[];
     for(const id of recipients){
-     const entry=online(id);if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(p.accountId&&(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId))))send(entry[0],{type:"chat",channel:"guild",id:p.id,name:p.name,text:content,at:clock()});
-    }return true;
+     const entry=online(id);
+     if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(p.accountId&&(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))){
+      send(entry[0],{type:"chat",channel:"guild",id:p.id,name:p.name,text:content,at:now});
+      if(entry[1]!==p)audience.push(reportIdentity(entry[1]));
+     }
+    }
+    // Retain for report context only, audience-gated exactly like
+    // nearby/party (#616): guild chat has no join history, so without
+    // this a guild-abuse report captured no guild lines. Never on the
+    // wire beyond the delivery above; whisper stays unretained.
+    if(contextStore)retainContextLine(contextStore,{channel:"guild",text:content,at:now,id:p.id,
+     accountId:p.accountId||null,key:reportIdentity(p),audience,
+     region:typeof p.inst?.map==="string"?p.inst.map:null});
+    return true;
    }
    const {action}=msg;
    if(["home_claim","home_privacy","home_decor","home_view"].includes(action)){

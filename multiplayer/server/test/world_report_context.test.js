@@ -135,3 +135,33 @@ test("a muted sender's lines are not audience-captured for the muter",()=>{
  assert.deepEqual(f.store.reports[0].recent_lines,[],
   "never delivered means never attachable");
 });
+
+test("guild lines are retained audience-gated via the social controller",async()=>{
+ const {createSocialController}=require("../world_social_controller");
+ const f=fixture();
+ // Alice (acct-a) + Bob (acct-b) + muted guildmate Carol + stranger Dan.
+ const carol={id:"c",name:"Carol",joined:true,x:0,z:0,accountId:"acct-c",characterId:"char-c",
+  socialEnabled:true,inst:f.bob.inst,muted:new Set(["a"])};
+ const dan={id:"d",name:"Dan",joined:true,x:0,z:0,accountId:"acct-d",inst:f.bob.inst};
+ const wc={},wd={};f.everyone.set(wc,carol);f.everyone.set(wd,dan);
+ Object.assign(f.alice,{characterId:"char-a",socialEnabled:true});
+ Object.assign(f.bob,{characterId:"char-b",socialEnabled:true});
+ const repository={social:{guildRecipients:async()=>["acct-a","acct-b","acct-c"]}};
+ const controller=createSocialController({repository,everyone:f.everyone,
+  send:(ws,msg)=>f.seen.push({ws,msg}),clock:f.now,contextStore:f.context});
+ await controller.handle(f.wa,f.alice,{type:"social_guild_chat",text:"guild jab"});
+ assert(f.seen.some(e=>e.ws===f.wb&&e.msg.channel==="guild"&&e.msg.text==="guild jab"),
+  "guildmate receives the line");
+ assert(!f.seen.some(e=>e.ws===wc&&e.msg.text==="guild jab"),"muted guildmate does not");
+ assert.equal(f.context.lines.length,1);
+ assert.equal(f.context.lines[0].channel,"guild");
+ // Audience guildmate's report attaches the guild line.
+ report(f);
+ assert.deepEqual(f.store.reports[0].recent_lines.map(l=>[l.channel,l.text]),
+  [["guild","guild jab"]]);
+ // Muted guildmate and non-guild stranger attach nothing.
+ f.socialChime.handle(wc,carol,{type:"chat_report",target_id:"a",reason:"harassment"});
+ assert.deepEqual(f.store.reports[1].recent_lines,[],"never delivered, never attachable");
+ f.socialChime.handle(wd,dan,{type:"chat_report",target_id:"a",reason:"harassment"});
+ assert.deepEqual(f.store.reports[2].recent_lines,[],"stranger cannot extract guild lines");
+});

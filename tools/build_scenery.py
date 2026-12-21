@@ -86,12 +86,12 @@ def shroom_small(name, cap_rgb, glow):
     stem, cap = mat("stem", (232, 220, 206)), mat("cap", cap_rgb, 0.5, glow)
     spot = mat("spot", (255, 250, 230), 0.4, glow * 2.0 + 0.5)
     for x, y, h, r in ((0, 0, 1.9, 0.95), (-0.8, -0.2, 1.0, 0.5), (0.75, -0.35, 0.65, 0.36)):
-        limb((x, y, 0), (x * 1.08, y, h), r * 0.24, r * 0.16, stem, 5)
-        cone((x * 1.08, y, h + r * 0.16), r, r * 0.28, r * 0.52, cap, 8, (0, 0, rnd(0, math.tau)), 0)
+        limb((x, y, 0), (x * 1.08, y, h), r * 0.24, r * 0.16, stem, 5, cap="none")
+        cone((x * 1.08, y, h + r * 0.16), r, r * 0.28, r * 0.52, cap, 8, (0, 0, rnd(0, math.tau)), 0, cap="top")
         for _ in range(2):
             a, d = rnd(0, math.tau), rnd(0.2, 0.62)
             cone((x * 1.08 + math.cos(a) * r * d, y + math.sin(a) * r * d,
-                  h + r * 0.16 + r * 0.26 * (1 - d)), r * 0.13, r * 0.13, r * 0.05, spot, 5, (0, 0, a), 0)
+                  h + r * 0.16 + r * 0.26 * (1 - d)), r * 0.13, r * 0.13, r * 0.05, spot, 5, (0, 0, a), 0, cap="top")
     export_joined(name)
 
 def fern():
@@ -99,8 +99,8 @@ def fern():
     for i in range(9):
         a = i * math.tau / 9 + rnd(-0.2, 0.2)
         mid = (math.cos(a) * 0.22, math.sin(a) * 0.22, rnd(0.2, 0.34))
-        limb((0, 0, 0), mid, 0.03, 0.07, g[i % 2], 4)
-        limb(mid, (math.cos(a) * 0.48, math.sin(a) * 0.48, rnd(0.08, 0.18)), 0.07, 0.0, g[i % 2], 4)
+        limb((0, 0, 0), mid, 0.03, 0.07, g[i % 2], 4, cap="none")
+        limb(mid, (math.cos(a) * 0.48, math.sin(a) * 0.48, rnd(0.08, 0.18)), 0.07, 0.0, g[i % 2], 4, cap="none")
     export_joined("fern")
 
 def flowers(name, rgb):
@@ -112,16 +112,17 @@ def flowers(name, rgb):
     # Same head positions/heights, surfaces, materials and AABB class.
     stem, petal, eye = mat("stem", (82, 134, 62)), mat("petal", rgb, 0.7, 0.5), mat("eye", (255, 220, 90), 0.5, 1.2)
     # QA 2026-12-21 flower prim cut: 7->5 heads (350->250 tris/instance;
+    # cap-strip same day 250->190: stem/leaf caps + petal/eye undersides).
     # orchard authors 330 flower instances, ~-33k prims toward the 350k
     # budget). Burn the skipped heads' rnd calls (5 per head: x, y, h,
     # petal rot, eye rot) so the surviving 5 heads are an exact subset
     # of the old clump and every later model's rnd stream is unchanged.
     for _ in range(5):
         x, y, h = rnd(-0.3, 0.3), rnd(-0.25, 0.25), rnd(0.14, 0.34)
-        limb((x, y, 0), (x, y, h), 0.016, 0.012, stem, 4)
-        cone((x, y, h), 0.09, 0.035, 0.04, petal, 5, (0, 0, rnd(0, math.tau)), 0)
-        cone((x, y, h + 0.028), 0.032, 0.016, 0.032, eye, 5, (0, 0, rnd(0, math.tau)), 0)
-        limb((x, y, h * 0.45), (x + 0.12, y, h * 0.55), 0.026, 0.0, stem, 4)
+        limb((x, y, 0), (x, y, h), 0.016, 0.012, stem, 4, cap="none")
+        cone((x, y, h), 0.09, 0.035, 0.04, petal, 5, (0, 0, rnd(0, math.tau)), 0, cap="top")
+        cone((x, y, h + 0.028), 0.032, 0.016, 0.032, eye, 5, (0, 0, rnd(0, math.tau)), 0, cap="top")
+        limb((x, y, h * 0.45), (x + 0.12, y, h * 0.55), 0.026, 0.0, stem, 4, cap="none")
     for _ in range(2):
         rnd(-0.3, 0.3); rnd(-0.25, 0.25); rnd(0.14, 0.34)
         rnd(0, math.tau); rnd(0, math.tau)
@@ -133,10 +134,10 @@ def lilypad():
     # and 8-sided pads; the read is a flat disc + pink flower.
     pad, flower = mat("pad", (74, 142, 84)), mat("flower", (250, 170, 210), 0.5, 0.8)
     for x, y, r in ((0, 0, 0.42), (0.62, 0.2, 0.28), (-0.4, -0.45, 0.22)):
-        cone((x, y, 0.02), r, r, 0.04, pad, 8, (0, 0, 0), 0)
+        cone((x, y, 0.02), r, r, 0.04, pad, 8, (0, 0, 0), 0, cap="top")
     for i in range(7):
         a = i * math.tau / 7
-        cone((math.cos(a) * 0.09, math.sin(a) * 0.09, 0.14), 0.07, 0.0, 0.2, flower, 5, (math.sin(a) * 0.7, -math.cos(a) * 0.7, 0), 0)
+        cone((math.cos(a) * 0.09, math.sin(a) * 0.09, 0.14), 0.07, 0.0, 0.2, flower, 5, (math.sin(a) * 0.7, -math.cos(a) * 0.7, 0), 0, cap="none")
     export_joined("lilypad")
 
 def ice_spire():
