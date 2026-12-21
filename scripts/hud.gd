@@ -1538,6 +1538,18 @@ func close_menus() -> void:
 	set_paused(false)
 	hud_root.visible = true
 
+## First-steps hint: controls are otherwise only inside the H help panel a
+## new player must already know to open. Shown in the prompt panel only when
+## no real prompt is up; retires once Wren is talked to and 4 foes calmed.
+static func onboarding_hint(talked: bool, kills: int, touch_active: bool, pad: bool) -> String:
+	if talked and kills >= 4:
+		return ""
+	if touch_active:
+		return "Tap a foe to target · right-side buttons act · ? controls" if talked else "Left stick moves · walk to Elder Wren · tap ? for controls"
+	if pad:
+		return "LB target · X Y RB RT abilities · B dodge" if talked else "Left stick moves · A talk to Elder Wren"
+	return "Tab / click target · 1-6 abilities · Space dodge · Y Drizzlet" if talked else "WASD / arrows move · Shift run · E talk · H controls"
+
 func blocking() -> bool:
 	return is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
 
@@ -1840,6 +1852,8 @@ func refresh(delta: float) -> void:
 	elif pad:
 		prompt.text = prompt.text.replace("[E]", "(A)")
 		dodge_label.text = dodge_label.text.replace("Space", "(B)")
+	if prompt.text == "" and not blocking() and not windows.visible and not bigmap.visible and not help_panel.visible:
+		prompt.text = onboarding_hint(bool(game.flags.get("talked", false)), int(game.flags.get("kills", 0)), touch.active, pad)
 	help_keys.visible = not pad
 	help_pad.visible = pad
 	for i in slots.size():
