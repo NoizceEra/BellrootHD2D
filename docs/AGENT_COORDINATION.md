@@ -2229,3 +2229,14 @@ Lessons -> rules (all lanes):
     BEFORE running gates; protect prior-tier blocks first.
 Next: Story recount slice (basis for ~72), Lite draw cut
 toward 200 (QA), two-browser/schemas (MP, known-red).
+blocks join_kit_landmarks range==58 eligibility).
+
+## QA claim 2026-12-21 (ember/qa-flower-prim-cut-20261221)
+Flower prim cut: flowers_{pink,blue,gold} 7->5 heads
+(350->250 tris/instance, orchard 371k toward 350k budget,
+audit-ranked next from #595). RNG stream burned for skipped
+heads so surviving heads are an exact subset and every other
+GLB stays byte-stable. Files: tools/build_scenery.py,
+art/models/flowers_*.glb, vertex_color smoke lock, ledger,
+coordination. Assets willowmere-b4 (#593)/story/MP/placement
+untouched.
