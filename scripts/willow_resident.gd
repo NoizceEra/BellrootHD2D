@@ -1,6 +1,7 @@
 extends Sprite3D
 ## Authored cosmetic circuits. Position is smooth, frame selection is bounded.
 const Hero:=preload("res://scripts/hero.gd")
+const Unit:=preload("res://scripts/unit.gd")
 var sheet_id:=""
 var anchor:=Vector3.ZERO
 var route:Array[Vector3]=[]
@@ -75,6 +76,14 @@ func configure_ecosystem(index:int,role:String="")->void:
 
 func _process(delta:float)->void:
 	if not is_instance_valid(player):return
+	# Draw ratchet (wave 44): residents kept the authored default
+	# cast_shadow=ON at any distance — the last world-root sprite
+	# family casting into both sun splits at 24-50 m (2 orchard /
+	# 5 roots census casters). Same 24 m actor profile as enemies/
+	# town NPCs/chorlings; applied before the 25 m animation early
+	# return below so far residents still drop out of the shadow
+	# pass. Near residents keep double-sided grounding.
+	Unit.apply_shadow_profile(self,global_position.distance_squared_to(player.global_position))
 	# Keep vendor stationary while someone is within talking distance.
 	if not occupation.is_empty():
 		elapsed=float(Time.get_ticks_msec())/1000.0+occupation_offset

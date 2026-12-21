@@ -175,6 +175,12 @@ static func _resident(world: Node, id: String, pos: Vector3, name: String, node_
 	sprite.offset = Vector2(0,Hero.CELL/2.0-Hero.FEET)
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	# Wave 44: alpha-discard like every setup_sprite actor, so the
+	# shadow pass casts the silhouette, not the full quad; cast starts
+	# OFF and willow_resident's 24 m shadow profile enables it near
+	# the player (far residents must not cast at stream-in either).
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sprite.position = pos
 	world.add_child(sprite)
 	var label:=Label3D.new()
