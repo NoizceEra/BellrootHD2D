@@ -61,7 +61,7 @@ func _run()->void:
 	await physics_frame
 	var foe:Node=g.plains_watch_actors.get(id)
 	check(is_instance_valid(foe) and foe.alive,"real actor")
-	if not is_instance_valid(foe):quit(2);return
+	if not is_instance_valid(foe):quit(1);return  # missing actor after check = failure, not SKIP
 	var bag:Dictionary=g.flags.bag.duplicate(true)
 	var coins:int=g.flags.coins
 	var level:int=g.player.level
@@ -80,7 +80,7 @@ func _run()->void:
 	await create_timer(.85).timeout
 	var retry:Node=g.plains_watch_actors.get(id)
 	check(is_instance_valid(retry) and retry.alive and retry.hp==retry.max_hp,"retry available")
-	if not is_instance_valid(retry):quit(2);return
+	if not is_instance_valid(retry):quit(1);return  # missing actor after check = failure, not SKIP
 	var next:=Skills.advance_xp(level,xp,Watch.XP[id])
 	retry.take_damage(99999,"wind",g.player)
 	check(id in Watch.cleared(g.flags) and g.player.level==next.x and g.player.xp==next.y,"atomic level-up and receipt")

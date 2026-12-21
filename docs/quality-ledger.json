@@ -5,7 +5,7 @@
   "kit_avg_bytes_max": 41572,
   "kit_avg_tris_max": 826,
   "kit_glb_count_min": 1013,
-  "smoke_file_count_min": 640,
+  "smoke_file_count_min": 641,
   "total_glb_count_min": 1623
  },
  "budgets": {
@@ -1266,6 +1266,13 @@
    "improved": "Chimecross interiors batch 3: 12 lean frog props (avg 24.3KB/483 tris, max 32.1KB/662) built+placed, 2 each in inn/store/smithy/brewery/mill/bellkeeper_cottage, distinct from chimecross_interiors+b2+thin-room layers, bellkeeper north wall kept for player furnishing; placement smoke 467/0; kit avg maxima tightened 41779->41572B, 830->826 tris.",
    "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
    "metrics": "1013 kit GLBs avg 41572B/826 tris, 1623 total, colour 0, placement 100%, smoke files 640"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "ember/qa-smoke-exit-contract-20261221",
+   "improved": "Print-only smoke audit (retro rule): 0 of 640 smokes print-only, but 9 failure branches exited 2 (runner SKIP = green) - fixed to quit(1) in 7 atlas + finale checkpoint + plains rollback actors; new smoke_exit_contract_smoke locks conditional/nonzero quit + failure mechanism + assertion site + no failure-as-SKIP across all 641 smokes (synthetic negative tests); cloudgrove_buildings footprint cross-check (was print-only) and activity_routes anti-vacuous floor added; squall _check now counts failures. Systems denominator proposed in coordination: Perf/QA 64/120 (25 core + 5 stretch), Assets ~102, Story ~72 - board Overall must recompute if adopted.",
+   "lowest_dimension": "Perf/QA denominator now proposed 64/120; orchard/roots prims and Lite budgets unmeasured/over",
+   "metrics": "641 smoke files, contract 1290/0, buildings 39/0, activity 16/16"
   }
  ],
  "main_at_seed": "cba07ca",

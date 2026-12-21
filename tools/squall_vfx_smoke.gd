@@ -13,8 +13,11 @@ func _frames(count: int) -> void:
 	for i in count:
 		await process_frame
 
+var failures := 0
+
 func _check(ok: bool, reason: String) -> bool:
 	if not ok:
+		failures += 1
 		push_error("SQUALL_FAIL: " + reason)
 	return ok
 
