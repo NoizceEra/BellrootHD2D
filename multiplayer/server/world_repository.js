@@ -20,7 +20,7 @@ function advanceXp(level,xp,earned){
  if(currentLevel>=MAX_LEVEL)currentXp=0;
  return {level:currentLevel,xp:currentXp};
 }
-function createWorldRepository(pool){
+function createWorldRepository(pool,options={}){
  if(!pool||typeof pool.connect!=="function")throw Error("pool required");
  async function tx(work){
   const client=await pool.connect();
@@ -34,7 +34,7 @@ function createWorldRepository(pool){
    throw e;
   }finally{client.release()}
  }
- const social=require("./world_social_repository").createSocialRepository(pool,tx);
+ const social=require("./world_social_repository").createSocialRepository(pool,tx,options.clock);
  // Reserved server-only preference record, excluded from public quest progress.
  const companionKey="_server_companion_selection";
  const formPrefix="_server_chorling_form_";

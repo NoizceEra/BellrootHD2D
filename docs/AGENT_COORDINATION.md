@@ -2184,3 +2184,18 @@ Files: multiplayer/server/world_social_repository.js,
 world_repository.js (clock pass-through), new server test,
 scripts/world_presence.gd error strings, coordination.
 Assets/story/placement/QA untouched.
+MP result: friend + guild decline rest merged — declining a
+pending friend request (Remove on incoming) rests that
+direction 24h (social_request_cooldown, directional, decliner
+may still ask); declining a guild invite rests guild->account
+24h (guild_invite_cooldown, officer rotation cannot bypass,
+other guilds unaffected). Cancelling own outgoing request and
+removing an accepted friend uncooled; accept clears rests so
+they cannot resurrect after unfriend; block still wins generic.
+Bounded in-memory maps (10k, restart clears, no schema);
+clock injected through world_repository for tests. Client
+error strings added. New test world_social_decline_rest 2/2,
+server 475/0/2skip, selftest 652/0/0 SCRIPT ERROR.
+Multi ~77% merged-not-live. Next MP: report-flow hardening
+(shared store + dedupe + server-captured context, no schema);
+two-browser/schemas 012-015 prod still owed.
