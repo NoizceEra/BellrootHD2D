@@ -1380,7 +1380,7 @@ func _attach_encounter() -> void:
 			_send({"type":"encounter_support","action":action}))
 
 ## Click/tap a nearby player or their nameplate -> context menu
-## (Invite/Whisper/Inspect/Trade), owner 2026-12-20. Peers have no
+## (Invite/Whisper/Inspect/Trade/Report), owner 2026-12-20. Peers have no
 ## collision shapes, so picking is screen-space like game.pick_target;
 ## touch taps arrive as left clicks. GUI clicks (chat dock, HUD buttons)
 ## are handled before _unhandled_input, so they never open the menu.
@@ -1418,13 +1418,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	chat_ui.show_player_menu(str(peer_names.get(best_id, "Adventurer")), event.position)
 	get_viewport().set_input_as_handled()
 
-## Player-menu buttons send the same packets as /invite, /inspect and
-## /trade, addressed by the picked peer id. Whisper is already prefilled
-## in the chat entry by the UI, so it needs nothing here.
+## Player-menu buttons send the same packets as /invite, /inspect,
+## /trade and /report, addressed by the picked peer id. Whisper is
+## already prefilled in the chat entry by the UI, so it needs
+## nothing here.
 func _on_player_action(action: String, player_name: String) -> void:
 	var target_id := picked_peer_id
 	if target_id.is_empty() or str(peer_names.get(target_id, "")) != player_name:
 		target_id = _peer_id_for_name(player_name)
+	if action.begins_with("report:"):
+		# Reason picker pick: same packet as /report Name reason. The
+		# picked id addresses the exact peer even with duplicate names;
+		# if they already left, target_id is empty and the handle rides
+		# alone into the server's offline-report fallback.
+		var report_reason := action.trim_prefix("report:")
+		if report_reason in ["spam", "harassment", "abuse", "other"]:
+			_send(_report_packet(player_name, report_reason, target_id))
+		return
 	match action:
 		"invite":
 			if target_id.is_empty():

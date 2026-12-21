@@ -10,9 +10,11 @@ extends CanvasLayer
 signal submitted(channel: String, message: String)
 signal mail_requested
 ## Click/tap a player or nameplate -> context menu (owner 2026-12-20).
-## Actions: invite / whisper / inspect / trade. The world layer resolves
-## the name to a peer id and sends existing party/whisper/inspect/trade
-## packets; this UI sends nothing itself.
+## Actions: invite / whisper / inspect / trade / commission /
+## report:<reason> (Report... opens a reason picker in this panel).
+## The world layer resolves the name to a peer id and sends existing
+## party/whisper/inspect/trade/chat_report packets; this UI sends
+## nothing itself.
 signal player_action(action: String, player_name: String)
 signal invite_responded(accepted: bool)
 
@@ -36,6 +38,9 @@ var filter_count: Label
 var chat_filter := "all"
 var player_menu: PanelContainer
 var player_menu_name := ""
+var player_menu_box: VBoxContainer
+var player_menu_title: Label
+var player_menu_mode := "main" # main | report (reason picker)
 var invite_popup: PanelContainer
 var invite_label: Label
 const FILTER_CHANNELS := ["all", "world", "nearby", "party", "guild", "whisper"]
@@ -172,23 +177,39 @@ func _ready() -> void:
 	_build_player_menu()
 	_build_invite_popup()
 
+const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Report...", "report"], ["Close", "close"]]
+# Same reason vocabulary as /report and the server's chat_report gate.
+const PLAYER_MENU_REPORT := [["Report: Spam", "report:spam"], ["Report: Harassment", "report:harassment"], ["Report: Abuse", "report:abuse"], ["Report: Other", "report:other"], ["Back", "back"]]
+
 func _build_player_menu() -> void:
 	player_menu = PanelContainer.new()
 	player_menu.visible = false
 	root.add_child(player_menu)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	player_menu.add_child(v)
-	var title := Label.new()
-	title.name = "Title"
-	v.add_child(title)
-	for entry in [["Invite to Party", "invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Close", "close"]]:
+	player_menu_box = VBoxContainer.new()
+	player_menu_box.add_theme_constant_override("separation", 4)
+	player_menu.add_child(player_menu_box)
+	player_menu_title = Label.new()
+	player_menu_title.name = "Title"
+	player_menu_box.add_child(player_menu_title)
+	_fill_player_menu("main")
+
+## Swap the menu buttons between the main actions and the report
+## reason picker, in place, so touch targets stay big and the panel
+## never moves under the player's finger.
+func _fill_player_menu(mode: String) -> void:
+	player_menu_mode = mode
+	for child in player_menu_box.get_children():
+		if child != player_menu_title:
+			player_menu_box.remove_child(child)
+			child.queue_free()
+	player_menu_title.text = ("Report %s" % player_menu_name) if mode == "report" else player_menu_name
+	for entry in (PLAYER_MENU_REPORT if mode == "report" else PLAYER_MENU_MAIN):
 		var b := Button.new()
 		b.text = entry[0]
 		b.custom_minimum_size = Vector2(190, 40)
 		var action: String = entry[1]
 		b.pressed.connect(func(): _on_player_action(action))
-		v.add_child(b)
+		player_menu_box.add_child(b)
 
 func _build_invite_popup() -> void:
 	invite_popup = PanelContainer.new()
@@ -225,14 +246,26 @@ func _build_invite_popup() -> void:
 ## the pointer, clamped on screen. Big buttons for touch.
 func show_player_menu(player_name: String, at: Vector2) -> void:
 	player_menu_name = player_name
-	(player_menu.get_child(0).get_child(0) as Label).text = player_name
+	_fill_player_menu("main")
 	var view := root.get_viewport_rect().size
-	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 260.0)))
+	# Main menu is 7 buttons + title (~340px); clamp so it stays on screen.
+	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 340.0)))
 	player_menu.visible = true
 
 func _on_player_action(action: String) -> void:
+	if player_menu_name.is_empty():
+		player_menu.visible = false
+		return
+	# Report... / Back only swap the picker in place; nothing is sent
+	# until a reason button is picked.
+	if action == "report":
+		_fill_player_menu("report")
+		return
+	if action == "back":
+		_fill_player_menu("main")
+		return
 	player_menu.visible = false
-	if action == "close" or player_menu_name.is_empty():
+	if action == "close":
 		return
 	if action == "whisper":
 		prefill("/w %s " % player_menu_name)

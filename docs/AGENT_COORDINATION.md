@@ -4568,3 +4568,18 @@ id with handle riding along (offline fallback intact). Files:
 scripts/world_chat_ui.gd, scripts/world_presence.gd,
 tools/chat_dock_smoke.gd, coordination. Assets/story/placement/
 QA untouched; no server change.
+MP result: player-menu report entry landed. Click/tap menu gains
+Report... opening an in-place reason picker (Spam/Harassment/
+Abuse/Other + Back, same vocabulary as /report + server gate);
+nothing sends until a reason is picked, Back/reopen reset to main
+actions, menu clamp raised for the 7th button. Reason pick sends
+the existing chat_report packet addressed by picked peer id
+(duplicate-name safe) with handle riding along, so a target who
+logs off mid-menu still hits the offline-report fallback; invalid
+reason strings from the UI layer are dropped client-side, server
+gate unchanged. No server change. Chat dock smoke 53/0 (14 new
+checks), server report suites 28/0, selftest 662/0/0 SCRIPT ERROR
+(isolated HOME; shared-HOME run had 2 save/load fails from lane
+contention). Multi ~81% merged-not-live (no deploy; Render Dec 18
+build, schemas 012-015 + two-browser still owed). Next: two-browser
+post-deploy; player-menu mute/ignore entries (same picker pattern).
