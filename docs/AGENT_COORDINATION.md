@@ -2355,3 +2355,37 @@ Replayed defeat still dedupes; gather minute bucket untouched
 Next MP: title/away nameplate AOI gate (instance-wide broadcast
 today, audit 2026-12-21) or durable report evidence; two-browser/
 schemas 012-015 prod still owed.
+## Ember assets claim 2026-12-21 (ember/foundry-willowmere-b4-20261221)
+Interior queue: willowmere_interiors_b4 — 12 NEW props, 2 each
+in willow_reedmarket, willow_archive, willow_row_reed,
+willow_row_heron, willow_quay_hut, willow_sedge_kiosk (north
+side-wall segments x=+-5.15, z=-3.3, yaw +-PI/2, scale 0.75;
+archive low north corners x=+-4.95, z=-3.95, scale 0.62 clearing
+archive shelves/globe; reedmarket west prop mid-west floor
+clearing inn beds), each distinct by keeper/trade; distinct
+from willowmere b1/b2/b3 and code furniture.
+Files: tools/build_willowmere_interiors_b4.py,
+art/models/willowmere_interiors_b4/,
+scripts/willowmere_b4_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement thin-rooms-b12 + story wave56 + QA frozen
+untouched.
+Ember assets 2026-12-21 result: willowmere_interiors_b4 built+
+placed, 2 keeper-trade props each on the north side-wall
+segments of willow_reedmarket/willow_row_reed/willow_row_heron/
+willow_quay_hut/willow_sedge_kiosk (archive low north corners
+clearing shelves/globe; reedmarket boot rack mid-west floor
+clearing inn beds) — each room distinct by keeper/trade,
+distinct from willowmere b1+b2+b3+code furniture layers.
+Smoke willowmere_b4 435/0, selftest 652/0. Avg 23.4KB/432 tris.
++2 draws/room streamed, no lights. Next interior slice: next
+thin region / observatory+posthouse second pass; do not
+re-dress these rooms' claimed spots without checking PLAN.
+Assets result: willowmere b4 recovered after main moved
+#591->#603 (PR #593 conflicting, no live lane): rebased,
+coordination additions-only, ledger = main + kit 1049 avg
+40927B/813 (ratchet holds, smoke files 648). Placement
+smoke 435/0, selftest 654/0/0 SCRIPT ERROR (first run
+653/1 "original look can be restored" flake, clean rerun).
+Next assets: sunleaf/reeve kit or Cloudgrove trio second
+pass (check b5/b6 + thin b14 claims first).

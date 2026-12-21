@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 41130,
-  "kit_avg_tris_max": 817,
-  "kit_glb_count_min": 1037,
+  "kit_avg_bytes_max": 40927,
+  "kit_avg_tris_max": 813,
+  "kit_glb_count_min": 1049,
   "smoke_file_count_min": 647,
-  "total_glb_count_min": 1647
+  "total_glb_count_min": 1659
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1307,6 +1307,13 @@
    "improved": "Flower prim cut: flowers_{pink,blue,gold} 7->5 heads in tools/build_scenery.py (350->250 tris/instance, -100; skipped heads' rnd calls burned so surviving heads are an exact subset and later models' rnd stream is unchanged - verified: original-script rebuild leaves flower GLBs byte-identical and post-flower model drift is pre-existing, those GLBs not recommitted). Runtime --shot orchard prims 371260->333712 (-37548, orchard 330 authored + neighbouring Chimecross flowers in frame), under the 350k visible_tris_desktop budget; 3 reps identical. Lite orchard prims 161998 ceiling -> 143226 actual. Ceilings orchard_prims_max 371566->334018, orchard_lite_prims_max 161998->143532 (actual + 306). Flower tris locked ==250 in vertex_color_material_smoke (was <=500). Draws unchanged by construction (same instances/surfaces); orchard draws 374 vs 365 ceiling is pre-existing drift (372 at #595), not raised. Audit-ranked next: Lite 52m sweep fix (flat assign raises tight 28/32/36/40 ranges and pre-stamps un-ranged pieces 52, blocking join_kit_landmarks range==58 eligibility on Lite; fix is minf guard + clamp after join, both main.gd and region_stream.gd copies), flora patch cells 24->12m (draw-ceiling risk), roots/village prims still over 350k.",
    "lowest_dimension": "Lite draw calls 247-330 vs 200 budget; desktop prims over 350k at roots/village (orchard now under)",
    "metrics": "orchard prims 333712 vs ceiling 334018, lite 143226 vs 143532; flower 250 tris locked"
+  },
+  {
+   "date": "2026-12-21",
+   "improved": "Willowmere interiors batch 4: 12 lean keeper-trade props (avg 23.4KB/432 tris, max 31.5KB/612) built+placed on north side-wall segments (archive north corners, reedmarket boot rack mid-west floor), 2 each in willow_reedmarket/willow_archive/willow_row_reed/willow_row_heron/willow_quay_hut/willow_sedge_kiosk, distinct from willowmere b1+b2+b3+code furniture layers; placement smoke 435/0; kit avg maxima tightened 41130->40927B, 817->813 tris.",
+   "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
+   "metrics": "1049 kit GLBs avg 40927B/813 tris, 1659 total, colour 0, placement 100%, smoke files 647",
+   "wave": "ember/foundry-willowmere-b4-20261221"
   }
  ],
  "main_at_seed": "cba07ca",
