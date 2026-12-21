@@ -1691,3 +1691,12 @@ client dispatch in scripts/world_presence.gd is HUD #543-claimed, so
 client wiring follows after #543. Files: world_economy_repository,
 world_economy_controller, world_presence.js flag, new commission
 tests, M33 acceptance doc, coordination. Story/assets/HUD untouched.
+MP 2026-12-21 result: commissions server slice — settleCommission +
+commissionQuote (repository), commission session (controller,
+commission_open/accept/terms/confirm/cancel), commission_v1 flag.
+Requester pays mats+recipe coins+fee, crafter compatible+known,
+output/learning to requester, fee+training to crafter, base workshop
+only, decline rests pair. New test/world_commission 4/4. Client
+wiring next after HUD #543 (world_presence.gd claimed). Next MP:
+commission client panel post-#543; invite anti-grief completion
+(friend-meet/guild decline); mail per-sender cap; two-browser/schemas.
