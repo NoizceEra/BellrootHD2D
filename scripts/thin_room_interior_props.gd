@@ -163,6 +163,18 @@ extends RefCounted
 ## vault a flood mark pole + shell chime curtain on the side
 ## walls, Mallow's lodge a tide bell frame + mooring rope stand
 ## north. Bespoke/b3/thin pairs, resident, grate and spots clear.
+## Batch 17 (2026-12-21) second pass for the Lebellia b4 trio +
+## lodge_marsh (6-GLB tier) + bellkeeper_cottage/sunleaf_tailor
+## (batch-8 companions; guild done via assets b7, academy/
+## scriptorium assets b8): Hearthroot Inn gains a reedpipe music
+## stand NW + waiting bench with mugs east-south, Charter Hall a
+## clerk's stamp table west + queue rope lantern east, Rootsong
+## an ink-quill side table west + reading bench east, Reedmarsh
+## Lodge a heron feather screen + lily lantern stand north,
+## Bellkeeper Cottage a Chorling cushion nest west-south +
+## picture book stand east (north wall still reserved for player
+## furnishing), Sunleaf a tide-thread rack west + shawl frame
+## east. Bespoke/thin pairs, host discs and spots clear.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -535,6 +547,30 @@ const PLAN2 := {
 	"tideglass_lodge": [
 		["willowmere_interiors_b2", "quay_tide_bell_frame", -1.7, -3.85, 0.0, 0.75, Vector3(1.55, 1, 1.05)],
 		["willowmere_interiors_b2", "quay_mooring_rope_coil_stand", 2.3, -3.85, 0.0, 0.75, Vector3(1.5, 1, 1.1)],
+	],
+	"lebellia_hearth": [
+		["chimecross_interiors_b2", "inn_reedpipe_music_stand", -3.6, -3.85, 0.0, 0.75, Vector3(1.45, 1, 1.25)],
+		["lebellia_charter", "waiting_bench_mugs", 5.15, 2.7, -PI / 2.0, 0.6, Vector3(0.9, 1, 1.9)],
+	],
+	"lebellia_guildhall": [
+		["lebellia_charter", "clerks_stamp_table", -5.15, -0.2, PI / 2.0, 0.7, Vector3(1.25, 1, 1.65)],
+		["lebellia_charter", "queue_rope_posts_lantern", 5.15, 1.6, -PI / 2.0, 0.62, Vector3(0.85, 1, 1.9)],
+	],
+	"lebellia_archive": [
+		["lebellia_archive", "ink_quill_side_table", -5.15, 0.6, PI / 2.0, 0.75, Vector3(1.0, 1, 1.1)],
+		["lebellia_archive", "reading_bench_cushions", 5.15, -0.6, -PI / 2.0, 0.6, Vector3(1.1, 1, 1.9)],
+	],
+	"lodge_marsh": [
+		["willowmere_interiors", "heron_feather_screen", -3.6, -3.85, 0.0, 0.62, Vector3(1.95, 1, 0.8)],
+		["willowmere_interiors", "lily_lantern_stand", 3.6, -3.85, 0.0, 0.75, Vector3(1.25, 1, 0.9)],
+	],
+	"bellkeeper_cottage": [
+		["chimecross_interiors", "chorling_cushion_nest", -5.15, 1.8, PI / 2.0, 0.7, Vector3(1.4, 1, 1.5)],
+		["chimecross_interiors", "picture_book_stand", 5.15, -1.2, -PI / 2.0, 0.7, Vector3(1.2, 1, 1.5)],
+	],
+	"sunleaf_tailor": [
+		["hinterland_interiors", "moonreed_tide_thread_rack", -5.15, 1.6, PI / 2.0, 0.7, Vector3(1.0, 1, 1.6)],
+		["wardrobe", "shawl_frame", 5.15, 2.4, -PI / 2.0, 0.7, Vector3(1.35, 1, 1.35)],
 	],
 }
 
