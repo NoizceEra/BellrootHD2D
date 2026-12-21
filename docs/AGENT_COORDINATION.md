@@ -3302,3 +3302,16 @@ Placed 100%. Interior audit: 73 PLAN rooms + 30 second-pass;
 next PLAN2 grouping from the remaining 43 PLAN rooms.
 Next placement: perf slice (interiors alternate done),
 streamed-region kit-landmark join audit-ranked.
+
+## MP claim 2026-12-21 (ember/multiplayer-encounter-aoi-20261221)
+Encounter AOI + ephemeral events (audit-ranked next after #641):
+encounter state/hit/pulse/support/tactic broadcasts are
+instance-wide today (idle living-mob patrol = 5Hz x3 to every
+active peer; hit events critical-class, can terminate slow far
+clients). Gate audience by distance to encounter pos with
+28/34u hysteresis (presence convention), entry resync in the
+1s update, hit/pulse/support/tactic (+living_ twins) become
+ephemeral in transport; encounter_state stays critical,
+onJoin snapshot unconditional. Files: multiplayer/server/
+world_encounter.js, world_transport.js, server tests,
+coordination. Story/assets/placement/QA untouched.
