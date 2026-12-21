@@ -2271,3 +2271,21 @@ art/models/lebellia_civic_interiors_b6/,
 scripts/lebellia_civic_b6_props.gd, one hook line in
 scripts/interiors.gd, placement smoke/rooms shot, kit doc,
 ledger. Willowmere b4 (#593) + story wave58 untouched.
+lebellia_civic_interiors_b6 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 21.9KB/410 tris, max
+33.1KB/640), 6 keeper-trade props each in lebellia_observatory
+(Surveyor Vesper: charter route cord board, lens cleaning
+bench, survey chain reel rack, star-fixing slate stand,
+rumor-checking ledger desk, lower survey marker crate) and
+lebellia_posthouse (Postkeeper Lint: uncharted-letter blank
+shelf, wax seal warming stand, traveler bundle tie rack,
+road-home parcel cradle, returned-letter reading desk,
+dispatch bell rope stand), north/mid side walls (posthouse
+north z=-2.95 clearing pigeonholes) + south entry flanks;
+docs/LEBELLIA_CIVIC_INTERIORS_B6_KIT.md. Placement smoke
+432/0 (incl. interiors hook source-lock), Inside 83/83,
++6 draws/room, none outdoors. Ledger: kit GLBs 1037->1049,
+total 1647->1659, smoke files 647->648, kit avg maxima
+41130->40910B / 817->812 tris. Next interior slice: audit
+thinnest rooms again (all capital civic rooms now have a
+bespoke kit).

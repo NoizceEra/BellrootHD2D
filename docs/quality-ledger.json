@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 41130,
-  "kit_avg_tris_max": 817,
-  "kit_glb_count_min": 1037,
-  "smoke_file_count_min": 647,
-  "total_glb_count_min": 1647
+  "kit_avg_bytes_max": 40910,
+  "kit_avg_tris_max": 812,
+  "kit_glb_count_min": 1049,
+  "smoke_file_count_min": 648,
+  "total_glb_count_min": 1659
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1307,6 +1307,13 @@
    "improved": "Flower prim cut: flowers_{pink,blue,gold} 7->5 heads in tools/build_scenery.py (350->250 tris/instance, -100; skipped heads' rnd calls burned so surviving heads are an exact subset and later models' rnd stream is unchanged - verified: original-script rebuild leaves flower GLBs byte-identical and post-flower model drift is pre-existing, those GLBs not recommitted). Runtime --shot orchard prims 371260->333712 (-37548, orchard 330 authored + neighbouring Chimecross flowers in frame), under the 350k visible_tris_desktop budget; 3 reps identical. Lite orchard prims 161998 ceiling -> 143226 actual. Ceilings orchard_prims_max 371566->334018, orchard_lite_prims_max 161998->143532 (actual + 306). Flower tris locked ==250 in vertex_color_material_smoke (was <=500). Draws unchanged by construction (same instances/surfaces); orchard draws 374 vs 365 ceiling is pre-existing drift (372 at #595), not raised. Audit-ranked next: Lite 52m sweep fix (flat assign raises tight 28/32/36/40 ranges and pre-stamps un-ranged pieces 52, blocking join_kit_landmarks range==58 eligibility on Lite; fix is minf guard + clamp after join, both main.gd and region_stream.gd copies), flora patch cells 24->12m (draw-ceiling risk), roots/village prims still over 350k.",
    "lowest_dimension": "Lite draw calls 247-330 vs 200 budget; desktop prims over 350k at roots/village (orchard now under)",
    "metrics": "orchard prims 333712 vs ceiling 334018, lite 143226 vs 143532; flower 250 tris locked"
+  },
+  {
+   "date": "2026-12-21",
+   "improved": "Lebellia civic interiors batch 6: 12 lean keeper-trade props (avg 21.9KB/410 tris, max 33.1KB/640) built+placed, 6 each in lebellia_observatory (Surveyor Vesper) and lebellia_posthouse (Postkeeper Lint), the two capital civic rooms with no bespoke kit yet, on north/mid side-wall segments (posthouse north pair nudged to z=-2.95 clearing pigeonholes) and south entry flanks, distinct from thin-room pair+code furniture; placement smoke 432/0 (incl. interiors hook source-lock); kit avg maxima tightened 41130->40910B, 817->812 tris.",
+   "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
+   "metrics": "1049 kit GLBs avg 40910B/812 tris, 1659 total, colour 0, placement 100%, smoke files 648",
+   "wave": "ember/foundry-lebellia-civic-b6-20261221"
   }
  ],
  "main_at_seed": "cba07ca",
