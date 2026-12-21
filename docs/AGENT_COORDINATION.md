@@ -1923,3 +1923,9 @@ Wave 54: open-sky thirty-second (+2 plains/+3 windgrass neighbours,
 scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
 chain/journal/prior-wave smokes, new wave54 smoke. Assets/
 placement/QA/MP untouched.
+Story wave 54 result: open-sky thirty-second 279->288 (+2 plains/
++3 windgrass), hinterland sixteenth 135->144 (eighth-ask doors),
+journal/chain 1201->1219. Smokes wave54 1626/0, chain 54020/0
+errands=1219, journal 13471/0, regressions 27/30/33-53 green,
+selftest 650 PASS failures 0. Next story slice: wave 55 open-sky
+thirty-third (+3 plains/+4 windgrass) + core/keepers sixteenth.
