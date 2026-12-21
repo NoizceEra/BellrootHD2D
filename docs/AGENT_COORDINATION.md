@@ -2154,3 +2154,14 @@ mesh 7->5 heads (-33k, orchard under 350k budget), flora
 patch cells 24->12m (draw-ceiling risk), Lite 52m sweep fix
 (assigns flat 52 not min(); raises tight Lite ranges and
 blocks join_kit_landmarks range==58 eligibility).
+## Story claim 2026-12-21 06:31 MST (ember/story-wave57-opensky35-core17-20261221)
+Wave 57: open-sky thirty-fifth (+2 plains/+2 windgrass home-side
+next offset, 306->315, none repeats thirty-fourth door, targets
+once) + core/keepers seventeenth asks (Items quests 238->246,
+chain-gated on each giver's sixteenth from wave 55),
+journal/chain 1246->1255 (core Items quests are Story-tab,
+outside journal ledger; journal grows by 9 open-sky).
+Files: scripts/ch5_open_sky_neighbours.gd, scripts/items.gd,
+scripts/tests.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave57 smoke.
+Assets/QA/MP/placement untouched.
