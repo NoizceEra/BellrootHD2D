@@ -24,13 +24,22 @@ extends RefCounted
 ## for labels/sprites. On Lite, landmark labels stamp 40+4 and
 ## authored ranges clamp to 40+4 via minf; tight authored ranges
 ## and keep_far_label are untouched, desktop is unchanged.
+## QA 2026-12-21 Lite draw drift: the #657 Lite draw ceilings were
+## pre-rebase actuals — merged #657 itself measures village 227 /
+## roots 248 / fogwood 234 vs ceilings 223/244/230, and HEAD is
+## 227/247/234, so the breach is not new content. The fixed camera
+## shows ground ~22 m north / ~18 m half-width, and the largest
+## label text is 0.49 m: past ~32 m a label is off-screen or
+## unreadable, so Lite labels (landmark, plate and authored clamp)
+## now cap at 32+4 instead of 40+4 (SpriteCull Lite cap likewise).
+## Desktop unchanged.
 
 const Lite := preload("res://scripts/lite.gd")
 
 const LANDMARK_HEIGHT := 0.34
 const LANDMARK_RANGE := 58.0
 const LANDMARK_MARGIN := 6.0
-const LITE_RANGE := 40.0
+const LITE_RANGE := 32.0
 const LITE_MARGIN := 4.0
 const PLATE_RANGE := 40.0
 const PLATE_MARGIN := 4.0
@@ -70,8 +79,10 @@ static func sweep(root: Node, lite_override: int = -1) -> Dictionary:
 			label.visibility_range_end_margin = \
 				LITE_MARGIN if lite else LANDMARK_MARGIN
 		else:
-			label.visibility_range_end = PLATE_RANGE
-			label.visibility_range_end_margin = PLATE_MARGIN
+			label.visibility_range_end = \
+				LITE_RANGE if lite else PLATE_RANGE
+			label.visibility_range_end_margin = \
+				LITE_MARGIN if lite else PLATE_MARGIN
 		ranged += 1
 	return {"seen": seen, "ranged": ranged, "clamped": clamped,
 		"exempt": exempt}

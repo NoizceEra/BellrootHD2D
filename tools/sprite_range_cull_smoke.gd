@@ -7,8 +7,8 @@ extends SceneTree
 ## nameplates / town quest marks submitting draws for no glyphs
 ## (9/4 empty plates in-frustum at orchard/roots).
 ## After: SpriteCull.sweep (main after game setup + region_stream on
-## streamed builds) ranges un-authored sprites 58+6 (40+4 Lite)
-## and, QA 2026-12-21, clamps authored 58+6 sprites to 40+4 on
+## streamed builds) ranges un-authored sprites 58+6 (32+4 Lite)
+## and, QA 2026-12-21, clamps authored 58+6 sprites to 32+4 on
 ## Lite (gardener/merchant/resident/murmur drew to 64 m); synthetic
 ## probes force both branches, census follows Lite.on(),
 ## chorlings use the 24 m enemy shadow profile, and plates/marks are
@@ -87,17 +87,17 @@ func _run() -> void:
 		"desktop authored 58+6 untouched")
 	var again: Dictionary = SpriteCull.sweep(host, 0)
 	check(int(again.ranged) == 0, "second sweep is a no-op")
-	# Lite branch: plain/anim/nested + authored 58+6 clamp to 40+4,
+	# Lite branch: plain/anim/nested + authored 58+6 clamp to 32+4,
 	# tight authored and both exemptions untouched.
 	var lite_result: Dictionary = SpriteCull.sweep(host, 1)
 	check(int(lite_result.clamped) == 4,
 		"lite sweep clamps 4 sprites, got %s" % lite_result.clamped)
-	check(plain.visibility_range_end == 40.0
+	check(plain.visibility_range_end == 32.0
 		and plain.visibility_range_end_margin == 4.0,
-		"lite plain sprite clamps 40+4")
-	check(authored_far.visibility_range_end == 40.0
+		"lite plain sprite clamps 32+4")
+	check(authored_far.visibility_range_end == 32.0
 		and authored_far.visibility_range_end_margin == 4.0,
-		"lite authored 58+6 clamps 40+4")
+		"lite authored 58+6 clamps 32+4")
 	check(authored.visibility_range_end == 9.0
 		and authored.visibility_range_end_margin == 1.5,
 		"lite tight authored range untouched")
@@ -171,10 +171,10 @@ func _run() -> void:
 				and str(parent.get_script().resource_path).ends_with("pixelfx.gd")
 			if not transient and not s.has_meta("keep_far_sprite") \
 					and s.visibility_range_end \
-						+ s.visibility_range_end_margin > 44.001:
+						+ s.visibility_range_end_margin > 36.001:
 				over_lite_cap += 1
 		check(over_lite_cap == 0,
-			"lite no sprite past 40+4 cap, got %d" % over_lite_cap)
+			"lite no sprite past 32+4 cap, got %d" % over_lite_cap)
 
 	# Empty plates/marks must not be visible (no draw for no glyphs).
 	var labels: Array = main.find_children("*", "Label3D", true, false)

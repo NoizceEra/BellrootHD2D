@@ -82,6 +82,23 @@ static func _scatter_blooms(holder: Node3D, zone: Dictionary, colors: Array, lit
     layer.multimesh = instances
     layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     layer.visibility_range_end = 28.0 if lite else 56.0
+    # QA 2026-12-21: instances carry world coordinates but the node
+    # sat at the map origin, so the visibility range was judged from
+    # (0,0,0) — blooms drew at the village/orchard/roots/fogwood
+    # spots (no instances anywhere near) and never in their own zone
+    # (x110-290, always past the range). Recentre on the zone and
+    # stamp the zone-rect AABB so range/frustum culling judge the
+    # layer where its instances actually are. Instance world
+    # positions are unchanged (transforms shift by -centre).
+    var centre := anchor + Vector3(Zones.WIDTH * 0.5, 0.0, Zones.DEPTH * 0.5)
+    for i in count:
+        var t := instances.get_instance_transform(i)
+        t.origin -= centre
+        instances.set_instance_transform(i, t)
+    layer.position = centre
+    layer.custom_aabb = AABB(
+        Vector3(-Zones.WIDTH * 0.5, -1.0, -Zones.DEPTH * 0.5),
+        Vector3(Zones.WIDTH, 2.0, Zones.DEPTH))
     holder.add_child(layer)
 
 static func _stone_material(color: Color) -> StandardMaterial3D:
@@ -142,6 +159,19 @@ static func build(host: Node3D, lite: bool) -> void:
         meadow.multimesh = mm
         meadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         meadow.visibility_range_end = 36.0 if lite else 80.0
+        # QA 2026-12-21: same origin bug as MeadowBlooms above —
+        # world-coordinate instances under a node at (0,0,0) drew at
+        # every core spot and never in-zone. Recentre on the zone
+        # with a zone-rect AABB; instance world positions unchanged.
+        var centre := anchor + Vector3(Zones.WIDTH * 0.5, 0.0, Zones.DEPTH * 0.5)
+        for i in count:
+            var t := mm.get_instance_transform(i)
+            t.origin -= centre
+            mm.set_instance_transform(i, t)
+        meadow.position = centre
+        meadow.custom_aabb = AABB(
+            Vector3(-Zones.WIDTH * 0.5, -1.0, -Zones.DEPTH * 0.5),
+            Vector3(Zones.WIDTH, 2.0, Zones.DEPTH))
         holder.add_child(meadow)
         _scatter_blooms(holder, zone, colors, lite, seed)
         _details(holder, zone, lite)
