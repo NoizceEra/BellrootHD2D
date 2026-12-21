@@ -2877,3 +2877,14 @@ range0 189), selftest 656 PASS failures 0, 0 SCRIPT ERROR.
 Next placement: interiors alternate (thin PLAN2 next grouping
 guild/academy trio; assets b7 in flight — check claims), then
 CloudgroveBatch cell recentre/range-cull perf.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b17-20261221)
+Interiors alternate (queued by #627): thin-room batch 17 second
+pass — Lebellia b4 trio + lodge_marsh (queued #619/#625) +
+bellkeeper_cottage + sunleaf_tailor (batch-8 companions, guild
+done via assets b7; academy/scriptorium assets b8 in flight,
+untouched), +2 second-instance area props each (12, no new
+bytes) via PLAN2 in thin_room_interior_props.gd (PLAN2 18->24
+rooms). Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b8/QA/story/MP untouched.
