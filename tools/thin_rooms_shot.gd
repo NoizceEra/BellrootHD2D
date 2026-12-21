@@ -1,5 +1,5 @@
 extends SceneTree
-## QA shot: thin-room enrichment batches 1-11 (64 rooms) with
+## QA shot: thin-room enrichment batches 1-12 (70 rooms) with
 ## enrichment props (plus each room's existing bespoke prop).
 ## Run: godot --path . --script res://tools/thin_rooms_shot.gd -- <out.png>
 const Props := preload("res://scripts/thin_room_interior_props.gd")
@@ -69,6 +69,12 @@ const EXISTING := {
 	"cloudgrove_windwright_exchange": ["cloudgrove_interiors_b2", "reeve_skyway_toll_desk", 0.0, -2.8, 0.0, 0.9],
 	"cloudgrove_wind_festival": ["cloudgrove_wave2", "wind_chime_cluster", -4.0, -2.8, 0.0, 1.15],
 	"cloudgrove_celestial_harbor": ["cloudgrove_wave2", "rope_crate_stack", -4.0, -2.8, 0.0, 1.0],
+	"cloudgrove_aerie_commons": ["cloudgrove_interiors_b2", "guild_meeting_perch_ring", 0.0, -2.8, 0.0, 0.7],
+	"cloudgrove_hanging_gardens": ["cloudgrove_wave2", "hanging_planter", -4.0, -2.8, 0.0, 1.15],
+	"cloudgrove_skyroot_archive": ["hinterland_interiors_b2", "nimbus_upside_down_map_board", 0.0, -2.8, 0.0, 0.9],
+	"cloudgrove_convocation": ["cloudgrove_academy_interiors_b4", "academy_first_flight_slate", 0.0, -2.7, 0.0, 0.85],
+	"cloudgrove_forbidden_library": ["cloudgrove_interiors_b3", "moonweave_blue_ink_desk", 0.0, -3.0, 0.0, 0.9],
+	"cloudgrove_proving": ["hinterland_interiors_b2", "starweft_star_chart_desk", -3.0, -3.2, 0.0, 0.9],
 }
 
 func _place(world: Node3D, c: Vector3, kit: String, kind: String,
@@ -136,8 +142,8 @@ func _initialize() -> void:
 		for row in Props.PLAN[id]:
 			_place(world, c, row[0], row[1], row[2], row[3], row[4], row[5])
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 165, 154)
-	cam.look_at_from_position(cam.position, Vector3(0, 0, 53), Vector3.UP)
+	cam.position = Vector3(0, 178, 166)
+	cam.look_at_from_position(cam.position, Vector3(0, 0, 58), Vector3.UP)
 	cam.fov = 42
 	world.add_child(cam)
 	cam.current = true

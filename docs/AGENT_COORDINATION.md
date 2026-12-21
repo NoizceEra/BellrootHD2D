@@ -2013,3 +2013,17 @@ verified first. Files: scripts/thin_room_interior_props.gd,
 tools/thin_room_interior_placement_smoke.gd, thin_rooms_shot,
 coordination. Assets willowmere-b3/lebellia-b5, QA, story, MP
 untouched.
+Placement 2026-12-21 result: thin-room batch 12 — next
+Cloudgrove art-kit six +2 second-instance props each (12, no
+new bytes): aerie_commons feather post box + scholar perch,
+hanging_gardens nursery tray + dew funnel rack,
+skyroot_archive roost shelf west-south + first-flight slate
+east side (gate holds east south flank), convocation regalia
+sash stand + guild banner, forbidden_library blank-folio
+press + seal stamp desk, proving moonphase dial + orbital
+orrery on south arena edge. Smoke thin_room 3839/0, selftest
+652/0/0 SCRIPT ERROR. Thin PLAN 70/140. Inside stays 83/83.
+Next interior slice: last Cloudgrove art-kit three
+(eternal_palace/royal_aerie 8 each, grandmaster 12) — verify
+IN layouts, then thin-room audit is complete; perf slice
+after.
