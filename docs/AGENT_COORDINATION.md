@@ -2964,3 +2964,29 @@ drift +2 orchard-lite/roots/fogwood, ceilings not raised.
 Vertex 523/0 exact tri locks. Next QA: village joined-cell
 kit-landmark tri diet (four_bells/market/wren/picture_book
 avg ~1200-1400) + fogwood Lite prims; lite-join owns cells.
+## Story claim 2026-12-21 10:11 MST (ember/story-wave61-opensky39-core19-20261221)
+Wave 61: open-sky thirty-ninth asks (+3 plains/+2 windgrass
+home-side next offset, 342->351, none repeats thirty-eighth
+door, targets once) + core/keepers nineteenth asks (Items
+quests 254->262, chain-gated on each giver's eighteenth from
+wave 59), journal/chain 1300->1309. Files:
+scripts/ch5_open_sky_neighbours.gd, scripts/items.gd,
+scripts/tests.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave61 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
+Story wave 61 result: open-sky thirty-ninth 342->351
+(+3 plains/+2 windgrass home-side next offset, none
+repeats thirty-eighth door, targets once) + core/keepers
+nineteenth (Items quests 254->262, chain-gated on each
+giver's eighteenth from wave 59), journal/chain
+1300->1309. Coin ceilings consciously raised in-PR:
+errand issuance +4,419 -> 346,106 incl. start,
+Items.QUESTS +2,880 -> 63,060. Smokes wave61 1076/0,
+chain 59385/0 errands=1309 residents=97, journal
+14461/0, regressions 27/30/33-60 green, selftest
+658 PASS failures 0, 0 SCRIPT ERROR.
+Next story slice: wave 62 open-sky fortieth
+(+1 plains wrapping past own door / +3 windgrass,
+351->360) + hinterland twentieth (171->180, third
+visits to twelfth-ask doors), journal/chain
+1309->1327.
