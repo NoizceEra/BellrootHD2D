@@ -2,11 +2,11 @@
  "automated": {
   "colour_failures_max": 0,
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 41572,
-  "kit_avg_tris_max": 826,
-  "kit_glb_count_min": 1013,
-  "smoke_file_count_min": 641,
-  "total_glb_count_min": 1623
+  "kit_avg_bytes_max": 41347,
+  "kit_avg_tris_max": 822,
+  "kit_glb_count_min": 1025,
+  "smoke_file_count_min": 642,
+  "total_glb_count_min": 1635
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1273,6 +1273,13 @@
    "improved": "Print-only smoke audit (retro rule): 0 of 640 smokes print-only, but 9 failure branches exited 2 (runner SKIP = green) - fixed to quit(1) in 7 atlas + finale checkpoint + plains rollback actors; new smoke_exit_contract_smoke locks conditional/nonzero quit + failure mechanism + assertion site + no failure-as-SKIP across all 641 smokes (synthetic negative tests); cloudgrove_buildings footprint cross-check (was print-only) and activity_routes anti-vacuous floor added; squall _check now counts failures. Systems denominator proposed in coordination: Perf/QA 64/120 (25 core + 5 stretch), Assets ~102, Story ~72 - board Overall must recompute if adopted.",
    "lowest_dimension": "Perf/QA denominator now proposed 64/120; orchard/roots prims and Lite budgets unmeasured/over",
    "metrics": "641 smoke files, contract 1290/0, buildings 39/0, activity 16/16"
+  },
+  {
+   "date": "2026-12-21",
+   "improved": "Lodge interiors batch 3: 12 lean keeper-trade props (avg 22.3KB/419 tris, max 29.7KB/552) built+placed on north-wall flanks, 2 each in lodge_marsh/lodge_amber/lodge_glass/lodge_ember/lodge_star/lodge_root, distinct from lodge_interiors+b2+thin-room batch5 layers; placement smoke 475/0; kit avg maxima tightened 41572->41347B, 826->822 tris.",
+   "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
+   "metrics": "1025 kit GLBs avg 41347B/822 tris, 1635 total, colour 0, placement 100%, smoke files 642",
+   "wave": "ember/foundry-lodge-interiors-b3-20261221"
   }
  ],
  "main_at_seed": "cba07ca",
