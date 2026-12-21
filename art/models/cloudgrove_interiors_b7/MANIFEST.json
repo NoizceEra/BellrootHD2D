@@ -1,0 +1,259 @@
+{
+  "kit": "cloudgrove_interiors_b7",
+  "generator": "tools/build_cloudgrove_interiors_b7.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "guild_tether_coil_winch_stand",
+      "tris": 584,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        2.09,
+        2.088,
+        1.358
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.014,
+        -0.649
+      ],
+      "bytes": 29544,
+      "description": "Tether coil winch stand (guild)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "guild_skywrought_shear_press",
+      "tris": 573,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        1.955,
+        1.997,
+        1.284
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 28128,
+      "description": "Skywrought shear press (guild)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "guild_kite_spar_sorting_rack",
+      "tris": 412,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        2.01,
+        2.063,
+        0.954
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.013,
+        -0.32
+      ],
+      "bytes": 23572,
+      "description": "Kite spar sorting rack (guild)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "guild_rope_splice_bench",
+      "tris": 588,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        1.984,
+        1.192,
+        1.314
+      ],
+      "aabb_min_godot": [
+        -1.008,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 29784,
+      "description": "Rope splice bench (guild)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "guild_gust_gauge_test_frame",
+      "tris": 340,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        1.96,
+        2.081,
+        0.836
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.013,
+        -0.357
+      ],
+      "bytes": 17436,
+      "description": "Gust gauge test frame (guild)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "guild_apprentice_harness_stand",
+      "tris": 474,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        1.75,
+        2.0,
+        1.09
+      ],
+      "aabb_min_godot": [
+        -0.875,
+        0.0,
+        -0.36
+      ],
+      "bytes": 25284,
+      "description": "Apprentice harness stand (guild)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "lab_lens_blank_sorting_cabinet",
+      "tris": 484,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        1.8,
+        2.112,
+        1.084
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.43
+      ],
+      "bytes": 26812,
+      "description": "Lens blank sorting cabinet (cloudgrove_laboratory)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "lab_prism_angle_test_bench",
+      "tris": 356,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.837,
+        1.314
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 17592,
+      "description": "Prism angle test bench (cloudgrove_laboratory)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "lab_grinding_slurry_filter_stand",
+      "tris": 448,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        1.96,
+        1.932,
+        1.419
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.014,
+        -0.67
+      ],
+      "bytes": 21776,
+      "description": "Grinding slurry filter stand (cloudgrove_laboratory)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "lab_wind_current_smoke_tunnel",
+      "tris": 436,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.8,
+        1.164
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        0.0,
+        -0.577
+      ],
+      "bytes": 21836,
+      "description": "Wind current smoke tunnel (cloudgrove_laboratory)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "lab_missing_year_sample_case",
+      "tris": 618,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        1.848,
+        2.008,
+        1.16
+      ],
+      "aabb_min_godot": [
+        -0.924,
+        0.0,
+        -0.43
+      ],
+      "bytes": 32332,
+      "description": "Missing-year sample case (cloudgrove_laboratory)",
+      "kit": "cloudgrove_interiors_b7"
+    },
+    {
+      "id": "lab_lens_coating_kettle_stand",
+      "tris": 562,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB7Vertex"
+      ],
+      "size_m": [
+        1.855,
+        1.882,
+        1.314
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 27960,
+      "description": "Lens coating kettle stand (cloudgrove_laboratory)",
+      "kit": "cloudgrove_interiors_b7"
+    }
+  ]
+}

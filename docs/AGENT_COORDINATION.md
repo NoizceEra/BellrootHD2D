@@ -2769,6 +2769,67 @@ vertex_color 512/0 exact tri locks, selftest 656/0/0
 SCRIPT ERROR. Next QA: village world-root prim profile
 (joined-cell contents / flora patch cells), village Lite
 prims 251996 vs 180k; QA lite-join still unmerged.
+## Story claim 2026-12-21 09:31 MST (ember/story-wave60-opensky38-hinterland19-20261221)
+Wave 60: open-sky thirty-eighth asks (+2 plains/+1 windgrass
+home-side next offset, 333->342, none repeats thirty-seventh
+door, targets once) + hinterland nineteenth asks (162->171,
+third visits to eleventh-ask doors, chain-gated on each giver's
+eighteenth from wave 58), journal/chain 1282->1300. Files:
+scripts/ch5_open_sky_neighbours.gd, hinterland residents
+script, scripts/tests.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave60 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
+Story wave 60 result: open-sky thirty-eighth 333->342
+(+2 plains/+1 windgrass home-side next offset, none
+repeats thirty-seventh door, targets once) + hinterland
+nineteenth 162->171 (third visits to eleventh-ask doors,
+chain-gated on each giver's eighteenth from wave 58),
+journal/chain 1282->1300. Coin ceiling consciously
+raised in-PR: errand issuance +6,660 -> 341,687 incl.
+start. Smokes wave60 1707/0, chain 58973/0 errands=1300
+residents=97, journal 14362/0, regressions 27/30/33-59
+green, selftest 656 PASS failures 0, 0 SCRIPT ERROR.
+Next story slice: wave 61 open-sky thirty-ninth
+(+3 plains/+2 windgrass, 342->351) + core/keepers
+nineteenth (Items quests 254->262), journal/chain
+1300->1309.
+
+## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b7-20261221)
+Interior queue: cloudgrove_interiors_b7 — 12 NEW props, 6 each
+in guild (Windwrights' Guild, Zephyra) and
+cloudgrove_laboratory (Lenswright Laboratory), thinnest tier
+after b6 (6 tier GLB each; guild 0 furnish GLB, laboratory 11
+total incl. furnish — audit 2026-12-21). North flanks/corners +
+west/east wall segments, clear of banner/charter table/perch
+ring/ledger desk/thin south pair, alchemy benches/astrolabe/
+gardens/thin side pair/south b4 pair, keeper + spots.
+Files: tools/build_cloudgrove_interiors_b7.py,
+art/models/cloudgrove_interiors_b7/,
+scripts/cloudgrove_b7_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
+cloudgrove_interiors_b7 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 25.2KB/490 tris, max
+32.3KB/618), 6 keeper-trade props each in guild (Zephyra:
+tether coil winch stand, skywrought shear press, kite spar
+sorting rack, rope splice bench, gust gauge test frame,
+apprentice harness stand) and cloudgrove_laboratory (lens
+blank sorting cabinet, prism angle test bench, grinding
+slurry filter stand, wind current smoke tunnel, missing-
+year sample case, lens coating kettle stand), north
+flanks/corners + west/east wall segments;
+docs/CLOUDGROVE_INTERIORS_B7_KIT.md. Placement smoke 486/0
+(incl. interiors hook source-lock), selftest 656/0/0 SCRIPT
+ERROR, Inside 83/83, +6 draws/room, none outdoors. Next
+interior slice: scriptorium + academy (6 tier GLB) or
+Lebellia b4 trio + lodge_marsh, same tier.
+175562 + multimesh 79540, tufts 20800). Ceilings actual
++306: roots 428834->312834, orchard 334018->298462,
+fogwood 151746->132118. Smoke
+vertex_color 512/0 exact tri locks, selftest 656/0/0
+SCRIPT ERROR. Next QA: village world-root prim profile
+(joined-cell contents / flora patch cells), village Lite
+prims 251996 vs 180k; QA lite-join still unmerged.
 
 ## Placement claim 2026-12-21 (ember/placement-lebellia-festival-join-20261221)
 Perf slice (interiors alternate done #619): Lebellia festival

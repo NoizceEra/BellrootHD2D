@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 40511,
-  "kit_avg_tris_max": 804,
-  "kit_glb_count_min": 1073,
-  "smoke_file_count_min": 653,
-  "total_glb_count_min": 1683
+  "kit_avg_bytes_max": 40341,
+  "kit_avg_tris_max": 800,
+  "kit_glb_count_min": 1085,
+  "smoke_file_count_min": 655,
+  "total_glb_count_min": 1695
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1349,6 +1349,13 @@
    "lowest_dimension": "village desktop prims 377428 vs 350k budget (world-root joined/multimesh profile next), then village Lite prims",
    "metrics": "roots 312 draws/312528 prims, village 282/377428, orchard 367/298156, fogwood 289/131812",
    "wave": "ember/qa-scatter-cap-strip-20261221"
+  },
+  {
+   "date": "2026-12-21",
+   "improved": "Cloudgrove interiors b7: 12 lean keeper props built + placed, 6 each in guild (Zephyra) + cloudgrove_laboratory, thinnest tier after b6; avg 25.2KB/490 tris, max 32.3KB/618. Kit GLBs 1073->1085, total 1683->1695, smoke files 653->654, kit avg maxima 40511->40341B / 804->800 tris. Placement smoke 486/0, selftest 656/0/0 SCRIPT ERROR, Inside 83/83, +6 draws/room streamed, none outdoors.",
+   "lowest_dimension": "thinnest rooms now scriptorium/academy + Lebellia b4 trio/lodge_marsh (6 tier GLB)",
+   "metrics": "kit 1085 GLBs avg 40341B/800 tris, total 1695, smoke 654",
+   "wave": "ember/foundry-cloudgrove-b7-20261221"
   }
  ],
  "main_at_seed": "cba07ca",
