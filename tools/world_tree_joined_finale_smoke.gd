@@ -285,7 +285,7 @@ func _run() -> void:
 		if not g.load_game() or not g.underroot_route_allowed() or g.unaa_awake() or not g.deep_progress.done.is_empty() or g.player.class_id!="bow":
 			push_error("Expected an earned Bow charter checkpoint")
 			await cleanup(main)
-			quit(2)
+			quit(1)  # broken checkpoint is a failure, not a SKIP
 			return
 		print("EARNED_START level=",g.player.level," xp=",g.player.xp," gear=",g.flags.gear)
 		var items=preload("res://scripts/items.gd")

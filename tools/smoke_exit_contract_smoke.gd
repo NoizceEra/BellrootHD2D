@@ -11,11 +11,20 @@ extends SceneTree
 ##     incremented or appended, ok self-assigned with `and`, a fail()
 ##     helper, or a direct quit(1)/quit(2) fail-fast path);
 ##  3. at least one assertion site (check/expect/fail/push_error/
-##     printerr/failure increment/ok-and) so the file is not vacuous.
+##     printerr/failure increment/ok-and) so the file is not vacuous;
+##  4. no failure branch exits 2: run_smokes.py treats exit 2 as an
+##     environmental SKIP and still exits 0, so push_error followed
+##     within two lines by quit(2) masks a real failure as a skip
+##     (9 such branches fixed at adoption: 7 atlas, finale checkpoint,
+##     plains rollback actors). Genuine env gates must phrase their
+##     push_error with an ENV_GATE_PHRASES word or extend that list.
 ## Synthetic samples below prove the classifier bites print-only code
 ## and accepts each legitimate style. Run:
 ##   godot --headless --path . --script res://tools/smoke_exit_contract_smoke.gd
 const MIN_SMOKES := 641
+const ENV_GATE_PHRASES := ["missing", "required", "unset", "fixture",
+	"scratch", "qa root", "headless", "flags", "set bellroot",
+	"not set", "environment", "refusing to overwrite", "separately"]
 var passed := 0
 var failed := 0
 
@@ -59,6 +68,23 @@ func classify(text: String) -> Array[String]:
 		sites += text.count(needle)
 	if sites < 1:
 		problems.append("no assertion site (vacuous smoke)")
+	var lines := text.split("\n")
+	for i in lines.size():
+		if not lines[i].contains("quit(2)"):
+			continue
+		var ctx := ""
+		for j in range(maxi(0, i - 2), i + 1):
+			ctx += lines[j].to_lower() + "\n"
+		if not ctx.contains("push_error"):
+			continue
+		var env_gate := false
+		for phrase in ENV_GATE_PHRASES:
+			if ctx.contains(phrase):
+				env_gate = true
+		if not env_gate:
+			problems.append(
+				"failure branch quit(2) at line %d masks failure as SKIP"
+				% (i + 1))
 	return problems
 
 func _collect(dir_path: String, out: Array[String]) -> void:
@@ -93,6 +119,15 @@ func _initialize() -> void:
 	var fail_fast := "func _initialize() -> void:\n\tif 1 != 1:\n" \
 		+ "\t\tprinterr(\"FAIL\")\n\t\tquit(1)\n\tquit(0)\n"
 	check(classify(fail_fast).is_empty(), "synthetic fail-fast smoke passes")
+	# Concatenated so this file's own source does not trip rule 4.
+	var skip_masked := "func _initialize() -> void:\n\tif 1 != 1:\n" \
+		+ "\t\tpush_" + "error(\"Bad cell\")\n\t\tquit" + "(2)\n\tquit(0)\n"
+	check(not classify(skip_masked).is_empty(),
+		"synthetic failure-as-SKIP smoke is flagged")
+	var env_gate := "func _initialize() -> void:\n\tif true:\n" \
+		+ "\t\tpush_error(\"Required flags missing\")\n\t\tquit(2)\n\tquit(0)\n"
+	check(classify(env_gate).is_empty(),
+		"synthetic env-gate SKIP smoke passes")
 
 	var smokes: Array[String] = []
 	_collect("res://tools", smokes)

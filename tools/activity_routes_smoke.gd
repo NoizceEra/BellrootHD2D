@@ -11,5 +11,7 @@ func _initialize()->void:
 				push_error("unsafe "+id+" "+str(row));failures+=1
 			n+=1
 		print(id," standard=",A.records(id,false).size()," lite=",A.records(id,true).size())
+	# QA 2026-12-21: anti-vacuous floor (actual 16) so empty ROUTES/records cannot pass 0/0.
+	if n<12:push_error("ACTIVITY_ROUTES vacuous n="+str(n));failures+=1
 	print("ACTIVITY_ROUTES ",n-failures,"/",n," safe")
 	quit(0 if failures==0 else 1)

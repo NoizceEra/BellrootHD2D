@@ -1880,3 +1880,39 @@ directions and tells the source; accept re-validates the filter.
 New test/world_meet_antigrief 4/4; server 472/0/2skip, selftest
 650/0, m32 social UI smoke PASS. Next MP: mail per-sender cap;
 commission client panel; two-browser/schemas owed.
+## QA claim/result 2026-12-21 (ember/qa-smoke-exit-contract-20261221)
+Print-only smoke audit (retro rule) + systems denominator proposal.
+Files: tools/smoke_exit_contract_smoke.gd (new), 7 atlas smokes,
+world_tree_joined_finale, plains_watch_rollback,
+cloudgrove_buildings, activity_routes, squall_vfx, ledger,
+coordination. Story wave54 / MP friend-meet untouched.
+Audit: 0/640 smokes print-only (544 counter-style, 97 fail-fast,
+ok-and/fail() rest; selftest conditional quit). Real hole was
+failure-as-SKIP: run_smokes.py treats exit 2 as env SKIP and exits
+0; 9 failure branches quit(2) -> quit(1) (7 exclusive atlas bad
+cell, finale earned-checkpoint, plains rollback missing actor x2;
+scratch/env gates keep 2). New contract smoke statically locks all
+641: conditional/nonzero quit, failure mechanism, >=1 assertion
+site, no push_error->quit(2) failure branch (env gates phrase via
+ENV_GATE_PHRASES); synthetic print-only/SKIP samples prove it
+bites. Also: cloudgrove_buildings source-footprint cross-check
+(was print-only, 17 footprints vs manifest, checks 21->39),
+activity_routes anti-vacuous floor n>=12 (actual 16), squall
+_check counts failures (was only print-only helper).
+Systems denominator PROPOSAL (QA owns; retro: propose, not carry):
+Perf/QA = 25 core x4 + 5 stretch x4. Done core 15 (Fogwood/
+orchard/roots/village draws, Fogwood prims, kit weight, colour 0,
+texture budgets, smoke floor/no known-red, selftest 0, save
+hardening, export pinning, raw-load 0, C02 flip, startup proxies)
++ stretch 1 (boot phase2) = 64/120. Open core: orchard prims
+396k>350k, roots prims 429k>350k, Lite draws/prims unmeasured,
+C04.6 one-command green (this audit closes print-only part),
+C02.5 unassisted browser run, C04.3 first-visit, C04.4 UHD630,
+C04.5 devices, soak/physical QA. Assets ~102/120 (coverage ratios
+100 + LW integration stretch), Story ~72/120 (33/46 scenes equiv;
+needs recount slice). Adopting these means Overall ~98 cannot be
+held (mean ~88) - retro/board owner to adopt or amend; until then
+Assets/Story/Perf-QA rows stay labelled seed-stale.
+Next QA: frozen-spot draw/prim re-measure at HEAD (orchard/village
+ceilings sit at budget), Lite draw/prim measurement, hotpath
+median gate.
