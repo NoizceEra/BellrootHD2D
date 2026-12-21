@@ -110,7 +110,8 @@ func _init() -> void:
 		OpenSky.NINETEENTH_QUESTS, OpenSky.TWENTIETH_QUESTS,
 		OpenSky.TWENTY_FIRST_QUESTS,
 		OpenSky.TWENTY_SECOND_QUESTS,
-		OpenSky.TWENTY_THIRD_QUESTS]
+		OpenSky.TWENTY_THIRD_QUESTS,
+		OpenSky.TWENTY_FOURTH_QUESTS]
 	var os_total := 0
 	var os_pairings := {}
 	for round_quests in os_rounds:
@@ -119,7 +120,7 @@ func _init() -> void:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
 			os_pairings[pairing] = int(os_pairings.get(pairing, 0)) + 1
-	check(os_total == 207, "207 open-sky errands (198 -> 207), got %d" % os_total)
+	check(os_total == 216, "216 open-sky errands (207 -> 216), got %d" % os_total)
 	# Every possible door was visited long ago (72 pairings);
 	# twenty-second is a home-side revisit round.
 	check(os_pairings.size() == 72,
@@ -325,10 +326,11 @@ func _init() -> void:
 			"hinterland eleventh complete on return: " + room)
 		check(hl_flags.coins == coins_before + int(quest.coins),
 			"hinterland eleventh coins once: " + room)
-		check(Hinterland.converse(game, room)
-			and hl_flags.coins == coins_before + int(quest.coins)
-			and game.spoken.contains(str(quest.done)),
-			"hinterland eleventh exactly-once, done line: " + room)
+		# No again-talk here: it would accept the twelfth ask
+		# (wave 46) and shadow a later eleventh target talk.
+		check(Hinterland.eleventh_state(hl_flags, room) == "complete"
+			and hl_flags.coins == coins_before + int(quest.coins),
+			"hinterland eleventh exactly-once: " + room)
 	check(hl_flags.keys() == hl_keys, "hinterland eleventh: no new save fields")
 	for key in hl_flags.chests:
 		check(typeof(key) == TYPE_STRING,
@@ -430,8 +432,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1093,
-		"journal total 1093 (1084 -> 1093), got %d" % totals.total)
+	check(totals.total == 1111,
+		"journal total 1111 (1093 -> 1111), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	var ac_rows := 0
@@ -442,8 +444,8 @@ func _init() -> void:
 			hl_rows += 1
 		if row.family == "accord_annex_vault":
 			ac_rows += 1
-	check(os_rows == 207, "journal open-sky rows 207, got %d" % os_rows)
-	check(hl_rows == 99, "journal hinterland rows 99, got %d" % hl_rows)
+	check(os_rows == 216, "journal open-sky rows 216, got %d" % os_rows)
+	check(hl_rows == 108, "journal hinterland rows 108, got %d" % hl_rows)
 	check(ac_rows == 72, "journal accord rows 72, got %d" % ac_rows)
 
 	check(OpenSky.twenty_second_state({}, "no_such_quest") == "",
