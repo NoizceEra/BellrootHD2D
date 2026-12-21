@@ -1739,3 +1739,17 @@ south-wall entry flanks, no new bytes. Assets cloudgrove b5
 rooms (aether/starweft/nimbus/perch/kitefen/zephyr), QA
 startup, HUD #543 untouched. Files: thin_room_interior_props,
 thin-room smoke/shot, coordination.
+Placement 2026-12-21 result: thin-room batch 9 — reeve
+(visitor cloak rack + ledger sorting desk, north wall) and
+five bark caverns +2 second-instance area props each on
+south-wall entry flanks (seedroot seed sorting/tally,
+starweft_crypt star chart/lens cradle, shellsong_grotto
+listening shells/tablet shelf, bramble_archive tool wall/
+offering shelf, wickbun bark perch/moss cradle). 12 props,
+no new bytes, streamed +2 draws/room, no lights; bark cache/
+ecology/gather/foes/exits and reeve cot/table/toll desk/
+board/cabinet/lantern/perch clear. Smoke thin_room 2819/0.
+Inside stays 83/83 uniquely dressed; thin PLAN 51 rooms/102
+props. Next interior slice: remaining bark four
+(starweft_orrery/starpip_nest/shellsong_cistern/inknewt_nest,
+same south-flank pattern), then academy trio side walls.

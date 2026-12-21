@@ -91,6 +91,18 @@ extends RefCounted
 ## Interiors._room, so props stream with their room: +2 draw
 ## calls per room, none outdoors. Shared vertex-colour material,
 ## shadow off, no new lights (C04.7/C04.8).
+## Batch 9 (2026-12-21) does the same for Reeve's Cottage
+## (5 bespoke GLBs; north wall centre-east free) and five bark
+## caverns (0 GLBs, procedural art only; south-wall entry
+## flanks are the one band clear of cache, ecology columns,
+## gather spots, foes and bark exits): the skyway office gains
+## a ledger sorting desk + visitor cloak rack, Seedroot Burrow
+## seed sorting table + seed tally board, Starweft Echo Vault
+## star chart desk + lens cradle, Shellsong Flood Grotto
+## listening shells + tablet shelf, Bramble Memory Archive
+## keeper tool wall + offering shelf, Wickbun Sanctuary bark
+## perch + moss cradle (open, never boxed). Each cavern reads
+## as the place above it.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -274,6 +286,30 @@ const PLAN := {
 	"sunleaf_tailor": [
 		["hinterland_interiors", "moonreed_loom_frame", -4.6, -3.85, 0.0, 0.8, Vector3(2.2, 1, 1.1)],
 		["wardrobe", "hat_stand_wide_brim", 4.6, -3.8, 0.0, 0.8, Vector3(1.5, 1, 1.5)],
+	],
+	"reeve": [
+		["wardrobe", "cloak_rack_bell_trim", -0.6, -3.75, 0.0, 0.75, Vector3(1.5, 1, 1.5)],
+		["cloudgrove_interiors_b3", "driftglass_ledger_sorting_desk", 2.4, -3.8, 0.0, 0.8, Vector3(1.8, 1, 1.4)],
+	],
+	"seedroot_burrow": [
+		["hinterland_interiors", "clover_seed_sorting_table", -2.45, 3.85, 0.0, 0.8, Vector3(1.9, 1, 1.4)],
+		["hinterland_interiors", "bramble_seed_tally_board", 2.45, 3.85, 0.0, 0.8, Vector3(2.1, 1, 1.1)],
+	],
+	"starweft_crypt": [
+		["hinterland_interiors_b2", "starweft_star_chart_desk", -2.45, 3.85, 0.0, 0.8, Vector3(1.6, 1, 1.2)],
+		["hinterland_interiors_b2", "starweft_lens_cradle", 2.45, 3.85, 0.0, 0.8, Vector3(1.5, 1, 1.1)],
+	],
+	"shellsong_grotto": [
+		["hinterland_interiors", "shellsong_listening_shells", -2.45, 3.85, 0.0, 0.8, Vector3(1.9, 1, 1.4)],
+		["hinterland_interiors", "shellsong_tablet_shelf", 2.45, 3.85, 0.0, 0.8, Vector3(1.8, 1, 1.5)],
+	],
+	"bramble_archive": [
+		["hinterland_interiors", "bramble_keeper_tool_wall", -2.45, 3.85, 0.0, 0.75, Vector3(2.0, 1, 1.1)],
+		["hinterland_interiors", "oldroot_offering_shelf", 2.45, 3.85, 0.0, 0.8, Vector3(1.8, 1, 1.2)],
+	],
+	"wickbun_nest": [
+		["hinterland_interiors_b3", "bramble_wickbun_bark_perch", -2.45, 3.85, 0.0, 0.8, Vector3(1.8, 1, 1.3)],
+		["chorling_habitats", "mossbell_moss_cradle", 2.45, 3.7, 0.0, 0.8, Vector3(1.6, 1, 1.6)],
 	],
 }
 
