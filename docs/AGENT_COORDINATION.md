@@ -2281,6 +2281,7 @@ ERROR. No new bytes/draws; ~4 batches out of PSSM splits.
 Next placement: streamed-region kit-landmark join or
 Underroot prim join (audit-ranked, medium risk); interiors
 alternate per mandate.
+
 ## MP claim 2026-12-21 (ember/multiplayer-report-hardening-20261221)
 Report-flow hardening (queued next MP slice): shared server-wide
 report store injected like lfgBoard/worldHistory (was per-instance),
@@ -2310,3 +2311,30 @@ New test world_report_hardening 7/7, server 482/0/2skip,
 selftest 654/0/0 SCRIPT ERROR. Multi ~77% merged-not-live. Next MP: durable report
 evidence spec (schema-gated, owner/prod decision) or nearby/party
 context retention decision; two-browser/schemas still owed.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b14-20261221)
+Interiors alternate (last placement was perf #602): thin-room
+batch 14, second pass on the thinnest 5-GLB tier — smithy,
+throne, netmender, cloudbell, cloudgrove_forgotten_citadel,
+dewdrift — +2 second-instance area props each (12, no new
+bytes) via a new PLAN2 section in thin_room_interior_props.gd
+(PLAN stays 73 rooms/146; PLAN2 6 rooms/12). Bark/rootway
+rooms thinner on GLB count but procedurally dense with
+exit/cache bands; Willowmere claimed by assets b4 #593.
+Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd,
+tools/thin_rooms_shot.gd, coordination. Assets/QA/story/MP
+untouched.
+Placement result: thin-room batch 14 second pass — smithy,
+throne, netmender, cloudbell, cloudgrove_forgotten_citadel,
+dewdrift +2 second-instance area props each (12, no new
+bytes) via PLAN2 in thin_room_interior_props.gd (PLAN
+73/146 unchanged, PLAN2 6/12; build() spawns both, streamed
+with room, shared vertex material, shadow off, colliders,
+spots/camera clear, 2.5D walls only). Smoke thin_room
+4346/0 (incl. PLAN2 clearance vs PLAN pairs), selftest
+654 PASS/0 failures/0 SCRIPT ERROR. Inside 83/83, Placed
+100%. Next placement: perf — Underroot prim join at end of
+underroot/routes.build (audit-ranked; streamed kit-landmark
+join deferred until QA Lite 52m fix lands, file/ordering
+overlap), interiors alternate after.

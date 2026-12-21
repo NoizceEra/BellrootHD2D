@@ -18,7 +18,9 @@ extends SceneTree
 ## (aerie_commons/hanging_gardens/skyroot_archive/convocation/
 ## forbidden_library/proving), batch 13 last Cloudgrove
 ## art-kit three (eternal_palace/royal_aerie/grandmaster),
-## each gain +2 second-instance area props (146, no
+## batch 14 second pass (PLAN2) on the 5-GLB tier six
+## (smithy/throne/netmender/cloudbell/forgotten_citadel/
+## dewdrift, +12), each gain +2 second-instance area props (146, no
 ## new kit). Footprints (manifest size, yaw, scale) inside the
 ## 12x9 room and clear of entry corridor, entry/rest/inspect/
 ## chest/gather spots, root exits, and smithy forge/anvil/table.
@@ -47,7 +49,7 @@ func check(ok: bool, label: String) -> void:
 
 func _initialize() -> void:
 	var sizes := {}
-	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_interiors", "wardrobe", "willowmere_interiors", "willowmere_interiors_b2", "cloudgrove_wave2", "cloudgrove_academy_interiors_b4", "hinterland_interiors_b3", "chimecross_interiors_b2", "lebellia_charter", "lebellia_archive", "chorling_habitats", "cloudgrove_interiors_b5"]:
+	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_interiors", "wardrobe", "willowmere_interiors", "willowmere_interiors_b2", "cloudgrove_wave2", "cloudgrove_academy_interiors_b4", "hinterland_interiors_b3", "chimecross_interiors_b2", "lebellia_charter", "lebellia_archive", "chorling_habitats", "cloudgrove_interiors_b5", "chimecross_interiors_b3"]:
 		var f := FileAccess.open("res://art/models/%s/MANIFEST.json" % kit, FileAccess.READ)
 		check(f != null, kit + " manifest readable")
 		if f == null:
@@ -64,6 +66,19 @@ func _initialize() -> void:
 			_check_row(room, row, sizes)
 		_check_build(room)
 	check(total == 146, "146 second-instance props (%d)" % total)
+	check(Props.PLAN2.size() == 6, "plan2 covers 6 second-pass rooms (%d)" % Props.PLAN2.size())
+	var total2 := 0
+	for room in Props.PLAN2:
+		check(Rooms.LIST.has(room), room + " plan2 is a real room")
+		check(Props.PLAN.has(room), room + " plan2 room already in plan")
+		check(Props.PLAN2[room].size() == 2, room + " plan2 gains exactly 2 props")
+		for row in Props.PLAN2[room]:
+			total2 += 1
+			_check_row(room, row, sizes)
+			for first in Props.PLAN[room]:
+				check(Vector2(row[2], row[3]).distance_to(Vector2(first[2], first[3])) > 1.6,
+					"%s in %s clear of plan prop %s" % [row[1], room, first[1]])
+	check(total2 == 12, "12 second-pass props (%d)" % total2)
 	# Bark rooms return early in Interiors._room, before the shared
 	# prop builds: lock the thin build inside that branch or the
 	# nine bark rooms' props silently never spawn (batch 9 gap).
@@ -197,7 +212,11 @@ func _check_build(room: String) -> void:
 	var world := WorldStub.new()
 	root.add_child(world)
 	Props.build(world, room, Rooms.centre(room))
-	for row in Props.PLAN[room]:
+	var rows: Array = []
+	rows.append_array(Props.PLAN[room])
+	if Props.PLAN2.has(room):
+		rows.append_array(Props.PLAN2[room])
+	for row in rows:
 		var node := world.get_node_or_null("ThinRoomInterior_" + row[1]) as Node3D
 		check(node != null, "%s built in %s" % [row[1], room])
 		if node == null:
@@ -211,8 +230,8 @@ func _check_build(room: String) -> void:
 				row[1] + " shared vertex material")
 			check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				row[1] + " shadow off")
-	check(world.get_child_count() == 2, room + " builds exactly its 2 props")
-	check(world.colliders.size() == 2, room + " collider count %d" % world.colliders.size())
+	check(world.get_child_count() == rows.size(), room + " builds exactly its %d props" % rows.size())
+	check(world.colliders.size() == rows.size(), room + " collider count %d" % world.colliders.size())
 	world.queue_free()
 
 func _overlaps(at: Vector2, half: Vector2, other: Vector2, other_half: Vector2) -> bool:
