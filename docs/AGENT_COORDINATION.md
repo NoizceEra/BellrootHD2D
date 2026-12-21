@@ -2433,3 +2433,16 @@ routes.build. Files: scripts/static_batch.gd,
 scripts/underroot/routes.gd, opt_visibility smoke locks,
 coordination. Assets #593/b6, QA lite-sweep, story w58, MP
 untouched.
+Placement result: Underroot prim join landed. merge_tree in
+static_batch (plain containers only; scripted life/fauna and
+GLB mesh-instance subtrees untouched) called at end of
+routes.build. Std meshes per region: landing 226->198, refuge
+279->225, hushbell 388->208, accord 154->115, lumenwater
+188->170, archive 131->106, annex 274->137, vault 115->92
+(total 1755->1251, -504 draws, no new bytes/prims; Lite
+1630->1174). Smoke opt_visibility 1369/0 (+11 locks: per-region
+mesh ceilings measured+4, scripted-subtree + triangle-preserve
+guards), selftest 654 PASS/0 failures/0 SCRIPT ERROR. Inside
+83/83, Placed 100%. Next placement: interiors alternate
+(thin-room second pass next tier / population audit);
+streamed kit-landmark join unblocked by QA #606.
