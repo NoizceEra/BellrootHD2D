@@ -1324,6 +1324,13 @@
   },
   {
    "date": "2026-12-21",
+   "wave": "ember/retro-20261221-0846",
+   "improved": "Retro 08:46 audit #597-#610+#593: smoke floor 647->649 =actual (#593/#608 smokes landed unratcheted - lanes bump floor same PR as new smoke); snapshot refreshed #610 c49be274; Multi canonical ~78 (77->82->78 unbased drift flagged); known-red Lite prim ceilings orchard 161582/143532 fogwood 81550/74322 + orchard draws 367/365, ceilings not raised; seed dashboard floors annotated retired in note.",
+   "lowest_dimension": "Lite draws 230-283 vs 200 budget + Lite prim ceiling breaches; Story % recount owed",
+   "metrics": "kit 1049 avg 40927B/813, total GLBs 1659, smoke 649, placement 100%, inside 83/83, Multi ~78 merged-not-live, Overall ~88 basis #596"
+  },
+  {
+   "date": "2026-12-21",
    "improved": "Lebellia civic interiors batch 6 (recovery finish of prior run's unpushed slice): 12 lean keeper-trade props (avg 21.9KB/410 tris, max 33.1KB/640) built+placed, 6 each in lebellia_observatory (Surveyor Vesper) and lebellia_posthouse (Postkeeper Lint), the two capital civic rooms with no bespoke kit yet, on north/mid side-wall segments (posthouse north pair nudged to z=-2.95 clearing pigeonholes) and south entry flanks, distinct from thin-room pair+code furniture; placement smoke 432/0 (incl. interiors hook source-lock); kit avg maxima tightened 40927->40712B, 813->808 tris after merging main incl. willowmere b4 (#593).",
    "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
    "metrics": "1061 kit GLBs avg 40712B/808 tris, 1671 total, colour 0, placement 100%, smoke files 650",
@@ -1359,7 +1366,7 @@
   "village_prims_max": 377462,
   "village_spike_draw_calls_max": 400
  },
- "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",
+ "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR. RETIRED Dec 21 retro: manual dashboard_*_pct_min/scenes_pct_min/dialogue_pct_min are Dec-18 seed floors (QA denominator #580 adopted; board in AGENT_COORDINATION snapshot) - no tool reads them, never quote (story seed 79 > re-based ~72). png_count_max undefined subset, do not gate on it.",
  "schema": 1,
  "updated": "2026-12-21"
 }
