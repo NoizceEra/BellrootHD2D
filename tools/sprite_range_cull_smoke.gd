@@ -10,9 +10,15 @@ extends SceneTree
 ## streamed builds) ranges un-authored sprites 58+6 (40+4 Lite),
 ## chorlings use the 24 m enemy shadow profile, and plates/marks are
 ## visible only with text. Authored ranges and keep_far_sprite hold.
+## Wave 44: world-root sprites were the last family casting at
+## 24-50 m (chimecross_ecosystem willow_resident sprites kept the
+## authored cast_shadow=ON, Elder Wren double-sided at any range;
+## 2 orchard / 5 roots census casters). Residents + villager now use
+## the same 24 m profile; locked below at both census spots.
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . -s tools/sprite_range_cull_smoke.gd
 const Main = preload("res://main.tscn")
 const SpriteCull = preload("res://scripts/sprite_cull.gd")
+const WillowResident = preload("res://scripts/willow_resident.gd")
 
 var checks := 0
 var failures := 0
@@ -64,6 +70,35 @@ func _run() -> void:
 	check(int(again.ranged) == 0, "second sweep is a no-op")
 	host.queue_free()
 
+	# Synthetic resident shadow profile (wave 44): far residents drop
+	# out of the shadow pass even though animation early-returns
+	# beyond 25 m; near residents keep double-sided grounding.
+	var resident = WillowResident.new()
+	root.add_child(resident)
+	var fake_player := Node3D.new()
+	root.add_child(fake_player)
+	resident.player = fake_player
+	resident.sheet_id = "sage"
+	resident.anchor = Vector3.ZERO
+	fake_player.global_position = Vector3(40, 0, 0)
+	resident._process(0.016)
+	check(resident.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"resident at 40 m does not cast, got %d" % resident.cast_shadow)
+	fake_player.global_position = Vector3(10, 0, 0)
+	resident._process(0.016)
+	check(resident.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
+		"resident at 10 m casts double-sided, got %d" % resident.cast_shadow)
+	fake_player.global_position = Vector3(24, 0, 0)
+	resident._process(0.016)
+	check(resident.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
+		"resident at exactly 24 m keeps casting")
+	fake_player.global_position = Vector3(24.5, 0, 0)
+	resident._process(0.016)
+	check(resident.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"resident past 24 m stops casting")
+	resident.queue_free()
+	fake_player.queue_free()
+
 	# Dressed world census.
 	var main = Main.instantiate()
 	root.add_child(main)
@@ -105,6 +140,28 @@ func _run() -> void:
 				empty_visible += 1
 	check(plate_count >= 100, "enemy plates resident, got %d" % plate_count)
 	check(empty_visible == 0, "no visible empty enemy plate, got %d" % empty_visible)
+
+	# Wave 44 lock: no world-root Sprite3D casts at 24-50 m at either
+	# census spot (was 2 orchard / 5 roots), and residents exist to
+	# be locked (a vacuous pass would hide a placer regression).
+	var resident_count := 0
+	for node in sprites:
+		if node.get_script() != null and str(node.get_script().resource_path).ends_with("willow_resident.gd"):
+			resident_count += 1
+	check(resident_count >= 4, "willow residents resident, got %d" % resident_count)
+	for spot in [Vector3(20, 0, 1.5), Vector3(20, 0, 34.5)]:
+		main.player.global_position = spot
+		for i in 10:
+			await process_frame
+		var far_casters := 0
+		for node in main.find_children("*", "Sprite3D", true, false):
+			var s := node as Sprite3D
+			if s.get_parent() != main or not s.is_visible_in_tree():
+				continue
+			var dist := Vector2(s.global_position.x - spot.x, s.global_position.z - spot.z).length()
+			if dist > 24.0 and dist < 50.0 and s.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				far_casters += 1
+		check(far_casters == 0, "no world-root sprite caster 24-50 m at %s, got %d" % [spot, far_casters])
 	print("sprite_range_cull_smoke: %d checks, %d failures (sprites=%d chorling_ranged=%d plates=%d)" \
 		% [checks, failures, sprites.size(), chorling_ranged, plate_count])
 	quit(1 if failures > 0 else 0)

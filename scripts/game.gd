@@ -3394,6 +3394,10 @@ func _process(delta: float) -> void:
 	var to: Vector3 = player.global_position - villager.position
 	var look := Pixel.dir_from(Vector2(to.x, to.z)) if to.length() < 3.5 else 0
 	villager.texture = Hero.sheet_frame("sage", look, int(Time.get_ticks_msec() / 330) % 4)
+	# Wave 44: Elder Wren was the last world-root sprite casting
+	# double-sided at any distance (39.8 m caster at the roots census
+	# spot); same 24 m actor shadow profile as town NPCs.
+	Unit.apply_shadow_profile(villager, villager.global_position.distance_squared_to(player.global_position))
 	if target != null and not target.alive:
 		target = null
 	for it in ITEMS:
