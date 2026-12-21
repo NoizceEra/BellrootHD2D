@@ -182,7 +182,7 @@ func _ready() -> void:
 	layout.add_child(tabs)
 	for id in ["friends","guild","group","mail","homes"]:
 		var key:String=id
-		var b:=_button(tabs,key.capitalize(),func():show_section(key,false))
+		var b:=_button(tabs,"Party" if key=="group" else key.capitalize(),func():show_section(key,false))
 		section_buttons[key]=b
 	var tools := HBoxContainer.new()
 	layout.add_child(tools)
