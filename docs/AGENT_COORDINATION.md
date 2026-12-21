@@ -3461,3 +3461,17 @@ kit avg maxima 39578->39434B / 782->779 tris. Next interior
 slice: remaining 7-tier pair (amber_seedbank/dewdrift/
 driftglass/moonweave_reading/netmender/reedwatch_house/
 smithy/throne).
+## Placement claim 2026-12-21 (ember/placement-room-props-join-20261221)
+Perf slice (queued by #648; streamed join #615 already landed,
+so audit-ranked next): interior kit props never join — all 31
+*_interior_props hooks spawn raw GLB holders (named, *_kind/
+*_room meta, shared vertex material override, shadow off), and
+room_stream's StaticBatch.merge cannot touch GLB instances.
+566 prop rows / 83 rooms, median 8 draws/room, max 14. Add
+StaticBatch.join_room_props(group) matching only that exact
+signature, bake to one surface, call in room_stream.ensure
+after merge, before shadow_cull.register. Colliders/spots are
+separate; no runtime name/meta lookup exists. Files:
+scripts/static_batch.gd, scripts/room_stream.gd, new
+tools/room_props_join_smoke.gd, coordination. Assets
+cloudgrove-b10/story wave64/QA village/MP untouched.
