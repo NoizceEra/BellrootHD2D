@@ -16,3 +16,14 @@ static func line(quest_name: String, n: int, count: int, giver_name: String) -> 
 		var where := giver_name if giver_name != "" else "the notice board"
 		return "Quest ready: %s  %d/%d — return to %s" % [quest_name, n, count, where]
 	return "Quest: %s  %d/%d" % [quest_name, n, count]
+
+## Bring quests (Wave 48) derive progress from the bag, so the tick is a
+## before/after transition, not a counter increment: announce only a real
+## increase, cap at the count (a x2 elder drop can jump 4 -> 6 of 5 and
+## must land on the ready line once), and stay silent once already ready
+## (further pickups must not re-toast). A drop (sold/crafted away) is
+## silent here; the caller re-baselines so re-gaining ticks again.
+static func tick(quest_name: String, before: int, after: int, count: int, giver_name: String) -> String:
+	if count <= 0 or mini(after, count) <= mini(before, count):
+		return ""
+	return line(quest_name, mini(after, count), count, giver_name)
