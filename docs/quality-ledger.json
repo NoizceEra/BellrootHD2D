@@ -1195,6 +1195,13 @@
    "improved": "MP presence payload hardening: mail/guild-events/who/LFG chat branches + 46 feature-gate checks normalize wrong-typed packet fields (client-only); junk-row numbering desync fixed. Smoke floor 630->631, server 451/0/2skip, selftest 0.",
    "lowest_dimension": "draw calls (village invalidation spike), then MMORPG/systems",
    "metrics": "965 kit GLBs, 1575 total, colour 0, placement 100%, smoke files 631"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "wave 48 opt slice B",
+   "improved": "Village lamp invalidation spike under 400: frozen village (640x360, streaming snapped, paused) clean-main spike 738/767 steady 471 lamps-off 213; census 43 layer-1 casters/48 surfaces in lamp range, each shadow lamp redraws ~43 lit receivers/frame in Compatibility. ShadowCull now keeps shadows only on the three nearest trapezoid-wanted lamps (nearest-4 A/B 399/401, no margin), exempts every sub-3m caster from lamp shadows (only tree/tower-height occluders cast; sun shadow + lamp light untouched), and moves sprites to the exempt layer even while cast-off (actor 24m profile flipped them on after registration, bypassing wave-47 exemption). Shipped spike 372/374 steady 353 prims identical 328780, screenshot saturation 54.42->54.27 mean +0.74; orchard --shot 365->361 prims 402152, roots 312->309 prims 428832. opt_visibility_cull known-reds: root-caused to cloudgrove_canopy, cloudgrove_shape IslandRoots and willowmere_storybook batches at world origin unculled (1323/3 clean main); Ember QA #546 landed the same recentre+58m/spread fix first, this slice drops its duplicate and verifies green on rebase. Guards shadow_range_cull 45->53/0, draw_call 444/0, vertex 509/0, sprite 21/0, emissive 173/0, label3d 17/0, selftest 0, check-only clean touched files, colour audit 0, ratchet holds. Caveats: lamp discs brighten where occlusion removed, casting set re-picks on 1m move gate (shadow pop possible), No save change, no mystery.",
+   "lowest_dimension": "draw calls (village spike now under 400; fogwood/steady village next), then MMORPG/systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 629"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -1213,7 +1220,8 @@
   "png_count_max": 2652,
   "roots_draw_calls_max": 350,
   "roots_prims_max": 508412,
-  "scenes_pct_min": 79
+  "scenes_pct_min": 79,
+  "village_spike_draw_calls_max": 400
  },
  "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR.",
  "schema": 1,

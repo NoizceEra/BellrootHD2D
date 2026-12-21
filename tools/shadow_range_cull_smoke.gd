@@ -20,6 +20,11 @@ extends SceneTree
 ## (frozen village invalidation spike 896/967 -> 602/639 draws,
 ## steady 473 unchanged, prims identical; sun/camera masks are
 ## all-layers, so exempt casters still draw and sun-shadow).
+## Wave 48 adds the nearest-lamp budget + sub-3 m exemption:
+## frozen village spike 738/767 -> 372/374, steady 471 -> 353
+## (only the three nearest trapezoid-wanted lamps cast; only
+## tree/tower-height occluders keep lamp shadows; sprites move
+## layers even while cast-off, closing the actor-profile hole).
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . -s tools/shadow_range_cull_smoke.gd
 const Main = preload("res://main.tscn")
 const ShadowCull = preload("res://scripts/shadow_cull.gd")
@@ -135,6 +140,39 @@ func _run() -> void:
 			"lamp caster mask still includes layer 1 occluders")
 	lamp_host.queue_free()
 	await process_frame
+	# Nearest-lamp budget (wave 48): five wanted lamps, three cast.
+	var budget_cull = ShadowCull.new()
+	var budget_host := Node3D.new()
+	root.add_child(budget_host)
+	var budget_lamps: Array = []
+	for lx in [2.0, 4.0, 6.0, 8.0, 10.0]:
+		var bl := OmniLight3D.new()
+		bl.shadow_enabled = true
+		bl.position = Vector3(lx, 2.3, 0)
+		budget_host.add_child(bl)
+		budget_cull.register_lamp(bl)
+		budget_lamps.append(bl)
+	budget_cull.update(Vector3.ZERO)
+	var casting := 0
+	for bl in budget_lamps:
+		if bl.shadow_enabled:
+			casting += 1
+	check(casting == ShadowCull.MAX_SHADOW_LAMPS,
+			"lamp budget caps casting lamps, got %d" % casting)
+	check(budget_lamps[0].shadow_enabled and budget_lamps[1].shadow_enabled
+			and budget_lamps[2].shadow_enabled,
+			"three nearest lamps cast")
+	check(not budget_lamps[3].shadow_enabled
+			and not budget_lamps[4].shadow_enabled,
+			"farther wanted lamps lose shadow to the budget")
+	budget_cull.invalidate()
+	budget_cull.update(Vector3(10, 0, 0))
+	check(budget_lamps[4].shadow_enabled and budget_lamps[3].shadow_enabled
+			and budget_lamps[2].shadow_enabled
+			and not budget_lamps[0].shadow_enabled,
+			"budget re-picks nearest as the player moves")
+	budget_host.queue_free()
+	await process_frame
 
 	# Near-lamp caster exemption (wave 47): synthetic semantics.
 	var exempt_cull = ShadowCull.new()
@@ -142,7 +180,7 @@ func _run() -> void:
 	root.add_child(exempt_host)
 	var big := MeshInstance3D.new()
 	var big_mesh := BoxMesh.new()
-	big_mesh.size = Vector3(3.4, 2.4, 2.6)
+	big_mesh.size = Vector3(3.4, 3.4, 2.6)
 	big.mesh = big_mesh
 	exempt_host.add_child(big)
 	var small := MeshInstance3D.new()
@@ -167,23 +205,38 @@ func _run() -> void:
 	var authored_off := Sprite3D.new()
 	authored_off.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	exempt_host.add_child(authored_off)
+	var medium := MeshInstance3D.new()
+	var medium_mesh := BoxMesh.new()
+	medium_mesh.size = Vector3(2.0, 2.4, 2.0)
+	medium.mesh = medium_mesh
+	exempt_host.add_child(medium)
+	var joined := MeshInstance3D.new()
+	var joined_mesh := BoxMesh.new()
+	joined_mesh.size = Vector3(7.0, 2.8, 6.0)
+	joined.mesh = joined_mesh
+	exempt_host.add_child(joined)
 	exempt_cull.register(exempt_host)
-	check(big.layers == 1, "large occluder stays on layer 1 for lamp shadows")
+	check(big.layers == 1, "tall occluder stays on layer 1 for lamp shadows")
 	check(small.layers == ShadowCull.LAMP_EXEMPT_LAYER,
 			"small prop exempt from lamp shadows")
+	check(medium.layers == ShadowCull.LAMP_EXEMPT_LAYER,
+			"sub-3 m medium prop exempt from lamp shadows")
+	check(joined.layers == ShadowCull.LAMP_EXEMPT_LAYER,
+			"sub-3 m joined cell exempt from lamp shadows")
 	check(flat.layers == ShadowCull.LAMP_EXEMPT_LAYER,
 			"flat slab exempt from lamp shadows")
 	check(patch.layers == ShadowCull.LAMP_EXEMPT_LAYER,
 			"MultiMesh patch exempt from lamp shadows")
 	check(actor.layers == ShadowCull.LAMP_EXEMPT_LAYER,
 			"billboard sprite exempt from lamp shadows")
-	check(authored_off.layers == 1, "authored shadow-off sprite untouched")
+	check(authored_off.layers == ShadowCull.LAMP_EXEMPT_LAYER,
+			"cast-off sprite still exempt (actor profile flips it on later)")
 	check(small.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 			"exempt caster keeps authored cast mode for the sun")
-	check(exempt_cull.exempt_total == 4,
-			"four exempt casters counted, got %d" % exempt_cull.exempt_total)
+	check(exempt_cull.exempt_total == 7,
+			"seven exempt casters counted, got %d" % exempt_cull.exempt_total)
 	exempt_cull.register(exempt_host)
-	check(exempt_cull.exempt_total == 4, "exemption re-register is a no-op")
+	check(exempt_cull.exempt_total == 7, "exemption re-register is a no-op")
 	exempt_host.queue_free()
 	await process_frame
 
@@ -240,7 +293,8 @@ func _run() -> void:
 				lamps_on += 1
 		check(lamps_on == 0,
 				"no village lamp shadow renders at %s, got %d" % [spot, lamps_on])
-	# Village control: every lamp disc is on screen, all shadows stay.
+	# Village control: every lamp disc is on screen, but the
+	# wave-48 budget keeps shadows only on the three nearest.
 	var village := Vector3(0.6, 0, 2.2)
 	main.player.global_position = village
 	main.shadow_cull.invalidate()
@@ -249,12 +303,22 @@ func _run() -> void:
 	for lamp_node in main.lamps:
 		if lamp_node.shadow_enabled:
 			village_on += 1
-	check(village_on == 6,
-			"all six lamp shadows on at village, got %d" % village_on)
+	check(village_on == ShadowCull.MAX_SHADOW_LAMPS,
+			"nearest-lamp budget at village, got %d on" % village_on)
+	var village_dists: Array = []
+	for lamp_node in main.lamps:
+		if lamp_node.shadow_caster_mask == ShadowCull.LAMP_CASTER_MASK:
+			village_dists.append([lamp_node.global_position.distance_to(village),
+					lamp_node.shadow_enabled])
+	village_dists.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	check(village_dists.size() == 6,
+			"six registered village lamps, got %d" % village_dists.size())
+	check(village_dists[0][1] and village_dists[1][1] and village_dists[2][1]
+			and not village_dists[3][1] and not village_dists[5][1],
+			"village casting lamps are the three nearest")
 	var masked := 0
 	for lamp_node in main.lamps:
-		if lamp_node.shadow_enabled \
-				and lamp_node.shadow_caster_mask == ShadowCull.LAMP_CASTER_MASK:
+		if lamp_node.shadow_caster_mask == ShadowCull.LAMP_CASTER_MASK:
 			masked += 1
 	check(masked == 6,
 			"all six village lamps exclude exempt casters, got %d" % masked)
