@@ -3577,3 +3577,19 @@ tools/thin_room_interior_placement_smoke.gd, rooms shot,
 coordination. Assets amber/dewdrift b11, studio wave44, QA/MP
 untouched. Perf queue after: JOIN_EXCLUDE LanternVigil/
 FenGather in-place join (audited GO, range-0 -20, draws -6).
+Placement result: thin-room batch 19 landed.
+Cloudgrove thinnest art-kit six (lapis_hearth/sage_house/
+windwright_exchange/wind_festival/celestial_harbor/
+aerie_commons) +2 second-instance area props each (12, no new
+bytes) via PLAN2 (PLAN 73/146 unchanged, PLAN2 36 rooms/72;
+side-wall mid segments, PLAN south flanks + IN furnish north
+band/benches + spots/entry/camera clear, 2.5D walls only,
+streamed with room and joined into the room surface #654 so
+no net draw rise). Smoke thin_room 6101/0 (incl. PLAN2
+clearance vs PLAN pairs), selftest 660/0/0 SCRIPT ERROR.
+Inside 83/83, Placed 100%. Next placement: perf slice
+JOIN_EXCLUDE LanternVigil/FenGather in-place join (audited
+GO: range-0 -20, shadow casters -20, draws -6, flip
+streamed_join locks, bundle FenRepair stamp; cg_tie/cg_free
+-13 draws after), then PLAN2 hanging_gardens/skyroot_archive/
+convocation/forbidden_library/proving grouping.
