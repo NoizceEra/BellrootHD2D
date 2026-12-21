@@ -83,7 +83,8 @@ func _init() -> void:
 		OpenSky.TWENTY_FIRST_QUESTS,
 		OpenSky.TWENTY_SECOND_QUESTS,
 		OpenSky.TWENTY_THIRD_QUESTS,
-		OpenSky.TWENTY_FOURTH_QUESTS]
+		OpenSky.TWENTY_FOURTH_QUESTS,
+		OpenSky.TWENTY_FIFTH_QUESTS]
 	var os_total := 0
 	var os_pairings := {}
 	for round_quests in os_rounds:
@@ -92,8 +93,8 @@ func _init() -> void:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
 			os_pairings[pairing] = int(os_pairings.get(pairing, 0)) + 1
-	check(os_total == 216,
-		"216 open-sky errands (207 -> 216), got %d" % os_total)
+	check(os_total == 225,
+		"225 open-sky errands (216 -> 225), got %d" % os_total)
 	# Every possible door was visited long ago (72 pairings);
 	# twenty-third is a home-side revisit round.
 	check(os_pairings.size() == 72,
@@ -230,8 +231,8 @@ func _init() -> void:
 			"open-sky twenty-third chests-only state: " + str(key))
 
 	# --- Core/keepers eleventh structural (Items.QUESTS) ---
-	check(Items.QUESTS.size() == 198,
-		"Items quests 198 (190 -> 198), got %d" % Items.QUESTS.size())
+	check(Items.QUESTS.size() == 206,
+		"Items quests 206 (198 -> 206), got %d" % Items.QUESTS.size())
 	for quest_id in CORE_ELEVENTH:
 		check(Items.QUESTS.has(quest_id), quest_id + " exists")
 		if not Items.QUESTS.has(quest_id):
@@ -270,17 +271,17 @@ func _init() -> void:
 		for quest_id in Items.QUESTS:
 			if str(Items.QUESTS[quest_id].giver) == giver:
 				count += 1
-		check(count == 11, giver + " gives eleven asks, got %d" % count)
+		check(count == 12, giver + " gives twelve asks, got %d" % count)
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1111,
-		"journal total 1111 (1093 -> 1111), got %d" % totals.total)
+	check(totals.total == 1120,
+		"journal total 1120 (1111 -> 1120), got %d" % totals.total)
 	var os_rows := 0
 	for row in Waymarks.entries({}):
 		if row.family == "open_sky":
 			os_rows += 1
-	check(os_rows == 216, "journal open-sky rows 216, got %d" % os_rows)
+	check(os_rows == 225, "journal open-sky rows 225, got %d" % os_rows)
 
 	check(OpenSky.twenty_third_state({}, "no_such_quest") == "",
 		"open-sky twenty-third unknown quest empty")

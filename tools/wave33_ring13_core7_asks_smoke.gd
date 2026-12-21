@@ -210,8 +210,8 @@ func _init() -> void:
 			"ring thirteenth chests-only state: " + str(key))
 
 	# --- Core/keepers seventh structural (Items.QUESTS) ---
-	check(Items.QUESTS.size() == 198,
-		"Items quests 198 (190 -> 198), got %d" % Items.QUESTS.size())
+	check(Items.QUESTS.size() == 206,
+		"Items quests 206 (198 -> 206), got %d" % Items.QUESTS.size())
 	for quest_id in CORE_SEVENTH:
 		check(Items.QUESTS.has(quest_id), quest_id + " exists")
 		if not Items.QUESTS.has(quest_id):
@@ -250,12 +250,12 @@ func _init() -> void:
 		for quest_id in Items.QUESTS:
 			if str(Items.QUESTS[quest_id].giver) == giver:
 				count += 1
-		check(count == 11, giver + " gives eleven asks, got %d" % count)
+		check(count == 12, giver + " gives twelve asks, got %d" % count)
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1111,
-		"journal total 1111 (1093 -> 1111), got %d" % totals.total)
+	check(totals.total == 1120,
+		"journal total 1120 (1111 -> 1120), got %d" % totals.total)
 	var ring_rows := 0
 	for row in Waymarks.entries({}):
 		if row.family == "ring":
