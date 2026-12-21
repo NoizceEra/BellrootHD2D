@@ -262,15 +262,15 @@ func _init() -> void:
 		check(OpenSky.thirty_ninth_state(os_flags, quest_id) == "complete"
 			and os_flags.coins == coins_before + int(quest.coins),
 			"open-sky thirty-ninth exactly-once: " + quest_id)
-	# Again-talk once the thirty-ninth is complete repeats
-	# the done line only, no reward twice.
+	# Again-talk once the thirty-ninth is complete: opens
+	# the fortieth, no reward twice.
 	var os_coins_done: int = os_flags.coins
 	var os_again: Dictionary = OpenSky.converse(os_flags,
 		os_source_of("plains-poppy"))
-	check(not os_again.changed and os_flags.coins == os_coins_done
+	check(os_again.changed and os_flags.coins == os_coins_done
 		and str(os_again.line).contains(
-			str(OpenSky.THIRTY_NINTH_QUESTS["poppy_supper_for_bridgehead_thirty_ninth"].done)),
-		"open-sky thirty-ninth again-talk repeats done line only")
+			str(OpenSky.FORTIETH_QUESTS["poppy_supper_for_lookout_fortieth"].name)),
+		"open-sky again-talk opens fortieth, no reward twice")
 	check(os_flags.keys() == os_keys,
 		"open-sky thirty-ninth: no new save fields")
 	for key in os_flags.chests:
@@ -322,13 +322,13 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1309,
-		"journal total 1309 (1300 -> 1309), got %d" % totals.total)
+	check(totals.total == 1327,
+		"journal total 1327 (1309 -> 1327), got %d" % totals.total)
 	var os_rows := 0
 	for row in Waymarks.entries({}):
 		if row.family == "open_sky":
 			os_rows += 1
-	check(os_rows == 351, "journal open-sky rows 351, got %d" % os_rows)
+	check(os_rows == 360, "journal open-sky rows 360, got %d" % os_rows)
 
 	check(OpenSky.thirty_ninth_state({}, "no_such_quest") == "",
 		"open-sky thirty-ninth unknown quest empty")
