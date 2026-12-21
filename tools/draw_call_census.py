@@ -169,7 +169,7 @@ GUARDS = {
     # unload radius on desktop.
     "scripts/world_stream.gd": ["UNLOAD_RADIUS := 82.0", "LOAD_RADIUS := 58.0",
                                 "node.visibility_range_end=58.0+spread"],
-    "scripts/region_stream.gd": ["visibility_range_end=52.0", "SpriteCull.sweep(group)"],
+    "scripts/region_stream.gd": ["minf(n.visibility_range_end,cap)", "SpriteCull.sweep(group)"],
     "scripts/lebellia_landmarks.gd": ["batch.visibility_range_end=75.0"],
     # Small-life clusters (opt 2026-12-18 21:45): local 12 m AABB batches.
     "scripts/lebellia_small_life.gd": ["node.visibility_range_end=58.0"],
