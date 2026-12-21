@@ -2338,3 +2338,10 @@ spots/camera clear, 2.5D walls only). Smoke thin_room
 underroot/routes.build (audit-ranked; streamed kit-landmark
 join deferred until QA Lite 52m fix lands, file/ordering
 overlap), interiors alternate after.
+## MP claim 2026-12-21 (ember/multiplayer-mob-rekill-20261221)
+Living-mob re-kill payout: receipt key was wall-clock minute bucket
+(respawn 25s), so a legit re-kill in the same minute silently paid
+0 XP/loot (guest seen-set + durable receipt dedupe), party share
+included. Key by defeat revision+time instead; replay still dedupes.
+Files: multiplayer/server/world_living.js, server tests,
+coordination. Assets #593/story/placement/QA untouched.
