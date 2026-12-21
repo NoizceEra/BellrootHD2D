@@ -95,10 +95,11 @@ func buttons() -> Dictionary:
 			"menu": [Vector2(s.x - 190, 40), 30.0],
 		}
 	out["page"] = [out.menu[0] + Vector2(-74, 0), 25.0]
+	out["help"] = [out.page[0] + Vector2(-70, 0), 25.0]
 	var companion:String=game.flags.companion
 	if companion in game.flags.chorlings and PetProfiles.stance(game.flags)=="manual" and game.chorlings.has(companion):
 		if not (is_instance_valid(game.shared_presence) and game.shared_presence.uses_authoritative_movement()):
-			out["pet"]=[out.page[0]+Vector2(-70,0),25.0]
+			out["pet"]=[out.help[0]+Vector2(-70,0),25.0]
 	if skill_page == 1:
 		out["a4"] = out.a0
 		out["a5"] = out.a1
@@ -114,7 +115,7 @@ func buttons() -> Dictionary:
 		var b:Array=out[id]
 		b[1]=float(b[1])*factor
 		var centre:Vector2=b[0]
-		if left_handed() and id not in ["menu","page","pet"]:centre.x=s.x-centre.x
+		if left_handed() and id not in ["menu","page","pet","help"]:centre.x=s.x-centre.x
 		var margin:float=b[1]+6.0
 		b[0]=centre.clamp(Vector2.ONE*margin,s-Vector2.ONE*margin)
 	return out
@@ -159,6 +160,8 @@ func press(id: String) -> void:
 		game.interact()
 	elif id == "menu":
 		hud.open_menu("bag")
+	elif id == "help":
+		hud.toggle_help()
 
 func finger_down(finger: int, at: Vector2) -> bool:
 	if not active or _controls_blocked():
@@ -308,6 +311,8 @@ func _draw() -> void:
 		draw_texture_rect(PetArt.frame_of(pet_id,0,0),Rect2(all.pet[0]-Vector2(24,24),Vector2(48,48)),false,Color(1,1,1,.45 if cd>0.0 else 1.0))
 		if cd>0.05:
 			_text(all.pet[0],str(ceili(cd)),18)
+	_disc("help", all.help)
+	_text(all.help[0], "?", 20)
 	_disc("page", all.page)
 	_text(all.page[0], "5-6" if skill_page == 0 else "1-4", 15)
 	_disc("dodge", all.dodge, p.dodge_cd / 1.4)
