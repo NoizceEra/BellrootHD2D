@@ -197,7 +197,7 @@ func keep_focus() -> void:
 		return  # frozen panels keep their current keyboard behaviour
 	var roots: Array[Node] = [panel]
 	if panel == hud.bigmap:
-		roots = [hud.map_close, hud.map_legend]
+		roots = [hud.map_nav, hud.map_close, hud.map_legend]
 	var key: String = "social:" + shared.social_ui.section if social else "%d:%s" % [panel.get_instance_id(), hud.windows.mode]
 	if owner is LineEdit and owner.is_visible_in_tree():
 		return  # typing somewhere (chat, search, rename): never steal it
