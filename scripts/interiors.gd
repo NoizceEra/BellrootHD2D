@@ -1130,6 +1130,7 @@ static func _room(world: Node, id: String) -> void:
 	preload("res://scripts/cloudgrove_b6_interior_props.gd").build(world,id,c)
 	preload("res://scripts/cloudgrove_b7_interior_props.gd").build(world,id,c)
 	preload("res://scripts/cloudgrove_b8_interior_props.gd").build(world,id,c)
+	preload("res://scripts/cloudgrove_b9_interior_props.gd").build(world,id,c)
 	preload("res://scripts/chimecross_b3_interior_props.gd").build(world,id,c)
 	preload("res://scripts/lodge_b2_interior_props.gd").build(world,id,c)
 	preload("res://scripts/lodge_b3_interior_props.gd").build(world,id,c)
