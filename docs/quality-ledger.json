@@ -4,7 +4,7 @@
     "kit_avg_bytes_max": 39434,
     "kit_avg_tris_max": 779,
     "kit_glb_count_min": 1133,
-    "smoke_file_count_min": 665,
+    "smoke_file_count_min": 666,
     "total_glb_count_min": 1743
   },
   "budgets": {
@@ -1412,6 +1412,13 @@
       "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~88/120 basis #596",
       "metrics": "1133 kit GLBs, 0 colour failures, avg 39434B/779 tris, 1743 total GLBs, 665 smoke files, interiors 83/83, placement 100%",
       "wave": "foundry/cloudgrove-interiors-b10"
+    },
+    {
+      "date": "2026-12-21",
+      "improved": "Room-props join: interior kit props (578 rows/83 rooms after b10, median 8 draws/room) never joined - named *_kind/*_room GLB holders on shared vertex-colour override, merge() cannot touch GLB instances. StaticBatch.join_room_props matches only that exact signature (scripted/grouped/invisible/extra-meta/colour-less/shadow-on/ranged refused whole), bakes one surface per room in room_stream.ensure after merge; census pre-b10 83/83 rooms joined, 566 kinds, 0 holders left, min 2 max 14, draws -(props-1)/room, prims/tris/range/shadow unchanged, colliders/spots untouched. Smoke room_props_join 72/0.",
+      "lowest_dimension": "village desktop prims 377419 vs 350k budget + Lite 251987 vs 180k (QA-owned); Lite draws 230-266 vs 200 budget",
+      "metrics": "1133 kit GLBs, 0 colour failures, avg maxima 39434B/779 tris, 1743 total GLBs, 666 smoke files, interiors 83/83, room props joined into 1 surface/room",
+      "wave": "ember/placement-room-props-join-20261221"
     }
   ],
   "main_at_seed": "cba07ca",
