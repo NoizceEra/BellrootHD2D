@@ -2738,3 +2738,19 @@ set -> clear -> board intact). New tests: guild report context
 SCRIPT ERROR. Multi ~78% merged-not-live. Next MP: mail report
 path (offline sender currently unreportable; audit-ranked);
 two-browser/schemas 012-015 prod still owed.
+
+## QA claim 2026-12-21 (ember/qa-scatter-cap-strip-20261221)
+Scatter cap-strip (queued by QA lite-join-cells result): roots
+desktop prims 359934 + village 377542 still over 350k budget.
+Strip hidden cone caps in scatter GLBs — fern limb caps,
+flower stem/leaf caps + petal/eye undersides, shroom_small
+stem caps + cap/spot undersides, lilypad pad/flower undersides
+(camera-above 2.5D frame; visible top caps kept). Est. fern
+162->108, flowers 250->190, shroom_small 228->174, lilypad
+140->101 tris/instance. Files: tools/build_art.py cone/limb
+cap param (default both, other builders unchanged),
+tools/build_scenery.py, art/models/{fern,flowers_*,
+shroom_*_small,lilypad}.glb, vertex_color smoke locks,
+ledger ceilings, coordination. QA lite-join (static_batch/
+main/world_stream), story w60, assets cloudgrove b6, MP
+guild, placement untouched.
