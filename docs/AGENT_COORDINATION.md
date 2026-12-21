@@ -1578,3 +1578,16 @@ fireflies) set visibility_aabb but no visibility_range_end, so ~600
 particles simulate/draw from any distance. Slice: 58m+spread cull
 (margin 6, mist pattern) + smoke lock. Player-following main
 fireflies/weather and combat one-shots excluded. No other lanes' files.
+QA 2026-12-21 result: 18 fixed ambient emitters (settlement motes
+120, swamp fireflies 396, dragonflies 140 = 656 full / 268 Lite)
+now range-cull 58m+spread margin 6; player-following main
+fireflies/weather + combat one-shots exempt by design. Locks:
+draw_call_cull runtime+source asserts, opt_visibility pipeline
+scan of every Particles3D.new site (main/combat allowlisted).
+Also world_stream shadow_cull guard (smoke mocks lacked it,
+pre-existing SCRIPT ERROR in draw_call_cull). Queue correction:
+town_daily_life clearance was fixed #532 (mend scene nudge),
+static recheck clear — strike that queue line; runtime recheck
+still owed. Next QA: Fogwood draw profile (468 vs 400),
+startup budget proxy asserts (tests/plates uncached, no
+wall-clock), town_daily_life runtime recheck.

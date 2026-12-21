@@ -13,6 +13,7 @@ const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Willowmere := preload("res://scripts/willowmere.gd")
 const Fen := preload("res://scripts/willowmere_fen.gd")
 const Swamp := preload("res://scripts/willowmere_swamp.gd")
+const Deep := preload("res://scripts/swamp_deep.gd")
 const Unit := preload("res://scripts/unit.gd")
 
 var checks := 0
@@ -873,6 +874,36 @@ func _init() -> void:
 	# Particle emitters never cast (creation sites, wave 37).
 	var motes = load("res://scripts/settlement_ecosystem.gd")
 	check(motes != null, "ecosystem script loads for particle shadow guard")
+
+	# Fixed ambient particle builders range-cull (QA 2026-12-21): the
+	# three region-fixed emitters (settlement motes, swamp fireflies,
+	# deep dragonflies) had visibility_aabb but no visibility_range_end,
+	# so ~600 particles simulated/drew from any distance. 58 m + spread,
+	# margin 6, like props/mist. Player-following main fireflies/weather
+	# and combat one-shots stay unculled by design.
+	var p_host := Node3D.new()
+	get_root().add_child(p_host)
+	Swamp.fireflies(p_host, Vector3(100, 1.4, 100), Vector3(20, 1.1, 17), 90)
+	Deep.dragonflies(p_host, Vector3(-100, 0.9, -100), Vector3(23, 0.4, 20), 34)
+	var ambient := 0
+	for node in p_host.get_children():
+		if node is GPUParticles3D and node.has_meta("swamp_fx"):
+			ambient += 1
+			check(node.visibility_range_end >= 58.0,
+				"ambient %s range-culls, got %.1f" % [node.get_meta("swamp_fx"), node.visibility_range_end])
+			check(node.visibility_range_end_margin == 6.0,
+				"ambient %s cull margin 6" % node.get_meta("swamp_fx"))
+			check(node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+				"ambient %s shadow off" % node.get_meta("swamp_fx"))
+	check(ambient == 2, "both swamp ambient builders exercised, got %d" % ambient)
+	# Settlement motes build inside the full settlement pass; lock the
+	# cull at source so it cannot silently drop (same census style as
+	# the wave-37 shadow guard above).
+	var eco_src := FileAccess.get_file_as_string("res://scripts/settlement_ecosystem.gd")
+	check("particles.visibility_range_end=58.0" in eco_src,
+		"settlement motes range-cull at source")
+	check("particles.visibility_range_end_margin=6.0" in eco_src,
+		"settlement motes cull margin at source")
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

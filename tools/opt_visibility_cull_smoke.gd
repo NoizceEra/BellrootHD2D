@@ -282,6 +282,38 @@ func _init() -> void:
 			entry = dir.get_next()
 		dir.list_dir_end()
 	check(sites >= 19, "multimesh sites audited: %d" % sites)
+	# Pipeline lock, particles (QA 2026-12-21): every fixed ambient
+	# GPUParticles3D/CPUParticles3D creation site must range-cull
+	# within 20 lines. Exempt, by design: main.gd fireflies/weather
+	# (repositioned onto the player every frame, cull never triggers)
+	# and combat.gd bursts (sub-second one-shots at the fight).
+	var p_sites := 0
+	var p_stack: Array[String] = ["res://scripts"]
+	while not p_stack.is_empty():
+		var p_dir_path: String = p_stack.pop_back()
+		var p_dir := DirAccess.open(p_dir_path)
+		if p_dir == null:
+			continue
+		p_dir.list_dir_begin()
+		var p_entry := p_dir.get_next()
+		while p_entry != "":
+			if p_dir.current_is_dir():
+				if not p_entry.begins_with("."):
+					p_stack.append(p_dir_path + "/" + p_entry)
+			elif p_entry.ends_with(".gd") and p_entry not in ["main.gd", "combat.gd"]:
+				var p_lines := FileAccess.get_file_as_string(p_dir_path + "/" + p_entry).split("\n")
+				for i in p_lines.size():
+					if "GPUParticles3D.new" in p_lines[i] or "CPUParticles3D.new" in p_lines[i]:
+						p_sites += 1
+						var p_culled := false
+						for j in range(i, mini(p_lines.size(), i + 21)):
+							if "visibility_range_end" in p_lines[j]:
+								p_culled = true
+								break
+						check(p_culled, "particle site culled %s:%d" % [p_entry, i + 1])
+			p_entry = p_dir.get_next()
+		p_dir.list_dir_end()
+	check(p_sites >= 3, "particle sites audited: %d" % p_sites)
 	print("unculled-multimesh lock: wall %d batches/%d inst, civic %d, cg-life %d, sites %d" % [wall_batches, wall_instances, civic_batches, cg_clusters, sites])
 	print("opt_visibility_cull_smoke: %d checks, %d failures (district cells %d, vine cells %d/%d leaves)" % [checks, failures, cells, vine_cells, vine_leaves])
 	quit(1 if failures else 0)
