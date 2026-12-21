@@ -3207,3 +3207,15 @@ tightened orchard/roots). Named-scenic/streamed joins get
 no spread comp (audit gap, next QA candidate). Next QA:
 village prims (desktop 377452/350k, Lite 252020/180k);
 cap-strip scatter cones.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b18-20261221)
+Interiors alternate (queued by #629/#642): thin-room batch 18
+second pass — lodges amber/glass/ember/star/root + reeve, +2
+second-instance area props each (12, no new bytes) via PLAN2 in
+thin_room_interior_props.gd (PLAN2 24->30 rooms). Lodge north
+flanks are taken by lodge b3 (#581), so batch-17 lodge_marsh
+PLAN2 pair (same +-3.6,-3.85) overlaps b3 — relocating that pair
+to the free spots this batch uses. Files:
+scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b7 (#638)/QA/story/MP untouched.
