@@ -84,7 +84,8 @@ func _init() -> void:
 		OpenSky.TWENTY_SECOND_QUESTS,
 		OpenSky.TWENTY_THIRD_QUESTS,
 		OpenSky.TWENTY_FOURTH_QUESTS,
-		OpenSky.TWENTY_FIFTH_QUESTS]
+		OpenSky.TWENTY_FIFTH_QUESTS,
+		OpenSky.TWENTY_SIXTH_QUESTS]
 	var os_total := 0
 	var os_pairings := {}
 	for round_quests in os_rounds:
@@ -93,8 +94,8 @@ func _init() -> void:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
 			os_pairings[pairing] = int(os_pairings.get(pairing, 0)) + 1
-	check(os_total == 225,
-		"225 open-sky errands (216 -> 225), got %d" % os_total)
+	check(os_total == 234,
+		"234 open-sky errands (225 -> 234), got %d" % os_total)
 	# Every possible door was visited long ago (72 pairings);
 	# twenty-third is a home-side revisit round.
 	check(os_pairings.size() == 72,
@@ -219,15 +220,15 @@ func _init() -> void:
 		check(OpenSky.twenty_fifth_state(os_flags, quest_id) == "complete"
 			and os_flags.coins == coins_before + int(quest.coins),
 			"open-sky twenty-fifth exactly-once: " + quest_id)
-	# Again-talk once the twenty-third is complete opens the
-	# twenty-fourth (wave 46), no reward twice.
+	# Again-talk once the twenty-fifth is complete opens the
+	# twenty-sixth (wave 48), no reward twice.
 	var os_coins_done: int = os_flags.coins
 	var os_again: Dictionary = OpenSky.converse(os_flags,
 		os_source_of("plains-poppy"))
-	check(not os_again.changed and os_flags.coins == os_coins_done
+	check(os_again.changed and os_flags.coins == os_coins_done
 		and str(os_again.line).contains(
-			str(OpenSky.TWENTY_FIFTH_QUESTS["poppy_supper_for_lookout_twenty_fifth"].done)),
-		"open-sky twenty-fifth again-talk repeats done line only")
+			str(OpenSky.TWENTY_SIXTH_QUESTS["poppy_supper_for_milestone_twenty_sixth"].name)),
+		"open-sky again-talk opens twenty-sixth, no reward twice")
 	check(os_flags.keys() == os_keys,
 		"open-sky twenty-fifth: no new save fields")
 	for key in os_flags.chests:
@@ -279,13 +280,13 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1120,
-		"journal total 1120 (1111 -> 1120), got %d" % totals.total)
+	check(totals.total == 1138,
+		"journal total 1138 (1120 -> 1138), got %d" % totals.total)
 	var os_rows := 0
 	for row in Waymarks.entries({}):
 		if row.family == "open_sky":
 			os_rows += 1
-	check(os_rows == 225, "journal open-sky rows 225, got %d" % os_rows)
+	check(os_rows == 234, "journal open-sky rows 234, got %d" % os_rows)
 
 	check(OpenSky.twenty_fifth_state({}, "no_such_quest") == "",
 		"open-sky twenty-fifth unknown quest empty")

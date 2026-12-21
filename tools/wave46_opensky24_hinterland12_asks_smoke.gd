@@ -96,7 +96,8 @@ func _init() -> void:
 		OpenSky.TWENTY_SECOND_QUESTS,
 		OpenSky.TWENTY_THIRD_QUESTS,
 		OpenSky.TWENTY_FOURTH_QUESTS,
-		OpenSky.TWENTY_FIFTH_QUESTS]
+		OpenSky.TWENTY_FIFTH_QUESTS,
+		OpenSky.TWENTY_SIXTH_QUESTS]
 	var os_total := 0
 	var os_pairings := {}
 	for round_quests in os_rounds:
@@ -105,7 +106,7 @@ func _init() -> void:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
 			os_pairings[pairing] = int(os_pairings.get(pairing, 0)) + 1
-	check(os_total == 225, "225 open-sky errands (216 -> 225), got %d" % os_total)
+	check(os_total == 234, "234 open-sky errands (225 -> 234), got %d" % os_total)
 	# Every possible door was visited long ago (72 pairings);
 	# twenty-fourth is a home-side revisit round.
 	check(os_pairings.size() == 72,
@@ -316,10 +317,12 @@ func _init() -> void:
 			"hinterland twelfth complete on return: " + room)
 		check(hl_flags.coins == coins_before + int(quest.coins),
 			"hinterland twelfth coins once: " + room)
-		check(Hinterland.converse(game, room)
-			and hl_flags.coins == coins_before + int(quest.coins)
-			and game.spoken.contains(str(quest.done)),
-			"hinterland twelfth exactly-once, done line: " + room)
+		# No again-talk here: it would accept the thirteenth ask
+		# (wave 48) and shadow later twelfth target talks. The
+		# thirteenth offer waiting is the exactly-once proof.
+		check(hl_flags.coins == coins_before + int(quest.coins)
+			and Hinterland.thirteenth_state(hl_flags, room) == "offer",
+			"hinterland twelfth exactly-once, thirteenth offer waits: " + room)
 	check(hl_flags.keys() == hl_keys, "hinterland twelfth: no new save fields")
 	for key in hl_flags.chests:
 		check(typeof(key) == TYPE_STRING,
@@ -327,8 +330,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1120,
-		"journal total 1120 (1111 -> 1120), got %d" % totals.total)
+	check(totals.total == 1138,
+		"journal total 1138 (1120 -> 1138), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	for row in Waymarks.entries({}):
@@ -336,8 +339,8 @@ func _init() -> void:
 			os_rows += 1
 		if row.family == "hinterland":
 			hl_rows += 1
-	check(os_rows == 225, "journal open-sky rows 225, got %d" % os_rows)
-	check(hl_rows == 108, "journal hinterland rows 108, got %d" % hl_rows)
+	check(os_rows == 234, "journal open-sky rows 234, got %d" % os_rows)
+	check(hl_rows == 117, "journal hinterland rows 117, got %d" % hl_rows)
 
 	check(OpenSky.twenty_fourth_state({}, "no_such_quest") == "",
 		"open-sky twenty-fourth unknown quest empty")
