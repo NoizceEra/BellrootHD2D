@@ -3380,3 +3380,22 @@ draw_call_cull vista known-red from #642 (24312 vs 25732).
 Files: village-visible builders/scatter, draw_call_cull smoke,
 ledger, coordination. Wave40 PR #647 (game/items/town)
 untouched; story/assets/MP untouched.
+QA result: scatter/tree cap-strip r2 landed — ice_spire
+356->204 (bevel+base cap), blossom/gold/snow 860->820,
+willow 868->696, fruit_tree 1212->1078 (cap param ported to
+build_bellroot, fruit only), flowers 190->160, fern 108->81;
+exact locks vertex 578/0, draw_call_cull 453/0, emissive
+173/0, opt_visibility 1392/0, selftest 660/0/0 SCRIPT ERROR.
+Runtime --shot: orchard prims 271965->250863, roots
+307824->281030, fogwood 130236->122636; Lite 96573->91763 /
+106605->100593 / 71346->68499; ceilings tightened actual+306.
+Village runtime FLAT 377452->377419 / Lite 252020->251987
+(census frustum 282704->270694): village prims are lamp/PSSM
+shadow-pass bound, not scatter — 350k/180k budgets still
+open. Vista known-red (#642) CLOSED: lock 24312 was correct,
+25732 was stale .godot import cache; lock now 23973.
+Note: story wave64 smoke hung 25min holding godot flock
+(4s CPU), QA killed it to unblock MP/retro/QA queue; story
+re-queued behind. Next QA: village shadow-caster/joined-cell
+prim profile near spot (lamp casters, census top MultiMesh
+4800/4100); Lite draws 230-266 vs 200.

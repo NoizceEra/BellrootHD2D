@@ -364,11 +364,13 @@ func _init() -> void:
 	check(scenic_surfaces <= 48,
 		"vista scenic surfaces total <= 48 (85 before named join, 70 before unify), got %d" % scenic_surfaces)
 	# QA 2026-12-21 flower cut: vista scenic flowers_gold/blue clumps
-	# 350->250 tris (4 clumps in frame = -400), 26132 -> 25732.
-	# QA 2026-12-21 tree diet: vista blossom/willow crowns leaner,
-	# 25732 -> 24312.
-	check(scenic_prims == 24312,
-		"vista scenic prims preserved 24312, got %d" % scenic_prims)
+	# 350->250 tris (4 clumps = -400), 26132 -> 25732. Cap-strip
+	# (#623, lock not updated then) + tree/torus diet (#631: gold_tree
+	# crown, observatory x2, storm_rod) -> 24312. Village prims r2:
+	# flowers 190->160 x4, fern 108->81, gold_tree 860->820,
+	# ice_spire 356->204 = -339 -> 23973.
+	check(scenic_prims == 23973,
+		"vista scenic prims preserved 23973, got %d" % scenic_prims)
 
 	# Sun shadow splits (draw ratchet 2026-12-19): main.gd must pin
 	# 2-split PSSM explicitly; the engine default (4 splits) redraws
