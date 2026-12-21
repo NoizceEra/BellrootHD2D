@@ -115,6 +115,19 @@ extends RefCounted
 ## cabinet + herb press table on the side walls (alchemy,
 ## astrolabe, gardens clear), Windscript Scriptorium crossing
 ## ledger stand + seed journal desk between the copyist desks.
+## Batch 12 (2026-12-21) does the same for the next Cloudgrove
+## art-kit six (5 furnish GLBs each, proving 7): Aerie Commons
+## gains a feather post box + scholar perch stand, Hanging
+## Gardens a nursery tray + dew funnel rack, Skyroot Archive a
+## roost shelf on the free west south flank + first-flight slate
+## on the east side wall (east south flank holds the skyroot
+## gate), Hall of the Five Orders a regalia sash stand + guild
+## banner, Forbidden Library a blank-folio press + seal stamp
+## desk, Astral Proving a moonphase dial + orbital orrery on
+## the south arena edge. South flanks elsewhere; dispatch,
+## benches, planters, columns, resonator stations, scrollracks,
+## banners, archive shelves, lens, arch, beacons, reliquary,
+## gate and inspect spots clear.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -374,6 +387,30 @@ const PLAN := {
 	"cloudgrove_celestial_harbor": [
 		["cloudgrove_story", "sky_lantern_post", -3.0, 3.8, 0.0, 0.7, Vector3(1.5, 1, 1.2)],
 		["cloudgrove_interiors_b2", "netmender_rope_spool_rack", 3.0, 3.85, 0.0, 0.8, Vector3(2.1, 1, 1.2)],
+	],
+	"cloudgrove_aerie_commons": [
+		["cloudgrove_story", "feather_post_box", -3.0, 3.85, 0.0, 0.8, Vector3(1.7, 1, 1.3)],
+		["cloudgrove_academy_interiors_b4", "academy_scholar_perch_stand", 3.0, 3.85, 0.0, 0.85, Vector3(1.8, 1, 1.2)],
+	],
+	"cloudgrove_hanging_gardens": [
+		["cloudgrove_interiors", "dewdrift_nursery_tray", -3.0, 3.9, 0.0, 0.8, Vector3(2.0, 1, 1.0)],
+		["cloudgrove_interiors_b3", "dewdrift_dew_funnel_rack", 3.0, 3.85, 0.0, 0.8, Vector3(1.8, 1, 1.2)],
+	],
+	"cloudgrove_skyroot_archive": [
+		["cloudgrove_story", "archive_roost_shelf", -3.0, 3.8, 0.0, 0.7, Vector3(1.9, 1, 1.5)],
+		["cloudgrove_academy_interiors_b4", "academy_first_flight_slate", 5.15, 0.2, -PI / 2.0, 0.8, Vector3(1.1, 1, 1.8)],
+	],
+	"cloudgrove_convocation": [
+		["wardrobe", "festival_sash_stand", -3.0, 3.75, 0.0, 0.8, Vector3(1.6, 1, 1.6)],
+		["cloudgrove_interiors_b2", "guild_banner_stand", 3.0, 3.85, 0.0, 0.8, Vector3(1.9, 1, 1.0)],
+	],
+	"cloudgrove_forbidden_library": [
+		["cloudgrove_academy_interiors_b4", "script_blank_folio_press", -3.0, 3.85, 0.0, 0.8, Vector3(1.7, 1, 1.5)],
+		["cloudgrove_story", "seal_stamp_desk", 3.0, 3.8, 0.0, 0.75, Vector3(1.8, 1, 1.4)],
+	],
+	"cloudgrove_proving": [
+		["cloudgrove_interiors_b5", "starweft_moonphase_dial_stand", -3.0, 3.85, 0.0, 0.75, Vector3(1.6, 1, 1.2)],
+		["cloudgrove_interiors_b5", "zephyr_orbital_orrery_table", 3.0, 3.8, 0.0, 0.75, Vector3(1.5, 1, 1.5)],
 	],
 }
 
