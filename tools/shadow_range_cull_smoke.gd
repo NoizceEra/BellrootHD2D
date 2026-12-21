@@ -14,6 +14,12 @@ extends SceneTree
 ## rel-position semantics + 0 lamp shadows at orchard/roots, all
 ## six on at village (frozen A/B orchard 500 -> 357 draws, roots
 ## 398 -> 300; see scripts/shadow_cull.gd).
+## Wave 47 adds the near-lamp caster exemption: MultiMesh/flat/
+## small static casters and billboard sprites move to render
+## layer 2, which the six lamps' shadow_caster_mask excludes
+## (frozen village invalidation spike 896/967 -> 602/639 draws,
+## steady 473 unchanged, prims identical; sun/camera masks are
+## all-layers, so exempt casters still draw and sun-shadow).
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . -s tools/shadow_range_cull_smoke.gd
 const Main = preload("res://main.tscn")
 const ShadowCull = preload("res://scripts/shadow_cull.gd")
@@ -123,7 +129,62 @@ func _run() -> void:
 	lamp_cull.invalidate()
 	lamp_cull.update(Vector3(-20, 0, 0))
 	check(lamp.shadow_enabled, "lamp shadow restored inside trapezoid")
+	check(lamp.shadow_caster_mask & ShadowCull.LAMP_EXEMPT_LAYER == 0,
+			"lamp caster mask excludes exempt layer")
+	check(lamp.shadow_caster_mask & 1 != 0,
+			"lamp caster mask still includes layer 1 occluders")
 	lamp_host.queue_free()
+	await process_frame
+
+	# Near-lamp caster exemption (wave 47): synthetic semantics.
+	var exempt_cull = ShadowCull.new()
+	var exempt_host := Node3D.new()
+	root.add_child(exempt_host)
+	var big := MeshInstance3D.new()
+	var big_mesh := BoxMesh.new()
+	big_mesh.size = Vector3(3.4, 2.4, 2.6)
+	big.mesh = big_mesh
+	exempt_host.add_child(big)
+	var small := MeshInstance3D.new()
+	var small_mesh := BoxMesh.new()
+	small_mesh.size = Vector3(0.68, 0.68, 0.68)
+	small.mesh = small_mesh
+	exempt_host.add_child(small)
+	var flat := MeshInstance3D.new()
+	var flat_mesh := BoxMesh.new()
+	flat_mesh.size = Vector3(8.0, 0.2, 8.0)
+	flat.mesh = flat_mesh
+	exempt_host.add_child(flat)
+	var patch := MultiMeshInstance3D.new()
+	var patch_mm := MultiMesh.new()
+	patch_mm.transform_format = MultiMesh.TRANSFORM_3D
+	patch_mm.mesh = big_mesh
+	patch_mm.instance_count = 1
+	patch.multimesh = patch_mm
+	exempt_host.add_child(patch)
+	var actor := Sprite3D.new()
+	exempt_host.add_child(actor)
+	var authored_off := Sprite3D.new()
+	authored_off.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	exempt_host.add_child(authored_off)
+	exempt_cull.register(exempt_host)
+	check(big.layers == 1, "large occluder stays on layer 1 for lamp shadows")
+	check(small.layers == ShadowCull.LAMP_EXEMPT_LAYER,
+			"small prop exempt from lamp shadows")
+	check(flat.layers == ShadowCull.LAMP_EXEMPT_LAYER,
+			"flat slab exempt from lamp shadows")
+	check(patch.layers == ShadowCull.LAMP_EXEMPT_LAYER,
+			"MultiMesh patch exempt from lamp shadows")
+	check(actor.layers == ShadowCull.LAMP_EXEMPT_LAYER,
+			"billboard sprite exempt from lamp shadows")
+	check(authored_off.layers == 1, "authored shadow-off sprite untouched")
+	check(small.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"exempt caster keeps authored cast mode for the sun")
+	check(exempt_cull.exempt_total == 4,
+			"four exempt casters counted, got %d" % exempt_cull.exempt_total)
+	exempt_cull.register(exempt_host)
+	check(exempt_cull.exempt_total == 4, "exemption re-register is a no-op")
+	exempt_host.queue_free()
 	await process_frame
 
 	# Dressed world census lock at both draw spots.
@@ -190,6 +251,17 @@ func _run() -> void:
 			village_on += 1
 	check(village_on == 6,
 			"all six lamp shadows on at village, got %d" % village_on)
-	print("shadow_range_cull_smoke: %d checks, %d failures (registry=%d)"
-			% [checks, failures, main.shadow_cull.size()])
+	var masked := 0
+	for lamp_node in main.lamps:
+		if lamp_node.shadow_enabled \
+				and lamp_node.shadow_caster_mask == ShadowCull.LAMP_CASTER_MASK:
+			masked += 1
+	check(masked == 6,
+			"all six village lamps exclude exempt casters, got %d" % masked)
+	check(main.shadow_cull.exempt_total >= 100,
+			"near-lamp exempt casters populated, got %d"
+			% main.shadow_cull.exempt_total)
+	print("shadow_range_cull_smoke: %d checks, %d failures (registry=%d exempt=%d)"
+			% [checks, failures, main.shadow_cull.size(),
+			main.shadow_cull.exempt_total])
 	quit(1 if failures > 0 else 0)

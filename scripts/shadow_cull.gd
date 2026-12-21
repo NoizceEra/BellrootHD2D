@@ -51,6 +51,34 @@ extends RefCounted
 ## screen — and loses it outside, where at most a disc sliver at
 ## the screen edge loses lamp shading. The light itself is
 ## untouched (42-58 m distance fade as before).
+##
+## Near-lamp casters (opt wave 47, village long pole): at the
+## village spot the six lamps are all near, so the trapezoid keeps
+## every shadow — and each lamp redraws every caster surface near
+## it into both paraboloid halves whenever a caster in range moves
+## (NPCs wander the green constantly). Frozen-frame series at
+## village (1280x720, streaming snapped, paused): steady 473 draws,
+## lamps-off 254, and a full lamp-shadow invalidation spikes two
+## frames to 896/967 before the cache settles. Census: 118 visible
+## casters, of which MultiMesh patches (tufts/flora/wall joins
+## whose AABBs span the whole village, so all six lamps redraw
+## them), flat ground/roof slabs, sub-1.2 m props (incl. the lamp
+## heads themselves) and billboard sprites contribute almost no
+## readable lamp shadow — the sun shadow is the grounding cue and
+## stays. Moving those classes to render layer 2 and excluding
+## layer 2 from the lamps' shadow_caster_mask cut the invalidation
+## spike to 602/639 (MultiMesh/flat/small alone 671/728) with the
+## steady frame unchanged at 473 and prims identical; the shipped
+## exemption re-measured in a second streaming state spiked
+## 465/523 against 653/769 with the mask opened back up, steady
+## 323 both ways, prims identical 441314. Houses,
+## trees and other large MeshInstance occluders still cast lamp
+## shadows. Camera cull mask, every light's cull mask and the
+## sun's caster mask are all-layers by default and untouched, so
+## exempt casters still draw, light and sun-shadow exactly as
+## before; web/Lite lamp shadows are authored off and never
+## registered, so the layer move is inert there. Registration
+## runs after StaticBatch merges, so no join sweep sees layer 2.
 
 const Lite := preload("res://scripts/lite.gd")
 
@@ -62,11 +90,19 @@ const LAMP_Z_NORTH := -25.0
 const LAMP_Z_SOUTH := 10.0
 const LAMP_HALF_WIDTH := 13.5
 const LAMP_TAPER := 0.41
+# Near-lamp caster exemption (wave 47, see header): exempt casters
+# live on render layer 2 alone; lamp shadow_caster_mask excludes
+# it. Layer 2 is otherwise unused (labels use layer 20).
+const LAMP_EXEMPT_LAYER := 2
+const LAMP_CASTER_MASK := 0xFFFFF ^ LAMP_EXEMPT_LAYER
+const LAMP_EXEMPT_FLAT_Y := 0.35
+const LAMP_EXEMPT_SMALL := 1.2
 
 var _entries: Dictionary = {}  # instance_id -> [node, authored cast_shadow]
 var _lamps: Dictionary = {}  # instance_id -> OmniLight3D (authored shadow on)
 var _last_pos := Vector3.INF
 var registered_total := 0
+var exempt_total := 0
 
 
 func register(root: Node) -> int:
@@ -80,11 +116,47 @@ func register(root: Node) -> int:
 		var scripted: bool = entry[1] or node.get_script() != null
 		for child in node.get_children():
 			stack.append([child, scripted])
+		# Billboard sprites exempt from lamp shadows whoever owns
+		# them (actors keep their cast mode/range profile and sun
+		# shadow; only the layer moves). Not registry entries.
+		if node is Sprite3D:
+			_exempt(node as GeometryInstance3D)
+			continue
 		if scripted or not (node is MeshInstance3D or node is MultiMeshInstance3D):
 			continue
 		if register_node(node as GeometryInstance3D):
 			added += 1
 	return added
+
+
+## True for caster classes whose lamp shadow is unreadable but
+## whose redraw into six omnis is not (wave 47 header). Pure
+## apart from reading the node's AABB/scale, for smokes.
+static func lamp_exempt(gi: GeometryInstance3D) -> bool:
+	if gi is Sprite3D or gi is MultiMeshInstance3D:
+		return true
+	var size := gi.get_aabb().size
+	if gi.is_inside_tree():
+		size *= gi.global_transform.basis.get_scale().abs()
+	if size.y < LAMP_EXEMPT_FLAT_Y:
+		return true
+	return maxf(size.x, size.z) < LAMP_EXEMPT_SMALL \
+			and size.y < LAMP_EXEMPT_SMALL
+
+
+## Move an exempt caster to the lamp-exempt layer. Authored
+## shadow-off pieces and pieces already on a non-default layer
+## (labels, markers) are never touched.
+func _exempt(gi: GeometryInstance3D) -> bool:
+	if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		return false
+	if gi.layers != 1 or gi.has_meta("keep_shadow"):
+		return false
+	if not lamp_exempt(gi):
+		return false
+	gi.layers = LAMP_EXEMPT_LAYER
+	exempt_total += 1
+	return true
 
 
 ## Register one caster built after the bulk sweep (world_stream
@@ -100,6 +172,7 @@ func register_node(gi: GeometryInstance3D) -> bool:
 		return false
 	_entries[id] = [gi, gi.cast_shadow]
 	registered_total += 1
+	_exempt(gi)
 	return true
 
 
@@ -117,6 +190,7 @@ func register_lamp(light: OmniLight3D) -> bool:
 	if _lamps.has(id):
 		return false
 	_lamps[id] = light
+	light.shadow_caster_mask = LAMP_CASTER_MASK
 	return true
 
 
