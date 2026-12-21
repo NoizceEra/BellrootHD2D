@@ -2229,3 +2229,31 @@ Lessons -> rules (all lanes):
     BEFORE running gates; protect prior-tier blocks first.
 Next: Story recount slice (basis for ~72), Lite draw cut
 toward 200 (QA), two-browser/schemas (MP, known-red).
+blocks join_kit_landmarks range==58 eligibility).
+
+## QA claim 2026-12-21 (ember/qa-flower-prim-cut-20261221)
+Flower prim cut: flowers_{pink,blue,gold} 7->5 heads
+(350->250 tris/instance, orchard 371k toward 350k budget,
+audit-ranked next from #595). RNG stream burned for skipped
+heads so surviving heads are an exact subset and every other
+GLB stays byte-stable. Files: tools/build_scenery.py,
+art/models/flowers_*.glb, vertex_color smoke lock, ledger,
+coordination. Assets willowmere-b4 (#593)/story/MP/placement
+untouched.
+QA 2026-12-21 result: flower prim cut landed. flowers
+7->5 heads (350->250 tris/instance); skipped heads' rnd
+burned, surviving heads exact subset (original-script
+rebuild = flower GLBs byte-identical; post-flower model
+drift pre-existing, not recommitted). Runtime --shot
+orchard prims 371260->333712 (-37548), under 350k budget,
+3 reps identical; Lite 143226. Ceilings orchard_prims_max
+371566->334018, lite 161998->143532. Locks: flower tris
+==250 vertex_color smoke (509/0), vista scenic prims
+26132->25732 draw_call_cull (453/0), emissive 173/0,
+ratchet holds, selftest 0 failures. Orchard draws 374 vs
+365 ceiling = pre-existing drift (372 at #595), not raised.
+Next QA: Lite 52m sweep fix (minf guard + clamp after
+join_kit_landmarks; main.gd + region_stream.gd copies;
+flat assign raises tight 28/32/36/40 ranges and blocks
+Lite join eligibility), flora patch cells, roots/village
+prims over 350k.

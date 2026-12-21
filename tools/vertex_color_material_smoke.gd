@@ -236,13 +236,14 @@ func _init() -> void:
 		check(m != null and m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER,
 			"willow surface %d keeps see-through fade" % s)
 	# Lean flowers (QA 2026-12-18): 1064 tris -> disc/eye/leaf heads.
-	# Guard the diet so a rebuild cannot silently re-bloat the scatter.
+	# QA 2026-12-21: 7->5 heads, 350->250 tris. Guard the diet so a
+	# rebuild cannot silently re-bloat the scatter.
 	for id in ["flowers_pink", "flowers_blue", "flowers_gold"]:
 		var mesh: Mesh = scenery.mesh_of(id)
 		var tris := 0
 		for s in mesh.get_surface_count():
 			tris += (mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-		check(tris > 0 and tris <= 500, "%s lean tris %d <= 500 (was 1064)" % [id, tris])
+		check(tris == 250, "%s lean tris %d == 250 (5 heads, was 350/1064)" % [id, tris])
 		check(mesh.get_aabb().size.y > 0.2 and mesh.get_aabb().size.y < 0.6,
 			"%s AABB height sane %s" % [id, mesh.get_aabb().size])
 	# Lean tiny shrooms + lilypad (QA 2026-12-19): hero shroom is 984

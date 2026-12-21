@@ -363,8 +363,10 @@ func _init() -> void:
 	check(scenic_cells >= 1, "vista scenic cluster cells baked, got %d" % scenic_cells)
 	check(scenic_surfaces <= 48,
 		"vista scenic surfaces total <= 48 (85 before named join, 70 before unify), got %d" % scenic_surfaces)
-	check(scenic_prims == 26132,
-		"vista scenic prims preserved 26132, got %d" % scenic_prims)
+	# QA 2026-12-21 flower cut: vista scenic flowers_gold/blue clumps
+	# 350->250 tris (4 clumps in frame = -400), 26132 -> 25732.
+	check(scenic_prims == 25732,
+		"vista scenic prims preserved 25732, got %d" % scenic_prims)
 
 	# Sun shadow splits (draw ratchet 2026-12-19): main.gd must pin
 	# 2-split PSSM explicitly; the engine default (4 splits) redraws

@@ -111,12 +111,20 @@ def flowers(name, rgb):
     # at authored scale (~0.2 m heads) for roughly 40% of the tris.
     # Same head positions/heights, surfaces, materials and AABB class.
     stem, petal, eye = mat("stem", (82, 134, 62)), mat("petal", rgb, 0.7, 0.5), mat("eye", (255, 220, 90), 0.5, 1.2)
-    for _ in range(7):
+    # QA 2026-12-21 flower prim cut: 7->5 heads (350->250 tris/instance;
+    # orchard authors 330 flower instances, ~-33k prims toward the 350k
+    # budget). Burn the skipped heads' rnd calls (5 per head: x, y, h,
+    # petal rot, eye rot) so the surviving 5 heads are an exact subset
+    # of the old clump and every later model's rnd stream is unchanged.
+    for _ in range(5):
         x, y, h = rnd(-0.3, 0.3), rnd(-0.25, 0.25), rnd(0.14, 0.34)
         limb((x, y, 0), (x, y, h), 0.016, 0.012, stem, 4)
         cone((x, y, h), 0.09, 0.035, 0.04, petal, 5, (0, 0, rnd(0, math.tau)), 0)
         cone((x, y, h + 0.028), 0.032, 0.016, 0.032, eye, 5, (0, 0, rnd(0, math.tau)), 0)
         limb((x, y, h * 0.45), (x + 0.12, y, h * 0.55), 0.026, 0.0, stem, 4)
+    for _ in range(2):
+        rnd(-0.3, 0.3); rnd(-0.25, 0.25); rnd(0.14, 0.34)
+        rnd(0, math.tau); rnd(0, math.tau)
     export_joined(name)
 
 def lilypad():

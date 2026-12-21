@@ -1300,6 +1300,13 @@
    "improved": "Orchard prim regression cleared: village tuft blade was a 4-seg CylinderMesh with rings=1 + caps = 20 prims/instance x2600; top is a point, bottom buried, so rings=0 cap_top/bottom=false = 8 prims, same silhouette. Region-vistas grass blade same cut (142/zone). Runtime --shot orchard prims 402460->371260 (-31200 exactly), draws unchanged 372, screenshot pixel-identical (mean/max diff 0.0). Ceiling orchard_prims_max 396466->371566 (actual + 306 observed animation variance between reps). Blade prims locked at 8 in qa_lite_environment_smoke. Audit-ranked next: flower mesh 7->5 heads (-33k, gets orchard under 350k budget), flora patch cells 24->12m (draw-ceiling risk), Lite 52m sweep fix (assigns not min, blocks join eligibility).",
    "lowest_dimension": "Lite draw calls 247-319 vs 200 budget; desktop prims over 350k at orchard/roots/village",
    "metrics": "orchard prims 371260 vs ceiling 371566; draws unchanged; pixel-identical A/B"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "ember/qa-flower-prim-cut-20261221",
+   "improved": "Flower prim cut: flowers_{pink,blue,gold} 7->5 heads in tools/build_scenery.py (350->250 tris/instance, -100; skipped heads' rnd calls burned so surviving heads are an exact subset and later models' rnd stream is unchanged - verified: original-script rebuild leaves flower GLBs byte-identical and post-flower model drift is pre-existing, those GLBs not recommitted). Runtime --shot orchard prims 371260->333712 (-37548, orchard 330 authored + neighbouring Chimecross flowers in frame), under the 350k visible_tris_desktop budget; 3 reps identical. Lite orchard prims 161998 ceiling -> 143226 actual. Ceilings orchard_prims_max 371566->334018, orchard_lite_prims_max 161998->143532 (actual + 306). Flower tris locked ==250 in vertex_color_material_smoke (was <=500). Draws unchanged by construction (same instances/surfaces); orchard draws 374 vs 365 ceiling is pre-existing drift (372 at #595), not raised. Audit-ranked next: Lite 52m sweep fix (flat assign raises tight 28/32/36/40 ranges and pre-stamps un-ranged pieces 52, blocking join_kit_landmarks range==58 eligibility on Lite; fix is minf guard + clamp after join, both main.gd and region_stream.gd copies), flora patch cells 24->12m (draw-ceiling risk), roots/village prims still over 350k.",
+   "lowest_dimension": "Lite draw calls 247-330 vs 200 budget; desktop prims over 350k at roots/village (orchard now under)",
+   "metrics": "orchard prims 333712 vs ceiling 334018, lite 143226 vs 143532; flower 250 tris locked"
   }
  ],
  "main_at_seed": "cba07ca",
@@ -1316,8 +1323,8 @@
   "interior_coverage_pct_min": 100,
   "orchard_draw_calls_max": 365,
   "orchard_lite_draw_calls_max": 319,
-  "orchard_lite_prims_max": 161998,
-  "orchard_prims_max": 371566,
+  "orchard_lite_prims_max": 143532,
+  "orchard_prims_max": 334018,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
   "roots_draw_calls_max": 312,
