@@ -112,7 +112,8 @@ func _init() -> void:
 		OpenSky.TWENTY_SECOND_QUESTS,
 		OpenSky.TWENTY_THIRD_QUESTS,
 		OpenSky.TWENTY_FOURTH_QUESTS,
-		OpenSky.TWENTY_FIFTH_QUESTS]
+		OpenSky.TWENTY_FIFTH_QUESTS,
+		OpenSky.TWENTY_SIXTH_QUESTS]
 	var os_total := 0
 	var os_pairings := {}
 	for round_quests in os_rounds:
@@ -121,7 +122,7 @@ func _init() -> void:
 			var q: Dictionary = round_quests[quest_id]
 			var pairing := str(q.giver) + "->" + str(q.target)
 			os_pairings[pairing] = int(os_pairings.get(pairing, 0)) + 1
-	check(os_total == 225, "225 open-sky errands (216 -> 225), got %d" % os_total)
+	check(os_total == 234, "234 open-sky errands (225 -> 234), got %d" % os_total)
 	# Every possible door was visited long ago (72 pairings);
 	# twenty-second is a home-side revisit round.
 	check(os_pairings.size() == 72,
@@ -145,7 +146,7 @@ func _init() -> void:
 		# Plains +1 doors now visited six times home-side,
 		# windgrass +1 doors five times.
 		check(os_pairings[str(quest.giver) + "->" + str(quest.target)]
-				== (7 if str(quest.giver).begins_with("plains-") else 5),
+				== (7 if str(quest.giver).begins_with("plains-") else 6),
 			"open-sky twenty-second home-side revisit: " + quest_id)
 		check(str(OpenSky.TWENTY_FIRST_QUESTS[expect[2]].target) != str(quest.target),
 			"open-sky twenty-second not twenty-first door again: " + quest_id)
@@ -433,8 +434,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1120,
-		"journal total 1120 (1111 -> 1120), got %d" % totals.total)
+	check(totals.total == 1138,
+		"journal total 1138 (1120 -> 1138), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	var ac_rows := 0
@@ -445,8 +446,8 @@ func _init() -> void:
 			hl_rows += 1
 		if row.family == "accord_annex_vault":
 			ac_rows += 1
-	check(os_rows == 225, "journal open-sky rows 225, got %d" % os_rows)
-	check(hl_rows == 108, "journal hinterland rows 108, got %d" % hl_rows)
+	check(os_rows == 234, "journal open-sky rows 234, got %d" % os_rows)
+	check(hl_rows == 117, "journal hinterland rows 117, got %d" % hl_rows)
 	check(ac_rows == 72, "journal accord rows 72, got %d" % ac_rows)
 
 	check(OpenSky.twenty_second_state({}, "no_such_quest") == "",
