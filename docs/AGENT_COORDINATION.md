@@ -2769,3 +2769,14 @@ vertex_color 512/0 exact tri locks, selftest 656/0/0
 SCRIPT ERROR. Next QA: village world-root prim profile
 (joined-cell contents / flora patch cells), village Lite
 prims 251996 vs 180k; QA lite-join still unmerged.
+
+## Placement claim 2026-12-21 (ember/placement-lebellia-festival-join-20261221)
+Perf slice (interiors alternate done #619): Lebellia festival
+seasons (4x 22 prims) + windwright caravan (29 prims) are raw
+multi-node GLB instances, range-0, shadow-on, excluded from the
+streamed join (JOIN_EXCLUDE). Join via merged_prop_mesh like
+region_vistas _scenic_model: named holder + merged child,
+58+6 range cull, shadow off, raw fallback. Files:
+scripts/lebellia.gd, new tools/lebellia_festival_join_smoke.gd,
+shot, coordination. QA lite-join/scatter, story w60, MP,
+assets untouched.
