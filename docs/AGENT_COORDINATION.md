@@ -179,6 +179,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   slice: observatory/posthouse/perch/kitefen/zephyr +2 second
   instances each via thin_room_interior_props.gd; then lodges
   batch. Inside stays 83/83.
+  Placement 2026-12-21 thin-room batch 3: store/brewery/mill/
+  netmender/reedwatch_house/amber_seedbank +2 second-instance
+  area props each (12, no new bytes; lodges already 4 bespoke
+  each via b1+b2, observatory/posthouse/perch/kitefen/zephyr
+  done batch 2). Inside stays 83/83 uniquely dressed. Next
+  interior slice: throne/dewdrift/cloudbell/driftglass/
+  moonweave_reading/silverwind_herbarium (3 bespoke each) +2.
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
   hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
