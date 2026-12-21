@@ -3841,7 +3841,7 @@ giver's twentieth from wave 63), journal/chain
 1354->1363. Coin ceilings consciously raised in-PR:
 errand issuance +4,743 -> 369,479 incl. start,
 Items.QUESTS +3,040 -> 69,060. Smoke floor ratcheted
-670->672 in-PR (actual). Smokes wave65 1112/0, chain
+672->673 combined with #668 (actual). Smokes wave65 1112/0, chain
 61819/0 errands=1363 residents=97, journal 15055/0,
 regressions wave27/30/33-64 green, selftest 662 PASS
 failures 0, 0 SCRIPT ERROR.
