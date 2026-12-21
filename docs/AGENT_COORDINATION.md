@@ -1445,3 +1445,22 @@ need none); export_filter_audit sidecar checks now git-index based
 (untracked-on-disk no longer passes), pinned dirs accept Basis
 mode=4, JPG census added. Audit PASS, was stale-red on main.
 Next QA: two-browser/schemas owed (MP), village lamp spike (opt).
+
+
+## Multiplayer server-wide world chat 2026-12-21 (ember/multiplayer-world-chat-global-20261221)
+World channel was the last social surface fragmented per map/instance:
+each instance built its own social module, so world chat + join history
+never crossed from Chimecross to Cloudgrove or an overflow instance,
+unlike /who, whisper and LFG (already server-wide). Presence now
+injects one shared worldChatHistory; world delivery iterates the
+server-wide everyone map, skipping homePhase peers (hideForHome
+exclusion preserved) with canReceive + recipient mute/block filtering
+unchanged. Nearby (22u) and party stay instance-scoped (parties are
+per-instance by construction). Server-only, wire format identical, no
+schema/save change; 1.8s cooldown + dedupe already bound broadcast.
+New test/world_chat_global.test.js 4/4 (cross-instance exactly-once,
+nearby/party isolation, mute + home exclusion, shared mute-filtered
+join history, legacy-wiring isolation).
+Next multiplayer: trade-invite mute/hidden-presence + decline cooldown
+(mirror duel); legacy guest position first-packet teleport tightening
+(compat decision); two-browser post-[deploy]; schemas 012-015 prod.

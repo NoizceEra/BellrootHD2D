@@ -83,12 +83,17 @@ function sanitizeMessage(input){
  if(content.length<1||content.length>MAX_MESSAGE||/https?:\/\/|www\./i.test(content))return null;
  return content;
 }
-function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null,lfgBoard=null}){
+function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null,lfgBoard=null,worldHistory=null}){
  const world=everyone||peers; // server-wide view for /who + whisper reach
  // Shared across instances when presence injects one board, so the LFG
  // list is server-wide like /who instead of fragmenting per instance.
  const lfg=lfgBoard||new Map(); // peer id -> {note,expiresAt}
- const history=[],reports=[];
+ // World chat is server-wide like /who, whisper and LFG: presence
+ // injects one shared history so the channel and its join backlog span
+ // every map and overflow instance instead of fragmenting per instance.
+ // Nearby (22u) and party stay instance-scoped (parties are per
+ // instance by construction). Reports stay per-instance.
+ const history=worldHistory||[],reports=[];
  function findPeer(id){return [...peers.values()].find(p=>p.joined&&p.id===id)||null}
  function idExists(id){return !!findPeer(id)}
  // Recipient-side filter: true when `other` must not receive from `sender`.
@@ -381,8 +386,13 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    return true;
   }
   if(channel==="world"){history.push({event,accountId:peer.accountId||null});if(history.length>HISTORY)history.shift()}
-  for(const [otherWs,other]of peers){
+  // World iterates the server-wide map; homePhase peers sit in it but
+  // are hidden from their instance (hideForHome), so skip them here to
+  // preserve that exclusion. canReceive already drops unjoined,
+  // underroot-exclusive and character-less peers.
+  for(const [otherWs,other]of channel==="world"?world:peers){
    if(!canReceive(other) || filtered(other,peer))continue;
+   if(channel==="world"&&other.homePhase)continue;
    if(channel==="nearby"&&!near(peer,other,22))continue;
    if(channel==="party"&&other.partyId!==peer.partyId)continue;
    send(otherWs,event);
