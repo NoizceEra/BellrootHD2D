@@ -14,26 +14,27 @@ early; merge on green (selftest 0 failures); delete merged branches.
   proximity EXP/loot + chat, recipes/crafting, AOI/stability (owner
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
-## Shared state (2026-12-18)
-- Main through #296 as of 2026-12-19 00:46 MST retro (snapshot is
-  retro-owned, refreshed every 2h; lanes append queue lines, do
-  not edit this snapshot; quote snapshot numbers ONLY with this
-  as-of PR — they rot within hours at current merge rate).
-  Placement 665/665 (100%), interiors 83/83, raw-load census 0,
-  smoke files 446 (floor = actual, tightened 445->446 this
-  retro), kit avg 45.3KB/918 tris (ratchet maxima 46354B/918).
-  Draw calls: Fogwood 509 verified (#289; ledger 468) after
-  profile-first fix #284 (1035->514) — weakest dimension rotated
-  to roots 1344 / orchard 1150 (#294, combined re-measure with
-  #292 scatter collapse still owed) vs 400 budget. Systems
-  ~72%/120% est. (still no denominator — QA lane owns basis
-  audit by next retro), Multi ~72% est. merged-not-live
-  (recipe toast #291, invite lifecycle #293; bellroot.fun deploy
-  still blocked on Vercel quota #231, retry ~Dec 19 20:00 MST).
-  Known-red: m32_social_ui_smoke "friend and guild rows" fails on
-  clean main (noted #293) — name it separately in gate reports,
-  never fold into "green", MP lane owns fix/quarantine. Older
-  counts below are history, not current state.
+## Shared state (retro snapshot, refreshed 2026-12-21)
+- Main through #556 as of 2026-12-21 02:46 MST retro (snapshot is
+  retro-owned; FALLBACK: if snapshot as-of is >20 PRs behind main,
+  any merging lane may refresh ONLY this snapshot block — retro
+  still owns lessons. Quote numbers ONLY with as-of PR).
+  Placement 100%, interiors 83/83 (100%), colour 0, smoke files
+  633 (floor tightened 632->633 this retro), kit 977 GLBs avg
+  41.1KB/838 tris (maxima 42131B/838), total GLBs 1587.
+  Draw ceilings (ledger): Fogwood 468, orchard 400, roots 350,
+  village spike 400 (lamp spike 767->374 #551, steady 353).
+  Board est: Overall ~98/120 held (#548); Assets/Story/Perf-QA
+  rows have NO current % source (ledger manual floors 91/79/60
+  are Dec 18 seeds — label stale, never quote as current);
+  systems % denominator STILL missing (carried 4 retros, QA owns).
+  Multi ~73% est merged-not-live (#554 world chat; Render still
+  Dec 18 build, schemas 012-015 + two-browser owed). Vercel quota
+  root cause fixed Dec 20 (only main deploys, dfde70dd);
+  bellroot.fun live via www redirect. Known-red: NONE open
+  (m32 fixed #310, opt_visibility #546, export audit #550).
+  Open claim: #543 HUD chat dock — do not touch HUD/chat files.
+  Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
   specific; lodges no longer thin. Lean kit (avg 55.9KB/565 tris)
@@ -1520,3 +1521,38 @@ Next QA (audited, unclaimed): Fogwood draw profile (468 ceiling vs
 (3 ambient builders, ~600 particles, no visibility_range_end);
 town_daily_life clearance recheck (ledger known-red, no fix on
 record); startup budget asserts. Two-browser/schemas owed (MP).
+
+## Retro 2026-12-21 02:46 MST (self-recursion lane, main through #556)
+Gap audit since #296 (2026-12-19 00:46 retro): ~260 PR numbers,
+duplicates 1 wasted (#530 accord-eighth closed unmerged,
+superseded #534), blocked 0 new (Vercel quota root-fixed
+dfde70dd), known-reds cleared 3 (m32 #310, opt_visibility #546,
+export_filter #550), smoke floor 446->633, kit avg
+45.3KB/918 -> 41.1KB/838, placement/interiors 100% held,
+Multi ~72->~73% merged-not-live. Lessons -> rules:
+1. Retro single-point failure: snapshot sat at #296 for 260 PRs
+   and still listed fixed m32 as known-red. Snapshot now has a
+   >20-PR fallback refresher (above); retro owns lessons only.
+2. Ledger-only rule evolved: ~15 wave-closeout ledger PRs
+   (#452-#552) returned after the fold rule, but floors rose
+   446->632 through them and Vercel push cost is gone
+   (dfde70dd). Rule now: closeout PR allowed ONLY if it
+   tightens a floor/ceiling to actual; pure history folds into
+   the next wave PR.
+3. Topic claim check must include CLOSED PRs: #530 vs #534
+   accord-eighth — grep open+closed titles for topic+ordinal
+   before building a numbered round.
+4. Audits check git-index, not disk (#550: untracked .import
+   sidecars passed on disk, 53 shipped GLBs unpinned); an audit
+   red on clean main gets an owner + fix slice within a wave,
+   never carried (m32/opt_visibility/export all eventually
+   fixed — sooner is cheaper).
+5. Scripted smoke transforms: diff per-round counts, not just
+   totals (#553 rename duplicated a round entry, total still
+   matched); test clocks >=100000 vs chat cooldown (#554);
+   warm --import is step 1 in any fresh/copied worktree before
+   interpreting SCRIPT ERRORs (#546/#547 stale cache: 228
+   spurious instantiate errors).
+Next improvement: systems % denominator audit (QA, carried 4x —
+   board Assets/Story/Perf rows are seed-stale until then);
+   two-browser + schemas 012-015 (MP) to move Multi % live.
