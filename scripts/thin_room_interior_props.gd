@@ -21,6 +21,18 @@ extends RefCounted
 ## chime curtain, and the Amber Seedbank sprout nursery +
 ## winnowing tray stands. South/side walls only, counters, vats,
 ## barrels, millstone, beds, desks and greenhouse beds clear.
+## Batch 6 (2026-12-21) does the same for the hinterland
+## resident six (4 bespoke each; b3 pair already flanks the
+## entry on the south wall, so no south-wall pattern): Alder
+## herb rack + bramble weighing scale, Pippa seed packet
+## spinner + lily preserve shelf in the SW/SE corners past the
+## greenhouse beds, Sedge picture book stand on the free north
+## centre + Chorling cushion nest, Nerin lantern braid rack +
+## woven reed rug set, Tallow shell tablet shelf north centre
+## + shell tablet press, Mallow marsh tea hearth + heron
+## feather screen. South side walls except clover corners and
+## the two archive north centres; beds, shelves, globe, b1/b3
+## pairs, resident spot and rootway grate clear.
 ## Batch 5 (2026-12-21) does the same for the six lodges
 ## (4 bespoke GLBs each, thinnest set after batch 4; Willowmere
 ## rooms claimed by assets willowmere b3, untouched): Reedmarsh
@@ -166,6 +178,30 @@ const PLAN := {
 	"lodge_root": [
 		["hinterland_interiors_b3", "oldroot_waystone_perch_shelf", -5.15, 2.85, PI / 2.0, 0.8, Vector3(1.2, 1, 1.8)],
 		["hinterland_interiors_b3", "bramble_trail_marker_rack", 5.15, 2.85, -PI / 2.0, 0.8, Vector3(1.2, 1, 1.8)],
+	],
+	"bramble_cabin": [
+		["chimecross_interiors", "hanging_herb_rack", -5.15, 3.05, PI / 2.0, 0.75, Vector3(0.9, 1, 1.8)],
+		["chimecross_interiors_b2", "store_bramble_weighing_scale", 5.15, 2.85, -PI / 2.0, 0.8, Vector3(1.0, 1, 1.7)],
+	],
+	"clover_pavilion": [
+		["chimecross_interiors_b2", "store_seed_packet_spinner", -5.15, 3.8, PI / 2.0, 0.7, Vector3(1.2, 1, 1.5)],
+		["chimecross_interiors_b2", "store_lily_jam_preserve_shelf", 5.15, 3.8, -PI / 2.0, 0.7, Vector3(1.0, 1, 1.5)],
+	],
+	"oldroot_shrine": [
+		["chimecross_interiors", "picture_book_stand", 0.4, -3.85, 0.0, 0.8, Vector3(1.8, 1, 1.4)],
+		["chimecross_interiors", "chorling_cushion_nest", -5.15, 2.85, PI / 2.0, 0.75, Vector3(1.6, 1, 1.6)],
+	],
+	"moonreed_hut": [
+		["willowmere_interiors_b2", "reedsmith_lantern_braid_rack", -5.15, 2.85, PI / 2.0, 0.8, Vector3(1.2, 1, 1.8)],
+		["willowmere_interiors", "woven_reed_rug_set", 5.15, 2.85, -PI / 2.0, 0.7, Vector3(1.3, 1, 1.9)],
+	],
+	"shellsong_vault": [
+		["willowmere_interiors", "shell_tablet_shelf", 0.4, -3.9, 0.0, 0.75, Vector3(2.0, 1, 0.8)],
+		["willowmere_interiors_b2", "archive_shell_tablet_press", -5.15, 2.85, PI / 2.0, 0.8, Vector3(1.4, 1, 1.7)],
+	],
+	"tideglass_lodge": [
+		["willowmere_interiors", "marsh_tea_hearth", -5.15, 3.1, PI / 2.0, 0.72, Vector3(1.2, 1, 1.9)],
+		["willowmere_interiors", "heron_feather_screen", 5.15, 2.85, -PI / 2.0, 0.65, Vector3(0.9, 1, 2.0)],
 	],
 }
 
