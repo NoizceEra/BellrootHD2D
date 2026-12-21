@@ -2542,3 +2542,36 @@ conflict-marker grep, flock+warm-HOME canonical gate, flake
 protocol. Board held Overall ~88 (basis #596; Story recount +
 Perf/QA recount owed before any move). Next retro: verify
 rules held (duplicates/flakes/red-main), Story recount status.
+
+## Ember assets claim 2026-12-21 (ember/foundry-lebellia-civic-b6-20261221)
+Interior queue: lebellia_civic_interiors_b6 — 12 NEW props, 6 each
+in lebellia_observatory (Surveyor Vesper) and lebellia_posthouse
+(Postkeeper Lint), the two capital civic rooms with no bespoke
+kit yet (code furniture + thin-room pair only; b2/b3/b5 covered
+the other six, b4 hearth/guildhall/archive). North side-wall,
+mid side-wall and south entry-flank spots, clear of record stand,
+host, code furniture/pigeonholes and thin pair. Files:
+tools/build_lebellia_civic_interiors_b6.py,
+art/models/lebellia_civic_interiors_b6/,
+scripts/lebellia_civic_b6_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Willowmere b4 (#593) + story wave58 untouched.
+lebellia_civic_interiors_b6 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 21.9KB/410 tris, max
+33.1KB/640), 6 keeper-trade props each in lebellia_observatory
+(Surveyor Vesper: charter route cord board, lens cleaning
+bench, survey chain reel rack, star-fixing slate stand,
+rumor-checking ledger desk, lower survey marker crate) and
+lebellia_posthouse (Postkeeper Lint: uncharted-letter blank
+shelf, wax seal warming stand, traveler bundle tie rack,
+road-home parcel cradle, returned-letter reading desk,
+dispatch bell rope stand), north/mid side walls (posthouse
+north z=-2.95 clearing pigeonholes) + south entry flanks;
+docs/LEBELLIA_CIVIC_INTERIORS_B6_KIT.md. Placement smoke
+432/0 (incl. interiors hook source-lock), Inside 83/83,
++6 draws/room, none outdoors. Ledger (recomputed after
+merging main incl. willowmere b4 #593): kit GLBs 1049->1061,
+total 1659->1671, smoke files 650, kit avg maxima
+40927->40712B / 813->808 tris. Next interior slice: audit
+thinnest rooms again (all capital civic rooms now have a
+bespoke kit).
