@@ -2134,3 +2134,10 @@ Inside stays 83/83 uniquely dressed. +2 draws/room
 streamed, no lights, no new bytes. Next placement slice:
 perf (C04.7/C04.8 baking/cull) or population audit;
 interiors alternate per mandate.
+
+## QA claim 2026-12-21 (ember/qa-orchard-prim-cut-20261221)
+Orchard prim cut: 402154 breaches 396466 ceiling (#589
+regression). Profile orchard spot by family, cut prims at
+source (no visual/2.5D change), re-measure, tighten ledger.
+Files: scenery/prop builders as profiled, draw census,
+ledger, coordination. Story/assets/MP/placement untouched.
