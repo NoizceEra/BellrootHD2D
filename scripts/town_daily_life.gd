@@ -5,11 +5,13 @@ const CivicPose=preload("res://scripts/civic_performance.gd")
 const CENTRES={"chimecross":Vector3.ZERO,"lebellia":Vector3(420,0,0),"willowmere":Vector3(-100,0,-75),"cloudgrove":Vector3(30,0,-170),"underroot":Vector3.ZERO}
 # [id, label, sheet, style, local x, local z, actor in Lite]
 # mend x=-5 (was -5.5): market stall collider at (-7,10.5) r1.6 overlapped its west footprint
+# survey z=-2 (was 0) + tea z=-11 (was -12): runtime recheck 2026-12-21 found
+# later-placed prop colliders at cloudgrove (60.6,-169.6) and willowmere z<=-87.3
 const SCENES={
  "chimecross":[["seed_sort","Seed sorting","farmer","seed",-17,-5,true],["oven","Morning baking","brewer","oven",-12,-7,true],["mend","Basket repair","gatherer","weave",-5,10,false]],
  "lebellia":[["scribe","Public records","owl_archivist","books",-39,-21,true],["glass","Glazier's bench","tinker","glass",39,-21,true],["courier","Courier parcels","merchant","parcels",-39,25,false]],
- "cloudgrove":[["sail","Sail repair","owl_wayfinder","sail",-32,0,true],["survey","Wind survey","owl_archivist","survey",31,0,true],["quay","Quay provisions","gatherer","parcels",75,1,false]],
- "willowmere":[["reed","Reed weaving","turtle_orra_work","weave",-5,1,true],["shell","Shell polishing","turtle_hesh_work","shell",5,1,true],["tea","Marsh tea","turtle_talla","tea",-17,-12,false]],
+ "cloudgrove":[["sail","Sail repair","owl_wayfinder","sail",-32,0,true],["survey","Wind survey","owl_archivist","survey",31,-2,true],["quay","Quay provisions","gatherer","parcels",75,1,false]],
+ "willowmere":[["reed","Reed weaving","turtle_orra_work","weave",-5,1,true],["shell","Shell polishing","turtle_hesh_work","shell",5,1,true],["tea","Marsh tea","turtle_talla","tea",-17,-11,false]],
  "underroot":[["wick","Wick trimming","npc_underroot_orrin","lantern",-6,-8,true],["cap","Glowcap tending","gatherer","fungi",6,-8,true],["map","Survey copies","npc_underroot_vale","books",-15,7,false]]
 }
 const COLORS={
