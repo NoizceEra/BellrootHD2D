@@ -2257,3 +2257,17 @@ join_kit_landmarks; main.gd + region_stream.gd copies;
 flat assign raises tight 28/32/36/40 ranges and blocks
 Lite join eligibility), flora patch cells, roots/village
 prims over 350k.
+
+## Ember assets claim 2026-12-21 (ember/foundry-lebellia-civic-b6-20261221)
+Interior queue: lebellia_civic_interiors_b6 — 12 NEW props, 6 each
+in lebellia_observatory (Surveyor Vesper) and lebellia_posthouse
+(Postkeeper Lint), the two capital civic rooms with no bespoke
+kit yet (code furniture + thin-room pair only; b2/b3/b5 covered
+the other six, b4 hearth/guildhall/archive). North side-wall,
+mid side-wall and south entry-flank spots, clear of record stand,
+host, code furniture/pigeonholes and thin pair. Files:
+tools/build_lebellia_civic_interiors_b6.py,
+art/models/lebellia_civic_interiors_b6/,
+scripts/lebellia_civic_b6_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Willowmere b4 (#593) + story wave58 untouched.
