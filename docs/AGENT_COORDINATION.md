@@ -1989,3 +1989,18 @@ by sender inside the advisory-locked insert ("sender_cap"
 sentinel). Server tests + selftest 650/0. Next MP: commission
 client panel (world_presence.gd, HUD #543 merged); two-browser/
 schemas 012-015 prod still owed. Multi ~76% merged-not-live.
+## Story claim 2026-12-21 05:31 MST (ember/story-wave55-opensky33-core16-20261221)
+Wave 55: open-sky thirty-third (+3 plains/+4 windgrass home-side
+next offset, 288->297, none repeats thirty-second door, targets
+once) + core/keepers sixteenth asks (8, Items quests 230->238,
+chain-gated on each giver's fifteenth from wave 53), journal/chain
+1219->1228. Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/journal_waymarks.gd, scripts/tests.gd,
+chain/journal/prior-wave smokes, new wave55 smoke. Placement
+thin-rooms-b11, assets/QA/MP untouched.
+Story wave 55 result: open-sky thirty-third 288->297 (+3 plains/
++4 windgrass), core/keepers sixteenth 8 (Items 230->238),
+journal/chain 1219->1228. Smokes wave55 1022/0, chain 54415/0
+errands=1228, journal 13570/0, regressions 27/30/33-54 green,
+selftest 652 PASS failures 0. Next story slice: wave 56 open-sky
+thirty-fourth (+1 plains/+1 windgrass) + hinterland seventeenth.
