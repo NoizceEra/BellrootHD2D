@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 42324,
-  "kit_avg_tris_max": 841,
-  "kit_glb_count_min": 965,
-  "smoke_file_count_min": 631,
-  "total_glb_count_min": 1575
+  "kit_avg_bytes_max": 42131,
+  "kit_avg_tris_max": 838,
+  "kit_glb_count_min": 977,
+  "smoke_file_count_min": 632,
+  "total_glb_count_min": 1587
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1202,6 +1202,13 @@
    "improved": "Village lamp invalidation spike under 400: frozen village (640x360, streaming snapped, paused) clean-main spike 738/767 steady 471 lamps-off 213; census 43 layer-1 casters/48 surfaces in lamp range, each shadow lamp redraws ~43 lit receivers/frame in Compatibility. ShadowCull now keeps shadows only on the three nearest trapezoid-wanted lamps (nearest-4 A/B 399/401, no margin), exempts every sub-3m caster from lamp shadows (only tree/tower-height occluders cast; sun shadow + lamp light untouched), and moves sprites to the exempt layer even while cast-off (actor 24m profile flipped them on after registration, bypassing wave-47 exemption). Shipped spike 372/374 steady 353 prims identical 328780, screenshot saturation 54.42->54.27 mean +0.74; orchard --shot 365->361 prims 402152, roots 312->309 prims 428832. opt_visibility_cull known-reds: root-caused to cloudgrove_canopy, cloudgrove_shape IslandRoots and willowmere_storybook batches at world origin unculled (1323/3 clean main); Ember QA #546 landed the same recentre+58m/spread fix first, this slice drops its duplicate and verifies green on rebase. Guards shadow_range_cull 45->53/0, draw_call 444/0, vertex 509/0, sprite 21/0, emissive 173/0, label3d 17/0, selftest 0, check-only clean touched files, colour audit 0, ratchet holds. Caveats: lamp discs brighten where occlusion removed, casting set re-picks on 1m move gate (shadow pop possible), No save change, no mystery.",
    "lowest_dimension": "draw calls (village spike now under 400; fogwood/steady village next), then MMORPG/systems",
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 629"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "ember/foundry-chimecross-interiors-b2-20261221",
+   "improved": "Chimecross interiors batch 2: 12 lean frog props (avg 26.6KB/536 tris, max 32.8KB/666) built+placed, 3 each in inn/store/brewery/mill, distinct from chimecross_interiors+wardrobe layers; placement smoke added; kit avg maxima tightened 42324->42131B, 841->838 tris.",
+   "lowest_dimension": "draw calls (village invalidation spike), then MMORPG/systems",
+   "metrics": "977 kit GLBs avg 42131B/838 tris, 1587 total, colour 0, placement 100%, smoke files 632"
   }
  ],
  "main_at_seed": "cba07ca",
