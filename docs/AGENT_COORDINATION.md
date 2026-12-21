@@ -2281,3 +2281,13 @@ ERROR. No new bytes/draws; ~4 batches out of PSSM splits.
 Next placement: streamed-region kit-landmark join or
 Underroot prim join (audit-ranked, medium risk); interiors
 alternate per mandate.
+## MP claim 2026-12-21 (ember/multiplayer-report-hardening-20261221)
+Report-flow hardening (queued next MP slice): shared server-wide
+report store injected like lfgBoard/worldHistory (was per-instance),
+dedupe same reporter->target+reason, identity-keyed rate limit that
+survives reconnect/instance hop, server-captured context (names,
+accounts server-side only, regions, target's recent world-chat lines
+from shared history). No schema, nothing new on the wire except an
+additive duplicate flag on chat_report_ack. Files:
+multiplayer/server/world_social.js, world_presence.js, server tests,
+coordination. Assets/story/placement/QA untouched.
