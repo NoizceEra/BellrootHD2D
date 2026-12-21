@@ -116,7 +116,7 @@ func assist()->bool:
 	if Profiles.record_assist(game.flags,id):
 		var n:=Profiles.bond(game.flags,id)
 		if n in [10,30]:
-			game.hud.toast("%s: %s bond" % [Data.CHORLINGS[id].name,Profiles.rank(game.flags,id)])
+			game.hud.toast("%s: %s bond" % [Profiles.display_name(game.flags,id),Profiles.rank(game.flags,id)])
 		# Checkpoint every five assists, plus ordinary game saves. Avoid a disk write on every hit.
 		if n%5==0:
 			game.save_game()

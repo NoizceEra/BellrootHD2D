@@ -23,10 +23,10 @@ static func clean(raw: String) -> String:
 	return out.strip_edges()
 
 ## Returns "" when valid, else a player-facing reason.
-static func problem(raw: String) -> String:
+static func problem(raw: String, who: String = "frog") -> String:
 	var name := clean(raw)
 	if name.length() < MIN_LEN:
-		return "Give your frog a name (at least %d letters)." % MIN_LEN
+		return "Give your %s a name (at least %d letters)." % [who, MIN_LEN]
 	if name.length() > MAX_LEN:
 		return "Names fit in %d characters." % MAX_LEN
 	for ch in name:
