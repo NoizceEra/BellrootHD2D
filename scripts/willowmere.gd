@@ -15,6 +15,7 @@ const FESTIVAL_REWARD:=60
 const Items:=preload("res://scripts/items.gd")
 const Row:=preload("res://scripts/willowmere_row.gd")
 const Garden:=preload("res://scripts/willowmere_garden.gd")
+const StaticBatch:=preload("res://scripts/static_batch.gd")
 static func festival_ready(flags:Dictionary)->bool:
 	return Fen.phase(flags)==3 and not flags.get("willow_festival",false) and FESTIVAL_COST.keys().all(func(id):return Items.count(flags,id)>=FESTIVAL_COST[id])
 static func offer_festival(flags:Dictionary)->bool:
@@ -210,6 +211,13 @@ static func _vigil(world:Node,mats:Dictionary)->void:
 	world.add_child(marker)
 	for child in nodes:
 		child.reparent(marker,true)
+	# Perf (placement 2026-12-21): the vigil's 8 prims (4 wood posts +
+	# 4 glow caps) sat range-0/shadow-on under the JOIN_EXCLUDE holder,
+	# so the streamed join never touched them. Join in place under the
+	# named holder (8 -> 2 by material, 58+6 cull), shadow
+	# off like the Lebellia festival join (#627); refresh_festival's
+	# visibility toggle on the holder is unchanged.
+	StaticBatch.join_toggle_holder(marker)
 	marker.visible=is_instance_valid(world.game) and world.game.flags.get("willow_festival",false)
 
 

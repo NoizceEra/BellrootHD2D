@@ -5,7 +5,8 @@ extends SceneTree
 ## measured std surfaces + 5; unjoined counts sit far above them
 ## (lebellia 1377, silk 142, windgrass 213, frontier 245). Toggle
 ## holders (LanternVigil/LebelliaFestival/FenGather_/cg groups) must
-## survive unjoined so their visibility toggles keep working.
+## survive so their visibility toggles keep working; vigil/gather
+## prims join/stamp in place in their builders (vigil_fen_join).
 const Main := preload("res://main.tscn")
 const Lite := preload("res://scripts/lite.gd")
 var checks := 0
@@ -35,7 +36,7 @@ func run() -> void:
 	await process_frame
 	w.game.choose_class("bellstaff"); w.game.ensure_gear()
 	var ceilings := {"lebellia": [1277, 311], "cloudgrove": [839, 119],
-		"willowmere": [465, 41], "willowmere_fen": [748, 50],
+		"willowmere": [459, 33], "willowmere_fen": [748, 38],
 		"lebellia_silkterrace": [100, 13], "crown_southwest": [72, 14],
 		"dungeon:sunken": [46, 11]}
 	for id in ceilings:
@@ -70,8 +71,8 @@ func run() -> void:
 			var vigil := group.get_node_or_null("LanternVigil")
 			check(vigil != null, "LanternVigil holder intact")
 			if vigil != null:
-				check(vigil.find_children("*", "MeshInstance3D", true, false).size() == 8,
-					"vigil prims unjoined under holder")
+				check(vigil.find_children("*", "MeshInstance3D", true, false).size() == 2,
+					"vigil prims joined in place under holder")
 				w.game.flags["willow_festival"] = true
 				preload("res://scripts/willowmere.gd").refresh_festival(w.game)
 				check(vigil.visible, "vigil toggle on works")
@@ -82,8 +83,12 @@ func run() -> void:
 			var gathers := group.find_children("FenGather_*", "Node3D", true, false)
 			check(gathers.size() >= 3, "FenGather holders intact: %d" % gathers.size())
 			for g in gathers:
-				check(g.find_children("*", "MeshInstance3D", true, false).size() == 2,
-					"gather prims unjoined under " + str(g.name))
+				var pieces := g.find_children("*", "MeshInstance3D", true, false)
+				check(pieces.size() == 2,
+					"gather prims stamped under " + str(g.name))
+				for piece in pieces:
+					check((piece as MeshInstance3D).visibility_range_end == 58.0,
+						"gather prim range 58 under " + str(g.name))
 		w.region_stream._discard(id)
 		await process_frame
 	# Gated builders (not in the native registry): same wrap ensure()

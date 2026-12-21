@@ -3775,3 +3775,23 @@ unchanged; flip streamed_join locks, tighten willowmere/fen
 ceilings. Files: scripts/willowmere.gd, scripts/willowmere_fen.gd,
 tools/streamed_join_smoke.gd, new tools/vigil_fen_join_smoke.gd,
 shot, coordination. Assets b11/story wave65/QA/MP untouched.
+Placement result: vigil/fen in-place join landed.
+StaticBatch.join_toggle_holder(holder) groups a named toggle
+holder's unnamed prims by material fingerprint (no 8 m cell
+split — merge() split vigil posts across cells 8->6), bakes via
+_join 58+6, shadow off, stamps holder labels, refuses whole
+holder on any non-_is_static mesh child. LanternVigil 8 prims
+-> 2 meshes; FenGather_ x5 prims+label stamped; FenRepair_ x2
+range/shadow stamped. Range-0 -20, shadow casters -20, draws
+-6, no new bytes/prims/tris; toggles + JOIN_EXCLUDE unchanged,
+2.5D camera untouched. Measured willowmere meshes 460->454
+range0 36->28, fen 743 range0 45->33; streamed_join ceilings
+tightened measured+5 (459/33, 748/38). Smoke vigil_fen_join
+48/0, streamed_join 74/0, selftest 660/0/0 SCRIPT ERROR, smoke
+floor ->674. ren08 timed out 900s under lane contention
+(siltvault SCRIPT ERROR, untouched path); ren10 Lite fails are
+art-frame/encounter only, no festival/vigil failures — both
+pre-existing, not this slice. Inside 83/83, Placed 100%. Next
+placement: interiors alternate PLAN2 hanging_gardens/
+skyroot_archive/convocation/forbidden_library/proving grouping;
+perf after: cg_tie/cg_free -13 draws (story-file, coordinate).

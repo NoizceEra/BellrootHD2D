@@ -12,6 +12,7 @@ const Quay:=preload("res://scripts/willowmere_quay.gd")
 const Sedge:=preload("res://scripts/willowmere_sedge.gd")
 const Marsh:=preload("res://scripts/willowmere_marsh.gd")
 const Story:=preload("res://scripts/willowmere_story.gd")
+const StaticBatch:=preload("res://scripts/static_batch.gd")
 const GATE:=Vector3(-100,0,-91.5)
 const STATION:=Vector3(-100,0,-126)
 const SHARED_DOCK:=Vector3(-96,0,-122)
@@ -473,10 +474,20 @@ static func build(world:Node)->void:
 		world.add_child(marker)
 		for child in nodes:
 			child.reparent(marker,true)
+		# Perf (placement 2026-12-21): gather markers (2 prims + label)
+		# sat range-0/shadow-on under JOIN_EXCLUDE holders. Merge in
+		# place stamps prims + label 58+6; shadow off
+		# (small lantern props, #627 precedent). refresh_markers'
+		# holder visibility toggle is unchanged.
+		StaticBatch.join_toggle_holder(marker)
 		marker.visible=not is_instance_valid(world.game) or not id in world.game.flags.chests
 	for id in SLUICES:
 		var repaired:MeshInstance3D=world._cyl(CENTRE+SLUICES[id]+Vector3(0,.17,0),.38,.38,.34,mats.seed_glow,8)
 		repaired.name="FenRepair_"+id
+		# Same stamp bundled: named toggle prim, range-0/shadow-on before.
+		repaired.visibility_range_end=58.0
+		repaired.visibility_range_end_margin=6.0
+		repaired.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		repaired.visible=is_instance_valid(world.game) and id in sluices(world.game.flags)
 	# Foes belong to this region group; RegionStream unregisters them before eviction.
 	if is_instance_valid(world.game):
