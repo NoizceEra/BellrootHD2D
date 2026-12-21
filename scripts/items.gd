@@ -1226,14 +1226,19 @@ const CAPS := {"power": 0.8, "hp": 0.7, "ward": 0.4, "haste": 0.3, "cost": 0.35,
 static func gear_bonus(flags: Dictionary, key: String) -> float:
 	var total := 0.0
 	for id in flags.get("gear", {}).values():
-		total += ITEMS[id].stats.get(key, 0.0)
+		# ensure_gear prunes corrupt gear at load; stay safe if a caller
+		# ever hands this an unsanitized flags dict.
+		if ITEMS.has(id):
+			total += ITEMS[id].get("stats", {}).get(key, 0.0)
 	return total
 
 ## Wears `id` from the bag; whatever was in that slot goes back.
 ## What wearing `id` would change against the piece now in its slot.
 static func compare(flags: Dictionary, id: String) -> Dictionary:
+	if not ITEMS.has(id) or ITEMS[id].get("kind", "") != "gear":
+		return {}
 	var worn: String = flags.gear.get(ITEMS[id].slot, "")
-	var old: Dictionary = ITEMS[worn].stats if worn != "" else {}
+	var old: Dictionary = ITEMS[worn].get("stats", {}) if ITEMS.has(worn) else {}
 	var diff := {}
 	for key in ITEMS[id].stats.keys() + old.keys():
 		var d: float = ITEMS[id].stats.get(key, 0.0) - old.get(key, 0.0)
@@ -1242,7 +1247,7 @@ static func compare(flags: Dictionary, id: String) -> Dictionary:
 	return diff
 
 static func equip(flags: Dictionary, id: String) -> bool:
-	if count(flags, id) < 1 or ITEMS[id].kind != "gear":
+	if not ITEMS.has(id) or count(flags, id) < 1 or ITEMS[id].kind != "gear":
 		return false
 	var slot: String = ITEMS[id].slot
 	var old: String = flags.gear.get(slot, "")

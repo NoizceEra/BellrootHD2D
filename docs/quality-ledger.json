@@ -1223,6 +1223,13 @@
     "improved": "176 tracked GLBs lacked tracked .import sidecars; audit split them: 53 shipped+runtime-loaded (cloudgrove buildings 20/props 9/yards 9/canopy 7, willowmere props 8) now pinned with Godot-generated sidecars, 123 web-excluded bake/dead sources (capital_species_3d 120, living_world 3) need none. Root cause: export_filter_audit checked sidecar existence on disk, so untracked generated sidecars in dev trees passed; all 5 sidecar checks now verify git-index tracking. Same audit was stale-red on main: pinned-dir check demanded lossless after 2026-12-19 Basis waves (capital_pixel 128 + underroot colour 46 mode=4, lossless 41) and 24 shipped storybook JPGs had no census; pinned dirs accept mode 0|4 + no-mip, JPG joins shipped-image census (1425). export_filter_audit PASS (1444 shipped GLBs 0 missing), unit tests 51/0. No runtime/save change, no [deploy]. 2.5D untouched: set-dressing sidecars only.",
     "lowest_dimension": "draw calls (village lamp invalidation spike ~523-639 vs 400 budget), then MMORPG/systems",
     "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total GLBs, 1444 shipped GLBs 0 missing .import, colour 0, placement 100%, smoke files 632"
+  },
+  {
+    "date": "2026-12-21",
+    "wave": "QA unknown/wrong-kind id load sanitize",
+    "improved": "Dec 19 queued unknown-id deref probe closed: ensure_gear existence-only check let wrong-kind gear (potion in weapon slot), swapped weapon/armour and invented duplicate slots (invisible bonus stacking) through to unguarded .stats/.type reads on every load; unknown quest ids crashed journal/on_kill QUESTS[q] derefs; unknown bag/bank ids persisted forever (and armed the roster equip deref); unknown/duplicate bells inflated bells_restored past guardian count; waystones never normalized. Load now requires gear slot+kind+slot-match and prunes unknown bag/bank/quest (bounty kept)/bell ids, normalizes waystones (known, deduped, Chimecross attuned); equip/use/compare/gear_bonus/ferry_fee guard unknown ids. Known progress preserved exactly. save_corrupt_fallback_smoke 56->80 checks, 0 failures. No save-format change, no [deploy]. 2.5D untouched.",
+    "lowest_dimension": "draw calls (village lamp invalidation spike ~523-639 vs 400 budget), then MMORPG/systems",
+    "metrics": "977 kit GLBs avg 41.1KB/838 tris, 1587 total GLBs, colour 0, placement 100%, smoke files 632"
   }
  ],
  "main_at_seed": "cba07ca",

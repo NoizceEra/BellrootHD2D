@@ -1749,6 +1749,8 @@ func _staged_sky_ferry()->void:
 
 ## Skipper Lotte's fee grows with how dangerous the far end is.
 func ferry_fee(stone: String) -> int:
+	if not WAYSTONES.has(stone):
+		return 10
 	return 10 + 3 * int(ZONE_LEVEL.get(zone_at(WAYSTONES[stone]), 1))
 
 ## Where she can take you: every waystone you have visited, apart from the one beside her.
@@ -2037,9 +2039,17 @@ func ensure_gear() -> void:
 	# Unknown gear ids (corrupt save, or an item this client predates) are
 	# dereferenced unguarded by stat/bonus reads; drop them so the slot
 	# falls back to the calling's starting piece instead of erroring on
-	# every refresh and re-saving the corruption.
+	# every refresh and re-saving the corruption. Existence is not enough:
+	# a known non-gear item (potion in the weapon slot), a piece filed
+	# under the wrong slot (armour as weapon), or an invented slot key
+	# (invisible duplicates stacking bonuses) all pass a has() check and
+	# still error or exploit, so require slot, kind and slot match.
 	for slot in flags.gear.keys():
-		if not Items.ITEMS.has(flags.gear[slot]):
+		var worn: Variant = flags.gear[slot]
+		if not slot in Items.SLOTS or not worn is String \
+				or not Items.ITEMS.has(worn) \
+				or Items.ITEMS[worn].get("kind", "") != "gear" \
+				or Items.ITEMS[worn].get("slot", "") != slot:
 			flags.gear.erase(slot)
 	for slot in ["weapon", "armour"]:
 		if not flags.gear.has(slot):
@@ -3243,18 +3253,47 @@ func load_game() -> bool:
 		r.xp = int(r.xp)
 		for id in r.mastery:
 			r.mastery[id] = int(r.mastery[id])
+	# Shape-valid saves can still carry ids this client does not know
+	# (corruption, or a newer client's content). Unknown bag/bank entries
+	# are invisible to every window yet re-save forever -- and an unknown
+	# bag id is what lets a corrupt roster weapon reach equip()'s deref.
+	# Unknown quest ids are worse: journal/on_kill dereference QUESTS[q]
+	# unguarded. Unknown bells inflate bells_restored.size() past the
+	# guardian count and can fake the chorus gate. Prune all of them at
+	# load, preserving every known entry exactly ("bounty" is the
+	# notice-board pseudo-quest, kept).
+	for id in flags.bag.keys():
+		if not Items.ITEMS.has(id):
+			flags.bag.erase(id)
+	if flags.get("bank") is Dictionary:
+		for id in flags.bank.keys():
+			if not Items.ITEMS.has(id):
+				flags.bank.erase(id)
 	for id in flags.bag:
 		flags.bag[id] = int(flags.bag[id])
 	for id in flags.mastery:
 		flags.mastery[id] = int(flags.mastery[id])
+	for q in flags.quests.keys():
+		if q != "bounty" and not Items.QUESTS.has(q):
+			flags.quests.erase(q)
 	for q in flags.quests:
 		flags.quests[q].n = int(flags.quests[q].n)
+	var bells: Array = []
+	for id in flags.bells_restored:
+		if Data.GUARDIANS.has(id) and not id in bells:
+			bells.append(id)
+	flags.bells_restored = bells
 	ensure_gear()
 	player.refresh_stats()
 	player.hp = player.max_hp
 	for key in ["kills", "wood", "silver", "dew"]:
 		flags[key] = int(flags[key])
-	waystones = d.get("waystones", ["Chimecross"])
+	# Normalize like chorlings: known stones only, no duplicates, and
+	# Chimecross always attuned so the walk home can never soft-lock.
+	waystones = ["Chimecross"]
+	for stone in d.get("waystones", []):
+		if stone in WAYSTONES and not stone in waystones:
+			waystones.append(stone)
 	for e in enemies:
 		e.reset()
 	# saves from before there were several Chorlings

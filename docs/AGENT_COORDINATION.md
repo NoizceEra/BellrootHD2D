@@ -1468,3 +1468,10 @@ Next multiplayer: trade-invite mute/hidden-presence + decline cooldown
 Unknown-id deref probe (queued Dec 19 cover, after #436 hostile-save):
 bag/inventory + party/chorling + waystone ids in saved flags vs
 unguarded dictionary derefs. Slice: sanitize/guard + smoke lock.
+QA 2026-12-21 result: ensure_gear now requires slot+kind+slot-match
+(wrong-kind/swapped/invented-duplicate gear dropped); load prunes
+unknown bag/bank/quest (bounty kept)/bell ids, normalizes waystones
+(known/deduped/Chimecross); equip/use/compare/gear_bonus/ferry_fee
+guard unknown ids. Party/chorling paths already guarded (audited).
+save_corrupt_fallback_smoke 56->80/0. Next QA: two-browser/schemas
+owed (MP), village lamp spike (opt).

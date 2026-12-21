@@ -11,6 +11,8 @@ extends SceneTree
 ## gear dropped to the starting piece, volume clamped), progress fields
 ## survive, the re-save is clean and reloadable, and a well-formed custom
 ## build plus unknown future build keys pass through untouched.
+## QA 2026-12-21 extension: wrong-kind/swapped/extra-slot gear and
+## unknown bag/bank/quest/bell/waystone ids load sanitized too.
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . --script res://tools/save_corrupt_fallback_smoke.gd
 const Main = preload("res://main.tscn")
 const Store = preload("res://scripts/save_store.gd")
@@ -113,6 +115,82 @@ func _run() -> void:
 		g.flags.coins = 1
 		check(g.load_game() and int(g.flags.coins) == 555,
 			name + ": re-saved checkpoint reloads")
+
+	# Unknown / wrong-kind ids (QA 2026-12-21): existence-only gear checks
+	# let a potion in the weapon slot, swapped weapon/armour, and invented
+	# duplicate slots through to unguarded .stats/.type reads and invisible
+	# bonus stacking; unknown bag/bank/quest/bell/waystone ids persisted or
+	# crashed the journal. All payloads are Store-valid and must load
+	# sanitized with known progress preserved exactly.
+	c = base.duplicate(true)
+	c["flags"]["gear"] = {"weapon": "potion_red", "armour": "bark",
+		"charm": "potion_blue"}
+	c["flags"]["bag"] = {"potion_red": 3, "bogus_item_xyz": 7}
+	c["flags"]["bank"] = {"potion_blue": 2, "bogus_item_xyz": 4}
+	_clear(g.save_path); g.new_game("bellstaff"); g.started = true
+	check(Store.valid(c), "wrong-kind gear: payload is store-valid (the gap)")
+	_write_raw(g.save_path, JSON.stringify(c))
+	check(g.load_game(), "wrong-kind gear loads")
+	check(g.player.max_hp == clean_max_hp, "wrong-kind gear: max_hp matches clean load")
+	check(Items.ITEMS[g.flags.gear.weapon].slot == "weapon"
+		and Items.ITEMS[g.flags.gear.armour].slot == "armour",
+		"wrong-kind gear replaced by slot-correct pieces")
+	check(not g.flags.gear.has("charm"), "wrong-kind charm slot dropped")
+	check(int(g.flags.bag.get("potion_red", 0)) == 3
+		and not g.flags.bag.has("bogus_item_xyz"),
+		"unknown bag id pruned, known count preserved")
+	check(int(g.flags.bank.get("potion_blue", 0)) == 2
+		and not g.flags.bank.has("bogus_item_xyz"),
+		"unknown bank id pruned, known count preserved")
+	check(not Items.equip(g.flags, "bogus_item_xyz"),
+		"equip refuses unknown id even with a bag entry")
+	check(not g.town.use("bogus_item_xyz"), "use refuses unknown id")
+	check(Items.compare(g.flags, "bogus_item_xyz").is_empty(),
+		"compare refuses unknown id")
+
+	c = base.duplicate(true)
+	c["flags"]["gear"] = {"weapon": "a_light0", "armour": "w_staff0",
+		"bogus1": "charm_2", "bogus2": "charm_2", "charm": "charm_2"}
+	_clear(g.save_path); g.new_game("bellstaff"); g.started = true
+	check(Store.valid(c), "swapped/extra gear: payload is store-valid (the gap)")
+	_write_raw(g.save_path, JSON.stringify(c))
+	check(g.load_game(), "swapped/extra gear loads")
+	check(Items.ITEMS[g.flags.gear.weapon].slot == "weapon"
+		and Items.ITEMS[g.flags.gear.armour].slot == "armour",
+		"swapped weapon/armour replaced by slot-correct pieces")
+	check(not g.flags.gear.has("bogus1") and not g.flags.gear.has("bogus2")
+		and g.flags.gear.get("charm", "") == "charm_2",
+		"invented duplicate slots dropped, real charm kept")
+	check(g.player.weapon() == "staff" and g.player.armour() == "light",
+		"weapon/armour types read clean after sanitize")
+
+	c = base.duplicate(true)
+	c["flags"]["quests"] = {"cg_watch": {"n": 1, "done": false},
+		"bogus_quest_xyz": {"n": 2, "done": false},
+		"bounty": {"n": 0, "done": false}}
+	c["flags"]["bells_restored"] = ["fogwarden", "bogus_bell_xyz", "fogwarden"]
+	c["waystones"] = ["Bogus Stone", "Rimeshelf", "Rimeshelf"]
+	c["party"] = ["bogus_species_xyz", "bogus_species_xyz"]
+	_clear(g.save_path); g.new_game("bellstaff"); g.started = true
+	check(Store.valid(c), "unknown quest/bell/waystone: payload is store-valid (the gap)")
+	_write_raw(g.save_path, JSON.stringify(c))
+	check(g.load_game(), "unknown quest/bell/waystone loads")
+	check(g.flags.quests.has("cg_watch") and g.flags.quests.has("bounty")
+		and not g.flags.quests.has("bogus_quest_xyz"),
+		"unknown quest pruned, known + bounty kept")
+	check(g.town.active_quests().all(func(q): return q == "bounty" or Items.QUESTS.has(q)),
+		"active quests all dereferenceable (journal-safe)")
+	check(g.flags.bells_restored == ["fogwarden"],
+		"unknown/duplicate bells pruned, known bell kept")
+	check(g.waystones == ["Chimecross", "Rimeshelf"],
+		"waystones normalized: known only, deduped, Chimecross attuned")
+	check(g.ferry_fee("Bogus Stone") == 10, "ferry_fee guards unknown stone")
+	check(g.save_game(), "sanitized unknown-id journey re-saves")
+	var stored2: Dictionary = Store.read(g.save_path)
+	check(not stored2.flags.bag.has("bogus_item_xyz")
+		and not stored2.flags.quests.has("bogus_quest_xyz")
+		and stored2.waystones == ["Chimecross", "Rimeshelf"],
+		"re-save carries no unknown ids")
 
 	# Out-of-range volume: valid per store (>= 0), must clamp, not amplify.
 	_clear(g.save_path)
