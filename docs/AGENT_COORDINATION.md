@@ -2948,3 +2948,19 @@ frame), tighten ceilings to actual, never raise. Files:
 scatter GLBs + build scripts as measured, vertex_color /
 draw smokes, ledger, coordination. QA lite-join
 (static_batch/main/world_stream), story w60 untouched.
+QA result: village profile (census top-surface print added)
++ tree/torus diet — blossom/gold/snow 1260->860, willow
+968->868, fruit_tree 1752->1212, waterwheel 2844->1916,
+treehouse 2576->1548, bell_post/tower, observatory,
+storm_rod torus diet; rnd burns keep untouched models
+identical. Census village prims 301570->289326 (Lite
+239358->227114). Runtime --shot: orchard 298156->273538,
+orchard Lite 161582->139338 (under 143532 ceiling,
+known-red fixed), roots 310722, fogwood 130226; village
+runtime flat 377442/252010 (generated LODs absorb crown
+detail at village range). Ceilings tightened actual+306
+(orchard/orchard-lite/roots/fogwood), village kept; draw
+drift +2 orchard-lite/roots/fogwood, ceilings not raised.
+Vertex 523/0 exact tri locks. Next QA: village joined-cell
+kit-landmark tri diet (four_bells/market/wren/picture_book
+avg ~1200-1400) + fogwood Lite prims; lite-join owns cells.

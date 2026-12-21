@@ -103,6 +103,7 @@ func _run() -> void:
 	var by_family_far := {}
 	var by_family_shadow := {}
 	var by_band := {}
+	var top_surfaces: Array = []
 	var total := 0
 	var surfaces := 0
 	var in_frustum := 0
@@ -205,6 +206,13 @@ func _run() -> void:
 			by_family[fam] = int(by_family.get(fam, 0)) + surf
 			by_family_prims[fam] = int(by_family_prims.get(fam, 0)) + prims
 			frustum_prims += prims
+			# Top individual surfaces (QA 2026-12-21): family totals hide
+			# which joined cell / patch carries the prims; AABB centre+size
+			# locates it on the map so the source geometry can be fixed.
+			var waabb := gi.global_transform * gi.get_aabb()
+			top_surfaces.append([prims, fam, waabb.get_center(), waabb.size,
+				gi.visibility_range_end, gi.cast_shadow, instances, surf,
+				gi_mesh.resource_path if gi_mesh != null else "", str(gi.name)])
 	print("DRAW CENSUS ", label, " spot=", spot, " lite=", preload("res://scripts/lite.gd").on())
 	print("geometry instances visible-in-tree=", total, " surfaces=", surfaces)
 	print("in-frustum unculled instances=", in_frustum, " surfaces=", frustum_surfaces,
@@ -221,6 +229,11 @@ func _run() -> void:
 	prim_fams.sort_custom(func(a: String, b: String) -> bool: return int(by_family_prims[a]) > int(by_family_prims[b]))
 	for f in prim_fams.slice(0, 15):
 		print("  prim family ", f, " prims_est=", by_family_prims[f])
+	top_surfaces.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	for t in top_surfaces.slice(0, 25):
+		print("  top surface prims=", t[0], " ", t[1], " centre=", t[2],
+			" size=", t[3], " vis_end=", t[4], " shadow=", t[5],
+			" instances=", t[6], " surfaces=", t[7], " mesh=", t[8], " node=", t[9])
 	var sh := by_family_shadow.keys()
 	sh.sort_custom(func(a: String, b: String) -> bool: return int(by_family_shadow[a]) > int(by_family_shadow[b]))
 	var sh_total := 0

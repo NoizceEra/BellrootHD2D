@@ -22,17 +22,25 @@ def export_joined(name):
     export(name)
 
 def torus(p, R, r, m, rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=24, minor_segments=6, location=p, rotation=rot)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=18, minor_segments=5, location=p, rotation=rot)
     return finish(bpy.context.object, m)
 
 def rnd(a, b):
     return random.uniform(a, b)
 
-def crown(centre, spread, size, mats, count):
+def crown(centre, spread, size, mats, count, burn=0):
+    # burn: skipped balls whose rnd calls are still consumed, so later
+    # models in the shared seed-21 stream build identically (QA prim
+    # diet 2026-12-21: crown ico-balls were 840 of blossom's 1260 tris,
+    # scattered grove-wide at village/orchard; fewer, larger balls keep
+    # the picture-book silhouette).
     for _ in range(count):
         p = (centre[0] + rnd(-spread, spread), centre[1] + rnd(-spread, spread) * 0.7, centre[2] + rnd(-spread, spread) * 0.5)
         s = size * rnd(0.7, 1.2)
         ball(p, (s, s * 0.9, s * 0.75), random.choice(mats), 1)
+    for _ in range(burn):
+        rnd(-spread, spread); rnd(-spread, spread); rnd(-spread, spread)
+        rnd(0.7, 1.2); random.choice(mats)
 
 def blossom(name, leaf_rgb, bark_rgb, glow=0.15):
     bark = mat("bark", bark_rgb)
@@ -41,9 +49,11 @@ def blossom(name, leaf_rgb, bark_rgb, glow=0.15):
     limb((0.25, 0, 1.4), (-0.15, 0, 2.5), 0.2, 0.12, bark)
     for x, z, s in ((-1.0, 2.7, 0.8), (0.9, 2.5, 0.75), (0.0, 3.3, 0.95)):
         limb((0.0, 0, 1.9), (x * 0.8, 0, z - 0.2), 0.11, 0.05, bark)
-        crown((x, 0, z), s * 0.7, 0.42 * s, leaves, 14)
-    for _ in range(16):
-        ball((rnd(-1.4, 1.4), rnd(-1.2, 0.6), 0.04), (0.07, 0.06, 0.02), leaves[2], 1)
+        crown((x, 0, z), s * 0.7, 0.48 * s, leaves, 10, burn=4)
+    for _ in range(8):
+        ball((rnd(-1.4, 1.4), rnd(-1.2, 0.6), 0.04), (0.09, 0.08, 0.02), leaves[2], 1)
+    for _ in range(8):  # burn skipped litter rnd (see crown)
+        rnd(-1.4, 1.4); rnd(-1.2, 0.6)
     export_joined(name)
 
 def willow():
@@ -52,7 +62,7 @@ def willow():
     glow = mat("glow", (200, 255, 235), 0.4, 4.0)
     limb((0, 0, 0), (-0.2, 0, 1.6), 0.36, 0.2, bark)
     limb((-0.2, 0, 1.6), (0.15, 0, 2.7), 0.2, 0.1, bark)
-    crown((0.1, 0, 2.9), 0.9, 0.55, leaf, 18)
+    crown((0.1, 0, 2.9), 0.9, 0.63, leaf, 13, burn=5)
     for i in range(34):
         a = i * math.tau / 34
         x, y = 0.1 + math.cos(a) * rnd(0.9, 1.35), math.sin(a) * rnd(0.6, 1.0)

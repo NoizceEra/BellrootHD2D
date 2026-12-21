@@ -61,7 +61,7 @@ def wood():
     return mat("wood", (122, 82, 50)), mat("wood_dark", (80, 54, 38))
 
 def torus(p, R, r, m, rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=28, minor_segments=8, location=p, rotation=rot)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=18, minor_segments=6, location=p, rotation=rot)
     return finish(bpy.context.object, m)
 
 def waterwheel():
@@ -141,11 +141,19 @@ def fruit_tree():
     crowns = [(-1.6, 0.1, 3.4, 1.15), (1.65, 0.2, 3.6, 1.2), (0.1, 0.4, 4.45, 1.5), (-0.5, -0.6, 3.5, 0.95), (0.8, -0.5, 3.15, 0.85)]
     for i, (x, y, z, s) in enumerate(crowns):
         limb((0.12, 0.05, 2.35), (x * 0.8, y * 0.8, z - 0.2), 0.25, 0.1, bark)
-        for _ in range(11):
-            ball((x + random.uniform(-0.7, 0.7) * s, y + random.uniform(-0.5, 0.5) * s, z + random.uniform(-0.35, 0.5) * s), (0.55 * s, 0.5 * s, 0.42 * s), random.choice(leaves), 1)
+        # QA prim diet 2026-12-21: 55 crown balls + 4 detail-2 fruit
+        # balls were 1420 of fruit_tree's 1752 tris, joined shadow-on
+        # at village/orchard (sun+lamp redraws multiply). Fewer, larger
+        # crown balls + detail-1 fruit; burn skipped rnd calls so
+        # treehouse builds identically.
+        for _ in range(8):
+            ball((x + random.uniform(-0.7, 0.7) * s, y + random.uniform(-0.5, 0.5) * s, z + random.uniform(-0.35, 0.5) * s), (0.63 * s, 0.57 * s, 0.48 * s), random.choice(leaves), 1)
+        for _ in range(3):
+            random.uniform(-0.7, 0.7); random.uniform(-0.5, 0.5)
+            random.uniform(-0.35, 0.5); random.choice(leaves)
     for x, z in ((-1.9, 2.55), (-0.75, 2.45), (1.1, 2.3), (2.1, 2.7)):
         limb((x, -0.65, z + 0.65), (x, -0.8, z + 0.25), 0.03, 0.03, stem)
-        ball((x, -0.8, z), (0.3, 0.3, 0.34), fruit)
+        ball((x, -0.8, z), (0.3, 0.3, 0.34), fruit, 1)
     export("fruit_tree")
 
 def treehouse():
@@ -166,8 +174,11 @@ def treehouse():
     for s in (-1, 1):
         box((s * 0.78, 0.05, 2.85), (1.85, 2.25, 0.18), roof, (0, s * 0.55, 0))
     limb((0.8, 0.2, 2.9), (0.8, 0.2, 3.7), 0.14, 0.13, d)
-    for _ in range(18):
-        ball((random.uniform(-1.4, 0.2), random.uniform(-0.8, 0.8), random.uniform(3.05, 3.5)), (0.34, 0.3, 0.24), leaf, 1)
+    for _ in range(13):
+        ball((random.uniform(-1.4, 0.2), random.uniform(-0.8, 0.8), random.uniform(3.05, 3.5)), (0.4, 0.35, 0.28), leaf, 1)
+    for _ in range(5):  # burn skipped leaf rnd
+        random.uniform(-1.4, 0.2); random.uniform(-0.8, 0.8)
+        random.uniform(3.05, 3.5)
     export("treehouse")
 
 for build in (waterwheel, bell_post, bell_tower, fruit_tree, treehouse):
