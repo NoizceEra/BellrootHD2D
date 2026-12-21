@@ -58,7 +58,8 @@ func asks_of(module, giver: String) -> Array:
 # fields, gating, and the full converse flow with one-time
 # reward and save-rollback replay, per seventh errand.
 func check_module(label: String, module, prefix: String,
-		expected_total: int, expected_seventh: int) -> void:
+		expected_total: int, expected_seventh: int,
+		expected_asks: int = 7) -> void:
 	check(module.QUESTS.size() == expected_total,
 		"%s module total %d, got %d" % [label, expected_total,
 			module.QUESTS.size()])
@@ -86,8 +87,8 @@ func check_module(label: String, module, prefix: String,
 		check(not targets.has(quest.target),
 			"%s target visited once: %s" % [label, quest.target])
 		targets[quest.target] = true
-		check(asks_of(module, str(quest.giver)).size() == 7,
-			"%s giver now gives seven: %s" % [label, quest.giver])
+		check(asks_of(module, str(quest.giver)).size() == expected_asks,
+			"%s giver now gives %d: %s" % [label, expected_asks, quest.giver])
 		check(str(quest.after).ends_with("_sixth")
 			and module.QUESTS.has(str(quest.after))
 			and str(module.QUESTS[str(quest.after)].giver)
@@ -188,7 +189,7 @@ func check_module(label: String, module, prefix: String,
 func _initialize() -> void:
 	check_module("rootside", Rootside, "ch45_", 147, 8)
 	check_module("lumen-brass", LumenBrass, "ch4lb_", 56, 8)
-	check_module("accord-annex-vault", Accord, "ch4ava_", 63, 9)
+	check_module("accord-annex-vault", Accord, "ch4ava_", 72, 9, 8)
 	# Audit guard: the thirteen Ch V plains neighbours sharing
 	# ch4_ch5_depth have since gained their own seventh round
 	# (tools/ch5_plains_seventh_asks_smoke.gd).
