@@ -95,6 +95,8 @@ func prepare_capital()->bool:
 	_apply_lite(group)
 	LabelCull.sweep(group)
 	SpriteCull.sweep(group)
+	world.shadow_cull.register(group)
+	world.shadow_cull.invalidate()
 	group.visible=true
 	live["lebellia"]={"root":group,"lamps":world.lamps.slice(lamp_start)}
 	loads+=1
@@ -133,6 +135,8 @@ func _finish_cloud()->void:
 	_apply_lite(prep_root)
 	LabelCull.sweep(prep_root)
 	SpriteCull.sweep(prep_root)
+	world.shadow_cull.register(prep_root)
+	world.shadow_cull.invalidate()
 	prep_root.visible=true
 	live["cloudgrove"]={"root":prep_root,"lamps":prep_lamps.duplicate()}
 	prep_root=null
@@ -281,6 +285,8 @@ func ensure(id:String)->void:
 		_apply_lite(group)
 		LabelCull.sweep(group)
 		SpriteCull.sweep(group)
+		world.shadow_cull.register(group)
+		world.shadow_cull.invalidate()
 		live[id]={"root":group,"lamps":world.lamps.slice(first_lamp)}
 		loads+=1
 	peak_build_usec=maxi(peak_build_usec,Time.get_ticks_usec()-start)

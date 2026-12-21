@@ -22,6 +22,7 @@ const PixelFX := preload("res://scripts/pixelfx.gd")
 const StaticBatch := preload("res://scripts/static_batch.gd")
 const LabelCull := preload("res://scripts/label_cull.gd")
 const SpriteCull := preload("res://scripts/sprite_cull.gd")
+const ShadowCull := preload("res://scripts/shadow_cull.gd")
 const RegionVistas := preload("res://scripts/region_vistas.gd")
 const Arrival := preload("res://scripts/town_arrival.gd")
 const VisualGrade := preload("res://scripts/visual_grade.gd")
@@ -32,6 +33,7 @@ const RoomStream := preload("res://scripts/room_stream.gd")
 var room_stream := RoomStream.new()
 const RegionStream := preload("res://scripts/region_stream.gd")
 var region_stream := RegionStream.new()
+var shadow_cull := ShadowCull.new()
 const OptionalPacks:=preload("res://scripts/optional_packs.gd")
 var optional_packs:=OptionalPacks.new()
 var scenery_builder := Scenery.new()
@@ -183,6 +185,12 @@ func _ready() -> void:
 	# are untouched, and LabelCull ran first so label ranges stand.
 	StaticBatch.cull_unmerged(self, static_from)
 	StaticBatch.shadow_off_ground_hugging(self, static_from)
+	# Wave 45: static casters get the actors' 24 m shadow profile
+	# (origin distance); see scripts/shadow_cull.gd. Registered last
+	# so joined cells carry their final authored cast mode.
+	shadow_cull.register(self)
+	shadow_cull.invalidate()
+	shadow_cull.update(player.position)
 	startup_stages["game_setup"]=Time.get_ticks_usec()-startup_at
 	arrival = Arrival.new()
 	add_child(arrival)
@@ -985,6 +993,7 @@ func _follow(weight: float) -> void:
 	cam_attr.dof_blur_near_transition = 3.0
 
 func _process(delta: float) -> void:
+	shadow_cull.update(player.position)
 	region_stream.update(player.position)
 	if game.started and not get_tree().paused:
 		region_stream.prepare_near_ferry(player.position,player.level>=Cloudgrove.LEVEL and game.flags.coins>=Cloudgrove.FEE)

@@ -84,6 +84,9 @@ func _make(index: int) -> void:
 		node.visibility_range_end=58.0+spread
 		node.visibility_range_end_margin=6.0
 	parent.add_child(node)
+	if r.shadows:
+		parent.shadow_cull.register_node(node)
+		parent.shadow_cull.invalidate()
 	live[index]=node
 	loads+=1
 func _plan(pos: Vector3) -> void:
