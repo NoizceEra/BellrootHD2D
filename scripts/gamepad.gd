@@ -1,6 +1,8 @@
 extends Node
 ## Gamepad layer. Keyboard, mouse and touch keep their own handlers; this maps pad
-## buttons onto the same game calls and keeps a focused button while a menu is open.
+## buttons onto the same game calls and keeps a focused button while a menu is open
+## (for keyboard players too: Tab/arrows need somewhere to start, and a redraw
+## must not drop the place). Mouse/touch users keep plain click focus.
 
 const DEADZONE := 0.25
 const SLOT_GLYPHS := ["X", "Y", "RB", "RT", "LT+X", "LT+Y"]
@@ -14,6 +16,9 @@ const STICK_ACTIONS := {
 var game: Node
 ## True while the last input came from a controller; drives the on-screen hints.
 var pad_active := false
+## True while the last input was a key press; menus then keep keyboard focus.
+var keyboard_menu_focus := false
+var _had_panel := false
 var _left_trigger := false
 var _right_trigger := false
 var _hinted := false
@@ -65,8 +70,12 @@ func _input(event: InputEvent) -> void:
 			if down and not _right_trigger and _field_ready():
 				game.cast_slot(3)
 			_right_trigger = down
-	elif (event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch) and event.is_pressed():
+	elif event is InputEventKey and event.is_pressed():
 		_set_pad(false)
+		keyboard_menu_focus = true
+	elif (event is InputEventMouseButton or event is InputEventScreenTouch) and event.is_pressed():
+		_set_pad(false)
+		keyboard_menu_focus = false
 
 func _set_pad(on: bool) -> void:
 	if pad_active == on:
@@ -163,24 +172,35 @@ func press(button: JoyButton) -> bool:
 	return true
 
 func _process(_delta: float) -> void:
-	if pad_active and game != null and game.hud != null:
+	if (pad_active or keyboard_menu_focus) and game != null and game.hud != null:
 		keep_focus()
 
 ## Gives the open menu a focused control, and restores the place after a redraw.
 func keep_focus() -> void:
 	var shared := _shared()
-	if shared != null and (shared.home_active() or shared.settlement_open() or shared.social_panel_open()):
+	if shared != null and (shared.home_active() or shared.settlement_open()):
 		return
-	var panel := ui_panel()
+	var social: bool = shared != null and shared.social_panel_open()
+	var panel: Control = shared.social_ui.panel if social else ui_panel()
+	var owner := get_viewport().gui_get_focus_owner()
 	if panel == null:
+		# A button left focused by a closed menu must not eat Space (dodge)
+		# in the field; a visible text field (chat) keeps its focus.
+		if _had_panel and owner != null and not owner.is_visible_in_tree():
+			get_viewport().gui_release_focus()
+		_had_panel = false
 		_panel_key = ""
 		return
+	_had_panel = true
 	var hud: CanvasLayer = game.hud
+	if not pad_active and (panel == hud.skill_panel or (panel == hud.windows and hud.windows.mode in ["journal", "options"])):
+		return  # frozen panels keep their current keyboard behaviour
 	var roots: Array[Node] = [panel]
 	if panel == hud.bigmap:
 		roots = [hud.map_close, hud.map_legend]
-	var key := "%d:%s" % [panel.get_instance_id(), hud.windows.mode]
-	var owner := get_viewport().gui_get_focus_owner()
+	var key: String = "social:" + shared.social_ui.section if social else "%d:%s" % [panel.get_instance_id(), hud.windows.mode]
+	if owner is LineEdit and owner.is_visible_in_tree():
+		return  # typing somewhere (chat, search, rename): never steal it
 	if key == _panel_key and owner != null and owner.is_visible_in_tree() and roots.any(func(r): return r == owner or r.is_ancestor_of(owner)):
 		_focus_index = maxi(0, focusables(roots).find(owner))
 		return
@@ -191,8 +211,14 @@ func keep_focus() -> void:
 	if list.is_empty():
 		return
 	if key != _panel_key:
-		_focus_index = 0
 		_panel_key = key
+		_focus_index = 0
+		# Start on an action, not a text field: bag search / social handle
+		# entry would swallow the menu keys (I, J, Q, E) as typing.
+		for i in list.size():
+			if not list[i] is LineEdit:
+				_focus_index = i
+				break
 	var chosen: Control = list[mini(_focus_index, list.size() - 1)]
 	var parent := chosen.get_parent()
 	while parent != null:
