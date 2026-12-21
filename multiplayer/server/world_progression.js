@@ -253,12 +253,35 @@ function createWorldProgression({send,peers,repository=null}){
    send(ws,stateOf(p));
   }
  }
- async function awardExploration(ws,p,landmark){
+ async function awardExploration(ws,p,landmark,sharedBy=null){
   // Once per character, ever: the deterministic receipt id makes reconnects,
   // restarts and re-entries idempotent in the repository. A duplicate
   // receipt means a previous session already discovered it — mark seen and
   // stay silent instead of re-toasting. Guests are session-only.
   if(!p.joined||p.mode!=="input_v1"||p.homePhase)return false;
+  // Party exploration sharing (owner mandate 2026-12-18): a fresh discovery
+  // shares with party members (max 4) the server places within
+  // PARTY_SHARE_RADIUS of the landmark at the discovery moment — exploring
+  // together levels together, but no AFK leeching across the map. Snapshot
+  // candidates synchronously, before any DB await; shared awards never
+  // re-share, and each recipient's own once-ever receipt still applies.
+  const shareCandidates=[];
+  if(!sharedBy&&p.partyId&&Number.isFinite(landmark.x)&&Number.isFinite(landmark.z)){
+   for(const [otherWs,other] of peers){
+    if(other===p||!other.joined||other.mode!=="input_v1"||other.homePhase)continue;
+    if(other.partyId!==p.partyId)continue;
+    if(!Number.isFinite(other.x)||!Number.isFinite(other.z))continue;
+    if(Math.hypot(other.x-landmark.x,other.z-landmark.z)<=PARTY_SHARE_RADIUS)
+     shareCandidates.push([otherWs,other]);
+    if(shareCandidates.length>=3)break;
+   }
+  }
+  const shareWithParty=async()=>{
+   for(const [otherWs,other] of shareCandidates){
+    if(!other.joined||other.partyId!==p.partyId||peers.get(otherWs)!==other)continue;
+    await awardExploration(otherWs,other,landmark,p.name||"A party member").catch(()=>false);
+   }
+  };
   const key=(p.characterId||"guest")+":"+landmark.id;
   const seen=p.explorationSeen||(p.explorationSeen=new Set());
   if(seen.has(key))return false;
@@ -267,6 +290,7 @@ function createWorldProgression({send,peers,repository=null}){
   const earned={xp:landmark.xp,coins:0};
   const packet=scope=>({type:"progression_reward",scope,
    source:"exploration:"+landmark.id,name:landmark.name,earned,
+   ...(sharedBy?{shared:true,discovered_by:sharedBy}:{}),
    ...(landmark.hint?{hint:landmark.hint,material:landmark.material}:{})});
   if(p.accountId&&repository){
    if(!p.characterId){seen.delete(key);return false}
@@ -276,6 +300,9 @@ function createWorldProgression({send,peers,repository=null}){
     const receipt=await repository.applyEarnedReward({accountId:p.accountId,
      characterId:selected,mutationId,xp:landmark.xp,coins:0,items:{},quests:{}});
     if(receipt.duplicate)return false;
+    // Fresh discovery is committed; share even if the discoverer switched
+    // character during the await (candidates were snapshotted up front).
+    await shareWithParty();
     if(!current(ws,p,selected,epoch))return true;
     const snapshot=await repository.progressionForAccount(p.accountId,selected);
     if(!current(ws,p,selected,epoch))return true;
@@ -300,6 +327,7 @@ function createWorldProgression({send,peers,repository=null}){
   p.trialProgress=state;
   send(ws,packet("session_only"));
   send(ws,stateOf(p));
+  await shareWithParty();
   return true;
  }
  return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardFenVault,awardLiving,awardExploration,stateOf};
