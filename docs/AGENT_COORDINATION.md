@@ -2713,3 +2713,18 @@ Ledger (recomputed after merging main incl. #616-#618): kit
 GLBs 1061->1073, total 1671->1683, smoke files 651->653, kit
 avg maxima 40712->40511B / 808->804 tris. Next interior
 slice: audit thinnest rooms again (perch/zephyr now 12 GLB).
+
+## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b7-20261221)
+Interior queue: cloudgrove_interiors_b7 — 12 NEW props, 6 each
+in guild (Windwrights' Guild, Zephyra) and
+cloudgrove_laboratory (Lenswright Laboratory), thinnest tier
+after b6 (6 tier GLB each; guild 0 furnish GLB, laboratory 11
+total incl. furnish — audit 2026-12-21). North flanks/corners +
+west/east wall segments, clear of banner/charter table/perch
+ring/ledger desk/thin south pair, alchemy benches/astrolabe/
+gardens/thin side pair/south b4 pair, keeper + spots.
+Files: tools/build_cloudgrove_interiors_b7.py,
+art/models/cloudgrove_interiors_b7/,
+scripts/cloudgrove_b7_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
