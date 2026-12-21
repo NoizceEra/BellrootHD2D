@@ -3427,3 +3427,37 @@ Next story slice: wave 65 open-sky forty-third
 378->387) + core/keepers twenty-first (Items quests
 270->278, chain-gated on each giver's twentieth from
 wave 63), journal/chain 1354->1363.
+
+## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b10-20261221)
+Interior queue: cloudgrove_interiors_b10 — 12 NEW props, 6 each
+in nimbus_camp (Nimbus Wayfarer's Camp, Lark cartographer;
+last 6-PLAN-GLB room, queued by b9) and cloudbell (Cloudbell
+Bellhouse, 7-PLAN-GLB next tier). Nimbus: north inner-west
+(east of cot), NE corner, east north side-wall, south wall
+flanks, SW south flank — clear of hinterland b2 side props,
+cloudgrove b5 north pair, cot/table/inspect/gather/resident/
+entry spots. Cloudbell: north inner flanks, north + mid
+side-walls — clear of b1 bell frame, b3 pair, thin PLAN/PLAN2
+rows, bell posts, tuning plinth, inspect/entry spots.
+Files: tools/build_cloudgrove_interiors_b10.py,
+art/models/cloudgrove_interiors_b10/,
+scripts/cloudgrove_b10_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
+cloudgrove_interiors_b10 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 25.9KB/495 tris, max
+34.4KB/712), 6 keeper-trade props each in nimbus_camp (route
+thread spool rack, sky-current kite cradle, waypoint lantern
+shelf, map drying line frame, travelling kettle tripod, pack
+mending bench) and cloudbell (clapper felt press, bell rope
+splice bench, handbell polishing rack, wind-arrival chime
+frame, tuning mallet cabinet, bell mould sand box); nimbus
+was the last 6-PLAN-GLB room, cloudbell 7-tier.
+docs/CLOUDGROVE_INTERIORS_B10_KIT.md. Placement smoke 456/0
+(incl. interiors hook source-lock), selftest 660/0/0 SCRIPT
+ERROR, Inside 83/83, +6 draws/room, none outdoors. Ledger:
+kit GLBs 1121->1133, total 1731->1743, smoke files 663->665 (with wave64),
+kit avg maxima 39578->39434B / 782->779 tris. Next interior
+slice: remaining 7-tier pair (amber_seedbank/dewdrift/
+driftglass/moonweave_reading/netmender/reedwatch_house/
+smithy/throne).

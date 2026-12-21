@@ -1,0 +1,259 @@
+{
+  "kit": "cloudgrove_interiors_b10",
+  "generator": "tools/build_cloudgrove_interiors_b10.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "nimbus_route_thread_spool_rack",
+      "tris": 712,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        1.96,
+        1.982,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.014,
+        -0.35
+      ],
+      "bytes": 34356,
+      "description": "Route thread spool rack (nimbus_camp)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "nimbus_sky_current_kite_cradle",
+      "tris": 266,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.925,
+        1.167
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        0.0,
+        -0.5
+      ],
+      "bytes": 13600,
+      "description": "Sky-current kite cradle (nimbus_camp)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "nimbus_waypoint_lantern_shelf",
+      "tris": 660,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        1.8,
+        2.164,
+        1.22
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.47
+      ],
+      "bytes": 34024,
+      "description": "Waypoint lantern shelf (nimbus_camp)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "nimbus_map_drying_line_frame",
+      "tris": 504,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        2.06,
+        2.031,
+        1.144
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 27028,
+      "description": "Map drying line frame (nimbus_camp)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "nimbus_travelling_kettle_tripod",
+      "tris": 350,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        1.741,
+        1.564,
+        1.284
+      ],
+      "aabb_min_godot": [
+        -0.87,
+        -0.007,
+        -0.63
+      ],
+      "bytes": 19664,
+      "description": "Travelling kettle tripod (nimbus_camp)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "nimbus_pack_mending_bench",
+      "tris": 584,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.552,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 29044,
+      "description": "Pack mending bench (nimbus_camp)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "cloudbell_clapper_felt_press",
+      "tris": 344,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        1.85,
+        2.016,
+        1.167
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        0.0,
+        -0.5
+      ],
+      "bytes": 19108,
+      "description": "Clapper felt press (cloudbell)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "cloudbell_bell_rope_splice_bench",
+      "tris": 598,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.802,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 29304,
+      "description": "Bell rope splice bench (cloudbell)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "cloudbell_handbell_polishing_rack",
+      "tris": 460,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        1.96,
+        1.982,
+        0.845
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.014,
+        -0.35
+      ],
+      "bytes": 26096,
+      "description": "Handbell polishing rack (cloudbell)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "cloudbell_wind_arrival_chime_frame",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        2.01,
+        2.031,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 20136,
+      "description": "Wind-arrival chime frame (cloudbell)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "cloudbell_tuning_mallet_cabinet",
+      "tris": 588,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        1.74,
+        1.9,
+        1.19
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.44
+      ],
+      "bytes": 34156,
+      "description": "Tuning mallet cabinet (cloudbell)",
+      "kit": "cloudgrove_interiors_b10"
+    },
+    {
+      "id": "cloudbell_bell_mould_sand_box",
+      "tris": 476,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB10Vertex"
+      ],
+      "size_m": [
+        1.879,
+        2.078,
+        1.169
+      ],
+      "aabb_min_godot": [
+        -0.954,
+        0.0,
+        -0.455
+      ],
+      "bytes": 24760,
+      "description": "Bell mould sand box (cloudbell)",
+      "kit": "cloudgrove_interiors_b10"
+    }
+  ]
+}
