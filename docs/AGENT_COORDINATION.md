@@ -1803,3 +1803,21 @@ Lessons -> rules:
 Next: systems % denominator + board-basis reconcile (QA, carried
 5x — propose denominator, don't just carry); print-only smoke
 audit (QA); two-browser/schemas (MP).
+## QA claim 2026-12-21 04:37 MST (ember/qa-boot-phase2-20261221)
+Second-phase boot cache asserts (queued #572): extend
+tools/main_startup_load_smoke.gd past load(main.tscn) to
+instantiate + 3 frames at title. Files: that smoke +
+coordination. HUD #543 merged mid-slice; story/placement/MP
+untouched.
+QA 2026-12-21 result: phase2 asserts title state (game not
+started, title visible, select hidden, arrival idle), 7 heavy
+deferred still uncached at title (tests/plates/film/aurora/
+largest GLB/frontier_polish), 4 eager anti-vacuous
+(settlement_ecosystem, title music ogg, lebellia_ring via
+Weather.zone_at, god-rays). Audit correction: chimecross_home
+.ogg + lebellia_ring.gd are title-eager by design, not
+deferred; logs.glb is NOT title-eager (first run caught it,
+assert dropped — negative proof). Never new_game in this
+smoke: begin_play loads the plates. Next QA: systems %
+denominator (carried, 4 retros), C04.6 stale-test one-command
+green, two-browser/schemas owed (MP).

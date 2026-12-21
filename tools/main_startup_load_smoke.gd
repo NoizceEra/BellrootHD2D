@@ -11,7 +11,14 @@ extends SceneTree
 ##     the 2026-12-21 actuals (377 resources / 338 gd / 24 glb / 3 png /
 ##     5 ttf / 8,725,868 B; main.gd 51 unique preloads). Raising a
 ##     ceiling needs a justification in the PR, not a silent bump.
-## Does not instantiate the game. Run:
+##  3. Phase 2 (2026-12-21): instantiate + 3 frames to the title screen.
+##     Arrival plates/film, tests.gd, aurora, the largest GLB and
+##     frontier_polish must STILL be uncached (they load on gameplay /
+##     arrival triggers, never at title); title music, the weather
+##     script set and god-rays ARE eager by then (anti-vacuous).
+##     Never call new_game/load_game here: begin_play() opens the
+##     arrival tour and loads the plates this lock keeps deferred.
+## Run:
 ##   godot --headless --path . --script res://tools/main_startup_load_smoke.gd
 ##   ... -- --qa-load-test-harness   (also prove deferred tests.gd loads)
 const DEFERRED := [
@@ -33,6 +40,24 @@ const EAGER := [
 	"res://art/title.png",
 	"res://art/models/bell_tower.glb",
 	"res://art/fonts/BellrootBriarhand.ttf",
+]
+## Phase-2 deferred: DEFERRED minus the two that title boot loads by
+## design (chimecross_home.ogg title music via sfx._ready;
+## lebellia_ring.gd via Weather.zone_at on the first _process).
+const PHASE2_DEFERRED := [
+	"res://scripts/tests.gd",
+	"res://art/arrivals/chimecross_painted.png",
+	"res://art/arrivals/cloudgrove_painted.png",
+	"res://art/arrivals/lebellia_arrival.ogv",
+	"res://art/vfx/weather/aurora/aurora.png",
+	"res://art/capital_species_3d/roam_armor_owl_aegis.glb",
+	"res://scripts/underroot/frontier_polish.gd",
+]
+const PHASE2_EAGER := [
+	"res://scripts/settlement_ecosystem.gd",
+	"res://art/ambience/chimecross_home.ogg",
+	"res://scripts/lebellia_ring.gd",
+	"res://art/vfx/weather/god-rays/god-rays.png",
 ]
 const MAX_CLOSURE := 385
 const MAX_CLOSURE_GD := 345
@@ -68,6 +93,7 @@ func _run() -> void:
 		" tests_cached=", ResourceLoader.has_cached("res://scripts/tests.gd"),
 		" chime_cached=", ResourceLoader.has_cached("res://art/arrivals/chimecross_painted.png"),
 		" sky_cached=", ResourceLoader.has_cached("res://art/arrivals/cloudgrove_painted.png"))
+	await _phase2(scene)
 	if "--qa-load-test-harness" in OS.get_cmdline_user_args():
 		var qa = load("res://scripts/tests.gd")
 		check(qa != null and qa.can_instantiate(), "deferred QA script instantiable")
@@ -78,6 +104,37 @@ func _run() -> void:
 			print("QA_DEFERRED_PASS")
 	print("STARTUP_BUDGET ", passed, " passed; ", failed, " failures")
 	quit(1 if failed > 0 else 0)
+
+## Instantiate to title and prove the deferred set survives boot.
+## Save-independent asserts only: has_save() reads the real user://
+## save at title, so Continue-button state is not gated here.
+func _phase2(scene: PackedScene) -> void:
+	if scene == null:
+		check(false, "phase2 needs the main scene")
+		return
+	var begin := Time.get_ticks_msec()
+	var main: Node = scene.instantiate()
+	root.add_child(main)
+	for i in 3:
+		await process_frame
+	var elapsed := Time.get_ticks_msec() - begin
+	check(main.game != null and not main.game.started,
+		"phase2 title state: game not started")
+	check(main.game.hud.title_screen.visible,
+		"phase2 title screen visible")
+	check(not main.game.hud.select_panel.visible,
+		"phase2 character select hidden")
+	check(not main.arrival.locked() and main.arrival.mode == "",
+		"phase2 arrival layer idle at title")
+	for path in PHASE2_DEFERRED:
+		check(not ResourceLoader.has_cached(path),
+			"phase2 deferred stays uncached: " + path)
+	for path in PHASE2_EAGER:
+		check(ResourceLoader.has_cached(path),
+			"phase2 eager boot loaded: " + path)
+	print("BOOT_PHASE2_PASS elapsed_ms=", elapsed)
+	main.queue_free()
+	await process_frame
 
 ## BFS over preload literals. Source bytes are a proxy for parse/import
 ## weight, not VRAM; dynamic string-path load()s are covered by the
