@@ -2780,3 +2780,13 @@ region_vistas _scenic_model: named holder + merged child,
 scripts/lebellia.gd, new tools/lebellia_festival_join_smoke.gd,
 shot, coordination. QA lite-join/scatter, story w60, MP,
 assets untouched.
+Placement result: festival seasons + caravan joined via
+merged_prop_mesh in lebellia.gd _joined_model (named holder,
+58+6 range, shadow off, raw fallback); each model 22/29 prims
+-> 1 surface, visible season + caravan ~51 draws -> 2 plus
+shadow draws gone. Smoke lebellia_festival_join 30/0,
+lebellia 50/0, streamed_join 0 (lebellia meshes 1160 <= 1277,
+range0 189), selftest 656 PASS failures 0, 0 SCRIPT ERROR.
+Next placement: interiors alternate (thin PLAN2 next grouping
+guild/academy trio; assets b7 in flight — check claims), then
+CloudgroveBatch cell recentre/range-cull perf.
