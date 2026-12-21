@@ -1,0 +1,259 @@
+{
+  "kit": "willowmere_interiors_b3",
+  "generator": "tools/build_willowmere_interiors_b3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "reedmarket_shell_polish_bench",
+      "tris": 480,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.138,
+        1.174,
+        1.427
+      ],
+      "aabb_min_godot": [
+        -1.069,
+        -0.001,
+        -0.5
+      ],
+      "bytes": 24348,
+      "description": "Shell-polish bench with turtle shell domes, cloth, oil and brushes (willow_reedmarket)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "reedmarket_marsh_map_scroll_rack",
+      "tris": 728,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.325
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.395
+      ],
+      "bytes": 40300,
+      "description": "Rack of blank marsh-map scrolls under a channel chart (willow_reedmarket)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "archive_tide_chart_drafting_table",
+      "tris": 328,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.0,
+        1.583,
+        1.684
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 16688,
+      "description": "Tilted drafting table with blank tide chart, dividers and ink (willow_archive)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "archive_shell_ink_grinding_stand",
+      "tris": 476,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        1.95,
+        1.581,
+        1.399
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        0.0,
+        -0.5
+      ],
+      "bytes": 25632,
+      "description": "Shell-ink grinding stone, pigment shell bowls and quills (willow_archive)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "reedsmith_reed_dye_vat_stand",
+      "tris": 528,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.099,
+        1.624,
+        1.459
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.001,
+        -0.529
+      ],
+      "bytes": 25868,
+      "description": "Twin reed dye vats with dipping reed bundles (willow_row_reed)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "reedsmith_shell_button_press",
+      "tris": 628,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.06,
+        1.932,
+        1.327
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.014,
+        -0.472
+      ],
+      "bytes": 30212,
+      "description": "Shell-button press with blanks, button tray and jar (willow_row_reed)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "heron_reed_fishing_creel_stand",
+      "tris": 628,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.36
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.408
+      ],
+      "bytes": 32816,
+      "description": "Hanging reed fishing creels with marsh fish and rod (willow_row_heron)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "heron_feather_quill_writing_desk",
+      "tris": 452,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.069,
+        1.683,
+        1.684
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 23048,
+      "description": "Writing desk with feather quills, blank ledger and lantern (willow_row_heron)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "quay_lantern_oil_barrel_rack",
+      "tris": 812,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.299
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.42
+      ],
+      "bytes": 37756,
+      "description": "Rack of lantern-oil barrels and spouted oil cans (willow_quay_hut)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "quay_sailcloth_mending_frame",
+      "tris": 402,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.16,
+        2.031,
+        1.369
+      ],
+      "aabb_min_godot": [
+        -1.08,
+        -0.013,
+        -0.405
+      ],
+      "bytes": 20932,
+      "description": "Sailcloth mending frame with patches, rope coil and spool (willow_quay_hut)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "sedge_seed_label_press",
+      "tris": 544,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.0,
+        1.907,
+        1.762
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        -0.002,
+        -0.577
+      ],
+      "bytes": 27300,
+      "description": "Seed-label press over blank label cards with stamp and seed jars (willow_sedge_kiosk)",
+      "kit": "willowmere_interiors_b3"
+    },
+    {
+      "id": "sedge_marsh_water_sampling_stand",
+      "tris": 564,
+      "meshes": 1,
+      "materials": [
+        "WillowmereB3Vertex"
+      ],
+      "size_m": [
+        2.138,
+        1.541,
+        1.219
+      ],
+      "aabb_min_godot": [
+        -1.069,
+        -0.001,
+        -0.5
+      ],
+      "bytes": 26060,
+      "description": "Marsh-water sampling stand with labelled bottles, funnel and bucket (willow_sedge_kiosk)",
+      "kit": "willowmere_interiors_b3"
+    }
+  ]
+}

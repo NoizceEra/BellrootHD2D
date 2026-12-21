@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 42131,
-  "kit_avg_tris_max": 838,
-  "kit_glb_count_min": 977,
-  "smoke_file_count_min": 633,
-  "total_glb_count_min": 1587
+  "kit_avg_bytes_max": 41955,
+  "kit_avg_tris_max": 834,
+  "kit_glb_count_min": 989,
+  "smoke_file_count_min": 635,
+  "total_glb_count_min": 1599
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1237,6 +1237,13 @@
    "improved": "Snapshot refreshed after 260-PR retro gap (was #296, listed fixed m32 known-red); >20-PR fallback snapshot refresher added; closeout-ledger rule: allowed only if it tightens a floor/ceiling to actual; claim check includes closed PR titles (#530/#534); audits check git-index not disk (#550). Smoke floor 632->633 (=actual).",
    "lowest_dimension": "systems % denominator missing (board Assets/Story/Perf seed-stale), then Multi merged-not-live (two-browser/schemas owed)",
    "metrics": "977 kit GLBs avg 41.1KB/838 tris, 1587 total GLBs, colour 0, placement 100%, interiors 83/83, smoke files 633"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "ember/foundry-willowmere-interiors-b3-20261221",
+   "improved": "Willowmere interiors batch 3: 12 lean turtle props (avg 27.6KB/547 tris, max 40.3KB/812) built+placed, 2 each in willow_reedmarket/willow_archive/willow_row_reed/willow_row_heron/willow_quay_hut/willow_sedge_kiosk, distinct from willowmere_interiors+willowmere_interiors_b2 layers; placement smoke added; kit avg maxima tightened 42131->41955B, 838->834 tris.",
+   "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
+   "metrics": "989 kit GLBs avg 41955B/834 tris, 1599 total, colour 0, placement 100%, smoke files 634"
   }
  ],
  "main_at_seed": "cba07ca",
