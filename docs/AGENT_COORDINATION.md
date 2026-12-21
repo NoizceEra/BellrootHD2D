@@ -1432,3 +1432,16 @@ none outdoors, no new lights, shadow off. Next interior slices:
 smithy/bellkeeper_cottage/sunleaf_tailor second pass or next
 thin region; do not re-dress inn/store/brewery/mill walls claimed
 above without checking PLAN footprints.
+## QA claim 2026-12-21 01:52 MST (ember/qa-glb-import-pinning-20261221)
+Shipped-GLB .import pinning audit (queued after #546): 176/1575 tracked
+GLBs lack tracked .glb.import sidecars (capital_species_3d 120,
+cloudgrove_buildings 20, cloudgrove_props 9, cloudgrove_yards 9,
+willowmere_props 8, cloudgrove_canopy 7, living_world 3) — fresh
+checkouts re-import them with fresh UIDs/params (canopy instances=0
+failure mode in #546). Slice: pin Godot-generated sidecars + guard
+smoke so count stays 0. No script/scene files touched.
+QA 2026-12-21 result: 53 shipped GLB sidecars pinned (123 excluded
+need none); export_filter_audit sidecar checks now git-index based
+(untracked-on-disk no longer passes), pinned dirs accept Basis
+mode=4, JPG census added. Audit PASS, was stale-red on main.
+Next QA: two-browser/schemas owed (MP), village lamp spike (opt).

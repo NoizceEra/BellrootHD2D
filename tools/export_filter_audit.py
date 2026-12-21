@@ -49,6 +49,18 @@ behaviour hid two things (measured 2026-12-18):
     from meshes/generate_lods=true, meshes/create_shadow_meshes=
     true, animation/import=true. Excluded GLBs (123:
     art/capital_species_3d, art/living_world/models) need none.
+    Regression 2026-12-21: 53 shipped GLBs added since (cloudgrove
+    buildings/props/yards/canopy, willowmere props) again had no
+    tracked sidecar -- the check tested filesystem existence, so
+    untracked Godot-generated sidecars in dev trees passed it. All
+    53 are now pinned and every sidecar check below verifies the
+    .import is git-tracked (index), not merely present on disk.
+    Same audit found this file itself stale-red on main: pinned-dir
+    check still demanded lossless after the 2026-12-19 Basis waves
+    (capital_pixel 128 + underroot colour 46 at compress/mode=4,
+    depth/lossless 41) and 24 shipped storybook JPGs had no census.
+    Pinned dirs now accept mode 0|4 + no-mip (budget smokes own the
+    Basis-vs-lossless split) and JPG joins the shipped-image census.
   * 3 shipped fonts (of 5; Briarhand-Bold/Regular + _base_regular,
     the display/body/readable faces) had no tracked .import sidecar
     either -- only the two subset Bellroot faces were pinned, so
@@ -134,6 +146,7 @@ import fnmatch
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -294,7 +307,7 @@ NONIMPORTABLE_ALLOWLIST = {
 # sidecars themselves); everything else under art//content/ is
 # non-importable and must classify via NONIMPORTABLE_ALLOWLIST or
 # include_filter.
-IMPORTABLE_EXTS = {".png", ".wav", ".ogg", ".glb", ".ttf",
+IMPORTABLE_EXTS = {".png", ".jpg", ".wav", ".ogg", ".glb", ".ttf",
                    ".import", ".uid"}
 
 
@@ -337,8 +350,38 @@ def _scripts_text(root: Path) -> str:
     return "\n".join(parts)
 
 
+def _tracked_files(root: Path):
+    """Git-tracked (index) paths under root, or None outside a repo.
+
+    Sidecar pinning only protects fresh clones/web exports if the
+    .import is committed; a Godot-generated sidecar sitting untracked
+    in a dev tree passed the old filesystem-exists check while 53
+    shipped GLBs (cloudgrove buildings/props/yards/canopy,
+    willowmere props) silently re-imported on exporter defaults
+    (audit 2026-12-21). Outside a git worktree (synthetic test
+    trees, source tarballs) there is no index to check, so callers
+    fall back to filesystem existence.
+    """
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(root), "ls-files"],
+            capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0:
+        return None
+    return set(out.stdout.splitlines())
+
+
+def _sidecar_pinned(relative: str, sidecar: Path, tracked) -> bool:
+    if not sidecar.exists():
+        return False
+    return tracked is None or relative + ".import" in tracked
+
+
 def audit(root: Path = ROOT) -> dict:
     include, exclude = _filters(root)
+    tracked = _tracked_files(root)
     scripts = _scripts_text(root)
     problems = []
 
@@ -493,7 +536,7 @@ def audit(root: Path = ROOT) -> dict:
             pinned_files += 1
             relative = path.relative_to(root).as_posix()
             sidecar = path.with_name(path.name + ".import")
-            if not sidecar.exists():
+            if not _sidecar_pinned(relative, sidecar, tracked):
                 pinned_missing += 1
                 problems.append(
                     f"{relative} has no tracked .import sidecar; import "
@@ -503,23 +546,32 @@ def audit(root: Path = ROOT) -> dict:
             if path.suffix == ".png":
                 params = sidecar.read_text(encoding="utf-8",
                                             errors="ignore")
-                if ("compress/mode=0" not in params
+                # Lossless (0) or Basis Universal (4): opt waves
+                # Basis-converted the capital_pixel citizens and
+                # underroot colour sheets 2026-12-19, depth sheets
+                # stay lossless; the *_texture_budget smokes own
+                # that classification. Here: no lossy/VRAM mode and
+                # never mipmaps.
+                if (not re.search(r"^compress/mode=[04]$", params, re.M)
                         or "mipmaps/generate=false" not in params):
                     problems.append(
-                        f"{relative}.import drifted from pinned lossless "
-                        "compress/mode=0 + mipmaps/generate=false")
+                        f"{relative}.import drifted from pinned "
+                        "compress/mode=0|4 + mipmaps/generate=false")
 
-    # --- every shipped PNG: .import sidecar present, no mipmaps ---
+    # --- every shipped PNG/JPG: .import sidecar present, no mipmaps ---
+    # (24 storybook JPGs, art/chapter1 + art/prologue, shipped
+    # unclassified until 2026-12-21; same pinning as PNG.)
     shipped_pngs = shipped_png_missing = 0
     art_root = root / "art"
     if art_root.exists():
-        for path in sorted(art_root.rglob("*.png")):
+        for path in sorted(list(art_root.rglob("*.png"))
+                           + list(art_root.rglob("*.jpg"))):
             relative = path.relative_to(root).as_posix()
             if _excluded(relative, exclude):
                 continue
             shipped_pngs += 1
             sidecar = path.with_name(path.name + ".import")
-            if not sidecar.exists():
+            if not _sidecar_pinned(relative, sidecar, tracked):
                 shipped_png_missing += 1
                 problems.append(
                     f"{relative} ships but has no tracked .import "
@@ -530,7 +582,7 @@ def audit(root: Path = ROOT) -> dict:
             params = sidecar.read_text(encoding="utf-8", errors="ignore")
             if "mipmaps/generate=false" not in params:
                 problems.append(
-                    f"{relative}.import drifted from shipped-PNG "
+                    f"{relative}.import drifted from shipped-image "
                     "mipmaps/generate=false")
 
     # --- every shipped audio file: .import sidecar + pinned params ---
@@ -544,7 +596,7 @@ def audit(root: Path = ROOT) -> dict:
                 continue
             shipped_audio += 1
             sidecar = path.with_name(path.name + ".import")
-            if not sidecar.exists():
+            if not _sidecar_pinned(relative, sidecar, tracked):
                 shipped_audio_missing += 1
                 problems.append(
                     f"{relative} ships but has no tracked .import "
@@ -573,7 +625,7 @@ def audit(root: Path = ROOT) -> dict:
                 continue
             shipped_glbs += 1
             sidecar = path.with_name(path.name + ".import")
-            if not sidecar.exists():
+            if not _sidecar_pinned(relative, sidecar, tracked):
                 shipped_glb_missing += 1
                 problems.append(
                     f"{relative} ships but has no tracked .import "
@@ -601,7 +653,7 @@ def audit(root: Path = ROOT) -> dict:
                 continue
             shipped_fonts += 1
             sidecar = path.with_name(path.name + ".import")
-            if not sidecar.exists():
+            if not _sidecar_pinned(relative, sidecar, tracked):
                 shipped_font_missing += 1
                 problems.append(
                     f"{relative} ships but has no tracked .import "
@@ -860,7 +912,7 @@ def main() -> int:
           f"{', '.join(pinned['dirs'])}, {pinned['missing']} missing "
           ".import")
     shipped_png = result["shipped_png_imports"]
-    print(f"shipped PNG imports: {shipped_png['files']} shipped PNGs, "
+    print(f"shipped image imports: {shipped_png['files']} shipped PNG/JPGs, "
           f"{shipped_png['missing']} missing .import")
     shipped_audio = result["shipped_audio_imports"]
     print(f"shipped audio imports: {shipped_audio['files']} shipped "

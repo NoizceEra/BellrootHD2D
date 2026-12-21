@@ -2,6 +2,7 @@
 
 Run: python3 -m unittest discover -s tools -p test_export_filter_audit.py -v
 """
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -164,7 +165,23 @@ class ExportFilterAudit(unittest.TestCase):
         _write(self.root, "art/storybook/page.png.import",
                b"compress/mode=1\nmipmaps/generate=true\n")
         result = audit_mod.audit(self.root)
-        self.assertTrue(any("drifted from shipped-PNG" in p
+        self.assertTrue(any("drifted from shipped-image" in p
+                            for p in result["problems"]))
+
+    def test_pinned_import_basis_passes(self):
+        # Basis Universal (mode=4) is the pinned state for
+        # capital_pixel citizens since the 2026-12-19 opt wave.
+        self._pinned_tree(sidecar=b"compress/mode=4\n"
+                          b"mipmaps/generate=false\n")
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+
+    def test_shipped_jpg_missing_sidecar_fails(self):
+        _write(self.root, "art/prologue/page_1.jpg")
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["shipped_png_imports"]["missing"], 1)
+        self.assertTrue(any("page_1.jpg ships but has no tracked "
+                            ".import" in p
                             for p in result["problems"]))
 
     def test_shipped_wav_missing_sidecar_fails(self):
@@ -224,6 +241,34 @@ class ExportFilterAudit(unittest.TestCase):
         result = audit_mod.audit(self.root)
         self.assertEqual(result["problems"], [])
         self.assertEqual(result["shipped_glb_imports"]["files"], 0)
+
+    def test_untracked_sidecar_on_disk_fails_in_git_tree(self):
+        # Regression 2026-12-21: 53 shipped GLBs had Godot-generated
+        # .import sidecars sitting untracked in dev trees; the old
+        # filesystem-exists check passed them while fresh clones
+        # re-imported on exporter defaults. In a git tree the
+        # sidecar must be in the index, not just on disk.
+        _write(self.root, "art/royal_interiors/throne.glb")
+        _write(self.root, "art/royal_interiors/throne.glb.import",
+               b"meshes/generate_lods=true\n"
+               b"meshes/create_shadow_meshes=true\n"
+               b"animation/import=true\n")
+        subprocess.run(["git", "init", "-q", str(self.root)],
+                       check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-C", str(self.root), "add", "-A", "--", ".",
+             ":!art/royal_interiors/throne.glb.import"],
+            check=True, capture_output=True)
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["shipped_glb_imports"]["missing"], 1)
+        # Staging the sidecar pins it; the audit goes green.
+        subprocess.run(
+            ["git", "-C", str(self.root), "add",
+             "art/royal_interiors/throne.glb.import"],
+            check=True, capture_output=True)
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["shipped_glb_imports"]["missing"], 0)
+        self.assertEqual(result["problems"], [])
 
     def test_shipped_font_missing_sidecar_fails(self):
         _write(self.root, "art/fonts/Display.ttf")
