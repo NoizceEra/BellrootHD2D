@@ -1,5 +1,5 @@
 extends SceneTree
-## QA shot: thin-room enrichment batches 1-6 (33 rooms) with
+## QA shot: thin-room enrichment batches 1-7 (39 rooms) with
 ## enrichment props (plus each room's existing bespoke prop).
 ## Run: godot --path . --script res://tools/thin_rooms_shot.gd -- <out.png>
 const Props := preload("res://scripts/thin_room_interior_props.gd")
@@ -38,6 +38,12 @@ const EXISTING := {
 	"moonreed_hut": ["hinterland_interiors", "moonreed_loom_frame", -5.15, 0.3, PI / 2.0, 1.0],
 	"shellsong_vault": ["hinterland_interiors", "shellsong_tablet_shelf", -2.7, -3.6, 0.0, 1.0],
 	"tideglass_lodge": ["hinterland_interiors", "tideglass_host_tea_shelf", -5.15, 0.9, PI / 2.0, 1.0],
+	"lebellia_court": ["lebellia_civic_interiors_b2", "court_petition_lectern", -5.1, 3.15, PI / 2.0, 0.9],
+	"lebellia_exchangehall": ["lebellia_civic_interiors_b2", "exchange_saffron_scales", -5.1, 3.15, PI / 2.0, 0.9],
+	"lebellia_foundry": ["lebellia_civic_interiors_b2", "foundry_bell_mould_rack", -5.1, 3.15, PI / 2.0, 0.9],
+	"lebellia_conservatory": ["lebellia_civic_interiors_b2", "conservatory_seed_tray_tower", -5.1, 3.15, PI / 2.0, 0.9],
+	"lebellia_embassyhall": ["lebellia_civic_interiors_b2", "embassy_banner_loom", -5.1, 3.15, PI / 2.0, 0.9],
+	"lebellia_freighthall": ["lebellia_civic_interiors_b2", "freight_seal_stamp_table", -5.1, 3.15, PI / 2.0, 0.9],
 }
 
 func _place(world: Node3D, c: Vector3, kit: String, kind: String,
@@ -105,8 +111,8 @@ func _initialize() -> void:
 		for row in Props.PLAN[id]:
 			_place(world, c, row[0], row[1], row[2], row[3], row[4], row[5])
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 104, 94)
-	cam.look_at_from_position(cam.position, Vector3(0, 0, 21), Vector3.UP)
+	cam.position = Vector3(0, 116, 106)
+	cam.look_at_from_position(cam.position, Vector3(0, 0, 26), Vector3.UP)
 	cam.fov = 42
 	world.add_child(cam)
 	cam.current = true

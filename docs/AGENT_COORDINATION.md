@@ -1605,3 +1605,24 @@ idle banking closed). New test/legacy_position_gate; world_movement
 legacy case + world_presence river coord updated. Server 460/0/2skip.
 Next multiplayer: two-browser post-[deploy]; schemas 012-015 prod;
 other-calling commissions spec.
+
+## Placement claim 2026-12-21 03:22 MST (ember/placement-thin-rooms-b7-20261221)
+Thin-room batch 7: Lebellia civic six (queued after batch 6 #560),
++2 second-instance area props each, no new bytes; south blocked
+by civic b2/b3, north flanks. Files: thin_room_interior_props,
+thin-room smoke/shot, coordination. Willowmere (assets b3),
+story wave 50, HUD #543 untouched.
+Placement 2026-12-21 result: thin-room batch 7 — Lebellia civic
+six (lebellia_court/exchangehall/foundry/conservatory/
+embassyhall/freighthall, 4 bespoke each) +2 second-instance
+area props each (12, no new bytes) on north-wall flanks
+(+-2.9, -3.85; south blocked by b2/b3). Court calendar peg
+counter + speaker's lectern bell, Exchange weighing scale +
+seed spinner, Foundry tuning fork rack + rope winch,
+Conservatory petal planters + seed sorting table, Embassy
+banner stand + ward pigeonholes, Freight queue rope posts +
+rope crate stack. Record/host/rest/chest/gather, civic
+furniture, b2/b3 pairs clear; streamed, +2 draws/room, no
+lights. Smoke thin_room 2144/0, selftest failures 0.
+Inside stays 83/83 uniquely dressed. Next interior slice:
+Cloudgrove trio aether/starweft/nimbus (4 bespoke each).
