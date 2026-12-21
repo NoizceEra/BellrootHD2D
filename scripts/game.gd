@@ -2481,8 +2481,10 @@ func _on_enemy_died(e: Node) -> void:
 		if not e.kind in flags.bells_restored:
 			flags.bells_restored.append(e.kind)
 		hud.banner("%s restored" % Data.GUARDIANS[e.kind].bell, "%d of %d bells ring again" % [flags.bells_restored.size(), Data.GUARDIANS.size()])
-	elif flags.talked and e.kind != FLOURPUFF_KIND:
-		flags.kills += 1
+	elif e.kind != FLOURPUFF_KIND:
+		# Calms before first talking to Wren count too: fighting across
+		# the stream first must not leave the 0/4 goal untouched.
+		flags.kills = mini(flags.kills + 1, 4)
 	Renaissance.record(flags, e.kind)
 	town.on_kill(e)
 	var held: String = player.weapon()
@@ -3433,6 +3435,8 @@ func load_game() -> bool:
 	if party_count() == 0 and d.party.any(func(id): return id in Data.CLASSES):
 		say("Your fellow keeper keeps the home lantern in Chimecross now. When a friend of another shore asks to walk with you, the place beside you is theirs.")
 	hud.banner("Welcome back", "%s, level %d" % [hero_name(), player.level])
+	# Quitting in the first minute must not lose Wren's call for good.
+	wren_call_left = WREN_CALL_AFTER if not flags.talked else -1.0
 	if is_instance_valid(world.arrival):
 		world.arrival.begin_play(false, arrival_enabled())
 	return true
@@ -3461,6 +3465,10 @@ var wren_call_left := -1.0
 func tick_wren_call(delta: float) -> bool:
 	if wren_call_left < 0.0 or flags.talked:
 		wren_call_left = -1.0
+		return false
+	# The call waits while a menu/dialog/map/help is up: a one-shot banner
+	# fired behind a panel is guidance the player never sees.
+	if get_tree().paused or hud.blocking() or hud.windows.visible or hud.bigmap.visible or hud.help_panel.visible:
 		return false
 	wren_call_left -= delta
 	if wren_call_left > 0.0:
