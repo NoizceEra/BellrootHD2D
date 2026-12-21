@@ -24,6 +24,8 @@ var channels: OptionButton
 var toggle_button: Button
 var mail_badge: Button
 var mail_unread := 0
+var unread := 0 # lines arrived while collapsed; shown on the toggle
+var start_collapsed := false # set before add_child on touch (dock would cover touch controls)
 var connection_status: Label
 var nearby_players := 0
 var party_size := 0
@@ -106,9 +108,10 @@ func _ready() -> void:
 	dock_style.set_corner_radius_all(8)
 	dock_style.set_content_margin_all(8)
 	panel.add_theme_stylebox_override("panel", dock_style)
-	# Classic dock: log visible by default, toggle collapses it.
-	panel.visible = true
-	toggle_button.text = "Chat ▾"
+	# Classic dock: log visible by default, toggle collapses it. On touch
+	# it starts collapsed so it does not cover the touch controls.
+	panel.visible = not start_collapsed
+	toggle_button.text = "Chat (0)" if start_collapsed else "Chat ▾"
 	root.add_child(panel)
 
 	var v := VBoxContainer.new()
@@ -248,8 +251,22 @@ func set_mail_unread(count: int) -> void:
 func show_panel()->void:
 	if not panel.visible:_toggle()
 
+# Enter opens chat and focuses the entry (classic MMORPG habit). Runs
+# after GUI input, so Enter on a focused button or text field (name
+# entry, dialog Continue) is already consumed and never reaches here.
+func _unhandled_input(event: InputEvent) -> void:
+	if get_tree().paused:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		if entry != null and not entry.has_focus():
+			show_panel()
+			entry.grab_focus()
+			get_viewport().set_input_as_handled()
+
 func _toggle() -> void:
 	panel.visible = not panel.visible
+	if panel.visible:
+		unread = 0
 	toggle_button.text = "Chat ▾" if panel.visible else "Chat (%d)" % nearby_players
 	if panel.visible:
 		entry.grab_focus()
@@ -267,6 +284,8 @@ func set_status(nearby_count: int, members: int) -> void:
 func _send(value: String) -> void:
 	var message := value.strip_edges()
 	if message.is_empty():
+		# Enter on an empty entry hands the keyboard back to the game.
+		entry.release_focus()
 		return
 	if message.length() > 180:
 		message = message.substr(0, 180)
@@ -299,6 +318,22 @@ func add_message(name: String, message: String, channel: String) -> void:
 	entries.append({"channel": channel, "line": line})
 	if entries.size() > 60:
 		entries.pop_front()
+	if panel != null and not panel.visible:
+		unread += 1
+		if toggle_button != null:
+			toggle_button.text = "Chat (%d)" % unread
+	_render_lines()
+
+# HUD system/combat log line, merged into this dock (wave 28): plain
+# text, system channel so it shows under every filter tab.
+func add_system_line(text: String) -> void:
+	entries.append({"channel": "system", "line": text})
+	if entries.size() > 60:
+		entries.pop_front()
+	if panel != null and not panel.visible:
+		unread += 1
+		if toggle_button != null:
+			toggle_button.text = "Chat (%d)" % unread
 	_render_lines()
 
 # Open the panel with a command ready to finish, e.g. "/w Fern " armed
