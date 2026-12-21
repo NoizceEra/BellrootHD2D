@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 39434,
-    "kit_avg_tris_max": 779,
-    "kit_glb_count_min": 1133,
-    "smoke_file_count_min": 670,
-    "total_glb_count_min": 1743
+    "kit_avg_bytes_max": 39226,
+    "kit_avg_tris_max": 775,
+    "kit_glb_count_min": 1145,
+    "smoke_file_count_min": 672,
+    "total_glb_count_min": 1755
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1433,6 +1433,13 @@
       "lowest_dimension": "village prims over budget both modes (QA lane); Lite draws 227-260 vs 200 budget; board Overall ~88/120 basis #596",
       "metrics": "label smoke 27/0 desktop 28/0 Lite; sprite smoke 30/0 desktop 31/0 Lite; Lite labels at 58: 277->0",
       "wave": "ember/qa-lite-label-sprite-cap-20261221"
+    },
+    {
+          "date": "2026-12-21",
+          "improved": "Assets driftglass/moonweave interiors b12: 12 keeper-trade props built+placed, 6 each in driftglass (kinship balance, refraction lightbox, gift parcel bench, disputed-year wheel, journey-tag rack, dual-signature frame) and moonweave_reading (blue-ink vat, story binding bench, chorling wash basin, lamp-trimming stand, unreturned peg rail, margin-bridge chart); avg 19.5KB/371 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 534/0, selftest 660/0/0 SCRIPT ERROR.",
+          "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~88/120 basis #596",
+          "metrics": "kit GLBs 1133->1145, total 1743->1755, smoke files 670->672, kit avg maxima 39434->39226B / 779->775 tris",
+          "wave": "ember/foundry-driftglass-moonweave-b12-20261221"
     }
   ],
   "main_at_seed": "cba07ca",
