@@ -2055,3 +2055,10 @@ Next interior slice: last Cloudgrove art-kit three
 (eternal_palace/royal_aerie 8 each, grandmaster 12) — verify
 IN layouts, then thin-room audit is complete; perf slice
 after.
+
+## QA claim 2026-12-21 (ember/qa-frozen-spot-lite-draw-20261221)
+Frozen-spot draw/prim re-measure at HEAD + Lite draw/prim
+measurement (next QA from #580; orchard/village ceilings sit at
+budget, Lite unmeasured). Files: draw census/ceiling smokes,
+ledger, coordination. Story w55 / assets lebellia-b5 / MP mail
+untouched.
