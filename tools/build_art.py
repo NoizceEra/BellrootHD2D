@@ -31,9 +31,21 @@ def box(p, s, m, rot=(0, 0, 0), bevel=0.04):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return finish(o, m, bevel)
 
-def cone(p, r1, r2, h, m, sides=8, rot=(0, 0, 0), bevel=0.02):
+def cone(p, r1, r2, h, m, sides=8, rot=(0, 0, 0), bevel=0.02, cap="both"):
+    # cap: "both" (default, unchanged), "top" (strip the underside cap
+    # the fixed above-camera never sees), "none" (strip both; buried or
+    # pointed ends). QA 2026-12-21 scatter cap-strip: ngon caps were
+    # ~1/3 of fern/flower/shroom_small tris at scatter scale.
     bpy.ops.mesh.primitive_cone_add(vertices=sides, radius1=r1, radius2=r2, depth=h, location=p, rotation=rot)
-    return finish(bpy.context.object, m, bevel)
+    o = bpy.context.object
+    if cap != "both":
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        drop = [f for f in bm.faces if abs(f.normal.z) > 0.99
+                and (cap == "none" or f.calc_center_median().z < 0)]
+        bmesh.ops.delete(bm, geom=drop, context="FACES_ONLY")
+        bm.to_mesh(o.data); bm.free()
+    return finish(o, m, bevel)
 
 def ball(p, s, m, detail=2):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=detail, radius=1, location=p)
@@ -41,10 +53,10 @@ def ball(p, s, m, detail=2):
     o.scale = s
     return finish(o, m)
 
-def limb(a, b, r1, r2, m, sides=6):
+def limb(a, b, r1, r2, m, sides=6, cap="both"):
     a, b = Vector(a), Vector(b)
     d = b - a
-    o = cone((a + b) / 2, r1, r2, d.length, m, sides, bevel=0)
+    o = cone((a + b) / 2, r1, r2, d.length, m, sides, bevel=0, cap=cap)
     o.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
     return o
 

@@ -2754,3 +2754,18 @@ shroom_*_small,lilypad}.glb, vertex_color smoke locks,
 ledger ceilings, coordination. QA lite-join (static_batch/
 main/world_stream), story w60, assets cloudgrove b6, MP
 guild, placement untouched.
+QA result: scatter cap-strip landed — cone/limb cap param
+(default both), fern 162->108, flowers 250->190,
+shroom_small 228->174, lilypad 140->101 tris/instance,
+AABB/materials unchanged, top caps kept. Desktop --shot
+prims: roots 359934->312528 (312 draws, under 350k),
+orchard 333712->298156 (367 draws, ceiling drift kept),
+fogwood 151746->131812 (289), village 377542->377428
+(282; scatter not dominator — census world-root joined
+175562 + multimesh 79540, tufts 20800). Ceilings actual
++306: roots 428834->312834, orchard 334018->298462,
+fogwood 151746->132118. Smoke
+vertex_color 512/0 exact tri locks, selftest 656/0/0
+SCRIPT ERROR. Next QA: village world-root prim profile
+(joined-cell contents / flora patch cells), village Lite
+prims 251996 vs 180k; QA lite-join still unmerged.

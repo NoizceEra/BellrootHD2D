@@ -236,22 +236,24 @@ func _init() -> void:
 		check(m != null and m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER,
 			"willow surface %d keeps see-through fade" % s)
 	# Lean flowers (QA 2026-12-18): 1064 tris -> disc/eye/leaf heads.
-	# QA 2026-12-21: 7->5 heads, 350->250 tris. Guard the diet so a
-	# rebuild cannot silently re-bloat the scatter.
+	# QA 2026-12-21: 7->5 heads, 350->250 tris; cap-strip same day
+	# 250->190 (hidden cone caps). Guard the diet so a rebuild
+	# cannot silently re-bloat the scatter.
 	for id in ["flowers_pink", "flowers_blue", "flowers_gold"]:
 		var mesh: Mesh = scenery.mesh_of(id)
 		var tris := 0
 		for s in mesh.get_surface_count():
 			tris += (mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-		check(tris == 250, "%s lean tris %d == 250 (5 heads, was 350/1064)" % [id, tris])
+		check(tris == 190, "%s lean tris %d == 190 (5 heads cap-stripped, was 250/350/1064)" % [id, tris])
 		check(mesh.get_aabb().size.y > 0.2 and mesh.get_aabb().size.y < 0.6,
 			"%s AABB height sane %s" % [id, mesh.get_aabb().size])
 	# Lean tiny shrooms + lilypad (QA 2026-12-19): hero shroom is 984
-	# tris scattered at 0.15-0.38 scale; flora/drift use the 228-tri
-	# _small variant, lilypad 600 -> 140. Guard against re-bloat and
-	# keep the hero grove mesh available at full detail.
-	for row in [["shroom_violet_small", 300], ["shroom_teal_small", 300],
-			["shroom_amber_small", 300], ["lilypad", 300]]:
+	# tris scattered at 0.15-0.38 scale; flora/drift use the _small
+	# variant (228 -> 174 cap-stripped QA 2026-12-21), lilypad
+	# 600 -> 140 -> 101, fern 162 -> 108. Exact locks guard against
+	# re-bloat; hero grove mesh stays full detail.
+	for row in [["shroom_violet_small", 174], ["shroom_teal_small", 174],
+			["shroom_amber_small", 174], ["lilypad", 101], ["fern", 108]]:
 		var lean_id: String = row[0]
 		var lean_mesh: Mesh = scenery.mesh_of(lean_id)
 		check(lean_mesh != null, lean_id + " lean mesh loads")
@@ -260,8 +262,8 @@ func _init() -> void:
 		var lean_tris := 0
 		for s in lean_mesh.get_surface_count():
 			lean_tris += (lean_mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-		check(lean_tris > 0 and lean_tris <= row[1],
-			"%s lean tris %d <= %d" % [lean_id, lean_tris, row[1]])
+		check(lean_tris == row[1],
+			"%s lean tris %d == %d (cap-stripped)" % [lean_id, lean_tris, row[1]])
 		check(lean_mesh.get_aabb().size.y > 0.1,
 			"%s AABB height sane %s" % [lean_id, lean_mesh.get_aabb().size])
 	# Draw-call ratchet: every placed-prop path range-culls at 58 m.
