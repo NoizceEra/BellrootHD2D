@@ -7,6 +7,7 @@ const SkillArt := preload("res://scripts/skill_art.gd")
 const PetArt:=preload("res://scripts/enemy.gd")
 const PetProfiles:=preload("res://scripts/chorling_profiles.gd")
 const STICK := 78.0
+const HOLD_INSPECT := 0.35  # hold a skill/potion disc this long to read it instead of using it
 const BLOOM_TOUCH := preload("res://art/storybook/bloom_touch.png")
 
 var hud: CanvasLayer
@@ -18,6 +19,7 @@ var stick_home := Vector2.ZERO
 var stick_at := Vector2.ZERO
 var owned_fingers:Dictionary={}
 var held := {}        # finger -> button id
+var pending := {}     # finger -> {id, held_for, inspected} for deferred skill/potion taps
 var art := {}
 var skill_page := 0
 var redraw_timer := 0.0
@@ -47,6 +49,9 @@ func release() -> void:
 	stick_finger = -1
 	stick_at = Vector2.ZERO
 	held.clear()
+	pending.clear()
+	if is_instance_valid(hud):
+		hud.hide_tip()
 	if game != null and game.player != null:
 		game.player.touch_input = Vector2.ZERO
 
@@ -169,7 +174,11 @@ func finger_down(finger: int, at: Vector2) -> bool:
 	var id := button_at(at)
 	if id != "":
 		held[finger] = id
-		press(id)
+		if id.begins_with("a") or id.begins_with("q"):
+			# Deferred: a tap uses it on release, a hold reads it (see _process).
+			pending[finger] = {"id": id, "held_for": 0.0, "inspected": false}
+		else:
+			press(id)
 		queue_redraw()
 		return true
 	if stick_finger < 0 and _stick_zone(at):
@@ -184,6 +193,12 @@ func finger_move(finger: int, at: Vector2) -> void:
 	if _controls_blocked():
 		release()
 		return
+	if pending.has(finger) and button_at(at) != pending[finger].id:
+		pending.erase(finger)  # slid off the disc: cancel, use nothing
+		held.erase(finger)
+		hud.hide_tip()
+		queue_redraw()
+		return
 	if finger != stick_finger:
 		return
 	var r: float = _stick_radius()
@@ -193,6 +208,13 @@ func finger_move(finger: int, at: Vector2) -> void:
 	queue_redraw()
 
 func finger_up(finger: int) -> void:
+	if pending.has(finger):
+		var entry: Dictionary = pending[finger]
+		pending.erase(finger)
+		if entry.inspected:
+			hud.hide_tip()
+		elif not _controls_blocked():
+			press(entry.id)
 	held.erase(finger)
 	queue_redraw()
 	if finger == stick_finger:
@@ -239,10 +261,19 @@ func _input(event: InputEvent) -> void:
 		seen_finger = false
 		apply_mode()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _controls_blocked() and (stick_finger >= 0 or not held.is_empty()):
 		release()
-	redraw_timer -= _delta
+	for finger in pending:
+		var entry: Dictionary = pending[finger]
+		entry.held_for += delta
+		if not entry.inspected and entry.held_for >= HOLD_INSPECT:
+			entry.inspected = true
+			if entry.id.begins_with("a"):
+				hud.show_slot_tip(int(entry.id.substr(1)))
+			else:
+				hud.show_quick_tip(int(entry.id.substr(1)))
+	redraw_timer -= delta
 	if visible and redraw_timer <= 0.0:
 		redraw_timer = 1.0 / 30.0
 		queue_redraw()
