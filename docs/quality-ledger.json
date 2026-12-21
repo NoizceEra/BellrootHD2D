@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42324,
   "kit_avg_tris_max": 841,
   "kit_glb_count_min": 965,
-  "smoke_file_count_min": 626,
+  "smoke_file_count_min": 627,
   "total_glb_count_min": 1575
  },
  "budgets": {
@@ -1146,6 +1146,13 @@
    "improved": "Orchard shadow-split bounds investigation: census 253 caster surfaces AABB-near<=50m (31 <12m, 67 12-24m, 79 24-36m, 76 36-50m; joined ArrayMesh 122, MultiMesh 28, no custom_aabb). Frozen-frame A/B: ground slabs -3 draws, MultiMesh-only ~-1, near-edge-24m 597->576, sun-28m visibly changed frame; the inflators are casters with origin>24m but AABB reaching <=24m (joined cells/tall trees/long walls, 15 nodes = 597->525). New ShadowCull registry gives static Mesh/MultiMesh casters the actors' 24m origin-distance shadow profile (authored mode restored inside, off beyond; registered at main/region/room/world-stream patch builds, 1m move gate, Lite no-op): runtime --shot orchard draws 626->504 prims 594034->413564, roots 422->410 prims 441110->428834, exact x2 each vs clean-main baseline x2; screenshot diff within animation noise (orchard mean abs 1.37 vs base-vs-base 1.44, roots 2.31 vs 2.13, saturation flat; frozen diff 0.024). Manual ceilings orchard 640->540, roots 460->440. Guards shadow_range_cull 15/0 (synthetic profile + 0 far static casters orchard/roots, near casters locked), sprite_range_cull 21/0, draw_call_cull 444/0, vertex 509/0, emissive 173/0, label3d 17/0, check-only clean, colour 0, ratchet holds. Known-red pre-existing identical clean main: opt_visibility_cull 3 multimesh-site failures. No save-format change, no mystery, no [deploy].",
    "lowest_dimension": "draw calls (orchard 504/roots 410 runtime vs 400 budget; in-frustum surfaces + near casters next), then texture memory/systems",
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, runtime draws orchard 504 roots 410, orchard prims 413564 roots prims 428834, shadow registry 483 casters"
+  },
+  {
+   "date": "2026-12-20",
+   "wave": "wave 45 slice A (open-sky twenty-third + core/keepers eleventh)",
+   "improved": "Open-sky twenty-third asks 198->207 (home-side next offset +2 plains/+2 windgrass, none repeats twenty-second door, targets once) + core/keepers eleventh Items quests 190->198, 17 chain-gated errands, journal 1084->1093, chain 48470/0 errands=1093 residents=97, journal smoke 12085/0, wave45 smoke 932/0, regressions wave27/30/33-44 0, check-only clean, selftest 642/0. flags.chests string keys / existing quest fields only, no save-format change, no mystery answered. Smoke floor 626->627 after rebase over wave 45 slice B. No [deploy].",
+   "lowest_dimension": "draw calls (orchard 504/roots 410 runtime vs 400 budget; in-frustum surfaces + near casters next), then texture memory/systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 627, journal 1093"
   }
  ],
  "main_at_seed": "cba07ca",

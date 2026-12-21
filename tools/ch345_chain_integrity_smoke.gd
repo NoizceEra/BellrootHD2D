@@ -135,7 +135,7 @@ const MODULES := [
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 56, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 72, 9],
 	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 147, 21],
-	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 198, 9],
+	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 207, 9],
 	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 380, 20],
 ]
 var checks := 0
@@ -327,6 +327,13 @@ func twenty_second_quests(m) -> Dictionary:
 	var v = m.get("TWENTY_SECOND_QUESTS")
 	return v if v is Dictionary else {}
 
+# Twenty-third asks (wave 45 open-sky): TWENTY_THIRD_QUESTS
+# with twenty_third_state()/ask23 keys, gated on the
+# twenty-second completing.
+func twenty_third_quests(m) -> Dictionary:
+	var v = m.get("TWENTY_THIRD_QUESTS")
+	return v if v is Dictionary else {}
+
 # Ask tiers in registration order: [state/key prefix, table].
 # A new tier registers here plus its accessor above, exactly as
 # it did in all_quests/state_of/keys_of before the speedup.
@@ -347,7 +354,8 @@ func _tier_tables(m) -> Array:
 		["nineteenth_", nineteenth_quests(m)],
 		["twentieth_", twentieth_quests(m)],
 		["twenty_first_", twenty_first_quests(m)],
-		["twenty_second_", twenty_second_quests(m)]]
+		["twenty_second_", twenty_second_quests(m)],
+		["twenty_third_", twenty_third_quests(m)]]
 
 func all_quests(m) -> Dictionary:
 	if not _quests_cache.has(m):
@@ -615,7 +623,8 @@ func structural() -> void:
 			+ eighteenth_quests(m).size() + nineteenth_quests(m).size()
 			+ twentieth_quests(m).size()
 			+ twenty_first_quests(m).size()
-			+ twenty_second_quests(m).size(),
+			+ twenty_second_quests(m).size()
+			+ twenty_third_quests(m).size(),
 			label + " quest ids disjoint across rounds")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],
