@@ -2587,3 +2587,19 @@ stays unretained), TTL + cap bounded, matched by account like
 world lines. Files: multiplayer/server/world_social.js,
 world_presence.js, server tests, coordination.
 Story w59/placement/QA claims untouched.
+MP result: nearby/party report-context retention — shared bounded
+ring (cap 300, 10-min TTL, injected like reportStore) holds
+nearby/party lines for report context only: never on the wire,
+never in join history, whisper/guild/emotes unretained. Capture
+is audience-gated (line records delivered-to identity keys;
+mute/block-filtered peers are not audience), so a stranger
+cannot extract party lines they never saw; world lines stay
+ungated and now key by reportIdentity (acct_ reconnect gap
+closed). recent_lines merges world+nearby+party chronologically,
+still last 3 within 10 min, region server-captured. Chat
+foundation doc retention wording updated to match. New test
+world_report_context 9/9 (audience/stranger/muted/whisper/cap/
+TTL/join-history/guest), server 500/0/2skip, selftest
+654/0/0 SCRIPT ERROR. Multi ~78% merged-not-live. Next MP:
+durable report evidence spec (schema-gated); two-browser/
+schemas 012-015 prod still owed.

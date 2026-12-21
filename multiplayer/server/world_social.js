@@ -22,12 +22,28 @@ const REASONS=new Set(["spam","harassment","abuse","other"]);
 // and the same-reporter/target dedupe survive reconnects and
 // instance hops instead of resetting with each new peer object. Each
 // record carries server-captured context only (names, regions, nearby
-// flag, the target's last world-chat lines from shared history); account
+// flag, the target's last world/nearby/party lines); account
 // ids stay server-side and never go on the wire, and the target is never
 // notified. Nothing is persisted: a restart clears reports and windows.
 const REPORT_CAP=100, REPORT_MAX=5, REPORT_WINDOW_MS=600000;
 const REPORT_DEDUPE_MS=600000, REPORT_CONTEXT_LINES=3, REPORT_CONTEXT_MS=600000, REPORT_WINDOWS_MAX=10000;
 function createReportStore(){return {reports:[],windows:new Map()}}
+// Nearby/party context retention: those channels have no join history,
+// so without this a report about nearby/party abuse captured no lines
+// at all. One shared server-wide ring (injected like the report store,
+// since nearby/party delivery is per-instance but a report may be filed
+// from any map) holds recent nearby/party lines for report context
+// ONLY: never sent on the wire, never in join history, pruned to the
+// same 10-minute context window and hard-capped. Capture is audience-
+// gated: each retained line records the identity keys it was actually
+// delivered to (mute/block-filtered peers are not audience), and a
+// report attaches it only when the reporter was in that audience, so
+// a stranger cannot extract party/nearby lines they never saw into
+// the report store. World lines stay ungated (public). Whisper is
+// excluded on purpose: a private 1:1 line stays unretained. Nothing
+// is persisted; a restart clears the ring with the reports.
+const CONTEXT_CAP=300;
+function createChatContextStore(){return {lines:[]}}
 // acct_ peer ids are a stable HMAC of the verified identity (present
 // whenever OIDC verifies, repository or not); accountId is next, then
 // the guest session id (stable while the guest token resumes).
@@ -104,7 +120,7 @@ function sanitizeMessage(input){
  if(content.length<1||content.length>MAX_MESSAGE||/https?:\/\/|www\./i.test(content))return null;
  return content;
 }
-function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null,lfgBoard=null,worldHistory=null,reportStore=null}){
+function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null,lfgBoard=null,worldHistory=null,reportStore=null,contextStore=null}){
  const world=everyone||peers; // server-wide view for /who + whisper reach
  // Shared across instances when presence injects one board, so the LFG
  // list is server-wide like /who instead of fragmenting per instance.
@@ -116,6 +132,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  // instance by construction). Reports use the shared store above.
  const history=worldHistory||[];
  const store=reportStore||createReportStore();
+ const context=contextStore||createChatContextStore();
  function findPeer(id){return [...peers.values()].find(p=>p.joined&&p.id===id)||null}
  // Recipient-side filter: true when `other` must not receive from `sender`.
  function filtered(other,sender){
@@ -367,11 +384,19 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    if(win.count>=REPORT_MAX){send(ws,{type:"error",code:"report_rate_limited"});return true}
    win.count++;
    // Server-captured context: who/where from server state, plus the
-   // target's recent world-chat lines (shared history, matched by
-   // account when known so a reconnect keeps the evidence). Client
+   // target's recent lines across world (shared history) and nearby/
+   // party (context ring), matched by account when known so a
+   // reconnect keeps the evidence, merged chronologically. Client
    // sends only target_id + reason; nothing here is client-authored.
-   const recentLines=history.filter(m=>(target.accountId?m.accountId===target.accountId:m.event.id===target.id)&&now-m.event.at<=REPORT_CONTEXT_MS)
-    .slice(-REPORT_CONTEXT_LINES).map(m=>({channel:"world",text:m.event.text,at:m.event.at}));
+   const mine=(accountId,id,key)=>key===targetKey||
+    (target.accountId?accountId===target.accountId:id===target.id);
+   const recentLines=[
+    ...history.filter(m=>mine(m.accountId,m.event.id,m.key)&&now-m.event.at<=REPORT_CONTEXT_MS)
+     .map(m=>({channel:"world",text:m.event.text,at:m.event.at})),
+    ...context.lines.filter(l=>mine(l.accountId,l.id,l.key)&&now-l.at<=REPORT_CONTEXT_MS&&
+      Array.isArray(l.audience)&&l.audience.includes(sourceKey))
+     .map(l=>({channel:l.channel,text:l.text,at:l.at,region:l.region})),
+   ].sort((a,b)=>a.at-b.at).slice(-REPORT_CONTEXT_LINES);
    const sameInstance=!peer.inst||!target.inst||peer.inst===target.inst;
    store.reports.push({source_id:peer.id,source_key:sourceKey,source_name:peer.name,source_account:peer.accountId||null,
     source_region:typeof peer.inst?.map==="string"?peer.inst.map:null,
@@ -462,17 +487,29 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    }
    return true;
   }
-  if(channel==="world"){history.push({event,accountId:peer.accountId||null});if(history.length>HISTORY)history.shift()}
+  if(channel==="world"){history.push({event,accountId:peer.accountId||null,key:reportIdentity(peer)});if(history.length>HISTORY)history.shift()}
   // World iterates the server-wide map; homePhase peers sit in it but
   // are hidden from their instance (hideForHome), so skip them here to
   // preserve that exclusion. canReceive already drops unjoined,
   // underroot-exclusive and character-less peers.
+  const audience=[];
   for(const [otherWs,other]of channel==="world"?world:peers){
    if(!canReceive(other) || filtered(other,peer))continue;
    if(channel==="world"&&other.homePhase)continue;
    if(channel==="nearby"&&!near(peer,other,22))continue;
    if(channel==="party"&&other.partyId!==peer.partyId)continue;
    send(otherWs,event);
+   if(other!==peer)audience.push(reportIdentity(other));
+  }
+  if(channel==="nearby"||channel==="party"){
+   // Retain for report context only (see createChatContextStore):
+   // bounded ring, aged out with the context window, audience-gated
+   // at capture. Retention grants nobody a new audience.
+   context.lines.push({channel,text:content,at:now,id:peer.id,accountId:peer.accountId||null,
+    key:reportIdentity(peer),audience,
+    region:typeof peer.inst?.map==="string"?peer.inst.map:null});
+   while(context.lines.length&&(now-context.lines[0].at>REPORT_CONTEXT_MS||context.lines.length>CONTEXT_CAP))
+    context.lines.shift();
   }
   return true;
  }
@@ -482,4 +519,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  return {handle,onJoin,reportCount:()=>store.reports.length,
   reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};
 }
-module.exports={createWorldSocial,createReportStore,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
+module.exports={createWorldSocial,createReportStore,createChatContextStore,CONTEXT_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
