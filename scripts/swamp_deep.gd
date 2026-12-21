@@ -149,6 +149,10 @@ static func dragonflies(world:Node3D,at:Vector3,extent:Vector3,amount:int)->void
 	p.preprocess=4.5
 	p.local_coords=false
 	p.visibility_aabb=AABB(Vector3(-extent.x-2,-2.0,-extent.z-2),Vector3(extent.x*2+4,5.5,extent.z*2+4))
+	# Fixed at region centre: range-cull 58m+spread like the mist cards
+	# instead of simulating/drawing map-wide (QA 2026-12-21).
+	p.visibility_range_end=58.0+ceilf(Vector2(extent.x,extent.z).length())
+	p.visibility_range_end_margin=6.0
 	p.set_meta("swamp_fx","dragonflies")
 	var pm:=ParticleProcessMaterial.new()
 	pm.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX

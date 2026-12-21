@@ -88,6 +88,10 @@ static func build(w:Node,id:String)->void:
 	particles.lifetime=6.0
 	particles.local_coords=true
 	particles.visibility_aabb=AABB(Vector3(-22,-2,-22),Vector3(44,8,44))
+	# Fixed at settlement centre: range-cull 58m+spread like props/mist
+	# instead of simulating/drawing from across the map (QA 2026-12-21).
+	particles.visibility_range_end=58.0+ceilf(Vector2(16,16).length() if id=="lebellia" else Vector2(7,7).length())
+	particles.visibility_range_end_margin=6.0
 	var pm:=ParticleProcessMaterial.new()
 	pm.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents=Vector3(16,1.1,16) if id=="lebellia" else Vector3(7,1,7)
