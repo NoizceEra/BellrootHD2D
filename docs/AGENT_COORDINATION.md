@@ -2604,3 +2604,18 @@ ERRORs on clean main unchanged. Inside 83/83, Placed 100%.
 Next placement: interiors alternate (thin-room 6-GLB tier /
 population audit); QA lite-join-cells still owns
 static_batch/main.
+
+## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b6-20261221)
+Interior queue: cloudgrove_interiors_b6 — 12 NEW props, 6 each
+in perch (The Perch Inn, Cirro) and zephyr (Zephyr Observatory,
+Aster), 6-GLB thinnest tier per placement b15 audit (b1 pair +
+b5 north pair + thin-room pair each; b2/b3 placed none here).
+West/east wall segments + south entry flanks, clear of beds,
+counter, hospitality table/patrons, roost bunk, owl/chorling
+thin pair, code lens/barrels, chart table/telescope, orrery/
+meteor north pair, easel/lens-cradle thin pair, keeper spots.
+Files: tools/build_cloudgrove_interiors_b6.py,
+art/models/cloudgrove_interiors_b6/,
+scripts/cloudgrove_b6_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
