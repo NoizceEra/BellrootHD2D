@@ -2725,3 +2725,16 @@ deletes the guild event board (world_social_repository.js) —
 remove + regression test. Files: multiplayer/server/
 world_social.js, world_social_controller.js, world_presence.js,
 world_social_repository.js, server tests, coordination.
+MP result: guild lines now retained in the shared context ring,
+audience-gated like nearby/party (shared retainContextLine +
+reportIdentity exported from world_social; controller injected
+with chatContextStore; single timestamp per guild line). Muted/
+blocked guildmates and non-guild strangers attach nothing;
+whisper stays unretained. Ride-along fix: MOTD set/clear no
+longer deletes the guild event board (unconditional
+guildEventMemory.delete removed; regression test post+RSVP ->
+set -> clear -> board intact). New tests: guild report context
++ MOTD board survival. Server 502/0/2skip, selftest 656/0/0
+SCRIPT ERROR. Multi ~78% merged-not-live. Next MP: mail report
+path (offline sender currently unreportable; audit-ranked);
+two-browser/schemas 012-015 prod still owed.

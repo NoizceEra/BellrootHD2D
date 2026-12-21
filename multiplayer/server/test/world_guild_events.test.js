@@ -222,3 +222,23 @@ test("remind: muted/hidden recipients skipped, offline counted honestly",async()
  assert.equal(run.of(fern.ws,"guild_event_reminder").length,0,"muted sender never pings");
  await run.repository.close();
 });
+
+test("setting or clearing the MOTD does not wipe the event board",async()=>{
+ const s=await setup();const run=s.first;
+ const moss=run.join("Moss"),reed=run.join("Reed"),fern=run.join("Fern");
+ const posted=await run.events(reed,"post",{title:"Lantern run",when:"Saturday dusk"});
+ const id=posted.events[0].id;
+ await run.events(fern,"rsvp",{id});
+ // Regression: the MOTD branch unconditionally deleted the guild's
+ // in-memory event board (copy-paste from owner-dissolve cleanup), so
+ // any MOTD set/clear silently destroyed every posting + RSVP.
+ await run.repository.social.mutate(s.accounts.Moss,"guild_motd",{text:"Lanterns at dusk."});
+ let view=await run.events(moss,"list");
+ assert.equal(view.events.length,1,"board survives MOTD set");
+ assert.deepEqual(view.events[0].rsvps,["Fern"],"RSVPs survive MOTD set");
+ await run.repository.social.mutate(s.accounts.Moss,"guild_motd",{text:""});
+ view=await run.events(moss,"list");
+ assert.equal(view.events.length,1,"board survives MOTD clear");
+ assert.deepEqual(view.events[0].rsvps,["Fern"],"RSVPs survive MOTD clear");
+ await run.repository.close();
+});

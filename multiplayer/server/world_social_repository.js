@@ -271,7 +271,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
      await c.query("UPDATE social_guilds SET motd=$2,motd_by=$3,motd_set_by=$4,motd_at=$5 WHERE guild_id=$1",
       [m.guild_id,text,by,text?actor:null,at?new Date(at):null]);
     }else if(text)motdMemory.set(m.guild_id,{text,by,set_by:actor,at});
-    else motdMemory.delete(m.guild_id);guildEventMemory.delete(m.guild_id);
+    else motdMemory.delete(m.guild_id);
     await activity(c,m.guild_id,actor,"motd",text?"Updated the message of the day.":"Cleared the message of the day.");
     return {motd:text,motd_by:by,motd_at:at};
    }
