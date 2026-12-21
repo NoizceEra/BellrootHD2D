@@ -2097,3 +2097,12 @@ index now via _market_tab(). m33 smoke extended (invite/
 terms/quote/confirm/close/junk), server 473/0/2skip,
 selftest 652/0/0 SCRIPT ERROR. Multi ~77% merged-not-live.
 Next MP: two-browser post-[deploy]; schemas 012-015 prod.
+## Story claim 2026-12-21 06:01 MST (ember/story-wave56-opensky34-hinterland17-20261221)
+Wave 56: open-sky thirty-fourth (+1 plains/+1 windgrass home-side
+next offset, 297->306, none repeats thirty-third door, targets
+once) + hinterland seventeenth asks (144->153, next-ask doors,
+none repeats sixteenth, targets once), journal/chain 1228->1246.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave56 smoke.
+Assets/QA/MP/placement untouched.
