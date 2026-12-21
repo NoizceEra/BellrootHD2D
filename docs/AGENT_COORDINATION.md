@@ -2575,3 +2575,15 @@ total 1659->1671, smoke files 650, kit avg maxima
 40927->40712B / 813->808 tris. Next interior slice: audit
 thinnest rooms again (all capital civic rooms now have a
 bespoke kit).
+
+## Story claim 2026-12-21 09:02 MST (ember/story-wave59-opensky37-core18-20261221)
+Wave 59: open-sky thirty-seventh asks (+4 plains/+4 windgrass
+home-side next offset, 324->333, none repeats thirty-sixth
+door, targets once) + core/keepers eighteenth asks (Items
+quests 246->254, chain-gated on each giver's seventeenth from
+wave 57), journal/chain 1273->1282 (core Items quests are
+Story-tab, outside journal ledger; journal grows by 9
+open-sky). Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/tests.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave59 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
