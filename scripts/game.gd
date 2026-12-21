@@ -298,7 +298,7 @@ static func fresh_flags() -> Dictionary:
 		"branch": false, "chorlings": [], "companion": "", "bells_restored": [], "chorus": false, "cache": false, "murmurs": [], "bag": {"potion_red": 2, "potion_blue": 1}, "bank": {}, "bank_chimes": 0, "gear": {}, "look": {}, "coins": 40, "quests": {}, "bounty": 0, "belfry": 0, "mastery": {}, "roster": [], "dungeons": {}, "chests": [], "sky": "", "sky_rep": 0, "warden": false, "done": false,
 		"discovered_regions": ["Chimecross"], "testimonies": [], "regional_resonance": {},
 		"inspected_sites": [], "restored_sites": [], "community_tiers": {},
-		"community_gatherings": {}, "chorus_encounters": {}, "renaissance": {}, "chorling_bond": {}, "chorling_stance": "auto"}
+		"community_gatherings": {}, "chorus_encounters": {}, "renaissance": {}, "chorling_bond": {}, "chorling_stance": "auto", "chorling_names": {}}
 
 func _item_node(it: Dictionary) -> Node3D:
 	var n := Node3D.new()
@@ -505,13 +505,13 @@ func select_chorling(id: String) -> bool:
 		player.refresh_stats()
 		return _deny("Companion selection could not be saved")
 	sfx.play("ui")
-	hud.toast("Companion resting" if id == "" else "%s is following you" % Data.CHORLINGS[id].name)
+	hud.toast("Companion resting" if id == "" else "%s is following you" % chorling_name(id))
 	if id != "":
 		# Chapter guide commentary (backlog #45): the road-friend who
 		# chose to walk with you says what it hears at this chapter.
 		# Read-only derivation from existing beat keys; toast above
 		# keeps its exact semantics.
-		hud.banner("%s walks with you" % Data.CHORLINGS[id].name,
+		hud.banner("%s walks with you" % chorling_name(id),
 			ChorlingGuide.guide_line(id, ChorlingGuide.chapter_stage(flags)))
 	return true
 
@@ -1549,7 +1549,7 @@ func evolve_chorling(id:String)->bool:
 		flags=before
 		player.refresh_stats()
 		return _deny("Evolution save failed; supplies returned")
-	hud.banner("Harmonic awakening",Data.CHORLINGS[id].name+" has awakened")
+	hud.banner("Harmonic awakening",chorling_name(id)+" has awakened")
 	return true
 
 func set_chorling_stance(value:String)->bool:
@@ -1600,7 +1600,7 @@ func use_chorling_ability() -> bool:
 		return _deny(str(result.hear))
 	chorling_map_marker = result.marker
 	sfx.play("ui")
-	hud.banner("%s listens" % Data.CHORLINGS[id].name,
+	hud.banner("%s listens" % chorling_name(id),
 		"%s\n%s\n%s" % [result.hear, result.map,
 			ChorlingAbilities.compass_line(result.marker,
 				player.global_position)])
@@ -1968,6 +1968,27 @@ func _trim_party() -> void:
 ## Player-chosen frog name, saved in flags; old saves fall back.
 func hero_name() -> String:
 	return PlayerName.display(flags.get("player_name", ""))
+
+## Nickname for a befriended Chorling; empty raw restores species name.
+func chorling_name(id: String) -> String:
+	return ChorlingProfiles.display_name(flags, id)
+
+func set_chorling_name(id: String, raw: String) -> String:
+	if id not in flags.chorlings:
+		return "Befriend this Chorling first."
+	var problem := "" if PlayerName.clean(raw) == "" else PlayerName.problem(raw, "companion")
+	if problem != "":
+		return problem
+	var previous: Dictionary = flags.chorling_names.duplicate() if flags.get("chorling_names", null) is Dictionary else {}
+	flags.chorling_names = previous.duplicate()
+	if PlayerName.clean(raw) == "":
+		flags.chorling_names.erase(id)
+	else:
+		flags.chorling_names[id] = PlayerName.clean(raw)
+	if not save_game():
+		flags.chorling_names = previous
+		return "Could not save that name."
+	return ""
 
 func set_player_name(raw: String) -> String:
 	var problem := PlayerName.problem(raw)

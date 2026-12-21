@@ -89,10 +89,18 @@ func _run()->void:
 	windows.tab=0
 	windows.redraw()
 	check(windows.selected in flags.chorlings,"Owned filter")
+	var nick_entries:Array=windows.body.find_children("*","LineEdit",true,false)
+	var nick_buttons:Array=windows.body.find_children("*","Button",true,false).map(func(b):return b.text)
+	check(nick_entries.size()>=1 and "Keep name" in nick_buttons,"Companions page offers renaming")
 	windows.close()
-	var malformed:Dictionary={"chorlings":["drizzlet","unknown","drizzlet"],"companion":"unknown","chorling_bond":{"drizzlet":999,"unknown":4},"chorling_stance":"invalid"}
+	check(game.set_chorling_name("mossbell","Pip")=="" and game.chorling_name("mossbell")=="Pip","Nickname set and displayed")
+	check(game.set_chorling_name("mossbell","x")!="" and game.chorling_name("mossbell")=="Pip","Invalid nickname rejected, old kept")
+	check(game.set_chorling_name("hushcap","Pip")!="" and game.chorling_name("hushcap")==Data.CHORLINGS.hushcap.name,"Unowned Chorling cannot be named")
+	check(Profiles.display_name(flags,"drizzlet")==Data.CHORLINGS.drizzlet.name,"Unnamed friend keeps species name")
+	var malformed:Dictionary={"chorlings":["drizzlet","unknown","drizzlet"],"companion":"unknown","chorling_bond":{"drizzlet":999,"unknown":4},"chorling_stance":"invalid","chorling_names":{"drizzlet":"  Pip ","unknown":"Nope","mossbell":"Unowned","hushcap":7}}
 	Profiles.normalize(malformed)
 	check(malformed.chorlings==["drizzlet"] and malformed.companion=="" and malformed.chorling_bond=={"drizzlet":30} and malformed.chorling_stance=="auto","Normalize legacy/unknown companion references")
+	check(malformed.chorling_names=={"drizzlet":"Pip"},"Normalize prunes unknown/unowned/non-string nicknames, cleans kept one")
 	game.hud.open_menu("wardrobe")
 	check(windows.earned_only,"Owned filter default")
 	windows.earned_only=false
@@ -116,6 +124,8 @@ func _run()->void:
 	check(game.set_chorling_stance("manual"),"Save stance")
 	check(game.save_game() and game.load_game(),"Reload saved companion state")
 	check(Profiles.bond(game.flags,"mossbell")==30 and Profiles.stance(game.flags)=="manual" and game.flags.companion=="mossbell","Bond, stance and active persist")
+	check(game.chorling_name("mossbell")=="Pip","Nickname persists across save/reload")
+	check(game.set_chorling_name("mossbell","")=="" and game.chorling_name("mossbell")==Data.CHORLINGS.mossbell.name,"Empty name restores species name")
 	check(game.select_chorling("") and game.flags.companion=="","Rest")
 	print("CHORLING_SMOKE frames=",frames," failures=",failures)
 	world.queue_free()

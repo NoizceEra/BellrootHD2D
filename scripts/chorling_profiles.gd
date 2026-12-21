@@ -2,6 +2,7 @@
 ## name, sprite identifier, color, and wild spawn; this table owns its kit.
 const Data := preload("res://scripts/data.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
+const Names := preload("res://scripts/player_name.gd")
 
 const PROFILES := {
 	"lilychime":{"role":"Battle resource support","skill":"Lilyglass Echo","active":"During combat, restores 12% maximum mana when your mana is below half.","passive":"Stillwater Shell: 3% additional damage resistance.","clue":"Restore the Listening Waters in Lilyglass Fen, then offer a Dewberry near the return skiff.","stat":"ward","amount":.03},
@@ -70,11 +71,30 @@ static func normalize(flags:Dictionary)->void:
 	for id in owned:
 		if bond(flags,id)>0:
 			bonds[id]=bond(flags,id)
+	var names:Dictionary={}
+	for id in owned:
+		var nick:=nickname(flags,id)
+		if nick!="":
+			names[id]=nick
 	flags.chorlings=owned
 	flags.chorling_bond=bonds
+	flags.chorling_names=names
 	flags.chorling_stance=stance(flags)
 	if not flags.get("companion","") in owned:
 		flags.companion=""
+## Player-chosen nickname for a befriended Chorling; species name otherwise.
+static func nickname(flags:Dictionary,id:String)->String:
+	var data:Variant=flags.get("chorling_names",{})
+	if not data is Dictionary or id not in flags.get("chorlings",[]):
+		return ""
+	var raw:Variant=data.get(id,"")
+	var name:String=Names.clean(raw) if raw is String else ""
+	return name if Names.valid(name) else ""
+static func display_name(flags:Dictionary,id:String)->String:
+	var nick:=nickname(flags,id)
+	if nick!="":
+		return nick
+	return str(Data.CHORLINGS[id].name) if Data.CHORLINGS.has(id) else id
 static func rank(flags:Dictionary,id:String)->String:
 	var n:=bond(flags,id)
 	return "Kindred" if n>=30 else ("Trusted" if n>=10 else "New friend")

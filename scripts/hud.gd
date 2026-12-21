@@ -1657,7 +1657,7 @@ func _refresh_weather() -> void:
 	var f: Dictionary = game.flags
 	var extra := "Murmurs %d/%d" % [f.murmurs.size(), Data.MURMURS.size()]
 	if Data.CHORLINGS.has(f.companion):
-		extra += "\n%s walks with you (P)" % Data.CHORLINGS[f.companion].name
+		extra += "\n%s walks with you (P)" % game.chorling_name(f.companion)
 	weather_tip.text = "%s\n%s" % [w.tip, extra]
 
 func hurt_flash() -> void:
