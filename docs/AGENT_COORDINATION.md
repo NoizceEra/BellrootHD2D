@@ -3207,3 +3207,18 @@ tightened orchard/roots). Named-scenic/streamed joins get
 no spread comp (audit gap, next QA candidate). Next QA:
 village prims (desktop 377452/350k, Lite 252020/180k);
 cap-strip scatter cones.
+
+## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b9-20261221)
+Interior queue: cloudgrove_interiors_b9 — 12 NEW props, 6 each
+in aether_windhouse (Aetherfern Windhouse) and starweft_lens
+(Starweft Lens Tower), next thinnest tier after lebellia b7
+(#638 in flight, guildhall/archive untouched): 6 PLAN GLB each
+(hinterland b2 side walls + cloudgrove b5 north pair), no thin
+rows. North corners + north side-wall segments + south flanks,
+clear of b2/b5 props, kind furniture, entry corridor and
+entry/rest/inspect/chest/gather/resident/rootway spots.
+Files: tools/build_cloudgrove_interiors_b9.py,
+art/models/cloudgrove_interiors_b9/,
+scripts/cloudgrove_b9_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
