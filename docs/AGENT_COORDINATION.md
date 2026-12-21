@@ -2413,3 +2413,11 @@ ceilings not raised). Smoke qa_lite_environment 14/0 Lite,
 12/0 desktop, census holds, selftest 0 failures. Next QA: Lite
 join cell split / flora patch cells (orchard+fogwood prim
 ceilings), roots/village desktop prims over 350k.
+## Story claim 2026-12-21 07:00 MST (ember/story-wave58-opensky36-hinterland18-20261221)
+Wave 58: open-sky thirty-sixth asks (+3 plains/+3 windgrass,
+315->324) + hinterland eighteenth asks (153->162, second visits
+to tenth-ask doors), journal/chain 1255->1273. Files:
+scripts/ch5_open_sky_neighbours.gd, scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave smokes,
+new wave58 smoke, coordination. Assets willowmere-b4 (#593)
+untouched; no other story claim open.
