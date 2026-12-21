@@ -15,33 +15,31 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #610 (c49be274) as of 2026-12-21 08:46 MST retro
+- Main through #632 (9c5b375d) as of 2026-12-21 10:46 MST retro
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  6/12 (#604), colour 0, smoke files 649 (floor 647->649 this
-  retro =actual; #593/#608 smokes landed unratcheted), kit
-  1049 GLBs avg maxima 40927B/813 tris, total GLBs 1659.
-  Draw/prim ceilings (ledger, #599/#606): Fogwood 289/151746,
-  orchard 365/334018, roots 312/428834, village 286/377462;
-  Lite draws 230-283 (all >200 budget, QA open), Lite prim
-  ceilings orchard 143532 / fogwood 74322 BREACHED
-  (161582/81550, <180k budget) = known-red QA-owned, ceilings
-  not raised; orchard desktop draws 367 vs 365 ceiling drift.
+  24/48 (#629), colour 0, smoke files 658 (floor 657->658 this
+  retro =actual; #632 smoke landed unratcheted), kit 1097 GLBs
+  avg maxima 40199B/797 tris, total GLBs 1707.
+  Perf (#623/#627/#631): roots prims 359934->312528 (<350k),
+  orchard Lite 161582->139338 UNDER 143532 ceiling (known-red
+  FIXED), village runtime flat 377442/252010 (census -12244,
+  LODs absorb — census != runtime, claim from --shot only),
+  draw drift +2 x3 ceilings NOT raised. Lite draws still >200
+  budget, fogwood Lite prims + village landmark diet = QA open.
   Board (QA denominator #580, basis as-of #596, no row
   re-based since): Overall ~88/120 (mean of 5 rows excl.
   Multi), Assets ~102, Placed 100, Story ~72 provisional
-  (recount owed; wave58 #608 journal 1255->1273), Inside 100,
-  Perf/QA 64. % moves only with basis stated — Multi drifted
-  77->82 (#603) ->78 (#605/#610) with no basis note; canonical
-  Multi ~78% est merged-not-live as-of #610 (server 491/0/
-  2skip; Render Dec 18 build, schemas 012-015 + two-browser
-  owed = known-red, MP owns; empty [deploy] b28154ee is a web
-  trigger, NOT MP-live evidence).
-  Open claims (branches, no PR yet): assets lebellia b6,
-  placement thin-rooms b15, QA lite-join-cells. 20 open PRs
-  are stale drafts <=#44 (Dec 6-17) — not live claims.
+  (recount owed; wave61 #632 journal 1300->1309), Inside 100,
+  Perf/QA 64. Multi ~78% est merged-not-live as-of #626
+  (server 507/0/2skip; basis held #616/#621/#626, no drift;
+  Render Dec 18 build, schemas 012-015 + two-browser owed =
+  known-red, MP owns).
+  Open claims: QA village-landmark-diet + lite-join-cells
+  branches, MP route-advertised branch. 20 open PRs are stale
+  drafts <=#44 (Dec 6-17) — not live claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -680,6 +678,19 @@ now a checklist, not advice. Before building any slice:
    (#604 nearly shipped them); coordination diff vs main
    additions-only. Main moves during gates: merge main in
    (keep-both ours-last) over re-rebase/force-push (#593).
+10. Stage explicit paths only — `git add -A` sweeps 500+ .uid
+    sidecars (#631); untracked .import churn is never content.
+    Merge race: after push, wait for mergeStateStatus CLEAN
+    before `gh pr merge` (#612 "Base branch was modified"
+    even when head contained main; main moves ~1 PR/10min).
+11. Perf claims come from runtime --shot, never census:
+    village census fell 12244 prims while runtime stayed flat
+    377442 (generated LODs, #631). Census = triage only.
+12. Carried shorthand is not arithmetic: story "+4 plains"
+    wraps to the giver's own door on a 4-door ring (#617) —
+    verify offset cycle vs ring size before transforming.
+    Smoke floor bumps in the SAME PR as the new smoke
+    (recurred #632, floor 657 vs actual 658; retro tightened).
 Godot gates: warm .godot cache, untracked *.import sidecars copied
 from main checkout, AND a headless --import pass in fresh
 worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
@@ -2991,6 +3002,25 @@ Next story slice: wave 62 open-sky fortieth
 visits to twelfth-ask doors), journal/chain
 1309->1327.
 
+## Retro 2026-12-21 10:46 MST (main 9c5b375d #632, since #610)
+Window: 21 merges (#611-#632 excl. retro #613), duplicates 0,
+blocked 0 new, flakes 0 reported, red-on-main 0. Smoke floor
+649->658 (lanes self-ratcheted to 657; #632 unratcheted,
+retro 657->658=actual), kit 1049->1097 avg 40927B/813 ->
+40199B/797, thin PLAN2 6/12->24/48, server 491->507/0/2skip,
+selftest 654->658/0. Orchard Lite known-red FIXED (#631);
+village runtime + Lite draws + fogwood Lite prims QA-open;
+MP live-gap unchanged (schemas 012-015, two-browser).
+Lessons -> checklist 10-12 above: explicit-path staging +
+mergeStateStatus CLEAN (#631/#612); runtime-not-census perf
+claims (#631); shorthand-vs-ring arithmetic + same-PR smoke
+floor, recurred (#617/#632). Multi basis rule held ~78
+(#616/#621/#626). Board held Overall ~88 basis #596 — Story
++ Perf/QA recounts still owed before any row moves.
+Next improvement: Story journal recount (1309 errands vs
+denominator) or Perf/QA recount — one recount per retro
+until board basis is current; MP next slice live-verify
+before more report-surface hardening.
 ## MP claim 2026-12-21 (ember/multiplayer-route-advertised-20261221)
 Advertised-but-unrouted packets (audit-ranked #1): party
 marker/loot/ping/banner, commission_*, guild_motd/guild_events
