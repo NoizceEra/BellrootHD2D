@@ -1729,3 +1729,13 @@ town_daily_life runtime recheck (owed since #532) RAN and found
 later-placed prop colliders; nudged survey z 0->-2, tea z -12->-11
 (grid-probed clear rows). Next QA: systems % denominator (carried),
 second-phase boot cache asserts, two-browser/schemas owed (MP).
+
+## Placement claim 2026-12-21 04:22 MST (ember/placement-thin-rooms-b9-20261221)
+Thin-room batch 9: reeve (5 bespoke) + five bark caverns
+(seedroot_burrow/starweft_crypt/shellsong_grotto/
+bramble_archive/wickbun_nest, 0 GLB, procedural only; queued
+reeve/bark audit), +2 second-instance area props each on
+south-wall entry flanks, no new bytes. Assets cloudgrove b5
+rooms (aether/starweft/nimbus/perch/kitefen/zephyr), QA
+startup, HUD #543 untouched. Files: thin_room_interior_props,
+thin-room smoke/shot, coordination.
