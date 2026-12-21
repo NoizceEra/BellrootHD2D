@@ -2353,3 +2353,14 @@ scripts/willowmere_b4_interior_props.gd, one hook line in
 scripts/interiors.gd, placement smoke/rooms shot, kit doc,
 ledger. Placement thin-rooms-b12 + story wave56 + QA frozen
 untouched.
+Ember assets 2026-12-21 result: willowmere_interiors_b4 built+
+placed, 2 keeper-trade props each on the north side-wall
+segments of willow_reedmarket/willow_row_reed/willow_row_heron/
+willow_quay_hut/willow_sedge_kiosk (archive low north corners
+clearing shelves/globe; reedmarket boot rack mid-west floor
+clearing inn beds) — each room distinct by keeper/trade,
+distinct from willowmere b1+b2+b3+code furniture layers.
+Smoke willowmere_b4 435/0, selftest 652/0. Avg 23.4KB/432 tris.
++2 draws/room streamed, no lights. Next interior slice: next
+thin region / observatory+posthouse second pass; do not
+re-dress these rooms' claimed spots without checking PLAN.
