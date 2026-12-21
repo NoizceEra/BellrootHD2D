@@ -2990,3 +2990,13 @@ Next story slice: wave 62 open-sky fortieth
 351->360) + hinterland twentieth (171->180, third
 visits to twelfth-ask doors), journal/chain
 1309->1327.
+
+## MP claim 2026-12-21 (ember/multiplayer-route-advertised-20261221)
+Advertised-but-unrouted packets (audit-ranked #1): party
+marker/loot/ping/banner, commission_*, guild_motd/guild_events
+handlers exist + clients send + welcome advertises, but
+world_presence dispatch never forwards them — silently dropped.
+Widen router lists + character-selection gate + presence-level
+socket integration test ratchet. Files: multiplayer/server/
+world_presence.js, server tests, coordination.
+Story/assets/placement/QA untouched.
