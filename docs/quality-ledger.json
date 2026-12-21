@@ -4,7 +4,7 @@
     "kit_avg_bytes_max": 39434,
     "kit_avg_tris_max": 779,
     "kit_glb_count_min": 1133,
-    "smoke_file_count_min": 664,
+    "smoke_file_count_min": 665,
     "total_glb_count_min": 1743
   },
   "budgets": {
@@ -1408,9 +1408,9 @@
     },
     {
       "date": "2026-12-21",
-      "improved": "cloudgrove_interiors_b10 built+placed: 6 keeper props each in nimbus_camp (last 6-PLAN-GLB room) + cloudbell (7-tier), avg 25.9KB/495 tris; kit avg maxima 39578->39434B / 782->779 tris.",
+      "improved": "cloudgrove_interiors_b10 built+placed: 6 keeper props each in nimbus_camp (last 6-PLAN-GLB room) + cloudbell (7-tier), avg 25.9KB/495 tris; smoke files 663->665 (with wave64); kit avg maxima 39578->39434B / 782->779 tris.",
       "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~88/120 basis #596",
-      "metrics": "1133 kit GLBs, 0 colour failures, avg 39434B/779 tris, 1743 total GLBs, 664 smoke files, interiors 83/83, placement 100%",
+      "metrics": "1133 kit GLBs, 0 colour failures, avg 39434B/779 tris, 1743 total GLBs, 665 smoke files, interiors 83/83, placement 100%",
       "wave": "foundry/cloudgrove-interiors-b10"
     }
   ],

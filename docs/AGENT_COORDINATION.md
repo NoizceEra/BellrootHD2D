@@ -3400,6 +3400,34 @@ re-queued behind. Next QA: village shadow-caster/joined-cell
 prim profile near spot (lamp casters, census top MultiMesh
 4800/4100); Lite draws 230-266 vs 200.
 
+## Story claim 2026-12-21 (ember/story-wave64-opensky42-hinterland21-20261221)
+Wave 64: open-sky forty-second asks (+3 plains / +1
+windgrass wrapping past own door, 369->378, none repeats
+forty-first door, targets once) + hinterland twenty-first
+asks (180->189, chain-gated on each giver's twentieth
+from wave 62), journal/chain 1336->1354.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave64 smoke. Assets/QA/MP/placement
+untouched; no other story claim open.
+Story wave 64 result: open-sky forty-second 369->378
+(+3 plains / +1 windgrass wrapping past own door, none
+repeats forty-first door, targets once) + hinterland
+twenty-first (180->189, third visits to thirteenth-ask
+doors, chain-gated on each giver's twentieth from wave
+62), journal/chain 1336->1354. Coin ceiling consciously
+raised in-PR: errand issuance +7,146 -> 364,736 incl.
+start. Smoke floor ratcheted 662->663 in-PR. Smokes
+wave64 1761/0, chain 61403/0 errands=1354 residents=97,
+journal 14956/0, regressions wave27/30/33-63 green,
+selftest 660 PASS failures 0, 0 SCRIPT ERROR.
+Next story slice: wave 65 open-sky forty-third
+(+1 plains wrapping past own door / +2 windgrass,
+378->387) + core/keepers twenty-first (Items quests
+270->278, chain-gated on each giver's twentieth from
+wave 63), journal/chain 1354->1363.
+
 ## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b10-20261221)
 Interior queue: cloudgrove_interiors_b10 — 12 NEW props, 6 each
 in nimbus_camp (Nimbus Wayfarer's Camp, Lark cartographer;
@@ -3428,7 +3456,7 @@ was the last 6-PLAN-GLB room, cloudbell 7-tier.
 docs/CLOUDGROVE_INTERIORS_B10_KIT.md. Placement smoke 456/0
 (incl. interiors hook source-lock), selftest 660/0/0 SCRIPT
 ERROR, Inside 83/83, +6 draws/room, none outdoors. Ledger:
-kit GLBs 1121->1133, total 1731->1743, smoke files 663->664,
+kit GLBs 1121->1133, total 1731->1743, smoke files 663->665 (with wave64),
 kit avg maxima 39578->39434B / 782->779 tris. Next interior
 slice: remaining 7-tier pair (amber_seedbank/dewdrift/
 driftglass/moonweave_reading/netmender/reedwatch_house/
