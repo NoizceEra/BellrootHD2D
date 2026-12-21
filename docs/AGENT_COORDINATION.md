@@ -3574,3 +3574,17 @@ prune+reset for all encounters (Sentinel home=POSITION, leash
 mirrors Sky Warden, just outside strike range), broadcast on
 prune. Files: multiplayer/server/world_encounter.js, server
 tests, coordination. Assets/story/placement/QA untouched.
+MP result: sentinel leash-prune landed. Abandon/out-of-leash
+contributor prune + HP reset hoisted out of the AI-only branch in
+world_encounter update(): Sentinel home=POSITION, leash 5.5
+(mirrors Sky Warden, just outside strike range so stepping out of
+the pulse radius keeps you in); prune broadcasts even at full HP
+(support-only contributor), disconnect/character-switch
+abandonment resets too. ren11 chorling test updated: it encoded
+the stale-contributor behavior (cast from x=999 then cast again on
+return) — now asserts reset + chorling_engage_first re-engage.
+Server 515/0/2skip, selftest 660/0/0 SCRIPT ERROR. Multi ~80%
+merged-not-live (no deploy; Render Dec 18 build, schemas 012-015
++ two-browser still owed). Audit-ranked next: offline
+report-by-handle (client fallback + directory.mailTarget +
+async chat_report branch; guest offenders stay unreportable).

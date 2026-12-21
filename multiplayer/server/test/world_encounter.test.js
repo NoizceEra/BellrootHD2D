@@ -96,6 +96,37 @@ test("shared Sentinel contributor count follows active participants and characte
  assert(messages.some(x=>x.msg.type==="encounter_state"&&x.msg.contributor_count===2));
 });
 
+test("Sentinel prunes out-of-leash contributors and resets when abandoned",()=>{
+ let now=100000;const messages=[],a={},b={};
+ const p1={id:"a",name:"Moss",joined:true,mode:"input_v1",classId:"hammer",x:POSITION.x,z:POSITION.z};
+ const p2={id:"b",name:"Fern",joined:true,mode:"input_v1",classId:"bow",x:POSITION.x,z:POSITION.z};
+ const encounter=createWorldEncounter({send:(ws,msg)=>messages.push({ws,msg}),peers:new Map([[a,p1],[b,p2]]),clock:()=>now});
+ encounter.handle(a,p1,{type:"encounter_strike",target_id:"grove_sentinel"});
+ encounter.handle(b,p2,{type:"encounter_strike",target_id:"grove_sentinel"});
+ const damaged=encounter.state().hp;
+ assert(damaged<MAX_HP);assert.equal(encounter.state().contributor_count,2);
+ // Inside the 5.5 leash but outside strike/pulse range: retained.
+ p1.x=POSITION.x+5;now+=200;encounter.update();
+ assert.equal(encounter.state().contributor_count,2);
+ assert.equal(encounter.state().hp,damaged);
+ // One contributor leaves the leash: pruned, no reset while one remains.
+ p1.x=POSITION.x+100;now+=200;encounter.update();
+ assert.equal(encounter.state().contributor_count,1);
+ assert.equal(encounter.state().hp,damaged,"no reset while a contributor remains");
+ // Last contributor leaves: full abandon resets HP and clears pulse.
+ p2.x=POSITION.x+100;now+=200;encounter.update();
+ assert.equal(encounter.state().contributor_count,0);
+ assert.equal(encounter.state().hp,MAX_HP,"abandoned Sentinel resets");
+ assert.equal(encounter.state().pulse,null);
+ // Disconnect abandonment resets too (no prune needed that tick).
+ p1.x=POSITION.x;now+=2000;
+ encounter.handle(a,p1,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert(encounter.state().hp<MAX_HP);
+ encounter.onDisconnect(p1);now+=200;encounter.update();
+ assert.equal(encounter.state().hp,MAX_HP,"disconnect abandonment resets");
+ assert.equal(encounter.state().contributor_count,0);
+});
+
 test("encounter broadcasts are AOI-gated with 28/34 hysteresis and entry resync",()=>{
  let now=100000;const events=[];const wsA={},wsB={};
  const a={id:"a",name:"Moss",joined:true,mode:"input_v1",classId:"hammer",x:POSITION.x,z:POSITION.z};

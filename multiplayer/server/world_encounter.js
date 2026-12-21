@@ -134,15 +134,27 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
    contributors.clear();mark=null;broadcast();
   }
   if(hp<=0)return;
-  if(ai){
-   // Abandoned or out-of-leash encounters reset rather than allowing ranged farming.
+  // Abandoned or out-of-leash encounters reset rather than allowing
+  // ranged farming. This applies to the Sentinel too, not just AI
+  // encounters: without it, chip damage, contributor_count and pulse
+  // cycling persisted indefinitely while a contributor stayed online
+  // anywhere on the map, and stale damage kept tactic/chorling gates
+  // satisfied on return. Sentinel leash mirrors Sky Warden's 5.5 —
+  // just outside STRIKE_RANGE, so stepping out of the pulse radius
+  // does not drop a contributor, but leaving the fight does.
+  {
+   const home=config?.home||POSITION,leash=config?.leash||5.5;
+   let pruned=false;
    for(const [key,c] of contributors){
     const participant=[...peers.values()].find(p=>p.id===key&&eligible(p));
-    if(!participant||!near(participant,config.home,config.leash))contributors.delete(key);
+    if(!participant||!near(participant,home,leash)){contributors.delete(key);pruned=true}
    }
-   if(!contributors.size&&hp<maximum){hp=maximum;pulse=null;mark=null;nextPulseAt=0;ai.reset();revision++;broadcast();}
-   if(ai.tick(now,peers,contributors,p=>!vitals.snapshot(p).downed,!!pulse)&&now-lastAIState>=200){lastAIState=now;revision++;broadcast();}
+   // Not gated on pruned: a disconnect/character-switch can also
+   // empty the contributor set, and that abandonment resets too.
+   if(!contributors.size&&hp<maximum){hp=maximum;pulse=null;mark=null;nextPulseAt=0;ai?.reset();revision++;broadcast();}
+   else if(pruned){if(!contributors.size)pulse=null;revision++;broadcast();}
   }
+  if(ai&&ai.tick(now,peers,contributors,p=>!vitals.snapshot(p).downed,!!pulse)&&now-lastAIState>=200){lastAIState=now;revision++;broadcast();}
   if(pulse&&now>=pulse.at){
    const resolved=pulse;pulse=null;nextPulseAt=now+(config?.pulse?.interval||6000);revision++;
    let affected=0;
