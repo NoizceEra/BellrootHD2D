@@ -3603,3 +3603,20 @@ art/models/amber_dewdrift_interiors_b11/,
 scripts/amber_dewdrift_b11_interior_props.gd, one hook line in
 scripts/interiors.gd, placement smoke/rooms shot, kit doc,
 ledger. Placement/QA/story/MP lanes untouched.
+amber_dewdrift_interiors_b11 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 26.2KB/495 tris, max
+35.9KB/660), 6 keeper-trade props each in amber_seedbank
+(possible-season log stand, seed drawer label press, chorling
+seed tray, latecomer lamp shelf, seed packet sealing bench,
+sprout counting frame) and dewdrift (spring-count bead frame,
+sky-dew jar shelf, seedling shade frame, bell-chime garden
+rail, root basket hanger, watering can stand); both 7-tier.
+docs/AMBER_DEWDRIFT_INTERIORS_B11_KIT.md. Placement smoke
+498/0 (incl. interiors hook source-lock), selftest 660/0/0
+SCRIPT ERROR, Inside 83/83, holders bake into room surface
+via room-props join (#654) so no net new draws, none
+outdoors. Ledger: kit GLBs 1133->1145, total 1743->1755,
+smoke files 666->671 (actual incl other lanes), kit avg
+maxima 39434->39295B / 779->776 tris. Next interior slice:
+remaining 7-tier pair (driftglass/moonweave_reading/
+netmender/reedwatch_house/smithy/throne).
