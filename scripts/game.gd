@@ -2284,7 +2284,8 @@ func on_level_up(checkpoint:=true) -> void:
 	elif player.level in [60,80]:unlocked=" — new mastery talents available"
 	elif player.level in Skills.FrontierArts.LEVELS:
 		unlocked=" — Frontier cross-training and calling traits unlocked"
-	hud.banner("Level %d" % player.level, "Skill point gained, press K%s" % unlocked)
+	var spend := "open the menu" if hud.touch != null and hud.touch.active else ("press View" if is_instance_valid(gamepad) and gamepad.pad_active else "press K")
+	hud.banner("Level %d" % player.level, "Skill point gained, %s%s" % [spend, unlocked])
 	if checkpoint:save_game()
 	if player.level in [Skills.Paths.LEVEL, Skills.Paths.LEVEL2]:
 		hud.banner("A new path opens", "Open Skills, then Paths, to choose an advanced class")
