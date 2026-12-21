@@ -3730,3 +3730,16 @@ none outdoors. Ledger: kit GLBs 1133->1145, total
 39434->39226B / 779->775 tris. Next interior slice:
 remaining 7-tier pair (netmender/reedwatch_house/smithy/
 throne), after b11 (#662) lands.
+
+## MP claim 2026-12-21 (ember/multiplayer-offline-report-handle-20261221)
+Offline report-by-handle (queued by sentinel leash-prune #664
+result): chat_report resolves online peers only, so an offender
+who logs off before being reported is unreportable (mail_report
+already covers offline senders). Add handle-based fallback:
+client sends target handle when no online peer id, server async
+branch resolves via directory.mailTarget, same shared report
+store/dedupe/rate cap, generic refusal for self/nonexistent/
+guest (no existence oracle). Files: multiplayer/server/
+world_social.js (+ wiring), scripts/world_presence.gd client
+fallback, server tests, coordination. Assets/story/placement/
+QA untouched.
