@@ -434,8 +434,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1138,
-		"journal total 1138 (1120 -> 1138), got %d" % totals.total)
+	check(totals.total == 1147,
+		"journal total 1147 (1138 -> 1147), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	var ac_rows := 0
@@ -446,7 +446,7 @@ func _init() -> void:
 			hl_rows += 1
 		if row.family == "accord_annex_vault":
 			ac_rows += 1
-	check(os_rows == 234, "journal open-sky rows 234, got %d" % os_rows)
+	check(os_rows == 243, "journal open-sky rows 243, got %d" % os_rows)
 	check(hl_rows == 117, "journal hinterland rows 117, got %d" % hl_rows)
 	check(ac_rows == 72, "journal accord rows 72, got %d" % ac_rows)
 
