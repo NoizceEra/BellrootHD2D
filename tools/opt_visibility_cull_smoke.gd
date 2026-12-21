@@ -331,6 +331,30 @@ func _init() -> void:
 			p_entry = p_dir.get_next()
 		p_dir.list_dir_end()
 	check(p_sites >= 3, "particle sites audited: %d" % p_sites)
+	# Underroot prim join (placement 2026-12-21): routes.build ranges
+	# nested Props prims 58+6 and proximity-cluster joins them
+	# (region_stream's direct-children merge missed the nested tree).
+	# Std surfaces 1755 -> 760 across 8 regions; ceilings = measured
+	# + 5, unjoined counts sit 40..280 above them.
+	var routes: GDScript = preload("res://scripts/underroot/routes.gd")
+	var ceilings := {"underroot_landing": 89, "underroot_refuge": 152, "underroot_hushbell": 105, "underroot_accord": 97, "underroot_lumenwater": 103, "underroot_archive": 90, "underroot_annex": 95, "underroot_vault": 72}
+	for id in routes.IDS:
+		var region: Node3D = routes.build(id, false)
+		root.add_child(region)
+		var meshes := region.find_children("*", "MeshInstance3D", true, false)
+		check(meshes.size() <= ceilings[id], "underroot prim join %s meshes %d <= %d" % [id, meshes.size(), ceilings[id]])
+		var unculled := 0
+		for m in meshes:
+			if (m as MeshInstance3D).visibility_range_end == 0.0:
+				unculled += 1
+		check(unculled <= 16, "underroot %s range-0 surfaces %d <= 16 (floor/wall slabs + residents)" % [id, unculled])
+		for r in region.find_children("Resident_*", "Node3D", true, false):
+			if r.has_meta("no_join"):
+				check(r.find_children("*", "MeshInstance3D", false, false).size() == 2, "resident figure intact " + str(r.name))
+		root.remove_child(region)
+		region.free()
+	# Margin 6.0 is load-bearing: -1 (grid cells) halves the win silently.
+	check("join_kit_landmarks(node,0,true,58.0,6.0)" in FileAccess.get_file_as_string("res://scripts/underroot/routes.gd"), "underroot join margin lock")
 	print("unculled-multimesh lock: wall %d batches/%d inst, civic %d, cg-life %d, sites %d" % [wall_batches, wall_instances, civic_batches, cg_clusters, sites])
 	print("opt_visibility_cull_smoke: %d checks, %d failures (district cells %d, vine cells %d/%d leaves)" % [checks, failures, cells, vine_cells, vine_leaves])
 	quit(1 if failures else 0)

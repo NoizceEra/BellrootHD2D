@@ -2421,3 +2421,30 @@ scripts/ch5_open_sky_neighbours.gd, scripts/hinterland_residents.gd,
 scripts/journal_waymarks.gd, chain/journal/prior-wave smokes,
 new wave58 smoke, coordination. Assets willowmere-b4 (#593)
 untouched; no other story claim open.
+
+## Placement claim 2026-12-21 (ember/placement-underroot-prim-join-20261221)
+Perf slice (queued by #604; interiors alternate after): Underroot
+prim join at end of underroot/routes.build — region_stream's
+StaticBatch.merge(group) only sees direct children, so the nested
+Underroot preview tree (Props boxes/cylinders under plain named
+containers) never joins. Add recursive merge_tree to static_batch
+(plain containers only, scripted subtrees untouched) and call it in
+routes.build. Files: scripts/static_batch.gd,
+scripts/underroot/routes.gd, opt_visibility smoke locks,
+coordination. Assets #593/b6, QA lite-sweep, story w58, MP
+untouched.
+Placement result: Underroot prim join landed. routes.build
+ranges nested Props prims 58+6 (like story/regional GLBs),
+proximity-cluster joins via join_kit_landmarks(node,0,true,
+58,6) + shadow_off_ground_hugging; scripted life/fauna and
+meta holders untouched (ch4 resident figures gained no_join
+meta). Std meshes: landing 226->84, refuge 279->147,
+hushbell 388->100, accord 154->91, lumenwater 188->98,
+archive 131->83, annex 274->90, vault 115->67 (total
+1755->760, -57%; Lite 1630->707). No new bytes/prims/tris.
+Smoke opt_visibility 1392/0 (+34 locks: per-region mesh
+ceilings measured+5, range-0 <=16, resident intact, margin
+source lock), selftest 654 PASS/0 failures/0 SCRIPT ERROR.
+Inside 83/83, Placed 100%. Next placement: interiors
+alternate (thin-room second pass next tier / population
+audit); streamed kit-landmark join unblocked by QA #606.
