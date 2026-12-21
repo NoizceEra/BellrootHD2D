@@ -1,0 +1,259 @@
+{
+  "kit": "chimecross_interiors_b3",
+  "generator": "tools/build_chimecross_interiors_b3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "inn_rain_gauge_stand",
+      "tris": 608,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        1.719,
+        1.828,
+        0.759
+      ],
+      "aabb_min_godot": [
+        -0.854,
+        0.0,
+        -0.355
+      ],
+      "bytes": 28972,
+      "description": "Glass rain gauges over a quilt-green cabinet with kettle (inn)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "inn_lily_pad_coat_tree",
+      "tris": 496,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        1.625,
+        2.19,
+        1.469
+      ],
+      "aabb_min_godot": [
+        -0.842,
+        -0.0,
+        -0.72
+      ],
+      "bytes": 25248,
+      "description": "Lily-pad coat tree with guest rain cloaks and basket (inn)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "store_reed_basket_weaving_frame",
+      "tris": 492,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.231
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.32
+      ],
+      "bytes": 25444,
+      "description": "Reed basket weaving frame with woven rows and baskets (store)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "store_bramble_ribbon_spool_rack",
+      "tris": 584,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        1.35,
+        1.93,
+        0.974
+      ],
+      "aabb_min_godot": [
+        -0.675,
+        0.0,
+        -0.37
+      ],
+      "bytes": 26932,
+      "description": "Ribbon spool rack with hanging ribbon tails (store)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "smithy_bell_clapper_display_rack",
+      "tris": 552,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.267
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.375
+      ],
+      "bytes": 28192,
+      "description": "Finished bells with clappers over bell blanks (smithy)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "smithy_lily_ash_sifter",
+      "tris": 392,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.29,
+        1.369
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        0.0,
+        -0.475
+      ],
+      "bytes": 20596,
+      "description": "Ash sifter table with mesh sieve and quench bucket (smithy)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "brew_rain_barrel_dipper_stand",
+      "tris": 400,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        1.786,
+        1.74,
+        0.748
+      ],
+      "aabb_min_godot": [
+        -0.879,
+        0.0,
+        -0.35
+      ],
+      "bytes": 18940,
+      "description": "Rain barrel dipper stand with tasting mugs (brewery)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "brew_cork_sorting_tray_table",
+      "tris": 560,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        2.0,
+        1.377,
+        1.419
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        0.0,
+        -0.5
+      ],
+      "bytes": 27336,
+      "description": "Cork sorting tray table with sample jar and crock (brewery)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "mill_flour_dust_bellows_stand",
+      "tris": 264,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        1.374,
+        1.73,
+        0.788
+      ],
+      "aabb_min_godot": [
+        -0.675,
+        0.0,
+        -0.355
+      ],
+      "bytes": 14484,
+      "description": "Flour-dust bellows stand with flour sacks (mill)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "mill_lily_seed_winnow_fan",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        1.383,
+        1.592,
+        1.079
+      ],
+      "aabb_min_godot": [
+        -0.651,
+        0.0,
+        -0.504
+      ],
+      "bytes": 17996,
+      "description": "Lily seed winnowing fan with seed tray and crank (mill)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "keeper_bell_rope_coil_stand",
+      "tris": 662,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.242
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.35
+      ],
+      "bytes": 32092,
+      "description": "Bell rope coils on pegs over spare small bells (bellkeeper_cottage)",
+      "kit": "chimecross_interiors_b3"
+    },
+    {
+      "id": "keeper_chorling_perch_ladder",
+      "tris": 472,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB3Vertex"
+      ],
+      "size_m": [
+        1.628,
+        2.108,
+        1.375
+      ],
+      "aabb_min_godot": [
+        -0.81,
+        -0.012,
+        -0.464
+      ],
+      "bytes": 25796,
+      "description": "Chorling perch ladder with cushions, lily platform and lantern (bellkeeper_cottage)",
+      "kit": "chimecross_interiors_b3"
+    }
+  ]
+}

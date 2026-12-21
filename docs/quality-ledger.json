@@ -1,11 +1,12 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 41779,
-  "kit_avg_tris_max": 830,
-  "kit_glb_count_min": 1001,
-  "smoke_file_count_min": 639,
-  "total_glb_count_min": 1611
+  "colour_failures_max": 0,
+  "kit_avg_bytes_max": 41572,
+  "kit_avg_tris_max": 826,
+  "kit_glb_count_min": 1013,
+  "smoke_file_count_min": 640,
+  "total_glb_count_min": 1623
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1258,6 +1259,13 @@
    "improved": "Cloudgrove interiors batch 5: 12 lean owl/sky props (avg 27.3KB/520 tris, max 36.4KB/634) built+placed, 2 each in aether_windhouse/starweft_lens/nimbus_camp/perch/kitefen/zephyr, distinct from hinterland_b2+cloudgrove+thin-room layers; placement smoke added; kit avg maxima tightened 41955->41779B, 834->830 tris.",
    "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
    "metrics": "1001 kit GLBs avg 41779B/830 tris, 1611 total, colour 0, placement 100%, smoke files 638"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "ember/foundry-chimecross-interiors-b3-20261221",
+   "improved": "Chimecross interiors batch 3: 12 lean frog props (avg 24.3KB/483 tris, max 32.1KB/662) built+placed, 2 each in inn/store/smithy/brewery/mill/bellkeeper_cottage, distinct from chimecross_interiors+b2+thin-room layers, bellkeeper north wall kept for player furnishing; placement smoke 467/0; kit avg maxima tightened 41779->41572B, 830->826 tris.",
+   "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
+   "metrics": "1013 kit GLBs avg 41572B/826 tris, 1623 total, colour 0, placement 100%, smoke files 640"
   }
  ],
  "main_at_seed": "cba07ca",
