@@ -2877,3 +2877,32 @@ range0 189), selftest 656 PASS failures 0, 0 SCRIPT ERROR.
 Next placement: interiors alternate (thin PLAN2 next grouping
 guild/academy trio; assets b7 in flight — check claims), then
 CloudgroveBatch cell recentre/range-cull perf.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b17-20261221)
+Interiors alternate (queued by #627): thin-room batch 17 second
+pass — Lebellia b4 trio + lodge_marsh (queued #619/#625) +
+bellkeeper_cottage + sunleaf_tailor (batch-8 companions, guild
+done via assets b7; academy/scriptorium assets b8 in flight,
+untouched), +2 second-instance area props each (12, no new
+bytes) via PLAN2 in thin_room_interior_props.gd (PLAN2 18->24
+rooms). Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b8/QA/story/MP untouched.
+Placement result: thin-room batch 17 second pass — Lebellia b4
+trio (Hearthroot reedpipe music stand + waiting bench mugs,
+Charter Hall clerk's stamp table + queue rope lantern, Rootsong
+ink-quill side table + reading bench cushions), lodge_marsh
+(heron feather screen + lily lantern stand), bellkeeper_cottage
+(Chorling cushion nest + picture book stand, north furnishing
+wall still reserved), sunleaf_tailor (tide-thread rack + shawl
+frame) +2 second-instance area props each (12, no new bytes)
+via PLAN2 (PLAN 73/146 unchanged, PLAN2 24 rooms/48; streamed
+with room, shared vertex material, shadow off, colliders,
+host/spots/camera clear, 2.5D walls/corners only). Smoke
+thin_room 5402/0 (incl. PLAN2 clearance vs PLAN pairs),
+selftest 656/0/0 SCRIPT ERROR. Inside 83/83, Placed 100%.
+Interior audit: 73 PLAN rooms + 24 second-pass; next PLAN2
+grouping lodges amber/glass/ember/star/root + reeve, or
+assets b8 academy/scriptorium follow-up. Next placement:
+perf slice (interiors alternate done), CloudgroveBatch cell
+recentre/range-cull queued.
