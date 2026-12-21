@@ -12,6 +12,15 @@ extends RefCounted
 ## Civic props hug SW/E walls like civic b2 (host disc clear);
 ## Cloudgrove props take free corners/walls (beds, counter, bunk,
 ## workbench, silk rack, sails, lens plinth, gather spots clear).
+## Batch 3 (2026-12-21) does the same for the next audit tier
+## (3 bespoke GLBs each): Bramble's store gains parcel cubbies +
+## a boot display, Puddle's brewhouse a rain-window rest seat +
+## a Chorling cushion nest, the mill house a flour table + rain
+## cape stand, the Netmender's Cottage a net-silk rack + pattern
+## pigeonholes, Reedwatch House a lily lantern stand + shell
+## chime curtain, and the Amber Seedbank sprout nursery +
+## winnowing tray stands. South/side walls only, counters, vats,
+## barrels, millstone, beds, desks and greenhouse beds clear.
 ## no new bytes. Tansy's smithy reads as a bellsmith's workshop
 ## (bell mould rack east, polishing bench west, forge/kettle/
 ## anvil untouched); each rootway is dressed by its two endpoint
@@ -67,6 +76,30 @@ const PLAN := {
 	"zephyr": [
 		["cloudgrove_interiors_b3", "skyhall_sky_chart_easel", -5.15, -0.6, PI / 2.0, 0.9, Vector3(1.2, 1, 1.6)],
 		["hinterland_interiors_b2", "starweft_lens_cradle", 5.15, -0.6, -PI / 2.0, 0.9, Vector3(1.1, 1, 1.6)],
+	],
+	"store": [
+		["chimecross_interiors", "inn_mailbox_cubby_wall", -5.35, 2.9, PI / 2.0, 0.8, Vector3(0.7, 1, 2.4)],
+		["wardrobe", "boot_pair_display", 5.1, 3.15, -PI / 2.0, 0.8, Vector3(1.6, 1, 1.6)],
+	],
+	"brewery": [
+		["chimecross_interiors", "rain_window_seat", -3.3, 3.95, 0.0, 0.8, Vector3(2.0, 1, 1.0)],
+		["chimecross_interiors", "chorling_cushion_nest", 3.9, 3.45, 0.0, 0.8, Vector3(1.7, 1, 1.7)],
+	],
+	"mill": [
+		["chimecross_interiors", "inn_long_table_benches", -4.1, 3.35, 0.0, 0.8, Vector3(2.6, 1, 1.8)],
+		["wardrobe", "rain_cape_stand", -5.2, -0.8, PI / 2.0, 0.75, Vector3(1.5, 1, 1.6)],
+	],
+	"netmender": [
+		["cloudgrove_interiors", "kitefen_silk_rack", 5.2, 0.9, -PI / 2.0, 0.8, Vector3(1.0, 1, 2.2)],
+		["cloudgrove_interiors_b2", "reeve_pigeonhole_cabinet", 3.8, 3.9, 0.0, 0.8, Vector3(2.4, 1, 1.0)],
+	],
+	"reedwatch_house": [
+		["willowmere_interiors", "lily_lantern_stand", -4.9, 3.25, 0.0, 0.9, Vector3(1.6, 1, 1.2)],
+		["willowmere_interiors", "shell_chime_curtain", 5.35, 3.0, -PI / 2.0, 0.85, Vector3(0.8, 1, 2.3)],
+	],
+	"amber_seedbank": [
+		["willowmere_interiors_b2", "sedge_sprout_nursery_rack", -2.9, 3.85, 0.0, 0.85, Vector3(1.9, 1, 1.2)],
+		["willowmere_interiors_b2", "sedge_seed_winnowing_tray_stand", 2.9, 3.7, 0.0, 0.85, Vector3(1.8, 1, 1.7)],
 	],
 }
 
