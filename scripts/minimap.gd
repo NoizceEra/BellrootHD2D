@@ -225,6 +225,44 @@ func _realm_map(id:String)->void:
 	_dot(game.player.global_position,Color.WHITE,4.5)
 	if whole:draw_rect(Rect2(Vector2.ZERO,size),Color("c89a3a"),false,3.0)
 
+## Nearby party members as blue dots (leader ringed gold). Only members
+## inside presence range have a peer actor client-side, so far members
+## simply have no dot yet; edge-clamping on the minimap still points
+## toward a member just off-chart instead of vanishing.
+func party_dots() -> Array:
+	var out: Array = []
+	var presence: Variant = game.get("shared_presence") if game else null
+	if not is_instance_valid(presence):
+		return out
+	var peers: Dictionary = presence.get("peers")
+	for row in presence.get("party_members"):
+		if not row is Dictionary or not bool(row.get("online", false)):
+			continue
+		var id := str(row.get("id", ""))
+		if id == "" or id == str(presence.get("peer_id")) or not peers.has(id):
+			continue
+		var actor: Variant = peers[id]
+		if is_instance_valid(actor):
+			out.append({"at": actor.global_position,
+				"leader": id == str(presence.get("party_leader_id"))})
+	return out
+
+func _draw_party_dots() -> void:
+	# Whole-map Underroot is schematic; world coords would misplace dots.
+	if whole and preload("res://scripts/underroot/routes.gd").at(game.player.global_position) != "":
+		return
+	for dot in party_dots():
+		var m := _to_map(dot.at)
+		if whole:
+			if not Rect2(Vector2.ZERO, size).has_point(m):
+				continue
+		else:
+			m = size / 2.0 + (m - size / 2.0).limit_length(size.x * 0.40)
+		draw_circle(m, 5.0, Color.BLACK)
+		draw_circle(m, 4.0, Color("4aa3ff"))
+		if dot.leader:
+			draw_arc(m, 6.5, 0, TAU, 16, Color("ffd84a"), 1.5)
+
 ## The companion Chorling's show-map mark (chorling_abilities.gd),
 ## session-only on game.chorling_map_marker. Drawn last on every
 ## chart flavour; edge-clamped when the spot is off this chart, so
@@ -283,6 +321,7 @@ func _draw() -> void:
 		if ring.DUNGEON_DOORS.has(rid):_dot(ring.DUNGEON_DOORS[rid],Color("b988e2"),4.0)
 		_dot(ring.citizen(rid),Color("b9eab2"),3.5)
 		_dot(game.player.global_position,Color.WHITE,4.5)
+		_draw_party_dots()
 		_draw_chorling_marker()
 		return
 	var outer=load("res://scripts/lebellia_outskirts.gd")
@@ -298,12 +337,14 @@ func _draw() -> void:
 		if oid!=outer.IDS[-1]:_dot(outer.gate(oid,1),Color("f5ce80"),4.0)
 		_dot(outer.citizen(oid),Color("b9eab2"),3.5)
 		_dot(game.player.global_position,Color.WHITE,4.5)
+		_draw_party_dots()
 		_draw_chorling_marker()
 		return
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var ur_id:=routes.at(game.player.global_position)
 	if ur_id!="" and game.underroot_route_allowed():
 		_underroot_map(ur_id)
+		_draw_party_dots()
 		_draw_chorling_marker()
 		return
 	if Lebellia.holds(game.player.global_position):
@@ -320,11 +361,13 @@ func _draw() -> void:
 		if shows("services"):
 			for n in Lebellia.layout().get("npcs",[]):_dot(Lebellia.at(float(n.x),float(n.z)),Color("ffe0a1"),3.0)
 		_dot(game.player.global_position,Color.WHITE,4.5)
+		_draw_party_dots()
 		_draw_chorling_marker()
 		return
 	var local_id:=_realm_id()
 	if local_id!="" and (whole or local_id!="chimecross" or RealmAtlas.H.home_holds(game.player.global_position)):
 		_realm_map(local_id)
+		_draw_party_dots()
 		_draw_chorling_marker()
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("2e5064") if whole else Color("0d0b16"))
@@ -383,4 +426,5 @@ func _draw() -> void:
 		var px := clampi(int(size.x / 72.0), 9, 15)
 		for z in names:
 			_curved(z[0], _to_map(Vector3(z[1], 0, z[2])), px)
+	_draw_party_dots()
 	_draw_chorling_marker()
