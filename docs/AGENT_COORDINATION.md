@@ -3101,3 +3101,14 @@ Next story slice: wave 63 open-sky forty-first
 twentieth (Items quests 262->270, chain-gated on each
 giver's nineteenth from wave 61), journal/chain
 1327->1336.
+## Story claim 2026-12-21 (ember/story-wave63-opensky41-core20-20261221)
+Wave 63: open-sky forty-first asks (+2 plains / +4
+windgrass home-side next offset, 360->369, none repeats
+fortieth door, targets once) + core/keepers twentieth
+asks (Items quests 262->270, chain-gated on each giver's
+nineteenth from wave 61), journal/chain 1327->1336.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/tests.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave63 smoke. Assets/QA/MP/placement
+untouched; no other story claim open.
