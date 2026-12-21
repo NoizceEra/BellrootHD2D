@@ -17,7 +17,13 @@ const {WebSocket}=require("ws");
 const SOFT=65536,HARD=262144;
 const MOVEMENT_BATCH_MAX=60;
 const LAST_SENT_MAX=480;
-const EPHEMERAL=new Set(["living_state","living_encounter_state","position_ack","player_move","home_state"]);
+// Encounter hit/pulse/support/tactic events are ephemeral: the critical
+// encounter_state packet that precedes them carries HP/defeat, so shedding
+// the event line under congestion beats terminating a slow client over a
+// fight it may not even be near (AOI in world_encounter bounds the rest).
+const EPHEMERAL=new Set(["living_state","living_encounter_state","position_ack","player_move","home_state",
+ "encounter_hit","encounter_pulse","encounter_support_event","encounter_tactic",
+ "living_encounter_hit","living_encounter_pulse","living_encounter_support_event","living_encounter_tactic"]);
 const round3=v=>Math.round(v*1000)/1000;
 function createTransport(){
  const batches=new Map();

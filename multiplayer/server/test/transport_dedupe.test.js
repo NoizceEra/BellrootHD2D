@@ -94,3 +94,17 @@ test("permessage-deflate negotiates when offered, absent when not, join intact e
   assert.ok(off.welcome);
  }finally{await world.close();server.close()}
 });
+
+test("encounter event lines are ephemeral under congestion; state stays critical",()=>{
+ const t=createTransport(),a=fake();
+ a.bufferedAmount=SOFT;
+ for(const type of ["encounter_hit","encounter_pulse","encounter_support_event","encounter_tactic",
+  "living_encounter_hit","living_encounter_pulse","living_encounter_support_event","living_encounter_tactic"])
+  t.send(a,{type,id:"grove_sentinel"});
+ assert.equal(a.packets.length,0,"event lines shed at SOFT instead of queueing to HARD");
+ assert.equal(t.stats().movement_dropped,8);
+ t.send(a,{type:"encounter_state",id:"grove_sentinel",hp:10});
+ assert.deepEqual(a.packets.map(p=>p.type),["encounter_state"],
+  "encounter_state is critical and still delivered");
+ assert.equal(a.readyState,WebSocket.OPEN,"slow client is not terminated by event spam");
+});

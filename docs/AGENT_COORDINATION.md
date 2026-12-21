@@ -3315,3 +3315,20 @@ ephemeral in transport; encounter_state stays critical,
 onJoin snapshot unconditional. Files: multiplayer/server/
 world_encounter.js, world_transport.js, server tests,
 coordination. Story/assets/placement/QA untouched.
+MP result: encounter broadcasts AOI-gated (28u enter / 34u exit
+hysteresis around encounter pos, presence convention) for
+state/hit/pulse/support/tactic — covers Sentinel, Sky Warden,
+living mobs and Colossus via createWorldEncounter. Idle far
+peer: 3 mobs' 5Hz patrol + unseen-fight hit lines -> join
+snapshot only (m30 socket test now locks no patrol stream at
+42u spawn); entry resync in the 1s update; seen pruned on
+disconnect/switch/update. Hit/pulse/support/tactic (+living_
+twins) ephemeral in transport — shed at SOFT, encounter_state
+stays critical, slow far clients no longer terminated by
+unseen fights. No wire/schema/client change; rewards were
+already proximity-gated. Server 512/0/2skip, selftest 660/0.
+Multi ~80% merged-not-live (no deploy; Render Dec 18 build,
+schemas 012-015 + two-browser still owed). Audit-ranked next:
+cooldown parity (chat_mute DB write/packet, save_get,
+character create/select — audited 2026-12-21); sentinel
+contributor leash-prune; offline report-by-handle.

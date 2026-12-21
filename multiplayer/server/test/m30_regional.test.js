@@ -73,7 +73,11 @@ test("real sockets: opt-in regional combat and patrol snapshots are instance sco
  assert(aw.features.includes("regional_combat_v1"));assert(!cw.features.includes("regional_combat_v1"));
  const s=await wait(a,m=>m.type==="encounter_state"&&m.id==="sky_warden");
  await wait(b,m=>m.type==="encounter_state"&&m.id==="sky_warden");
- await wait(a,m=>m.type==="encounter_state"&&m.revision>s.revision);
+ // AOI (2026-12-21): spawn is 42u from the Warden, outside the 34u exit
+ // radius, so the join snapshot is not followed by a 5Hz patrol stream.
+ await new Promise(r=>setTimeout(r,1200));
+ assert(!a.events.some(m=>m.type==="encounter_state"&&m.revision>s.revision),
+  "far spawn receives no patrol snapshots");
  a.send(JSON.stringify({type:"encounter_strike",target_id:"sky_warden"}));await wait(a,m=>m.code==="encounter_out_of_range");
  assert(!c.events.some(m=>m.type==="encounter_state"));assert(!d.events.some(m=>m.id==="sky_warden"));
  }finally{for(const w of all)w.terminate();await world.close();server.close()}

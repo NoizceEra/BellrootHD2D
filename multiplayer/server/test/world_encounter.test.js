@@ -95,3 +95,44 @@ test("shared Sentinel contributor count follows active participants and characte
  assert.equal(encounter.state().contributor_count,0);
  assert(messages.some(x=>x.msg.type==="encounter_state"&&x.msg.contributor_count===2));
 });
+
+test("encounter broadcasts are AOI-gated with 28/34 hysteresis and entry resync",()=>{
+ let now=100000;const events=[];const wsA={},wsB={};
+ const a={id:"a",name:"Moss",joined:true,mode:"input_v1",classId:"hammer",x:POSITION.x,z:POSITION.z};
+ const b={id:"b",name:"Fern",joined:true,mode:"input_v1",classId:"bow",x:POSITION.x+100,z:POSITION.z};
+ const peers=new Map([[wsA,a],[wsB,b]]);
+ const encounter=createWorldEncounter({send:(ws,msg)=>events.push({ws,msg}),peers,clock:()=>now});
+ const forB=type=>events.filter(e=>e.ws===wsB&&e.msg.type===type).length;
+ encounter.onJoin(wsA);encounter.onJoin(wsB);
+ assert.equal(forB("encounter_state"),1,"far peer still gets the one join snapshot");
+ encounter.handle(wsA,a,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert(events.some(e=>e.ws===wsA&&e.msg.type==="encounter_hit"));
+ assert.equal(forB("encounter_state"),1,"far peer gets no fight state");
+ assert.equal(forB("encounter_hit"),0,"far peer gets no hit events");
+ // Hysteresis: 30u does not enter, 28u enters with a resync state.
+ b.x=POSITION.x+30;now+=1000;encounter.update();
+ assert.equal(forB("encounter_state"),1,"30u is outside the enter radius");
+ b.x=POSITION.x+28;now+=1000;encounter.update();
+ assert.equal(forB("encounter_state"),2,"walking into 28u resyncs fresh state");
+ // Seen peer keeps receiving out to 34u, stops beyond, 30u does not re-enter.
+ b.x=POSITION.x+34;now+=1200;
+ encounter.handle(wsA,a,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert.equal(forB("encounter_hit"),1,"seen peer at 34u still receives");
+ b.x=POSITION.x+35;now+=1200;
+ encounter.handle(wsA,a,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert.equal(forB("encounter_hit"),1,"beyond 34u the audience drops");
+ b.x=POSITION.x+30;now+=1200;
+ encounter.handle(wsA,a,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert.equal(forB("encounter_hit"),1,"30u does not re-enter after exit");
+ // A contributor who walks away stops receiving too.
+ a.x=POSITION.x+100;b.x=POSITION.x;now+=1000;encounter.update();
+ const hitsForA=events.filter(e=>e.ws===wsA&&e.msg.type==="encounter_hit").length;
+ now+=1200;encounter.handle(wsB,b,{type:"encounter_strike",target_id:"grove_sentinel"});
+ assert.equal(events.filter(e=>e.ws===wsA&&e.msg.type==="encounter_hit").length,hitsForA,
+  "far ex-contributor receives nothing");
+ // Disconnect prunes the seen entry: same socket back at 30u is not seen.
+ const statesBefore=forB("encounter_state");
+ peers.delete(wsB);encounter.onDisconnect(b);
+ b.x=POSITION.x+30;peers.set(wsB,b);now+=1000;encounter.update();
+ assert.equal(forB("encounter_state"),statesBefore,"pruned socket at 30u gets no resync");
+});

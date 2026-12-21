@@ -48,6 +48,22 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
   return false;
  }
  const active=p=>p.joined&&(!p.accountId||p.characterId)&&(!config||p.regionalCombat);
+ // AOI audience (2026-12-21): encounter broadcasts were instance-wide, so an
+ // idle far peer received every living mob's 5Hz patrol state and every hit
+ // event from fights it could not see. Mirror presence hysteresis (enter
+ // 28u / exit 34u around the encounter position); event sources/targets are
+ // within strike/support range of pos by construction, so no contributor
+ // exception is needed and a far ex-contributor stops receiving.
+ const AOI_ENTER=28,AOI_EXIT=34,seen=new Set();
+ function audience(ws,p){
+  if(!active(p)){seen.delete(ws);return false}
+  const d=Math.hypot(p.x-pos.x,p.z-pos.z);
+  if(!Number.isFinite(d)){seen.delete(ws);return false}
+  if(seen.has(ws)){if(d>AOI_EXIT){seen.delete(ws);return false}return true}
+  if(d<=AOI_ENTER){seen.add(ws);return true}
+  return false;
+ }
+ function pruneSeen(){for(const ws of seen)if(!peers.has(ws))seen.delete(ws)}
  function resourceState(peer){
   const snapshot=resources.snapshot(peer);
   const names=SKILL_NAMES[peer.classId]||[];
@@ -62,11 +78,11 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
     ...(mark&&mark.until>now?{marked_ms:mark.until-now}:{}),pulse:pulse?{radius:pulse.radius,resolve_in_ms:Math.max(0,pulse.at-now)}:null,
     phase:hp<=0?"resting":hp<=maximum/3?"rumbling":hp<=maximum*2/3?"stirring":"steady"};
  }
- function broadcast(){const snapshot=state();for(const [ws,p]of peers)if(active(p))send(ws,snapshot)}
+ function broadcast(){const snapshot=state();for(const [ws,p]of peers)if(audience(ws,p))send(ws,snapshot)}
  function sendResources(ws,p){
   const packet=resourceState(p);lastVitals.set(p.id,JSON.stringify([packet.vitals.hp,packet.vitals.shield,packet.vitals.downed]));send(ws,packet);
  }
- function onJoin(ws){const p=peers.get(ws);if(!p||!active(p))return;send(ws,state());if(p.mode==="input_v1")sendResources(ws,p)}
+ function onJoin(ws){const p=peers.get(ws);if(!p||!active(p))return;send(ws,state());audience(ws,p);if(p.mode==="input_v1")sendResources(ws,p)}
  function near(a,b,range){return Number.isFinite(a.x)&&Number.isFinite(a.z)&&Number.isFinite(b.x)&&Number.isFinite(b.z)&&Math.hypot(a.x-b.x,a.z-b.z)<=range}
  function eligible(p){return active(p)&&p.mode==="input_v1";}
  function addSupport(peer,amount){
@@ -94,7 +110,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
   sendResources(ws,peer);if(target.p!==peer)sendResources(target.socket,target.p);
   revision++;broadcast();
   const packet={type:"encounter_support_event",id,action:ability.id,source_id:peer.id,source_name:peer.name,target_id:target.p.id,target_name:target.p.name,amount,revision};
-  for(const [other,p]of peers)if(active(p))send(other,packet);
+  for(const [other,p]of peers)if(audience(other,p))send(other,packet);
   return true;
  }
  function update(){
@@ -106,6 +122,11 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
     if(lastVitals.has(p.id)&&lastVitals.get(p.id)!==signature)sendResources(ws,p);
    }
    resources.prune(ids);vitals.prune(ids);for(const id of lastVitals.keys())if(!ids.has(id))lastVitals.delete(id);
+   // AOI entry resync: a peer who walked into range since the last
+   // broadcast gets fresh state now (the Sentinel has no periodic
+   // broadcast to heal a stale snapshot); departed sockets are pruned.
+   pruneSeen();
+   for(const [ws,p]of peers){const was=seen.has(ws);if(audience(ws,p)&&!was)send(ws,state())}
   }
   if(hp===0 && downUntil>0 && now>=downUntil){
    hp=maximum;if(ai)ai.reset();downUntil=0;pulse=null;nextPulseAt=0;revision++;
@@ -133,7 +154,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
    }
    broadcast();
    const packet={type:"encounter_pulse",id,revision,x:pos.x,z:pos.z,radius:resolved.radius,affected};
-   for(const [ws,p] of peers)if(active(p))send(ws,packet);
+   for(const [ws,p] of peers)if(audience(ws,p))send(ws,packet);
   }
   if((hp<=maximum*2/3||ai)&&contributors.size&&!pulse&&now>=nextPulseAt){
    const low=hp<=maximum/3,profile=config?.pulse;
@@ -198,7 +219,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
     if(tactic.effect==="narrow"){pulse.radius=Math.max(.5,pulse.radius-tactic.strength);pulse.narrowed=true}
     sendResources(ws,peer);revision++;broadcast();
     const packet={type:"encounter_tactic",id,effect:tactic.effect,ability_name:tactic.name,source_id:peer.id,source_name:peer.name,revision};
-    for(const [other,p]of peers)if(active(p)&&p.tacticsEnabled)send(other,packet);
+    for(const [other,p]of peers)if(p.tacticsEnabled&&audience(other,p))send(other,packet);
     return true;
    }
   }else if(support&&!companion)return supportAction(ws,peer,msg);
@@ -225,7 +246,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
     action:skill||tactic||companion?"skill":"strike",slot:skill?slot:null,
     ability_name:companion?companion.name:tactic?tactic.name:skill?skillFor(peer,slot)?.name||"Shared Art":null,
     source_calling:peer.classId};
-  for(const [targetWs,target] of peers)if(active(target))send(targetWs,hit);
+  for(const [targetWs,target] of peers)if(audience(targetWs,target))send(targetWs,hit);
   if(companion)send(ws,{type:"chorling_assist",companion:peer.companion,name:companion.name,effect:companion.effect,cooldown_ms:companion.cooldown});
   if(hp===0&&onDefeat){
    const eligible=new Map(contributors),defeatRevision=revision;
@@ -233,8 +254,8 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
   }
   return true;
  }
- function onDisconnect(peer){if(peer.id&&contributors.delete(peer.id)){if(!contributors.size)pulse=null;broadcast();}resources.prune(new Set([...peers.values()].filter(p=>p!==peer&&active(p)).map(p=>p.id)))}
- function onCharacterSwitch(peer){if(peer.id&&contributors.delete(peer.id)){if(!contributors.size)pulse=null;broadcast()}}
+ function onDisconnect(peer){pruneSeen();if(peer.id)lastVitals.delete(peer.id);if(peer.id&&contributors.delete(peer.id)){if(!contributors.size)pulse=null;broadcast();}resources.prune(new Set([...peers.values()].filter(p=>p!==peer&&active(p)).map(p=>p.id)))}
+ function onCharacterSwitch(peer){pruneSeen();if(peer.id&&contributors.delete(peer.id)){if(!contributors.size)pulse=null;broadcast()}}
  return {handle,onJoin,onDisconnect,onCharacterSwitch,update,state};
 }
 module.exports={createWorldEncounter,POSITION,MAX_HP,CLASS_DAMAGE};
