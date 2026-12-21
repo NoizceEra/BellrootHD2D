@@ -2015,6 +2015,8 @@ func choose_class(id: String) -> void:
 	player.shield = 0.0
 	player.cooldowns = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 	target = null
+	if town != null:
+		town.reset_bring_seen()
 	_make_allies()
 	started = true
 	hud.close_menus()

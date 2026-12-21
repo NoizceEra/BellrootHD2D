@@ -39,5 +39,9 @@ func _initialize() -> void:
 	_check(hud.contains("VitalsLine.status_line(t.statuses, 0.0)"), "target frame shows status seconds too")
 	_check(hud.contains("hud_combat, drink_action"), "prompt gated on combat or emergency")
 	_check(hud.find("VitalsLine.low_hp_line") < hud.find("prompt.text = onboarding_hint"), "low health outranks onboarding hint")
+	# Wave 48: potion/quick slots show cooldown seconds like abilities.
+	_check(hud.contains('s.cool.text = ("%d" % ceili(game.town.use_cd))'), "desktop potion slot shows seconds")
+	var touch := FileAccess.get_file_as_string("res://scripts/touch.gd")
+	_check(touch.contains('"%d" % ceili(game.town.use_cd)'), "touch potion disc shows seconds")
 	print("VITALS_LINE_SMOKE checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)

@@ -1859,6 +1859,7 @@ func refresh(delta: float) -> void:
 		text_wait = TEXT_POLL
 		quest_now = game.quest_info()
 		side_now = game.town.active_quests().map(func(id): return "%s%s" % ["(done) " if game.town.can_finish(id) else "", game.town.objective(id)])
+		game.town.poll_bring_ticks()
 	var q: Array = quest_now
 	quest_title.text = q[0]
 	var dist := Vector2(q[2].x - p.global_position.x, q[2].z - p.global_position.z).length()
@@ -1927,6 +1928,9 @@ func refresh(delta: float) -> void:
 		s.number.text = str(have)
 		s.icon.modulate.a = 1.0 if have > 0 else 0.3
 		s.shade.size = Vector2(s.px - 8.0, (s.px - 8.0) * clampf(game.town.use_cd / 5.0, 0.0, 1.0))
+		# Potion slots show seconds like ability slots (Wave 48): a shade
+		# alone cannot tell 1s from 4s on the shared 5s drink cooldown.
+		s.cool.text = ("%d" % ceili(game.town.use_cd)) if game.town.use_cd > 0.05 else ""
 	dodge_label.text = "Space  dodge " + ("ready" if p.dodge_cd <= 0.0 else "%.1f" % p.dodge_cd)
 	if windows.visible:
 		prompt_now = ""

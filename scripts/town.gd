@@ -67,6 +67,8 @@ var names := {}
 var marks := {}
 var walks := {}
 var use_cd := 0.0
+## Last announced bring-quest progress per quest id (Wave 48 watcher).
+var bring_seen := {}
 var distant_elapsed:=0.0
 var finale_light: OmniLight3D
 var finale_sign: Label3D
@@ -344,11 +346,56 @@ func accept(q: String) -> bool:
 		return game._deny("Quest could not be saved. Please try again.")
 	game.sfx.play("quest")
 	game.say("Quest accepted: %s" % quest_data(q).name)
+	# Bring progress counts materials already in the bag, so a player who
+	# looted first and talked second may accept at 3/5 — or already ready.
+	# Say so now and baseline the watcher so it does not repeat it.
+	var d := quest_data(q)
+	if d.kind == "bring":
+		bring_seen[q] = progress(q)
+		var tick: String = QuestProgress.tick(d.name, 0, progress(q), int(d.count), Items.NPCS[d.giver].name if d.has("giver") and Items.NPCS.has(d.giver) else "")
+		if tick != "":
+			game.say(tick)
+			if progress(q) >= int(d.count):
+				game.hud.toast(tick)
 	if q not in [M24.FIRST,M24.LAST]:game.save_game()
 	return true
 
 func can_finish(q: String) -> bool:
 	return game.flags.quests.has(q) and not game.flags.quests[q].done and progress(q) >= quest_data(q).count
+
+## Bring-quest progress ticks (Wave 48). Kill quests tick in on_kill, but
+## bring progress is just the bag count and materials arrive from loot,
+## gathers, shops, crafting, dismantling, rewards and the bank — no single
+## gain site to hook. The HUD text poll calls this instead: first sight of
+## a quest baselines silently (Continue/load never false-announces), only
+## a real increase speaks, and only the ready transition toasts/chimes.
+## Display only: no save, economy, balance, or protocol change.
+func poll_bring_ticks() -> void:
+	var active := active_quests()
+	for q in bring_seen.keys():
+		if q not in active:
+			bring_seen.erase(q)
+	for q in active:
+		var d := quest_data(q)
+		if d.kind != "bring":
+			continue
+		var n := progress(q)
+		if not bring_seen.has(q):
+			bring_seen[q] = n
+			continue
+		var before: int = int(bring_seen[q])
+		bring_seen[q] = n
+		var tick: String = QuestProgress.tick(d.name, before, n, int(d.count), Items.NPCS[d.giver].name if d.has("giver") and Items.NPCS.has(d.giver) else "")
+		if tick != "":
+			game.say(tick)
+			if n >= int(d.count):
+				game.hud.toast(tick)
+				game.sfx.play("quest")
+
+## New journey / Continue / class switch: forget baselines so the next
+## poll re-baselines against the incoming save instead of announcing it.
+func reset_bring_seen() -> void:
+	bring_seen.clear()
 
 ## The finite campaign crossing is a single durable transaction.
 func _finish_crossing(q:String)->bool:
