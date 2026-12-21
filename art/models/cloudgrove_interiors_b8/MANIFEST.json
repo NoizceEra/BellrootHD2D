@@ -1,0 +1,259 @@
+{
+  "kit": "cloudgrove_interiors_b8",
+  "generator": "tools/build_cloudgrove_interiors_b8.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "academy_dissertation_seal_press",
+      "tris": 517,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.892,
+        1.284
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 25712,
+      "description": "Dissertation seal press (cloudgrove_academy)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "academy_first_flight_honor_board",
+      "tris": 566,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        1.9,
+        2.122,
+        0.959
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.325
+      ],
+      "bytes": 31628,
+      "description": "First-flight honor board (cloudgrove_academy)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "academy_constellation_quiz_stand",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        2.01,
+        2.127,
+        0.984
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 23456,
+      "description": "Constellation quiz stand (cloudgrove_academy)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "academy_lecture_bell_stand",
+      "tris": 484,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        1.96,
+        2.081,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.013,
+        -0.48
+      ],
+      "bytes": 24220,
+      "description": "Lecture bell stand (cloudgrove_academy)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "academy_inkwell_refill_station",
+      "tris": 436,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        1.375,
+        1.512,
+        1.107
+      ],
+      "aabb_min_godot": [
+        -0.633,
+        0.0,
+        -0.395
+      ],
+      "bytes": 22960,
+      "description": "Inkwell refill station (cloudgrove_academy)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "academy_student_satchel_rack",
+      "tris": 448,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        1.71,
+        1.95,
+        1.08
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.35
+      ],
+      "bytes": 24432,
+      "description": "Student satchel rack (cloudgrove_academy)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "script_ink_grinding_mill",
+      "tris": 660,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.732,
+        1.314
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 31660,
+      "description": "Ink grinding mill (cloudgrove_scriptorium)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "script_scroll_endcap_sorter",
+      "tris": 688,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.84,
+        1.084
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.43
+      ],
+      "bytes": 38828,
+      "description": "Scroll endcap sorter (cloudgrove_scriptorium)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "script_windscript_practice_frame",
+      "tris": 656,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        2.01,
+        2.031,
+        1.164
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 31268,
+      "description": "Windscript practice frame (cloudgrove_scriptorium)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "script_gilding_leaf_press",
+      "tris": 485,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.942,
+        1.314
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 24872,
+      "description": "Gilding leaf press (cloudgrove_scriptorium)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "script_marginalia_lamp_stand",
+      "tris": 420,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        1.6,
+        1.9,
+        1.004
+      ],
+      "aabb_min_godot": [
+        -0.8,
+        0.0,
+        -0.35
+      ],
+      "bytes": 21500,
+      "description": "Marginalia lamp stand (cloudgrove_scriptorium)",
+      "kit": "cloudgrove_interiors_b8"
+    },
+    {
+      "id": "script_bound_volume_cradle_rack",
+      "tris": 556,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB8Vertex"
+      ],
+      "size_m": [
+        2.01,
+        1.982,
+        0.974
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.014,
+        -0.34
+      ],
+      "bytes": 27864,
+      "description": "Bound volume cradle rack (cloudgrove_scriptorium)",
+      "kit": "cloudgrove_interiors_b8"
+    }
+  ]
+}

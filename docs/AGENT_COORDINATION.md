@@ -2906,3 +2906,34 @@ grouping lodges amber/glass/ember/star/root + reeve, or
 assets b8 academy/scriptorium follow-up. Next placement:
 perf slice (interiors alternate done), CloudgroveBatch cell
 recentre/range-cull queued.
+
+## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b8-20261221)
+Interior queue: cloudgrove_interiors_b8 — 12 NEW props, 6 each
+in cloudgrove_academy (Grand Academy of Wisdom) and
+cloudgrove_scriptorium (Windscript Scriptorium), next thinnest
+tier after b7 (6 tier GLB each). Academy north corners/centre +
+west wall segments (east wall blocked by dissertation desk/spot
++ thin ink desk); scriptorium north corners + side walls.
+Clear of lectern/benches/orrery/cabinet/b4 south+north/thin
+side pair, scrollracks/desks/b4/thin, entry corridor and
+entry/rest/inspect/chest/gather/dissertation spots.
+Files: tools/build_cloudgrove_interiors_b8.py,
+art/models/cloudgrove_interiors_b8/,
+scripts/cloudgrove_b8_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
+cloudgrove_interiors_b8 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 27.4KB/527 tris, max
+38.8KB/688), 6 keeper-trade props each in cloudgrove_academy
+(dissertation seal press, first-flight honor board,
+constellation quiz stand, lecture bell stand, inkwell refill
+station, student satchel rack) and cloudgrove_scriptorium
+(ink grinding mill, scroll endcap sorter, windscript practice
+frame, gilding leaf press, marginalia lamp stand, bound
+volume cradle rack), north corners/centre + side walls;
+docs/CLOUDGROVE_INTERIORS_B8_KIT.md. Placement smoke 510/0
+(incl. interiors hook source-lock), selftest 656/0/0 SCRIPT
+ERROR, Inside 83/83, +6 draws/room, none outdoors. Ledger:
+kit GLBs 1085->1097, total 1695->1707, smoke files 656->657,
+kit avg maxima 40341->40199B / 800->797 tris. Next interior
+slice: Lebellia b4 trio + lodge_marsh (6 tier GLB).
