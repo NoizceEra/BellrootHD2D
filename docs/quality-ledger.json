@@ -1,11 +1,10 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "colour_failures_max": 0,
   "kit_avg_bytes_max": 41130,
   "kit_avg_tris_max": 817,
   "kit_glb_count_min": 1037,
-  "smoke_file_count_min": 645,
+  "smoke_file_count_min": 647,
   "total_glb_count_min": 1647
  },
  "budgets": {
