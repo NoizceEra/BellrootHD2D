@@ -2270,3 +2270,14 @@ scripts/chimecross_walls.gd, scripts/cloudgrove_shape.gd,
 scripts/underroot/props.gd, tools/opt_visibility_cull_smoke.gd,
 coordination. Assets willowmere-b4 #593, QA flower-prim, story,
 MP untouched.
+Placement result: shadow/fade cull — chimecross wall
+leaf/window/metal detail batches + cloudgrove IslandRoots
+shadow-off (structural wall batches still cast; roots hang
+over void), underroot survey-lantern omni distance-fade
+42/16. Audit: placement 1037/1037 kit GLBs referenced, no
+unplaced kits; interiors 83/83. Smoke opt_visibility
+1358/0 (+5 locks), selftest 654 PASS/0 failures/0 SCRIPT
+ERROR. No new bytes/draws; ~4 batches out of PSSM splits.
+Next placement: streamed-region kit-landmark join or
+Underroot prim join (audit-ranked, medium risk); interiors
+alternate per mandate.

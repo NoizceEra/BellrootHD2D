@@ -197,7 +197,12 @@ func _init() -> void:
 		wall_instances += m.multimesh.instance_count
 		check(m.visibility_range_end >= 58.0, "wall batch culled " + str(m.name))
 		check(m.visibility_range_end_margin == 6.0, "wall batch margin " + str(m.name))
-		check(m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "wall batch still casts " + str(m.name))
+		# Placement 2026-12-21: detail trim batches shadow-off,
+		# structural batches still cast.
+		if m.name in ["Wall_leaf", "Wall_window", "Wall_metal"]:
+			check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "wall detail shadow off " + str(m.name))
+		else:
+			check(m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "wall batch still casts " + str(m.name))
 		check(m.position.is_equal_approx(Vector3(-8.3, 0, -1.2)), "wall batch recentred " + str(m.name))
 	check(wall_batches >= 5, "wall batches built: %d" % wall_batches)
 	check(wall_instances >= 100, "wall instances preserved: %d" % wall_instances)
@@ -252,6 +257,18 @@ func _init() -> void:
 		check(island_roots.visibility_range_end_margin == 6.0, "island roots margin")
 		check(island_roots.position != Vector3.ZERO and island_roots.position.y < 0.0, "island roots recentred off origin, below islands: %s" % island_roots.position)
 		check(island_roots.multimesh.instance_count > 0, "island roots instances: %d" % island_roots.multimesh.instance_count)
+		check(island_roots.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "island roots shadow off (void below)")
+	# Placement 2026-12-21: underroot survey-lantern omni carries
+	# the standard 42/16 distance fade (tune_light parity).
+	var lantern_host := Node3D.new()
+	root.add_child(lantern_host)
+	preload("res://scripts/underroot/props.gd").lantern(lantern_host, Vector3.ZERO, false)
+	var lantern_lights := lantern_host.find_children("*", "OmniLight3D", true, false)
+	check(lantern_lights.size() == 1, "survey lantern light built: %d" % lantern_lights.size())
+	for l in lantern_lights:
+		check(l.distance_fade_enabled, "survey lantern fade on")
+		check(l.distance_fade_begin == 42.0 and l.distance_fade_length == 16.0, "survey lantern fade 42/16")
+		check(not l.shadow_enabled, "survey lantern shadow off")
 	# Pipeline lock: EVERY MultiMeshInstance3D creation site in scripts/
 	# must set visibility_range_end within the following 20 lines, so a
 	# new unculled (shadow or not) batch cannot silently regress this.

@@ -135,6 +135,12 @@ static func _flush(world: Node, batches: Dictionary) -> void:
 		mesh.position = centre
 		mesh.multimesh = multimesh
 		mesh.material_override = metal if key == "metal" else world.mats[key]
+		# Detail batches (leaf seams, glow panes, metal caps) are
+		# sub-0.5 m trim: their shadows are invisible at authored
+		# camera distance but each batch still entered every PSSM
+		# split. Structural batches (stone/cobble/wood/roof) cast.
+		if key in ["leaf", "window", "metal"]:
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mesh.visibility_range_end = 58.0 + ceilf(spread)
 		mesh.visibility_range_end_margin = 6.0
 		mesh.custom_aabb = AABB(Vector3(-BOUNDS.size.x * 0.5, -1.0, -BOUNDS.size.y * 0.5),
