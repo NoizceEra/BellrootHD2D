@@ -2097,3 +2097,13 @@ index now via _market_tab(). m33 smoke extended (invite/
 terms/quote/confirm/close/junk), server 473/0/2skip,
 selftest 652/0/0 SCRIPT ERROR. Multi ~77% merged-not-live.
 Next MP: two-browser post-[deploy]; schemas 012-015 prod.
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b13-20261221)
+Thin-room batch 13: last Cloudgrove art-kit three
+(cloudgrove_eternal_palace/cloudgrove_royal_aerie/
+cloudgrove_grandmaster) +2 second-instance props each (6,
+no new bytes), south flanks +-3,3.85 verified clear of
+sigil/arch/beacons/reliquary/lens, divans/lanterns/
+tapestries/dispatch, weapon wall, entry/inspect/claim
+spots. Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, thin_rooms_shot,
+coordination. Assets willowmere-b4, QA, story, MP untouched.
