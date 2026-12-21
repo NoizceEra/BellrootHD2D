@@ -141,6 +141,7 @@ var last_discovery_zone := "Chimecross"
 
 var started := false
 var save_path := "user://save.json"
+var last_save_notice_msec := -300000
 const DEFAULT_UI_SKIN := "storybook"
 
 var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive", "reduced_motion": false, "readable_text": false, "ui_sounds": true, "music_volume": 1.0, "ambience_volume": 1.0, "sfx_volume": 1.0, "touch_hand": "right", "touch_size": "normal", "touch_opacity": "full"}
@@ -3155,7 +3156,7 @@ func save_summary() -> Dictionary:
 func fresh_journey() -> bool:
 	return player.level <= 1 and player.xp <= 0 and int(flags.get("kills", 0)) == 0 and not bool(flags.get("talked", false))
 
-func save_game() -> bool:
+func save_game(manual := false) -> bool:
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	if not started:
 		return false
@@ -3208,6 +3209,15 @@ func save_game() -> bool:
 		JavaScriptBridge.eval("window.bellrootMark?.('save:"+("committed" if committed else "failed")+"')")
 	if committed:
 		flags.gear_seen=album
+		# Quiet proof progress is safe: first checkpoint of a session, then
+		# at most every five minutes. Manual saves already toast, and the
+		# log/dock line never clobbers a purchase or companion toast.
+		var now_msec := Time.get_ticks_msec()
+		if manual:
+			last_save_notice_msec = now_msec
+		elif now_msec - last_save_notice_msec >= 300000 and is_instance_valid(hud):
+			last_save_notice_msec = now_msec
+			hud.add_line("Progress saved")
 	else:
 		push_warning("Bellroot save could not be committed; previous checkpoint retained")
 	return committed
