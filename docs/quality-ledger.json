@@ -2,11 +2,11 @@
  "automated": {
   "colour_failures_max": 0,
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 41347,
-  "kit_avg_tris_max": 822,
-  "kit_glb_count_min": 1025,
-  "smoke_file_count_min": 642,
-  "total_glb_count_min": 1635
+  "kit_avg_bytes_max": 41130,
+  "kit_avg_tris_max": 817,
+  "kit_glb_count_min": 1037,
+  "smoke_file_count_min": 645,
+  "total_glb_count_min": 1647
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1280,6 +1280,13 @@
    "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
    "metrics": "1025 kit GLBs avg 41347B/822 tris, 1635 total, colour 0, placement 100%, smoke files 642",
    "wave": "ember/foundry-lodge-interiors-b3-20261221"
+  },
+  {
+   "date": "2026-12-21",
+   "improved": "Lebellia civic interiors batch 5: 12 lean keeper-trade props (avg 22.6KB/432 tris, max 29.4KB/544) built+placed on north side-wall segments (conservatory north corners), 2 each in lebellia_court/lebellia_exchangehall/lebellia_foundry/lebellia_conservatory/lebellia_embassyhall/lebellia_freighthall, distinct from civic b2+b3+thin-room north+code furniture layers; placement smoke 453/0; kit avg maxima tightened 41347->41130B, 822->817 tris.",
+   "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
+   "metrics": "1037 kit GLBs avg 41130B/817 tris, 1647 total, colour 0, placement 100%, smoke files 645",
+   "wave": "ember/foundry-lebellia-civic-b5-20261221"
   }
  ],
  "main_at_seed": "cba07ca",

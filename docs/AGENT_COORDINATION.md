@@ -2004,6 +2004,34 @@ journal/chain 1219->1228. Smokes wave55 1022/0, chain 54415/0
 errands=1228, journal 13570/0, regressions 27/30/33-54 green,
 selftest 652 PASS failures 0. Next story slice: wave 56 open-sky
 thirty-fourth (+1 plains/+1 windgrass) + hinterland seventeenth.
+## Ember assets claim 2026-12-21 (ember/foundry-lebellia-civic-b5-20261221)
+Interior queue: lebellia_civic_interiors_b5 — 12 NEW props, 2 each
+in lebellia_court, lebellia_exchangehall, lebellia_foundry,
+lebellia_conservatory, lebellia_embassyhall, lebellia_freighthall
+(north side-wall segments x=+-5.15, z=-3.3, yaw +-PI/2, scale
+0.75; conservatory nudged to north corners x=+-4.95, z=-3.95,
+scale 0.62 to clear garden furniture), each distinct by keeper
+(Alderwick/Cassia/Opal/Primrose/Hazel/Cinnabar); distinct from
+civic b2/b3, thin-room north pair and code furniture.
+Files: tools/build_lebellia_civic_interiors_b5.py,
+art/models/lebellia_civic_interiors_b5/,
+scripts/lebellia_civic_b5_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement thin-rooms-b11 (Cloudgrove) + story wave55
+untouched.
+Ember assets 2026-12-21 result: lebellia_civic_interiors_b5
+built+placed, 2 keeper-trade props each on the north side-wall
+segments of lebellia_court/lebellia_exchangehall/
+lebellia_foundry/lebellia_embassyhall/lebellia_freighthall
+(conservatory low pair in north corners clearing garden
+furniture) — each room distinct by keeper
+(Alderwick/Cassia/Opal/Primrose/Hazel/Cinnabar), distinct from
+civic b2+b3+thin-room north+code furniture layers; foundry
+cane rack east so basin clears west furniture. Smoke
+lebellia_civic_b5 453/0, selftest 650/0. Avg 22.6KB/432 tris.
++2 draws/room streamed, no lights. Next interior slice: next
+thin region / observatory+posthouse second pass; do not
+re-dress these rooms' claimed spots without checking PLAN.
 ## Placement claim 2026-12-21 (ember/placement-thin-rooms-b12-20261221)
 Thin-room batch 12: next six Cloudgrove art-kit rooms
 (aerie_commons/hanging_gardens/skyroot_archive/convocation/
