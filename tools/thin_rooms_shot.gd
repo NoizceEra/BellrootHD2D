@@ -1,5 +1,5 @@
 extends SceneTree
-## QA shot: thin-room enrichment batches 1-12 (70 rooms) with
+## QA shot: thin-room enrichment batches 1-13 (73 rooms) with
 ## enrichment props (plus each room's existing bespoke prop).
 ## Run: godot --path . --script res://tools/thin_rooms_shot.gd -- <out.png>
 const Props := preload("res://scripts/thin_room_interior_props.gd")
@@ -75,6 +75,9 @@ const EXISTING := {
 	"cloudgrove_convocation": ["cloudgrove_academy_interiors_b4", "academy_first_flight_slate", 0.0, -2.7, 0.0, 0.85],
 	"cloudgrove_forbidden_library": ["cloudgrove_interiors_b3", "moonweave_blue_ink_desk", 0.0, -3.0, 0.0, 0.9],
 	"cloudgrove_proving": ["hinterland_interiors_b2", "starweft_star_chart_desk", -3.0, -3.2, 0.0, 0.9],
+	"cloudgrove_eternal_palace": ["cloudgrove_academy_interiors_b4", "lab_star_lens_cradle", 0.0, -3.2, 0.0, 0.85],
+	"cloudgrove_royal_aerie": ["cloudgrove_story", "owl_perch_cluster", 0.0, -3.2, 0.0, 0.8],
+	"cloudgrove_grandmaster": ["cloudgrove_academy_interiors_b4", "academy_first_flight_slate", 0.0, -3.2, 0.0, 0.85],
 }
 
 func _place(world: Node3D, c: Vector3, kit: String, kind: String,
@@ -142,8 +145,8 @@ func _initialize() -> void:
 		for row in Props.PLAN[id]:
 			_place(world, c, row[0], row[1], row[2], row[3], row[4], row[5])
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 178, 166)
-	cam.look_at_from_position(cam.position, Vector3(0, 0, 58), Vector3.UP)
+	cam.position = Vector3(0, 205, 195)
+	cam.look_at_from_position(cam.position, Vector3(0, 0, 63), Vector3.UP)
 	cam.fov = 42
 	world.add_child(cam)
 	cam.current = true

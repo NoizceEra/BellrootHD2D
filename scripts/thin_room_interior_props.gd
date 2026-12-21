@@ -128,6 +128,18 @@ extends RefCounted
 ## benches, planters, columns, resonator stations, scrollracks,
 ## banners, archive shelves, lens, arch, beacons, reliquary,
 ## gate and inspect spots clear.
+## Batch 13 (2026-12-21) finishes the Cloudgrove art-kit rooms
+## with the last three (eternal_palace/royal_aerie 8 furnish
+## GLBs each, grandmaster 12): the Palace of the Eternal
+## Scholars gains a blank-folio press + prism lens shelf
+## (folio and lens work beside its eternal lens), the Royal
+## Aerie a guild banner stand + scholar perch stand (court
+## regalia under its tapestries), the Grandmaster Sanctum a
+## moonphase dial stand + wind chart rack (trial timing and
+## wind reading under its weapon wall). South flanks only;
+## sigil, arch, beacons, reliquary, lens, divans, lanterns,
+## tapestries, dispatch, weapons, entry, inspect and claim
+## spots clear. Thin-room audit complete: 73 rooms, 146 props.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -411,6 +423,18 @@ const PLAN := {
 	"cloudgrove_proving": [
 		["cloudgrove_interiors_b5", "starweft_moonphase_dial_stand", -3.0, 3.85, 0.0, 0.75, Vector3(1.6, 1, 1.2)],
 		["cloudgrove_interiors_b5", "zephyr_orbital_orrery_table", 3.0, 3.8, 0.0, 0.75, Vector3(1.5, 1, 1.5)],
+	],
+	"cloudgrove_eternal_palace": [
+		["cloudgrove_academy_interiors_b4", "script_blank_folio_press", -3.0, 3.85, 0.0, 0.8, Vector3(1.7, 1, 1.5)],
+		["cloudgrove_academy_interiors_b4", "lab_prism_lens_shelf", 3.0, 3.85, 0.0, 0.8, Vector3(1.8, 1, 1.1)],
+	],
+	"cloudgrove_royal_aerie": [
+		["cloudgrove_interiors_b2", "guild_banner_stand", -3.0, 3.85, 0.0, 0.8, Vector3(1.9, 1, 1.0)],
+		["cloudgrove_academy_interiors_b4", "academy_scholar_perch_stand", 3.0, 3.85, 0.0, 0.85, Vector3(1.8, 1, 1.2)],
+	],
+	"cloudgrove_grandmaster": [
+		["cloudgrove_interiors_b5", "starweft_moonphase_dial_stand", -3.0, 3.85, 0.0, 0.75, Vector3(1.6, 1, 1.2)],
+		["cloudgrove_academy_interiors_b4", "academy_wind_chart_rack", 3.0, 3.85, 0.0, 0.85, Vector3(1.9, 1, 1.2)],
 	],
 }
 

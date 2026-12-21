@@ -2107,3 +2107,14 @@ tapestries/dispatch, weapon wall, entry/inspect/claim
 spots. Files: scripts/thin_room_interior_props.gd,
 tools/thin_room_interior_placement_smoke.gd, thin_rooms_shot,
 coordination. Assets willowmere-b4, QA, story, MP untouched.
+Placement 2026-12-21 result: thin-room batch 13 — last
+Cloudgrove art-kit three +2 second-instance props each (6,
+no new bytes): eternal_palace blank-folio press + prism
+lens shelf, royal_aerie guild banner + scholar perch,
+grandmaster moonphase dial + wind chart rack, south
+flanks. Smoke thin_room 4017/0, selftest 652/0/0 SCRIPT
+ERROR. Thin PLAN 73/146 — thin-room audit complete.
+Inside stays 83/83 uniquely dressed. +2 draws/room
+streamed, no lights, no new bytes. Next placement slice:
+perf (C04.7/C04.8 baking/cull) or population audit;
+interiors alternate per mandate.
