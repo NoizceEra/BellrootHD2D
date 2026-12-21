@@ -653,9 +653,17 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     if(now-peer.lastMessage<90)return;
     peer.lastMessage=now;
     if(!validCoord(msg.x)||!validCoord(msg.z))return;
+    // Legacy packets are client-claimed, so bound them to real ground on
+    // this map (incl. the first packet, which stays distance-free for
+    // compat with a saved position elsewhere on the map) and cap the
+    // speed credit at 1s so idle time cannot bank a teleport.
+    if(!standable(mapConfig(peer.inst.map),msg.x,msg.z)){
+     emit(ws,{type:"error",code:"movement_out_of_bounds"});return;
+    }
     if(peer.lastMove){
      const distance=Math.hypot(msg.x-peer.x,msg.z-peer.z);
-     if(distance>MAX_SPEED*Math.max(.1,(now-peer.lastMove)/1000)+2){
+     const credit=Math.min(1,Math.max(.1,(now-peer.lastMove)/1000));
+     if(distance>MAX_SPEED*credit+2){
       emit(ws,{type:"error",code:"movement_out_of_bounds"});return;
      }
     }

@@ -53,8 +53,8 @@ test("enabled public shared-world presence synchronizes real positions and disco
   assert.equal(joined.players.length,2);
   assert(joined.players.some(p=>p.id===initial.id));
   await wa(m=>m.type==="player_join" && m.player.id===joined.id);
-  a.send(JSON.stringify({type:"position",x:8,z:4}));
-  const moved=await wb(m=>m.type==="player_move" && m.id===initial.id && m.x===8);
+  a.send(JSON.stringify({type:"position",x:5,z:4}));
+  const moved=await wb(m=>m.type==="player_move" && m.id===initial.id && m.x===5);
   assert.equal(moved.z,4);
   a.close();
   await wb(m=>m.type==="player_leave" && m.id===initial.id);
