@@ -31,9 +31,18 @@ def box(p, s, m, rot=(0, 0, 0), bevel=0.04):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return finish(o, m, bevel)
 
-def cone(p, r1, r2, h, m, sides=8, rot=(0, 0, 0), bevel=0.02):
+def cone(p, r1, r2, h, m, sides=8, rot=(0, 0, 0), bevel=0.02, cap="both"):
+    # cap as in build_art.py: "top" strips underside, "none" both.
     bpy.ops.mesh.primitive_cone_add(vertices=sides, radius1=r1, radius2=r2, depth=h, location=p, rotation=rot)
-    return finish(bpy.context.object, m, bevel)
+    o = bpy.context.object
+    if cap != "both":
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        drop = [f for f in bm.faces if abs(f.normal.z) > 0.99
+                and (cap == "none" or f.calc_center_median().z < 0)]
+        bmesh.ops.delete(bm, geom=drop, context="FACES_ONLY")
+        bm.to_mesh(o.data); bm.free()
+    return finish(o, m, bevel)
 
 def ball(p, s, m, detail=2):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=detail, radius=1, location=p)
@@ -41,10 +50,10 @@ def ball(p, s, m, detail=2):
     o.scale = s
     return finish(o, m)
 
-def limb(a, b, r1, r2, m, sides=6):
+def limb(a, b, r1, r2, m, sides=6, cap="both"):
     a, b = Vector(a), Vector(b)
     d = b - a
-    o = cone((a + b) / 2, r1, r2, d.length, m, sides, bevel=0)
+    o = cone((a + b) / 2, r1, r2, d.length, m, sides, bevel=0, cap=cap)
     o.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
     return o
 
@@ -134,13 +143,13 @@ def fruit_tree():
     bark, dark = mat("bark", (118, 84, 58)), mat("dark", (82, 58, 46))
     leaves = [mat("leafa", (84, 142, 62)), mat("leafb", (120, 168, 66)), mat("leafc", (62, 112, 62))]
     fruit, stem = mat("fruit", (244, 138, 52), 0.35, 0.35), mat("stem", (90, 120, 50))
-    limb((0, 0, 0), (0.15, 0.05, 2.6), 0.62, 0.38, bark, 9)
+    limb((0, 0, 0), (0.15, 0.05, 2.6), 0.62, 0.38, bark, 9, cap="none")  # QA r2: buried/jointed limb caps, 1212 -> 1078
     for i in range(6):
         a = i * math.tau / 6 + 0.3
-        limb((math.cos(a) * 0.3, math.sin(a) * 0.3, 0.55), (math.cos(a) * 1.35, math.sin(a) * 1.1, 0.02), 0.24, 0.06, dark)
+        limb((math.cos(a) * 0.3, math.sin(a) * 0.3, 0.55), (math.cos(a) * 1.35, math.sin(a) * 1.1, 0.02), 0.24, 0.06, dark, cap="none")
     crowns = [(-1.6, 0.1, 3.4, 1.15), (1.65, 0.2, 3.6, 1.2), (0.1, 0.4, 4.45, 1.5), (-0.5, -0.6, 3.5, 0.95), (0.8, -0.5, 3.15, 0.85)]
     for i, (x, y, z, s) in enumerate(crowns):
-        limb((0.12, 0.05, 2.35), (x * 0.8, y * 0.8, z - 0.2), 0.25, 0.1, bark)
+        limb((0.12, 0.05, 2.35), (x * 0.8, y * 0.8, z - 0.2), 0.25, 0.1, bark, cap="none")
         # QA prim diet 2026-12-21: 55 crown balls + 4 detail-2 fruit
         # balls were 1420 of fruit_tree's 1752 tris, joined shadow-on
         # at village/orchard (sun+lamp redraws multiply). Fewer, larger
@@ -152,7 +161,7 @@ def fruit_tree():
             random.uniform(-0.7, 0.7); random.uniform(-0.5, 0.5)
             random.uniform(-0.35, 0.5); random.choice(leaves)
     for x, z in ((-1.9, 2.55), (-0.75, 2.45), (1.1, 2.3), (2.1, 2.7)):
-        limb((x, -0.65, z + 0.65), (x, -0.8, z + 0.25), 0.03, 0.03, stem)
+        limb((x, -0.65, z + 0.65), (x, -0.8, z + 0.25), 0.03, 0.03, stem, cap="none")
         ball((x, -0.8, z), (0.3, 0.3, 0.34), fruit, 1)
     export("fruit_tree")
 

@@ -45,10 +45,12 @@ def crown(centre, spread, size, mats, count, burn=0):
 def blossom(name, leaf_rgb, bark_rgb, glow=0.15):
     bark = mat("bark", bark_rgb)
     leaves = [mat("l%d" % i, tuple(min(255, int(c * f)) for c in leaf_rgb), 0.8, glow) for i, f in enumerate((0.82, 1.0, 1.15))]
-    limb((0, 0, 0), (0.25, 0, 1.4), 0.3, 0.2, bark)
-    limb((0.25, 0, 1.4), (-0.15, 0, 2.5), 0.2, 0.12, bark)
+    # QA 2026-12-21 village prims r2: limb end caps are buried,
+    # jointed or inside crowns; strip both (860 -> 820 tris).
+    limb((0, 0, 0), (0.25, 0, 1.4), 0.3, 0.2, bark, cap="none")
+    limb((0.25, 0, 1.4), (-0.15, 0, 2.5), 0.2, 0.12, bark, cap="none")
     for x, z, s in ((-1.0, 2.7, 0.8), (0.9, 2.5, 0.75), (0.0, 3.3, 0.95)):
-        limb((0.0, 0, 1.9), (x * 0.8, 0, z - 0.2), 0.11, 0.05, bark)
+        limb((0.0, 0, 1.9), (x * 0.8, 0, z - 0.2), 0.11, 0.05, bark, cap="none")
         crown((x, 0, z), s * 0.7, 0.48 * s, leaves, 10, burn=4)
     for _ in range(8):
         ball((rnd(-1.4, 1.4), rnd(-1.2, 0.6), 0.04), (0.09, 0.08, 0.02), leaves[2], 1)
@@ -60,16 +62,16 @@ def willow():
     bark = mat("bark", (96, 84, 116))
     leaf = [mat("a", (122, 150, 196)), mat("b", (156, 132, 200)), mat("c", (108, 170, 178))]
     glow = mat("glow", (200, 255, 235), 0.4, 4.0)
-    limb((0, 0, 0), (-0.2, 0, 1.6), 0.36, 0.2, bark)
-    limb((-0.2, 0, 1.6), (0.15, 0, 2.7), 0.2, 0.1, bark)
+    limb((0, 0, 0), (-0.2, 0, 1.6), 0.36, 0.2, bark, cap="none")
+    limb((-0.2, 0, 1.6), (0.15, 0, 2.7), 0.2, 0.1, bark, cap="none")
     crown((0.1, 0, 2.9), 0.9, 0.63, leaf, 13, burn=5)
     for i in range(34):
         a = i * math.tau / 34
         x, y = 0.1 + math.cos(a) * rnd(0.9, 1.35), math.sin(a) * rnd(0.6, 1.0)
         drop = rnd(0.7, 1.8)
-        limb((x, y, 2.8), (x * 1.06, y * 1.06, 2.8 - drop), 0.05, 0.015, random.choice(leaf), 4)
+        limb((x, y, 2.8), (x * 1.06, y * 1.06, 2.8 - drop), 0.05, 0.015, random.choice(leaf), 4, cap="none")
         if i % 7 == 0:
-            limb((x, y, 2.8), (x, y, 2.0), 0.01, 0.01, bark, 4)
+            limb((x, y, 2.8), (x, y, 2.0), 0.01, 0.01, bark, 4, cap="none")
             ball((x, y, 1.9), (0.1, 0.1, 0.13), glow, 1)
     export_joined("willow")
 
@@ -109,8 +111,9 @@ def fern():
     for i in range(9):
         a = i * math.tau / 9 + rnd(-0.2, 0.2)
         mid = (math.cos(a) * 0.22, math.sin(a) * 0.22, rnd(0.2, 0.34))
-        limb((0, 0, 0), mid, 0.03, 0.07, g[i % 2], 4, cap="none")
-        limb(mid, (math.cos(a) * 0.48, math.sin(a) * 0.48, rnd(0.08, 0.18)), 0.07, 0.0, g[i % 2], 4, cap="none")
+        # QA r2: 3-sided fronds at cm scale, 108 -> 81 tris.
+        limb((0, 0, 0), mid, 0.03, 0.07, g[i % 2], 3, cap="none")
+        limb(mid, (math.cos(a) * 0.48, math.sin(a) * 0.48, rnd(0.08, 0.18)), 0.07, 0.0, g[i % 2], 3, cap="none")
     export_joined("fern")
 
 def flowers(name, rgb):
@@ -129,10 +132,10 @@ def flowers(name, rgb):
     # of the old clump and every later model's rnd stream is unchanged.
     for _ in range(5):
         x, y, h = rnd(-0.3, 0.3), rnd(-0.25, 0.25), rnd(0.14, 0.34)
-        limb((x, y, 0), (x, y, h), 0.016, 0.012, stem, 4, cap="none")
-        cone((x, y, h), 0.09, 0.035, 0.04, petal, 5, (0, 0, rnd(0, math.tau)), 0, cap="top")
+        limb((x, y, 0), (x, y, h), 0.016, 0.012, stem, 3, cap="none")
+        cone((x, y, h), 0.09, 0.035, 0.04, petal, 5, (0, 0, rnd(0, math.tau)), 0, cap="none")  # top cap hidden under eye cone
         cone((x, y, h + 0.028), 0.032, 0.016, 0.032, eye, 5, (0, 0, rnd(0, math.tau)), 0, cap="top")
-        limb((x, y, h * 0.45), (x + 0.12, y, h * 0.55), 0.026, 0.0, stem, 4, cap="none")
+        limb((x, y, h * 0.45), (x + 0.12, y, h * 0.55), 0.026, 0.0, stem, 3, cap="none")
     for _ in range(2):
         rnd(-0.3, 0.3); rnd(-0.25, 0.25); rnd(0.14, 0.34)
         rnd(0, math.tau); rnd(0, math.tau)
@@ -154,7 +157,7 @@ def ice_spire():
     ice, pale = mat("ice", (140, 208, 250), 0.1, 0.9), mat("pale", (226, 246, 255), 0.1, 1.4)
     snow = mat("snow", (238, 246, 252))
     for x, y, h, t in ((0, 0, 2.2, 0), (-0.45, 0.1, 1.3, -0.3), (0.5, -0.05, 1.1, 0.35), (0.12, -0.35, 0.7, 0.1)):
-        cone((x + math.sin(t) * h / 2, y, math.cos(t) * h / 2), 0.24, 0.0, h, ice if h > 1 else pale, 6, (0, t, 0))
+        cone((x + math.sin(t) * h / 2, y, math.cos(t) * h / 2), 0.24, 0.0, h, ice if h > 1 else pale, 6, (0, t, 0), 0, cap="none")  # QA r2: 2cm bevel + buried base cap were 128 of 356 tris
     for _ in range(9):
         ball((rnd(-0.7, 0.7), rnd(-0.45, 0.35), 0.05), (rnd(0.2, 0.38), 0.25, 0.12), snow, 1)
     export_joined("ice_spire")

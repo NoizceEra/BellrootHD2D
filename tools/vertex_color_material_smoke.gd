@@ -244,7 +244,7 @@ func _init() -> void:
 		var tris := 0
 		for s in mesh.get_surface_count():
 			tris += (mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-		check(tris == 190, "%s lean tris %d == 190 (5 heads cap-stripped, was 250/350/1064)" % [id, tris])
+		check(tris == 160, "%s lean tris %d == 160 (5 heads, petal cap + 3-sided stem/leaf QA r2, was 190/250/350/1064)" % [id, tris])
 		check(mesh.get_aabb().size.y > 0.2 and mesh.get_aabb().size.y < 0.6,
 			"%s AABB height sane %s" % [id, mesh.get_aabb().size])
 	# Lean tiny shrooms + lilypad (QA 2026-12-19): hero shroom is 984
@@ -253,7 +253,7 @@ func _init() -> void:
 	# 600 -> 140 -> 101, fern 162 -> 108. Exact locks guard against
 	# re-bloat; hero grove mesh stays full detail.
 	for row in [["shroom_violet_small", 174], ["shroom_teal_small", 174],
-			["shroom_amber_small", 174], ["lilypad", 101], ["fern", 108]]:
+			["shroom_amber_small", 174], ["lilypad", 101], ["fern", 81], ["ice_spire", 204]]:
 		var lean_id: String = row[0]
 		var lean_mesh: Mesh = scenery.mesh_of(lean_id)
 		check(lean_mesh != null, lean_id + " lean mesh loads")
@@ -272,15 +272,15 @@ func _init() -> void:
 	# 377428 vs 350k budget); torus 28x8/24x6 -> 18x6/18x5. Fewer,
 	# larger crown balls keep the 2.5D picture-book silhouette.
 	# Exact locks guard against re-bloat on rebuild.
-	for row in [["blossom_tree", 860], ["gold_tree", 860],
-			["snow_tree", 860], ["willow", 868]]:
+	for row in [["blossom_tree", 820], ["gold_tree", 820],
+			["snow_tree", 820], ["willow", 696]]:
 		var tree_mesh: Mesh = scenery.mesh_of(row[0])
 		var tree_tris := 0
 		for s in tree_mesh.get_surface_count():
 			tree_tris += (tree_mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		check(tree_tris == row[1],
 			"%s lean tris %d == %d (crown diet)" % [row[0], tree_tris, row[1]])
-	for row in [["fruit_tree", 1212], ["waterwheel", 1916],
+	for row in [["fruit_tree", 1078], ["waterwheel", 1916],
 			["treehouse", 1548], ["bell_post", 1116],
 			["bell_tower", 3892], ["observatory", 980],
 			["storm_rod", 828]]:
