@@ -486,6 +486,7 @@ func buy(id: String,merchant: String="") -> bool:
 		game.flags.coins+=price
 		return game._deny("Purchase save failed; Chimes returned")
 	game.sfx.play("ui_confirm")
+	game.say("Bought %s for %d Chimes" % [Items.ITEMS[id].name, price])
 	return true
 
 func sell(id: String) -> bool:
@@ -500,6 +501,7 @@ func sell(id: String) -> bool:
 		game.flags.coins-=value
 		return game._deny("Sale save failed; item returned")
 	game.sfx.play("ui_confirm")
+	game.say("Sold %s for %d Chimes" % [Items.ITEMS[id].name, value])
 	return true
 
 func craft(recipe: Array) -> bool:

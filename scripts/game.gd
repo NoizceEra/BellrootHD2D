@@ -107,6 +107,7 @@ var enemies: Array = []
 var dungeon: Node
 var villager := Sprite3D.new()
 var target: Node3D
+var target_ring: MeshInstance3D
 var boss: Node3D
 ## Story, inventory and world progress. Everything here is saved.
 var flags := {}
@@ -166,6 +167,19 @@ func setup(w: Node3D, p: Node3D) -> void:
 	mi.scale.y = 0.2
 	mi.position.y = 0.06
 	player.add_child(mi)
+	# Wave 43: one gold ground ring marks the current target foe (the
+	# nameplate alone was easy to lose in a crowd); hidden with no target,
+	# so it costs a draw call only while something is targeted.
+	var tring := TorusMesh.new()
+	tring.inner_radius = 0.5
+	tring.outer_radius = 0.62
+	target_ring = MeshInstance3D.new()
+	target_ring.mesh = tring
+	target_ring.material_override = combat.glow(Color("ffd84a"), 1.4)
+	target_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	target_ring.scale.y = 0.2
+	target_ring.visible = false
+	world.add_child(target_ring)
 	player.died.connect(_on_player_died)
 	Unit.setup_sprite(villager, Hero.sheet_frame("sage", 0, 0))
 	villager.pixel_size = Hero.PIXEL
@@ -2514,7 +2528,7 @@ func _on_enemy_died(e: Node) -> void:
 func _on_player_died(_p: Node) -> void:
 	death_timer = 3.0
 	sfx.play("die")
-	hud.banner("Knocked out", "You will wake in Chimecross")
+	hud.banner("Knocked out", "You will wake in Chimecross — nothing lost")
 
 func _item_pos(id: String) -> Vector3:
 	for it in ITEMS:
@@ -3545,6 +3559,12 @@ func _process(delta: float) -> void:
 	Unit.apply_shadow_profile(villager, villager.global_position.distance_squared_to(player.global_position))
 	if target != null and not target.alive:
 		target = null
+	if is_instance_valid(target_ring):
+		target_ring.visible = target != null and is_instance_valid(target)
+		if target_ring.visible:
+			target_ring.global_position = target.global_position + Vector3(0, 0.06, 0)
+			var rs: float = maxf(1.0, target.sprite_scale)
+			target_ring.scale = Vector3(rs, 0.2, rs)
 	for it in ITEMS:
 		item_nodes[it.id].visible = item_available(it)
 	player.sprite.rotation.z = 0.0 if player.alive else PI / 2.0
@@ -3659,12 +3679,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func pick_target(at: Vector2) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var best := 80.0
+	var picked: Node3D = null
 	for e in enemies:
 		if e.alive:
 			var d := cam.unproject_position(e.global_position + Vector3(0, 0.7 * e.sprite_scale, 0)).distance_to(at)
 			if d < best:
 				best = d
-				target = e
+				picked = e
+	# Wave 43: clicking/tapping empty ground clears the target instead of
+	# leaving a stale foe pinned in the target frame.
+	target = picked
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
