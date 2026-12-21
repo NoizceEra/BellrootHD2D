@@ -138,7 +138,8 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     // Retain for report context only, audience-gated exactly like
     // nearby/party (#616): guild chat has no join history, so without
     // this a guild-abuse report captured no guild lines. Never on the
-    // wire beyond the delivery above; whisper stays unretained.
+    // wire beyond the delivery above. (Whisper retains in
+    // world_social with a recipient-only audience.)
     if(contextStore)retainContextLine(contextStore,{channel:"guild",text:content,at:now,id:p.id,
      accountId:p.accountId||null,key:reportIdentity(p),audience,
      region:typeof p.inst?.map==="string"?p.inst.map:null});

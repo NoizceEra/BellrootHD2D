@@ -2227,6 +2227,12 @@ func arrival_enabled() -> bool:
 	var args := OS.get_cmdline_user_args()
 	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg): return arg in ["--lite", "--low-spec"]))
 
+## Typing in the shared chat dock: movement keys belong to the text
+## entry, not the frog. Kept out of input_locked so mouse click-player
+## and prompts still work while the entry keeps focus after sending.
+func chat_typing() -> bool:
+	return is_instance_valid(shared_presence) and shared_presence.chat_typing()
+
 func input_locked(allow_companion_menu:=false) -> bool:
 	if world.region_stream.capital_transition:return true
 	var menu_blocks:bool=hud.windows.visible and not (allow_companion_menu and hud.windows.mode in ["companions","tamer"])

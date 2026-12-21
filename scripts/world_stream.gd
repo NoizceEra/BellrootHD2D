@@ -79,7 +79,13 @@ func _make(index: int) -> void:
 	for t in r.transforms:
 		spread=maxf(spread,Vector2(t.origin.x-r.center.x,t.origin.z-r.center.z).length())
 	if Lite.on() and node.get_aabb().size.length()<40.0:
-		node.visibility_range_end=52.0
+		node.visibility_range_end=46.0-minf(spread,14.0)
+		node.visibility_range_end_margin=4.0
+		# QA 2026-12-21: spread-compensate (cap 14 m) — patch origin
+		# pulled far instances ~17 m past the 52 m Lite cap. Margin
+		# is hysteresis, not fade; end-margin is effective range.
+		# Margin 4 measured fogwood Lite 71346 prims (6: 67066,
+		# 2: 74386 over ceiling); pop-in 42-spread. See ledger.
 	else:
 		node.visibility_range_end=58.0+spread
 		node.visibility_range_end_margin=6.0

@@ -16,7 +16,7 @@ This sample intentionally covers ten distinct semantic shapes with **two per cal
 | 9, bottom fourth | Windhook | 0 | Hook Lash | striking hook | curved silver hook + swept turquoise arc |
 | 10, bottom fifth | Windhook | 5 | Frost Cyclone | area frost | one curling ice gust + small snowflake |
 
-The [three-way comparison board](images/icon_v2_three_way_comparison.png) shows the original procedural, currently live detailed, and proposed simplified V2 visuals side by side. It is generated from the historical Git textures and ten review-only PNGs by `tools/build_icon_v2_comparison.py`. The ten candidate sources are **now active game art** for their named abilities; the historic side-by-side comparison remains a reference. They were cropped from one AI-generated concept sheet and resized to 64×64, not ten independently commissioned paintings.
+The [three-way comparison board](images/icon_v2_three_way_comparison.png) shows the original procedural, currently live detailed, and proposed simplified V2 visuals side by side. It was generated from the historical Git textures and ten review-only PNGs (builder and staging copies removed 2026-12-21; the board itself remains). The ten candidate sources are **now active game art** for their named abilities; the historic side-by-side comparison remains a reference. They were cropped from one AI-generated concept sheet and resized to 64×64, not ten independently commissioned paintings.
 
 ## Comparison rubric (five-point scales)
 Evaluate every candidate next to the same ability's two current assets, using actual `art/storybook/icon_skill_<calling>_<id>.png` and `docs/images/illustrated_skill_icons_50_preview.png`:

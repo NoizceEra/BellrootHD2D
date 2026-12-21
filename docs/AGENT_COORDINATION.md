@@ -3071,8 +3071,8 @@ promise cabinet), north/south corners + side walls;
 docs/LEBELLIA_CIVIC_INTERIORS_B7_KIT.md. Placement smoke
 570/0 (incl. interiors hook source-lock), Inside 83/83,
 +6 draws/room, none outdoors. Ledger (recomputed after
-merging main incl. #636/#637/#639/#640): kit GLBs
-1097->1109, total 1707->1719, smoke files 661, kit avg maxima
+merging main through #645): kit GLBs 1097->1109,
+total 1707->1719, smoke files 662, kit avg maxima
 39912->39727B / 789->785 tris. Next interior slice:
 lebellia_hearth (last b4-trio room) + lodge_marsh, or audit
 thinnest rooms again.
@@ -3162,3 +3162,80 @@ Next story slice: wave 64 open-sky forty-second
 369->378) + hinterland twenty-first (180->189,
 chain-gated on each giver's twentieth from wave 62),
 journal/chain 1336->1354.
+## MP claim 2026-12-21 (ember/multiplayer-whisper-report-20261221)
+Whisper report context (audit-ranked next after #633):
+delivered whispers retained in the shared context ring
+with audience=[recipient] only, so only the recipient's
+report attaches them; filtered (mute/block) whispers
+never retained, sender/third-party reports get nothing.
+Files: multiplayer/server/world_social.js, report-context
+tests, coordination. Story/assets/placement/QA untouched.
+MP result: delivered whispers now retained in the shared
+context ring with audience=[recipient] only — the
+recipient's report attaches the line they received
+(server-captured region included); sender, bystanders
+and later reporters get nothing; mute/block-filtered
+whispers never retained; whisper sub-cap 100/300 so a
+whisper flood cannot evict nearby/party/guild evidence.
+No wire/schema/client change; still RAM-only, 10-min
+TTL. Policy docs/comments updated (foundation doc,
+controller, presence). Residual: whisper-then-log-off
+still unreportable (chat_report resolves online only;
+offline report-by-handle is a separate protocol slice).
+Server 510/0/2skip, selftest 658/0/0 SCRIPT ERROR.
+Multi ~79% merged-not-live (no deploy; Render Dec 18
+build, schemas 012-015 + two-browser still owed).
+Audit-ranked next: encounter AOI + ephemeral; cooldown
+parity (chat_mute/save_get/character ops); offline
+report-by-handle.
+
+## Placement claim 2026-12-21 (ember/placement-cloudgrove-batch-cull-20261221)
+Perf slice (queued by #629, interiors alternate done):
+CloudgroveBatch cells sit at world origin with no range cull, so
+every 40m chunk draws from anywhere. Recentre each batch node on
+its cell vertex centroid, offset verts (world transforms identical),
+visibility_range_end 58+ceil(spread), margin 6 (CloudRim convention
+in cloudgrove.gd). Files: scripts/cloudgrove_batch.gd, batch smoke,
+coordination. Assets b7/QA lite-join/story/MP untouched.
+Placement result: CloudgroveBatch cells recentred on cell AABB
+centre + visibility_range_end 58+ceil(spread), margin 6 (were at
+world origin, range 0); world transforms identical, 2.5D authored
+camera unchanged. Also fixed packed-array copy-on-write bug: UV/
+colour appends never wrote back to the group dict, so UV/colour
+prims built invalid surfaces. New smoke cloudgrove_batch_cull
+13/0 (two-chunk synthetic: recentre, cull, vertex preservation,
+range-culled prim unmerged); census guard + floor 131->132,
+smoke floor +1. Perf stats same-build before/after draws flat
+(academy 250->250, market 253->254, aerie 201->201; frustum AABB
+already culled in-district — no draw claim, far-camera/shadow
+cull now sees true cell positions). shadow_range_cull 53/0,
+canopy 7/0, selftest 660/0/0 SCRIPT ERROR. draw_call_cull
+453/1 vista prims 24312 vs 25732 identical on origin/main
+(pre-existing, QA-owned). Inside 83/83, Placed 100%.
+Next placement: interiors alternate — thin PLAN2 lodges
+amber/glass/ember/star/root + reeve second pass.
+
+## QA claim 2026-12-21 (ember/qa-lite-join-cells-20261221)
+Lite join-cell prim fix (queued #606): orchard Lite prims
+161582 vs 143532 ceiling, fogwood 81550 vs 74322 known-red —
+joined-cell origins pull far pieces inside the 46+6 Lite range.
+Spread-compensate joined cells + flora patches in Lite,
+tighten ceilings to actual, never raise. Files:
+scripts/static_batch.gd, scripts/main.gd, scripts/world_stream.gd,
+join/lite smokes, ledger, coordination.
+QA result: Lite spread compensation landed (recovered local
+commits, rebased onto #639, re-measured) — join lite mode
+(absorb off, centroid origin, join_spread meta), _lite_clamp
+compensates <=12m spread end 46-spread margin 4, flora
+patches 46-min(spread,14) margin 4. Margin is hysteresis
+not fade; end-margin is effective range (margin 6 fogwood
+67066 prims, 2: 74386 over ceiling, 4: 71346 chosen,
+pop-in 42-spread). Lite --shot: orchard 266/96573, roots
+249/106605, fogwood 240/71346 (known-red cleared), village
+230/252020; ceilings tightened actual (+306 prims).
+Desktop unchanged, re-measured 367/271965, 314/307824,
+291/130236, 284/377452 (draw +2 drift kept, prim ceilings
+tightened orchard/roots). Named-scenic/streamed joins get
+no spread comp (audit gap, next QA candidate). Next QA:
+village prims (desktop 377452/350k, Lite 252020/180k);
+cap-strip scatter cones.

@@ -67,7 +67,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # metric -> floor (minimum assignment sites across scripts/**/*.gd)
 FLOORS = {
-    "visibility_range_end_assignments": 131,
+    "visibility_range_end_assignments": 132,
     "shadow_off_assignments": 132,
     "static_batch_merge_calls": 12,
 }
@@ -179,6 +179,9 @@ GUARDS = {
     # MultiMesh patch streaming (opt 2026-12-18 22:45): region-wide batches
     # split into recentred patches, culled at 58 m + patch spread.
     "scripts/cloudgrove_props_wave2.gd": ["node.visibility_range_end = 58.0 + spread"],
+    # CloudgroveBatch cells (placement 2026-12-21): 40 m chunks recentred
+    # on cell AABB centre, culled at 58 m + cell spread (were at origin).
+    "scripts/cloudgrove_batch.gd": ["node.visibility_range_end = 58.0 + ceilf(spread)"],
     "scripts/lebellia_dressing.gd": [
         "node.visibility_range_end=58.0+spread",
         "inst.visibility_range_end=58.0+spread",

@@ -28,12 +28,8 @@ The earlier [50 base-icon catalog](images/icon_v2_50_catalog.png) and [native Sk
 ## Reproducibility and identity
 
 - `tools/skill_icon_catalog.json`: authoritative real ability names, class-local IDs, mechanics and progression.
-- `tools/icon_v2_candidate_manifest.json` and `tools/icon_v2_batch02_manifest.json`: the first ten approved icons and following 40 base artwork sources.
-- `tools/icon_v2_advancement_manifest.json`: all 170 original advancement PNGs, source paths, individual SHA256 hashes and actual skill identities.
-- `tools/icon_v2_active_manifest.json`: authoritative 220 installed images with saved source and runtime paths and hashes.
-- `tools/install_icon_v2.py`: reproducibly installs all 220 source images into their assigned Godot gameplay textures, verifying catalog name, SHA256 and 64×64 format.
-- `tools/register_icon_v2_advancement.py`: one-time staging from the transferred original PNGs; not required to build the checked-in project.
-- `tools/verify_icon_v2.py`: checks installed file bytes against their source art, catalog names and 220 unique 64×64 actual image contents.
+- `tools/icon_v2_active_manifest.json`: authoritative 220 installed images with runtime paths and SHA256 hashes. `art/storybook/` is the source of truth; the 220 byte-identical staging PNGs and their one-time register/install pipeline were removed 2026-12-21 (git history retains them).
+- `tools/verify_icon_v2.py`: checks installed file bytes against manifest SHA256, catalog names and 220 unique 64×64 actual image contents.
 - `tools/build_icon_v2_full_atlas.py`: builds the 220-labeled catalog and five 44-icon calling boards from actual runtime textures.
 - `tools/icon_v2_smoke.gd`: loads all 220 textures in Godot and checks ability name, stable ID, format and 44-per-calling coverage.
 - `tools/generate_skill_icons.py`: protects **all 220** approved icon paths and will not regenerate old fallback glyphs on top of artwork.

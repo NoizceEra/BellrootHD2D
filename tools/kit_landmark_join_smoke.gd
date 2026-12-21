@@ -180,8 +180,39 @@ func _init() -> void:
 
 	# Call site stays wired after scenery builds.
 	var main_src := FileAccess.get_file_as_string("res://scripts/main.gd")
-	check(main_src.contains("StaticBatch.join_kit_landmarks(self, static_from)"),
-		"main joins kit landmarks after scenery")
+	check(main_src.contains(
+		"StaticBatch.join_kit_landmarks(self, static_from, false, 58.0, -1.0, Lite.on())"),
+		"main joins kit landmarks after scenery, Lite-aware")
+	check(main_src.contains('g.has_meta("join_spread")'),
+		"lite clamp spread-compensates joined cells")
+	var stream_src := FileAccess.get_file_as_string("res://scripts/world_stream.gd")
+	check(stream_src.contains("46.0-minf(spread,14.0)"),
+		"lite flora patches spread-compensate range")
+
+	# Lite join (QA 2026-12-21): absorb off (prims bind), origin at
+	# member centroid, join_spread stamped for _lite_clamp. Same
+	# layout as host4, where desktop absorbs the third piece.
+	var host6 := Node3D.new()
+	get_root().add_child(host6)
+	_landmark(host6, Vector3(1, 0, 1), mat, Color.RED)
+	_landmark(host6, Vector3(14, 0, 14), mat, Color.GREEN)
+	var lone6 := _landmark(host6, Vector3(16.5, 0, 8), mat, Color.BLUE)
+	check(StaticBatch.join_kit_landmarks(host6, 0, false, 58.0, -1.0, true) == 2,
+		"lite pair joins, singleton does not absorb")
+	check(lone6.get_parent() == host6, "lite singleton stays as authored")
+	var cells6: Array = []
+	for child in host6.get_children():
+		if child.has_meta("kit_landmark_cell"):
+			cells6.append(child)
+	check(cells6.size() == 1, "lite one joined cell, got %d" % cells6.size())
+	if cells6.size() == 1:
+		var cell6 := cells6[0] as MeshInstance3D
+		check(cell6.position.is_equal_approx(Vector3(7.5, 0, 7.5)),
+			"lite cell origin is member centroid, got %s" % cell6.position)
+		check(cell6.has_meta("join_spread")
+			and is_equal_approx(float(cell6.get_meta("join_spread")),
+				Vector2(6.5, 6.5).length()),
+			"lite cell stamps join_spread, got %s" % cell6.get_meta("join_spread", -1))
 
 	print("kit_landmark_join_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

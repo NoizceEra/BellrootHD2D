@@ -47,16 +47,23 @@ static func batch(world: Node3D, centre: Vector3) -> Dictionary:
 			for k in verts.size():
 				vv.append(xf * verts[k])
 				nn.append((nb * norms[k]).normalized() if norms.size() == verts.size() else Vector3.UP)
+			# Packed arrays are copy-on-write: appends must be written
+			# back to the group dict (u/c were not, so UV/colour prims
+			# built invalid surfaces — placement 2026-12-21).
+			var uu: PackedVector2Array = g.u
 			if g.uv:
-				(g.u as PackedVector2Array).append_array(arrays[Mesh.ARRAY_TEX_UV])
+				uu.append_array(arrays[Mesh.ARRAY_TEX_UV])
+			var cc: PackedColorArray = g.c
 			if g.col:
-				(g.c as PackedColorArray).append_array(arrays[Mesh.ARRAY_COLOR])
+				cc.append_array(arrays[Mesh.ARRAY_COLOR])
 			var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			var ii: PackedInt32Array = g.i
 			for k in idx.size():
 				ii.append(idx[k] + base)
 			g.v = vv
 			g.n = nn
+			g.u = uu
+			g.c = cc
 			g.i = ii
 			used = true
 		if used:
@@ -64,9 +71,27 @@ static func batch(world: Node3D, centre: Vector3) -> Dictionary:
 	var made := 0
 	for key in groups:
 		var g: Dictionary = groups[key]
+		# Draw-call ratchet (placement 2026-12-21): batch nodes sat at
+		# the world origin with no range cull, so every 40 m chunk drew
+		# from anywhere in the district. Recentring the node on the
+		# cell AABB centre + 58 m/spread cull (CloudRim convention in
+		# cloudgrove.gd) keeps every vertex's world transform identical;
+		# far chunks stop paying the draw.
+		var verts: PackedVector3Array = g.v
+		var lo := verts[0]
+		var hi := verts[0]
+		for v in verts:
+			lo = lo.min(v)
+			hi = hi.max(v)
+		var cell_centre := (lo + hi) * 0.5
+		var spread := Vector2(hi.x - lo.x, hi.z - lo.z).length() * 0.5
+		var local := PackedVector3Array()
+		local.resize(verts.size())
+		for k in verts.size():
+			local[k] = verts[k] - cell_centre
 		var arr: Array = []
 		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = g.v
+		arr[Mesh.ARRAY_VERTEX] = local
 		arr[Mesh.ARRAY_NORMAL] = g.n
 		if g.uv:
 			arr[Mesh.ARRAY_TEX_UV] = g.u
@@ -80,6 +105,9 @@ static func batch(world: Node3D, centre: Vector3) -> Dictionary:
 		node.name = "CloudgroveBatch"
 		node.mesh = am
 		node.cast_shadow = g.shadow
+		node.position = cell_centre
+		node.visibility_range_end = 58.0 + ceilf(spread)
+		node.visibility_range_end_margin = 6.0
 		world.add_child(node)
 		made += 1
 	for mi in removed:

@@ -22,7 +22,8 @@ const REASONS=new Set(["spam","harassment","abuse","other"]);
 // and the same-reporter/target dedupe survive reconnects and
 // instance hops instead of resetting with each new peer object. Each
 // record carries server-captured context only (names, regions, nearby
-// flag, the target's last world/nearby/party/guild lines); account
+// flag, the target's last world/nearby/party/guild lines, plus
+// whispers the reporter personally received); account
 // ids stay server-side and never go on the wire, and the target is never
 // notified. Nothing is persisted: a restart clears reports and windows.
 const REPORT_CAP=100, REPORT_MAX=5, REPORT_WINDOW_MS=600000;
@@ -81,15 +82,29 @@ function fileReport(store,{sourceKey,targetKey,targetAccount=null,mailId=null},n
 // delivered to (mute/block-filtered peers are not audience), and a
 // report attaches it only when the reporter was in that audience, so
 // a stranger cannot extract party/nearby lines they never saw into
-// the report store. World lines stay ungated (public). Whisper is
-// excluded on purpose: a private 1:1 line stays unretained. Nothing
+// the report store. World lines stay ungated (public). Whisper
+// joins the ring with an audience of exactly one — the recipient it
+// was actually delivered to — so only that recipient's report can
+// attach it (the harassment a whisper report is about finally
+// carries its evidence); the sender, bystanders and later reporters
+// get nothing, and a mute/block-filtered whisper is never retained
+// at all. Whisper lines hold at most a third of the ring, so a
+// whisper flood cannot evict nearby/party/guild evidence. Nothing
 // is persisted; a restart clears the ring with the reports.
-const CONTEXT_CAP=300;
+const CONTEXT_CAP=300, CONTEXT_WHISPER_CAP=100;
 function createChatContextStore(){return {lines:[]}}
-// Shared by world_social (nearby/party) and the social controller
-// (guild chat, which bypasses world_social): one ring, one cap/TTL,
-// audience = identity keys actually delivered to, sender excluded.
+// Shared by world_social (nearby/party/whisper) and the social
+// controller (guild chat, which bypasses world_social): one ring,
+// one cap/TTL, audience = identity keys actually delivered to,
+// sender excluded.
 function retainContextLine(context,line){
+ if(line.channel==="whisper"){
+  let whispers=context.lines.filter(l=>l.channel==="whisper");
+  while(whispers.length>=CONTEXT_WHISPER_CAP){
+   context.lines.splice(context.lines.indexOf(whispers[0]),1);
+   whispers=whispers.slice(1);
+  }
+ }
  context.lines.push(line);
  while(context.lines.length&&(line.at-context.lines[0].at>REPORT_CONTEXT_MS||context.lines.length>CONTEXT_CAP))
   context.lines.shift();
@@ -418,7 +433,8 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    const filed=fileReport(store,{sourceKey,targetKey,targetAccount:target.accountId||null},now,()=>{
     // Server-captured context: who/where from server state, plus the
     // target's recent lines across world (shared history) and nearby/
-    // party/guild (context ring), matched by account when known so a
+    // party/guild/whisper (context ring, audience-gated so a whisper
+    // attaches only for its recipient), matched by account when known so a
     // reconnect keeps the evidence, merged chronologically. Client
     // sends only target_id + reason; nothing here is client-authored.
     const mine=(accountId,id,key)=>key===targetKey||
@@ -499,6 +515,14 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    send(ws,event);
    if(!filtered(whisperTarget,peer)){
     send(whisperWs,event);
+    // Retain for report context only, audience = the recipient alone
+    // (see createChatContextStore): their report can attach the line
+    // they actually received; nobody else's can. Filtered whispers
+    // above never reach here, so a blocked sender cannot seed the
+    // ring or manufacture evidence the recipient never saw.
+    retainContextLine(context,{channel,text:content,at:now,id:peer.id,accountId:peer.accountId||null,
+     key:reportIdentity(peer),audience:[reportIdentity(whisperTarget)],
+     region:typeof peer.inst?.map==="string"?peer.inst.map:null});
     // Away auto-notice: once a minute per pair, and only when presence
     // is not hidden (mute/block already excluded above), so it never
     // reveals more than /who would.
@@ -543,4 +567,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  return {handle,onJoin,reportCount:()=>store.reports.length,
   reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};
 }
-module.exports={createWorldSocial,createReportStore,fileReport,REPORT_REASONS:REASONS,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
+module.exports={createWorldSocial,createReportStore,fileReport,REPORT_REASONS:REASONS,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,CONTEXT_WHISPER_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};

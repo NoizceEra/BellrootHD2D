@@ -138,7 +138,7 @@ func _ready() -> void:
 	# scenery built them; same 58+6 range + shadow-off per cell. The
 	# 06:15 other-ArrayMesh extension also joins shadow-on merged
 	# props / pre-foundry landmarks per material + shadow (10 m clusters).
-	StaticBatch.join_kit_landmarks(self, static_from)
+	StaticBatch.join_kit_landmarks(self, static_from, false, 58.0, -1.0, Lite.on())
 	# QA 2026-12-21: Lite clamp (_lite_clamp) runs below, after the
 	# join AND after game/ecosystem builders — clamping here left
 	# 157 game-phase pieces at 58 and 20 unstamped (smoke census).
@@ -622,6 +622,15 @@ func _lite_clamp() -> void:
 		var g := node as GeometryInstance3D
 		if g.get_aabb().size.length() < 40.0:
 			var cap := 52.0 - g.visibility_range_end_margin
+			# QA 2026-12-21: joined Lite cells range-test near their
+			# centroid; compensate up to 12 m of member spread so far
+			# pieces stop drawing past the 52 m cap. Margin is
+			# hysteresis, not fade: shrink it to 4 for these cells
+			# so pop-in is 42-spread, not 40-spread (mid-frame at
+			# large spread); end-margin is the effective range.
+			if g.has_meta("join_spread"):
+				g.visibility_range_end_margin = 4.0
+				cap = 46.0 - minf(float(g.get_meta("join_spread")), 12.0)
 			g.visibility_range_end = cap if g.visibility_range_end == 0.0 else minf(g.visibility_range_end, cap)
 
 func _scenery() -> void:

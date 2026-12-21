@@ -48,7 +48,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const lfgBoard=new Map(); // lfg_v1: one server-wide in-memory board (never persisted)
  const worldChatHistory=[]; // world chat: one server-wide history across maps/instances
  const reportStore=createReportStore(); // reports: one server-wide store across maps/instances
- const chatContextStore=createChatContextStore(); // nearby/party/guild lines retained for report context only
+ const chatContextStore=createChatContextStore(); // nearby/party/guild/whisper lines retained for report context only (whisper: recipient-only audience)
  const transport=createTransport();
  const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const chorlingCooldowns=require("./world_combat_resources").createTacticCooldowns();
