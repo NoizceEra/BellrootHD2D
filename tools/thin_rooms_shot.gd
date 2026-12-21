@@ -1,5 +1,5 @@
 extends SceneTree
-## QA shot: thin-room enrichment batches 1-13 (73 rooms) with
+## QA shot: thin-room enrichment batches 1-14 (73 rooms, batch 14 second pass on six) with
 ## enrichment props (plus each room's existing bespoke prop).
 ## Run: godot --path . --script res://tools/thin_rooms_shot.gd -- <out.png>
 const Props := preload("res://scripts/thin_room_interior_props.gd")
@@ -144,6 +144,9 @@ func _initialize() -> void:
 		_place(world, c, old[0], old[1], old[2], old[3], old[4], old[5])
 		for row in Props.PLAN[id]:
 			_place(world, c, row[0], row[1], row[2], row[3], row[4], row[5])
+		if Props.PLAN2.has(id):
+			for row in Props.PLAN2[id]:
+				_place(world, c, row[0], row[1], row[2], row[3], row[4], row[5])
 	var cam := Camera3D.new()
 	cam.position = Vector3(0, 205, 195)
 	cam.look_at_from_position(cam.position, Vector3(0, 0, 63), Vector3.UP)

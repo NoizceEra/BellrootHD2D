@@ -1115,15 +1115,20 @@ func _submit_chat(channel: String, message: String) -> void:
 			_send({"type":"social_action","action":"friend_note","handle":note_name,"text":note_text})
 		return
 	if message.begins_with("/report "):
-		var parts := message.split(" ", false)
-		if parts.size() != 3 or not (parts[2] in ["spam","harassment","abuse","other"]):
+		# Reason is the last word; everything before it is the name, so
+		# names containing spaces stay reportable.
+		var rest := message.trim_prefix("/report ").strip_edges()
+		var split_at := rest.rfind(" ")
+		var report_name := rest.left(split_at).strip_edges() if split_at > 0 else ""
+		var report_reason := rest.substr(split_at + 1) if split_at > 0 else ""
+		if report_name.is_empty() or not (report_reason in ["spam","harassment","abuse","other"]):
 			chat_ui.show_notice("Use /report Name spam|harassment|abuse|other")
 			return
-		var target_id := _peer_id_for_name(parts[1])
+		var target_id := _peer_id_for_name(report_name)
 		if target_id.is_empty():
 			chat_ui.show_notice("Player not found or name is ambiguous")
 			return
-		_send({"type":"chat_report","target_id":target_id,"reason":parts[2]})
+		_send({"type":"chat_report","target_id":target_id,"reason":report_reason})
 		return
 	if message == "/title" or message.begins_with("/title ") or message == "/titles":
 		if not titles_enabled:
@@ -1965,6 +1970,8 @@ func _receive(data: Dictionary) -> void:
 				var label := "Harmony Bell" if source == "chimecross_harmony_bell" else ("Sky Warden" if source == "sky_warden" else ("Underroot Vault" if source == "underroot_vault" else "Grove Sentinel"))
 				if source.begins_with("exploration:"):
 					label="Discovered "+str(data.get("name","a new place"))
+					if bool(data.get("shared", false)):
+						label+=" (shared by "+str(data.get("discovered_by","a party member"))+")"
 				elif source not in ["chimecross_harmony_bell","sky_warden","underroot_vault","grove_sentinel"]:
 					label=source.replace("_"," ").capitalize()
 				chat_ui.show_notice("%s: +%d XP, +%d Bells%s" % [label, int(earned.get("xp", 0)), int(earned.get("coins", 0)), ", +1 Sentinel Leaf" if int(earned.get("sentinel_leaf", 0)) > 0 else ""])
@@ -2700,8 +2707,8 @@ func _receive(data: Dictionary) -> void:
 			else:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
-				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy", "invalid_title", "title_not_earned", "title_cooldown", "invalid_away", "away_cooldown"]):
-					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment"}.get(code, "That message could not be sent")
+				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy", "invalid_title", "title_not_earned", "title_cooldown", "invalid_away", "away_cooldown", "invalid_report", "report_rate_limited"]):
+					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment", "invalid_report": "That report could not be sent — use /report Name spam|harassment|abuse|other", "report_rate_limited": "Reports are capped for a little while — mute or ignore them meanwhile"}.get(code, "That message could not be sent")
 					chat_ui.show_notice(friendly)
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":

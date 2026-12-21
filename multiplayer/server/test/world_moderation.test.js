@@ -13,7 +13,17 @@ test("self-mute filters chat and report rate is capped, without accepting forged
  assert.equal(seen.at(-1).msg.messages.length,0);
  social.handle(b,bob,{type:"chat_report",target_id:"a",reason:"spam"});
  assert.equal(social.reportCount(),1);
- for(let i=0;i<10;i++)social.handle(b,bob,{type:"chat_report",target_id:"a",reason:"spam"});
+ // Repeat reports of the same target dedupe (any reason): stored once,
+ // acked identically to a fresh report, and spend no rate budget.
+ for(let i=0;i<10;i++)social.handle(b,bob,{type:"chat_report",target_id:"a",reason:"harassment"});
+ assert.equal(social.reportCount(),1);
+ assert(seen.filter(e=>e.msg.type==="chat_report_ack").every(e=>Object.keys(e.msg).length===2));
+ // Distinct targets still hit the 5-per-window cap.
+ for(const id of["c","d","e","f","g"])peers.set({},{id,name:id.toUpperCase(),joined:true,x:0,z:0});
+ for(const target_id of["c","d","e","f"])
+  social.handle(b,bob,{type:"chat_report",target_id,reason:"spam"});
+ assert.equal(social.reportCount(),5);
+ social.handle(b,bob,{type:"chat_report",target_id:"g",reason:"spam"});
  assert.equal(social.reportCount(),5);
  assert(seen.some(e=>e.ws===b&&e.msg.code==="report_rate_limited"));
  social.handle(b,bob,{type:"chat_mute",target_id:"a",muted:false});

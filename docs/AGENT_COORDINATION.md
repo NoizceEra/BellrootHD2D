@@ -2281,6 +2281,7 @@ ERROR. No new bytes/draws; ~4 batches out of PSSM splits.
 Next placement: streamed-region kit-landmark join or
 Underroot prim join (audit-ranked, medium risk); interiors
 alternate per mandate.
+<<<<<<< HEAD
 
 ## Placement claim 2026-12-21 (ember/placement-thin-rooms-b14-20261221)
 Interiors alternate (last placement was perf #602): thin-room
@@ -2295,3 +2296,47 @@ Files: scripts/thin_room_interior_props.gd,
 tools/thin_room_interior_placement_smoke.gd,
 tools/thin_rooms_shot.gd, coordination. Assets/QA/story/MP
 untouched.
+=======
+## MP claim 2026-12-21 (ember/multiplayer-report-hardening-20261221)
+Report-flow hardening (queued next MP slice): shared server-wide
+report store injected like lfgBoard/worldHistory (was per-instance),
+dedupe same reporter->target+reason, identity-keyed rate limit that
+survives reconnect/instance hop, server-captured context (names,
+accounts server-side only, regions, target's recent world-chat lines
+from shared history). No schema, nothing new on the wire except an
+additive duplicate flag on chat_report_ack. Files:
+multiplayer/server/world_social.js, world_presence.js, server tests,
+coordination. Assets/story/placement/QA untouched.
+MP result: report hardening merged — one shared server-wide report
+store (cross-map/instance targets reportable; session_reports reads
+retained count once), reporter->target dedupe 10min any-reason with
+ack identical to fresh (no store-state leak, no rate spend),
+identity-keyed 5/10min cap surviving reconnect/instance hop
+(acct_ HMAC id > accountId > guest session), server-captured context
+(names/regions/nearby/last <=3 world-chat lines <=10min old; account
+ids server-side only, target never notified; nearby/party text is
+retained nowhere so cannot be captured), fair eviction at cap 100
+(most-represented source loses oldest first). Generic invalid_report
+(unknown/self/same-account alt/bad reason/not-receivable); hidden
+presence/mute/block never shield. Client /report takes names with
+spaces (reason = last word) + friendly report errors. No schema,
+nothing persisted — restart still clears reports; durable moderation
+evidence, schemas 012-015 prod and two-browser acceptance still owed.
+New test world_report_hardening 7/7, server 482/0/2skip,
+selftest 654/0/0 SCRIPT ERROR. Multi ~77% merged-not-live. Next MP: durable report
+evidence spec (schema-gated, owner/prod decision) or nearby/party
+context retention decision; two-browser/schemas still owed.
+>>>>>>> origin/main
+Placement result: thin-room batch 14 second pass — smithy,
+throne, netmender, cloudbell, cloudgrove_forgotten_citadel,
+dewdrift +2 second-instance area props each (12, no new
+bytes) via PLAN2 in thin_room_interior_props.gd (PLAN
+73/146 unchanged, PLAN2 6/12; build() spawns both, streamed
+with room, shared vertex material, shadow off, colliders,
+spots/camera clear, 2.5D walls only). Smoke thin_room
+4346/0 (incl. PLAN2 clearance vs PLAN pairs), selftest
+654 PASS/0 failures/0 SCRIPT ERROR. Inside 83/83, Placed
+100%. Next placement: perf — Underroot prim join at end of
+underroot/routes.build (audit-ranked; streamed kit-landmark
+join deferred until QA Lite 52m fix lands, file/ordering
+overlap), interiors alternate after.
