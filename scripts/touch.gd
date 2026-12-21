@@ -335,6 +335,8 @@ func _draw() -> void:
 		_disc(id, all[id], game.town.use_cd / 5.0)
 		_picture(["potion_red", "potion_blue", "tonic"][i], all[id][0], 38.0, Color(1, 1, 1, 1.0 if have > 0 else 0.3))
 		_text(all[id][0] + Vector2(20, 18), str(have), 14, Color("cfe0ff"))
+		if game.town.use_cd > 0.05:
+			_text(all[id][0], "%d" % ceili(game.town.use_cd), 24)
 	if all.has("pet"):
 		var pet_id:String=game.flags.companion
 		var cd:float=game.chorlings[pet_id].act_cd
