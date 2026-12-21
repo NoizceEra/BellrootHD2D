@@ -3339,3 +3339,32 @@ Next improvement: Perf/QA recount (fogwood/orchard/roots
 Lite cleared since basis) or Story journal recount (1336
 errands); MP live-verify (schemas/two-browser) before more
 report-surface hardening.
+## MP claim 2026-12-21 (ember/multiplayer-encounter-aoi-20261221)
+Encounter AOI + ephemeral events (audit-ranked next after #641):
+encounter state/hit/pulse/support/tactic broadcasts are
+instance-wide today (idle living-mob patrol = 5Hz x3 to every
+active peer; hit events critical-class, can terminate slow far
+clients). Gate audience by distance to encounter pos with
+28/34u hysteresis (presence convention), entry resync in the
+1s update, hit/pulse/support/tactic (+living_ twins) become
+ephemeral in transport; encounter_state stays critical,
+onJoin snapshot unconditional. Files: multiplayer/server/
+world_encounter.js, world_transport.js, server tests,
+coordination. Story/assets/placement/QA untouched.
+MP result: encounter broadcasts AOI-gated (28u enter / 34u exit
+hysteresis around encounter pos, presence convention) for
+state/hit/pulse/support/tactic — covers Sentinel, Sky Warden,
+living mobs and Colossus via createWorldEncounter. Idle far
+peer: 3 mobs' 5Hz patrol + unseen-fight hit lines -> join
+snapshot only (m30 socket test now locks no patrol stream at
+42u spawn); entry resync in the 1s update; seen pruned on
+disconnect/switch/update. Hit/pulse/support/tactic (+living_
+twins) ephemeral in transport — shed at SOFT, encounter_state
+stays critical, slow far clients no longer terminated by
+unseen fights. No wire/schema/client change; rewards were
+already proximity-gated. Server 512/0/2skip, selftest 660/0.
+Multi ~80% merged-not-live (no deploy; Render Dec 18 build,
+schemas 012-015 + two-browser still owed). Audit-ranked next:
+cooldown parity (chat_mute DB write/packet, save_get,
+character create/select — audited 2026-12-21); sentinel
+contributor leash-prune; offline report-by-handle.
