@@ -1113,6 +1113,32 @@ const QUESTS := {
 		"ask": "Cups wait warm beside the tea they will hold along the cup rail now, and the snow still keeps its own counsel. Five Gale Feathers to pad a towel rail beside it, so drying cloths hang soft within reach of the kettle — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
 	"cog_lantern_stand_tray_lid": {"giver": "cog", "name": "A Lid for the Parts Tray", "kind": "bring", "target": "bark", "count": 5, "after": ["cog_lantern_stand_parts_tray"], "coins": 470, "xp": 950, "reward": {"tonic": 3},
 		"ask": "Small screws and springs wait sorted in the warmed parts tray now, and every small tool rests in reach on the rail beneath the reading lamp. Five Rootbark for a lid over the tray, so sorted parts stay safe and known between tinkerings — free power is best shared warm, and a steady light makes for a safe walk home."},
+	# Chapter I core + guardian-road keepers thirteenth asks
+	# (wave 49): the Chimecross core (tansy/puddle/barley/
+	# bramble) and the keepers (morel/wick/frost/cog) each give
+	# a thirteenth ask after their twelfth, carrying the shade
+	# board, the cloth basket, the lantern hook, the tag
+	# basket, the curtain ties, the bench cushion, the towel
+	# rail and the tray lid one neighbourly step further.
+	# Existing givers/materials/rewards only; no new quest
+	# fields (no save-format change); no old question settled;
+	# Chorlings free; every ask ends on light/home/warm.
+	"tansy_brazier_stool_shade_hooks": {"giver": "tansy", "name": "A Hook Row Under the Shade Board", "kind": "bring", "target": "feather", "count": 5, "after": ["tansy_brazier_stool_shade_board"], "coins": 230, "xp": 650, "reward": {"tonic": 3},
+		"ask": "Resting tools cool out of the brazier glare beneath the shade board now, and the forge light still walks everyone home. Five Gale Feathers to soften a hook row under it, so cooling tongs hang clear of the footrail between workings — bells remember kind hands, and kind hands learn patience before the hammer, then rest warm."},
+	"puddle_cauldron_basket_lid": {"giver": "puddle", "name": "A Lid for the Cloth Basket", "kind": "bring", "target": "bark", "count": 5, "after": ["puddle_cauldron_cloth_basket"], "coins": 240, "xp": 660, "reward": {"potion_blue": 3},
+		"ask": "Clean cloths wait folded and ready in the basket beneath the peg row now, and the stories still run longer than the ladlefuls. Five Rootbark for a lid over the basket, so folded cloths stay soft and dust-free between pours — a brew judged by its bubbles deserves company, and nobody leaves before the lantern light walks them home."},
+	"barley_gate_bench_hook_rail": {"giver": "barley", "name": "A Rail Beside the Lantern Hook", "kind": "bring", "target": "bark", "count": 5, "after": ["barley_gate_bench_lantern_hook"], "coins": 270, "xp": 690, "reward": {"potion_red": 3},
+		"ask": "A small light hangs ready by the basket shelf for guests arriving after dusk now, and resting feet stay dry above the cold ground. Five Rootbark for a rail beside the lantern hook, so spare lanterns wait in a row for the next late picker — a keeper climbs careful, and the orchard should hold its warm light for guests as well as kin."},
+	"bramble_glove_tag_lid": {"giver": "bramble", "name": "A Lid for the Tag Basket", "kind": "bring", "target": "feather", "count": 5, "after": ["bramble_glove_tag_basket"], "coins": 270, "xp": 650, "reward": {"stew": 3},
+		"ask": "Spare name tags wait tidy in the basket beside the hook row now, folded once with thanks tucked in the cuff. Five Gale Feathers to soften a lid for the tag basket, so the tags stay dry and ready for the next late pair — late arrivals should find the light on, warm and a little like home."},
+	"morel_hearth_shelf_tie_hooks": {"giver": "morel", "name": "Hooks for the Curtain Ties", "kind": "bring", "target": "feather", "count": 5, "after": ["morel_hearth_shelf_curtain_ties"], "coins": 320, "xp": 770, "reward": {"tonic": 3},
+		"ask": "The curtain draws back kindly on its ties when gatherers come to read the rows now, and the steeping caps still glow brighter after rain, as they do. Five Gale Feathers to pad hooks for the curtain ties at the shelf ends, so the ties rest soft between readings — gatherers take what is offered, never all of it, and the glow marks the path home."},
+	"wick_fog_bell_cushion_cover": {"giver": "wick", "name": "A Cover for the Bench Cushion", "kind": "bring", "target": "bark", "count": 5, "after": ["wick_fog_bell_bench_cushion"], "coins": 290, "xp": 830, "reward": {"potion_blue": 3},
+		"ask": "Walkers settle warm a moment on the bench cushion before the road home now, and bell and lamp still agree about the path. Five Rootbark for a cover over the cushion, so the soft seat stays dry through playful weather — keep to the lanterns, listen for the bell, and the light will see you home."},
+	"frost_kettle_towel_hooks": {"giver": "frost", "name": "Hooks Along the Towel Rail", "kind": "bring", "target": "bark", "count": 5, "after": ["frost_kettle_towel_rail"], "coins": 300, "xp": 910, "reward": {"tonic": 3},
+		"ask": "Drying cloths hang soft within reach of the kettle along the towel rail now, and the snow still keeps its own counsel. Five Rootbark for hooks along the rail, so each cloth has a place of its own beside the cup rail — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
+	"cog_lantern_stand_lid_rail": {"giver": "cog", "name": "A Rail for the Tray Lid", "kind": "bring", "target": "spark", "count": 5, "after": ["cog_lantern_stand_tray_lid"], "coins": 480, "xp": 980, "reward": {"tonic": 3},
+		"ask": "Sorted parts stay safe and known beneath the parts tray lid now, and every small tool rests in reach on the rail beneath the reading lamp. Five Drumsparks to warm a rail for the tray lid beside the stand, so the lid rests handy while tinkering — free power is best shared warm, and a steady light makes for a safe walk home."},
 }
 
 ## The board offers these in turn, forever.
