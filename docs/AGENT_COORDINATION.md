@@ -186,6 +186,13 @@ early; merge on green (selftest 0 failures); delete merged branches.
   done batch 2). Inside stays 83/83 uniquely dressed. Next
   interior slice: throne/dewdrift/cloudbell/driftglass/
   moonweave_reading/silverwind_herbarium (3 bespoke each) +2.
+  Placement 2026-12-21 thin-room batch 4: throne/dewdrift/
+  cloudbell/driftglass/moonweave_reading/silverwind_herbarium
+  +2 second-instance area props each (12, no new bytes;
+  banner/perch-stand, planter/skydew-still, bell-lantern/
+  chimes, route-board/correspondence, drying-rack/quill,
+  wind-chart/crates). Inside stays 83/83 uniquely dressed.
+  Next interior slice: re-audit thinnest tier (4 bespoke each).
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
   hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
