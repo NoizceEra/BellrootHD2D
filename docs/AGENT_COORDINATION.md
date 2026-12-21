@@ -2004,3 +2004,12 @@ journal/chain 1219->1228. Smokes wave55 1022/0, chain 54415/0
 errands=1228, journal 13570/0, regressions 27/30/33-54 green,
 selftest 652 PASS failures 0. Next story slice: wave 56 open-sky
 thirty-fourth (+1 plains/+1 windgrass) + hinterland seventeenth.
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b12-20261221)
+Thin-room batch 12: next six Cloudgrove art-kit rooms
+(aerie_commons/hanging_gardens/skyroot_archive/convocation/
+forbidden_library/proving) +2 second-instance props each (12,
+no new bytes), south-flank pattern where free, IN layouts
+verified first. Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, thin_rooms_shot,
+coordination. Assets willowmere-b3/lebellia-b5, QA, story, MP
+untouched.
