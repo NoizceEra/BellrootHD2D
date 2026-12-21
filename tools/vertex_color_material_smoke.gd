@@ -266,6 +266,34 @@ func _init() -> void:
 			"%s lean tris %d == %d (cap-stripped)" % [lean_id, lean_tris, row[1]])
 		check(lean_mesh.get_aabb().size.y > 0.1,
 			"%s AABB height sane %s" % [lean_id, lean_mesh.get_aabb().size])
+	# Tree/torus prim diet (QA 2026-12-21 village): crown ico-balls
+	# were 840 of blossom/gold/snow 1260 tris and 1100 of fruit_tree
+	# 1752, grove-scattered/joined at village+orchard (desktop prims
+	# 377428 vs 350k budget); torus 28x8/24x6 -> 18x6/18x5. Fewer,
+	# larger crown balls keep the 2.5D picture-book silhouette.
+	# Exact locks guard against re-bloat on rebuild.
+	for row in [["blossom_tree", 860], ["gold_tree", 860],
+			["snow_tree", 860], ["willow", 868]]:
+		var tree_mesh: Mesh = scenery.mesh_of(row[0])
+		var tree_tris := 0
+		for s in tree_mesh.get_surface_count():
+			tree_tris += (tree_mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		check(tree_tris == row[1],
+			"%s lean tris %d == %d (crown diet)" % [row[0], tree_tris, row[1]])
+	for row in [["fruit_tree", 1212], ["waterwheel", 1916],
+			["treehouse", 1548], ["bell_post", 1116],
+			["bell_tower", 3892], ["observatory", 980],
+			["storm_rod", 828]]:
+		var raw := (load("res://art/models/%s.glb" % row[0]) as PackedScene).instantiate()
+		var raw_tris := 0
+		for mi in raw.find_children("*", "MeshInstance3D", true, false):
+			var m: Mesh = (mi as MeshInstance3D).mesh
+			for s in m.get_surface_count():
+				var idx: Variant = m.surface_get_arrays(s)[Mesh.ARRAY_INDEX]
+				raw_tris += (idx.size() if idx != null else (m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+		check(raw_tris == row[1],
+			"%s lean tris %d == %d (crown/torus diet)" % [row[0], raw_tris, row[1]])
+		raw.free()
 	# Draw-call ratchet: every placed-prop path range-culls at 58 m.
 	var host := Node3D.new()
 	get_root().add_child(host)
