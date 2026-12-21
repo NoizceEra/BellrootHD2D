@@ -33,6 +33,13 @@ func _initialize() -> void:
 	check(hud.contains("name_entry"), "name entry on character select")
 	check(hud.contains("game.hero_name()"), "hud shows chosen name")
 	var wp := FileAccess.get_file_as_string("res://scripts/world_presence.gd")
-	check(wp.contains("PlayerName.handle"), "mp identity uses chosen name")
+	check(wp.contains('player_name.gd").handle(game.flags.get("player_name"'), "mp identity uses chosen name")
+	# Continue clarity: title + replace dialog name the saved journey
+	# (name/level/region) from one read-only summary, never a bare button.
+	check(game.contains("func save_summary()"), "game exposes save_summary")
+	check(game.contains("SaveStore.read(save_path)"), "summary reads without loading")
+	check(hud.contains("game.save_summary()"), "hud reads save summary")
+	check(hud.contains("Lv %d"), "continue shows saved level")
+	check(hud.contains("is saved on this device"), "replace dialog names saved journey")
 	print("player_name_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

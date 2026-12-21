@@ -962,6 +962,16 @@ func _build_title() -> void:
 	continue_button = _button(menu, "Continue", func(): game.load_game(), 300.0)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.disabled = not game.has_save()
+	# A returning player should see whose journey Continue resumes —
+	# name, level and place — before pressing it, not after.
+	var summary: Dictionary = game.save_summary()
+	if not summary.is_empty():
+		var where := " · %s" % summary.region if str(summary.region) != "" else ""
+		var saved_label := _label(menu, "%s · Lv %d%s" % [summary.name, summary.level, where], 14, Color("c9b68c"))
+		saved_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		saved_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		saved_label.custom_minimum_size.x = 300.0
+		continue_button.tooltip_text = "Resume %s, level %d %s%s." % [summary.name, summary.level, summary.calling, (" in " + str(summary.region)) if str(summary.region) != "" else ""]
 	var new_button := _button(menu, "New Journey", func(): start_journey(), 300.0)
 	new_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	new_button.set_meta("ui_nav_flat",not game.has_save())
@@ -975,7 +985,7 @@ func _build_title() -> void:
 	divider(menu)
 	_centre_text(menu, "Ring the bells. Wake the World Tree.", 14, Color("c9b68c"))
 	_build_select()
-	_build_replace_save()
+	_build_replace_save(summary)
 	_build_pause()
 
 func _build_select() -> void:
@@ -1054,7 +1064,7 @@ func _build_select() -> void:
 	_button(sv, "Back", func(): _close_select(), 140.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	select_panel.visible = false
 
-func _build_replace_save() -> void:
+func _build_replace_save(summary: Dictionary) -> void:
 	var outer := _screen(0.84)
 	replace_save_panel = outer.get_meta("screen")
 	var card := _panel(26)
@@ -1063,7 +1073,13 @@ func _build_replace_save() -> void:
 	actions.add_theme_constant_override("separation", 12)
 	card.add_child(actions)
 	_heading(actions, "Replace your current journey?", 30, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var copy := _label(actions, "Bellroot keeps one journey on this device. Your next save will replace the one you already have.", 16, CREAM)
+	# Name the journey at stake: "replace the one you have" is easy to
+	# click past; "replace Pond, Lv 12 in Chimecross" is a real choice.
+	var saved_line := "Bellroot keeps one journey on this device. Your next save will replace the one you already have."
+	if not summary.is_empty():
+		var where := " in %s" % summary.region if str(summary.region) != "" else ""
+		saved_line = "%s, Lv %d%s, is saved on this device. Starting a new journey replaces that save when you next save." % [summary.name, summary.level, where]
+	var copy := _label(actions, saved_line, 16, CREAM)
 	copy.custom_minimum_size = Vector2(330, 0)
 	copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	copy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
