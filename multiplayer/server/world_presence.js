@@ -524,11 +524,18 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     // the mute can also persist account-keyed (schema 012; best-effort
     // until applied, session mute applies either way).
     const muteTarget=msg.type==="chat_mute"?[...peer.inst.peers.values()].find(q=>q.joined&&q.id===msg.target_id):null;
+    const muteState=()=>[Boolean(peer.muted?.has(msg.target_id)),
+     Boolean(muteTarget?.accountId&&peer.mutedAccounts?.has(muteTarget.accountId))];
+    const muteWas=msg.type==="chat_mute"?muteState():null;
     try{if(peer.inst.social.handle(ws,peer,msg)){
-     if(muteTarget?.accountId&&peer.accountId&&peer.muted?.has(msg.target_id)===(msg.muted!==false)&&typeof repository?.social?.setMute==="function")
+     // Persist only a real toggle: a no-op ack must not fire a DB write.
+     // Either set changing counts: session/account mismatch repair
+     // (best-effort persist failed earlier) must still persist.
+     const muteChanged=msg.type==="chat_mute"&&muteState().some((v,i)=>v!==muteWas[i]);
+     if(muteChanged&&muteTarget?.accountId&&peer.accountId&&typeof repository?.social?.setMute==="function")
       void repository.social.setMute(peer.accountId,muteTarget.accountId,msg.muted!==false).catch(()=>{});
      // Keep the panel ignore list in step with /mute and /unmute.
-     if(muteTarget?.accountId&&peer.muted?.has(msg.target_id)===(msg.muted!==false)){
+     if(muteChanged&&muteTarget?.accountId){
       if(!peer.ignoreHandles)peer.ignoreHandles=new Map();
       if(msg.muted!==false)peer.ignoreHandles.set(muteTarget.accountId,muteTarget.name);
       else peer.ignoreHandles.delete(muteTarget.accountId);
@@ -553,10 +560,18 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     if(!repository || !peer.accountId || !peer.characterId){emit(ws,{type:"error",code:"account_required"});return}
     if(peer.pendingSave)return;
     if(msg.type==="save_put"&&now-(peer.lastSavePut||0)<4000){emit(ws,{type:"error",code:"save_rate_limited"});return}
+    // save_get parity: a sequential get loop is a DB read plus a
+    // potentially large save_state per packet. 1s between reads; the
+    // stamp clears on character select and on a completed save_put
+    // (ok or conflict; put's own 4s gate bounds that cycle), the
+    // moments the stock client legitimately re-reads, so it never
+    // trips this (and it has no retry if it did).
+    if(msg.type==="save_get"&&now-(peer.lastSaveGet??-Infinity)<1000){emit(ws,{type:"error",code:"save_rate_limited"});return}
     peer.pendingSave=true;
     const selected=peer.characterId;
     try{
      if(msg.type==="save_get"){
+      peer.lastSaveGet=now;
       const row=await repository.getSave(peer.accountId,selected);
       if(selected===peer.characterId)emit(ws,{type:"save_state",data:row?row.data:null,revision:row?row.revision:0,updated_at:row?row.updated_at:0});
      }else{
@@ -564,8 +579,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       const out=await repository.putSave(peer.accountId,selected,msg.data,Number(msg.base_revision));
       if(selected!==peer.characterId)return;
       if(!out)emit(ws,{type:"error",code:"character_not_found"});
-      else if(out.conflict)emit(ws,{type:"save_conflict",revision:out.revision});
-      else emit(ws,{type:"save_ok",revision:out.revision});
+      else if(out.conflict){peer.lastSaveGet=-Infinity;emit(ws,{type:"save_conflict",revision:out.revision})}
+      else {peer.lastSaveGet=-Infinity;emit(ws,{type:"save_ok",revision:out.revision})}
      }
     }catch(err){emit(ws,{type:"error",code:err.message==="invalid_save"?"invalid_save":"save_storage_unavailable"})}
     finally{peer.pendingSave=false}
@@ -576,6 +591,15 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     if(peer.pendingCharacter)return;
     if(peer.settlementBusy||peer.economyBusy){emit(ws,{type:"error",code:"settlement_cooldown"});return;}
     if(peer.companionWrite){emit(ws,{type:"error",code:"chorling_unavailable"});return}
+    // Cooldown parity: create is an insert + list, select is a full
+    // progression/social/encounter re-init plus viewer leave/join.
+    // Attempt window 8/30s covers the stock client's create retries
+    // (max 4 on handle_taken) + select. No separate re-select rest:
+    // same-character re-select is a legitimate refresh (m30 loadout
+    // socket test), so the attempt window alone bounds re-init spam.
+    peer.characterAttempts=(peer.characterAttempts||[]).filter(at=>now-at<30000);
+    if(peer.characterAttempts.length>=8){emit(ws,{type:"error",code:"character_cooldown"});return}
+    peer.characterAttempts.push(now);
     peer.pendingCharacter=true;peer.selectionCommitted=false;
     try {
       if(msg.type==="character_create"){
@@ -619,7 +643,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        peer.lastAckSeq=null;peer.lastAckAt=0;peer.lastPosition=char.region_id===inst.map?{x:savedX,z:savedZ,regionId:inst.map}:null;
        // Report where the server actually placed the player on THIS map, not the stale
        // stored row: clients teleport to this position and pick their map from it.
-       peer.selectionCommitted=true;
+       peer.selectionCommitted=true;peer.lastSaveGet=-Infinity;
        emit(ws,{type:"character_selected",character:{...char,region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
        await inst.progression.onCharacterSelected(ws,peer);
        inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);

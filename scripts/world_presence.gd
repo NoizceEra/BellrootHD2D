@@ -274,6 +274,15 @@ var authed := false
 var awaiting_character := false
 var create_attempts := 0
 const MAX_CREATE_ATTEMPTS := 4
+## character_cooldown is transient (server attempt window): resend the
+## last create/select packet a few times instead of demoting to guest.
+var character_retry_packet := {}
+var character_retry_remaining := 0.0
+var character_retry_count := 0
+## save_rate_limited on the initial save_get likewise: retry the read
+## instead of silently losing cloud sync for the session.
+var save_retry_remaining := 0.0
+var save_retry_count := 0
 
 ## Cloud save: the character's save follows the account. The server stores a validated checkpoint;
 ## the client only ever applies it through SaveStore.valid(), and never overwrites newer local progress.
@@ -455,7 +464,8 @@ func _create_character() -> void:
 		return
 	var handle := identity if create_attempts == 0 else "%s%d" % [identity.left(14), randi_range(10, 9999)]
 	create_attempts += 1
-	_send({"type":"character_create","handle":handle,"calling":str(game.player.class_id)})
+	character_retry_packet = {"type":"character_create","handle":handle,"calling":str(game.player.class_id)}
+	_send(character_retry_packet)
 
 func _set_link(state: String, detail: String) -> void:
 	if connection_ui != null and is_instance_valid(connection_ui):
@@ -1629,6 +1639,14 @@ func _process(delta: float) -> void:
 			retry_remaining = -1.0
 			activate()
 		return
+	if character_retry_remaining > 0.0:
+		character_retry_remaining -= delta
+		if character_retry_remaining <= 0.0 and connected and joined and not character_retry_packet.is_empty():
+			_send(character_retry_packet)
+	if save_retry_remaining > 0.0:
+		save_retry_remaining -= delta
+		if save_retry_remaining <= 0.0 and connected and joined and authed and not cloud_ready:
+			_send({"type":"save_get"})
 	if not connecting and not connected:
 		return
 	socket.poll()
@@ -1874,10 +1892,15 @@ func _receive(data: Dictionary) -> void:
 				for entry in characters:
 					if entry is Dictionary and (pick.is_empty() or str(entry.get("handle", "")).to_lower() == identity.to_lower()):
 						pick = entry
-				_send({"type":"character_select","character_id":str(pick.get("character_id", ""))})
+				character_retry_packet = {"type":"character_select","character_id":str(pick.get("character_id", ""))}
+				_send(character_retry_packet)
 		"character_created":
 			pass
 		"character_selected":
+			character_retry_packet = {}
+			character_retry_count = 0
+			character_retry_remaining = 0.0
+			save_retry_count = 0
 			if joined_map!="" and _map_id()!=joined_map:
 				socket.close(1000,"stale region selection")
 				_clear()
@@ -2713,8 +2736,21 @@ func _receive(data: Dictionary) -> void:
 				return
 			if code == "character_selection_required":
 				return
+			if code == "character_cooldown" and authed:
+				# Transient server attempt window, not an account failure:
+				# resend the same create/select shortly (bounded), never
+				# demote to guest for a cooldown.
+				if character_retry_packet.is_empty() or character_retry_count >= 5:
+					_fall_back_to_guest(code)
+				else:
+					character_retry_count += 1
+					character_retry_remaining = 6.0
+				return
 			if code in ["save_rate_limited", "save_storage_unavailable"]:
 				cloud_pending = false
+				if code == "save_rate_limited" and authed and not cloud_ready and save_retry_count < 5:
+					save_retry_count += 1
+					save_retry_remaining = 1.2
 				return
 			if code == "invalid_save":
 				cloud_pending = false
@@ -2733,8 +2769,8 @@ func _receive(data: Dictionary) -> void:
 			else:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
-				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy", "invalid_title", "title_not_earned", "title_cooldown", "invalid_away", "away_cooldown", "invalid_report", "report_rate_limited"]):
-					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment", "invalid_report": "That report could not be sent — use /report Name spam|harassment|abuse|other, or /mail report N reason before deleting the letter", "report_rate_limited": "Reports are capped for a little while — mute or ignore them meanwhile"}.get(code, "That message could not be sent")
+				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy", "invalid_title", "title_not_earned", "title_cooldown", "invalid_away", "away_cooldown", "invalid_report", "report_rate_limited", "mute_cooldown"]):
+					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment", "invalid_report": "That report could not be sent — use /report Name spam|harassment|abuse|other, or /mail report N reason before deleting the letter", "report_rate_limited": "Reports are capped for a little while — mute or ignore them meanwhile", "mute_cooldown": "Give mutes a breath — try again in a moment"}.get(code, "That message could not be sent")
 					chat_ui.show_notice(friendly)
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
