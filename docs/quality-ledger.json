@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42131,
   "kit_avg_tris_max": 838,
   "kit_glb_count_min": 977,
-  "smoke_file_count_min": 632,
+  "smoke_file_count_min": 633,
   "total_glb_count_min": 1587
  },
  "budgets": {
@@ -1230,6 +1230,13 @@
     "improved": "Dec 19 queued unknown-id deref probe closed: ensure_gear existence-only check let wrong-kind gear (potion in weapon slot), swapped weapon/armour and invented duplicate slots (invisible bonus stacking) through to unguarded .stats/.type reads on every load; unknown quest ids crashed journal/on_kill QUESTS[q] derefs; unknown bag/bank ids persisted forever (and armed the roster equip deref); unknown/duplicate bells inflated bells_restored past guardian count; waystones never normalized. Load now requires gear slot+kind+slot-match and prunes unknown bag/bank/quest (bounty kept)/bell ids, normalizes waystones (known, deduped, Chimecross attuned); equip/use/compare/gear_bonus/ferry_fee guard unknown ids. Known progress preserved exactly. save_corrupt_fallback_smoke 56->80 checks, 0 failures. No save-format change, no [deploy]. 2.5D untouched.",
     "lowest_dimension": "draw calls (village lamp invalidation spike ~523-639 vs 400 budget), then MMORPG/systems",
     "metrics": "977 kit GLBs avg 41.1KB/838 tris, 1587 total GLBs, colour 0, placement 100%, smoke files 632"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "Retro 02:46 MST gap audit (#296->#556)",
+   "improved": "Snapshot refreshed after 260-PR retro gap (was #296, listed fixed m32 known-red); >20-PR fallback snapshot refresher added; closeout-ledger rule: allowed only if it tightens a floor/ceiling to actual; claim check includes closed PR titles (#530/#534); audits check git-index not disk (#550). Smoke floor 632->633 (=actual).",
+   "lowest_dimension": "systems % denominator missing (board Assets/Story/Perf seed-stale), then Multi merged-not-live (two-browser/schemas owed)",
+   "metrics": "977 kit GLBs avg 41.1KB/838 tris, 1587 total GLBs, colour 0, placement 100%, interiors 83/83, smoke files 633"
   }
  ],
  "main_at_seed": "cba07ca",
