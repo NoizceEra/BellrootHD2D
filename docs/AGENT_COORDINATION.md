@@ -3043,3 +3043,18 @@ merged-not-live (no deploy; Render Dec 18 build, schemas
 012-015 + two-browser still owed). Audit-ranked next: whisper
 report context (recipient-only audience); encounter AOI +
 ephemeral; cooldown parity (chat_mute/save_get/character ops).
+
+## Ember assets claim 2026-12-21 (ember/foundry-lebellia-civic-b7-20261221)
+Interior queue: lebellia_civic_interiors_b7 — 12 NEW props, 6 each
+in lebellia_guildhall (Charter Hall) and lebellia_archive
+(Rootsong Reading Hall), the b4-trio rooms queued next after
+cloudgrove b8 (#630; 4 bespoke b4 props each + thin PLAN/PLAN2
+pairs, thinner than the civic six at 6 bespoke each). North
+corners, side-wall segments and south corners, clear of b4
+south/north props, thin pairs, record stand, host (-3.9,2.2),
+code tables/benches/bookshelves/ferns/lanterns and spots.
+Files: tools/build_lebellia_civic_interiors_b7.py,
+art/models/lebellia_civic_interiors_b7/,
+scripts/lebellia_civic_b7_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. QA village-landmark-diet #636 untouched.
