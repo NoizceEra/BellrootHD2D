@@ -1301,7 +1301,7 @@ func _screenshot(path: String) -> void:
 		print("worst fps ", worst)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
-	print("shot saved, fps=", Engine.get_frames_per_second(), " texMB=", Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, " videoMB=", Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, " draws=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " staticMB=", OS.get_static_memory_usage() / 1048576.0, " boot_ms=", Time.get_ticks_msec())
+	print("shot saved, lite=", Lite.on(), " fps=", Engine.get_frames_per_second(), " texMB=", Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, " videoMB=", Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, " draws=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " staticMB=", OS.get_static_memory_usage() / 1048576.0, " boot_ms=", Time.get_ticks_msec())
 	get_tree().quit()
 
 ## A sheet of advanced frogs, for checking their regalia.

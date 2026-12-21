@@ -2055,3 +2055,29 @@ Next interior slice: last Cloudgrove art-kit three
 (eternal_palace/royal_aerie 8 each, grandmaster 12) — verify
 IN layouts, then thin-room audit is complete; perf slice
 after.
+
+## QA claim 2026-12-21 (ember/qa-frozen-spot-lite-draw-20261221)
+Frozen-spot draw/prim re-measure at HEAD + Lite draw/prim
+measurement (next QA from #580; orchard/village ceilings sit at
+budget, Lite unmeasured). Files: draw census/ceiling smokes,
+ledger, coordination. Story w55 / assets lebellia-b5 / MP mail
+untouched.
+QA 2026-12-21 result: frozen-spot re-measure at #583 HEAD +
+first Lite measurement, 4 spots x full/Lite x 2 reps runtime
+--shot (gl_compatibility 1280x720), every pair identical.
+Full draws/prims: orchard 365/402154, roots 312/428834,
+fogwood 289/151746 (exactly at ceiling), village steady
+286/377462. Lite: orchard 319/161998, roots 296/174758,
+fogwood 250/74322, village 247/253972. Ledger: orchard draws
+400->365, roots 350->312, roots prims 508412->428834, village
+steady + 8 Lite ceilings added at actual. REGRESSION: orchard
+prims 402154 breaches 396466 ceiling (+5688) — ceiling kept,
+not raised. Budget truth: desktop draws all <400, prims >350k
+at orchard/roots/village; Lite prims <180k except village,
+Lite draws 247-319 all >200 budget (Lite cuts shadow prims
+~60%, resident surfaces barely move). --shot + census now
+print lite=. Snapshot draw line (Fogwood 468) is stale vs
+ledger 289 — retro to refresh. Next QA: orchard prim cut
+(402k->396k ceiling, then 350k budget), Lite draw cut toward
+200 (resident-surface cull/batch, not shadows), hotpath
+median gate.
