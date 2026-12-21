@@ -15,32 +15,34 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #596 (af79bfdc) as of 2026-12-21 06:46 MST retro
+- Main through #610 (c49be274) as of 2026-12-21 08:46 MST retro
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
-  Placement 100%, interiors 83/83, thin-room audit COMPLETE
-  (#594, PLAN 73/146), colour 0, smoke files 647 (floor
-  645->647 this retro =actual), kit 1037 GLBs avg maxima
-  41130B/817 tris, total GLBs 1647. Ratchets =actual.
-  Draw/prim ceilings (ledger, #589/#595): Fogwood 289/151746,
-  orchard 365/371566, roots 312/428834, village steady
-  286/377462; Lite measured (draws 247-319 >200 budget,
-  village Lite prims 253972 >180k) — Lite cut is open QA work.
-  Board RE-BASED this retro (QA denominator #580 adopted, not
-  a regression): Overall ~88/120 (mean of 5 rows excl. Multi),
-  Assets ~102, Placed 100, Story ~72 provisional (33/46 scenes
-  equiv, recount slice owed), Inside 100, Perf/QA 64 (25 core
-  x4 + 5 stretch x4; 15 core + 1 stretch done). Old ~98 held
-  and Dec 18 seed floors 91/79/60 are retired — never quote.
-  % moves only with basis stated.
-  Multi ~77% est merged-not-live (#590 commission panel;
-  Render Dec 18 build, schemas 012-015 + two-browser owed =
-  known-red until run, MP owns). Known-red otherwise: NONE
-  (print-only audit closed #580, 0/640; orchard prim breach
-  #589 cleared #595, ceiling never raised).
-  Open claim: #593 willowmere b4 (assets). gh via
-  ~/workspace/tools/bin/gh works (system gh 401).
+  Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
+  6/12 (#604), colour 0, smoke files 649 (floor 647->649 this
+  retro =actual; #593/#608 smokes landed unratcheted), kit
+  1049 GLBs avg maxima 40927B/813 tris, total GLBs 1659.
+  Draw/prim ceilings (ledger, #599/#606): Fogwood 289/151746,
+  orchard 365/334018, roots 312/428834, village 286/377462;
+  Lite draws 230-283 (all >200 budget, QA open), Lite prim
+  ceilings orchard 143532 / fogwood 74322 BREACHED
+  (161582/81550, <180k budget) = known-red QA-owned, ceilings
+  not raised; orchard desktop draws 367 vs 365 ceiling drift.
+  Board (QA denominator #580, basis as-of #596, no row
+  re-based since): Overall ~88/120 (mean of 5 rows excl.
+  Multi), Assets ~102, Placed 100, Story ~72 provisional
+  (recount owed; wave58 #608 journal 1255->1273), Inside 100,
+  Perf/QA 64. % moves only with basis stated — Multi drifted
+  77->82 (#603) ->78 (#605/#610) with no basis note; canonical
+  Multi ~78% est merged-not-live as-of #610 (server 491/0/
+  2skip; Render Dec 18 build, schemas 012-015 + two-browser
+  owed = known-red, MP owns; empty [deploy] b28154ee is a web
+  trigger, NOT MP-live evidence).
+  Open claims (branches, no PR yet): assets lebellia b6,
+  placement thin-rooms b15, QA lite-join-cells. 20 open PRs
+  are stale drafts <=#44 (Dec 6-17) — not live claims.
+  gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
@@ -660,12 +662,38 @@ now a checklist, not advice. Before building any slice:
 5. Board %: quote the basis (count/denominator) with every %;
    stale headers drift (this file said "main through #150" at
    #204). Whoever merges updates the snapshot line above.
+   Multi included: 77->82->78 in one window (#603/#605) with no
+   basis note is silent drift — state what slice moved it.
+6. Stale-claim sweep at lane start: open PR conflicting >90min
+   or uncommitted worktree with no live lane = recovery queue,
+   finish/rebase it before starting a duplicate (#593 sat ~2h,
+   #608 recovered uncommitted). Stale drafts <=#44 are not
+   claims; filter gh pr list by recent activity.
+7. Derived exports: wall/geometry edits regenerate dependent
+   exports (collision etc.) in the SAME PR — #602 left
+   world_collision red on main for #601 to fix hash-only.
+8. Ceilings classified: perf/prim/draw ceilings NEVER raised
+   (breach = known-red w/ owner, #606); content/economy
+   budgets may rise only consciously in-PR with math in the
+   header (#600 coin ceiling, #608 +6417 -> 330770).
+9. Pre-commit: grep conflict markers in every touched file
+   (#604 nearly shipped them); coordination diff vs main
+   additions-only. Main moves during gates: merge main in
+   (keep-both ours-last) over re-rebase/force-push (#593).
 Godot gates: warm .godot cache, untracked *.import sidecars copied
 from main checkout, AND a headless --import pass in fresh
 worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
-ERRORs under selftest 607/0; --import -> 0, retro 20:46), isolated HOME, flock
-/tmp/bellroot-godot.lock, re-run once before calling a timing
-FAIL real; never `git stash -u` in a lane worktree (sidecars).
+ERRORs under selftest 607/0; --import -> 0, retro 20:46).
+Canonical selftest (retro 08:46, supersedes isolated-HOME
+advice): flock /tmp/bellroot-godot.lock + WARM HOME, scratch
+under ~/workspace/scratch (never /tmp — restart cleared it
+mid-run #601), BELLROOT_QA_SAVE_ROOT dir pre-created (missing
+dir = store_string null + hang #602). Unserialized = 9
+shared-save fails, isolated-HOME worse/slow (#608);
+contention can exceed 25min/killed. Flake protocol: name the
+failing test, rerun once flock-serialized (#593 653/1 -> 654/0);
+second fail = known-red w/ owner, never folded into green.
+Never `git stash -u` in a lane worktree (sidecars).
 
 ## C02 flip 2026-12-18 (QA lane, owner directive "FLIP IT")
 Chapters IV-V campaign is ON for web via
@@ -2470,3 +2498,21 @@ merged-not-live. Next MP: durable report evidence spec
 (schema-gated) or nearby/party context retention; two-browser/
 schemas 012-015 prod still owed. Hidden-presence client wording
 ("others will not see this") vs visible nameplate = separate call.
+
+## Retro claim 2026-12-21 08:46 MST (ember/retro-20261221-0846)
+Audit window #597-#610 + late #593 + empty [deploy] b28154ee
+(16 commits since #596 af79bfdc): duplicates 0, closed-unmerged
+0, blocked 0 new, flakes 1 (#593), red-on-main 1 derived-export
+(#602->#601). Files: coordination snapshot/checklist, ledger
+smoke floor. Assets b6/placement b15/QA lite-join claims
+untouched.
+Retro result: snapshot refreshed to #610 c49be274; smoke floor
+647->649 =actual; Multi canonical ~78 merged-not-live (82 at
+#603 was unbased drift); known-reds named (Lite prim ceilings
+orchard/fogwood + orchard draws 367/365 QA-owned; MP schemas
+012-015 + two-browser MP-owned). Rules added: Multi basis,
+stale-claim sweep, same-PR export regen, ceiling classes,
+conflict-marker grep, flock+warm-HOME canonical gate, flake
+protocol. Board held Overall ~88 (basis #596; Story recount +
+Perf/QA recount owed before any move). Next retro: verify
+rules held (duplicates/flakes/red-main), Story recount status.
