@@ -3156,3 +3156,12 @@ build, schemas 012-015 + two-browser still owed).
 Audit-ranked next: encounter AOI + ephemeral; cooldown
 parity (chat_mute/save_get/character ops); offline
 report-by-handle.
+
+## Placement claim 2026-12-21 (ember/placement-cloudgrove-batch-cull-20261221)
+Perf slice (queued by #629, interiors alternate done):
+CloudgroveBatch cells sit at world origin with no range cull, so
+every 40m chunk draws from anywhere. Recentre each batch node on
+its cell vertex centroid, offset verts (world transforms identical),
+visibility_range_end 58+ceil(spread), margin 6 (CloudRim convention
+in cloudgrove.gd). Files: scripts/cloudgrove_batch.gd, batch smoke,
+coordination. Assets b7/QA lite-join/story/MP untouched.
