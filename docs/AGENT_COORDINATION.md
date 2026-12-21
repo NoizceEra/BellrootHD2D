@@ -2338,6 +2338,23 @@ spots/camera clear, 2.5D walls only). Smoke thin_room
 underroot/routes.build (audit-ranked; streamed kit-landmark
 join deferred until QA Lite 52m fix lands, file/ordering
 overlap), interiors alternate after.
+## MP claim 2026-12-21 (ember/multiplayer-mob-rekill-20261221)
+Living-mob re-kill payout: receipt key was wall-clock minute bucket
+(respawn 25s), so a legit re-kill in the same minute silently paid
+0 XP/loot (guest seen-set + durable receipt dedupe), party share
+included. Key by defeat revision+time instead; replay still dedupes.
+Files: multiplayer/server/world_living.js, server tests,
+coordination. Assets #593/story/placement/QA untouched.
+MP result: living-mob re-kill pays again — receipt key is now the
+defeat event (revision+defeat time) instead of the wall-clock minute
+bucket that silently deduped re-kills after the 25s respawn (0 XP/
+loot, party share included; boundary-straddling kills paid twice).
+Replayed defeat still dedupes; gather minute bucket untouched
+(intentional, signalled). New test world_living_mob_rekill 1/1
+(fails pre-fix), server 486/0/2skip. Multi ~78% merged-not-live.
+Next MP: title/away nameplate AOI gate (instance-wide broadcast
+today, audit 2026-12-21) or durable report evidence; two-browser/
+schemas 012-015 prod still owed.
 ## Ember assets claim 2026-12-21 (ember/foundry-willowmere-b4-20261221)
 Interior queue: willowmere_interiors_b4 — 12 NEW props, 2 each
 in willow_reedmarket, willow_archive, willow_row_reed,
