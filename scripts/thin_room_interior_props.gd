@@ -189,6 +189,20 @@ extends RefCounted
 ## batch 17's lodge_marsh pair off the b3 north flanks it shared
 ## (+-3.6,-3.85) to the same west gap + east band. Bed, counter,
 ## keeper, b1/b2/b3/thin pairs, patrons, table and spots clear.
+## Batch 19 (2026-12-21) second pass for the Cloudgrove thinnest
+## art-kit six (lapis_hearth/sage_house/windwright_exchange/
+## wind_festival/celestial_harbor/aerie_commons; PLAN pairs hug
+## the south entry flanks and IN furnish the north band + benches,
+## so both new props take the free side-wall mid segments):
+## Lapis Hearth a traveller cloak peg rail west + reading nook
+## east, Sage House a curtain drying rack + dye-pot shelf,
+## Windwright Exchange order pigeonholes west + kite spar stock
+## east-south (supplies spot clear), Wind Festival hall wind
+## chimes west + bell lantern east, Celestial Harbor rope crates
+## west + mooring tether winch east, Aerie Commons a meeting
+## perch ring west + correspondence cabinet east (bench gap).
+## Furnish, PLAN pairs, spots and entry corridor clear; props
+## join into the room surface (#654), no net draw rise.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -609,6 +623,30 @@ const PLAN2 := {
 	"sunleaf_tailor": [
 		["hinterland_interiors", "moonreed_tide_thread_rack", -5.15, 1.6, PI / 2.0, 0.7, Vector3(1.0, 1, 1.6)],
 		["wardrobe", "shawl_frame", 5.15, 2.4, -PI / 2.0, 0.7, Vector3(1.35, 1, 1.35)],
+	],
+	"cloudgrove_lapis_hearth": [
+		["cloudgrove_interiors_b5", "perch_traveler_cloak_peg_rail", -5.15, -0.2, PI / 2.0, 0.75, Vector3(0.9, 1, 1.6)],
+		["cloudgrove_interiors", "moonweave_reading_nook", 5.15, -0.2, -PI / 2.0, 0.65, Vector3(1.3, 1, 1.7)],
+	],
+	"cloudgrove_sage_house": [
+		["cloudgrove_academy_interiors_b4", "script_windscript_drying_rack", -5.15, -0.2, PI / 2.0, 0.75, Vector3(0.95, 1, 1.6)],
+		["cloudgrove_interiors_b5", "kitefen_pigment_paint_pot_shelf", 5.15, -0.2, -PI / 2.0, 0.75, Vector3(0.95, 1, 1.6)],
+	],
+	"cloudgrove_windwright_exchange": [
+		["cloudgrove_interiors_b2", "reeve_pigeonhole_cabinet", -5.15, -0.4, PI / 2.0, 0.65, Vector3(0.75, 1, 1.85)],
+		["cloudgrove_interiors_b7", "guild_kite_spar_sorting_rack", 5.15, 0.9, -PI / 2.0, 0.75, Vector3(0.75, 1, 1.5)],
+	],
+	"cloudgrove_wind_festival": [
+		["cloudgrove_wave2", "wind_chime_cluster", -5.15, -0.2, PI / 2.0, 0.9, Vector3(0.4, 1, 0.8)],
+		["cloudgrove_wave2", "bell_lantern", 5.15, -0.2, -PI / 2.0, 0.9, Vector3(0.4, 1, 0.8)],
+	],
+	"cloudgrove_celestial_harbor": [
+		["cloudgrove_wave2", "rope_crate_stack", -5.15, -0.2, PI / 2.0, 0.85, Vector3(0.9, 1, 1.25)],
+		["cloudgrove_interiors_b7", "guild_tether_coil_winch_stand", 5.15, -0.2, -PI / 2.0, 0.75, Vector3(1.0, 1, 1.55)],
+	],
+	"cloudgrove_aerie_commons": [
+		["cloudgrove_interiors_b2", "guild_meeting_perch_ring", -5.0, -0.9, PI / 2.0, 0.5, Vector3(1.55, 1, 1.4)],
+		["cloudgrove_academy_interiors_b4", "academy_correspondence_cabinet", 5.15, -0.9, -PI / 2.0, 0.75, Vector3(1.0, 1, 1.6)],
 	],
 }
 
