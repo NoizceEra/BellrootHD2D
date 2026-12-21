@@ -2448,3 +2448,25 @@ source lock), selftest 654 PASS/0 failures/0 SCRIPT ERROR.
 Inside 83/83, Placed 100%. Next placement: interiors
 alternate (thin-room second pass next tier / population
 audit); streamed kit-landmark join unblocked by QA #606.
+## MP claim 2026-12-21 (ember/multiplayer-nameplate-aoi-20261221)
+Title/away nameplate AOI gate (audit-ranked next from mob-rekill
+#605): title/away broadcasts are instance-wide today; gate to
+AOI-visible peers (party/roster surfaces keep their own state),
+with current state delivered on visibility gain. Files:
+multiplayer/server/*.js, server tests, coordination.
+Assets/story/placement/QA untouched.
+MP result: title/away nameplate events AOI-gated — title_event/
+away_event now go only to viewers whose AOI visible set contains
+the actor (enter 28u/exit 34u hysteresis respected, matching
+move/appearance), not the whole instance (was up to 29 sockets per
+toggle, comments claimed "nearby" with no near() call). Far viewers
+lose nothing: player_join/welcome summaries already carry current
+title+away, /who/inspect/whisper-notice read fresh at any distance,
+party/guild/friends never used these events. Mute/block unchanged.
+Harness peers without visible sets fall back to 34u distance.
+New test world_nameplate_aoi 5/5 (incl. socket join-summary seed),
+server 491/0/2skip, selftest 654/0/0 SCRIPT ERROR. Multi ~78%
+merged-not-live. Next MP: durable report evidence spec
+(schema-gated) or nearby/party context retention; two-browser/
+schemas 012-015 prod still owed. Hidden-presence client wording
+("others will not see this") vs visible nameplate = separate call.

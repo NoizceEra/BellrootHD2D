@@ -122,6 +122,17 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   if(other.muted?.has(sender.id))return true;
   return !!sender.accountId&&(!!other.blockedAccounts?.has(sender.accountId)||!!other.mutedAccounts?.has(sender.accountId));
  }
+ // Nameplate events (title/away) only matter to viewers who can see
+ // the actor: presence maintains each peer's AOI visible set (enter
+ // 28u, exit 34u) and player_join summaries already carry the current
+ // title/away, so a viewer gaining visibility is seeded then and a
+ // far viewer needs no live update. Gating here also stops a title/
+ // away toggle from fanning out to the whole instance. Harnesses
+ // without visible sets fall back to the AOI exit radius by distance.
+ function nameplateVisible(other,sender){
+  if(other.visible instanceof Set)return other.visible.has(sender.id);
+  return near(sender,other,34);
+ }
  function handle(ws,peer,msg){
   if(!peer.joined)return false;
   if(msg.type==="who"){
@@ -263,11 +274,11 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
     }
     if(now-(peer.lastTitleAt||0)<TITLE_COOLDOWN_MS){send(ws,{type:"error",code:"title_cooldown"});return true}
     peer.lastTitleAt=now;peer.titleId=next;send(ws,view());
-    // Nearby nameplates update now; muted/blocked viewers are skipped
-    // silently, exactly like chat/emotes. Name + title only.
+    // Visible nameplates update now (AOI-gated, see nameplateVisible);
+    // muted/blocked viewers are skipped silently. Name + title only.
     const event={type:"title_event",id:peer.id,name:peer.name,title:titleLabel(peer)};
     for(const [otherWs,other]of peers){
-     if(other===peer||!canReceive(other)||filtered(other,peer))continue;
+     if(other===peer||!canReceive(other)||filtered(other,peer)||!nameplateVisible(other,peer))continue;
      send(otherWs,event);
     }
     return true;
@@ -293,11 +304,11 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
     }else if(!peer.awayMessage){send(ws,view());return true}
     if(now-(peer.lastAwayAt||0)<AWAY_COOLDOWN_MS){send(ws,{type:"error",code:"away_cooldown"});return true}
     peer.lastAwayAt=now;peer.awayMessage=next;send(ws,view());
-    // Nearby nameplates update now; muted/blocked viewers are skipped
-    // silently, exactly like chat/emotes/titles. Flag only, no note.
+    // Visible nameplates update now (AOI-gated, see nameplateVisible);
+    // muted/blocked viewers are skipped silently. Flag only, no note.
     const event={type:"away_event",id:peer.id,name:peer.name,away:!!next};
     for(const [otherWs,other]of peers){
-     if(other===peer||!canReceive(other)||filtered(other,peer))continue;
+     if(other===peer||!canReceive(other)||filtered(other,peer)||!nameplateVisible(other,peer))continue;
      send(otherWs,event);
     }
     return true;
