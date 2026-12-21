@@ -79,6 +79,29 @@ extends RefCounted
 ## before; web/Lite lamp shadows are authored off and never
 ## registered, so the layer move is inert there. Registration
 ## runs after StaticBatch merges, so no join sweep sees layer 2.
+##
+## Lamp budget + low occluders (opt wave 48): re-measured frozen at
+## village (640x360, same aspect; draw counts are resolution-
+## independent), the spike was still 738/767 over a 471 steady
+## frame. Two costs remained: every shadow lamp redraws its lit
+## receivers each frame in the Compatibility renderer (lamps-off
+## steady 213, so ~43 draws per shadow lamp), and the invalidation
+## frames redraw the remaining layer-1 casters into both halves.
+## Census: 43 layer-1 casters / 48 surfaces within a lamp range,
+## dominated by sub-3 m pieces (fences, stalls, joined house-wall
+## cells 2.8 m tall) plus ecosystem/actor sprites that were cast-
+## OFF at registration and switched on later by the 24 m profile,
+## bypassing the wave-47 sprite exemption. Same-run A/B: sprite
+## hole alone spike 767 -> 732; exempting every sub-3 m caster
+## (only trees/tower-height occluders keep lamp shadows; sun
+## shadow and lamp light untouched) + keeping shadows only on
+## the three nearest trapezoid-wanted lamps cut the spike to
+## 372/374 and steady to 353 as shipped (A/B probe 364/366,
+## 349), prims identical, screenshot saturation 54.42 -> 54.27
+## (mean +0.74, lamp discs brighten where occlusion is gone).
+## Nearest-4 measured 399/401 — no
+## margin under the 400 budget — so three it is; the set is
+## re-picked on the 1 m move gate as the player walks the green.
 
 const Lite := preload("res://scripts/lite.gd")
 
@@ -95,8 +118,10 @@ const LAMP_TAPER := 0.41
 # it. Layer 2 is otherwise unused (labels use layer 20).
 const LAMP_EXEMPT_LAYER := 2
 const LAMP_CASTER_MASK := 0xFFFFF ^ LAMP_EXEMPT_LAYER
-const LAMP_EXEMPT_FLAT_Y := 0.35
-const LAMP_EXEMPT_SMALL := 1.2
+const LAMP_EXEMPT_HEIGHT := 3.0
+# At most this many trapezoid-wanted lamps cast shadows at once
+# (nearest to the player; wave 48 header).
+const MAX_SHADOW_LAMPS := 3
 
 var _entries: Dictionary = {}  # instance_id -> [node, authored cast_shadow]
 var _lamps: Dictionary = {}  # instance_id -> OmniLight3D (authored shadow on)
@@ -138,17 +163,17 @@ static func lamp_exempt(gi: GeometryInstance3D) -> bool:
 	var size := gi.get_aabb().size
 	if gi.is_inside_tree():
 		size *= gi.global_transform.basis.get_scale().abs()
-	if size.y < LAMP_EXEMPT_FLAT_Y:
-		return true
-	return maxf(size.x, size.z) < LAMP_EXEMPT_SMALL \
-			and size.y < LAMP_EXEMPT_SMALL
+	return size.y < LAMP_EXEMPT_HEIGHT
 
 
 ## Move an exempt caster to the lamp-exempt layer. Authored
 ## shadow-off pieces and pieces already on a non-default layer
-## (labels, markers) are never touched.
+## (labels, markers) are never touched — except sprites, whose
+## cast mode flips on later under the 24 m actor profile, so
+## they must move layers while still cast-off (wave 48 header).
 func _exempt(gi: GeometryInstance3D) -> bool:
-	if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+	if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
+			and not (gi is Sprite3D):
 		return false
 	if gi.layers != 1 or gi.has_meta("keep_shadow"):
 		return false
@@ -237,13 +262,28 @@ func update(player_pos: Vector3) -> int:
 	for id in dead:
 		_entries.erase(id)
 	dead.clear()
+	# Trapezoid gate + nearest-lamp budget (waves 46/48): of the
+	# lamps whose disc is on screen, only the nearest few cast.
+	var wanted: Array = []  # [dist_sq, instance_id, OmniLight3D]
 	for id in _lamps:
 		var light: Variant = _lamps[id]
 		if not is_instance_valid(light):
 			dead.append(id)
 			continue
 		var omni := light as OmniLight3D
-		var want := lamp_shadow_wanted(omni.global_position - player_pos)
+		var rel := omni.global_position - player_pos
+		if lamp_shadow_wanted(rel):
+			wanted.append([Vector2(rel.x, rel.z).length_squared(), id, omni])
+	wanted.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+	var casting := {}
+	for i in mini(MAX_SHADOW_LAMPS, wanted.size()):
+		casting[wanted[i][1]] = true
+	for id in _lamps:
+		if id in dead:
+			continue
+		var omni := _lamps[id] as OmniLight3D
+		var want: bool = casting.has(id)
 		if omni.shadow_enabled != want:
 			omni.shadow_enabled = want
 			changed += 1
