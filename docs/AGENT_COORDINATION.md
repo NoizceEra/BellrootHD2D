@@ -1880,14 +1880,6 @@ directions and tells the source; accept re-validates the filter.
 New test/world_meet_antigrief 4/4; server 472/0/2skip, selftest
 650/0, m32 social UI smoke PASS. Next MP: mail per-sender cap;
 commission client panel; two-browser/schemas owed.
-
-## Placement claim 2026-12-21 05:22 MST (ember/placement-thin-rooms-b11-20261221)
-Thin-room batch 11: Cloudgrove art-kit rooms audit tier
-(lapis_hearth/sage_house thinnest + next thinnest not in thin
-PLAN), +2 second-instance area props each, no new bytes.
-Files: thin_room_interior_props, thin-room smoke/shot,
-coordination. Assets lodge b3 / QA smoke-exit / story w54
-untouched.
 ## QA claim/result 2026-12-21 (ember/qa-smoke-exit-contract-20261221)
 Print-only smoke audit (retro rule) + systems denominator proposal.
 Files: tools/smoke_exit_contract_smoke.gd (new), 7 atlas smokes,
@@ -1957,50 +1949,33 @@ wall vane. Smoke lodge_b3 475/0. +2 draws/room streamed, no
 lights. Next interior slice: next thin region / second pass;
 do not re-dress these lodges' claimed spots without checking
 PLAN.
-Placement 2026-12-21 result: thin-room batch 11 — Cloudgrove
-art-kit six +2 second-instance props each (12, no new bytes):
-lapis_hearth storm-curtain laundry line + supper tea trolley,
-sage_house kitefen silk rack + second moonreed loom,
-forgotten_citadel cloud anchor rock NW + driftglass shard
-cabinet east (wardens hold south flanks),
-windwright_exchange route board + kite silk stock,
-wind_festival bunting + festival sash stand,
-celestial_harbor sky lantern post + mooring rope spool rack.
-Audit correction: lapis/sage are 5 furnish GLBs, not thinnest
-(forgotten 3, exchange 4). Smoke thin_room 3518/0, selftest
-650/0/0 SCRIPT ERROR. Thin PLAN 64/128. Inside stays 83/83.
-Next interior slice: remaining Cloudgrove art-kit nine
-(aerie_commons/hanging_gardens/skyroot_archive/convocation/
-forbidden_library 5 each, proving 7, eternal_palace/
-royal_aerie 8, grandmaster 12) — same south-flank pattern
-where free, verify IN layouts first.
-## MP claim 2026-12-21 (ember/multiplayer-mail-sender-cap-20261221)
-Mail per-sender cap: one sender must not fill a recipient's
-20-slot inbox. Files: multiplayer/server social/mail modules +
-tests, coordination. Client/assets/story/QA untouched.
-MP result: mail per-sender unread cap MAX_UNREAD_PER_SENDER=5
-(one account could fill all 20 inbox slots in ~34s and lock out
-everyone for 14 days). Reading frees the sender's slot; cap is
-per account (alt characters share it), checked before the total
-cap and swallowed silently like mute/block so senders cannot
-probe read state or inbox fullness. Enforced in both stores:
-memory letters carry internal sender; repository counts unread
-by sender inside the advisory-locked insert ("sender_cap"
-sentinel). Server tests + selftest 650/0. Next MP: commission
-client panel (world_presence.gd, HUD #543 merged); two-browser/
-schemas 012-015 prod still owed. Multi ~76% merged-not-live.
-## Story claim 2026-12-21 05:31 MST (ember/story-wave55-opensky33-core16-20261221)
-Wave 55: open-sky thirty-third (+3 plains/+4 windgrass home-side
-next offset, 288->297, none repeats thirty-second door, targets
-once) + core/keepers sixteenth asks (8, Items quests 230->238,
-chain-gated on each giver's fifteenth from wave 53), journal/chain
-1219->1228. Files: scripts/ch5_open_sky_neighbours.gd,
-scripts/items.gd, scripts/journal_waymarks.gd, scripts/tests.gd,
-chain/journal/prior-wave smokes, new wave55 smoke. Placement
-thin-rooms-b11, assets/QA/MP untouched.
-Story wave 55 result: open-sky thirty-third 288->297 (+3 plains/
-+4 windgrass), core/keepers sixteenth 8 (Items 230->238),
-journal/chain 1219->1228. Smokes wave55 1022/0, chain 54415/0
-errands=1228, journal 13570/0, regressions 27/30/33-54 green,
-selftest 652 PASS failures 0. Next story slice: wave 56 open-sky
-thirty-fourth (+1 plains/+1 windgrass) + hinterland seventeenth.
+## Ember assets claim 2026-12-21 (ember/foundry-lebellia-civic-b5-20261221)
+Interior queue: lebellia_civic_interiors_b5 — 12 NEW props, 2 each
+in lebellia_court, lebellia_exchangehall, lebellia_foundry,
+lebellia_conservatory, lebellia_embassyhall, lebellia_freighthall
+(north side-wall segments x=+-5.15, z=-3.3, yaw +-PI/2, scale
+0.75; conservatory nudged to north corners x=+-4.95, z=-3.95,
+scale 0.62 to clear garden furniture), each distinct by keeper
+(Alderwick/Cassia/Opal/Primrose/Hazel/Cinnabar); distinct from
+civic b2/b3, thin-room north pair and code furniture.
+Files: tools/build_lebellia_civic_interiors_b5.py,
+art/models/lebellia_civic_interiors_b5/,
+scripts/lebellia_civic_b5_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement thin-rooms-b11 (Cloudgrove) + story wave55
+untouched.
+## Ember assets claim 2026-12-21 (ember/foundry-lebellia-civic-b5-20261221)
+Interior queue: lebellia_civic_interiors_b5 — 12 NEW props, 2 each
+in lebellia_court, lebellia_exchangehall, lebellia_foundry,
+lebellia_conservatory, lebellia_embassyhall, lebellia_freighthall
+(north side-wall segments x=+-5.15, z=-3.3, yaw +-PI/2, scale
+0.75; conservatory nudged to north corners x=+-4.95, z=-3.95,
+scale 0.62 to clear garden furniture), each distinct by keeper
+(Alderwick/Cassia/Opal/Primrose/Hazel/Cinnabar); distinct from
+civic b2/b3, thin-room north pair and code furniture.
+Files: tools/build_lebellia_civic_interiors_b5.py,
+art/models/lebellia_civic_interiors_b5/,
+scripts/lebellia_civic_b5_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement thin-rooms-b11 (Cloudgrove) + story wave55
+untouched.
