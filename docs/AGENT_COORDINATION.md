@@ -2173,3 +2173,14 @@ regressions 27/30/33-56 green, selftest 654 PASS failures 0.
 Next story slice: wave 58 open-sky thirty-sixth (+3 plains/
 +3 windgrass, 315->324) + hinterland eighteenth (153->162,
 second visits to tenth-ask doors), journal/chain 1255->1273.
+
+## MP claim 2026-12-21 (ember/multiplayer-social-decline-rest-20261221)
+Friend + guild invite decline rest: last invite surfaces without
+decline protection (party/meet/trade/duel/commission already rest).
+Declining a pending friend request rests that direction 24h;
+declining a guild invite rests that guild->account 24h (officer
+rotation cannot bypass). In-memory bounded maps, no schema.
+Files: multiplayer/server/world_social_repository.js,
+world_repository.js (clock pass-through), new server test,
+scripts/world_presence.gd error strings, coordination.
+Assets/story/placement/QA untouched.
