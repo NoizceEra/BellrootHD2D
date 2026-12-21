@@ -3730,3 +3730,36 @@ none outdoors. Ledger: kit GLBs 1133->1145, total
 39434->39226B / 779->775 tris. Next interior slice:
 remaining 7-tier pair (netmender/reedwatch_house/smithy/
 throne), after b11 (#662) lands.
+
+## MP claim 2026-12-21 (ember/multiplayer-offline-report-handle-20261221)
+Offline report-by-handle (queued by sentinel leash-prune #664
+result): chat_report resolves online peers only, so an offender
+who logs off before being reported is unreportable (mail_report
+already covers offline senders). Add handle-based fallback:
+client sends target handle when no online peer id, server async
+branch resolves via directory.mailTarget, same shared report
+store/dedupe/rate cap, generic refusal for self/nonexistent/
+guest (no existence oracle). Files: multiplayer/server/
+world_social.js (+ wiring), scripts/world_presence.gd client
+fallback, server tests, coordination. Assets/story/placement/
+QA untouched.
+MP result: offline report-by-handle landed. chat_report with no
+resolving online peer falls back to msg.handle via the mail
+directory (repository.social injected into world_social; existing
+character handles only, guest offenders stay unreportable), same
+shared store/dedupe/rate cap keyed acct:<uuid> (dedupes vs online
++ mail reports), context attaches by account so recent
+world/audience-gated lines survive logoff, canonical handle stored,
+ack echoes only client input. Self/nonexistent/guest/malformed/
+bad-reason/no-directory/DB-failure all one generic invalid_report;
+1s per-peer lookup spacing bounds probing, refusals spend no
+budget; online same-name guest/other-account makes the handle
+ambiguous (generic refusal, no misattribution), resolved account
+online files as the online peer; reporter leaving mid-lookup files
+nothing. Client /report always sends handle (+target_id when
+resolved) via _report_packet; invalid_report notice updated.
+Server 524/0/2skip (9 new world_chat_report_offline), mail smoke
+62/0, selftest 660/0/0 SCRIPT ERROR. Multi ~80% merged-not-live
+(no deploy; Render Dec 18 build, schemas 012-015 + two-browser
+still owed). Next: two-browser post-[deploy]; player-menu report
+entry (needs reason picker).
