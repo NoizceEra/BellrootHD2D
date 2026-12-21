@@ -16,6 +16,7 @@ const BellMarker := preload("res://scripts/world_bell_marker.gd")
 const HOSTED_TIMEOUT := 90.0
 ## Proximity emotes (server allowlist in world_social.js EMOTES; keep in sync).
 const EMOTE_COMMANDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
+const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes"
 ## Baked production world endpoint (free Render service bellroot-coop-alpha).
 ## Override per launch with --world-url=<wss://...> or BELLROOT_WORLD_URL;
 ## --world-url=off (or env "off") disables shared presence entirely.
@@ -111,6 +112,11 @@ var home_previous_pause:=false
 
 func home_active()->bool:
 	return is_instance_valid(home_ui)
+
+## True while the player is typing in the shared chat dock. Movement
+## polling must ignore WASD/arrows then, or chatting walks the frog.
+func chat_typing()->bool:
+	return is_instance_valid(chat_ui) and chat_ui.entry != null and chat_ui.entry.has_focus()
 
 func _close_home()->void:
 	housing_pending=false
@@ -733,6 +739,9 @@ static func guild_event_matches(ev: Dictionary, query: String) -> bool:
 	return false
 
 func _submit_chat(channel: String, message: String) -> void:
+	if message in ["/help", "/commands"]:
+		chat_ui.show_notice(COMMANDS_NOTICE)
+		return
 	if message == "/field":
 		if living_enabled:
 			_attach_living()
@@ -1217,6 +1226,10 @@ func _submit_chat(channel: String, message: String) -> void:
 				return
 			_send({"type":"emote","emote":emote_word,"target_id":target_id})
 		return
+	if message.begins_with("/"):
+		# Unknown command: say so locally instead of broadcasting it.
+		chat_ui.show_notice("Unknown command \"%s\" — type /help for the command list" % message.split(" ")[0])
+		return
 	_send({"type":"chat","channel":channel,"text":message})
 
 func _refresh_social_status() -> void:
@@ -1443,7 +1456,7 @@ func _attach_chat() -> void:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
 	_refresh_social_status()
-	chat_ui.show_notice("Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes")
+	chat_ui.show_notice(COMMANDS_NOTICE)
 
 func _warn(msg: String) -> void:
 	if game != null and game.hud != null:

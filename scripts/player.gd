@@ -308,7 +308,7 @@ func _physics_process(delta: float) -> void:
 		hp = minf(max_hp, hp + max_hp * 0.05 * delta)
 	var input := forced_input
 	var stick := Vector2.ZERO
-	if input == Vector2.ZERO and not game.input_locked():
+	if input == Vector2.ZERO and not game.input_locked() and not game.chat_typing():
 		var x := float(_held(KEY_D, KEY_RIGHT)) - float(_held(KEY_A, KEY_LEFT))
 		var y := float(_held(KEY_S, KEY_DOWN)) - float(_held(KEY_W, KEY_UP))
 		input = Vector2(x, y)

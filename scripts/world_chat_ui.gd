@@ -251,6 +251,15 @@ func set_mail_unread(count: int) -> void:
 func show_panel()->void:
 	if not panel.visible:_toggle()
 
+# Esc while typing leaves chat (classic MMORPG habit) instead of
+# opening the pause menu. _input runs before GUI focus handling, so
+# the focused entry cannot swallow it; unfocused Esc is untouched.
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+		if entry != null and entry.has_focus():
+			entry.release_focus()
+			get_viewport().set_input_as_handled()
+
 # Enter opens chat and focuses the entry (classic MMORPG habit). Runs
 # after GUI input, so Enter on a focused button or text field (name
 # entry, dialog Continue) is already consumed and never reaches here.
