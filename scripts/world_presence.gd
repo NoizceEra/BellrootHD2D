@@ -1970,6 +1970,8 @@ func _receive(data: Dictionary) -> void:
 				var label := "Harmony Bell" if source == "chimecross_harmony_bell" else ("Sky Warden" if source == "sky_warden" else ("Underroot Vault" if source == "underroot_vault" else "Grove Sentinel"))
 				if source.begins_with("exploration:"):
 					label="Discovered "+str(data.get("name","a new place"))
+					if bool(data.get("shared", false)):
+						label+=" (shared by "+str(data.get("discovered_by","a party member"))+")"
 				elif source not in ["chimecross_harmony_bell","sky_warden","underroot_vault","grove_sentinel"]:
 					label=source.replace("_"," ").capitalize()
 				chat_ui.show_notice("%s: +%d XP, +%d Bells%s" % [label, int(earned.get("xp", 0)), int(earned.get("coins", 0)), ", +1 Sentinel Leaf" if int(earned.get("sentinel_leaf", 0)) > 0 else ""])
