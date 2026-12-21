@@ -2849,3 +2849,31 @@ server 507/0/2skip, mail smoke 60/0, selftest 656/0/0 SCRIPT
 ERROR. Multi ~78% merged-not-live. Next MP: two-browser
 post-[deploy]; schemas 012-015 prod still owed (no deploy this
 slice).
+175562 + multimesh 79540, tufts 20800). Ceilings actual
++306: roots 428834->312834, orchard 334018->298462,
+fogwood 151746->132118. Smoke
+vertex_color 512/0 exact tri locks, selftest 656/0/0
+SCRIPT ERROR. Next QA: village world-root prim profile
+(joined-cell contents / flora patch cells), village Lite
+prims 251996 vs 180k; QA lite-join still unmerged.
+
+## Placement claim 2026-12-21 (ember/placement-lebellia-festival-join-20261221)
+Perf slice (interiors alternate done #619): Lebellia festival
+seasons (4x 22 prims) + windwright caravan (29 prims) are raw
+multi-node GLB instances, range-0, shadow-on, excluded from the
+streamed join (JOIN_EXCLUDE). Join via merged_prop_mesh like
+region_vistas _scenic_model: named holder + merged child,
+58+6 range cull, shadow off, raw fallback. Files:
+scripts/lebellia.gd, new tools/lebellia_festival_join_smoke.gd,
+shot, coordination. QA lite-join/scatter, story w60, MP,
+assets untouched.
+Placement result: festival seasons + caravan joined via
+merged_prop_mesh in lebellia.gd _joined_model (named holder,
+58+6 range, shadow off, raw fallback); each model 22/29 prims
+-> 1 surface, visible season + caravan ~51 draws -> 2 plus
+shadow draws gone. Smoke lebellia_festival_join 30/0,
+lebellia 50/0, streamed_join 0 (lebellia meshes 1160 <= 1277,
+range0 189), selftest 656 PASS failures 0, 0 SCRIPT ERROR.
+Next placement: interiors alternate (thin PLAN2 next grouping
+guild/academy trio; assets b7 in flight — check claims), then
+CloudgroveBatch cell recentre/range-cull perf.

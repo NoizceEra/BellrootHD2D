@@ -12,6 +12,7 @@ const Willow:=preload("res://scripts/willowmere.gd")
 const Story:=preload("res://scripts/lebellia_story.gd")
 const Festival:=preload("res://scripts/capital_festival.gd")
 const Dressing:=preload("res://scripts/lebellia_dressing.gd")
+const StaticBatch:=preload("res://scripts/static_batch.gd")
 const WILLOW_GATE:=Vector3(-97,0,-60)
 static var cached:Dictionary={}
 static func layout()->Dictionary:
@@ -156,6 +157,39 @@ static func decorate_season(world:Node,season:String)->void:
 	for child in display.get_children():
 		child.visible=child.name==season
 
+## Festival seasons (22 prims each) and the parked caravan (29
+## prims) were raw multi-node GLB instances: range-0, shadow-on,
+## and excluded from the streamed join (JOIN_EXCLUDE), so the
+## visible season + caravan cost ~51 main-pass draws plus shadow
+## draws whenever Lebellia streamed. Join each into one surface
+## per material like region_vistas _scenic_model, cull at the
+## streamed-scenery radius, skip the shadow pass (2 m props).
+## The named holder keeps decorate_season's visibility toggle and
+## the smoke contract; scenes the join refuses keep authored
+## nodes but still get the cull + shadow-off.
+static func _joined_model(path:String,node_name:String)->Node3D:
+	var scene:PackedScene=load(path)
+	if scene==null:return null
+	var holder:=Node3D.new()
+	holder.name=node_name
+	var merged:=StaticBatch.merged_prop_mesh(scene)
+	if merged!=null:
+		var mi:=MeshInstance3D.new()
+		mi.mesh=merged
+		mi.visibility_range_end=58.0
+		mi.visibility_range_end_margin=6.0
+		mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		holder.add_child(mi)
+		return holder
+	var model:Node3D=scene.instantiate()
+	for node in model.find_children("*","GeometryInstance3D",true,false):
+		var gi:=node as GeometryInstance3D
+		gi.visibility_range_end=58.0
+		gi.visibility_range_end_margin=6.0
+		gi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(model)
+	return holder
+
 static func _festival_models(world:Node)->void:
 	var display:=Node3D.new()
 	display.name="LebelliaFestival"
@@ -164,18 +198,14 @@ static func _festival_models(world:Node)->void:
 	var seasons:=["Seedwake","Highbough","Harvestsong","Stillwater"]
 	var season:String=seasons[posmod(int(floor((Time.get_unix_time_from_system()-345600.0)/604800.0)),4)]
 	for name in seasons:
-		var model:PackedScene=load("res://art/living_world/models/season_"+name.to_lower()+".glb")
-		if model==null:continue
-		var node:Node3D=model.instantiate()
-		node.name=name
+		var node:=_joined_model("res://art/living_world/models/season_"+name.to_lower()+".glb",name)
+		if node==null:continue
 		node.visible=name==season
 		display.add_child(node)
-	var caravan:PackedScene=load("res://art/living_world/models/windwright_caravan.glb")
+	var caravan:=_joined_model("res://art/living_world/models/windwright_caravan.glb","LebelliaParkedCaravan")
 	if caravan!=null:
-		var node:Node3D=caravan.instantiate()
-		node.position=at(-12,31)
-		node.name="LebelliaParkedCaravan"
-		world.add_child(node)
+		caravan.position=at(-12,31)
+		world.add_child(caravan)
 
 static func build_steps(world:Node)->Array[Callable]:
 	var data:=layout()
