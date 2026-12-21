@@ -3101,3 +3101,11 @@ Next story slice: wave 63 open-sky forty-first
 twentieth (Items quests 262->270, chain-gated on each
 giver's nineteenth from wave 61), journal/chain
 1327->1336.
+## MP claim 2026-12-21 (ember/multiplayer-whisper-report-20261221)
+Whisper report context (audit-ranked next after #633):
+delivered whispers retained in the shared context ring
+with audience=[recipient] only, so only the recipient's
+report attaches them; filtered (mute/block) whispers
+never retained, sender/third-party reports get nothing.
+Files: multiplayer/server/world_social.js, report-context
+tests, coordination. Story/assets/placement/QA untouched.
