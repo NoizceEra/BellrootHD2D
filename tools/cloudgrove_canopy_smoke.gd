@@ -30,7 +30,21 @@ func _run() -> void:
 	if rays < 10 or not _rays(lite_world) == 0:
 		fails += 1
 		print("rays ", rays)
-	print("CANOPY checks=6 failures=", fails, " instances=", full.instances, " lite=", lite.instances, " rays=", rays)
+	# QA 2026-12-21: canopy batches recentred + range-culled (patch
+	# convention); none may sit unculled at the origin.
+	var batches := 0
+	for m in world.find_children("Canopy_*", "MultiMeshInstance3D", true, false):
+		batches += 1
+		if m.visibility_range_end < 58.0 or m.visibility_range_end_margin != 6.0:
+			fails += 1
+			print("canopy batch unculled ", m.name, " end=", m.visibility_range_end)
+		if m.position == Vector3.ZERO:
+			fails += 1
+			print("canopy batch at origin ", m.name)
+	if batches < 10:
+		fails += 1
+		print("canopy batches ", batches)
+	print("CANOPY checks=7 failures=", fails, " instances=", full.instances, " lite=", lite.instances, " rays=", rays, " batches=", batches)
 	quit(1 if fails > 0 else 0)
 func _rays(n: Node) -> int:
 	var c := 0

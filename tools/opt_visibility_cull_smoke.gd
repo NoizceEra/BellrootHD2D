@@ -227,6 +227,31 @@ func _init() -> void:
 			check(m.visibility_range_end_margin == 6.0, "cloudgrove life margin " + str(m.name))
 			check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "cloudgrove life shadow off " + str(m.name))
 	check(cg_clusters >= 10, "cloudgrove life clusters built: %d" % cg_clusters)
+	# QA 2026-12-21: the last three unculled sites (known-red through
+	# waves 44B-47B) — willowmere storybook batches on CENTRE,
+	# cloudgrove IslandRoots recentred on centroid. Canopy batches
+	# are covered by cloudgrove_canopy_smoke + the pipeline lock.
+	var sb_host := Node3D.new()
+	root.add_child(sb_host)
+	preload("res://scripts/willowmere_storybook.gd").decorate(sb_host, false)
+	var sb_batches := 0
+	for m in sb_host.find_children("*", "MultiMeshInstance3D", true, false):
+		sb_batches += 1
+		check(m.position.is_equal_approx(Vector3(-100, 0, -75)), "storybook batch on centre")
+		check(m.visibility_range_end == 84.0, "storybook batch culled")
+		check(m.visibility_range_end_margin == 6.0, "storybook batch margin")
+		check(m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "storybook shadow off")
+	check(sb_batches == 5, "storybook batches built: %d" % sb_batches)
+	var roots_host := Node3D.new()
+	root.add_child(roots_host)
+	preload("res://scripts/cloudgrove_shape.gd").roots(roots_host, Vector3(30, 0, -170), StandardMaterial3D.new())
+	var island_roots := roots_host.get_node_or_null("IslandRoots") as MultiMeshInstance3D
+	check(island_roots != null, "island roots built")
+	if island_roots != null:
+		check(island_roots.visibility_range_end >= 58.0, "island roots culled: %.0f" % island_roots.visibility_range_end)
+		check(island_roots.visibility_range_end_margin == 6.0, "island roots margin")
+		check(island_roots.position != Vector3.ZERO and island_roots.position.y < 0.0, "island roots recentred off origin, below islands: %s" % island_roots.position)
+		check(island_roots.multimesh.instance_count > 0, "island roots instances: %d" % island_roots.multimesh.instance_count)
 	# Pipeline lock: EVERY MultiMeshInstance3D creation site in scripts/
 	# must set visibility_range_end within the following 20 lines, so a
 	# new unculled (shadow or not) batch cannot silently regress this.

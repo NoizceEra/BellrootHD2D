@@ -442,15 +442,31 @@ static func roots(world: Node, centre: Vector3, mat: Material) -> void:
 			var h := 2.6 + core * 6.5 + rng.randf_range(0.0, 2.0)
 			var w := rng.randf_range(1.5, 2.6) * (0.7 + core * 0.7)
 			spots.append(Transform3D(Basis().scaled(Vector3(w, h, w)), centre + Vector3(p.x, -1.0 - h * 0.5, p.y)))
+	# Draw-call ratchet (QA 2026-12-21): IslandRoots sat at the origin
+	# with no range cull (shadow-casting) and drew from anywhere.
+	# Recentring on the batch centroid + 58 m/spread cull (patch
+	# convention) keeps every root's world transform identical.
+	var centroid := Vector3.ZERO
+	for t in spots:
+		centroid += (t as Transform3D).origin
+	centroid /= maxf(1.0, float(spots.size()))
+	var spread := 0.0
+	for t in spots:
+		spread = maxf(spread, Vector2(t.origin.x - centroid.x, t.origin.z - centroid.z).length())
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = cone
 	many.instance_count = spots.size()
 	for i in spots.size():
-		many.set_instance_transform(i, spots[i])
+		var t: Transform3D = spots[i]
+		t.origin -= centroid
+		many.set_instance_transform(i, t)
 	var node := MultiMeshInstance3D.new()
 	node.name = "IslandRoots"
+	node.position = centroid
 	node.multimesh = many
+	node.visibility_range_end = 58.0 + ceilf(spread)
+	node.visibility_range_end_margin = 6.0
 	world.add_child(node)
 
 ## Slides every small prop that stands on a cut cell inward onto the nearest land. Run once, after all scenery is built.
