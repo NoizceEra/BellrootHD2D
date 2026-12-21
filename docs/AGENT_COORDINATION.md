@@ -4135,3 +4135,20 @@ opt_visibility_cull 1392/0, selftest 664 PASS failures 0,
 (animation noise), 2.5D unchanged. Next QA: joined-cell member
 diet (village 369719 vs 350k budget) / village south-band
 runtime cull anomaly / Perf-QA recount.
+
+
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b20-20261221)
+Thin-room batch 20, interiors alternate (queued by vigil/fen
+join #671): PLAN2 second pass on Cloudgrove art-kit five
+(cloudgrove_hanging_gardens/skyroot_archive/convocation/
+forbidden_library/proving) +2 second-instance area props
+each (10, no new bytes) via PLAN2 in
+thin_room_interior_props.gd (PLAN2 36->41 rooms). PLAN pairs
+hug south entry flanks, IN furnish north band + benches, so
+PLAN2 takes free side-wall mid segments; spots/entry/camera
+clear, props join into the room surface (#654) so no net
+draw rise. Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b13 netmender/reedwatch, story wave66,
+QA/MP untouched.
