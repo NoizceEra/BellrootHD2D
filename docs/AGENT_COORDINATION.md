@@ -3699,3 +3699,14 @@ ceilings at village/roots/fogwood is drift from waves since
 inside ceilings. 2.5D unchanged (range only, camera/sprites
 untouched). Next QA: desktop joined-cell prim diet (village
 377419 vs 350k) or Lite draw drift hunt (+3-4 since #657).
+
+## Assets claim 2026-12-21 (ember/foundry-driftglass-moonweave-b12-20261221)
+Next interior slice queued by amber/dewdrift b11 (#662, in
+flight, untouched): remaining 7-tier pair driftglass +
+moonweave_reading, 6 keeper-trade props each (12 props),
+following b10/b11 pattern. Files: new
+tools/build_driftglass_moonweave_interiors_b12.py,
+art/models/driftglass_moonweave_interiors_b12/,
+scripts/driftglass_moonweave_b12_interior_props.gd, one hook
+line in scripts/interiors.gd, placement smoke/rooms shot,
+kit doc, ledger. Placement/QA/story/MP lanes untouched.
