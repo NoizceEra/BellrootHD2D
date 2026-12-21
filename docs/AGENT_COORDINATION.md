@@ -2002,7 +2002,7 @@ Story wave 55 result: open-sky thirty-third 288->297 (+3 plains/
 +4 windgrass), core/keepers sixteenth 8 (Items 230->238),
 journal/chain 1219->1228. Smokes wave55 1022/0, chain 54415/0
 errands=1228, journal 13570/0, regressions 27/30/33-54 green,
-selftest 652 PASS failures 0. Next story slice: wave 56 open-sky
+selftest 654 PASS failures 0. Next story slice: wave 56 open-sky
 thirty-fourth (+1 plains/+1 windgrass) + hinterland seventeenth.
 ## Ember assets claim 2026-12-21 (ember/foundry-lebellia-civic-b5-20261221)
 Interior queue: lebellia_civic_interiors_b5 — 12 NEW props, 2 each
@@ -2110,7 +2110,7 @@ Story wave 56 result: open-sky thirty-fourth 297->306 (+1 plains/
 +1 windgrass), hinterland seventeenth 144->153 (second visits
 to ninth-ask doors), journal/chain 1228->1246. Smokes wave56
 1653/0, chain 55209/0 errands=1246, journal 13768/0,
-regressions 27/30/33-55 green, selftest 652 PASS failures 0.
+regressions 27/30/33-55 green, selftest 654 PASS failures 0.
 Next story slice: wave 57 open-sky thirty-fifth (+2 plains/
 +2 windgrass) + core/keepers seventeenth.
 ## Placement claim 2026-12-21 (ember/placement-thin-rooms-b13-20261221)
@@ -2154,3 +2154,22 @@ mesh 7->5 heads (-33k, orchard under 350k budget), flora
 patch cells 24->12m (draw-ceiling risk), Lite 52m sweep fix
 (assigns flat 52 not min(); raises tight Lite ranges and
 blocks join_kit_landmarks range==58 eligibility).
+## Story claim 2026-12-21 06:31 MST (ember/story-wave57-opensky35-core17-20261221)
+Wave 57: open-sky thirty-fifth (+2 plains/+2 windgrass home-side
+next offset, 306->315, none repeats thirty-fourth door, targets
+once) + core/keepers seventeenth asks (Items quests 238->246,
+chain-gated on each giver's sixteenth from wave 55),
+journal/chain 1246->1255 (core Items quests are Story-tab,
+outside journal ledger; journal grows by 9 open-sky).
+Files: scripts/ch5_open_sky_neighbours.gd, scripts/items.gd,
+scripts/tests.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave57 smoke.
+Assets/QA/MP/placement untouched.
+Story wave 57 result: open-sky thirty-fifth 306->315 (+2 plains/
++2 windgrass), core/keepers seventeenth (Items quests
+238->246), journal/chain 1246->1255. Smokes wave57 1040/0,
+chain 55604/0 errands=1255, journal 13867/0,
+regressions 27/30/33-56 green, selftest 654 PASS failures 0.
+Next story slice: wave 58 open-sky thirty-sixth (+3 plains/
++3 windgrass, 315->324) + hinterland eighteenth (153->162,
+second visits to tenth-ask doors), journal/chain 1255->1273.
