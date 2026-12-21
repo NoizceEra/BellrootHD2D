@@ -1974,3 +1974,7 @@ Next interior slice: remaining Cloudgrove art-kit nine
 forbidden_library 5 each, proving 7, eternal_palace/
 royal_aerie 8, grandmaster 12) — same south-flank pattern
 where free, verify IN layouts first.
+## MP claim 2026-12-21 (ember/multiplayer-mail-sender-cap-20261221)
+Mail per-sender cap: one sender must not fill a recipient's
+20-slot inbox. Files: multiplayer/server social/mail modules +
+tests, coordination. Client/assets/story/QA untouched.
