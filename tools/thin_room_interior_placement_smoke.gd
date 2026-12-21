@@ -9,7 +9,10 @@ extends SceneTree
 ## guildhall/archive + guild + bellkeeper_cottage + sunleaf_tailor,
 ## batch 9 reeve + five bark caverns (seedroot_burrow/
 ## starweft_crypt/shellsong_grotto/bramble_archive/wickbun_nest),
-## each gain +2 second-instance area props (102, no
+## batch 10 remaining bark four (starweft_orrery/starpip_nest/
+## shellsong_cistern/inknewt_nest) + academy trio
+## (cloudgrove_academy/laboratory/scriptorium),
+## each gain +2 second-instance area props (116, no
 ## new kit). Footprints (manifest size, yaw, scale) inside the
 ## 12x9 room and clear of entry corridor, entry/rest/inspect/
 ## chest/gather spots, root exits, and smithy forge/anvil/table.
@@ -45,7 +48,7 @@ func _initialize() -> void:
 			continue
 		for p in JSON.parse_string(f.get_as_text()).get("props", []):
 			sizes[kit + "/" + p.id] = Vector2(p.size_m[0], p.size_m[2])
-	check(Props.PLAN.size() == 51, "plan covers 51 thin rooms (%d)" % Props.PLAN.size())
+	check(Props.PLAN.size() == 58, "plan covers 58 thin rooms (%d)" % Props.PLAN.size())
 	var total := 0
 	for room in Props.PLAN:
 		check(Rooms.LIST.has(room), room + " is a real room")
@@ -54,7 +57,16 @@ func _initialize() -> void:
 			total += 1
 			_check_row(room, row, sizes)
 		_check_build(room)
-	check(total == 102, "102 second-instance props (%d)" % total)
+	check(total == 116, "116 second-instance props (%d)" % total)
+	# Bark rooms return early in Interiors._room, before the shared
+	# prop builds: lock the thin build inside that branch or the
+	# nine bark rooms' props silently never spawn (batch 9 gap).
+	var src := FileAccess.get_file_as_string("res://scripts/interiors.gd")
+	var bark_at := src.find("if Bark.ROOMS.has(id):")
+	var thin_at := src.find("thin_room_interior_props.gd\").build(world,id,c)", bark_at)
+	var return_at := src.find("\t\treturn", bark_at)
+	check(bark_at >= 0 and thin_at > bark_at and return_at > thin_at,
+		"thin props wired into bark early-return branch")
 	print("thin room interior placement smoke: %d checks, failures: %d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -142,8 +154,11 @@ func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
 		"bellkeeper_cottage": [Vector2(-4.6, 3.4), Vector2(-2.5, 3.2), Vector2(3.0, 3.3), Vector2(-5.1, 0.7), Vector2(5.1, 0.9), Vector2(-4.6, -3.0)],
 		"sunleaf_tailor": [Vector2(0, -3.95), Vector2(0, 0.3), Vector2(5.15, 0.9), Vector2(-5.1, 0.3), Vector2(-5.15, 2.55), Vector2(-3.9, -1.8), Vector2(3.9, -1.8)],
 		"reeve": [Vector2(0, -0.2), Vector2(-5.2, 0.2), Vector2(5.2, -0.4), Vector2(-3.6, 3.4), Vector2(3.9, 3.1), Vector2(-4.6, -3.0), Vector2(2.8, -1.2)],
+		"cloudgrove_academy": [Vector2(0, -2.5), Vector2(-2.6, -0.4), Vector2(2.6, -0.4), Vector2(-2.6, 1.5), Vector2(2.6, 1.5), Vector2(4.3, -2.6), Vector2(-4.5, -2.8), Vector2(4.7, -0.6), Vector2(4.65, 0.6), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-2.2, -3.2), Vector2(2.2, -3.2)],
+		"cloudgrove_laboratory": [Vector2(-3.8, -2.6), Vector2(3.8, -2.6), Vector2(0, -3.1), Vector2(-4.8, 1.8), Vector2(4.8, 1.8), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-1.9, -3.2), Vector2(1.9, -3.2)],
+		"cloudgrove_scriptorium": [Vector2(-3.5, -3.4), Vector2(3.5, -3.4), Vector2(-2.8, -0.8), Vector2(2.8, -0.8), Vector2(-2.8, 1.5), Vector2(2.8, 1.5), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-1.35, -3.2), Vector2(1.35, -3.2)],
 	}
-	if room in ["seedroot_burrow", "starweft_crypt", "shellsong_grotto", "bramble_archive", "wickbun_nest"]:
+	if room in ["seedroot_burrow", "starweft_crypt", "shellsong_grotto", "bramble_archive", "wickbun_nest", "starweft_orrery", "starpip_nest", "shellsong_cistern", "inknewt_nest"]:
 		for fixed in [Vector2(0, -3.0), Vector2(-1.85, 1.0), Vector2(1.85, 1.0), Vector2(-3.7, 2.8), Vector2(3.7, 2.8), Vector2(-2.6, -1.6), Vector2(2.6, -1.6)]:
 			check(not _contains(at, half, fixed),
 				"%s in %s clear of bark fixed %s" % [key, room, str(fixed)])
