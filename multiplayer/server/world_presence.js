@@ -46,6 +46,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  if(underrootCandidate!==null&&typeof underrootCandidate.handle!=="function")throw Error("invalid private Underroot candidate");
  const everyone=new Map(); // ws -> peer, every open connection (joined or not)
  const lfgBoard=new Map(); // lfg_v1: one server-wide in-memory board (never persisted)
+ const worldChatHistory=[]; // world chat: one server-wide history across maps/instances
  const transport=createTransport();
  const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const chorlingCooldowns=require("./world_combat_resources").createTacticCooldowns();
@@ -95,7 +96,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
-  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone,lfgBoard});
+  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone,lfgBoard,worldHistory:worldChatHistory});
   inst.progression=createWorldProgression({send:emit,peers,repository});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
