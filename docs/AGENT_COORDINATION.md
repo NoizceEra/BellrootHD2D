@@ -2657,6 +2657,32 @@ thirty-eighth (+2 plains/+1 windgrass, 333->342) +
 hinterland nineteenth (162->171, third visits to
 eleventh-ask doors), journal/chain 1282->1300.
 
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b16-20261221)
+Interiors alternate (queued by #615): thin-room batch 16 second
+pass — hinterland resident six (bramble_cabin, clover_pavilion,
+oldroot_shrine, moonreed_hut, shellsong_vault, tideglass_lodge;
+6-GLB tier audit, perch/zephyr left to assets cloudgrove b6),
++2 second-instance area props each (12, no new bytes) via PLAN2
+in thin_room_interior_props.gd (PLAN2 12->18 rooms). Files:
+scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b6/QA lite-join-cells/story untouched.
+Placement result: thin-room batch 16 second pass — hinterland
+resident six (bramble_cabin kettle stove + boot display,
+clover_pavilion sprout nursery + winnowing tray, oldroot_shrine
+herb rack + pilgrim cloak rack, moonreed_hut reed basket stack
++ bundle sorter, shellsong_vault flood mark pole + shell chime
+curtain, tideglass_lodge tide bell frame + mooring rope stand)
++2 second-instance area props each (12, no new bytes) via PLAN2
+(PLAN 73/146 unchanged, PLAN2 18 rooms/36; streamed with room,
+shared vertex material, shadow off, colliders, resident/grate/
+spots/camera clear, 2.5D walls/corners only). Smoke thin_room
+5034/0 (incl. PLAN2 clearance vs PLAN pairs), selftest 656/0/0
+SCRIPT ERROR, ratchet holds (smoke files 652). Inside 83/83,
+Placed 100%. Interior audit: 73 PLAN rooms + 18 second-pass;
+next 6-GLB groupings perch/zephyr/guild + academy trio (perch/
+zephyr assets b6 in flight), then Lebellia b4 trio + lodge_marsh.
+Next placement: perf slice (interiors alternate done).
 ## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b6-20261221)
 Interior queue: cloudgrove_interiors_b6 — 12 NEW props, 6 each
 in perch (The Perch Inn, Cirro) and zephyr (Zephyr Observatory,
