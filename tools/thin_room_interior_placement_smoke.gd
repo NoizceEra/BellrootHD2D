@@ -20,7 +20,10 @@ extends SceneTree
 ## art-kit three (eternal_palace/royal_aerie/grandmaster),
 ## batch 14 second pass (PLAN2) on the 5-GLB tier six
 ## (smithy/throne/netmender/cloudbell/forgotten_citadel/
-## dewdrift, +12), each gain +2 second-instance area props (146, no
+## dewdrift, +12), batch 15 second pass on the remaining
+## 5-GLB tier five + kitefen (amber_seedbank/reedwatch_house/
+## driftglass/moonweave_reading/silverwind_herbarium/kitefen,
+## +12), each gain +2 second-instance area props (146, no
 ## new kit). Footprints (manifest size, yaw, scale) inside the
 ## 12x9 room and clear of entry corridor, entry/rest/inspect/
 ## chest/gather spots, root exits, and smithy forge/anvil/table.
@@ -66,7 +69,7 @@ func _initialize() -> void:
 			_check_row(room, row, sizes)
 		_check_build(room)
 	check(total == 146, "146 second-instance props (%d)" % total)
-	check(Props.PLAN2.size() == 6, "plan2 covers 6 second-pass rooms (%d)" % Props.PLAN2.size())
+	check(Props.PLAN2.size() == 12, "plan2 covers 12 second-pass rooms (%d)" % Props.PLAN2.size())
 	var total2 := 0
 	for room in Props.PLAN2:
 		check(Rooms.LIST.has(room), room + " plan2 is a real room")
@@ -78,7 +81,7 @@ func _initialize() -> void:
 			for first in Props.PLAN[room]:
 				check(Vector2(row[2], row[3]).distance_to(Vector2(first[2], first[3])) > 1.6,
 					"%s in %s clear of plan prop %s" % [row[1], room, first[1]])
-	check(total2 == 12, "12 second-pass props (%d)" % total2)
+	check(total2 == 24, "24 second-pass props (%d)" % total2)
 	# Bark rooms return early in Interiors._room, before the shared
 	# prop builds: lock the thin build inside that branch or the
 	# nine bark rooms' props silently never spawn (batch 9 gap).
