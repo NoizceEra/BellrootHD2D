@@ -121,6 +121,8 @@ var dialog_panel: PanelContainer
 var dialog_name: Label
 var dialog_label: Label
 var title_screen: Control
+var title_sound_button: Button
+var pre_mute_volume := 0.7
 var title_center: CenterContainer
 var calling_scroll: ScrollContainer
 var select_panel: Control
@@ -1011,6 +1013,13 @@ func _build_title() -> void:
 		menu.move_child(new_button,continue_button.get_index())
 	if not OS.has_feature("web"):
 		_button(menu, "Quit", func(): get_tree().quit(), 300.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# First screen, first questions: how do I play, and how do I quiet it?
+	# Help/mute used to exist only in-game (H was gated before start).
+	var help_button := _button(menu, "Controls / Help", func(): toggle_help(), 300.0)
+	help_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	title_sound_button = _button(menu, "", func(): toggle_sound(), 300.0)
+	title_sound_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_sync_sound_label()
 	divider(menu)
 	_centre_text(menu, "Ring the bells. Wake the World Tree.", 14, Color("c9b68c"))
 	_build_select()
@@ -1605,6 +1614,8 @@ func escape() -> void:
 		resolve_new_journey(false)
 	elif select_panel.visible:
 		_close_select()
+	elif help_panel.visible:
+		help_panel.visible = false
 	elif title_screen.visible:
 		return
 	elif windows.visible:
@@ -1682,8 +1693,25 @@ func toggle_map() -> void:
 	help_panel.visible = false
 
 func toggle_help() -> void:
+	# Help lives in hud_root, title/select screens are later root children:
+	# raise it or it opens invisibly behind the title card.
+	if help_panel.get_parent() != root:
+		help_panel.reparent(root)
+	root.move_child(help_panel, -1)
 	help_panel.visible = not help_panel.visible
 	_show_map(false)
+
+func _sync_sound_label() -> void:
+	if title_sound_button != null:
+		title_sound_button.text = "Sound: Off" if float(game.options.volume) <= 0.0 else "Sound: On"
+
+func toggle_sound() -> void:
+	if float(game.options.volume) > 0.0:
+		pre_mute_volume = float(game.options.volume)
+		game.set_audio_option("volume", 0.0)
+	else:
+		game.set_audio_option("volume", pre_mute_volume if pre_mute_volume > 0.0 else 0.7)
+	_sync_sound_label()
 
 func show_dialog(who: String, text: String) -> void:
 	dialog_name.text = who

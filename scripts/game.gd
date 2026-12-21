@@ -2362,7 +2362,7 @@ func cast_slot(i: int) -> bool:
 	if a.is_empty():
 		return false
 	if player.cooldowns[i] > 0.0:
-		return false
+		return _deny("%s ready in %.1fs" % [a.name, player.cooldowns[i]])
 	if player.mana < a.cost:
 		return _deny("Not enough %s" % c.resource.to_lower())
 	if a.has("range"):
@@ -3613,6 +3613,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.open_menu("options")
 		elif started and k == KEY_K:
 			hud.toggle_skills()
+		elif k == KEY_H and not started:
+			hud.toggle_help()
 		elif not started or get_tree().paused:
 			return
 		elif k == KEY_I or k == KEY_B:
