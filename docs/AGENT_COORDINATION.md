@@ -3999,3 +3999,14 @@ torus/sphere >1024 prims in built tree). Next QA: VillageTufts
 z-band split + custom_aabb (20800 prims, last empty-AABB;
 draw headroom village 288/289) or joined-cell member diet
 (village still 369719 vs 350k budget).
+## Story claim 2026-12-21 (ember/story-wave66-opensky44-hinterland22-20261221)
+Wave 66: open-sky forty-fourth asks (+2 plains / +3 windgrass
+home-side offsets, 387->396, none repeats forty-third door,
+targets once) + hinterland twenty-second asks (189->198,
+third visits to fourteenth-ask doors, chain-gated on each
+giver's twenty-first from wave 64), journal/chain
+1363->1381. Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
+scripts/tests.gd, chain/journal/prior-wave smokes, new
+wave66 smoke. Assets/QA/MP/placement untouched; no other
+story claim open.
