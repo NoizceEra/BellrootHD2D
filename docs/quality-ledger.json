@@ -4,7 +4,7 @@
   "kit_avg_bytes_max": 42324,
   "kit_avg_tris_max": 841,
   "kit_glb_count_min": 965,
-  "smoke_file_count_min": 629,
+  "smoke_file_count_min": 631,
   "total_glb_count_min": 1575
  },
  "budgets": {
@@ -1183,11 +1183,18 @@
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 629"
   },
   {
-    "date": "2026-12-21",
-    "wave": "QA viscull repair (C04.6 known-red)",
-    "improved": "opt_visibility_cull_smoke known-red since waves 44B-47B repaired at the source, not the test: the last 3 unculled MultiMesh sites of 22 (cloudgrove_canopy batches, cloudgrove_shape IslandRoots shadow-casting, willowmere_storybook 5 batches) sat at the origin drawing from anywhere. All recentred on batch centroid/CENTRE + 58m/spread cull margin 6 (patch convention), world transforms identical, shadow settings unchanged. Smoke extended with runtime asserts for storybook/roots; canopy smoke asserts 16 batches culled/off-origin. Guards opt_visibility 1349/0 (was 3 failures), canopy 7/0 instances 1087, selftest 0 failures, 0 SCRIPT ERROR, ratchet holds. No save-format change, no mystery, no [deploy]. 2.5D: set-dressing batches only, fixed camera untouched.",
-    "lowest_dimension": "draw calls (village lamp invalidation spike ~523-639 vs 400 budget), then MMORPG/systems",
-    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 629, multimesh sites 22/22 culled"
+   "date": "2026-12-21",
+   "wave": "QA viscull repair (C04.6 known-red)",
+   "improved": "opt_visibility_cull_smoke known-red since waves 44B-47B repaired at the source, not the test: the last 3 unculled MultiMesh sites of 22 (cloudgrove_canopy batches, cloudgrove_shape IslandRoots shadow-casting, willowmere_storybook 5 batches) sat at the origin drawing from anywhere. All recentred on batch centroid/CENTRE + 58m/spread cull margin 6 (patch convention), world transforms identical, shadow settings unchanged. Smoke extended with runtime asserts for storybook/roots; canopy smoke asserts 16 batches culled/off-origin. Guards opt_visibility 1349/0 (was 3 failures), canopy 7/0 instances 1087, selftest 0 failures, 0 SCRIPT ERROR, ratchet holds. No save-format change, no mystery, no [deploy]. 2.5D: set-dressing batches only, fixed camera untouched.",
+   "lowest_dimension": "draw calls (village lamp invalidation spike ~523-639 vs 400 budget), then MMORPG/systems",
+   "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 629, multimesh sites 22/22 culled"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "ember/multiplayer-presence-typed-hardening-20261221",
+   "improved": "MP presence payload hardening: mail/guild-events/who/LFG chat branches + 46 feature-gate checks normalize wrong-typed packet fields (client-only); junk-row numbering desync fixed. Smoke floor 630->631, server 451/0/2skip, selftest 0.",
+   "lowest_dimension": "draw calls (village invalidation spike), then MMORPG/systems",
+   "metrics": "965 kit GLBs, 1575 total, colour 0, placement 100%, smoke files 631"
   }
  ],
  "main_at_seed": "cba07ca",

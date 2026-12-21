@@ -1391,3 +1391,23 @@ willowmere_b6+weeping_b7 506/0, draw 410/0, colour audit 941/0.
 Ratchet holds: 941 kit avg 41.6KB/847, 1498 GLBs, smoke floor
 583->586, colour 0, placement 100%.
 Next opt: arrivals painted Basis quality check, orchard/roots census.
+
+## Multiplayer presence payload hardening 2026-12-21 (ember/multiplayer-presence-typed-hardening-20261221)
+Queued Dec 19 cover item done: the chat-side mail / guild-events /
+/who / LFG branches of world_presence._receive (plus guild presence,
+lfg_ack, chat_history) used typed Array/Dictionary assignment and
+int()/bool() on raw packet fields — a corrupt or version-skewed
+packet threw SCRIPT ERRORs and aborted the notice render, starving
+the #475-hardened social panel. Local _rows/_dict_rows/_dict/_flag/
+_num statics mirror world_social_ui; letters/board/players/seekers
+filter to dictionary rows so chat numbering matches the mail_ids /
+guild_event_ids caches (junk-row desync fixed). Feature gate: all 46
+`"x" in data.get("features", [])` checks now go through _feature()
+(rows-normalized; a string features field no longer substring-matches
+and false-enables). Client-only, no protocol/schema/save change;
+well-formed packets render identically. New
+tools/presence_payload_hardening_smoke.gd 30/0; mail/guild-events/
+filter/remind/who/lfg/social smokes green; server 451/0/2skip;
+selftest 0 failures. Smoke floor 630->631.
+Next multiplayer: two-browser post-[deploy]; apply schemas
+012/013/014/015 prod; other-calling commissions design spec.
