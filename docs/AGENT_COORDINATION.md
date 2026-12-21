@@ -2257,3 +2257,27 @@ join_kit_landmarks; main.gd + region_stream.gd copies;
 flat assign raises tight 28/32/36/40 ranges and blocks
 Lite join eligibility), flora patch cells, roots/village
 prims over 350k.
+
+## Placement claim 2026-12-21 (ember/placement-shadow-fade-cull-20261221)
+Perf slice (thin-room audit complete, placement 1037/1037):
+shadow-off the last small-decoration MultiMesh batches that still
+cast — chimecross wall leaf/window/metal detail batches (stone/
+cobble/wood/roof keep casting) + cloudgrove IslandRoots (cones
+below islands, shadow lands in void) — and distance-fade the
+underroot survey-lantern omni (42/16, tune_light parity; only
+decoration light family without it). Files:
+scripts/chimecross_walls.gd, scripts/cloudgrove_shape.gd,
+scripts/underroot/props.gd, tools/opt_visibility_cull_smoke.gd,
+coordination. Assets willowmere-b4 #593, QA flower-prim, story,
+MP untouched.
+Placement result: shadow/fade cull — chimecross wall
+leaf/window/metal detail batches + cloudgrove IslandRoots
+shadow-off (structural wall batches still cast; roots hang
+over void), underroot survey-lantern omni distance-fade
+42/16. Audit: placement 1037/1037 kit GLBs referenced, no
+unplaced kits; interiors 83/83. Smoke opt_visibility
+1358/0 (+5 locks), selftest 654 PASS/0 failures/0 SCRIPT
+ERROR. No new bytes/draws; ~4 batches out of PSSM splits.
+Next placement: streamed-region kit-landmark join or
+Underroot prim join (audit-ranked, medium risk); interiors
+alternate per mandate.
