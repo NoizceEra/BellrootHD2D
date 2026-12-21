@@ -3496,3 +3496,32 @@ PLAN2 next grouping from remaining 43 PLAN rooms; perf queue
 after: JOIN_EXCLUDE holders (LanternVigil/FenGather in-place
 join + range/shadow stamp, #627 precedent; OpenSkyNeighbours
 is story-file, coordinate first).
+
+## QA claim 2026-12-21 (ember/qa-village-shadow-20261221)
+Village prims round 3 (queued by QA village-prims2 #651 result):
+village runtime prims 377419 desktop vs 350k budget, Lite
+251987 vs 180k; scatter cuts flat at runtime — prims are
+lamp/PSSM shadow-pass bound. Profile village spot shadow
+casters + joined cells + top MultiMesh, cut invisible shadow
+geometry (caster-off / shadow-proxy / segment diet, exact
+silhouette where possible), tighten ceilings to actual, never
+raise. Files: village-visible builders/lighting, draw_call_cull
+/ opt_visibility smokes, ledger, coordination. Assets/story/MP/
+placement claims untouched (room-props-join, lebellia b6/b7,
+willowmere b4, mp cooldown-parity).
+QA result: Lite range cap 52->48 m (main _lite_clamp joined
+42-spread, region_stream _apply_lite, world_stream patches
+42-spread). A/B --shot Lite: village draws/prims 231/251987
+->223/248853, orchard 266/91763->260/71859, roots 249/100593
+->244/86539, fogwood 240/68499->230/53605. Cap 44 measured
+better (219-255 draws) but ate orchard north backdrop in
+shots; 48 kept it — backdrop diag>=40 exempt either way.
+Desktop village steady 285/377419: lamp budget 3->2 and sun
+orthogonal A/B both flat (shadow cache, spike frames only),
+so desktop prim budget needs joined-cell member diet /
+grove patch cell split, not shadow toggles. Ledger Lite
+ceilings tightened to actual(+306 prims). Next QA: desktop
+joined-cell prim diet (world-root cells ~162k census prims
+at village) or Lite labels/sprites cap hole (58+6 authored
+sprites draw past Lite cap; LabelCull/SpriteCull no Lite
+branch).

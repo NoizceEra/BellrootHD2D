@@ -74,18 +74,17 @@ func _make(index: int) -> void:
 	# 50k+ prims each in the roots/orchard profile. Cull at 58 m + patch
 	# spread like cloudgrove/lebellia patches: the nearest instance in
 	# the patch stays visible to the standard 58 m, far patches stop.
-	# Instance world positions unchanged. Lite keeps its tighter 52 m.
+	# Instance world positions unchanged. Lite keeps its tighter 48 m.
 	var spread:=0.0
 	for t in r.transforms:
 		spread=maxf(spread,Vector2(t.origin.x-r.center.x,t.origin.z-r.center.z).length())
 	if Lite.on() and node.get_aabb().size.length()<40.0:
-		node.visibility_range_end=46.0-minf(spread,14.0)
+		node.visibility_range_end=42.0-minf(spread,14.0)
 		node.visibility_range_end_margin=4.0
 		# QA 2026-12-21: spread-compensate (cap 14 m) — patch origin
-		# pulled far instances ~17 m past the 52 m Lite cap. Margin
-		# is hysteresis, not fade; end-margin is effective range.
-		# Margin 4 measured fogwood Lite 71346 prims (6: 67066,
-		# 2: 74386 over ceiling); pop-in 42-spread. See ledger.
+		# pulled far instances past the Lite cap (48 m since QA
+		# village-shadow round 3, was 52). Margin is hysteresis,
+		# not fade; end-margin is effective range; pop-in 38-spread.
 	else:
 		node.visibility_range_end=58.0+spread
 		node.visibility_range_end_margin=6.0
