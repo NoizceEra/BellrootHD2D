@@ -1591,3 +1591,9 @@ static recheck clear — strike that queue line; runtime recheck
 still owed. Next QA: Fogwood draw profile (468 vs 400),
 startup budget proxy asserts (tests/plates uncached, no
 wall-clock), town_daily_life runtime recheck.
+## MP claim 2026-12-21 03:04 MST (ember/multiplayer-legacy-teleport-20261221)
+Legacy guest position gate: first packet unchecked (lastMove=0) =
+teleport anywhere +-5000; idle time earns unbounded jump credit.
+Slice: standable-ground gate on every legacy packet (compat: first
+packet still free within map ground) + 1s cap on speed credit.
+Server-only world_presence + tests. No client/HUD files (#543).
