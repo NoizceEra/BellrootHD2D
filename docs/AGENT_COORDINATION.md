@@ -1679,3 +1679,15 @@ new bytes, streamed +2 draws/room, no lights. Smoke thin_room
 slice: Cloudgrove trio aether/starweft/nimbus once assets
 cloudgrove_interiors_b4 lands (check its rooms first); after
 that reeve (5) / bark caverns audit.
+
+## MP claim 2026-12-21 04:12 MST (ember/multiplayer-commissions-20261221)
+Other-calling commissions, synchronous trade-session pattern (no
+escrow/schema): requester supplies materials + recipe coins + fee,
+crafter must be calling-compatible + recipe-known, output to
+requester, fee + training to crafter, both at base workshop, <=4u,
+90s TTL, decline rests pair. Server-only this slice (repository
+settleCommission + controller session + commission_v1 flag + tests);
+client dispatch in scripts/world_presence.gd is HUD #543-claimed, so
+client wiring follows after #543. Files: world_economy_repository,
+world_economy_controller, world_presence.js flag, new commission
+tests, M33 acceptance doc, coordination. Story/assets/HUD untouched.
