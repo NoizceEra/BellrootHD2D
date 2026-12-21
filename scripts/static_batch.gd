@@ -1325,6 +1325,19 @@ static func _join_acc_mesh(acc: Dictionary, material: Material) -> ArrayMesh:
 	return mesh
 
 
+## Recursive variant for authored region trees whose prims sit under plain
+## named containers (lanterns, root arches, dress groups): merge() only sees
+## direct children, so a nested preview node joined almost nothing. Scripted
+## subtrees (animated life/fauna) and mesh instances (imported GLB parts)
+## are left entirely alone; merged pieces still move with their container.
+static func merge_tree(parent: Node) -> void:
+	if parent.get_script() != null or parent is MeshInstance3D:
+		return
+	merge(parent)
+	for child in parent.get_children():
+		if child is Node3D:
+			merge_tree(child)
+
 static func _is_static(node: Node) -> bool:
 	if not node is MeshInstance3D or node.get_script() != null or node.get_child_count() > 0:
 		return false

@@ -80,4 +80,8 @@ static func build(id:String,lite:bool)->Node3D:
 	for side in LINKS[id]:
 		var target:String=LINKS[id][side]
 		marker(node,PORTS[side],"Return to Lebellia" if target=="lebellia" else "Old trade stair" if target=="lebellia_trade" else "To "+NAMES[target])
+	# Prim join: region_stream's StaticBatch.merge(group) only sees the
+	# preview node itself, so nested Props prims never joined. Merge the
+	# whole authored tree here (scripted life/fauna untouched).
+	preload("res://scripts/static_batch.gd").merge_tree(node)
 	return node
