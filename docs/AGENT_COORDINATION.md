@@ -1916,3 +1916,16 @@ Assets/Story/Perf-QA rows stay labelled seed-stale.
 Next QA: frozen-spot draw/prim re-measure at HEAD (orchard/village
 ceilings sit at budget), Lite draw/prim measurement, hotpath
 median gate.
+## Story claim 2026-12-21 05:00 MST (ember/story-wave54-opensky32-hinterland16-20261221)
+Wave 54: open-sky thirty-second (+2 plains/+3 windgrass neighbours,
+279->288) + hinterland sixteenth asks (135->144), journal/chain
+1201->1219. Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave54 smoke. Assets/
+placement/QA/MP untouched.
+Story wave 54 result: open-sky thirty-second 279->288 (+2 plains/
++3 windgrass), hinterland sixteenth 135->144 (eighth-ask doors),
+journal/chain 1201->1219. Smokes wave54 1626/0, chain 54020/0
+errands=1219, journal 13471/0, regressions 27/30/33-53 green,
+selftest 650 PASS failures 0. Next story slice: wave 55 open-sky
+thirty-third (+3 plains/+4 windgrass) + core/keepers sixteenth.
