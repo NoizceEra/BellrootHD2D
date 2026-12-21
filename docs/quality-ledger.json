@@ -1209,6 +1209,13 @@
    "improved": "Chimecross interiors batch 2: 12 lean frog props (avg 26.6KB/536 tris, max 32.8KB/666) built+placed, 3 each in inn/store/brewery/mill, distinct from chimecross_interiors+wardrobe layers; placement smoke added; kit avg maxima tightened 42324->42131B, 841->838 tris.",
    "lowest_dimension": "draw calls (village invalidation spike), then MMORPG/systems",
    "metrics": "977 kit GLBs avg 42131B/838 tris, 1587 total, colour 0, placement 100%, smoke files 632"
+  },
+  {
+   "date": "2026-12-21",
+   "wave": "wave 48 closeout",
+   "improved": "Story #545 open-sky twenty-sixth 225->234 (+2 plains/+1 windgrass) + hinterland thirteenth 108->117, 18 chain-gated errands, journal 1120->1138, wave48 smoke 1545/0 chain 50453/0 journal 12580/0 selftest 0. Opt #551 village lamp spike 767->374 steady 471->353 under 400 (nearest-3 lamp budget + sub-3m caster exemption), orchard 365->361 roots 312->309; opt_visibility_cull known-reds green via Ember #546 (1349/0 verified). Parallel #544/#547/#548/#549 also landed (977 kit avg 41.1KB/838, 1587 GLBs). Overall ~98%/120% held, not raised: village spike now under budget, MMORPG ~71, two-browser + schemas 012-015 prod owed. No deploy.",
+   "lowest_dimension": "draw calls (fogwood/steady village next), then MMORPG/systems",
+   "metrics": "977 kit GLBs avg 41.1KB/838 tris, 1587 total, colour 0, placement 100%, smoke files 632"
   }
  ],
  "main_at_seed": "cba07ca",
