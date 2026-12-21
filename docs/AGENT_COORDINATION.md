@@ -2470,3 +2470,15 @@ merged-not-live. Next MP: durable report evidence spec
 (schema-gated) or nearby/party context retention; two-browser/
 schemas 012-015 prod still owed. Hidden-presence client wording
 ("others will not see this") vs visible nameplate = separate call.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b15-20261221)
+Interiors alternate (queued by #609): thin-room batch 15 second
+pass — remaining 5-GLB tier five (amber_seedbank, reedwatch_house,
+driftglass, moonweave_reading, silverwind_herbarium) + kitefen
+(6-GLB tier), +2 second-instance area props each (12, no new
+bytes) via PLAN2 in thin_room_interior_props.gd (PLAN2 6->12
+rooms). Observatory/posthouse left to assets civic b6 claim;
+bark/rootways procedurally dense, excluded as in batch 14.
+Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b6/MP nameplate/story untouched.
