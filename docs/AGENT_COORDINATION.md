@@ -3884,3 +3884,32 @@ culled). Smokes label 28/0+29/0 Lite, sprite 30/0+31/0,
 visual_beauty PASS both. 2.5D unchanged. Next QA: desktop
 joined-cell prim diet (village 377623 vs 350k) or census
 frustum model fix (empty-AABB MultiMesh overcounted).
+
+## Assets claim 2026-12-21 (ember/foundry-interiors-b13-20261221)
+Next interior slice queued by amber/dewdrift b11 (#662) and
+driftglass/moonweave b12 (#668): remaining 7-tier pair
+netmender + reedwatch_house, 6 keeper-trade props each (12
+props), following b12 pattern. Files: new
+tools/build_netmender_reedwatch_interiors_b13.py,
+art/models/netmender_reedwatch_interiors_b13/,
+scripts/netmender_reedwatch_b13_interior_props.gd, one hook
+line in scripts/interiors.gd, placement smoke/rooms shot,
+kit doc, ledger. Placement/QA/story/MP lanes untouched.
+netmender_reedwatch_interiors_b13 built AND placed in-room
+(Ember assets 2026-12-21): 12 lean props (avg 22.6KB/435
+tris, max 31.3KB/650), 6 keeper-trade props each in
+netmender (cloud-catch sorting trays, chorling nap
+hammock, still-deciding throw-back chute, float/sinker
+cabinet, knot practice board, straw-hat peg rail) and
+reedwatch_house (fourth bell cradle, runner path board,
+runner gear stand, shallows splash basin, reed-rattle
+listener, traveller home board); both 7-tier. Inner
+flanks + narrow side-gap frames, smoke-asserted clear.
+docs/NETMENDER_REEDWATCH_INTERIORS_B13_KIT.md. Placement
+smoke 474/0 (incl. interiors hook source-lock), selftest
+662/0/0 SCRIPT ERROR, Inside 83/83, holders bake into room
+surface via room-props join (#654) so no net new draws,
+none outdoors. Ledger: kit GLBs 1157->1169, total
+1767->1779, smoke files 677->678, kit avg maxima
+39090->38921B / 772->769 tris. Next interior slice:
+remaining 7-tier pair smithy + throne.
