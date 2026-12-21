@@ -1605,3 +1605,10 @@ idle banking closed). New test/legacy_position_gate; world_movement
 legacy case + world_presence river coord updated. Server 460/0/2skip.
 Next multiplayer: two-browser post-[deploy]; schemas 012-015 prod;
 other-calling commissions spec.
+
+## Placement claim 2026-12-21 03:22 MST (ember/placement-thin-rooms-b7-20261221)
+Thin-room batch 7: Lebellia civic six (queued after batch 6 #560),
++2 second-instance area props each, no new bytes; south blocked
+by civic b2/b3, north flanks. Files: thin_room_interior_props,
+thin-room smoke/shot, coordination. Willowmere (assets b3),
+story wave 50, HUD #543 untouched.
