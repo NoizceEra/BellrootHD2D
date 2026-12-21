@@ -247,7 +247,7 @@ func _init() -> void:
 	# Journal gathers the whole road: 664 errands, ninth asks
 	# listed under the lebellia family (132 after ward eleventh).
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1147, "journal total 1147, got %d" % totals.total)
+	check(totals.total == 1165, "journal total 1165, got %d" % totals.total)
 	var seen := {}
 	var lebellia_rows := 0
 	for row in Waymarks.entries({}):
