@@ -1,0 +1,259 @@
+{
+  "kit": "driftglass_moonweave_interiors_b12",
+  "generator": "tools/build_driftglass_moonweave_interiors_b12.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "driftglass_kinship_balance",
+      "tris": 412,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.96,
+        2.09,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        0.0,
+        -0.5
+      ],
+      "bytes": 22880,
+      "description": "Kinship balance (driftglass)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "driftglass_refraction_lightbox",
+      "tris": 364,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.8,
+        2.085,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 19540,
+      "description": "Fragment refraction lightbox (driftglass)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "driftglass_gift_parcel_bench",
+      "tris": 388,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.275,
+        1.279
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 19980,
+      "description": "Gift parcel wrapping bench (driftglass)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "driftglass_disputed_year_wheel",
+      "tris": 508,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.91,
+        1.982,
+        1.499
+      ],
+      "aabb_min_godot": [
+        -0.955,
+        -0.014,
+        -0.784
+      ],
+      "bytes": 27704,
+      "description": "Disputed-year chronology wheel (driftglass)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "driftglass_journey_tag_rack",
+      "tris": 344,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.41,
+        1.932,
+        0.984
+      ],
+      "aabb_min_godot": [
+        -0.705,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 17112,
+      "description": "Journey-tag ribbon rack (driftglass)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "driftglass_dual_signature_frame",
+      "tris": 328,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.41,
+        1.932,
+        1.004
+      ],
+      "aabb_min_godot": [
+        -0.705,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 16664,
+      "description": "Dual-signature comparison frame (driftglass)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "moonweave_blue_ink_vat",
+      "tris": 308,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.734,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 15328,
+      "description": "Blue-ink brewing vat (moonweave_reading)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "moonweave_story_binding_bench",
+      "tris": 308,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.364,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 15480,
+      "description": "Story-bundle binding bench (moonweave_reading)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "moonweave_chorling_wash_basin",
+      "tris": 284,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.65,
+        1.105,
+        1.359
+      ],
+      "aabb_min_godot": [
+        -0.825,
+        0.0,
+        -0.64
+      ],
+      "bytes": 16252,
+      "description": "Chorling ink wash basin (moonweave_reading)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "moonweave_lamp_trimming_stand",
+      "tris": 360,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.454,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 18816,
+      "description": "Lamp-trimming stand (moonweave_reading)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "moonweave_unreturned_peg_rail",
+      "tris": 420,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.41,
+        1.932,
+        0.984
+      ],
+      "aabb_min_godot": [
+        -0.705,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 21292,
+      "description": "Unreturned-traveller peg rail (moonweave_reading)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    },
+    {
+      "id": "moonweave_margin_bridge_chart",
+      "tris": 428,
+      "meshes": 1,
+      "materials": [
+        "DriftglassMoonweaveB12Vertex"
+      ],
+      "size_m": [
+        1.41,
+        1.932,
+        1.004
+      ],
+      "aabb_min_godot": [
+        -0.705,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 23500,
+      "description": "Margin-bridge chart frame (moonweave_reading)",
+      "kit": "driftglass_moonweave_interiors_b12"
+    }
+  ]
+}

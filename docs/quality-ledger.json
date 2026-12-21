@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 39295,
-    "kit_avg_tris_max": 776,
-    "kit_glb_count_min": 1145,
-    "smoke_file_count_min": 672,
-    "total_glb_count_min": 1755
+    "kit_avg_bytes_max": 39090,
+    "kit_avg_tris_max": 772,
+    "kit_glb_count_min": 1157,
+    "smoke_file_count_min": 673,
+    "total_glb_count_min": 1767
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1436,9 +1436,16 @@
     },
     {
       "date": "2026-12-21",
-      "improved": "amber_dewdrift_interiors_b11 built+placed: 6 keeper props each in amber_seedbank + dewdrift (7-tier pair queued by b10), avg 26.2KB/495 tris, max 35.9KB/660; kit avg maxima 39434->39295B / 779->776 tris; smoke floor 670->672 (actual incl other lanes).",
+      "improved": "Assets driftglass/moonweave interiors b12: 12 keeper-trade props built+placed, 6 each in driftglass (kinship balance, refraction lightbox, gift parcel bench, disputed-year wheel, journey-tag rack, dual-signature frame) and moonweave_reading (blue-ink vat, story binding bench, chorling wash basin, lamp-trimming stand, unreturned peg rail, margin-bridge chart); avg 19.5KB/371 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 534/0, selftest 660/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~88/120 basis #596",
+      "metrics": "kit GLBs 1133->1145, total 1743->1755, smoke files 670->672, kit avg maxima 39434->39226B / 779->775 tris",
+      "wave": "ember/foundry-driftglass-moonweave-b12-20261221"
+    },
+    {
+      "date": "2026-12-21",
+      "improved": "amber_dewdrift_interiors_b11 built+placed (merged after b12 #668): 6 keeper props each in amber_seedbank + dewdrift (7-tier pair queued by b10), avg 26.2KB/495 tris, max 35.9KB/660; holders bake into room surface (#654) so no net new draws.",
       "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~101/120 basis Dec21 lane reports",
-      "metrics": "1145 kit GLBs, 0 colour failures, avg 39295B/776 tris, 1755 total GLBs, 672 smoke files, interiors 83/83, placement 100%",
+      "metrics": "1145->1157 kit GLBs, 1755->1767 total GLBs, 672->673 smoke files, kit avg maxima 39226->39090B / 775->772 tris, interiors 83/83, placement 100%",
       "wave": "foundry/amber-dewdrift-interiors-b11"
     }
   ],

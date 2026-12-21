@@ -3700,6 +3700,36 @@ inside ceilings. 2.5D unchanged (range only, camera/sprites
 untouched). Next QA: desktop joined-cell prim diet (village
 377419 vs 350k) or Lite draw drift hunt (+3-4 since #657).
 
+## Assets claim 2026-12-21 (ember/foundry-driftglass-moonweave-b12-20261221)
+Next interior slice queued by amber/dewdrift b11 (#662, in
+flight, untouched): remaining 7-tier pair driftglass +
+moonweave_reading, 6 keeper-trade props each (12 props),
+following b10/b11 pattern. Files: new
+tools/build_driftglass_moonweave_interiors_b12.py,
+art/models/driftglass_moonweave_interiors_b12/,
+scripts/driftglass_moonweave_b12_interior_props.gd, one hook
+line in scripts/interiors.gd, placement smoke/rooms shot,
+kit doc, ledger. Placement/QA/story/MP lanes untouched.
+driftglass_moonweave_interiors_b12 built AND placed in-room
+(Ember assets 2026-12-21): 12 lean props (avg 19.5KB/371
+tris, max 27.7KB/508), 6 keeper-trade props each in
+driftglass (kinship balance, fragment refraction lightbox,
+gift parcel wrapping bench, disputed-year chronology wheel,
+journey-tag ribbon rack, dual-signature comparison frame)
+and moonweave_reading (blue-ink brewing vat, story-bundle
+binding bench, chorling ink wash basin, lamp-trimming
+stand, unreturned-traveller peg rail, margin-bridge chart
+frame); both 7-tier. Inner flanks +-2.7,-1.75/1.7 + narrow
+side-gap frames +-5.25,0.2 between archive stacks.
+docs/DRIFTGLASS_MOONWEAVE_INTERIORS_B12_KIT.md. Placement
+smoke 534/0 (incl. interiors hook source-lock), selftest
+660/0/0 SCRIPT ERROR, Inside 83/83, holders bake into room
+surface via room-props join (#654) so no net new draws,
+none outdoors. Ledger: kit GLBs 1133->1145, total
+1743->1755, smoke files 670->672, kit avg maxima
+39434->39226B / 779->775 tris. Next interior slice:
+remaining 7-tier pair (netmender/reedwatch_house/smithy/
+throne), after b11 (#662) lands.
 ## Assets claim 2026-12-21 (ember/foundry-amber-dewdrift-b11-20261221)
 Next interior slice queued by cloudgrove b10 (#653): remaining
 7-tier pair amber_seedbank + dewdrift, 6 keeper-trade props each
@@ -3721,8 +3751,8 @@ docs/AMBER_DEWDRIFT_INTERIORS_B11_KIT.md. Placement smoke
 498/0 (incl. interiors hook source-lock), selftest 660/0/0
 SCRIPT ERROR, Inside 83/83, holders bake into room surface
 via room-props join (#654) so no net new draws, none
-outdoors. Ledger: kit GLBs 1133->1145, total 1743->1755,
-smoke files 670->672 (actual incl other lanes), kit avg
-maxima 39434->39295B / 779->776 tris. Next interior slice:
-remaining 7-tier pair (driftglass/moonweave_reading/
-netmender/reedwatch_house/smithy/throne).
+outdoors. Ledger (merged after b12 #668): kit GLBs 1145->1157, total
+1755->1767, smoke files 672->673, kit avg maxima
+39226->39090B / 775->772 tris. Next interior slice:
+remaining 7-tier pair (netmender/reedwatch_house/
+smithy/throne).
