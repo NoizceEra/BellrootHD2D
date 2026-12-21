@@ -1939,3 +1939,13 @@ Files: tools/build_lodge_interiors_b3.py,
 art/models/lodge_interiors_b3/, scripts/lodge_b3_interior_props.gd,
 one hook line in scripts/interiors.gd, placement smoke/rooms
 shot, kit doc, ledger. Placement thin-rooms-b10 (bark) untouched.
+Ember assets 2026-12-21 result: lodge_interiors_b3 built+
+placed, 2 keeper-trade props each on the north-wall flanks of
+lodge_marsh/lodge_amber/lodge_glass/lodge_ember/lodge_star/
+lodge_root — each lodge distinct by keeper (Sedgewick/Aster/
+Nacre/Cinderwick/Vesper/Morrow), distinct from lodge_interiors
++ b2 + thin-room batch5 layers; amber gust rack z -3.72 clears
+wall vane. Smoke lodge_b3 475/0. +2 draws/room streamed, no
+lights. Next interior slice: next thin region / second pass;
+do not re-dress these lodges' claimed spots without checking
+PLAN.
