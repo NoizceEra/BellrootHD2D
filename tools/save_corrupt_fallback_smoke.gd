@@ -13,6 +13,10 @@ extends SceneTree
 ## build plus unknown future build keys pass through untouched.
 ## QA 2026-12-21 extension: wrong-kind/swapped/extra-slot gear and
 ## unknown bag/bank/quest/bell/waystone ids load sanitized too.
+## QA 2026-12-21 numeric extension: whole-but-huge magnitudes (1e20)
+## are Store-valid yet int() wraps them to INT64_MIN -- negative
+## counters that can never re-save; pos 1e30 strands the player in
+## the void. Magnitudes clamp at load, pos wakes at HOME.
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . --script res://tools/save_corrupt_fallback_smoke.gd
 const Main = preload("res://main.tscn")
 const Store = preload("res://scripts/save_store.gd")
@@ -221,6 +225,65 @@ func _run() -> void:
 	check(int(kept.future_build_key.x) == 1, "unknown future build key preserved")
 	check(int(kept.ranks.get("0", 0)) == 2 and kept.loadout[0] == "1",
 		"custom build survives re-save")
+
+	# Numeric magnitudes (QA 2026-12-21): 1e20 is whole, so Store-valid,
+	# but int(1e20) == INT64_MIN. Every counter/count/xp must clamp to
+	# its cap (never negative), roster level to LEVEL_CAP, build attrs
+	# to 10000, and a 1e30 pos must wake at HOME -- then re-save clean.
+	c = base.duplicate(true)
+	c["xp"] = 1e20
+	c["pos"] = [1e30, -1e30]
+	c["flags"] = {"coins": 1e20, "bounty": 1e20, "kills": 1e20,
+		"bag": {"potion_red": 1e20, "potion_blue": 3},
+		"bank": {"potion_red": 1e20}, "bank_chimes": 1e20,
+		"mastery": {"bellstaff": 1e20}, "dungeons": {"siltvault": 1e20},
+		"quests": {"cg_watch": {"n": 1e20, "done": false}},
+		"murmurs": [0, 0, 99, 1e20], "sluices": ["north", "north", "bogus"], "regional_resonance": {"chimecross": 1e20},
+		"roster": [{"class": "bow", "level": 1e20, "xp": 1e20,
+			"build": {}, "mastery": {"bow": 1e20},
+			"weapon": "w_bow0", "armour": "a_light0"}]}
+	c["builds"] = {"bellstaff": {"loadout": ["0", "1", "2", "3", "", ""],
+		"attrs": {"vigor": 1e20}, "talents": {}, "ranks": {"0": 1e20},
+		"learned": [], "mods": {}, "path2": 123, "granted": 5}}
+	c["options"] = {"ui": 1e6}
+	_clear(g.save_path); g.new_game("bellstaff"); g.started = true
+	check(Store.valid(c), "huge magnitudes: payload is store-valid (the gap)")
+	_write_raw(g.save_path, JSON.stringify(c))
+	check(g.load_game(), "huge magnitudes load")
+	check(g.flags.coins == 1_000_000_000 and g.flags.bounty == 1_000_000_000
+		and g.flags.kills == 1_000_000_000,
+		"counters clamp to cap, never INT64_MIN")
+	check(g.player.xp == 1_000_000, "xp clamps to XP cap")
+	check(int(g.flags.bag.potion_red) == 1_000_000_000
+		and int(g.flags.bag.potion_blue) == 3,
+		"bag count clamps, known small count preserved")
+	check(int(g.flags.bank.potion_red) == 1_000_000_000
+		and g.flags.bank_chimes == 1_000_000_000,
+		"bank count + bank_chimes clamp (were never int-converted)")
+	check(int(g.flags.mastery.bellstaff) == 1_000_000_000
+		and int(g.flags.dungeons.siltvault) == 1_000_000_000
+		and int(g.flags.quests.cg_watch.n) == 1_000_000_000
+		and int(g.flags.regional_resonance.chimecross) == 1_000_000_000,
+		"mastery/dungeon/quest/murmur/resonance clamp")
+	check(int(g.flags.roster[0].level) == 100
+		and int(g.flags.roster[0].xp) == 1_000_000
+		and int(g.flags.roster[0].mastery.bow) == 1_000_000_000,
+		"roster level/xp/mastery clamp")
+	check(int(g.player.build().attrs.vigor) == 10000
+		and int(g.player.build().ranks["0"]) == 10000,
+		"build attrs/ranks clamp, never negative")
+	check(g.player.global_position.distance_to(Vector3(0.6, 0, 1.8)) < 2.0,
+		"out-of-world pos wakes at HOME, not the void")
+	check(g.flags.murmurs == [0] and g.flags.sluices == ["north"],
+		"murmur/sluice duplicates + unknowns pruned (no fake rewards/tower)")
+	check(float(g.options.ui) <= 4.0, "options.ui clamped, UI recoverable")
+	check(not g.player.build().has("path2") and not g.player.build().has("granted")
+		and not g.player.ability(0).is_empty(),
+		"wrong-typed path2/granted dropped, hotbar live")
+	check(g.save_game(), "clamped journey re-saves (was impossible pre-fix)")
+	g.flags.coins = 1
+	check(g.load_game() and g.flags.coins == 1_000_000_000,
+		"clamped checkpoint reloads with caps intact")
 
 	_clear(g.save_path)
 	print("save corrupt fallback smoke: %d checks, failures: %d" % [checks, failures])

@@ -1502,3 +1502,21 @@ mute-after-invite accept block). Server 459/0/2skip.
 Next multiplayer: legacy guest first-packet teleport tightening
 (compat decision); two-browser post-[deploy]; schemas 012-015 prod;
 other-calling commissions spec.
+
+## QA claim 2026-12-21 02:37 MST (ember/qa-save-numeric-20261221)
+Numeric-magnitude probe (after #555 unknown-id sanitize): Store.valid
+_whole() has no upper bound and pos coords are only finite-checked, so
+coins/xp/bag-count 1e20 is Store-valid, loads via int() as INT64_MIN
+(verified Godot 4.7.2), and the journey can never re-save (negative
+counters fail valid on write). Slice: clamp magnitudes at load +
+bound pos, smoke lock in save_corrupt_fallback. No other lanes' files.
+QA 2026-12-21 result: magnitudes clamp at load (counters/counts 1e9,
+xp 1e6, roster level 100, build attrs/talents/ranks 10000), pos past
+4096 wakes at HOME, murmurs/sluices deduped to known ids (fake
+rewards/tower closed), options.ui clamped, wrong-typed build
+path/path2/granted dropped. save_corrupt_fallback 80->95/0.
+Next QA (audited, unclaimed): Fogwood draw profile (468 ceiling vs
+400 budget, ledger lowest_dimension); particle range-cull lock
+(3 ambient builders, ~600 particles, no visibility_range_end);
+town_daily_life clearance recheck (ledger known-red, no fix on
+record); startup budget asserts. Two-browser/schemas owed (MP).
