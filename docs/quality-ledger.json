@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 39090,
-    "kit_avg_tris_max": 772,
-    "kit_glb_count_min": 1157,
-    "smoke_file_count_min": 677,
-    "total_glb_count_min": 1767
+    "kit_avg_bytes_max": 38921,
+    "kit_avg_tris_max": 769,
+    "kit_glb_count_min": 1169,
+    "smoke_file_count_min": 678,
+    "total_glb_count_min": 1779
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1454,6 +1454,13 @@
       "improved": "Lite draw drift hunt: #657 ceilings were pre-rebase actuals (merged #657 measures village 227/roots 248/fogwood 234 Lite vs ceilings 223/244/230; HEAD 227/247/234). LabelCull+SpriteCull Lite caps 40+4 -> 32+4 (fixed camera ground ~22m north/~18m half-width): Lite draws roots 247->243, fogwood 234->233, orchard 260->255, village flat 227; prims roots 86741->86717, fogwood 53809->53807, orchard 71867->71857, village 249057 flat. Region vistas PaletteFlora/MeadowBlooms recentred from map origin to zone centre + zone-rect custom_aabb: layers drew only near origin (no instances there) and never in-zone (x110-290 past range); instance world positions unchanged, core-spot draws/prims flat. Ceilings: roots/orchard Lite tightened to actuals, village/fogwood Lite + village desktop draws/prims re-baselined to verified actuals with bisect evidence. Rejected with numbers: tight patch custom_aabb (roots +2 draws/+2636 prims, range judged from AABB near edge), scatter patch split 12x12.5m (all spots flat; empty-AABB patches are not frustum-culled, split only helps range).",
       "lowest_dimension": "village prims over budget both modes (249057/180k Lite, 377623/350k desktop; QA lane); board Overall ~88/120 basis #596",
       "metrics": "Lite draws village 227 roots 243 fogwood 233 orchard 255; desktop village 289/377623"
+    },
+    {
+      "date": "2026-12-21",
+      "improved": "Assets netmender/reedwatch interiors b13: 12 keeper-trade props built+placed, 6 each in netmender (cloud-catch sorting trays, chorling nap hammock, throw-back chute, float/sinker cabinet, knot practice board, straw-hat peg rail) and reedwatch_house (fourth bell cradle, runner path board, runner gear stand, shallows splash basin, reed-rattle listener, traveller home board); avg 22.6KB/435 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 474/0, selftest 662/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~88/120 basis #596",
+      "metrics": "kit GLBs 1157->1169, total 1767->1779, smoke files 677->678, kit avg maxima 39090->38921B / 772->769 tris",
+      "wave": "ember/foundry-interiors-b13-20261221"
     }
   ],
   "main_at_seed": "cba07ca",

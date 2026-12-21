@@ -1,0 +1,259 @@
+{
+  "kit": "netmender_reedwatch_interiors_b13",
+  "generator": "tools/build_netmender_reedwatch_interiors_b13.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "netmender_cloudcatch_sorting_trays",
+      "tris": 312,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.401,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 18372,
+      "description": "Cloud-catch sorting trays (netmender)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "netmender_chorling_nap_hammock",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.732,
+        1.584,
+        1.192
+      ],
+      "aabb_min_godot": [
+        -0.86,
+        -0.016,
+        -0.42
+      ],
+      "bytes": 20348,
+      "description": "Chorling nap hammock (netmender)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "netmender_throwback_chute",
+      "tris": 312,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.83,
+        1.77,
+        1.31
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        0.0,
+        -0.5
+      ],
+      "bytes": 17356,
+      "description": "Still-deciding throw-back chute (netmender)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "netmender_float_sinker_cabinet",
+      "tris": 516,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.592,
+        1.139
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.44
+      ],
+      "bytes": 30132,
+      "description": "Float and sinker cabinet (netmender)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "netmender_knot_practice_board",
+      "tris": 650,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        0.984
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 31316,
+      "description": "Knot practice board (netmender)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "netmender_strawhat_peg_rail",
+      "tris": 496,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        1.05
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 24908,
+      "description": "Straw-hat peg rail (netmender)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "reedwatch_fourth_bell_cradle",
+      "tris": 348,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.832,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 17100,
+      "description": "Fourth bell cradle (reedwatch_house)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "reedwatch_runner_path_board",
+      "tris": 480,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.882,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 26956,
+      "description": "Runner path board (reedwatch_house)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "reedwatch_runner_gear_stand",
+      "tris": 284,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.874,
+        1.982,
+        1.008
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.316
+      ],
+      "bytes": 14948,
+      "description": "Runner gear stand (reedwatch_house)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "reedwatch_shallows_splash_basin",
+      "tris": 490,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.65,
+        1.73,
+        1.359
+      ],
+      "aabb_min_godot": [
+        -0.825,
+        0.0,
+        -0.64
+      ],
+      "bytes": 24336,
+      "description": "Shallows splash basin (reedwatch_house)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "reedwatch_reed_rattle_listener",
+      "tris": 472,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        0.984
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 22368,
+      "description": "Reed-rattle listener (reedwatch_house)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    },
+    {
+      "id": "reedwatch_traveller_home_board",
+      "tris": 484,
+      "meshes": 1,
+      "materials": [
+        "NetmenderReedwatchB13Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        0.984
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 23400,
+      "description": "Traveller home board (reedwatch_house)",
+      "kit": "netmender_reedwatch_interiors_b13"
+    }
+  ]
+}
