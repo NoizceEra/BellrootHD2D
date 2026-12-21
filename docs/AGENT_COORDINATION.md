@@ -2141,3 +2141,16 @@ regression). Profile orchard spot by family, cut prims at
 source (no visual/2.5D change), re-measure, tighten ledger.
 Files: scenery/prop builders as profiled, draw census,
 ledger, coordination. Story/assets/MP/placement untouched.
+QA 2026-12-21 result: orchard prim regression cleared.
+Village tuft blade CylinderMesh rings=1+caps = 20 prims x2600;
+top is a point, bottom buried -> rings=0, caps off = 8 prims,
+same silhouette. Region-vistas grass blade same cut.
+Runtime --shot orchard prims 402460->371260 (-31200 exactly),
+draws unchanged, screenshot pixel-identical (diff 0.0).
+Ledger orchard_prims_max 396466->371566. Blade locked at
+8 prims/instance in qa_lite_environment_smoke (10/0 both
+modes); draw_call_cull 453/0. Audit-ranked next QA: flower
+mesh 7->5 heads (-33k, orchard under 350k budget), flora
+patch cells 24->12m (draw-ceiling risk), Lite 52m sweep fix
+(assigns flat 52 not min(); raises tight Lite ranges and
+blocks join_kit_landmarks range==58 eligibility).

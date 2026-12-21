@@ -675,7 +675,14 @@ func _tufts() -> void:
 	blade.bottom_radius = 0.06
 	blade.height = 0.26
 	blade.radial_segments = 4
-	blade.rings = 1
+	# QA 2026-12-21 orchard prim cut: rings=1 + caps made each blade
+	# 20 prims (16 side in two bands + 4 cap); the top is a point and
+	# the bottom sits underground, so one band, no caps = 8 prims,
+	# visually identical. 2600 instances: -31200 prims at village/
+	# orchard (402154 breached the 396466 ceiling).
+	blade.rings = 0
+	blade.cap_top = false
+	blade.cap_bottom = false
 	for set_ in [[blade, mats.leaf, 2600]]:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

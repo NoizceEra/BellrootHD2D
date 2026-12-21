@@ -98,7 +98,11 @@ static func build(host: Node3D, lite: bool) -> void:
     grass.bottom_radius = 0.065
     grass.height = 0.55
     grass.radial_segments = 4
-    grass.rings = 1
+    # Same prim cut as village tufts (QA 2026-12-21): near-point top,
+    # buried bottom; one band, no caps = 8 prims vs 20, same silhouette.
+    grass.rings = 0
+    grass.cap_top = false
+    grass.cap_bottom = false
     var grass_material: Material = _flora_material() if lite else _wind_flora_material()
     grass.material = grass_material
     for zone in Zones.LIST:
