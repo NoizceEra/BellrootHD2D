@@ -1821,3 +1821,20 @@ assert dropped — negative proof). Never new_game in this
 smoke: begin_play loads the plates. Next QA: systems %
 denominator (carried, 4 retros), C04.6 stale-test one-command
 green, two-browser/schemas owed (MP).
+## Ember assets claim 2026-12-21 (ember/foundry-chimecross-interiors-b3-20261221)
+Interior queue: chimecross_interiors_b3 — 12 NEW frog/Chimecross
+props, 2 each in inn, store, smithy, brewery, mill,
+bellkeeper_cottage (north wall kept for player furnishing),
+distinct from chimecross_interiors + b2 + thin-room layers.
+Files: tools/build_chimecross_interiors_b3.py,
+art/models/chimecross_interiors_b3/, scripts/chimecross_b3_interior_props.gd,
+one hook line in scripts/interiors.gd, placement smoke/rooms
+shot, kit doc, ledger. HUD #543/story/MP untouched.
+Ember assets 2026-12-21 result: chimecross_interiors_b3 built+
+placed, 2 props each in inn/store/smithy/brewery/mill/
+bellkeeper_cottage — frog rain/reed/lily/kettle/quilt/chorling
+identity, distinct from chimecross_interiors + b2 + thin-room
+layers; bellkeeper north wall kept for player furnishing.
+Smoke chimecross_b3 467/0. +2 draws/room streamed, no lights.
+Next interior slice: next thin region / second pass; do not
+re-dress these six rooms' claimed spots without checking PLAN.
