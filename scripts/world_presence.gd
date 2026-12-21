@@ -1383,7 +1383,15 @@ func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		return
 	chat_ui = ChatUI.new()
+	# Touch: dock starts collapsed so it does not cover touch controls;
+	# Enter or the Chat toggle opens it (wave 28).
+	if game != null and game.hud != null and game.hud.touch != null:
+		chat_ui.start_collapsed = game.hud.touch.active
 	add_child(chat_ui)
+	# One bottom-left log: HUD system/combat lines render in the dock
+	# while it is attached; the HUD label resumes solo (wave 28).
+	if game != null and game.hud != null:
+		game.hud.system_sink = chat_ui.add_system_line
 	chat_ui.submitted.connect(_submit_chat)
 	chat_ui.player_action.connect(_on_player_action)
 	chat_ui.invite_responded.connect(_on_invite_responded)
@@ -1520,6 +1528,8 @@ func _clear() -> void:
 	if encounter_ui != null and is_instance_valid(encounter_ui):
 		encounter_ui.queue_free()
 		encounter_ui = null
+	if game != null and is_instance_valid(game) and game.hud != null and is_instance_valid(game.hud):
+		game.hud.system_sink = Callable()
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.queue_free()
 		chat_ui = null

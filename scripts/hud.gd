@@ -60,6 +60,11 @@ var bigmap: Control
 var map_legend: PanelContainer
 var log_label: Label
 var lines: Array = []
+# When the shared-world chat dock is attached, system/combat log lines
+# render inside it (one bottom-left log, classic MMORPG style) instead
+# of this label overlapping the dock. Solo/offline the sink is invalid
+# and log_label remains the only log surface (owner queue #2, wave 28).
+var system_sink: Callable
 var target_panel: PanelContainer
 var target_name: Label
 var target_info: Label
@@ -1446,7 +1451,7 @@ func apply_layout() -> void:
 	get_window().content_scale_factor = float(game.options.ui) * (1.15 if on else 1.0)
 	dock.visible = not on
 	corner_box.visible = not on
-	log_label.visible = not on and not narrow
+	log_label.visible = not on and not narrow and not system_sink.is_valid()
 	weather_tip.visible = not on and not narrow
 	left_box.scale = Vector2.ONE * (0.78 if on else (0.86 if narrow else 1.0))
 	right_box.scale = Vector2.ONE * (0.72 if on else (0.81 if narrow else 1.0))
@@ -1575,6 +1580,10 @@ func add_line(text: String) -> void:
 	lines.append({"text": text, "age": 0.0})
 	if lines.size() > 5:
 		lines.pop_front()
+	# Always buffered above, so the solo label resumes with recent lines
+	# if the chat dock detaches; forwarded live while it is attached.
+	if system_sink.is_valid():
+		system_sink.call(text)
 
 func toast(text: String) -> void:
 	toast_label.text = text
@@ -1674,7 +1683,7 @@ func refresh(delta: float) -> void:
 	objective_panel.visible = not immersive
 	location_panel.visible = not immersive
 	dock.visible = not touch.active and not immersive
-	log_label.visible = not touch.active and not immersive and (full or hud_combat) and view.x >= 960.0
+	log_label.visible = not touch.active and not immersive and (full or hud_combat) and view.x >= 960.0 and not system_sink.is_valid()
 	weather_tip.visible = full and not touch.active and view.x >= 960.0
 	# Streaming or teardown can invalidate a tracked target between frames.
 	if not is_instance_valid(game.target):game.target=null

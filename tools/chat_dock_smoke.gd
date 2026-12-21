@@ -51,5 +51,33 @@ func _run() -> void:
 	_check(presence.contains("chat_ui.invite_responded.connect(_on_invite_responded)"), "invite popup answers connected")
 	_check(presence.contains("chat_ui.show_party_invite("), "invite arrival shows popup, not chat text")
 	_check(not presence.contains("Type /accept or /decline"), "no type-to-accept instruction left")
+	# Wave 28 queue #2: HUD log merges into the dock, Enter opens chat,
+	# touch starts collapsed, unread shows on the toggle.
+	ui.add_system_line("Fern gathered 3 dewberries")
+	_check(ui.log.text.contains("Fern gathered 3 dewberries"), "HUD system line renders in dock")
+	ui.set_chat_filter("whisper")
+	_check(ui.log.text.contains("Fern gathered 3 dewberries"), "system line visible under every filter")
+	ui.set_chat_filter("all")
+	var touch_ui: Variant = ChatUI.new()
+	touch_ui.start_collapsed = true
+	root.add_child(touch_ui)
+	await process_frame
+	_check(not touch_ui.panel.visible, "touch dock starts collapsed")
+	touch_ui.add_system_line("A bell rings somewhere")
+	_check(touch_ui.unread == 1 and touch_ui.toggle_button.text == "Chat (1)", "collapsed dock counts unread")
+	var enter := InputEventKey.new()
+	enter.physical_keycode = KEY_ENTER
+	enter.pressed = true
+	touch_ui._unhandled_input(enter)
+	await process_frame
+	_check(touch_ui.panel.visible and touch_ui.entry.has_focus(), "Enter opens chat and focuses entry")
+	_check(touch_ui.unread == 0, "opening chat clears unread")
+	var hud_src := FileAccess.get_file_as_string("res://scripts/hud.gd")
+	_check(hud_src.contains("system_sink.call(text)"), "HUD add_line forwards to dock sink")
+	_check(hud_src.contains("lines.append"), "HUD add_line still buffers for solo fallback")
+	_check(hud_src.contains("not system_sink.is_valid()"), "HUD label hidden while dock attached")
+	_check(presence.contains("game.hud.system_sink = chat_ui.add_system_line"), "presence binds HUD log to dock")
+	_check(presence.contains("game.hud.system_sink = Callable()"), "presence unbinds HUD log on detach")
+	_check(presence.contains("chat_ui.start_collapsed"), "presence passes touch collapse to dock")
 	print("CHAT_DOCK_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
