@@ -2577,9 +2577,9 @@ thinnest rooms again (all capital civic rooms now have a
 bespoke kit).
 
 ## Story claim 2026-12-21 09:02 MST (ember/story-wave59-opensky37-core18-20261221)
-Wave 59: open-sky thirty-seventh asks (+4 plains/+4 windgrass
-home-side next offset, 324->333, none repeats thirty-sixth
-door, targets once) + core/keepers eighteenth asks (Items
+Wave 59: open-sky thirty-seventh asks (+1 plains wrapping
+past own door / +4 windgrass home-side next offset,
+324->333, none repeats thirty-sixth door, targets once) + core/keepers eighteenth asks (Items
 quests 246->254, chain-gated on each giver's seventeenth from
 wave 57), journal/chain 1273->1282 (core Items quests are
 Story-tab, outside journal ledger; journal grows by 9
@@ -2587,3 +2587,16 @@ open-sky). Files: scripts/ch5_open_sky_neighbours.gd,
 scripts/items.gd, scripts/tests.gd, scripts/journal_waymarks.gd,
 chain/journal/prior-wave smokes, new wave59 smoke.
 Assets/QA/MP/placement untouched; no other story claim open.
+Story wave 59 result: open-sky thirty-seventh 324->333
+(+1 plains wrapping past own door / +4 windgrass; the
++4 plains shorthand would target each giver's own door),
+core/keepers eighteenth (Items quests 246->254),
+journal/chain 1273->1282. Coin ceilings consciously
+raised in-PR: errand issuance +4,257 -> 335,027 incl.
+start, Items +2,800 -> 60,180. Smokes wave59 1058/0,
+chain 58170/0 errands=1282, journal 14164/0,
+regressions 27/30/33-58 green, selftest 656 PASS failures 0,
+0 SCRIPT ERROR. Next story slice: wave 60 open-sky
+thirty-eighth (+2 plains/+1 windgrass, 333->342) +
+hinterland nineteenth (162->171, third visits to
+eleventh-ask doors), journal/chain 1282->1300.
