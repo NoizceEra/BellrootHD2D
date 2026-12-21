@@ -1,0 +1,259 @@
+{
+  "kit": "chimecross_interiors_b2",
+  "generator": "tools/build_chimecross_interiors_b2.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "inn_lily_tea_trolley",
+      "tris": 666,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        2.198,
+        1.513,
+        0.972
+      ],
+      "aabb_min_godot": [
+        -1.098,
+        -0.02,
+        -0.486
+      ],
+      "bytes": 32340,
+      "description": "Tea trolley with copper kettle, lily-pad tray, teacups and spare quilts (inn)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "inn_quilt_drying_rail",
+      "tris": 480,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.213
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.316
+      ],
+      "bytes": 26068,
+      "description": "Patchwork quilts drying on a reed rail over a mending basket (inn)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "inn_reedpipe_music_stand",
+      "tris": 404,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        1.904,
+        1.591,
+        1.684
+      ],
+      "aabb_min_godot": [
+        -0.954,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 19036,
+      "description": "Graduated frog reed pipes, blank song sheet and lily drum (inn)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "store_seed_packet_spinner",
+      "tris": 544,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        2.103,
+        2.016,
+        1.608
+      ],
+      "aabb_min_godot": [
+        -1.09,
+        0.0,
+        -0.748
+      ],
+      "bytes": 27280,
+      "description": "Rotating seed-packet spinner with blank packets under a lily pad (store)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "store_lily_jam_preserve_shelf",
+      "tris": 600,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.014,
+        1.222
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.395
+      ],
+      "bytes": 28188,
+      "description": "Shelf of lily-jam and marsh preserve jars (store)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "store_bramble_weighing_scale",
+      "tris": 544,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        2.031,
+        1.931,
+        0.966
+      ],
+      "aabb_min_godot": [
+        -1.012,
+        -0.001,
+        -0.5
+      ],
+      "bytes": 27572,
+      "description": "Brass balance scale with hanging reed baskets and weights (store)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "brew_lily_ferment_crocks",
+      "tris": 644,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        2.061,
+        1.191,
+        1.438
+      ],
+      "aabb_min_godot": [
+        -1.049,
+        -0.001,
+        -0.53
+      ],
+      "bytes": 32780,
+      "description": "Cloth-lidded ferment crocks with froth on a plinth (brewery)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "brew_kettle_tap_stand",
+      "tris": 530,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.744,
+        1.684
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 27032,
+      "description": "Brew kettle beside brass taps over foaming mugs (brewery)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "brew_reed_filter_press",
+      "tris": 456,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        2.062,
+        2.017,
+        1.197
+      ],
+      "aabb_min_godot": [
+        -1.03,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 22844,
+      "description": "Reed filter-mat press with screw handles and drip bucket (brewery)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "mill_grain_sieve_rack",
+      "tris": 664,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.014,
+        1.299
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.37
+      ],
+      "bytes": 31956,
+      "description": "Rack of round grain sieves over baskets (mill)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "mill_oat_hopper_chute",
+      "tris": 348,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        2.177,
+        1.635,
+        1.823
+      ],
+      "aabb_min_godot": [
+        -1.088,
+        -0.02,
+        -0.82
+      ],
+      "bytes": 18072,
+      "description": "Oat hopper funnel and chute over a flour basket (mill)",
+      "kit": "chimecross_interiors_b2"
+    },
+    {
+      "id": "mill_waterwheel_gear_bench",
+      "tris": 556,
+      "meshes": 1,
+      "materials": [
+        "ChimecrossB2Vertex"
+      ],
+      "size_m": [
+        1.989,
+        1.712,
+        1.404
+      ],
+      "aabb_min_godot": [
+        -1.014,
+        0.0,
+        -0.5
+      ],
+      "bytes": 26300,
+      "description": "Spare waterwheel gears and paddles, oil can and whetstone (mill)",
+      "kit": "chimecross_interiors_b2"
+    }
+  ]
+}

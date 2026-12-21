@@ -1418,3 +1418,17 @@ filter/remind/who/lfg/social smokes green; server 451/0/2skip;
 selftest 0 failures. Smoke floor 630->631.
 Next multiplayer: two-browser post-[deploy]; apply schemas
 012/013/014/015 prod; other-calling commissions design spec.
+
+## Ember assets 2026-12-21 (ember/foundry-chimecross-interiors-b2-20261221)
+Interior queue: chimecross_interiors_b2 built+placed, 3 props each
+in inn (The Drowsy Lily), store (Bramble's Storeroom), brewery
+(Puddle's Brewhouse), mill (The Mill House) — frog rain/reed/
+lily/kettle/quilt identity, distinct from chimecross_interiors
+and wardrobe layers in the same rooms. South props flank entry
+(z 3.7), north props in north-wall gaps, inn quilt rail on free
+east wall; entry corridor and rest/inspect/chest/gather/counter
+spots clear (placement smoke). +3 draw calls/room streamed,
+none outdoors, no new lights, shadow off. Next interior slices:
+smithy/bellkeeper_cottage/sunleaf_tailor second pass or next
+thin region; do not re-dress inn/store/brewery/mill walls claimed
+above without checking PLAN footprints.
