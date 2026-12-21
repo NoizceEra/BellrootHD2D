@@ -145,10 +145,17 @@ func _finish_cloud()->void:
 		Cloud.apply(world,str(world.game.flags.get("sky","")))
 	loads+=1
 func _apply_lite(group:Node3D)->void:
+	# QA 2026-12-21: minf guard — flat 52.0 raised tight authored
+	# Lite ranges (joined 40 cells, fauna 32) and pre-stamped
+	# labels/sprites ahead of LabelCull/SpriteCull (Lite 40+4).
+	# No join follows here; builder joins already ran authored.
 	if Lite.on():
 		for n in group.find_children("*","GeometryInstance3D",true,false):
+			if n is Label3D or n is Sprite3D or n is AnimatedSprite3D:
+				continue
 			if n.get_aabb().size.length()<40.0:
-				n.visibility_range_end=52.0
+				var cap:float=52.0-n.visibility_range_end_margin
+				n.visibility_range_end=cap if n.visibility_range_end==0.0 else minf(n.visibility_range_end,cap)
 func _discard(id:String)->void:
 	var entry:Dictionary=live[id]
 	for lamp in entry.lamps:
