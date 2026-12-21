@@ -193,6 +193,14 @@ func _run()->void:
 	check("return to stats",panel.visible and panel.tab==2 and not win.visible)
 	await press(panel,"Close")
 	check("close restores gameplay",not panel.visible and not win.visible and not paused)
+	hud.open_menu("companions")
+	await process_frame
+	await process_frame
+	for label in ["Friends","Guild","Party","Mail","Chat"]:
+		check("social row "+label,is_instance_valid(button(hud.windows,label)))
+	check("no Group label",button(hud.windows,"Group")==null)
+	hud.close_menu_pages()
+	await process_frame
 	check("save validates",Store.valid(Store.read(game.save_path)))
 	check("immersive preference unchanged",game.options.hud_profile=="immersive")
 	print("CHARACTER_NAVIGATION %d checks, %d failures" % [checks,failures])
