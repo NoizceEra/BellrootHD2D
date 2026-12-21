@@ -3156,3 +3156,29 @@ build, schemas 012-015 + two-browser still owed).
 Audit-ranked next: encounter AOI + ephemeral; cooldown
 parity (chat_mute/save_get/character ops); offline
 report-by-handle.
+
+## Placement claim 2026-12-21 (ember/placement-cloudgrove-batch-cull-20261221)
+Perf slice (queued by #629, interiors alternate done):
+CloudgroveBatch cells sit at world origin with no range cull, so
+every 40m chunk draws from anywhere. Recentre each batch node on
+its cell vertex centroid, offset verts (world transforms identical),
+visibility_range_end 58+ceil(spread), margin 6 (CloudRim convention
+in cloudgrove.gd). Files: scripts/cloudgrove_batch.gd, batch smoke,
+coordination. Assets b7/QA lite-join/story/MP untouched.
+Placement result: CloudgroveBatch cells recentred on cell AABB
+centre + visibility_range_end 58+ceil(spread), margin 6 (were at
+world origin, range 0); world transforms identical, 2.5D authored
+camera unchanged. Also fixed packed-array copy-on-write bug: UV/
+colour appends never wrote back to the group dict, so UV/colour
+prims built invalid surfaces. New smoke cloudgrove_batch_cull
+13/0 (two-chunk synthetic: recentre, cull, vertex preservation,
+range-culled prim unmerged); census guard + floor 131->132,
+smoke floor +1. Perf stats same-build before/after draws flat
+(academy 250->250, market 253->254, aerie 201->201; frustum AABB
+already culled in-district — no draw claim, far-camera/shadow
+cull now sees true cell positions). shadow_range_cull 53/0,
+canopy 7/0, selftest 660/0/0 SCRIPT ERROR. draw_call_cull
+453/1 vista prims 24312 vs 25732 identical on origin/main
+(pre-existing, QA-owned). Inside 83/83, Placed 100%.
+Next placement: interiors alternate — thin PLAN2 lodges
+amber/glass/ember/star/root + reeve second pass.
