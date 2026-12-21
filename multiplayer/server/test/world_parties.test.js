@@ -235,20 +235,25 @@ test("invite decline frees the anti-spam slot and notifies the inviter",()=>{
  for(const t of [b,c,d]){now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:t.p.id})}
  now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"e"});
  assert.equal(lastCode(a.ws),"party_invites_busy");
- // Decline notifies the inviter and frees both the slot and the dedupe:
- // the same target can be re-invited at once (after the 3s cooldown).
+ // Decline notifies the inviter and frees the slot, but rests the pair:
+ // the same target cannot be re-invited until the decline cooldown ends
+ // (world_party_invite_antigrief.test.js covers the rest itself).
  parties.handle(b.ws,b.p,{type:"party_decline",invite_id:invitesTo(b.ws)[0].msg.invite_id});
  assert.equal(declinedTo(a.ws).length,1);
  assert.equal(declinedTo(a.ws)[0].msg.by,"b");assert.equal(declinedTo(a.ws)[0].msg.name,"B");
  now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"b"});
- assert.equal(invitesTo(b.ws).length,2);
- // Declining again frees a slot for a different target immediately,
- // without waiting out the 30s TTL.
- parties.handle(b.ws,b.p,{type:"party_decline",invite_id:invitesTo(b.ws)[1].msg.invite_id});
+ assert.equal(lastCode(a.ws),"party_invite_cooldown");
+ assert.equal(invitesTo(b.ws).length,1);
+ // The freed slot serves a different target immediately, without
+ // waiting out the 30s TTL.
  now+=3000;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"e"});
  assert.equal(invitesTo(e.ws).length,1);
+ now+=30001;parties.handle(a.ws,a.p,{type:"party_invite",target_id:"b"});
+ assert.equal(invitesTo(b.ws).length,2);
  // Stale re-decline and foreign decline are harmless refusals: no extra
  // notice, and the real invitee's invite still accepts.
+ parties.handle(b.ws,b.p,{type:"party_decline",invite_id:invitesTo(b.ws)[1].msg.invite_id});
+ assert.equal(declinedTo(a.ws).length,2);
  parties.handle(b.ws,b.p,{type:"party_decline",invite_id:invitesTo(b.ws)[1].msg.invite_id});
  assert.equal(lastCode(b.ws),"invalid_party_invite");
  assert.equal(declinedTo(a.ws).length,2);

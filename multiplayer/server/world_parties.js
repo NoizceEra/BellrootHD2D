@@ -67,6 +67,14 @@
 // an away member — kicking a held seat drops it, so a later reconnect does
 // not restore. Declining deletes the invite at once, freeing the inviter's
 // anti-spam slot immediately instead of at TTL expiry.
+//
+// Invite anti-grief (mirrors world_duel.js / trade): mute/block (session
+// peer ids + cached durable account sets) and hidden presence in either
+// direction refuse with the generic party_target_unavailable and the
+// target is never notified; accept re-validates the same filter. A
+// recipient decline rests the pair for DECLINE_COOLDOWN_MS both
+// directions, so a decline cannot be answered with a fresh invite every
+// 3s; the freed slot still serves other targets at once.
 const {randomUUID}=require("node:crypto");
 const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
 const READY_TTL_MS=30000, READY_COOLDOWN_MS=10000;
@@ -74,8 +82,11 @@ const MARKERS=["bell","leaf","star","moon","acorn","feather"], MARKER_COOLDOWN_M
 const PING_KINDS=["here","help","look","ready","wait","go"], PING_COOLDOWN_MS=3000, PING_DEDUPE_MS=5000;
 const BANNER_MAX=80, BANNER_COOLDOWN_MS=2000;
 const LOOT_RULES=["free_for_all","round_robin","need_greed"], LOOT_COOLDOWN_MS=2000, LOOT_NEXT_COOLDOWN_MS=1000, ROLL_COOLDOWN_MS=3000;
+const DECLINE_COOLDOWN_MS=30000;
 function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
  const parties=new Map(),invites=new Map();
+ const pairCooldowns=new Map(); // sorted peer-id pair -> until; decline anti-spam
+ function pairKey(a,b){return a<b?a+"\0"+b:b+"\0"+a}
  function peerById(id){for(const [ws,p]of peers)if(p.joined&&p.id===id)return {ws,p};return null}
  function members(party){return [...party.members].map(id=>{
   // The departing peer is still in the peers map when the away roster
@@ -278,6 +289,12 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   if(other.muted?.has(sender.id))return true;
   return !!sender.accountId&&(!!other.blockedAccounts?.has(sender.accountId)||!!other.mutedAccounts?.has(sender.accountId));
  }
+ // Invite privacy, both directions (like duel): either side muting/
+ // blocking the other or hiding presence makes the pair unavailable,
+ // with no signal about which rule fired.
+ function inviteFiltered(a,b){
+  return a.showPresence===false||b.showPresence===false||filtered(a,b)||filtered(b,a);
+ }
  function readyRows(party,check){return [...check.required].map(id=>{
   const live=peerById(id)?.p;
   return live?{id,name:live.name,ready:check.responses.has(id)?check.responses.get(id):null}:null;
@@ -357,6 +374,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
  // restores and never blocks the cap past its window.
  function tick(){
   const now=clock();
+  for(const [key,until]of [...pairCooldowns])if(until<=now)pairCooldowns.delete(key);
   for(const party of [...parties.values()]){
    for(const [id,seat]of [...party.offline])
     if(seat.expiresAt<=now&&parties.has(party.id))removeMember(party,id);
@@ -368,7 +386,8 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   const target=peerById(msg.target_id);
   if(target)normalize(target.p);
   if(typeof msg.target_id!=="string"||!target||target.p.id===p.id||target.p.partyId||
-     blockedAccounts.has(target.p.accountId)||!near(p,target.p,20)||p.partyId&&effectiveLeader(parties.get(p.partyId))!==p.id){
+     blockedAccounts.has(target.p.accountId)||inviteFiltered(p,target.p)||
+     !near(p,target.p,20)||p.partyId&&effectiveLeader(parties.get(p.partyId))!==p.id){
    send(ws,{type:"error",code:"party_target_unavailable"});return;
   }
   const party=p.partyId?parties.get(p.partyId):null;
@@ -383,6 +402,9 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
    if(pending.source!==p.id)continue;
    if(pending.target===target.p.id){send(ws,{type:"error",code:"party_invite_cooldown"});return}
    pendingFromSource++;
+  }
+  if((pairCooldowns.get(pairKey(p.id,target.p.id))||0)>clock()){
+   send(ws,{type:"error",code:"party_invite_cooldown"});return;
   }
   if(pendingFromSource>=MAX_MEMBERS-(party?party.members.size:1)||invites.size>=100){
    send(ws,{type:"error",code:"party_invites_busy"});return;
@@ -402,7 +424,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   normalize(p);
   const sender=peerById(inv.source);
   if(sender)normalize(sender.p);
-  if(inv.expires<clock()||!sender||blockedAccounts.has(sender.p.accountId)||p.partyId||!near(sender.p,p,20)){
+  if(inv.expires<clock()||!sender||blockedAccounts.has(sender.p.accountId)||inviteFiltered(sender.p,p)||p.partyId||!near(sender.p,p,20)){
    send(ws,{type:"error",code:"invalid_party_invite"});return;
   }
   let party=sender.p.partyId?parties.get(sender.p.partyId):null;
@@ -422,6 +444,9 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   if(!inv||inv.target!==p.id){send(ws,{type:"error",code:"invalid_party_invite"});return}
   invites.delete(msg.invite_id);
   if(inv.expires<clock()){send(ws,{type:"error",code:"invalid_party_invite"});return}
+  // The pair rests a while so a decline cannot be answered with a fresh
+  // invite every few seconds (slot still frees for other targets).
+  pairCooldowns.set(pairKey(inv.source,p.id),clock()+DECLINE_COOLDOWN_MS);
   const sender=peerById(inv.source);
   if(sender)send(sender.ws,{type:"party_invite_declined",by:p.id,name:p.name});
  }
@@ -538,4 +563,4 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   return party&&party.members.has(peer.id)?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
  return {handle,onDisconnect,leave,restore,heldSeatFor,tick,partyCount:()=>parties.size,memberPeers};
 }
-module.exports={createWorldParties,MAX_MEMBERS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS,LOOT_RULES,LOOT_COOLDOWN_MS,ROLL_COOLDOWN_MS,PING_KINDS,PING_COOLDOWN_MS,PING_DEDUPE_MS,BANNER_MAX,BANNER_COOLDOWN_MS};
+module.exports={createWorldParties,MAX_MEMBERS,DECLINE_COOLDOWN_MS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS,LOOT_RULES,LOOT_COOLDOWN_MS,ROLL_COOLDOWN_MS,PING_KINDS,PING_COOLDOWN_MS,PING_DEDUPE_MS,BANNER_MAX,BANNER_COOLDOWN_MS};
