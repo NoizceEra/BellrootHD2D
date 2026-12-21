@@ -53,7 +53,15 @@ static func decorate(world: Node, lite: bool) -> void:
 		globes.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + Vector3(0, 1.62, 0)))
 		globes.set_instance_color(i, LANTERN[i % LANTERN.size()])
 	for pair in [[flowers, false], [stems, false], [caps, false], [posts, false], [globes, true]]:
+		# Draw-call ratchet (QA 2026-12-21): batches sat at the origin
+		# with no range cull. Instances are CENTRE-local (see
+		# _edge_point); node on CENTRE + 58 m/spread cull (spread
+		# <= 26 m to the farthest edge band) keeps world transforms
+		# identical and stops far regions paying the draws.
 		var node := MultiMeshInstance3D.new()
+		node.position = CENTRE
+		node.visibility_range_end = 58.0 + 26.0
+		node.visibility_range_end_margin = 6.0
 		node.multimesh = pair[0]
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
@@ -79,7 +87,7 @@ static func _edge_point(rng: RandomNumberGenerator, wide: bool = false) -> Vecto
 	var along := rng.randf_range(-16.0, 16.0)
 	var pick := rng.randi() % 4
 	match pick:
-		0: return CENTRE + Vector3(-19.0 + inset, 0, along)
-		1: return CENTRE + Vector3(19.0 - inset, 0, along)
-		2: return CENTRE + Vector3(along, 0, -17.0 + inset)
-		_: return CENTRE + Vector3(along, 0, 17.0 - inset)
+		0: return Vector3(-19.0 + inset, 0, along)
+		1: return Vector3(19.0 - inset, 0, along)
+		2: return Vector3(along, 0, -17.0 + inset)
+		_: return Vector3(along, 0, 17.0 - inset)
