@@ -8,6 +8,7 @@ const Weather := preload("res://scripts/weather.gd")
 const Items := preload("res://scripts/items.gd")
 const Windows := preload("res://scripts/windows.gd")
 const Touch := preload("res://scripts/touch.gd")
+const DeathPlaque := preload("res://scripts/death_plaque.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 const PixelUI := preload("res://scripts/pixel_ui.gd")
 ## id, label, key
@@ -81,6 +82,7 @@ var toast_panel: PanelContainer
 var banner_box: VBoxContainer
 var banner_title: Label
 var banner_sub: Label
+var death_plaque := false
 var help_keys: Label
 var help_pad: Label
 var help_panel: PanelContainer
@@ -1952,6 +1954,17 @@ func refresh(delta: float) -> void:
 	toast_time -= delta
 	toast_panel.visible = toast_time > 0.0
 	banner_time -= delta
+	# Death plaque (Wave 45): while down, the banner counts the wait
+	# down live instead of sitting static; on waking it clears at once
+	# so no stale "in 1s" lingers (a zone banner may still follow).
+	if not p.alive:
+		death_plaque = true
+		banner_title.text = "Knocked out"
+		banner_sub.text = DeathPlaque.line(game.death_timer)
+		banner_time = maxf(banner_time, 1.0)
+	elif death_plaque:
+		death_plaque = false
+		banner_time = 0.0
 	banner_box.modulate.a = float(banner_time>0.0) if access_motion else clampf(banner_time, 0.0, 1.0)
 	var shown: Array = []
 	for line in lines:
