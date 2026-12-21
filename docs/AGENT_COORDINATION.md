@@ -3270,3 +3270,35 @@ SCRIPT ERROR, Inside 83/83, +6 draws/room, none outdoors.
 Ledger: kit GLBs 1097->1109, total 1707->1719, smoke files
 661->662, kit avg maxima 39912->39760B / 789->786 tris. Next
 interior slice: nimbus_camp second pass / next thinnest tier.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b18-20261221)
+Interiors alternate (queued by #629/#642): thin-room batch 18
+second pass — lodges amber/glass/ember/star/root + reeve, +2
+second-instance area props each (12, no new bytes) via PLAN2 in
+thin_room_interior_props.gd (PLAN2 24->30 rooms). Lodge north
+flanks are taken by lodge b3 (#581), so batch-17 lodge_marsh
+PLAN2 pair (same +-3.6,-3.85) overlaps b3 — relocating that pair
+to the free spots this batch uses. Files:
+scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b7 (#638)/QA/story/MP untouched.
+Placement result: thin-room batch 18 second pass — lodges
+amber (spoolfin perch west gap + camp log stand north-inner),
+glass (cork tray table north-inner + kettle tap stand east),
+ember (ash sifter west + bell clapper rack east), star (lens
+cradle west + lens telescope east), root (wickbun bark perch
+west + calendar ring east), reeve (crossing ledger stand NW +
+waypoint pennant rack east) +2 second-instance area props each
+(12, no new bytes) via PLAN2 (PLAN 73/146 unchanged, PLAN2
+30 rooms/60; streamed with room, shared vertex material,
+shadow off, colliders, bed/counter/keeper/b1/b2/b3/thin pairs,
+patrons, table and spots clear, 2.5D walls only). Also fixed
+batch 17 lodge_marsh pair sharing the lodge b3 north flanks
+(+-3.6,-3.85 vs b3 +-3.6,-3.8): relocated to west gap + east
+band; smoke lodge fixed points now include the b3 flanks so
+no thin prop can share them again. Smoke thin_room 5783/0,
+selftest 660 PASS failures 0, 0 SCRIPT ERROR. Inside 83/83,
+Placed 100%. Interior audit: 73 PLAN rooms + 30 second-pass;
+next PLAN2 grouping from the remaining 43 PLAN rooms.
+Next placement: perf slice (interiors alternate done),
+streamed-region kit-landmark join audit-ranked.

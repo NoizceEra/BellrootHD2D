@@ -20,7 +20,10 @@ extends SceneTree
 ## art-kit three (eternal_palace/royal_aerie/grandmaster),
 ## batch 14 second pass (PLAN2) on the 5-GLB tier six
 ## (smithy/throne/netmender/cloudbell/forgotten_citadel/
-## dewdrift, +12), batch 15 second pass on the remaining
+## dewdrift, +12), batch 18 second pass on lodges
+## amber/glass/ember/star/root + reeve (+12; lodge_marsh pair
+## relocated off the lodge b3 north flanks), batch 15 second
+## pass on the remaining
 ## 5-GLB tier five + kitefen (amber_seedbank/reedwatch_house/
 ## driftglass/moonweave_reading/silverwind_herbarium/kitefen,
 ## +12), each gain +2 second-instance area props (146, no
@@ -52,7 +55,7 @@ func check(ok: bool, label: String) -> void:
 
 func _initialize() -> void:
 	var sizes := {}
-	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_interiors", "wardrobe", "willowmere_interiors", "willowmere_interiors_b2", "cloudgrove_wave2", "cloudgrove_academy_interiors_b4", "hinterland_interiors_b3", "chimecross_interiors_b2", "lebellia_charter", "lebellia_archive", "chorling_habitats", "cloudgrove_interiors_b5", "chimecross_interiors_b3"]:
+	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_interiors", "wardrobe", "willowmere_interiors", "willowmere_interiors_b2", "cloudgrove_wave2", "cloudgrove_academy_interiors_b4", "hinterland_interiors_b3", "chimecross_interiors_b2", "lebellia_charter", "lebellia_archive", "chorling_habitats", "cloudgrove_interiors_b5", "chimecross_interiors_b3", "cloudgrove_interiors_b5"]:
 		var f := FileAccess.open("res://art/models/%s/MANIFEST.json" % kit, FileAccess.READ)
 		check(f != null, kit + " manifest readable")
 		if f == null:
@@ -69,7 +72,7 @@ func _initialize() -> void:
 			_check_row(room, row, sizes)
 		_check_build(room)
 	check(total == 146, "146 second-instance props (%d)" % total)
-	check(Props.PLAN2.size() == 24, "plan2 covers 24 second-pass rooms (%d)" % Props.PLAN2.size())
+	check(Props.PLAN2.size() == 30, "plan2 covers 30 second-pass rooms (%d)" % Props.PLAN2.size())
 	var total2 := 0
 	for room in Props.PLAN2:
 		check(Rooms.LIST.has(room), room + " plan2 is a real room")
@@ -81,7 +84,7 @@ func _initialize() -> void:
 			for first in Props.PLAN[room]:
 				check(Vector2(row[2], row[3]).distance_to(Vector2(first[2], first[3])) > 1.6,
 					"%s in %s clear of plan prop %s" % [row[1], room, first[1]])
-	check(total2 == 48, "48 second-pass props (%d)" % total2)
+	check(total2 == 60, "60 second-pass props (%d)" % total2)
 	# Bark rooms return early in Interiors._room, before the shared
 	# prop builds: lock the thin build inside that branch or the
 	# nine bark rooms' props silently never spawn (batch 9 gap).
@@ -202,7 +205,7 @@ func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
 			check(not _contains(at, half, fixed),
 				"%s in %s clear of bark fixed %s" % [key, room, str(fixed)])
 	if room.begins_with("lodge_"):
-		for fixed in [Vector2(-4.9, -3.0), Vector2(0, -2.22), Vector2(0, -3.2), Vector2(2.6, 1.2), Vector2(-3.5, 3.55), Vector2(3.5, 3.55)]:
+		for fixed in [Vector2(-4.9, -3.0), Vector2(0, -2.22), Vector2(0, -3.2), Vector2(2.6, 1.2), Vector2(-3.5, 3.55), Vector2(3.5, 3.55), Vector2(-3.6, -3.8), Vector2(3.6, -3.8)]:
 			check(not _contains(at, half, fixed),
 				"%s in %s clear of lodge fixed %s" % [key, room, str(fixed)])
 	if FIXED.has(room):
