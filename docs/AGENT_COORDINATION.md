@@ -3561,3 +3561,13 @@ selftest 660/0/0 SCRIPT ERROR. Multi ~80% merged-not-live (no
 deploy; Render Dec 18 build, schemas 012-015 + two-browser still
 owed). Audit-ranked next: sentinel contributor leash-prune;
 offline report-by-handle.
+
+## Assets claim 2026-12-21 (ember/foundry-amber-dewdrift-b11-20261221)
+Next interior slice queued by cloudgrove b10 (#653): remaining
+7-tier pair amber_seedbank + dewdrift, 6 keeper-trade props each
+(12 props), following b10 pattern. Files: new
+tools/build_amber_dewdrift_interiors_b11.py,
+art/models/amber_dewdrift_interiors_b11/,
+scripts/amber_dewdrift_b11_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
