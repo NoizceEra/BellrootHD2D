@@ -2291,3 +2291,22 @@ from shared history). No schema, nothing new on the wire except an
 additive duplicate flag on chat_report_ack. Files:
 multiplayer/server/world_social.js, world_presence.js, server tests,
 coordination. Assets/story/placement/QA untouched.
+MP result: report hardening merged — one shared server-wide report
+store (cross-map/instance targets reportable; session_reports reads
+retained count once), reporter->target dedupe 10min any-reason with
+ack identical to fresh (no store-state leak, no rate spend),
+identity-keyed 5/10min cap surviving reconnect/instance hop
+(acct_ HMAC id > accountId > guest session), server-captured context
+(names/regions/nearby/last <=3 world-chat lines <=10min old; account
+ids server-side only, target never notified; nearby/party text is
+retained nowhere so cannot be captured), fair eviction at cap 100
+(most-represented source loses oldest first). Generic invalid_report
+(unknown/self/same-account alt/bad reason/not-receivable); hidden
+presence/mute/block never shield. Client /report takes names with
+spaces (reason = last word) + friendly report errors. No schema,
+nothing persisted — restart still clears reports; durable moderation
+evidence, schemas 012-015 prod and two-browser acceptance still owed.
+New test world_report_hardening 7/7, server 482/0/2skip,
+selftest 654/0/0 SCRIPT ERROR. Multi ~77% merged-not-live. Next MP: durable report
+evidence spec (schema-gated, owner/prod decision) or nearby/party
+context retention decision; two-browser/schemas still owed.
