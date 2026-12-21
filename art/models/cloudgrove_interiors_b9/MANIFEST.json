@@ -1,0 +1,259 @@
+{
+  "kit": "cloudgrove_interiors_b9",
+  "generator": "tools/build_cloudgrove_interiors_b9.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "aether_bridle_line_tension_rack",
+      "tris": 452,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        2.01,
+        2.031,
+        1.08
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 23232,
+      "description": "Bridle line tension rack (aether_windhouse)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "aether_gust_ribbon_dye_vat",
+      "tris": 416,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        1.776,
+        1.954,
+        1.435
+      ],
+      "aabb_min_godot": [
+        -0.888,
+        0.0,
+        -0.7
+      ],
+      "bytes": 20028,
+      "description": "Gust ribbon dye vat (aether_windhouse)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "aether_spar_steam_box",
+      "tris": 390,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        1.98,
+        1.648,
+        1.147
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        0.012,
+        -0.48
+      ],
+      "bytes": 21244,
+      "description": "Spar steam box (aether_windhouse)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "aether_tail_feather_sorting_tray",
+      "tris": 668,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.622,
+        1.314
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 35444,
+      "description": "Tail feather sorting tray (aether_windhouse)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "aether_anchor_knot_practice_post",
+      "tris": 438,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        1.655,
+        2.011,
+        1.334
+      ],
+      "aabb_min_godot": [
+        -0.825,
+        0.0,
+        -0.68
+      ],
+      "bytes": 22576,
+      "description": "Anchor knot practice post (aether_windhouse)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "aether_current_return_chart_easel",
+      "tris": 514,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        2.01,
+        2.031,
+        1.164
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 25976,
+      "description": "Current-return chart easel (aether_windhouse)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "starweft_lens_polishing_turntable",
+      "tris": 572,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.49,
+        1.26
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        0.0,
+        -0.51
+      ],
+      "bytes": 28424,
+      "description": "Lens polishing turntable (starweft_lens)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "starweft_thread_spool_cabinet",
+      "tris": 758,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        1.8,
+        2.137,
+        1.084
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.43
+      ],
+      "bytes": 34012,
+      "description": "Starweft thread spool cabinet (starweft_lens)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "starweft_eclipse_shutter_crank_stand",
+      "tris": 594,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        1.96,
+        2.031,
+        1.164
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 27904,
+      "description": "Eclipse shutter crank stand (starweft_lens)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "starweft_dewpoint_hygrometer_post",
+      "tris": 336,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        1.62,
+        1.92,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -0.81,
+        0.0,
+        -0.64
+      ],
+      "bytes": 18084,
+      "description": "Dew-point hygrometer post (starweft_lens)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "starweft_constellation_naming_slate_rack",
+      "tris": 520,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        2.01,
+        1.982,
+        1.084
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.014,
+        -0.35
+      ],
+      "bytes": 30548,
+      "description": "Constellation naming slate rack (starweft_lens)",
+      "kit": "cloudgrove_interiors_b9"
+    },
+    {
+      "id": "starweft_counterweight_chain_hoist_frame",
+      "tris": 496,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB9Vertex"
+      ],
+      "size_m": [
+        2.08,
+        2.081,
+        1.244
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.013,
+        -0.43
+      ],
+      "bytes": 22720,
+      "description": "Counterweight chain hoist frame (starweft_lens)",
+      "kit": "cloudgrove_interiors_b9"
+    }
+  ]
+}
