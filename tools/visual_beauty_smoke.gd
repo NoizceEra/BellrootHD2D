@@ -37,6 +37,20 @@ func _initialize() -> void:
         push_error("V02_FAIL: lite blooms must remain one 16-instance decorative draw surface")
         quit(1)
         return
+    # QA 2026-12-21: layer recentred on the zone (110,-50)+30,25 with
+    # a zone-rect AABB; instance world positions stay inside the zone.
+    # At the map origin the range cull drew blooms at core spots and
+    # never in-zone.
+    if blooms.position != Vector3(140, 0, -25) or not blooms.custom_aabb.has_volume():
+        push_error("V02_FAIL: blooms layer must sit at zone centre with custom AABB")
+        quit(1)
+        return
+    for i in blooms.multimesh.instance_count:
+        var world_pos: Vector3 = blooms.position + blooms.multimesh.get_instance_transform(i).origin
+        if world_pos.x < 110.0 or world_pos.x > 170.0 or world_pos.z < -50.0 or world_pos.z > 0.0:
+            push_error("V02_FAIL: bloom instance world position outside its zone")
+            quit(1)
+            return
     holder.free()
     for zone_name in Vistas.ACCENTS:
         var zone_detail := Node3D.new()

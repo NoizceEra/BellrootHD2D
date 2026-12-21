@@ -23,12 +23,18 @@ extends RefCounted
 ## comment promises for labels/sprites. On Lite, authored ranges
 ## clamp to 40+4 via minf; tight authored ranges and
 ## keep_far_sprite are untouched, desktop behaviour is unchanged.
+## QA 2026-12-21 Lite draw drift: Lite cap 40+4 -> 32+4, same
+## camera-geometry argument as LabelCull (ground ~22 m north,
+## ~18 m half-width; a sprite past 32+4 m is off-screen or a few
+## pixels at the top edge). Measured Lite --shot draws: roots
+## 247 -> 243, fogwood 234 -> 233, orchard 260 -> 255, village
+## flat 227 (label+sprite caps combined). Desktop unchanged.
 
 const Lite := preload("res://scripts/lite.gd")
 
 const RANGE := 58.0
 const MARGIN := 6.0
-const LITE_RANGE := 40.0
+const LITE_RANGE := 32.0
 const LITE_MARGIN := 4.0
 
 

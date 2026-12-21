@@ -3850,3 +3850,37 @@ Next story slice: wave 66 open-sky forty-fourth
 twenty-second (189->198, third visits to fourteenth-ask
 doors, chain-gated on each giver's twenty-first from
 wave 64), journal/chain 1363->1381.
+## QA claim 2026-12-21 (ember/qa-lite-draw-drift-20261221)
+Queued by QA Lite label/sprite #667: Lite draw drift +3-4 over
+ceilings at village/roots/fogwood, or desktop village prim diet
+(377419 vs 350k; Lite village 249049 vs 180k). Audit: no
+in-window commit added an always-drawn node; drift suspect is
+fresh-log HUD text in --shot (prims +~195 at all three spots).
+Slice: scatter patch split in scenery._instances (24x25m ->
+12x12.5m, high-prim gated) and/or tight patch custom_aabb in
+world_stream._make, whichever paired --shot A/B proves prims
+down without draw-ceiling breach; shot determinism if drift
+reproduces. Files: scripts/scenery.gd, scripts/world_stream.gd,
+stream/qa smokes, ledger if ceilings move, coordination.
+Placement vigil-fen/MP offline-report/story w65/assets b11
+claims untouched.
+QA result: Lite draw drift was not new content — #657 ceilings
+were pre-rebase actuals; merged #657 itself measures Lite
+village 227/roots 248/fogwood 234 vs ceilings 223/244/230
+(HEAD 227/247/234, orchard 260 exact). LabelCull+SpriteCull
+Lite caps 40+4 -> 32+4 (camera ground ~22m north/~18m
+half-width): Lite draws roots 247->243, fogwood 234->233,
+orchard 260->255, village flat 227; prims -24/-2/-10/flat.
+PaletteFlora/MeadowBlooms recentred origin->zone centre +
+zone-rect custom_aabb: drew only near origin (no instances
+there), never in-zone (x110-290 past range); world positions
+unchanged, core spots flat, flora now actually shows in-zone.
+Ceilings roots/orchard Lite tightened to actuals; village/
+fogwood Lite + village desktop re-baselined to verified
+actuals. Rejected: tight patch custom_aabb (roots +2/+2636,
+range judged from AABB near edge), scatter patch split
+12x12.5m (flat everywhere; empty-AABB patches not frustum-
+culled). Smokes label 28/0+29/0 Lite, sprite 30/0+31/0,
+visual_beauty PASS both. 2.5D unchanged. Next QA: desktop
+joined-cell prim diet (village 377623 vs 350k) or census
+frustum model fix (empty-AABB MultiMesh overcounted).
