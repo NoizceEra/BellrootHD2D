@@ -241,11 +241,67 @@ function createEconomyRepository(pool,tx,social,catalog=DEFAULT_CATALOG){
    await c.query("UPDATE player_characters SET coins=$2,revision=revision+1,updated_at=now() WHERE character_id=$1",[b.characterId,plans[1].coins]);return result;
   });
  }
+
+ // Other-calling commissions (owner mandate 2026-12-18: crafting better
+ // gear as a social loop). Synchronous, trade-session pattern: nothing is
+ // reserved or escrowed until both sides confirm, so no schema. The
+ // requester supplies every material, the recipe coins and a negotiated
+ // fee; the crafter must be calling-compatible AND recipe-known (the
+ // discovery gate binds the hands, not the purse); output lands in the
+ // requester's bag, fee + smithing/tailoring training go to the crafter.
+ // Cooking and Fen tier-4 masterwork stay out of v1 (controller enforces
+ // the base-workshop location). Quote is pure catalog math shared with
+ // the controller breakdown; settle recomputes it, never trusts a client.
+ function commissionQuote(item_id,quantity,fee){
+  const r=typeof item_id==="string"&&Object.hasOwn(recipes,item_id)?recipes[item_id]:null;
+  if(!r||r.profession==="cooking"||!active(items[r.output]))return null;
+  if(!Number.isSafeInteger(quantity)||quantity<1||quantity>10)return null;
+  if(!Number.isSafeInteger(fee)||fee<0||fee>100000)return null;
+  const materials=Object.fromEntries(Object.entries(r.materials).map(([m,n])=>[m,n*quantity]));
+  return {item_id:r.id,name:r.name,quantity,materials,recipe_coins:r.coins*quantity,fee,total_coins:r.coins*quantity+fee};
+ }
+ async function settleCommission(requester,crafter,terms,mutation){
+  if(requester.accountId===crafter.accountId||requester.characterId===crafter.characterId)fail("economy_invalid_commission");
+  const quote=commissionQuote(terms?.item_id,terms?.quantity,terms?.fee);
+  if(!quote)fail("economy_invalid_commission");
+  const signature=JSON.stringify([requester.characterId,crafter.characterId,quote.item_id,quote.quantity,quote.fee]);
+  const socialReady=social&&await social.ready();
+  if(social&&!socialReady)fail("economy_social_unavailable");
+  return tx(async c=>{
+   const locked={};for(const p of [requester,crafter].sort((x,y)=>x.characterId.localeCompare(y.characterId)))locked[p.characterId]=await lock(c,p);
+   const old=await receipt(c,requester.characterId,mutation,"economy_commission",signature);if(old)return old;
+   if(socialReady){
+    await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
+    if(await one(c,"SELECT blocker FROM social_blocks WHERE (blocker=$1 AND blocked=$2) OR (blocker=$2 AND blocked=$1)",[requester.accountId,crafter.accountId]))fail("economy_trade_blocked");
+   }
+   const r=recipes[quote.item_id],reqRow=locked[requester.characterId],craftRow=locked[crafter.characterId];
+   if(!compatible(craftRow.calling,r.output,items[r.output].kind))fail("economy_incompatible_item");
+   const reqGear=await init(c,reqRow),reqBefore=await inventory(c,requester.characterId),reqBag={...reqBefore};
+   const craftGear=await init(c,craftRow),craftBefore=await inventory(c,crafter.characterId),craftBag={...craftBefore};
+   if(discoverable(r)&&!known(r,await learnedRecipes(c,crafter.characterId),craftBag))fail("economy_recipe_unknown");
+   if(reqRow.coins<quote.total_coins)fail("economy_insufficient_coins");
+   for(const [mat,n]of Object.entries(quote.materials))if((reqBag[mat]||0)<n)fail("economy_missing_item");
+   for(const [mat,n]of Object.entries(quote.materials))delta(reqBag,mat,-n);
+   delta(reqBag,r.output,quote.quantity);
+   const reqCoins=reqRow.coins-quote.total_coins,craftCoins=craftRow.coins+quote.fee;
+   if(!safeCoins(reqCoins)||!safeCoins(craftCoins))fail("economy_coin_limit");
+   validateBag(reqBefore,reqBag,reqGear);validateBag(craftBefore,craftBag,craftGear);
+   await saveBag(c,requester.characterId,reqBefore,reqBag);
+   if(discoveryEnabled)await recordAcquisitions(c,requester.characterId,reqBefore,reqBag);
+   const learnedRecipesOut={};
+   learnedRecipesOut[requester.characterId]=(await learnDerived(c,requester.characterId,[reqBefore,reqBag])).learned;
+   learnedRecipesOut[crafter.characterId]=(await learnDerived(c,crafter.characterId,[craftBefore,craftBag])).learned;
+   await train(c,crafter.characterId,items[r.output].kind==="weapon"?"smithing":"tailoring",items[r.output].tier*quote.quantity);
+   const result={signature,action:"commission",settled:true,item_id:quote.item_id,quantity:quote.quantity,fee:quote.fee,learned_recipes:learnedRecipesOut};
+   await writeReceipt(c,requester.characterId,mutation,"economy_commission",result,reqCoins);
+   await c.query("UPDATE player_characters SET coins=$2,revision=revision+1,updated_at=now() WHERE character_id=$1",[crafter.characterId,craftCoins]);return result;
+  });
+ }
  async function market(){
   const stockRows=await rows(pool,"SELECT item_id,remaining,restock_at FROM economy_stock");
   const stock=Object.fromEntries(stockRows.map(r=>[r.item_id,new Date(r.restock_at).getTime()<=Date.now()?items[r.item_id]?.stock||0:Number(r.remaining)]));
   return Object.values(items).filter(i=>i.buy).map(i=>({id:i.id,remaining:stock[i.id]??i.stock}));
  }
- return {ready,snapshot,currentEquipment,mutate,settle,validateOffer,market,regionalQuotes};
+ return {ready,snapshot,currentEquipment,mutate,settle,validateOffer,commissionQuote,settleCommission,market,regionalQuotes};
 }
 module.exports={createEconomyRepository};

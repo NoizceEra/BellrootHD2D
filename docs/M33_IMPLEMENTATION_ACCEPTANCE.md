@@ -78,3 +78,27 @@ provisions, tier-0 starter gear and unknown ids fail
 a client-side formula. Idempotent under the existing economy receipt;
 `salvaged:{item_id,quantity,returned}` rides the result/receipt. No schema
 migration, no new protocol type, production economy gates unchanged.
+
+## Other-calling commissions (2026-12-21, Ember MP lane)
+
+Design resolved (was "needs spec first" in AGENT_COORDINATION):
+synchronous, in-person, trade-session pattern — no escrow, no schema,
+nothing reserved until both confirm. Requester supplies all materials,
+the recipe coins and a negotiated fee (0–100,000, trade cap precedent);
+quantity 1–10 (batch precedent). Crafter must be calling-compatible AND
+recipe-known (discovery gate binds the crafter, not the requester);
+output to the requester (owning it teaches them the recipe), fee +
+smithing/tailoring training to the crafter. Both at a base workshop
+(Chimecross gate / Lebellia artisan), ≤4u, same instance, 90s TTL;
+cooking and Fen tier-4 masterwork excluded in v1. Same-calling
+commissions allowed (alt-training bounded by material cost). Invite
+anti-grief mirrors trade/duel: mute/block/hidden either direction
+refuses generically with the target unnotified; decline rests the pair
+30s both directions. Server broadcasts the computed quote breakdown in
+`commission_state` so both confirm informed without leaking
+other-calling recipe costs through `economy_state`. Settle is atomic
+(sorted row locks, block check, `validateBag` both sides) under
+receipt kind `economy_commission`; replay cannot double-pay the fee.
+Feature flag `commission_v1`. Client wiring (dispatch in
+`scripts/world_presence.gd` + economy UI panel) follows after HUD
+PR #543, which claims that file; protocol is server-tested meanwhile.
