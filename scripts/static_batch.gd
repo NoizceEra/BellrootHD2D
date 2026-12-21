@@ -549,6 +549,43 @@ static func unify_body_glow(mesh: ArrayMesh) -> ArrayMesh:
 	return out
 
 
+## Join a visibility-toggle holder's prims in place (placement
+## 2026-12-21): JOIN_EXCLUDE holders (LanternVigil, FenGather_) keep
+## their named holder so refresh_* toggles work, but their unnamed
+## prim children sat range-0/shadow-on because the streamed join
+## must not bake them into the region group. Group direct prim
+## children by material fingerprint only (no 8 m cell split — the
+## holder is one small prop; merge() split the vigil's 4 posts
+## across cells), bake via _join (58+6 range), shadow off (small
+## lantern props, Lebellia festival #627 precedent). Non-mesh
+## children (gather labels) stay; a mesh child that is not
+## _is_static refuses the whole holder untouched. Returns meshes
+## after joining, or -1 on refusal.
+static func join_toggle_holder(holder: Node) -> int:
+	var buckets := {}
+	var prints := {}
+	for child in holder.get_children():
+		if not child is MeshInstance3D:
+			continue
+		if not _is_static(child):
+			return -1
+		var piece := child as MeshInstance3D
+		var material := piece.material_override as StandardMaterial3D
+		var id := material.get_instance_id()
+		if not prints.has(id):
+			prints[id] = _fingerprint(material)
+		if not buckets.has(prints[id]):
+			buckets[prints[id]] = []
+		buckets[prints[id]].append(piece)
+	for pieces: Array in buckets.values():
+		_join(holder, pieces)
+	var meshes := holder.find_children("*", "MeshInstance3D", true, false)
+	for m in meshes:
+		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cull_unmerged(holder)  # stamps holder labels 58+6; joined meshes already ranged
+	return meshes.size()
+
+
 static func merge(parent: Node, first := 0) -> void:
 	var buckets := {}
 	var prints := {}
