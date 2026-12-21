@@ -1869,3 +1869,14 @@ dedupe + mute/block/hidden filter + decline rest for meet
 invites in multiplayer/server + tests, mirroring party/trade.
 Story/assets/placement/QA/HUD untouched. Mail per-sender cap
 and commission client panel remain queued next.
+MP 2026-12-21 result: friend-meet invites mirror party/trade
+anti-grief — mute/block/hidden (session + cached durable) either
+direction refuses generically (social_target_unavailable, target
+never notified, target socialEnabled now checked), one pending
+invite per source+target (social_meet_cooldown, original stays
+acceptable), max 3 pending per source, new meet_decline action
+(client Dismiss wired) rests the account pair 30s both
+directions and tells the source; accept re-validates the filter.
+New test/world_meet_antigrief 4/4; server 472/0/2skip, selftest
+650/0, m32 social UI smoke PASS. Next MP: mail per-sender cap;
+commission client panel; two-browser/schemas owed.
