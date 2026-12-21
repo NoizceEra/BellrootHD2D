@@ -1,0 +1,259 @@
+{
+  "kit": "lodge_interiors_b3",
+  "generator": "tools/build_lodge_interiors_b3.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "marsh_reed_seed_sorting_stand",
+      "tris": 424,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.514,
+        2.05,
+        0.831
+      ],
+      "aabb_min_godot": [
+        -0.75,
+        0.0,
+        -0.375
+      ],
+      "bytes": 21672,
+      "description": "Reed seed sorting trays under graded cattail stems (lodge_marsh)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "marsh_lily_root_press",
+      "tris": 344,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.57,
+        1.876,
+        0.976
+      ],
+      "aabb_min_godot": [
+        -0.806,
+        0.0,
+        -0.4
+      ],
+      "bytes": 19944,
+      "description": "Screw press for lily roots with basket (lodge_marsh)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "amber_chime_tuning_fork_stand",
+      "tris": 436,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.455,
+        2.008,
+        1.049
+      ],
+      "aabb_min_godot": [
+        -0.72,
+        0.0,
+        -0.485
+      ],
+      "bytes": 20872,
+      "description": "Brass tuning forks over resonator cups, amber ring (lodge_amber)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "amber_gust_chart_rack",
+      "tris": 436,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.86,
+        2.031,
+        0.928
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 25440,
+      "description": "Blank gust chart with pinned wind ribbons and scrolls (lodge_amber)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "glass_bubble_annealing_stand",
+      "tris": 462,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.585,
+        1.908,
+        0.969
+      ],
+      "aabb_min_godot": [
+        -0.79,
+        0.0,
+        -0.405
+      ],
+      "bytes": 23664,
+      "description": "Glass bubbles annealing in warming cups, cool lantern (lodge_glass)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "glass_shore_sand_sifter_table",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.191,
+        1.111
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.5
+      ],
+      "bytes": 20176,
+      "description": "Shore sand sifter table with graded sand jars (lodge_glass)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "ember_firing_cone_shelf",
+      "tris": 392,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.35,
+        2.05,
+        0.959
+      ],
+      "aabb_min_godot": [
+        -0.675,
+        0.0,
+        -0.375
+      ],
+      "bytes": 18880,
+      "description": "Stone shelf of kiln firing cones under red lintel (lodge_ember)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "ember_ember_bank_trough",
+      "tris": 312,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.652,
+        1.7,
+        1.012
+      ],
+      "aabb_min_godot": [
+        -0.837,
+        0.0,
+        -0.395
+      ],
+      "bytes": 18756,
+      "description": "Stone trough of banked glowing embers with poker and rake (lodge_ember)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "star_astrolabe_calibration_stand",
+      "tris": 342,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.46,
+        1.875,
+        0.959
+      ],
+      "aabb_min_godot": [
+        -0.725,
+        0.0,
+        -0.375
+      ],
+      "bytes": 18380,
+      "description": "Brass astrolabe rings over night-violet cabinet (lodge_star)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "star_night_chart_rolling_rack",
+      "tris": 508,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.86,
+        2.031,
+        0.928
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 29688,
+      "description": "Blank night chart with painted stars, moon and scrolls (lodge_star)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "root_lamp_oil_filling_stand",
+      "tris": 448,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.585,
+        1.958,
+        1.056
+      ],
+      "aabb_min_godot": [
+        -0.79,
+        0.0,
+        -0.452
+      ],
+      "bytes": 21860,
+      "description": "Lamp-oil barrel filling a lantern, oil flasks (lodge_root)",
+      "kit": "lodge_interiors_b3"
+    },
+    {
+      "id": "root_wick_trimming_bench",
+      "tris": 552,
+      "meshes": 1,
+      "materials": [
+        "LodgeB3Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.348,
+        1.111
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.5
+      ],
+      "bytes": 28744,
+      "description": "Wick trimming bench with lanterns, shears and wick coils (lodge_root)",
+      "kit": "lodge_interiors_b3"
+    }
+  ]
+}

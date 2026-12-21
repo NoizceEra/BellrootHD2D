@@ -29,6 +29,26 @@ func _run() -> void:
 	for m in rx.search_all(src):
 		var key := "%s_%s_%s" % [str(m.get_string(1)).replace(".", "p"), str(m.get_string(2)).replace(".", "p"), str(m.get_string(3)).replace(".", "p")]
 		seen[key] = true
+	# QA 2026-12-21: cross-check source footprints against the manifest
+	# (was print-only: a footprint with no baked model passed). Keys are
+	# normalized to one decimal ("8" -> "8p0") to match manifest ids.
+	checks += 1
+	if seen.size() < 15:
+		fails += 1
+		print("FAIL source footprints ", seen.size())
+	for key in seen:
+		var parts: PackedStringArray = key.split("_")
+		var norm := ""
+		for j in parts.size():
+			norm += ("_" if j > 0 else "") + ("%.1f" % float(parts[j].replace("p", "."))).replace(".", "p")
+		checks += 1
+		var found := false
+		for r in rows:
+			if ("_" + norm + "_") in String(r.id):
+				found = true
+		if not found:
+			fails += 1
+			print("FAIL footprint without baked model ", key)
 	print("BUILD footprints in source: ", seen.size())
 	print("BUILDINGS checks=%d failures=%d models=%d tris=%d" % [checks, fails, rows.size(), tris])
 	quit(1 if fails > 0 else 0)

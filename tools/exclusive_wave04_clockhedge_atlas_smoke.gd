@@ -36,7 +36,7 @@ func _initialize():
                     var im := t.get_image()
                     if im == null or im.get_size() != Vector2i(s,s) or im.get_used_rect().size.x < 10:
                         push_error("Bad atlas cell %s/%d/%d (%s)" % [id,dir,col,mobile])
-                        quit(2)
+                        quit(1)  # failure, not SKIP: runner treats 2 as env-skip
                         return
                     count += 1
     print("PASS: ", count, " Godot atlas regions (standard + half size), 8 facing vectors")

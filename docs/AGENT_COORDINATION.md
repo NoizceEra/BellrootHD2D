@@ -1888,3 +1888,72 @@ PLAN), +2 second-instance area props each, no new bytes.
 Files: thin_room_interior_props, thin-room smoke/shot,
 coordination. Assets lodge b3 / QA smoke-exit / story w54
 untouched.
+## QA claim/result 2026-12-21 (ember/qa-smoke-exit-contract-20261221)
+Print-only smoke audit (retro rule) + systems denominator proposal.
+Files: tools/smoke_exit_contract_smoke.gd (new), 7 atlas smokes,
+world_tree_joined_finale, plains_watch_rollback,
+cloudgrove_buildings, activity_routes, squall_vfx, ledger,
+coordination. Story wave54 / MP friend-meet untouched.
+Audit: 0/640 smokes print-only (544 counter-style, 97 fail-fast,
+ok-and/fail() rest; selftest conditional quit). Real hole was
+failure-as-SKIP: run_smokes.py treats exit 2 as env SKIP and exits
+0; 9 failure branches quit(2) -> quit(1) (7 exclusive atlas bad
+cell, finale earned-checkpoint, plains rollback missing actor x2;
+scratch/env gates keep 2). New contract smoke statically locks all
+641: conditional/nonzero quit, failure mechanism, >=1 assertion
+site, no push_error->quit(2) failure branch (env gates phrase via
+ENV_GATE_PHRASES); synthetic print-only/SKIP samples prove it
+bites. Also: cloudgrove_buildings source-footprint cross-check
+(was print-only, 17 footprints vs manifest, checks 21->39),
+activity_routes anti-vacuous floor n>=12 (actual 16), squall
+_check counts failures (was only print-only helper).
+Systems denominator PROPOSAL (QA owns; retro: propose, not carry):
+Perf/QA = 25 core x4 + 5 stretch x4. Done core 15 (Fogwood/
+orchard/roots/village draws, Fogwood prims, kit weight, colour 0,
+texture budgets, smoke floor/no known-red, selftest 0, save
+hardening, export pinning, raw-load 0, C02 flip, startup proxies)
++ stretch 1 (boot phase2) = 64/120. Open core: orchard prims
+396k>350k, roots prims 429k>350k, Lite draws/prims unmeasured,
+C04.6 one-command green (this audit closes print-only part),
+C02.5 unassisted browser run, C04.3 first-visit, C04.4 UHD630,
+C04.5 devices, soak/physical QA. Assets ~102/120 (coverage ratios
+100 + LW integration stretch), Story ~72/120 (33/46 scenes equiv;
+needs recount slice). Adopting these means Overall ~98 cannot be
+held (mean ~88) - retro/board owner to adopt or amend; until then
+Assets/Story/Perf-QA rows stay labelled seed-stale.
+Next QA: frozen-spot draw/prim re-measure at HEAD (orchard/village
+ceilings sit at budget), Lite draw/prim measurement, hotpath
+median gate.
+## Story claim 2026-12-21 05:00 MST (ember/story-wave54-opensky32-hinterland16-20261221)
+Wave 54: open-sky thirty-second (+2 plains/+3 windgrass neighbours,
+279->288) + hinterland sixteenth asks (135->144), journal/chain
+1201->1219. Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave54 smoke. Assets/
+placement/QA/MP untouched.
+Story wave 54 result: open-sky thirty-second 279->288 (+2 plains/
++3 windgrass), hinterland sixteenth 135->144 (eighth-ask doors),
+journal/chain 1201->1219. Smokes wave54 1626/0, chain 54020/0
+errands=1219, journal 13471/0, regressions 27/30/33-53 green,
+selftest 650 PASS failures 0. Next story slice: wave 55 open-sky
+thirty-third (+3 plains/+4 windgrass) + core/keepers sixteenth.
+## Ember assets claim 2026-12-21 (ember/foundry-lodge-interiors-b3-20261221)
+Interior queue: lodge_interiors_b3 — 12 NEW props, 2 each in the
+six lodges lodge_marsh, lodge_amber, lodge_glass, lodge_ember,
+lodge_star, lodge_root (north-wall flanks x=+-3.6, z=-3.8), each
+lodge distinct by keeper trade; distinct from lodge_interiors
+(side walls), lodge_interiors_b2 (south wall), thin-room batch5.
+Files: tools/build_lodge_interiors_b3.py,
+art/models/lodge_interiors_b3/, scripts/lodge_b3_interior_props.gd,
+one hook line in scripts/interiors.gd, placement smoke/rooms
+shot, kit doc, ledger. Placement thin-rooms-b10 (bark) untouched.
+Ember assets 2026-12-21 result: lodge_interiors_b3 built+
+placed, 2 keeper-trade props each on the north-wall flanks of
+lodge_marsh/lodge_amber/lodge_glass/lodge_ember/lodge_star/
+lodge_root — each lodge distinct by keeper (Sedgewick/Aster/
+Nacre/Cinderwick/Vesper/Morrow), distinct from lodge_interiors
++ b2 + thin-room batch5 layers; amber gust rack z -3.72 clears
+wall vane. Smoke lodge_b3 475/0. +2 draws/room streamed, no
+lights. Next interior slice: next thin region / second pass;
+do not re-dress these lodges' claimed spots without checking
+PLAN.
