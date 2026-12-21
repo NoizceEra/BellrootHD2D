@@ -199,6 +199,10 @@ early; merge on green (selftest 0 failures); delete merged branches.
   (12, no new bytes; Willowmere rooms assets-claimed, untouched).
   Inside stays 83/83 uniquely dressed. Next interior slice:
   hinterland resident six / Lebellia civic six (4 bespoke each).
+  Placement claim 2026-12-21 thin-room batch 6
+  (ember/placement-thin-rooms-b6-20261221): hinterland resident
+  six +2 second-instance area props each via
+  thin_room_interior_props.gd; Lebellia civic six next.
   Duplicate Ember rimeshelf placement (timed-out 17:00 run)
   was NOT landed over #184; patch archived in Ember goal
   hidden_files (rimeshelf-batch2-ember-duplicate-20261218).
