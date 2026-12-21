@@ -429,7 +429,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(peer.homePhase||["home_enter","guild_hall_enter","home_input","home_leave"].includes(msg.type)){await handleHome(ws,peer,msg,now);return}
    peer.worldRequests=(peer.worldRequests||0)+1;worldRequest=true;
    if(peer.accountId&&repository&&!peer.characterId&&
-      ["input","position","encounter_strike","encounter_skill","encounter_support","world_interact","chat","who","lfg","title","away","party_invite","party_accept","party_decline","party_kick","party_promote","party_ready_check","duel","inspect","appearance","save_get","save_put"].includes(msg.type)){
+      ["input","position","encounter_strike","encounter_skill","encounter_support","world_interact","chat","who","lfg","title","away","party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot","party_ping","party_banner","commission_open","commission_accept","commission_terms","commission_confirm","commission_cancel","guild_motd","guild_events","chat_mute","chat_report","emote","duel","inspect","appearance","save_get","save_put"].includes(msg.type)){
     emit(ws,{type:"error",code:"character_selection_required"});return;
    }
    if(msg.type==="lebellia_get"){
@@ -448,10 +448,10 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(typeof msg.type==="string"&&msg.type.startsWith("market_")){
     if(await marketplaceController.handle(ws,peer,msg))return;
    }
-   if(typeof msg.type==="string"&&(msg.type.startsWith("economy_")||msg.type.startsWith("trade_"))){
+   if(typeof msg.type==="string"&&(msg.type.startsWith("economy_")||msg.type.startsWith("trade_")||msg.type.startsWith("commission_"))){
     if(await economyController.handle(ws,peer,msg))return;
    }
-   if(typeof msg.type==="string"&&(msg.type.startsWith("social_")||msg.type.startsWith("mail_")||msg.type==="guild_presence")){
+   if(typeof msg.type==="string"&&(msg.type.startsWith("social_")||msg.type.startsWith("mail_")||msg.type==="guild_presence"||msg.type==="guild_motd"||msg.type==="guild_events")){
     if(await socialController.handle(ws,peer,msg))return;
    }
    if(typeof msg.type==="string"&&msg.type.startsWith("living_")){
@@ -542,7 +542,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(["encounter_strike","encounter_skill","encounter_support"].includes(msg.type)&&peer.accountId&&repository&&!loadoutFor(peer).ready){emit(ws,{type:"error",code:"loadout_not_ready"});return;}
    if(["encounter_strike","encounter_skill","encounter_support"].includes(msg.type) && peer.inst.encounter.handle(ws,peer,msg))return;
    if(msg.type==="world_interact" && peer.inst.interactables.handle(ws,peer,msg))return;
-   if(["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check"].includes(msg.type)){
+   if(["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot","party_ping","party_banner"].includes(msg.type)){
     try{if(peer.inst.parties.handle(ws,peer,msg,["party_invite","party_accept"].includes(msg.type)?await socialBlocks(peer):new Set())){
      if(peer.partyId)lfgBoard.delete(peer.id); // joining a party ends the search
      return}}
