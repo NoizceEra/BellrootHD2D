@@ -553,6 +553,16 @@ func use(id: String) -> bool:
 		return game._deny("Wait a moment")
 	if it.has("shield") and p.shield >= p.max_hp * it.shield:
 		return game._deny("Your current shield is already stronger")
+	# Never spend a consumable that would do literally nothing (full
+	# health/resource, buff already longer, nothing to cleanse).
+	var useful := it.has("shield")
+	if it.has("heal") and p.hp < p.max_hp: useful = true
+	if it.has("mana") and p.mana < p.max_mana: useful = true
+	if it.has("buff") and p.buff_time < float(it.buff): useful = true
+	for status in it.get("cleanse", []):
+		if p.statuses.has(status): useful = true
+	if not useful:
+		return game._deny("Already full — saved for later")
 	use_cd = 5.0
 	Items.add(game.flags, id, -1)
 	if it.has("heal"):
