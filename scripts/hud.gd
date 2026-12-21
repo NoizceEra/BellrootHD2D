@@ -1031,6 +1031,7 @@ func _build_select() -> void:
 	name_entry.placeholder_text = "e.g. Pond"
 	name_entry.max_length = 16
 	name_entry.custom_minimum_size.x = 220.0
+	name_entry.text_submitted.connect(func(_t: String) -> void: _confirm_name_entry())
 	name_row.add_child(name_entry)
 	_button(name_row, "Surprise me", func() -> void:
 		name_entry.text = preload("res://scripts/player_name.gd").SUGGESTIONS.pick_random()
@@ -1117,6 +1118,26 @@ func _build_replace_save(summary: Dictionary) -> void:
 	_button(actions, "Start a new journey", func(): resolve_new_journey(true))
 	replace_save_panel.visible = false
 
+# Enter in the name box: validate, then hand focus to the calling cards.
+# It never auto-starts a calling the player has not chosen.
+func _confirm_name_entry() -> void:
+	var problem: String = preload("res://scripts/player_name.gd").problem(name_entry.text)
+	if problem != "":
+		name_hint.text = problem
+		name_entry.grab_focus()
+		return
+	name_hint.text = "Now choose your calling below."
+	if not select_cards.is_empty():
+		select_cards[0].grab_focus()
+
+# One start path for both new-journey sites, so a failed first save is
+# never silent: without it Continue simply would not exist next visit.
+func _start_new_journey(id: String) -> void:
+	game.new_game(id, name_entry.text)
+	if not game.save_game():
+		toast("Saving failed — your journey is not stored yet.")
+		add_line("Saving failed. Use pause-menu Save game before quitting.")
+
 func select_calling(id: String) -> void:
 	if not Data.CLASSES.has(id) or not select_panel.visible:
 		return
@@ -1127,8 +1148,7 @@ func select_calling(id: String) -> void:
 		return
 	name_hint.text = ""
 	if not game.has_save():
-		game.new_game(id, name_entry.text)
-		game.save_game()
+		_start_new_journey(id)
 		return
 	pending_calling = id
 	select_panel.visible = false
@@ -1143,8 +1163,7 @@ func resolve_new_journey(start_new: bool) -> void:
 	pending_calling = ""
 	replace_save_panel.visible = false
 	if start_new:
-		game.new_game(choice, name_entry.text)
-		game.save_game()
+		_start_new_journey(choice)
 	else:
 		show_select()
 
