@@ -175,6 +175,20 @@ extends RefCounted
 ## picture book stand east (north wall still reserved for player
 ## furnishing), Sunleaf a tide-thread rack west + shawl frame
 ## east. Bespoke/thin pairs, host discs and spots clear.
+## Batch 18 (2026-12-21) second pass for the remaining lodges
+## (amber/glass/ember/star/root) + reeve: lodge north flanks are
+## taken by lodge b3, side walls by b1 + thin batch 5 and the
+## south wall by b2, so each lodge pair takes the free west-wall
+## gap between bed and b1 prop plus the free east-wall band (amber/glass
+## use a low north-inner prop under the wall shelf instead):
+## Amber spoolfin perch + camp log stand, Glasswater cork tray
+## table + kettle tap stand, Emberdeep ash sifter + bell clapper
+## rack, Starfall lens cradle + lens telescope, Last Lantern
+## wickbun bark perch + calendar ring; Reeve's Cottage a crossing
+## ledger stand NW + waypoint pennant rack east. Also relocates
+## batch 17's lodge_marsh pair off the b3 north flanks it shared
+## (+-3.6,-3.85) to the same west gap + east band. Bed, counter,
+## keeper, b1/b2/b3/thin pairs, patrons, table and spots clear.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -561,8 +575,32 @@ const PLAN2 := {
 		["lebellia_archive", "reading_bench_cushions", 5.15, -0.6, -PI / 2.0, 0.6, Vector3(1.1, 1, 1.9)],
 	],
 	"lodge_marsh": [
-		["willowmere_interiors", "heron_feather_screen", -3.6, -3.85, 0.0, 0.62, Vector3(1.95, 1, 0.8)],
-		["willowmere_interiors", "lily_lantern_stand", 3.6, -3.85, 0.0, 0.75, Vector3(1.25, 1, 0.9)],
+		["willowmere_interiors", "heron_feather_screen", -5.15, -1.15, PI / 2.0, 0.52, Vector3(0.7, 1, 1.65)],
+		["willowmere_interiors", "lily_lantern_stand", 5.15, -2.15, -PI / 2.0, 0.75, Vector3(0.85, 1, 1.25)],
+	],
+	"lodge_amber": [
+		["hinterland_interiors_b2", "aether_spoolfin_perch", -5.15, -1.0, PI / 2.0, 0.75, Vector3(1.0, 1, 1.3)],
+		["hinterland_interiors_b2", "nimbus_camp_log_stand", 1.7, -3.85, 0.0, 0.68, Vector3(1.3, 1, 1.0)],
+	],
+	"lodge_glass": [
+		["chimecross_interiors_b3", "brew_cork_sorting_tray_table", -1.7, -3.85, 0.0, 0.62, Vector3(1.25, 1, 0.9)],
+		["chimecross_interiors_b2", "brew_kettle_tap_stand", 5.15, 1.0, -PI / 2.0, 0.7, Vector3(1.2, 1, 1.35)],
+	],
+	"lodge_ember": [
+		["chimecross_interiors_b3", "smithy_lily_ash_sifter", -5.15, -1.2, PI / 2.0, 0.72, Vector3(1.0, 1, 1.35)],
+		["chimecross_interiors_b3", "smithy_bell_clapper_display_rack", 5.15, 1.2, -PI / 2.0, 0.62, Vector3(0.8, 1, 1.35)],
+	],
+	"lodge_star": [
+		["hinterland_interiors_b2", "starweft_lens_cradle", -5.15, -0.95, PI / 2.0, 0.72, Vector3(0.95, 1, 1.3)],
+		["cloudgrove_interiors", "zephyr_lens_telescope", 5.15, -2.05, -PI / 2.0, 0.62, Vector3(1.05, 1, 1.45)],
+	],
+	"lodge_root": [
+		["hinterland_interiors_b3", "bramble_wickbun_bark_perch", -5.15, -1.38, PI / 2.0, 0.6, Vector3(0.95, 1, 1.25)],
+		["hinterland_interiors", "oldroot_calendar_ring", 5.15, -2.05, -PI / 2.0, 0.55, Vector3(0.8, 1, 1.45)],
+	],
+	"reeve": [
+		["cloudgrove_interiors_b3", "moonweave_crossing_ledger_stand", -3.3, -3.85, 0.0, 0.75, Vector3(1.2, 1, 1.1)],
+		["cloudgrove_interiors_b5", "nimbus_waypoint_pennant_rack", 5.15, 2.1, -PI / 2.0, 0.68, Vector3(0.9, 1, 1.45)],
 	],
 	"bellkeeper_cottage": [
 		["chimecross_interiors", "chorling_cushion_nest", -5.15, 1.8, PI / 2.0, 0.7, Vector3(1.4, 1, 1.5)],
