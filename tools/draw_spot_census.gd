@@ -205,7 +205,7 @@ func _run() -> void:
 			by_family[fam] = int(by_family.get(fam, 0)) + surf
 			by_family_prims[fam] = int(by_family_prims.get(fam, 0)) + prims
 			frustum_prims += prims
-	print("DRAW CENSUS ", label, " spot=", spot)
+	print("DRAW CENSUS ", label, " spot=", spot, " lite=", preload("res://scripts/lite.gd").on())
 	print("geometry instances visible-in-tree=", total, " surfaces=", surfaces)
 	print("in-frustum unculled instances=", in_frustum, " surfaces=", frustum_surfaces,
 		" shadow_caster_surfaces=", shadow_casters, " frustum_prims_est=", frustum_prims)
