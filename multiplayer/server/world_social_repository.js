@@ -4,6 +4,7 @@ const HANDLE=/^[a-zA-Z0-9_]{2,20}$/, GUILD=/^[a-zA-Z][a-zA-Z0-9 _-]{2,23}$/;
 const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100,MAX_MUTES=100,MOTD_MAX=160,NOTE_MAX=120,NOTE_MEMORY_MAX=10000;
 const EVENT_TITLE_MAX=60,EVENT_WHEN_MAX=40,EVENT_NOTE_MAX=120,EVENT_BOARD_MAX=12,EVENT_PER_MEMBER=3,EVENT_TTL_MS=7*86400000,EVENT_GUILDS_MAX=2000,EVENT_REMIND_COOLDOWN_MS=30*60000;
 const WEEK_MS=7*86400000,MONDAY_EPOCH=Date.UTC(1970,0,5);
+const DECLINE_COOLDOWN_MS=86400000,DECLINE_MEMORY_MAX=10000;
 const FESTIVALS=Object.freeze([
  {name:"Lantern Week",goal:12,theme:"Light the roads through shared vigils and victories."},
  {name:"Root & Reed Gathering",goal:16,theme:"Strengthen the kingdoms through guild expeditions."},
@@ -13,7 +14,25 @@ function festivalWindow(now=Date.now()){
  const week=Math.floor((now-MONDAY_EPOCH)/WEEK_MS),start=MONDAY_EPOCH+week*WEEK_MS;
  return {...FESTIVALS[((week%FESTIVALS.length)+FESTIVALS.length)%FESTIVALS.length],id:"guild-week-"+week,start_ms:start,end_ms:start+WEEK_MS};
 }
-function createSocialRepository(pool,tx){
+function createSocialRepository(pool,tx,clock=Date.now){
+ // Friend/guild decline rest (anti-grief parity with party/meet/trade/
+ // duel/commission): declining a pending friend request rests that
+ // direction for a day, declining a guild invite rests that guild for
+ // that account (officer rotation cannot bypass). These invites are
+ // durable inbox items, not popups, so the rest is 24h rather than
+ // 30s. Bounded in-memory maps like the MOTD/note fallbacks: a
+ // restart clears rests; a durable version needs a future schema.
+ const friendDeclines=new Map(),guildDeclines=new Map();
+ const restUntil=(map,key)=>{
+  const until=map.get(key);if(until===undefined)return 0;
+  if(until<=clock()){map.delete(key);return 0}return until;
+ };
+ const setRest=(map,key)=>{
+  const now=clock();
+  for(const [k,until] of map)if(until<=now)map.delete(k);
+  map.delete(key);map.set(key,now+DECLINE_COOLDOWN_MS);
+  while(map.size>DECLINE_MEMORY_MAX)map.delete(map.keys().next().value);
+ };
  const rows=async(c,sql,args=[]) => (await c.query(sql,args)).rows;
  const one=async(c,sql,args=[]) => (await rows(c,sql,args))[0]||null;
  const fail=code=>{throw Error(code)};
@@ -183,14 +202,26 @@ function createSocialRepository(pool,tx){
      await c.query("DELETE FROM social_guild_invites WHERE (inviter=$1 AND account_id=$2) OR (inviter=$2 AND account_id=$1)",[actor,other]);return;
     }
     if(action==="unblock"){await c.query("DELETE FROM social_blocks WHERE blocker=$1 AND blocked=$2",[actor,other]);return}
-    if(action==="friend_remove"){await c.query("DELETE FROM social_friends WHERE a=$1 AND b=$2",pair);await deleteNotes(c,actor,other);return}
+    if(action==="friend_remove"){
+     const f=await link(c,actor,other);
+     await c.query("DELETE FROM social_friends WHERE a=$1 AND b=$2",pair);await deleteNotes(c,actor,other);
+     // Removing a pending incoming request is the decline: rest that
+     // direction. Cancelling your own outgoing request and removing
+     // an accepted friend stay uncooled.
+     if(f&&!f.accepted&&f.requester===other)setRest(friendDeclines,other+"\0"+actor);
+     return;
+    }
     if(await blocked(c,actor,other))fail("social_target_unavailable");
     const f=await link(c,actor,other);
     if(action==="friend_accept"){
      if(!f||f.requester===actor||f.accepted)fail("social_request_unavailable");
-     await c.query("UPDATE social_friends SET accepted=true WHERE a=$1 AND b=$2",pair);return;
+     await c.query("UPDATE social_friends SET accepted=true WHERE a=$1 AND b=$2",pair);
+     // Consent supersedes an earlier decline either way, so the rest
+     // cannot resurrect after a later unfriend.
+     friendDeclines.delete(actor+"\0"+other);friendDeclines.delete(other+"\0"+actor);return;
     }
     if(f)fail("social_request_exists");
+    if(restUntil(friendDeclines,actor+"\0"+other))fail("social_request_cooldown");
     for(const id of [actor,other])if(await count(c,"SELECT count(*) AS total FROM social_friends WHERE a=$1 OR b=$1",[id])>=MAX_FRIENDS)fail("social_friend_limit");
     await c.query("INSERT INTO social_friends(a,b,requester) VALUES($1,$2,$3)",[...pair,actor]);return;
    }
@@ -206,12 +237,17 @@ function createSocialRepository(pool,tx){
     if(typeof data.guild_id!=="string"||!/^[-a-f0-9]{36}$/i.test(data.guild_id))fail("guild_invite_unavailable");
     const inv=await one(c,"SELECT inviter FROM social_guild_invites WHERE guild_id=$1 AND account_id=$2 AND expires_at>now()",[data.guild_id,actor]);
     if(!inv)fail("guild_invite_unavailable");
-    if(action==="guild_decline"){await c.query("DELETE FROM social_guild_invites WHERE guild_id=$1 AND account_id=$2",[data.guild_id,actor]);return}
+    if(action==="guild_decline"){
+     await c.query("DELETE FROM social_guild_invites WHERE guild_id=$1 AND account_id=$2",[data.guild_id,actor]);
+     setRest(guildDeclines,data.guild_id.toLowerCase()+"\0"+actor);return;
+    }
     const inviter=await member(c,inv.inviter);
     if(m||!inviter||inviter.guild_id!==data.guild_id||inviter.role==="member"||await blocked(c,actor,inv.inviter))fail("guild_invite_unavailable");
     if(await count(c,"SELECT count(*) AS total FROM social_guild_members WHERE guild_id=$1",[data.guild_id])>=MAX_GUILD)fail("guild_full");
     await c.query("INSERT INTO social_guild_members(account_id,guild_id,role) VALUES($1,$2,'member')",[actor,data.guild_id]);
-    await c.query("DELETE FROM social_guild_invites WHERE account_id=$1",[actor]);await activity(c,data.guild_id,actor,"joined","Joined the guild.");return;
+    await c.query("DELETE FROM social_guild_invites WHERE account_id=$1",[actor]);
+    guildDeclines.delete(data.guild_id.toLowerCase()+"\0"+actor);
+    await activity(c,data.guild_id,actor,"joined","Joined the guild.");return;
    }
    if(!m)fail("guild_required");
    if(action==="guild_leave"){
@@ -244,6 +280,7 @@ function createSocialRepository(pool,tx){
    const other=await target(c,data.handle,actor),their=await member(c,other);
    if(action==="guild_invite"){
     if(their||await blocked(c,actor,other))fail("social_target_unavailable");
+    if(restUntil(guildDeclines,String(m.guild_id).toLowerCase()+"\0"+other))fail("guild_invite_cooldown");
     if(await count(c,"SELECT count(*) AS total FROM social_guild_members WHERE guild_id=$1",[m.guild_id])>=MAX_GUILD)fail("guild_full");
     await c.query("DELETE FROM social_guild_invites WHERE expires_at<=now()");
     if(await count(c,"SELECT count(*) AS total FROM social_guild_invites WHERE guild_id=$1",[m.guild_id])>=MAX_GUILD*2)fail("guild_invite_limit");
@@ -644,4 +681,4 @@ function createSocialRepository(pool,tx){
  }
  return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete,motdReady,guildMotd,guildEvents,notesReady,setFriendNote,friendNotes};
 }
-module.exports={createSocialRepository,festivalWindow};
+module.exports={createSocialRepository,festivalWindow,DECLINE_COOLDOWN_MS};

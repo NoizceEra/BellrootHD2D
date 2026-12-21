@@ -2173,3 +2173,29 @@ regressions 27/30/33-56 green, selftest 654 PASS failures 0.
 Next story slice: wave 58 open-sky thirty-sixth (+3 plains/
 +3 windgrass, 315->324) + hinterland eighteenth (153->162,
 second visits to tenth-ask doors), journal/chain 1255->1273.
+
+## MP claim 2026-12-21 (ember/multiplayer-social-decline-rest-20261221)
+Friend + guild invite decline rest: last invite surfaces without
+decline protection (party/meet/trade/duel/commission already rest).
+Declining a pending friend request rests that direction 24h;
+declining a guild invite rests that guild->account 24h (officer
+rotation cannot bypass). In-memory bounded maps, no schema.
+Files: multiplayer/server/world_social_repository.js,
+world_repository.js (clock pass-through), new server test,
+scripts/world_presence.gd error strings, coordination.
+Assets/story/placement/QA untouched.
+MP result: friend + guild decline rest merged — declining a
+pending friend request (Remove on incoming) rests that
+direction 24h (social_request_cooldown, directional, decliner
+may still ask); declining a guild invite rests guild->account
+24h (guild_invite_cooldown, officer rotation cannot bypass,
+other guilds unaffected). Cancelling own outgoing request and
+removing an accepted friend uncooled; accept clears rests so
+they cannot resurrect after unfriend; block still wins generic.
+Bounded in-memory maps (10k, restart clears, no schema);
+clock injected through world_repository for tests. Client
+error strings added. New test world_social_decline_rest 2/2,
+server 475/0/2skip, selftest 652/0/0 SCRIPT ERROR.
+Multi ~77% merged-not-live. Next MP: report-flow hardening
+(shared store + dedupe + server-captured context, no schema);
+two-browser/schemas 012-015 prod still owed.
