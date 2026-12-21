@@ -92,6 +92,7 @@ func prepare_capital()->bool:
 		routes.marker(world,routes.TRADE_GATE,"Accord trade stair")
 		for n in world.get_children().slice(first):n.reparent(group,true)
 	steps.clear()
+	_join_streamed(group)
 	_apply_lite(group)
 	LabelCull.sweep(group)
 	SpriteCull.sweep(group)
@@ -132,6 +133,7 @@ func _cloud_step()->void:
 	if prep_steps.is_empty():
 		_finish_cloud()
 func _finish_cloud()->void:
+	_join_streamed(prep_root)
 	_apply_lite(prep_root)
 	LabelCull.sweep(prep_root)
 	SpriteCull.sweep(prep_root)
@@ -144,6 +146,55 @@ func _finish_cloud()->void:
 	if is_instance_valid(world.game):
 		Cloud.apply(world,str(world.game.flags.get("sky","")))
 	loads+=1
+## Streamed nested-prim join (placement 2026-12-21, generalizing the
+## Underroot prim join #609): StaticBatch.merge(group) only sees direct
+## children, so nested unnamed prims under plain named holders (landmark
+## roofs, outskirts/ring dressing, exterior/plains Props trees) stayed
+## range-0 and unjoined, and ranged kit GLBs never cluster-joined.
+## Range nested prims 58+6 (routes._range_prims guards), then
+## proximity-cluster join + ground-hugging shadow sweep, before the
+## Lite clamp so joined 58 cells clamp to 46+6 in Lite. Scripted/meta/
+## grouped/invisible subtrees are untouched. Holders whose visibility
+## toggles after build are excluded by name — joining would bake their
+## pieces into the group and break the toggle (LanternVigil festival,
+## LebelliaFestival seasons, FenGather_ markers); cg_tie/cg_free pieces
+## are grouped+invisible at build, already excluded. Census (std,
+## MeshInstance3D surfaces): registry regions 5050->4521 (-529);
+## lebellia 1377->1272, cloudgrove 880->834, willowmere 482->460,
+## fen 760->743, outskirts/ring 1119->822, dungeons -46 total,
+## exterior 86->70/76->56, windgrass 213->116, frontier 245->140;
+## range-0 surfaces fall in every region. No new bytes/prims/tris.
+const JOIN_EXCLUDE:=["LanternVigil","LebelliaFestival","FenGather_","OpenSkyNeighbours"]
+func _join_streamed(group:Node3D)->void:
+	var tagged:Array=[]
+	var stack:Array=group.get_children()
+	while not stack.is_empty():
+		var n:Node=stack.pop_back()
+		stack.append_array(n.get_children())
+		for prefix in JOIN_EXCLUDE:
+			if str(n.name).begins_with(prefix) and n.get_meta_list().is_empty():
+				n.set_meta("no_join",true)
+				tagged.append(n)
+				break
+	_range_prims(group,Vector3.ONE)
+	StaticBatch.join_kit_landmarks(group,0,true,58.0,6.0)
+	StaticBatch.shadow_off_ground_hugging(group)
+	for n in tagged:n.remove_meta("no_join")
+func _range_prims(node:Node,holder_scale:Vector3)->void:
+	for child in node.get_children():
+		if child.get_script()!=null or not child.get_meta_list().is_empty():continue
+		if child is MeshInstance3D:
+			var piece:=child as MeshInstance3D
+			var mesh:=piece.mesh as PrimitiveMesh
+			if mesh==null or piece.get_child_count()>0 or not piece.visible:continue
+			if not str(piece.name).begins_with("@") or not piece.get_groups().is_empty():continue
+			if piece.visibility_range_end>0.0:continue
+			if (mesh.get_aabb().size*holder_scale*piece.scale.abs()).length()>=14.0:continue
+			piece.visibility_range_end=58.0
+			piece.visibility_range_end_margin=6.0
+		elif child is Node3D and not child is GeometryInstance3D:
+			if not (child as Node3D).visible:continue
+			_range_prims(child,holder_scale*(child as Node3D).scale.abs())
 func _apply_lite(group:Node3D)->void:
 	# QA 2026-12-21: minf guard — flat 52.0 raised tight authored
 	# Lite ranges (joined 40 cells, fauna 32) and pre-stamped
@@ -289,6 +340,7 @@ func ensure(id:String)->void:
 		if id in preload("res://scripts/underroot/routes.gd").IDS and is_instance_valid(world.game):
 			world.game.spawn_deep_foes(id,group)
 		StaticBatch.merge(group)
+		_join_streamed(group)
 		_apply_lite(group)
 		LabelCull.sweep(group)
 		SpriteCull.sweep(group)
