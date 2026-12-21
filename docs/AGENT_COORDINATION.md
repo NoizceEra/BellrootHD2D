@@ -3130,3 +3130,29 @@ Next story slice: wave 64 open-sky forty-second
 369->378) + hinterland twenty-first (180->189,
 chain-gated on each giver's twentieth from wave 62),
 journal/chain 1336->1354.
+## MP claim 2026-12-21 (ember/multiplayer-whisper-report-20261221)
+Whisper report context (audit-ranked next after #633):
+delivered whispers retained in the shared context ring
+with audience=[recipient] only, so only the recipient's
+report attaches them; filtered (mute/block) whispers
+never retained, sender/third-party reports get nothing.
+Files: multiplayer/server/world_social.js, report-context
+tests, coordination. Story/assets/placement/QA untouched.
+MP result: delivered whispers now retained in the shared
+context ring with audience=[recipient] only — the
+recipient's report attaches the line they received
+(server-captured region included); sender, bystanders
+and later reporters get nothing; mute/block-filtered
+whispers never retained; whisper sub-cap 100/300 so a
+whisper flood cannot evict nearby/party/guild evidence.
+No wire/schema/client change; still RAM-only, 10-min
+TTL. Policy docs/comments updated (foundation doc,
+controller, presence). Residual: whisper-then-log-off
+still unreportable (chat_report resolves online only;
+offline report-by-handle is a separate protocol slice).
+Server 510/0/2skip, selftest 658/0/0 SCRIPT ERROR.
+Multi ~79% merged-not-live (no deploy; Render Dec 18
+build, schemas 012-015 + two-browser still owed).
+Audit-ranked next: encounter AOI + ephemeral; cooldown
+parity (chat_mute/save_get/character ops); offline
+report-by-handle.
