@@ -1626,3 +1626,17 @@ furniture, b2/b3 pairs clear; streamed, +2 draws/room, no
 lights. Smoke thin_room 2144/0, selftest failures 0.
 Inside stays 83/83 uniquely dressed. Next interior slice:
 Cloudgrove trio aether/starweft/nimbus (4 bespoke each).
+
+## Ember assets 2026-12-21 (ember/foundry-willowmere-interiors-b3-20261221)
+Interior queue: willowmere_interiors_b3 built+placed, 2 props each
+in willow_reedmarket, willow_archive, willow_row_reed,
+willow_row_heron, willow_quay_hut, willow_sedge_kiosk — turtle
+reed/shell/marsh identity, distinct from willowmere_interiors +
+willowmere_interiors_b2 layers in the same rooms. Eleven props
+take the free north-wall band (z -3.05..-3.2), sedge sampling
+stand mid-east floor; entry corridor and rest/inspect/chest/
+gather/counter spots clear (placement smoke). +2 draw calls/room
+streamed, none outdoors, no new lights, shadow off. Next interior
+slices: smithy/bellkeeper_cottage/sunleaf_tailor second pass or
+next thin region; do not re-dress the six Willowmere north walls
+claimed above without checking PLAN footprints.
