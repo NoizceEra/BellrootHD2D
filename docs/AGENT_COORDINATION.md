@@ -3368,3 +3368,15 @@ schemas 012-015 + two-browser still owed). Audit-ranked next:
 cooldown parity (chat_mute DB write/packet, save_get,
 character create/select — audited 2026-12-21); sentinel
 contributor leash-prune; offline report-by-handle.
+
+## QA claim 2026-12-21 (ember/qa-village-prims2-20261221)
+Village prims round 2 (queued by QA lite-join #645 result):
+village desktop prims 377452 vs 350k budget, Lite 252020 vs
+180k; census dominators world-root joined + multimesh (#623).
+Profile village spot by family, cut invisible geometry
+(cap-strip/ring/segment diet, exact silhouette where possible),
+tighten ceilings to actual, never raise. Also recheck
+draw_call_cull vista known-red from #642 (24312 vs 25732).
+Files: village-visible builders/scatter, draw_call_cull smoke,
+ledger, coordination. Wave40 PR #647 (game/items/town)
+untouched; story/assets/MP untouched.
