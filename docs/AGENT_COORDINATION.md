@@ -2576,6 +2576,35 @@ total 1659->1671, smoke files 650, kit avg maxima
 thinnest rooms again (all capital civic rooms now have a
 bespoke kit).
 
+## Placement claim 2026-12-21 (ember/placement-streamed-nested-prim-join-20261221)
+Perf slice (queued by #611; interiors alternate after): streamed
+nested-prim join generalizing #609 — census first, then in
+region_stream after StaticBatch.merge: range nested unnamed prims
+58+6 (routes._range_prims guards), join_kit_landmarks(group,0,
+true,58,6) + shadow_off_ground_hugging, before _apply_lite clamp.
+Files: scripts/region_stream.gd, opt_visibility smoke locks,
+coordination. QA lite-join-cells owns static_batch.gd/main.gd —
+untouched here; assets b6 #612 untouched.
+Placement result: streamed nested-prim join landed in
+region_stream (_join_streamed at capital finish, cloud finish —
+after relocate/batch steps — and ensure; before Lite clamp):
+range nested unnamed prims 58+6, join_kit_landmarks(group,0,
+true,58,6), shadow sweep. Toggle holders excluded by name
+(LanternVigil, LebelliaFestival, FenGather_, OpenSkyNeighbours;
+cg_tie/cg_free grouped+invisible already excluded) — smoke
+verifies toggles still work. Std surfaces: registry regions
+5050->4521 (-529; lebellia 1377->1272, cloudgrove 880->834,
+willowmere 482->460, fen 760->743, outskirts/ring 1119->822,
+dungeons -46), exterior 86->70/76->56, windgrass 213->116,
+frontier 245->140. No new bytes/prims/tris. Smoke
+streamed_join 64/0 (ceilings measured+5), opt_visibility
+1392/0, selftest 654 PASS/0 failures/0 SCRIPT ERROR, ratchet
+holds (smoke floor 651). Pre-existing cloudgrove_batch array
+ERRORs on clean main unchanged. Inside 83/83, Placed 100%.
+Next placement: interiors alternate (thin-room 6-GLB tier /
+population audit); QA lite-join-cells still owns
+static_batch/main.
+
 ## Story claim 2026-12-21 09:02 MST (ember/story-wave59-opensky37-core18-20261221)
 Wave 59: open-sky thirty-seventh asks (+1 plains wrapping
 past own door / +4 windgrass home-side next offset,
