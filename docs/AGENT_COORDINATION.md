@@ -2081,3 +2081,19 @@ ledger 289 — retro to refresh. Next QA: orchard prim cut
 (402k->396k ceiling, then 350k budget), Lite draw cut toward
 200 (resident-surface cull/batch, not shadows), hotpath
 median gate.
+## MP claim 2026-12-21 (ember/multiplayer-commission-panel-20261221)
+Commission client panel: wire #570 server commissions into the
+client (requester offer + crafter accept/decline, notices).
+Files: scripts/world_presence.gd (economy/trade UI), new smoke,
+coordination. Assets/story/placement/QA untouched.
+MP result: commission client panel wired to #570 server —
+Commissions tab in Field Satchel (catalog-gear picker since
+state.recipes is own-calling only; server quote reveals
+materials), invite accept/decline, requester terms (qty 1-10,
+fee 0-100000), quote breakdown both sides, both-confirm,
+/commission [Name], player-menu "Commission Craft", gated on
+commission_v1, junk-packet normalization. Marketplace tab
+index now via _market_tab(). m33 smoke extended (invite/
+terms/quote/confirm/close/junk), server 473/0/2skip,
+selftest 652/0/0 SCRIPT ERROR. Multi ~77% merged-not-live.
+Next MP: two-browser post-[deploy]; schemas 012-015 prod.

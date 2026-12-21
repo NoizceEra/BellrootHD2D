@@ -1,6 +1,7 @@
 extends CanvasLayer
 signal requested(packet: Dictionary)
 signal trade_target(handle: String)
+signal commission_target(handle: String)
 var panel: PanelContainer
 var body: VBoxContainer
 var status: Label
@@ -22,6 +23,11 @@ var market_item:="root_fibre"
 var market_quantity:=1
 var market_price:=10
 var craft_quantity:=1
+var commission_enabled:=false
+var commission: Dictionary = {}
+var commission_item:=""
+var commission_quantity:=1
+var commission_fee:=0
 
 func _ready() -> void:
 	layer = 26
@@ -52,6 +58,7 @@ func _ready() -> void:
 	tabs = OptionButton.new()
 	for label in ["Inventory & gear","Merchant","Crafting","Trade"]:
 		tabs.add_item(label)
+	if commission_enabled:tabs.add_item("Commissions")
 	if marketplace_enabled:tabs.add_item("Player marketplace")
 	tabs.item_selected.connect(func(_i: int): _render())
 	layout.add_child(tabs)
@@ -102,6 +109,14 @@ func _trade_action(kind: String,extra: Dictionary={}) -> void:
 	packet.merge(extra)
 	requested.emit(packet)
 
+func _market_tab() -> int:
+	return 5 if commission_enabled else 4
+
+func _commission_action(kind: String,extra: Dictionary={}) -> void:
+	var packet := {"type":kind,"commission_id":str(commission.get("id","")),"revision":int(commission.get("revision",0))}
+	packet.merge(extra)
+	requested.emit(packet)
+
 func _name(id: String) -> String:
 	if id.is_empty():
 		return "Unequipped"
@@ -139,6 +154,113 @@ func apply_trade(data: Dictionary) -> void:
 	tabs.select(3)
 	panel.show()
 	_render()
+
+func apply_commission(data: Dictionary) -> void:
+	# Wrong-typed fields normalize to safe defaults (presence hardening
+	# pattern): a junk packet must never crash the panel or fake a
+	# confirmable state.
+	var terms: Variant = data.get("terms")
+	var quote: Variant = data.get("quote")
+	commission = {
+		"id":str(data.get("id","")),"phase":str(data.get("phase","")),
+		"revision":int(data.get("revision",0)) if data.get("revision") is int or data.get("revision") is float else 0,
+		"partner":str(data.get("partner","")),"role":str(data.get("role","")),
+		"can_accept":data.get("can_accept") is bool and data.get("can_accept"),
+		"confirmed":data.get("confirmed") is bool and data.get("confirmed"),
+		"other_confirmed":data.get("other_confirmed") is bool and data.get("other_confirmed"),
+		"terms":terms.duplicate(true) if terms is Dictionary else {},
+		"quote":quote.duplicate(true) if quote is Dictionary else {},
+	}
+	if not commission.terms.is_empty():
+		commission_item=str(commission.terms.get("item_id",commission_item))
+		commission_quantity=clampi(int(commission.terms.get("quantity",1)),1,10)
+		commission_fee=clampi(int(commission.terms.get("fee",0)),0,100000)
+	tabs.select(4)
+	panel.show()
+	_render()
+
+func close_commission(message: String) -> void:
+	commission.clear()
+	notice(message)
+	_render()
+
+func _commission_view() -> void:
+	if commission.is_empty():
+		_label("Ask a nearby crafter of another calling to make gear for you at the base workshop. You supply every material, the recipe cost and a fee you set; nothing moves until both of you confirm the exact terms.")
+		var entry := LineEdit.new()
+		entry.placeholder_text = "Nearby crafter name"
+		body.add_child(entry)
+		_button(body,"Request commission",func(): commission_target.emit(entry.text.strip_edges()))
+		return
+	var phase := str(commission.get("phase",""))
+	var role := str(commission.get("role",""))
+	_label("COMMISSION WITH "+str(commission.get("partner","")))
+	_label("You are the "+("requester: you supply materials and pay." if role=="requester" else "crafter: your hands and recipe, their materials."))
+	if phase=="invite":
+		if bool(commission.get("can_accept",false)):
+			_button(body,"Accept commission",func(): _commission_action("commission_accept"))
+			_button(body,"Decline",func(): _commission_action("commission_cancel"))
+		else:
+			_label("Waiting for "+str(commission.get("partner",""))+" to accept...")
+			_button(body,"Cancel commission",func(): _commission_action("commission_cancel"))
+		return
+	if phase=="settling":
+		_label("Settling the commission...")
+		return
+	var quote: Dictionary = commission.get("quote",{})
+	if not quote.is_empty():
+		var owned: Dictionary = state.get("inventory",{})
+		_label("Terms: %s x%d" % [_name(str(quote.get("item_id",""))),int(quote.get("quantity",1))])
+		for mat in quote.get("materials",{}):
+			var need := int(quote.materials[mat])
+			_label("Requester supplies %s x%d%s" % [_name(str(mat)),need,(" (you hold %d)" % int(owned.get(mat,0))) if role=="requester" else ""])
+		_label("Requester pays %d Bells (%d recipe + %d fee to crafter)" % [int(quote.get("total_coins",0)),int(quote.get("recipe_coins",0)),int(quote.get("fee",0))])
+		if role=="crafter":
+			var kind := str(catalog.get(str(quote.get("item_id","")),{}).get("kind",""))
+			_label("You receive the %d Bell fee plus %s training." % [int(quote.get("fee",0)),"smithing" if kind=="weapon" else "tailoring"])
+	else:
+		_label("No terms offered yet." if role=="crafter" else "Choose what you want made, then offer terms.")
+	if role=="requester":
+		# state.recipes only lists our own calling; the catalog lists every
+		# piece, and recipe id == output item id, so pick from catalog gear.
+		# The server quote then reveals materials; whether the crafter knows
+		# the recipe is settled server-side.
+		var recipes: Array = []
+		for id in catalog:
+			var item: Dictionary = catalog[id]
+			if item.get("kind","") in ["weapon","armour"] and int(item.get("tier",0))>=1 and item.get("status","active")=="active":
+				recipes.append({"id":id})
+		if recipes.is_empty():
+			_label("Load your satchel (Refresh) to choose a piece.")
+		else:
+			var picker := OptionButton.new()
+			var ids: Array[String] = []
+			for recipe in recipes:
+				ids.append(str(recipe.get("id","")))
+				picker.add_item(_name(ids[-1]))
+			if commission_item not in ids:
+				commission_item=ids[0]
+			picker.select(ids.find(commission_item))
+			picker.item_selected.connect(func(index:int): commission_item=ids[index])
+			body.add_child(picker)
+			_label("Quantity (1-10)")
+			var qty := SpinBox.new()
+			qty.min_value=1
+			qty.max_value=10
+			qty.set_value_no_signal(commission_quantity)
+			qty.value_changed.connect(func(v:float): commission_quantity=int(v))
+			body.add_child(qty)
+			_label("Crafter fee (0-100000 Bells, on top of recipe cost)")
+			var fee := SpinBox.new()
+			fee.min_value=0
+			fee.max_value=100000
+			fee.set_value_no_signal(commission_fee)
+			fee.value_changed.connect(func(v:float): commission_fee=int(v))
+			body.add_child(fee)
+			_button(body,"Offer terms",func(): _commission_action("commission_terms",{"item_id":commission_item,"quantity":commission_quantity,"fee":commission_fee}))
+	_label("You: "+("confirmed" if commission.get("confirmed",false) else "not confirmed")+" / Partner: "+("confirmed" if commission.get("other_confirmed",false) else "not confirmed"))
+	_button(body,"Confirm displayed terms",func(): _commission_action("commission_confirm"),quote.is_empty() or bool(commission.get("confirmed",false)))
+	_button(body,"Cancel commission",func(): _commission_action("commission_cancel"))
 
 func close_trade(message: String) -> void:
 	trade.clear()
@@ -260,9 +382,12 @@ func _render() -> void:
 	var owned: Dictionary = state.get("inventory",{})
 	var gear: Dictionary = state.get("equipment",{})
 	var merchant := bool(state.get("merchant",false))
+	if marketplace_enabled and tabs.selected==_market_tab():
+		_market_view()
+		return
 	match tabs.selected:
 		4:
-			if marketplace_enabled:_market_view()
+			if commission_enabled:_commission_view()
 		0:
 			_label("EQUIPPED")
 			for slot in ["weapon","armour"]:

@@ -10,6 +10,7 @@ func _check(ok: bool,message: String) -> bool:
 func _run() -> void:
 	var world := World.new()
 	root.add_child(world)
+	world.commission_enabled=true
 	world._attach_economy()
 	await process_frame
 	var ui: Variant = world.economy_ui
@@ -84,6 +85,57 @@ func _run() -> void:
 		return
 	world._receive({"type":"trade_closed","notice":"Trade completed."})
 	if not _check(ui.trade.is_empty(),"trade cleanup"):
+		return
+	# Commission panel (#570 server, client wired here): invite accept,
+	# requester terms offer, quote breakdown, confirm, close, junk packet.
+	world._receive({"type":"commission_state","id":"c1","phase":"invite","revision":0,"partner":"Moss","role":"crafter","can_accept":true,"terms":null,"quote":null,"confirmed":false,"other_confirmed":false})
+	if not _check(ui.tabs.selected==4 and ui.commission.role=="crafter","commission invite panel"):
+		return
+	var accept_btn: Button = null
+	for child in ui.body.get_children():
+		if child is Button and child.text=="Accept commission":
+			accept_btn=child
+	if not _check(accept_btn!=null,"commission accept button"):
+		return
+	accept_btn.pressed.emit()
+	if not _check(sent[0].get("type")=="commission_accept" and sent[0].get("commission_id")=="c1","commission accept packet"):
+		return
+	world._receive({"type":"economy_state","coins":200,"capacity":60,"merchant":true,"inventory":{"driftglass":2},"equipment":{"weapon":"","armour":""},"catalog":[{"id":"w_bow2","name":"Chorus Bow","kind":"weapon","tier":2},{"id":"driftglass","name":"Driftglass","kind":"material"}],"recipes":[{"id":"w_bow2","known":false,"hint":"driftglass"}],"stock":[]})
+	world._receive({"type":"commission_state","id":"c1","phase":"terms","revision":1,"partner":"Fern","role":"requester","can_accept":false,"terms":null,"quote":null,"confirmed":false,"other_confirmed":false})
+	var offer_btn: Button = null
+	var confirm_btn: Button = null
+	for child in ui.body.get_children():
+		if child is Button and child.text=="Offer terms":
+			offer_btn=child
+		if child is Button and child.text=="Confirm displayed terms":
+			confirm_btn=child
+	if not _check(offer_btn!=null and confirm_btn!=null and confirm_btn.disabled,"terms offer before quote, confirm locked"):
+		return
+	ui.commission_quantity=2
+	ui.commission_fee=50
+	offer_btn.pressed.emit()
+	if not _check(sent[0].get("type")=="commission_terms" and sent[0].get("item_id")=="w_bow2" and int(sent[0].get("quantity",0))==2 and int(sent[0].get("fee",0))==50 and int(sent[0].get("revision",0))==1,"commission terms packet"):
+		return
+	world._receive({"type":"commission_state","id":"c1","phase":"terms","revision":2,"partner":"Fern","role":"requester","can_accept":false,"terms":{"item_id":"w_bow2","quantity":2,"fee":50},"quote":{"item_id":"w_bow2","name":"Chorus Bow","quantity":2,"materials":{"driftglass":2},"recipe_coins":24,"fee":50,"total_coins":74},"confirmed":false,"other_confirmed":true})
+	var quote_seen := false
+	confirm_btn = null
+	for child in ui.body.get_children():
+		if child is Label and child.text.contains("74 Bells"):
+			quote_seen=true
+		if child is Label and child.text.contains("you hold 2"):
+			quote_seen=quote_seen and true
+		if child is Button and child.text=="Confirm displayed terms":
+			confirm_btn=child
+	if not _check(quote_seen and confirm_btn!=null and not confirm_btn.disabled,"quote breakdown + confirm unlocked"):
+		return
+	confirm_btn.pressed.emit()
+	if not _check(sent[0].get("type")=="commission_confirm" and int(sent[0].get("revision",0))==2,"commission confirm packet"):
+		return
+	world._receive({"type":"commission_state","id":7,"phase":["terms"],"revision":"x","partner":null,"role":{},"can_accept":"yes","terms":"junk","quote":[1],"confirmed":"yes","other_confirmed":1})
+	if not _check(ui.commission.terms.is_empty() and ui.commission.quote.is_empty() and not ui.commission.confirmed and not ui.commission.can_accept,"junk commission packet normalized"):
+		return
+	world._receive({"type":"commission_closed","notice":"Commission completed."})
+	if not _check(ui.commission.is_empty(),"commission cleanup"):
 		return
 	world.queue_free()
 	await process_frame

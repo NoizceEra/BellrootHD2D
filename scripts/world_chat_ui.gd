@@ -182,7 +182,7 @@ func _build_player_menu() -> void:
 	var title := Label.new()
 	title.name = "Title"
 	v.add_child(title)
-	for entry in [["Invite to Party", "invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Close", "close"]]:
+	for entry in [["Invite to Party", "invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Close", "close"]]:
 		var b := Button.new()
 		b.text = entry[0]
 		b.custom_minimum_size = Vector2(190, 40)
