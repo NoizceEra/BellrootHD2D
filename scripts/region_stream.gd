@@ -205,7 +205,7 @@ func _apply_lite(group:Node3D)->void:
 			if n is Label3D or n is Sprite3D or n is AnimatedSprite3D:
 				continue
 			if n.get_aabb().size.length()<40.0:
-				var cap:float=52.0-n.visibility_range_end_margin
+				var cap:float=48.0-n.visibility_range_end_margin
 				n.visibility_range_end=cap if n.visibility_range_end==0.0 else minf(n.visibility_range_end,cap)
 func _discard(id:String)->void:
 	var entry:Dictionary=live[id]

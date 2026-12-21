@@ -606,11 +606,14 @@ func _regions() -> void:
 
 func _lite_clamp() -> void:
 	# QA 2026-12-21 Lite clamp: after join_kit_landmarks so joined
-	# 58+6 cells clamp to 46+6 (end+margin <= 52; 52+6 measured
-	# orchard Lite prims 170496 vs 143532 ceiling — cell origins
-	# pull far pieces in), and after game/ecosystem builders
-	# so their pieces are covered too. Tight authored ranges
-	# survive via minf; un-ranged named pieces stamp 52.
+	# 58+6 cells clamp under the Lite cap (end+margin <= 48 since
+	# QA village-shadow round 3: cap 52 left Lite draws 230-266
+	# vs 200 budget and village Lite prims 251987 vs 180k, while
+	# the fixed camera shows ground ~22 m north — cells ranged
+	# 48-52 m drew wholly off-screen; cap 44 ate orchard's north
+	# backdrop in A/B shots, 48 kept it), and after game/ecosystem
+	# builders so their pieces are covered too. Tight authored
+	# ranges survive via minf; un-ranged named pieces stamp 48.
 	# Labels/sprites are LabelCull/SpriteCull's (Lite 40+4) —
 	# never pre-stamp them. AABB diag >= 40 (ground, long walls,
 	# backdrop) untouched.
@@ -621,16 +624,15 @@ func _lite_clamp() -> void:
 			continue
 		var g := node as GeometryInstance3D
 		if g.get_aabb().size.length() < 40.0:
-			var cap := 52.0 - g.visibility_range_end_margin
+			var cap := 48.0 - g.visibility_range_end_margin
 			# QA 2026-12-21: joined Lite cells range-test near their
 			# centroid; compensate up to 12 m of member spread so far
-			# pieces stop drawing past the 52 m cap. Margin is
+			# pieces stop drawing past the 48 m cap. Margin is
 			# hysteresis, not fade: shrink it to 4 for these cells
-			# so pop-in is 42-spread, not 40-spread (mid-frame at
-			# large spread); end-margin is the effective range.
+			# so pop-in is 38-spread; end-margin is effective range.
 			if g.has_meta("join_spread"):
 				g.visibility_range_end_margin = 4.0
-				cap = 46.0 - minf(float(g.get_meta("join_spread")), 12.0)
+				cap = 42.0 - minf(float(g.get_meta("join_spread")), 12.0)
 			g.visibility_range_end = cap if g.visibility_range_end == 0.0 else minf(g.visibility_range_end, cap)
 
 func _scenery() -> void:
