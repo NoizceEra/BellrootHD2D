@@ -3561,3 +3561,19 @@ selftest 660/0/0 SCRIPT ERROR. Multi ~80% merged-not-live (no
 deploy; Render Dec 18 build, schemas 012-015 + two-browser still
 owed). Audit-ranked next: sentinel contributor leash-prune;
 offline report-by-handle.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b19-20261221)
+Thin-room batch 19, interiors alternate (queued by room-props
+join #654): PLAN2 second pass on Cloudgrove thinnest art-kit six
+(lapis_hearth/sage_house/windwright_exchange/wind_festival/
+celestial_harbor/aerie_commons) +2 second-instance area props
+each (12, no new bytes) via PLAN2 in
+thin_room_interior_props.gd (PLAN2 30->36 rooms). PLAN pairs hug
+south entry flanks, IN furnish north band + benches, so PLAN2
+takes free side-wall mid segments; spots/entry/camera clear,
+props join into the room surface (#654) so no net draw rise.
+Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets amber/dewdrift b11, studio wave44, QA/MP
+untouched. Perf queue after: JOIN_EXCLUDE LanternVigil/
+FenGather in-place join (audited GO, range-0 -20, draws -6).
