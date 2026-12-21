@@ -106,6 +106,11 @@ extends SceneTree
 ## each, materials consumed on delivery) -> 353,009 incl. start;
 ## no repeatable faucet added, sinks unchanged (one-time shop/
 ## lodge/bank spends absorb one-time issuance).
+## Wave 63 conscious raise: +4,581 errand issuance (9 one-time
+## open-sky asks, max 513 each) -> 357,590 incl. start, and
+## +2,960 Items.QUESTS issuance (8 one-time core/keeper asks,
+## max 550 each) -> 66,020; materials consumed on delivery, no
+## repeatable faucet added, sinks unchanged.
 ##
 ## Tools-only; no save-format change, no mystery answered.
 ## Run: godot --headless --path . --script res://tools/ch345_chain_integrity_smoke.gd
@@ -165,7 +170,7 @@ const MODULES := [
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 56, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 72, 9],
 	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 147, 21],
-	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 360, 9],
+	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 369, 9],
 	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 380, 20],
 ]
 var checks := 0
@@ -484,6 +489,13 @@ func fortieth_quests(m) -> Dictionary:
 	var v = m.get("FORTIETH_QUESTS")
 	return v if v is Dictionary else {}
 
+# Forty-first asks (wave 63 open-sky): FORTY_FIRST_QUESTS
+# with forty_first_state()/ask41 keys, gated on the
+# fortieth completing.
+func forty_first_quests(m) -> Dictionary:
+	var v = m.get("FORTY_FIRST_QUESTS")
+	return v if v is Dictionary else {}
+
 # Ask tiers in registration order: [state/key prefix, table].
 # A new tier registers here plus its accessor above, exactly as
 # it did in all_quests/state_of/keys_of before the speedup.
@@ -522,7 +534,8 @@ func _tier_tables(m) -> Array:
 		["thirty_seventh_", thirty_seventh_quests(m)],
 		["thirty_eighth_", thirty_eighth_quests(m)],
 		["thirty_ninth_", thirty_ninth_quests(m)],
-		["fortieth_", fortieth_quests(m)]]
+		["fortieth_", fortieth_quests(m)],
+		["forty_first_", forty_first_quests(m)]]
 
 func all_quests(m) -> Dictionary:
 	if not _quests_cache.has(m):
@@ -845,7 +858,8 @@ func structural() -> void:
 			+ thirty_seventh_quests(m).size()
 			+ thirty_eighth_quests(m).size()
 			+ thirty_ninth_quests(m).size()
-			+ fortieth_quests(m).size(),
+			+ fortieth_quests(m).size()
+			+ forty_first_quests(m).size(),
 			label + " quest ids disjoint across rounds")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],
@@ -923,8 +937,8 @@ func structural() -> void:
 		items_coins += int(Items.QUESTS[quest_id].coins)
 		check(int(Items.QUESTS[quest_id].coins) <= 660,
 			"errand coin cap 660: items:%s" % quest_id)
-	check(items_coins <= 63060,
-		"Items.QUESTS coin issuance ceiling 63060, got %d -- raise consciously with a sink" % items_coins)
+	check(items_coins <= 66020,
+		"Items.QUESTS coin issuance ceiling 66020, got %d -- raise consciously with a sink" % items_coins)
 	# Ch II hinterland: same disjointness ledger, adapted shape.
 	check(Hinterland.RESIDENTS.size() >= 9, "hinterland resident floor 9")
 	check(Hinterland.SECOND.size() == Hinterland.RESIDENTS.size(),
@@ -2258,8 +2272,8 @@ func playthrough(reverse: bool) -> void:
 	check(remaining == 0,
 		"%s all errands completable on one save, %d stuck" % [
 			order_label, remaining])
-	check(expected_coins <= 353009,
-		"%s errand coin issuance ceiling 353009 (incl. 40 start), got %d -- raise consciously with a sink" % [
+	check(expected_coins <= 357590,
+		"%s errand coin issuance ceiling 357590 (incl. 40 start), got %d -- raise consciously with a sink" % [
 			order_label, expected_coins])
 	states = _current_states(flags)
 	for ref in refs:
