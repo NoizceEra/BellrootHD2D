@@ -1838,3 +1838,11 @@ layers; bellkeeper north wall kept for player furnishing.
 Smoke chimecross_b3 467/0. +2 draws/room streamed, no lights.
 Next interior slice: next thin region / second pass; do not
 re-dress these six rooms' claimed spots without checking PLAN.
+
+## Placement claim 2026-12-21 04:52 MST (ember/placement-thin-rooms-b10-20261221)
+Thin-room batch 10: remaining bark four
+(starweft_orrery/starpip_nest/shellsong_cistern/inknewt_nest,
+queued batch 9 #573) + next thinnest rooms from audit,
++2 second-instance area props each, no new bytes.
+Files: thin_room_interior_props, thin-room smoke/shot,
+coordination. Assets chimecross b3, QA boot-phase2 untouched.
