@@ -939,6 +939,18 @@ func structural() -> void:
 			"errand coin cap 660: items:%s" % quest_id)
 	check(items_coins <= 66020,
 		"Items.QUESTS coin issuance ceiling 66020, got %d -- raise consciously with a sink" % items_coins)
+	# Recurring coin sink (wave 40): the four craft-only rarity-2
+	# consumables are stocked at Cog's tinker shop at list value.
+	# Buy > sell even at max goodwill discount (floored at sell+1),
+	# so no buy/sell or craft/sell mint. Expected drain is modest
+	# (~5-15k a playthrough); it names the sink, it does not balance
+	# the faucet on its own. Do not raise value to fatten it: value
+	# drives sell price and would open a craft-and-sell loop.
+	for sink_id in ["ember_salve", "windwake_draught", "rootguard_decoction", "stormsong_reserve"]:
+		var sink_item: Dictionary = Items.ITEMS[sink_id]
+		check(sink_id in Items.SHOPS.tinker and sink_item.kind == "use" and int(sink_item.rarity) == 2
+			and Items.sell_price(sink_id) < int(sink_item.value),
+			"coin sink stocked at tinker, no arbitrage: " + sink_id)
 	# Ch II hinterland: same disjointness ledger, adapted shape.
 	check(Hinterland.RESIDENTS.size() >= 9, "hinterland resident floor 9")
 	check(Hinterland.SECOND.size() == Hinterland.RESIDENTS.size(),
