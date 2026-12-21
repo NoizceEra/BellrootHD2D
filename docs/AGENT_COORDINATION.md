@@ -2364,3 +2364,11 @@ Smoke willowmere_b4 435/0, selftest 652/0. Avg 23.4KB/432 tris.
 +2 draws/room streamed, no lights. Next interior slice: next
 thin region / observatory+posthouse second pass; do not
 re-dress these rooms' claimed spots without checking PLAN.
+Assets result: willowmere b4 recovered after main moved
+#591->#603 (PR #593 conflicting, no live lane): rebased,
+coordination additions-only, ledger = main + kit 1049 avg
+40927B/813 (ratchet holds, smoke files 648). Placement
+smoke 435/0, selftest 654/0/0 SCRIPT ERROR (first run
+653/1 "original look can be restored" flake, clean rerun).
+Next assets: sunleaf/reeve kit or Cloudgrove trio second
+pass (check b5/b6 + thin b14 claims first).
