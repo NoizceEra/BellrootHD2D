@@ -2542,3 +2542,13 @@ conflict-marker grep, flock+warm-HOME canonical gate, flake
 protocol. Board held Overall ~88 (basis #596; Story recount +
 Perf/QA recount owed before any move). Next retro: verify
 rules held (duplicates/flakes/red-main), Story recount status.
+
+## Placement claim 2026-12-21 (ember/placement-streamed-nested-prim-join-20261221)
+Perf slice (queued by #611; interiors alternate after): streamed
+nested-prim join generalizing #609 — census first, then in
+region_stream after StaticBatch.merge: range nested unnamed prims
+58+6 (routes._range_prims guards), join_kit_landmarks(group,0,
+true,58,6) + shadow_off_ground_hugging, before _apply_lite clamp.
+Files: scripts/region_stream.gd, opt_visibility smoke locks,
+coordination. QA lite-join-cells owns static_batch.gd/main.gd —
+untouched here; assets b6 #612 untouched.
