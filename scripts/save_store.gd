@@ -7,7 +7,7 @@ const CLASSES := ["bellstaff", "bow", "blades", "hammer", "windhook",
 	"priest", "fire", "archer", "lightning", "knight", "earth", "ice"]
 const FLAG_OBJECTS := ["bag", "bank", "gear", "look", "quests", "mastery", "dungeons",
 	"regional_resonance", "community_tiers", "community_gatherings",
-	"chorus_encounters", "renaissance", "chorling_bond"]
+	"chorus_encounters", "renaissance", "chorling_bond", "chorling_names"]
 const FLAG_ARRAYS := ["taken", "sluices", "chorlings", "bells_restored", "murmurs",
 	"roster", "chests", "discovered_regions", "testimonies", "inspected_sites",
 	"restored_sites"]
@@ -281,6 +281,12 @@ static func valid(data: Variant) -> bool:
 			return false
 		for id in flags.chorling_bond:
 			if float(flags.chorling_bond[id])>30:
+				return false
+	# Nicknames are cosmetic: shape-check only, normalize() prunes bad
+	# entries so one odd name never invalidates the whole save.
+	if flags.has("chorling_names"):
+		for key in flags.chorling_names:
+			if not key is String or not flags.chorling_names[key] is String:
 				return false
 	if flags.has("sky") and str(flags["sky"]) not in ["", "tie", "free"]:
 		return false

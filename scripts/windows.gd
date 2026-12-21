@@ -46,6 +46,10 @@ var bag_query := ""
 var bag_section := "satchel"
 var bag_page := 0
 var bag_search_focus := false
+var nick_draft := ""
+var nick_for := ""
+var nick_focus := false
+var nick_hint := ""
 var settings_section := "Display"
 var journal_filter := "all"
 var journal_region := ""
@@ -198,7 +202,7 @@ func _restore_scroll(pos:Vector2i, previous_mode:String, previous_tab:int) -> vo
 func _window_stamp()->String:
 	var base:="%s|%s|%d|%s|%s|%s" % [game.flags.bag,game.flags.gear,game.flags.coins,game.flags.get("bank",{}),game.flags.get("bank_chimes",0),game.flags.companion]
 	if mode in ["companions","tamer"]:
-		base+="|%s|%s|%s|%s" % [game.flags.chorlings,game.flags.dew,game.flags.get("chorling_bond",{}),ChorlingProfiles.stance(game.flags)]
+		base+="|%s|%s|%s|%s|%s" % [game.flags.chorlings,game.flags.dew,game.flags.get("chorling_bond",{}),ChorlingProfiles.stance(game.flags),game.flags.get("chorling_names",{})]
 	base+="|%s" % [game.flags.get("living_world",{})]
 	if mode=="talk":base+="|%d" % LivingWorld.week(Time.get_unix_time_from_system())
 	if mode in ["underroot_workbench","underroot_provisions"]:base+="|%s|%s" % [str(game.deep_progress.bag),str(game.deep_progress.equipped)]
@@ -1087,6 +1091,47 @@ func _shared_tamer()->void:
 	if state.is_empty():
 		_button(body,"Refresh shared roster",func():presence._send({"type":"chorling_get"}),width)
 
+## Rename a befriended Chorling. Draft/focus live in members (bag-search
+## pattern): redraw() frees body children whenever the window stamp moves,
+## so typing must never trigger a redraw and a rebuild restores the draft.
+func _nick_row(id:String,width:float)->void:
+	if nick_for!=id:
+		nick_for=id
+		nick_draft=ChorlingProfiles.nickname(game.flags,id)
+		nick_focus=false
+	var row:=_row(body,5)
+	var entry:=LineEdit.new()
+	entry.placeholder_text="Name your "+str(Data.CHORLINGS[id].name)
+	entry.text=nick_draft
+	entry.max_length=16
+	entry.custom_minimum_size=Vector2(170,44)
+	entry.tooltip_text="A name of their own. Empty restores the species name."
+	row.add_child(entry)
+	entry.text_changed.connect(func(value):nick_draft=value)
+	entry.focus_entered.connect(func():nick_focus=true)
+	entry.focus_exited.connect(func():nick_focus=false)
+	entry.text_submitted.connect(func(_value):_confirm_nick(id))
+	_button(row,"Keep name",func():_confirm_nick(id),110.0)
+	if ChorlingProfiles.nickname(game.flags,id)!="":
+		_button(row,"Species name",func():nick_draft="";_confirm_nick(id),130.0)
+	if nick_hint!="":
+		_text(body,nick_hint,13,Color("ffb0a0"),width)
+	if nick_focus:
+		entry.grab_focus.call_deferred()
+		entry.set_caret_column.call_deferred(entry.text.length())
+
+func _confirm_nick(id:String)->void:
+	var problem:String=game.set_chorling_name(id,nick_draft)
+	if problem!="":
+		nick_hint=problem
+		nick_focus=true
+	else:
+		nick_hint=""
+		nick_focus=false
+		nick_for=""
+		game.hud.toast("%s it is." % game.chorling_name(id))
+	redraw.call_deferred()
+
 func _tamer() -> void:
 	if is_instance_valid(game.shared_presence) and game.shared_presence.chorling_authority and game.shared_presence.uses_authoritative_movement():
 		companion_status=null
@@ -1113,7 +1158,7 @@ func _tamer() -> void:
 		pic.modulate=Data.CHORLINGS[active].get("tint",Color.WHITE)
 		line.add_child(pic)
 	var info:=_col(line,0.0,3)
-	hud._heading(info,Data.CHORLINGS[active].name if Data.CHORLINGS.has(active) else "Choose your companion",18)
+	hud._heading(info,ChorlingProfiles.display_name(game.flags,active) if Data.CHORLINGS.has(active) else "Choose your companion",18)
 	companion_status=_text(info,"",13,Color("bfe8c0"),maxf(150.0,width-115.0))
 	if active in owned:
 		_text(info,ChorlingProfiles.rank(game.flags,active),13,Color("bfe8c0"),maxf(150.0,width-115.0))
@@ -1144,7 +1189,7 @@ func _tamer() -> void:
 	var grid:=_field_grid(body,2)
 	for key in ids:
 		var id:String=key
-		var tile:Button=hud._nav_button(grid,Data.CHORLINGS[id].name+(" • Following" if id==active else ""),func():selected=id;redraw.call_deferred(),selected==id,maxf(145.0,width/2-8))
+		var tile:Button=hud._nav_button(grid,ChorlingProfiles.display_name(game.flags,id)+(" • Following" if id==active else ""),func():selected=id;nick_for="";nick_hint="";redraw.call_deferred(),selected==id,maxf(145.0,width/2-8))
 		tile.icon=ChorlingArt.frame_of(id,0,0)
 		tile.expand_icon=true
 		tile.custom_minimum_size.y=64
@@ -1159,8 +1204,8 @@ func _tamer() -> void:
 	portrait.modulate=Data.CHORLINGS[selected].get("tint",Color.WHITE)
 	detail.add_child(portrait)
 	var desc:=_col(detail,0.0,3)
-	hud._heading(desc,profile.name,19,Color("ffd84a"))
-	_text(desc,profile.role,14,Color("bfe8c0"),maxf(150.0,width-102))
+	hud._heading(desc,ChorlingProfiles.display_name(game.flags,selected),19,Color("ffd84a"))
+	_text(desc,(profile.name+" \u00b7 " if ChorlingProfiles.nickname(game.flags,selected)!="" else "")+profile.role,14,Color("bfe8c0"),maxf(150.0,width-102))
 	if selected in owned:
 		_text(desc,"%s bond  %d / 30" % [ChorlingProfiles.rank(game.flags,selected),ChorlingProfiles.bond(game.flags,selected)],13,Color("bfe8c0"),maxf(150.0,width-102))
 	var ability:float=ChorlingProfiles.COOLDOWNS[selected]
@@ -1169,6 +1214,7 @@ func _tamer() -> void:
 	_text(body,profile.passive,14,Color("bfe8c0"),width)
 	if selected in owned:
 		_button(body,"Following" if selected==active else "Follow me",func():game.select_chorling(selected),200.0,selected!=active)
+		_nick_row(selected,width)
 		if LivingWorld.evolved(game.flags,selected):
 			_text(body,LivingWorld.awakening_name(selected)+": enhanced passive (+20% of its original bonus).",14,Color("ffe08a"),width)
 			portrait.modulate=portrait.modulate.lerp(LivingWorld.awakening_color(selected),.38)
@@ -1854,7 +1900,7 @@ func _collections()->void:
 		if id not in game.flags.chorlings:
 			continue
 		var status:="Awakened" if LivingWorld.evolved(game.flags,id) else ChorlingProfiles.rank(game.flags,id)
-		_text(body,Data.CHORLINGS[id].name+" | "+status,14,Color("bfe8c0"),420.0)
+		_text(body,ChorlingProfiles.display_name(game.flags,id)+" | "+status,14,Color("bfe8c0"),420.0)
 	var known_count:=0
 	for id in Data.CHORLINGS:
 		if id in game.flags.chorlings:
