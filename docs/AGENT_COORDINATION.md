@@ -1591,3 +1591,17 @@ static recheck clear — strike that queue line; runtime recheck
 still owed. Next QA: Fogwood draw profile (468 vs 400),
 startup budget proxy asserts (tests/plates uncached, no
 wall-clock), town_daily_life runtime recheck.
+## MP claim 2026-12-21 03:04 MST (ember/multiplayer-legacy-teleport-20261221)
+Legacy guest position gate: first packet unchecked (lastMove=0) =
+teleport anywhere +-5000; idle time earns unbounded jump credit.
+Slice: standable-ground gate on every legacy packet (compat: first
+packet still free within map ground) + 1s cap on speed credit.
+Server-only world_presence + tests. No client/HUD files (#543).
+MP 2026-12-21 result: legacy position packets must land on standable
+ground for the joined map (first packet distance-free within map for
+saved-position compat; off-map/river/wall rejected
+movement_out_of_bounds) and speed credit caps at 1s (max step 26u,
+idle banking closed). New test/legacy_position_gate; world_movement
+legacy case + world_presence river coord updated. Server 460/0/2skip.
+Next multiplayer: two-browser post-[deploy]; schemas 012-015 prod;
+other-calling commissions spec.

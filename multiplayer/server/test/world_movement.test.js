@@ -64,8 +64,13 @@ test("new input protocol owns coordinates; rejects position packets; AOI exclude
   assert(Number.isFinite(ack.input_age_ms)&&ack.input_age_ms>=0&&ack.input_age_ms<=500);
   const remote=await wb(m=>m.type==="player_move"&&m.id===aw.id&&m.x>movement.SPAWN.x);
   assert(remote.x<3);
-  // Existing legacy path remains compatible, but cannot move an input_v1 character.
+  // Existing legacy path remains compatible within map ground, but an
+  // off-map first packet no longer teleports the guest away.
   c.send(JSON.stringify({type:"position",x:1000,z:1000}));
+  const oob=await wc(m=>m.type==="error"&&m.code==="movement_out_of_bounds");
+  assert.equal(oob.code,"movement_out_of_bounds");
+  await new Promise(r=>setTimeout(r,120)); // legacy 90ms packet throttle
+  c.send(JSON.stringify({type:"position",x:28,z:28}));
   const far=await wb(m=>m.type==="player_leave"&&m.id===cw.id);
   assert.equal(far.id,cw.id);
  }finally{
