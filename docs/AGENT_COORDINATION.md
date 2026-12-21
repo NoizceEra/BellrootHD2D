@@ -1480,3 +1480,11 @@ unknown bag/bank/quest (bounty kept)/bell ids, normalizes waystones
 guard unknown ids. Party/chorling paths already guarded (audited).
 save_corrupt_fallback_smoke 56->80/0. Next QA: two-browser/schemas
 owed (MP), village lamp spike (opt).
+
+## QA claim 2026-12-21 02:37 MST (ember/qa-save-numeric-20261221)
+Numeric-magnitude probe (after #555 unknown-id sanitize): Store.valid
+_whole() has no upper bound and pos coords are only finite-checked, so
+coins/xp/bag-count 1e20 is Store-valid, loads via int() as INT64_MIN
+(verified Godot 4.7.2), and the journey can never re-save (negative
+counters fail valid on write). Slice: clamp magnitudes at load +
+bound pos, smoke lock in save_corrupt_fallback. No other lanes' files.
