@@ -1929,3 +1929,13 @@ journal/chain 1201->1219. Smokes wave54 1626/0, chain 54020/0
 errands=1219, journal 13471/0, regressions 27/30/33-53 green,
 selftest 650 PASS failures 0. Next story slice: wave 55 open-sky
 thirty-third (+3 plains/+4 windgrass) + core/keepers sixteenth.
+## Ember assets claim 2026-12-21 (ember/foundry-lodge-interiors-b3-20261221)
+Interior queue: lodge_interiors_b3 — 12 NEW props, 2 each in the
+six lodges lodge_marsh, lodge_amber, lodge_glass, lodge_ember,
+lodge_star, lodge_root (north-wall flanks x=+-3.6, z=-3.8), each
+lodge distinct by keeper trade; distinct from lodge_interiors
+(side walls), lodge_interiors_b2 (south wall), thin-room batch5.
+Files: tools/build_lodge_interiors_b3.py,
+art/models/lodge_interiors_b3/, scripts/lodge_b3_interior_props.gd,
+one hook line in scripts/interiors.gd, placement smoke/rooms
+shot, kit doc, ledger. Placement thin-rooms-b10 (bark) untouched.
