@@ -2,7 +2,7 @@ extends SceneTree
 ## Loads every Wren Epilogue GLB in art/models/wren_epilogue/MANIFEST.json.
 ## Run after an import: godot --headless --path . --script res://tools/wren_epilogue_assets_smoke.gd
 const KIT := "wren_epilogue"
-const BUDGET := 1500
+const BUDGET := 1200
 var checks := 0
 var failures := 0
 

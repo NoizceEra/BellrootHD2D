@@ -3070,8 +3070,66 @@ page drying rack, owl perch reading ladder, blank shelf
 promise cabinet), north/south corners + side walls;
 docs/LEBELLIA_CIVIC_INTERIORS_B7_KIT.md. Placement smoke
 570/0 (incl. interiors hook source-lock), Inside 83/83,
-+6 draws/room, none outdoors. Ledger: kit GLBs 1097->1109,
-total 1707->1719, smoke files 658->659, kit avg maxima
-40199->40011B / 797->793 tris. Next interior slice:
++6 draws/room, none outdoors. Ledger (recomputed after
+merging main incl. #636/#637): kit GLBs 1097->1109,
+total 1707->1719, smoke files 660, kit avg maxima
+39912->39727B / 789->785 tris. Next interior slice:
 lebellia_hearth (last b4-trio room) + lodge_marsh, or audit
 thinnest rooms again.
+
+## QA claim 2026-12-21 (ember/qa-village-landmark-diet-20261221)
+Village joined-cell kit-landmark tri diet (queued by QA
+village-prims #631 result): four_bells/market/wren/
+picture_book kit GLBs avg ~1200-1400 tris sit in village
+joined cells; village desktop prims 377442 vs 350k budget,
+Lite 252010 vs 180k. Diet the measured primitive dominator
+in those kits' build scripts (2.5D picture-book look kept,
+bounds/placement unchanged), regenerate + repack, tighten
+ceilings to actual, never raise. Files: kit build scripts
++ GLBs as measured, vertex_color/draw smokes, ledger,
+coordination. QA lite-join (static_batch/main/world_stream),
+story w61 untouched.
+QA result: kit-landmark tri diet landed — four_bells/
+market/wren/picture_book helpers cap-strip cone undersides
+(sideways cones keep both caps) + limb ends, cone segments
+capped at 8, ring major at 10, C default 8->7, L 6->5;
+pack_glb embedded (reruns stay packed, MANIFEST bytes now
+packed-actual). Kit tris 59192->50380 (-8812, -14.9%),
+GLB bytes -8..-10%, kit avg maxima 40199B/797->39912B/789,
+TRI_BUDGET locked 1350/1350/1200/1150, exact per-kit tri
+totals in vertex_color smoke 575/0; assets+placement
+smokes 98/837/98/429/98/478/98/465 all 0 failures.
+Census frustum village 289326->282704, Lite 227114->
+220492; runtime village flat 284/377442, Lite 230/252010
+(LODs absorb, ceilings kept). Fogwood Lite re-measured
+245/75892 vs ceilings 243/74322 (was 81550, known-red
+QA-owned, not raised). Next QA: fogwood Lite prim diet;
+lite-join still owns village cells.
+## Story claim 2026-12-21 (ember/story-wave62-opensky40-hinterland20-20261221)
+Wave 62: open-sky fortieth asks (+1 plains wrapping past
+own door / +3 windgrass home-side next offset, 351->360,
+none repeats thirty-ninth door, targets once) + hinterland
+twentieth asks (171->180, third visits to twelfth-ask
+doors, chain-gated on each giver's nineteenth from
+wave 60), journal/chain 1309->1327. Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave62 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
+Story wave 62 result: open-sky fortieth 351->360
+(+1 plains wrapping past own door / +3 windgrass
+home-side next offset, none repeats thirty-ninth door,
+targets once) + hinterland twentieth (171->180, third
+visits to twelfth-ask doors, chain-gated on each giver's
+nineteenth from wave 60), journal/chain 1309->1327.
+Coin ceiling consciously raised in-PR: errand issuance
++6,903 -> 353,009 incl. start. Smokes wave62 1734/0,
+chain 60188/0 errands=1327 residents=97, journal
+14659/0, regressions 27/30/33-61 green, selftest
+658 PASS failures 0, 0 SCRIPT ERROR.
+Next story slice: wave 63 open-sky forty-first
+(+2 plains / +4 windgrass, 360->369) + core/keepers
+twentieth (Items quests 262->270, chain-gated on each
+giver's nineteenth from wave 61), journal/chain
+1327->1336.

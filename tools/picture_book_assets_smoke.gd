@@ -2,7 +2,7 @@ extends SceneTree
 ## Loads every Picture Book GLB in art/models/picture_book/MANIFEST.json.
 ## Run after an import: godot --headless --path . --script res://tools/picture_book_assets_smoke.gd
 const KIT := "picture_book"
-const BUDGET := 1500
+const BUDGET := 1150
 var checks := 0
 var failures := 0
 

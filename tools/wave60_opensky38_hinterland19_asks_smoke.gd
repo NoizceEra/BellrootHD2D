@@ -364,10 +364,11 @@ func _init() -> void:
 			"hinterland nineteenth complete on return: " + room)
 		check(hl_flags.coins == coins_before + int(quest.coins),
 			"hinterland nineteenth coins once: " + room)
-		check(Hinterland.converse(game, room)
-			and hl_flags.coins == coins_before + int(quest.coins)
-			and game.spoken.contains(str(quest.done)),
-			"hinterland nineteenth exactly-once, done line: " + room)
+		# No again-talk: it would accept the twentieth ask
+		# (wave 62) and shadow later target talks.
+		check(hl_flags.coins == coins_before + int(quest.coins)
+			and Hinterland.twentieth_state(hl_flags, room) == "offer",
+			"hinterland nineteenth exactly-once, twentieth offered: " + room)
 	check(hl_flags.keys() == hl_keys, "hinterland nineteenth: no new save fields")
 	for key in hl_flags.chests:
 		check(typeof(key) == TYPE_STRING,
@@ -375,8 +376,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1309,
-		"journal total 1309 (1300 -> 1309), got %d" % totals.total)
+	check(totals.total == 1327,
+		"journal total 1327 (1309 -> 1327), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	for row in Waymarks.entries({}):
@@ -384,8 +385,8 @@ func _init() -> void:
 			os_rows += 1
 		if row.family == "hinterland":
 			hl_rows += 1
-	check(os_rows == 351, "journal open-sky rows 351, got %d" % os_rows)
-	check(hl_rows == 171, "journal hinterland rows 171, got %d" % hl_rows)
+	check(os_rows == 360, "journal open-sky rows 360, got %d" % os_rows)
+	check(hl_rows == 180, "journal hinterland rows 180, got %d" % hl_rows)
 
 	check(OpenSky.thirty_eighth_state({}, "no_such_quest") == "",
 		"open-sky thirty-eighth unknown quest empty")
