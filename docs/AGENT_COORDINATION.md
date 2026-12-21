@@ -3620,3 +3620,16 @@ merged-not-live (no deploy; Render Dec 18 build, schemas 012-015
 + two-browser still owed). Audit-ranked next: offline
 report-by-handle (client fallback + directory.mailTarget +
 async chat_report branch; guest offenders stay unreportable).
+convocation/forbidden_library/proving grouping.
+
+## QA claim 2026-12-21 (ember/qa-lite-label-sprite-cap-20261221)
+Lite label/sprite cap hole (queued by QA Lite-range #657 result):
+LabelCull has no Lite branch (landmark labels stamp 58+6 even on
+Lite, past the 48 m Lite cap) and both LabelCull/SpriteCull skip
+authored ranges, so authored 58+6 labels/sprites draw past the
+Lite cap. Fix inside the two sweeps only: Lite landmark labels
+44+4 (=48), authored ranges clamp end+margin<=48 on Lite,
+keep_far_* exemptions honoured, desktop untouched. Files:
+scripts/label_cull.gd, scripts/sprite_cull.gd, label/sprite
+range smokes, ledger if ceilings move, coordination.
+Placement b19/assets/story/MP claims untouched.
