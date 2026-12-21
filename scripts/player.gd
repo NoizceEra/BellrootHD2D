@@ -77,8 +77,22 @@ static func _sanitize_build(b: Dictionary, class_id: String) -> void:
 					or not is_finite(float(value)) or float(value) < 0.0 \
 					or floor(float(value)) != float(value):
 				raw.erase(id)
+			elif float(value) > 10000.0:
+				# Whole but huge (1e20) wraps int() to INT64_MIN; clamp far
+				# above any legit attr/talent/rank instead of going negative.
+				raw[id] = 10000
 			elif value is float:
 				raw[id] = int(value)
+	# path/path2 are read into typed Strings (paths.current) and granted
+	# into `in` checks (Skills.knows); wrong types error on every read.
+	for field in ["path", "path2"]:
+		if b.has(field) and not b[field] is String:
+			b.erase(field)
+	var granted: Variant = b.get("granted")
+	if granted != null and not granted is Array:
+		b.erase("granted")
+	elif granted is Array and granted.any(func(id): return not id is String):
+		b["granted"] = granted.filter(func(id): return id is String)
 	var mods: Variant = b.get("mods")
 	if not mods is Dictionary:
 		b["mods"] = {}

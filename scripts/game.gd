@@ -2175,8 +2175,8 @@ func switch_class(i: int) -> bool:
 
 func _become(r: Dictionary, fresh: bool) -> void:
 	var party: Array = allies.filter(func(a): return a.recruited).map(func(a): return a.class_id)
-	player.level = int(r.level)
-	player.xp = int(r.xp)
+	player.level = clampi(_bounded(r.level), 1, Skills.LEVEL_CAP)
+	player.xp = _bounded(r.xp, XP_CAP)
 	player.builds = {} if r.build.is_empty() else {r["class"]: r.build.duplicate(true)}
 	flags.mastery = r.mastery.duplicate()
 	for slot in ["weapon", "armour"]:
@@ -3195,6 +3195,17 @@ func save_game() -> bool:
 		push_warning("Bellroot save could not be committed; previous checkpoint retained")
 	return committed
 
+## Store.valid proves counters are whole and nonnegative, not that they
+## fit an int: JSON 1e20 is whole, but int(1e20) wraps to INT64_MIN, so a
+## shape-valid save loaded with negative coins/xp/counts and could never
+## re-save (negative counters fail valid on write). Clamp magnitudes at
+## load -- caps sit orders above any legit grind, known progress below
+## them is preserved exactly.
+const COUNT_CAP := 1_000_000_000
+const XP_CAP := 1_000_000
+static func _bounded(value: Variant, cap: int = COUNT_CAP) -> int:
+	return int(clampf(float(value), 0.0, float(cap)))
+
 func load_game() -> bool:
 	if not has_save():
 		return false
@@ -3212,11 +3223,14 @@ func load_game() -> bool:
 	dungeon.leave(false)
 	d["party"] = d.get("party", []).map(func(id): return OLD_CLASSES.get(id, id))
 	player.level = clampi(int(d.level), 1, Skills.LEVEL_CAP)
-	player.xp = int(d.xp)
+	player.xp = _bounded(d.xp, XP_CAP)
 	player.alive = true
 	# Saves made before interface styles inherit the current default.
 	options.ui_skin = DEFAULT_UI_SKIN
 	options.merge(d.get("options", {}), true)
+	# options.ui is only >=0-checked by the store; 1e6 sets a huge
+	# content_scale_factor and the UI never recovers. Clamp to sane.
+	options.ui = clampf(float(options.get("ui", 1.0)), 0.25, 4.0)
 	# Sound preferences belong to the player, not to the checkpoint being loaded.
 	AudioSettings.read_into(options)
 	apply_options()
@@ -3241,18 +3255,33 @@ func load_game() -> bool:
 	if not kept.campaign:
 		flags.erase("underroot_unaa")
 		flags.erase("underroot_act")
-	flags.murmurs = flags.murmurs.map(func(i): return int(i))      # JSON gives floats
-	flags.coins = int(flags.coins)
-	flags.bounty = int(flags.bounty)
-	flags.belfry = int(flags.belfry)
-	flags.sky_rep = int(flags.sky_rep)
+	# Murmurs are indices into Data.MURMURS (24); duplicates/unknowns
+	# inflate size() past every MURMUR_REWARDS threshold. Sluices are
+	# north/south only -- ["x","x"] satisfied tower_open's size()>=2.
+	var murmurs: Array = []
+	for i in flags.murmurs:
+		var idx := _bounded(i)
+		if idx < Data.MURMURS.size() and not idx in murmurs:
+			murmurs.append(idx)
+	flags.murmurs = murmurs
+	var sluices: Array = []
+	for id in flags.sluices:
+		if not id in ["north", "south"]:
+			continue
+		if not id in sluices:
+			sluices.append(id)
+	flags.sluices = sluices
+	flags.coins = _bounded(flags.coins)
+	flags.bounty = _bounded(flags.bounty)
+	flags.belfry = _bounded(flags.belfry)
+	flags.sky_rep = _bounded(flags.sky_rep)
 	for id in flags.dungeons:
-		flags.dungeons[id] = int(flags.dungeons[id])
+		flags.dungeons[id] = _bounded(flags.dungeons[id])
 	for r in flags.roster:
-		r.level = int(r.level)
-		r.xp = int(r.xp)
+		r.level = clampi(_bounded(r.level), 1, Skills.LEVEL_CAP)
+		r.xp = _bounded(r.xp, XP_CAP)
 		for id in r.mastery:
-			r.mastery[id] = int(r.mastery[id])
+			r.mastery[id] = _bounded(r.mastery[id])
 	# Shape-valid saves can still carry ids this client does not know
 	# (corruption, or a newer client's content). Unknown bag/bank entries
 	# are invisible to every window yet re-save forever -- and an unknown
@@ -3270,14 +3299,23 @@ func load_game() -> bool:
 			if not Items.ITEMS.has(id):
 				flags.bank.erase(id)
 	for id in flags.bag:
-		flags.bag[id] = int(flags.bag[id])
+		flags.bag[id] = _bounded(flags.bag[id])
+	if flags.get("bank") is Dictionary:
+		for id in flags.bank:
+			flags.bank[id] = _bounded(flags.bank[id])
+	flags.bank_chimes = _bounded(flags.get("bank_chimes", 0))
+	for map_id in ["regional_resonance", "community_tiers",
+			"community_gatherings", "chorus_encounters", "chorling_bond"]:
+		if flags.get(map_id) is Dictionary:
+			for id in flags[map_id]:
+				flags[map_id][id] = _bounded(flags[map_id][id])
 	for id in flags.mastery:
-		flags.mastery[id] = int(flags.mastery[id])
+		flags.mastery[id] = _bounded(flags.mastery[id])
 	for q in flags.quests.keys():
 		if q != "bounty" and not Items.QUESTS.has(q):
 			flags.quests.erase(q)
 	for q in flags.quests:
-		flags.quests[q].n = int(flags.quests[q].n)
+		flags.quests[q].n = _bounded(flags.quests[q].n)
 	var bells: Array = []
 	for id in flags.bells_restored:
 		if Data.GUARDIANS.has(id) and not id in bells:
@@ -3287,7 +3325,7 @@ func load_game() -> bool:
 	player.refresh_stats()
 	player.hp = player.max_hp
 	for key in ["kills", "wood", "silver", "dew"]:
-		flags[key] = int(flags[key])
+		flags[key] = _bounded(flags[key])
 	# Normalize like chorlings: known stones only, no duplicates, and
 	# Chimecross always attuned so the walk home can never soft-lock.
 	waystones = ["Chimecross"]
@@ -3314,7 +3352,12 @@ func load_game() -> bool:
 			e.alive = false
 			e.visible = false
 	update_world()
+	# pos is only finite-checked by the store; authored world coords stay
+	# under ~1500, so anything past 4096 is corruption stranding the
+	# player in the void (streaming/camera at 1e30) -- wake up at HOME.
 	var saved_position:=Vector3(d.pos[0],0,d.pos[1])
+	if absf(saved_position.x) > 4096.0 or absf(saved_position.z) > 4096.0:
+		saved_position = HOME
 	var services=load("res://scripts/underroot/exterior_services.gd")
 	var camp:Variant=flags.get(services.CAMP_KEY)
 	flags.erase(services.CAMP_KEY)
