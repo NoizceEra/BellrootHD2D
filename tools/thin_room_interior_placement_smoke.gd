@@ -11,8 +11,11 @@ extends SceneTree
 ## starweft_crypt/shellsong_grotto/bramble_archive/wickbun_nest),
 ## batch 10 remaining bark four (starweft_orrery/starpip_nest/
 ## shellsong_cistern/inknewt_nest) + academy trio
-## (cloudgrove_academy/laboratory/scriptorium),
-## each gain +2 second-instance area props (116, no
+## (cloudgrove_academy/laboratory/scriptorium), batch 11
+## Cloudgrove art-kit six (lapis_hearth/sage_house/
+## forgotten_citadel/windwright_exchange/wind_festival/
+## celestial_harbor),
+## each gain +2 second-instance area props (128, no
 ## new kit). Footprints (manifest size, yaw, scale) inside the
 ## 12x9 room and clear of entry corridor, entry/rest/inspect/
 ## chest/gather spots, root exits, and smithy forge/anvil/table.
@@ -48,7 +51,7 @@ func _initialize() -> void:
 			continue
 		for p in JSON.parse_string(f.get_as_text()).get("props", []):
 			sizes[kit + "/" + p.id] = Vector2(p.size_m[0], p.size_m[2])
-	check(Props.PLAN.size() == 58, "plan covers 58 thin rooms (%d)" % Props.PLAN.size())
+	check(Props.PLAN.size() == 64, "plan covers 64 thin rooms (%d)" % Props.PLAN.size())
 	var total := 0
 	for room in Props.PLAN:
 		check(Rooms.LIST.has(room), room + " is a real room")
@@ -57,7 +60,7 @@ func _initialize() -> void:
 			total += 1
 			_check_row(room, row, sizes)
 		_check_build(room)
-	check(total == 116, "116 second-instance props (%d)" % total)
+	check(total == 128, "128 second-instance props (%d)" % total)
 	# Bark rooms return early in Interiors._room, before the shared
 	# prop builds: lock the thin build inside that branch or the
 	# nine bark rooms' props silently never spawn (batch 9 gap).
@@ -157,6 +160,12 @@ func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
 		"cloudgrove_academy": [Vector2(0, -2.5), Vector2(-2.6, -0.4), Vector2(2.6, -0.4), Vector2(-2.6, 1.5), Vector2(2.6, 1.5), Vector2(4.3, -2.6), Vector2(-4.5, -2.8), Vector2(4.7, -0.6), Vector2(4.65, 0.6), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-2.2, -3.2), Vector2(2.2, -3.2)],
 		"cloudgrove_laboratory": [Vector2(-3.8, -2.6), Vector2(3.8, -2.6), Vector2(0, -3.1), Vector2(-4.8, 1.8), Vector2(4.8, 1.8), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-1.9, -3.2), Vector2(1.9, -3.2)],
 		"cloudgrove_scriptorium": [Vector2(-3.5, -3.4), Vector2(3.5, -3.4), Vector2(-2.8, -0.8), Vector2(2.8, -0.8), Vector2(-2.8, 1.5), Vector2(2.8, 1.5), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-1.35, -3.2), Vector2(1.35, -3.2)],
+		"cloudgrove_lapis_hearth": [Vector2(-4, -2.5), Vector2(0, -2.8), Vector2(4, -2.8), Vector2(-4, 1.4), Vector2(4, 1.4)],
+		"cloudgrove_sage_house": [Vector2(-4, -2.5), Vector2(0, -2.8), Vector2(4, -2.8), Vector2(-4, 1.4), Vector2(4, 1.4)],
+		"cloudgrove_forgotten_citadel": [Vector2(3.8, -3.0), Vector2(3.8, -1.55), Vector2(-4.65, 2.7), Vector2(4.65, 2.7)],
+		"cloudgrove_windwright_exchange": [Vector2(0, -2.8), Vector2(-3.7, -2.7), Vector2(3.7, -2.7), Vector2(3.7, -1.35), Vector2(-3.7, 1.3)],
+		"cloudgrove_wind_festival": [Vector2(-4, -2.8), Vector2(3.8, -2.8), Vector2(0, -2.8), Vector2(-4, 1.4), Vector2(4, 1.4)],
+		"cloudgrove_celestial_harbor": [Vector2(-4, -2.8), Vector2(4, -2.8), Vector2(0, -2.8), Vector2(-4, 1.4), Vector2(4, 1.4)],
 	}
 	if room in ["seedroot_burrow", "starweft_crypt", "shellsong_grotto", "bramble_archive", "wickbun_nest", "starweft_orrery", "starpip_nest", "shellsong_cistern", "inknewt_nest"]:
 		for fixed in [Vector2(0, -3.0), Vector2(-1.85, 1.0), Vector2(1.85, 1.0), Vector2(-3.7, 2.8), Vector2(3.7, 2.8), Vector2(-2.6, -1.6), Vector2(2.6, -1.6)]:

@@ -351,6 +351,30 @@ const PLAN := {
 		["cloudgrove_interiors_b3", "moonweave_crossing_ledger_stand", -5.15, 0.35, PI / 2.0, 0.85, Vector3(1.3, 1, 1.5)],
 		["cloudgrove_interiors_b3", "silverwind_seed_journal_desk", 5.15, 0.35, -PI / 2.0, 0.8, Vector3(1.3, 1, 1.7)],
 	],
+	"cloudgrove_lapis_hearth": [
+		["cloudgrove_wave2", "laundry_line", -3.0, 3.9, 0.0, 0.65, Vector3(2.1, 1, 0.6)],
+		["chimecross_interiors_b2", "inn_lily_tea_trolley", 3.0, 3.85, 0.0, 0.8, Vector3(1.8, 1, 1.0)],
+	],
+	"cloudgrove_sage_house": [
+		["cloudgrove_interiors", "kitefen_silk_rack", -3.0, 3.85, 0.0, 0.8, Vector3(2.1, 1, 1.1)],
+		["hinterland_interiors", "moonreed_loom_frame", 3.0, 3.85, 0.0, 0.8, Vector3(2.1, 1, 1.2)],
+	],
+	"cloudgrove_forgotten_citadel": [
+		["cloudgrove_story", "cloud_anchor_rock", -4.6, -3.6, 0.0, 0.7, Vector3(2.0, 1, 1.7)],
+		["cloudgrove_interiors_b3", "driftglass_shard_cabinet", 5.15, -0.4, -PI / 2.0, 0.85, Vector3(1.2, 1, 1.9)],
+	],
+	"cloudgrove_windwright_exchange": [
+		["cloudgrove_interiors_b2", "reeve_route_board", -3.0, 3.9, 0.0, 0.75, Vector3(2.3, 1, 1.0)],
+		["hinterland_interiors_b2", "aether_kite_silk_rack", 3.0, 3.85, 0.0, 0.85, Vector3(1.7, 1, 1.3)],
+	],
+	"cloudgrove_wind_festival": [
+		["cloudgrove_wave2", "bunting_string", -3.0, 3.95, 0.0, 0.55, Vector3(2.4, 1, 0.6)],
+		["wardrobe", "festival_sash_stand", 3.0, 3.7, 0.0, 0.8, Vector3(1.6, 1, 1.6)],
+	],
+	"cloudgrove_celestial_harbor": [
+		["cloudgrove_story", "sky_lantern_post", -3.0, 3.8, 0.0, 0.7, Vector3(1.5, 1, 1.2)],
+		["cloudgrove_interiors_b2", "netmender_rope_spool_rack", 3.0, 3.85, 0.0, 0.8, Vector3(2.1, 1, 1.2)],
+	],
 }
 
 static func build(world: Node, id: String, c: Vector3) -> void:

@@ -1957,3 +1957,20 @@ wall vane. Smoke lodge_b3 475/0. +2 draws/room streamed, no
 lights. Next interior slice: next thin region / second pass;
 do not re-dress these lodges' claimed spots without checking
 PLAN.
+Placement 2026-12-21 result: thin-room batch 11 — Cloudgrove
+art-kit six +2 second-instance props each (12, no new bytes):
+lapis_hearth storm-curtain laundry line + supper tea trolley,
+sage_house kitefen silk rack + second moonreed loom,
+forgotten_citadel cloud anchor rock NW + driftglass shard
+cabinet east (wardens hold south flanks),
+windwright_exchange route board + kite silk stock,
+wind_festival bunting + festival sash stand,
+celestial_harbor sky lantern post + mooring rope spool rack.
+Audit correction: lapis/sage are 5 furnish GLBs, not thinnest
+(forgotten 3, exchange 4). Smoke thin_room 3518/0, selftest
+650/0/0 SCRIPT ERROR. Thin PLAN 64/128. Inside stays 83/83.
+Next interior slice: remaining Cloudgrove art-kit nine
+(aerie_commons/hanging_gardens/skyroot_archive/convocation/
+forbidden_library 5 each, proving 7, eternal_palace/
+royal_aerie 8, grandmaster 12) — same south-flank pattern
+where free, verify IN layouts first.
