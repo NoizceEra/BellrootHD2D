@@ -1764,6 +1764,97 @@ const NINETEENTH := {
   "material": "mist", "count": 2, "coins": 262
  },
 }
+## Twentieth asks (wave 62): third visits continue --
+## the nineteenth ask returned each giver to their eleventh
+## ask's door, so the twentieth moves to the door their
+## twelfth ask visited, chain-gated on their own
+## nineteenth ask. Targets once, none repeats the giver's
+## nineteenth door. State lives only in flags.chests
+## string keys (ch2hr_ask20_/ch2hr_met20_/ch2hr_done20_ +
+## giver room): no new save fields, no mystery answered.
+const TWENTIETH := {
+ "bramble_cabin": {
+  "target": "starweft_lens",
+  "title": "Tally Line for Vesper, Twentieth Ask",
+  "ask": "Third visits come round to the door my twelfth ask visited: ask Vesper at the Starweft Lens whether a tally line from my grandfather's box may rest in the ledger margin, a promise and never a debt, both arrows still open.",
+  "remind": "Vesper watches the sky from the Starweft Lens. A tally line for the ledger margin, a third visit, whenever your road climbs kindly.",
+  "target_line": "Alder's tally line in my ledger a third time? Gladly. The stars return, the tally returns, and both routes stay open. Tell Alder the tower lamp thanks the cabin.",
+  "done": "The tally line rests in the ledger margin in warm lamplight, the twelfth door of the third round visited kindly. Alder left the cabin lamp burning for the next traveler.",
+  "material": "wickthread", "count": 2, "coins": 263
+ },
+ "clover_pavilion": {
+  "target": "shellsong_vault",
+  "title": "Pavilion Seeds for Tallow, Twentieth Ask",
+  "ask": "Third visits come round where my twelfth ask visited: ask Tallow at the Shellsong Vault whether a pinch of pavilion seeds would serve along the archive shelf edge, both calendars agreeing it is a good day for them.",
+  "remind": "Tallow keeps the Shellsong Vault archive in the marsh. Pavilion seeds for the archive shelf, a third visit, whenever your road descends.",
+  "target_line": "Pippa's seeds on my shelf a third time? Gladly. Both accounts, both banks, and a garden coming round again. Tell Pippa the archive lamp glows thanks.",
+  "done": "The seeds rest along the archive shelf edge in warm light, star note and ribbon keeping them company. Pippa waters the empty tray anyway, under a steady lamp.",
+  "material": "lantern_amber", "count": 3, "coins": 264
+ },
+ "oldroot_shrine": {
+  "target": "bramble_cabin",
+  "title": "Root Mark for Alder, Twentieth Ask",
+  "ask": "The chain of small kindnesses comes round again, returning to my twelfth ask's door: tell Alder at Bramble Cabin that a root mark from the shrine shelf waits for the tally box margin whenever the road is kind.",
+  "remind": "Alder keeps Bramble Cabin and his grandfather's seed tally. Word that a root mark waits for the tally box, a third visit, no hurry on it at all.",
+  "target_line": "Burdock thought of my door a third time? Then the day improves again. Two dates woven in, and now roots beside the seeds once more. Tell Burdock the cabin lamp thanks the shrine.",
+  "done": "Word delivered and gift received at Bramble Cabin, both readings of the day kept side by side. Burdock put the warm kettle on by lamplight.",
+  "material": "bark", "count": 2, "coins": 265
+ },
+ "aether_windhouse": {
+  "target": "clover_pavilion",
+  "title": "Sail Patch for Pippa, Twentieth Ask",
+  "ask": "Third visits come round to the door my twelfth ask visited: carry a spare sail patch, light as breath, to Pippa at the Clover Pavilion for the seed tray's weather edge, with thanks and no hurry attached.",
+  "remind": "Pippa tends the seed trays at the Clover Pavilion. A sail patch for the tray edge, a third visit, whenever your road turns inland.",
+  "target_line": "Cirrus sends sailcloth to the pavilion a third time? Gladly. Two dates woven in, and now a little wind in the seedlings again. Tell Cirrus the pavilion glows green thanks.",
+  "done": "It rests on the Clover Pavilion tray edge in warm lamplight, received like it was always expected. Cirrus left the windhouse lantern lit for whoever lands next.",
+  "material": "stew", "count": 1, "coins": 266
+ },
+ "starweft_lens": {
+  "target": "aether_windhouse",
+  "title": "Star Note for Cirrus, Twentieth Ask",
+  "ask": "Third visits come round where my twelfth ask visited: ask Cirrus at the Aether Windhouse whether a dated star note would serve in the survey margin, saying nothing either way about where the tree ends.",
+  "remind": "Cirrus keeps the Aether Windhouse above Cloudgrove. A dated star note for the survey margin, a third visit, whenever your road climbs.",
+  "target_line": "Vesper's star note in my survey a third time? Gladly. Dated and undated side by side, and the stars counted kindly again. Tell Vesper the windhouse lantern thanks the tower.",
+  "done": "It serves, and then some: the survey margin looks kinder for it in the evening light. Vesper counts that a fair trade, tower lamp trimmed warm.",
+  "material": "feather", "count": 3, "coins": 267
+ },
+ "nimbus_camp": {
+  "target": "oldroot_shrine",
+  "title": "Journey Line for Burdock, Twentieth Ask",
+  "ask": "Do not let the kindness cool at my threshold as the third round comes round: ask Burdock at the Oldroot Shrine to accept a journey line from the campfire chart for the shrine shelf margin, neighbour to neighbour.",
+  "remind": "Burdock keeps the Oldroot Shrine and its calendar of roots. A campfire journey line for the shrine shelf, a third visit, neighbour to neighbour, whenever you pass.",
+  "target_line": "Neighbour to neighbour, from Lark a third time? Accepted with both hands. Journeys instead of years, and now a sky journey among them again. Tell Lark the shrine lamp glows thanks.",
+  "done": "Accepted with both hands at the Oldroot Shrine shelf, door answering door down the road. Lark left the threshold lamp lit for the next arrival.",
+  "material": "mist", "count": 2, "coins": 268
+ },
+ "moonreed_hut": {
+  "target": "nimbus_camp",
+  "title": "Reed Tie for Lark, Twentieth Ask",
+  "ask": "Third visits come round to the door my twelfth ask visited: carry a moonreed tie, woven high-water strong, to Lark at Nimbus Camp for the travelling map that leans, with thanks and no hurry attached.",
+  "remind": "Lark charts the sky roads from Nimbus Camp. A moonreed tie for the leaning map, a third visit, whenever your road climbs kindly.",
+  "target_line": "From Nerin, by your carrying a third time? Then yes, gladly. Watered soil, kept places, and the marsh tying them kindly again. Tell Nerin the campfire glows thanks.",
+  "done": "It rests at Nimbus Camp in warm lamplight, received like it was always expected. Nerin left the hut lantern burning for the road home.",
+  "material": "wickthread", "count": 2, "coins": 269
+ },
+ "shellsong_vault": {
+  "target": "tideglass_lodge",
+  "title": "Archive Shell for Mallow, Twentieth Ask",
+  "ask": "Third visits come round where my twelfth ask visited: ask Mallow at the Tideglass Lodge whether a smooth archive shell would serve along the guestbook shelf, from my hands to theirs by way of yours, its journey welcome anyway.",
+  "remind": "Mallow hosts the Tideglass Lodge in the marsh. An archive shell for the guestbook shelf, a third visit, whenever your road turns marshward.",
+  "target_line": "Tallow's shell on my shelf a third time? Gladly. Both accounts, both banks, and now the marsh keeping company again. Tell Tallow the porch lantern glows thanks.",
+  "done": "It serves, and then some: the guestbook shelf looks kinder for it in the evening light, and Tallow chalked the kindness done without keeping score, under a steady lamp.",
+  "material": "lantern_amber", "count": 3, "coins": 270
+ },
+ "tideglass_lodge": {
+  "target": "moonreed_hut",
+  "title": "Guestbook Crossing for Nerin, Twentieth Ask",
+  "ask": "The chain of small kindnesses comes round again, returning to my twelfth ask's door: tell Nerin at the Moonreed Hut that a guestbook crossing, journeys instead of years, waits for the reed margin whenever the road is kind.",
+  "remind": "Nerin weaves reeds at the Moonreed Hut in the Willowmere marsh. Word that a guestbook crossing waits for the reed margin, a third visit, written as a journey, no hurry on it.",
+  "target_line": "Passed onward from Mallow a third time? That is the best kind. Journeys beside reeds, and a crossing beside them again. Tell Mallow the hut lantern thanks the porch.",
+  "done": "Word delivered and gift received at the Moonreed Hut, both readings of the day kept side by side. Mallow put the warm kettle on by lamplight.",
+  "material": "bark", "count": 2, "coins": 271
+ },
+}
 ## Chain-gated: locked until the giver's first request is complete
 ## and their oral history has been heard.
 static func second_state(flags:Dictionary,id:String)->String:
@@ -1963,6 +2054,17 @@ static func nineteenth_state(flags:Dictionary,id:String)->String:
 		return "ready" if nineteenth_met(id) in flags.chests else "seeking"
 	if eighteenth_state(flags,id)!="complete":return "locked"
 	return "offer"
+static func twentieth_ask(id:String)->String:return "ch2hr_ask20_"+id
+static func twentieth_met(id:String)->String:return "ch2hr_met20_"+id
+static func twentieth_done(id:String)->String:return "ch2hr_done20_"+id
+## Chain-gated: locked until the giver's nineteenth ask is complete.
+static func twentieth_state(flags:Dictionary,id:String)->String:
+	if not TWENTIETH.has(id):return ""
+	if twentieth_done(id) in flags.chests:return "complete"
+	if twentieth_ask(id) in flags.chests:
+		return "ready" if twentieth_met(id) in flags.chests else "seeking"
+	if nineteenth_state(flags,id)!="complete":return "locked"
+	return "offer"
 static func spot(centre:Vector3)->Vector3:
 	return centre+Vector3(-3.55,0,2.65)
 static func accepted(id:String)->String:return "hinterland_request_"+id
@@ -1991,7 +2093,17 @@ static func converse(game:Node,id:String)->bool:
 	# A fourth ask carried to this resident lands first, then a
 	# third, then a second, whatever stage their own requests
 	# are at; the next talk resumes those.
-	# A nineteenth ask carried to this resident lands first of all.
+	# A twentieth ask carried to this resident lands first of all.
+	for giver in TWENTIETH:
+		if TWENTIETH[giver].target==id and twentieth_state(game.flags,giver)=="seeking":
+			game.flags.chests.append(twentieth_met(giver))
+			if not game.save_game():
+				game.flags.chests.erase(twentieth_met(giver))
+				game._deny("The kindness could not be saved.")
+				return true
+			game.say(r.name+": "+TWENTIETH[giver].target_line)
+			return true
+	# A nineteenth ask carried to this resident lands next.
 	for giver in NINETEENTH:
 		if NINETEENTH[giver].target==id and nineteenth_state(game.flags,giver)=="seeking":
 			game.flags.chests.append(nineteenth_met(giver))
@@ -2528,7 +2640,31 @@ static func converse(game:Node,id:String)->bool:
 																																					return true
 																																				game.say(r.name+": "+nineteenth.done+" (+"+str(nineteenth.count)+" "+Items.ITEMS[nineteenth.material].name+", +"+str(nineteenth.coins)+" Chimes)")
 																																			"complete":
-																																				game.say(r.name+": "+nineteenth.done)
+																																				var twentieth:Dictionary=TWENTIETH.get(id,{})
+																																				match twentieth_state(game.flags,id):
+																																					"offer":
+																																						game.flags.chests.append(twentieth_ask(id))
+																																						if not game.save_game():
+																																							game.flags.chests.erase(twentieth_ask(id))
+																																							game._deny("The request could not be saved.")
+																																							return true
+																																						game.say(r.name+" - "+twentieth.title+": "+twentieth.ask)
+																																					"seeking":
+																																						game.say(r.name+": "+twentieth.remind)
+																																					"ready":
+																																						var previous20:Dictionary=game.flags.duplicate(true)
+																																						game.flags.chests.append(twentieth_done(id))
+																																						Items.add(game.flags,twentieth.material,twentieth.count)
+																																						game.flags.coins=int(game.flags.get("coins",0))+int(twentieth.coins)
+																																						if not game.save_game():
+																																							game.flags=previous20
+																																							game._deny("The reward could not be saved.")
+																																							return true
+																																						game.say(r.name+": "+twentieth.done+" (+"+str(twentieth.count)+" "+Items.ITEMS[twentieth.material].name+", +"+str(twentieth.coins)+" Chimes)")
+																																					"complete":
+																																						game.say(r.name+": "+twentieth.done)
+																																					_:
+																																						game.say(r.name+": "+nineteenth.done)
 																																			_:
 																																				game.say(r.name+": "+eighteenth.done)
 																																	_:

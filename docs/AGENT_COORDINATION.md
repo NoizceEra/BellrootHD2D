@@ -3085,3 +3085,19 @@ scripts/hinterland_residents.gd,
 scripts/journal_waymarks.gd,
 chain/journal/prior-wave smokes, new wave62 smoke.
 Assets/QA/MP/placement untouched; no other story claim open.
+Story wave 62 result: open-sky fortieth 351->360
+(+1 plains wrapping past own door / +3 windgrass
+home-side next offset, none repeats thirty-ninth door,
+targets once) + hinterland twentieth (171->180, third
+visits to twelfth-ask doors, chain-gated on each giver's
+nineteenth from wave 60), journal/chain 1309->1327.
+Coin ceiling consciously raised in-PR: errand issuance
++6,903 -> 353,009 incl. start. Smokes wave62 1734/0,
+chain 60188/0 errands=1327 residents=97, journal
+14659/0, regressions 27/30/33-61 green, selftest
+658 PASS failures 0, 0 SCRIPT ERROR.
+Next story slice: wave 63 open-sky forty-first
+(+2 plains / +4 windgrass, 360->369) + core/keepers
+twentieth (Items quests 262->270, chain-gated on each
+giver's nineteenth from wave 61), journal/chain
+1327->1336.
