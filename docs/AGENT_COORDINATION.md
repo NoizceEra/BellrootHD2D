@@ -1480,3 +1480,8 @@ unknown bag/bank/quest (bounty kept)/bell ids, normalizes waystones
 guard unknown ids. Party/chorling paths already guarded (audited).
 save_corrupt_fallback_smoke 56->80/0. Next QA: two-browser/schemas
 owed (MP), village lamp spike (opt).
+## Multiplayer claim 2026-12-21 02:34 MST (ember/multiplayer-trade-invite-antigrief-20261221)
+Trade-invite anti-grief (queued by #554): mirror duel invite rules —
+muted/blocked/hidden-presence recipients not signalled, decline
+cooldown so a declined inviter cannot immediately re-spam. Server
+trade-invite path + tests only; no client/HUD files (PR #543 claim).
