@@ -129,6 +129,9 @@ var pending_calling := ""
 var name_entry: LineEdit
 var name_hint: Label
 var pause_menu: Control
+var rename_row: VBoxContainer
+var rename_entry: LineEdit
+var rename_hint: Label
 var vignette: ColorRect
 var continue_button: Button
 var hurt := 0.0
@@ -1135,9 +1138,27 @@ func _build_pause() -> void:
 		set_paused(false)
 		open_menu("options"))
 	_button(pv, "Save game", func():
-		var committed: bool = game.save_game()
+		var committed: bool = game.save_game(true)
 		set_paused(false)
 		toast("Game saved" if committed else "Save failed. Previous checkpoint retained."))
+	_button(pv, "Rename your frog", func(): _toggle_rename())
+	rename_row = VBoxContainer.new()
+	rename_row.add_theme_constant_override("separation", 6)
+	rename_row.visible = false
+	pv.add_child(rename_row)
+	rename_entry = LineEdit.new()
+	rename_entry.placeholder_text = "e.g. Pond"
+	rename_entry.max_length = 16
+	rename_entry.custom_minimum_size = Vector2(260, 40)
+	rename_entry.text_submitted.connect(func(_t): _confirm_rename())
+	rename_row.add_child(rename_entry)
+	rename_hint = _label(rename_row, "", 14, Color("ffb3a0"))
+	rename_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var rename_buttons := HBoxContainer.new()
+	rename_buttons.add_theme_constant_override("separation", 8)
+	rename_row.add_child(rename_buttons)
+	_button(rename_buttons, "Keep this name", func(): _confirm_rename(), 126.0)
+	_button(rename_buttons, "Cancel", func(): rename_row.visible = false, 126.0)
 	_label(pv, "Volume", 14)
 	var vol := HSlider.new()
 	vol.max_value = 1.0
@@ -1161,7 +1182,7 @@ func _build_pause() -> void:
 		pv.add_child(cb)
 	if not OS.has_feature("web"):
 		_button(pv, "Save and quit", func():
-			if game.save_game():
+			if game.save_game(true):
 				get_tree().quit()
 			else:
 				set_paused(false)
@@ -1494,6 +1515,25 @@ func blocking() -> bool:
 func set_paused(on: bool) -> void:
 	pause_menu.visible = on
 	get_tree().paused = on
+	if rename_row != null:
+		rename_row.visible = false
+
+func _toggle_rename() -> void:
+	rename_row.visible = not rename_row.visible
+	if rename_row.visible:
+		rename_entry.text = game.hero_name()
+		rename_hint.text = ""
+		rename_entry.grab_focus()
+		rename_entry.select_all()
+
+func _confirm_rename() -> void:
+	var problem: String = game.set_player_name(rename_entry.text)
+	if problem != "":
+		rename_hint.text = problem
+		rename_entry.grab_focus()
+		return
+	rename_row.visible = false
+	toast("You are %s now." % game.hero_name() if game.save_game(true) else "Name set. Save failed, previous checkpoint kept.")
 
 func escape() -> void:
 	if is_instance_valid(game.shared_presence) and game.shared_presence.social_panel_open():
