@@ -3641,3 +3641,29 @@ Next improvement: Perf/QA recount (Lite cap + vista closed
 since basis; village still over) or Story journal recount
 (1354 errands); MP live-verify (schemas/two-browser)
 before more report-surface hardening.
+## MP claim 2026-12-21 (ember/multiplayer-sentinel-leash-20261221)
+Sentinel contributor leash-prune (queued by cooldown-parity #659
+result): the abandon/out-of-leash contributor prune + HP reset in
+world_encounter update() is gated on the AI branch, so Sky Warden
+resets on abandonment but the Grove Sentinel never does — chip
+damage, contributor_count and pulse cycling persist indefinitely
+while the contributor stays online anywhere on the map, and stale
+damage keeps tactic/chorling gates satisfied on return. Hoist
+prune+reset for all encounters (Sentinel home=POSITION, leash
+mirrors Sky Warden, just outside strike range), broadcast on
+prune. Files: multiplayer/server/world_encounter.js, server
+tests, coordination. Assets/story/placement/QA untouched.
+MP result: sentinel leash-prune landed. Abandon/out-of-leash
+contributor prune + HP reset hoisted out of the AI-only branch in
+world_encounter update(): Sentinel home=POSITION, leash 5.5
+(mirrors Sky Warden, just outside strike range so stepping out of
+the pulse radius keeps you in); prune broadcasts even at full HP
+(support-only contributor), disconnect/character-switch
+abandonment resets too. ren11 chorling test updated: it encoded
+the stale-contributor behavior (cast from x=999 then cast again on
+return) — now asserts reset + chorling_engage_first re-engage.
+Server 515/0/2skip, selftest 660/0/0 SCRIPT ERROR. Multi ~80%
+merged-not-live (no deploy; Render Dec 18 build, schemas 012-015
++ two-browser still owed). Audit-ranked next: offline
+report-by-handle (client fallback + directory.mailTarget +
+async chat_report branch; guest offenders stay unreportable).

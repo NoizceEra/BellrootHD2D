@@ -28,7 +28,12 @@ test("damage, ownership, range, payload validation, cross-encounter cooldown and
  a.handle(1,p,{...cast,damage:10000});assert.equal(out.at(-1).code,"chorling_not_owned");
  p.companion="lilychime";a.handle(1,p,cast);assert.equal(out.at(-1).code,"chorling_not_owned");
  p.companion="drizzlet";p.x=999;a.handle(1,p,cast);assert.equal(out.at(-1).code,"encounter_out_of_range");
- p.x=POSITION.x;a.handle(1,p,cast);assert.equal(a.state().hp,hp-12);assert.equal(out.at(-1).type,"chorling_assist");
+ // Leaving the leash abandons the encounter: contributor pruned, HP
+ // reset, so the chorling gate needs a fresh engage on return.
+ assert.equal(a.state().hp,180);assert.equal(a.state().contributor_count,0);
+ p.x=POSITION.x;a.handle(1,p,cast);assert.equal(out.at(-1).code,"chorling_engage_first");
+ now+=1200;a.handle(1,p,strike);const hp2=a.state().hp;assert(hp2<hp+17);
+ now+=1200;a.handle(1,p,cast);assert.equal(a.state().hp,hp2-12);assert.equal(out.at(-1).type,"chorling_assist");
  b.handle(1,p,strike);now+=1200;b.handle(1,p,cast);assert.equal(out.at(-1).code,"chorling_cooldown");
  now+=6000;b.handle(1,p,cast);assert.equal(out.at(-1).type,"chorling_assist");
  assert.equal(p.trialProgress,undefined);
