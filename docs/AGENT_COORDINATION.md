@@ -2421,3 +2421,15 @@ scripts/ch5_open_sky_neighbours.gd, scripts/hinterland_residents.gd,
 scripts/journal_waymarks.gd, chain/journal/prior-wave smokes,
 new wave58 smoke, coordination. Assets willowmere-b4 (#593)
 untouched; no other story claim open.
+
+## Placement claim 2026-12-21 (ember/placement-underroot-prim-join-20261221)
+Perf slice (queued by #604; interiors alternate after): Underroot
+prim join at end of underroot/routes.build — region_stream's
+StaticBatch.merge(group) only sees direct children, so the nested
+Underroot preview tree (Props boxes/cylinders under plain named
+containers) never joins. Add recursive merge_tree to static_batch
+(plain containers only, scripted subtrees untouched) and call it in
+routes.build. Files: scripts/static_batch.gd,
+scripts/underroot/routes.gd, opt_visibility smoke locks,
+coordination. Assets #593/b6, QA lite-sweep, story w58, MP
+untouched.
