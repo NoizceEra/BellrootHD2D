@@ -1160,7 +1160,14 @@
    "improved": "Open-sky twenty-fourth asks 207->216 (home-side next offset +3 plains/+3 windgrass, none repeats twenty-third door, targets once) + hinterland twelfth asks 99->108 (second visits continue to each giver's fourth-ask door, none repeats eleventh, targets once), 18 chain-gated errands, journal 1093->1111, chain 49264/0 errands=1111 residents=97, journal smoke 12283/0, wave46 smoke 1518/0, regressions wave27/30/31/33-45 0, check-only clean on touched scripts, selftest failures 0. flags.chests string keys only (ch5os_ask24_/ch2hr_ask12_), no save-format change, no mystery answered. Smoke floor 627->628. No [deploy].",
    "lowest_dimension": "draw calls (orchard 504/roots 410 runtime vs 400 budget; in-frustum surfaces + near casters next), then texture memory/systems",
    "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 628, journal 1111"
-  }
+  },
+ {
+  "date": "2026-12-20",
+  "wave": "wave 46 slice B (village lamp-shadow trapezoid gate)",
+  "improved": "Near-caster surface audit: in-frustum 107 surfaces at orchard but 504 runtime draws; frozen-frame A/B found the six village shadow-casting omnis (only shadow omnis in game, native-only, 6m discs, 42-58m light fade) redraw near-lamp caster surfaces into both paraboloid halves regardless of disc visibility \u2014 all six off orchard 500->357 draws prims 412942->401524, roots 398->300 prims identical, village all-off 1203->457 (lamps near there, must stay). Radial gates cannot separate (two nearest orchard lamps alone cost ~143), so ShadowCull now gates lamp shadows on the fixed camera ground trapezoid (rel z -25..+10, half-width 13.5-0.41*rel_z; disc materially on screen keeps shadow, light itself untouched, web/Lite authored-off never registered). Runtime --shot 1280x720 orchard draws 504->365 prims 413564->402154, roots 409->312 prims identical 428834 \u2014 both under 400 budget; saturation flat 85.4/64.0, diff within animation noise. Manual ceilings orchard 540->400 roots 440->350. Guards shadow_range_cull 15->32/0 (trapezoid semantics, 0 lamp shadows orchard/roots, 6/6 village), draw_call_cull 444/0, sprite 21/0, vertex 509/0, emissive 173/0, label3d 17/0, census holds, check-only clean, colour 0, ratchet holds. Known-red pre-existing: opt_visibility_cull 3 multimesh-site failures. Caveat: lamp shadow can pop at trapezoid edge where disc sliver is on screen (daylight-subtle, diff noise-level); village spot itself ~1203 draws with lamps on is next long pole. No save-format change, no mystery, no [deploy].",
+  "lowest_dimension": "draw calls (village ~1203 runtime with near lamp shadows vs 400 budget; orchard 365/roots 312 now under budget), then texture memory/systems",
+  "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, runtime draws orchard 365 roots 312, orchard prims 402154 roots prims 428834, shadow registry 483 casters + 6 lamps"
+ }
  ],
  "main_at_seed": "cba07ca",
  "manual": {
@@ -1172,11 +1179,11 @@
   "fogwood_draw_calls_max": 468,
   "fogwood_prims_max": 153784,
   "interior_coverage_pct_min": 100,
-  "orchard_draw_calls_max": 540,
+  "orchard_draw_calls_max": 400,
   "orchard_prims_max": 396466,
   "placement_coverage_pct_min": 100,
   "png_count_max": 2652,
-  "roots_draw_calls_max": 440,
+  "roots_draw_calls_max": 350,
   "roots_prims_max": 508412,
   "scenes_pct_min": 79
  },

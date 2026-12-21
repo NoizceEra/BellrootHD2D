@@ -10,6 +10,10 @@ extends SceneTree
 ## the actor profile), off beyond. Locked below: synthetic profile
 ## semantics + 0 far static casters at orchard/roots with near
 ## casters still casting (non-vacuous), and restoration on return.
+## Wave 46 adds the village lamp-shadow trapezoid gate: synthetic
+## rel-position semantics + 0 lamp shadows at orchard/roots, all
+## six on at village (frozen A/B orchard 500 -> 357 draws, roots
+## 398 -> 300; see scripts/shadow_cull.gd).
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . -s tools/shadow_range_cull_smoke.gd
 const Main = preload("res://main.tscn")
 const ShadowCull = preload("res://scripts/shadow_cull.gd")
@@ -84,6 +88,44 @@ func _run() -> void:
 	check(cull.size() == 1, "freed caster pruned, got %d" % cull.size())
 	host.queue_free()
 
+	# Lamp trapezoid gate (wave 46): synthetic semantics.
+	check(ShadowCull.lamp_shadow_wanted(Vector3(0, 2.3, 0)),
+			"lamp at player keeps shadow")
+	check(ShadowCull.lamp_shadow_wanted(Vector3(-11.6, 2.3, 1.05)),
+			"village west lamp rel keeps shadow")
+	check(not ShadowCull.lamp_shadow_wanted(Vector3(-14.2, 2.3, 2.35)),
+			"nearest orchard lamp rel loses shadow (disc sliver only)")
+	check(not ShadowCull.lamp_shadow_wanted(Vector3(-15.6, 2.3, -1.65)),
+			"second orchard lamp rel loses shadow")
+	check(not ShadowCull.lamp_shadow_wanted(Vector3(-18.5, 2.3, -28.05)),
+			"nearest roots lamp rel loses shadow")
+	check(ShadowCull.lamp_shadow_wanted(Vector3(0, 2.3, -24)),
+			"lamp 24 m north keeps shadow (disc on screen)")
+	check(not ShadowCull.lamp_shadow_wanted(Vector3(0, 2.3, 14)),
+			"lamp 14 m south loses shadow (disc off-screen)")
+	var lamp_cull = ShadowCull.new()
+	var lamp_host := Node3D.new()
+	root.add_child(lamp_host)
+	var lamp := OmniLight3D.new()
+	lamp.shadow_enabled = true
+	lamp.position = Vector3(-20, 2.3, 0)
+	lamp_host.add_child(lamp)
+	var plain := OmniLight3D.new()
+	plain.position = Vector3(0, 2.3, 0)
+	lamp_host.add_child(plain)
+	check(lamp_cull.register_lamp(lamp), "shadow lamp registers")
+	check(not lamp_cull.register_lamp(lamp), "lamp re-register is a no-op")
+	check(not lamp_cull.register_lamp(plain),
+			"authored shadow-off lamp never registers")
+	lamp_cull.update(Vector3.ZERO)
+	check(not lamp.shadow_enabled, "far west lamp shadow switched off")
+	check(not plain.shadow_enabled, "unregistered lamp untouched")
+	lamp_cull.invalidate()
+	lamp_cull.update(Vector3(-20, 0, 0))
+	check(lamp.shadow_enabled, "lamp shadow restored inside trapezoid")
+	lamp_host.queue_free()
+	await process_frame
+
 	# Dressed world census lock at both draw spots.
 	var main = Main.instantiate()
 	root.add_child(main)
@@ -91,6 +133,9 @@ func _run() -> void:
 		await process_frame
 	check(main.shadow_cull.size() >= 300,
 			"registry populated, got %d" % main.shadow_cull.size())
+	check(main.shadow_cull.lamp_count() == 6,
+			"six village shadow lamps registered, got %d"
+			% main.shadow_cull.lamp_count())
 	for spot in [Vector3(20, 0, 1.5), Vector3(20, 0, 34.5)]:
 		main.player.global_position = spot
 		main.shadow_cull.invalidate()
@@ -128,6 +173,23 @@ func _run() -> void:
 				"no static caster origin>24 m at %s, got %d" % [spot, far_casters])
 		check(near_casters >= 20,
 				"near static casters still cast at %s, got %d" % [spot, near_casters])
+		var lamps_on := 0
+		for lamp_node in main.lamps:
+			if lamp_node.shadow_enabled:
+				lamps_on += 1
+		check(lamps_on == 0,
+				"no village lamp shadow renders at %s, got %d" % [spot, lamps_on])
+	# Village control: every lamp disc is on screen, all shadows stay.
+	var village := Vector3(0.6, 0, 2.2)
+	main.player.global_position = village
+	main.shadow_cull.invalidate()
+	main.shadow_cull.update(village)
+	var village_on := 0
+	for lamp_node in main.lamps:
+		if lamp_node.shadow_enabled:
+			village_on += 1
+	check(village_on == 6,
+			"all six lamp shadows on at village, got %d" % village_on)
 	print("shadow_range_cull_smoke: %d checks, %d failures (registry=%d)"
 			% [checks, failures, main.shadow_cull.size()])
 	quit(1 if failures > 0 else 0)

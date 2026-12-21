@@ -189,6 +189,10 @@ func _ready() -> void:
 	# (origin distance); see scripts/shadow_cull.gd. Registered last
 	# so joined cells carry their final authored cast mode.
 	shadow_cull.register(self)
+	# Wave 46: village lamp shadows gate on the camera trapezoid
+	# (shadow_cull.gd); only authored shadow-on lamps register.
+	for lamp in lamps:
+		shadow_cull.register_lamp(lamp)
 	shadow_cull.invalidate()
 	shadow_cull.update(player.position)
 	startup_stages["game_setup"]=Time.get_ticks_usec()-startup_at

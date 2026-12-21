@@ -31,13 +31,40 @@ extends RefCounted
 ## sprites/labels (their own profiles), shadow-off pieces and
 ## keep_shadow meta are never registered. Freed stream groups are
 ## pruned on sweep. Lite has no sun shadow, so update is a no-op.
+##
+## Lamp shadows (opt wave 46, near-caster surfaces): the six village
+## lamps are the only shadow-casting omnis (native-only; web/Lite
+## already off), and each redraws every caster surface near it into
+## both paraboloid halves whether or not its 6 m lit disc is on
+## screen. Frozen-frame A/B at orchard (lamps 14-31 m west, disc
+## edges at screen x<=19/640): all six off = draws 500 -> 357,
+## prims 412942 -> 401524, screenshot diff inside animation noise
+## (mean abs 0.84 vs base-vs-base 1.88); at roots (lamps 34-44 m
+## away, discs off-screen) 398 -> 300, prims identical; at village
+## all six are near and must stay. A radial gate cannot separate
+## these (the two nearest orchard lamps alone cost the full ~143),
+## so lamps gate on the fixed camera's ground trapezoid instead:
+## view ground spans rel z -21.8 (north) to +6.1 (south) and
+## half-width 18.2 m north tapering to 6.7 m south (fov 30,
+## CAM_OFFSET). A lamp keeps its shadow while its centre is inside
+## that trapezoid grown by ~4 m — its disc is then materially on
+## screen — and loses it outside, where at most a disc sliver at
+## the screen edge loses lamp shading. The light itself is
+## untouched (42-58 m distance fade as before).
 
 const Lite := preload("res://scripts/lite.gd")
 
 const RANGE := 24.0
 const MOVE_GATE := 1.0
+# Lamp-shadow trapezoid, rel player: z north/south bounds and
+# half-width = LAMP_HALF_WIDTH - LAMP_TAPER * rel_z.
+const LAMP_Z_NORTH := -25.0
+const LAMP_Z_SOUTH := 10.0
+const LAMP_HALF_WIDTH := 13.5
+const LAMP_TAPER := 0.41
 
 var _entries: Dictionary = {}  # instance_id -> [node, authored cast_shadow]
+var _lamps: Dictionary = {}  # instance_id -> OmniLight3D (authored shadow on)
 var _last_pos := Vector3.INF
 var registered_total := 0
 
@@ -80,6 +107,31 @@ func size() -> int:
 	return _entries.size()
 
 
+## Register a shadow-casting lamp for the trapezoid gate above.
+## Lamps authored shadow-off (web/Lite, every non-village light)
+## are never registered, so their state is never written.
+func register_lamp(light: OmniLight3D) -> bool:
+	if not light.shadow_enabled:
+		return false
+	var id := light.get_instance_id()
+	if _lamps.has(id):
+		return false
+	_lamps[id] = light
+	return true
+
+
+func lamp_count() -> int:
+	return _lamps.size()
+
+
+## True while the lamp's lit disc is materially inside the fixed
+## camera's ground trapezoid (see header). Pure, for smokes.
+static func lamp_shadow_wanted(rel: Vector3) -> bool:
+	if rel.z < LAMP_Z_NORTH or rel.z > LAMP_Z_SOUTH:
+		return false
+	return absf(rel.x) <= LAMP_HALF_WIDTH - LAMP_TAPER * rel.z
+
+
 ## Force the next update() to sweep regardless of the move gate
 ## (teleports, stream builds, smokes).
 func invalidate() -> void:
@@ -110,4 +162,17 @@ func update(player_pos: Vector3) -> int:
 			changed += 1
 	for id in dead:
 		_entries.erase(id)
+	dead.clear()
+	for id in _lamps:
+		var light: Variant = _lamps[id]
+		if not is_instance_valid(light):
+			dead.append(id)
+			continue
+		var omni := light as OmniLight3D
+		var want := lamp_shadow_wanted(omni.global_position - player_pos)
+		if omni.shadow_enabled != want:
+			omni.shadow_enabled = want
+			changed += 1
+	for id in dead:
+		_lamps.erase(id)
 	return changed
