@@ -51,6 +51,9 @@ static func lantern(parent:Node3D,at:Vector3,lite:bool)->Node3D:
 		light.light_energy=1.3
 		light.omni_range=4.0
 		light.shadow_enabled=false
+		light.distance_fade_enabled=true
+		light.distance_fade_begin=42.0
+		light.distance_fade_length=16.0
 		n.add_child(light)
 	return n
 

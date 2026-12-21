@@ -467,6 +467,9 @@ static func roots(world: Node, centre: Vector3, mat: Material) -> void:
 	node.multimesh = many
 	node.visibility_range_end = 58.0 + ceilf(spread)
 	node.visibility_range_end_margin = 6.0
+	# Cones hang below the islands; their shadow lands in void.
+	# Shadow-off saves the PSSM draws, silhouette unchanged.
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(node)
 
 ## Slides every small prop that stands on a cut cell inward onto the nearest land. Run once, after all scenery is built.

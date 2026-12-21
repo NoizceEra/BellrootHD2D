@@ -2258,6 +2258,59 @@ flat assign raises tight 28/32/36/40 ranges and blocks
 Lite join eligibility), flora patch cells, roots/village
 prims over 350k.
 
+## Placement claim 2026-12-21 (ember/placement-shadow-fade-cull-20261221)
+Perf slice (thin-room audit complete, placement 1037/1037):
+shadow-off the last small-decoration MultiMesh batches that still
+cast — chimecross wall leaf/window/metal detail batches (stone/
+cobble/wood/roof keep casting) + cloudgrove IslandRoots (cones
+below islands, shadow lands in void) — and distance-fade the
+underroot survey-lantern omni (42/16, tune_light parity; only
+decoration light family without it). Files:
+scripts/chimecross_walls.gd, scripts/cloudgrove_shape.gd,
+scripts/underroot/props.gd, tools/opt_visibility_cull_smoke.gd,
+coordination. Assets willowmere-b4 #593, QA flower-prim, story,
+MP untouched.
+Placement result: shadow/fade cull — chimecross wall
+leaf/window/metal detail batches + cloudgrove IslandRoots
+shadow-off (structural wall batches still cast; roots hang
+over void), underroot survey-lantern omni distance-fade
+42/16. Audit: placement 1037/1037 kit GLBs referenced, no
+unplaced kits; interiors 83/83. Smoke opt_visibility
+1358/0 (+5 locks), selftest 654 PASS/0 failures/0 SCRIPT
+ERROR. No new bytes/draws; ~4 batches out of PSSM splits.
+Next placement: streamed-region kit-landmark join or
+Underroot prim join (audit-ranked, medium risk); interiors
+alternate per mandate.
+## MP claim 2026-12-21 (ember/multiplayer-report-hardening-20261221)
+Report-flow hardening (queued next MP slice): shared server-wide
+report store injected like lfgBoard/worldHistory (was per-instance),
+dedupe same reporter->target+reason, identity-keyed rate limit that
+survives reconnect/instance hop, server-captured context (names,
+accounts server-side only, regions, target's recent world-chat lines
+from shared history). No schema, nothing new on the wire except an
+additive duplicate flag on chat_report_ack. Files:
+multiplayer/server/world_social.js, world_presence.js, server tests,
+coordination. Assets/story/placement/QA untouched.
+MP result: report hardening merged — one shared server-wide report
+store (cross-map/instance targets reportable; session_reports reads
+retained count once), reporter->target dedupe 10min any-reason with
+ack identical to fresh (no store-state leak, no rate spend),
+identity-keyed 5/10min cap surviving reconnect/instance hop
+(acct_ HMAC id > accountId > guest session), server-captured context
+(names/regions/nearby/last <=3 world-chat lines <=10min old; account
+ids server-side only, target never notified; nearby/party text is
+retained nowhere so cannot be captured), fair eviction at cap 100
+(most-represented source loses oldest first). Generic invalid_report
+(unknown/self/same-account alt/bad reason/not-receivable); hidden
+presence/mute/block never shield. Client /report takes names with
+spaces (reason = last word) + friendly report errors. No schema,
+nothing persisted — restart still clears reports; durable moderation
+evidence, schemas 012-015 prod and two-browser acceptance still owed.
+New test world_report_hardening 7/7, server 482/0/2skip,
+selftest 654/0/0 SCRIPT ERROR. Multi ~77% merged-not-live. Next MP: durable report
+evidence spec (schema-gated, owner/prod decision) or nearby/party
+context retention decision; two-browser/schemas still owed.
+
 ## Ember assets claim 2026-12-21 (ember/foundry-lebellia-civic-b6-20261221)
 Interior queue: lebellia_civic_interiors_b6 — 12 NEW props, 6 each
 in lebellia_observatory (Surveyor Vesper) and lebellia_posthouse

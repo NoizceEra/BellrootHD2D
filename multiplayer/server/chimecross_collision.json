@@ -2,7 +2,7 @@
   "version": 1,
   "region": "chimecross",
   "source": "scripts/chimecross_walls.gd",
-  "source_sha256": "0895f35be54c1a668d83c3d31d51672da33f6d654073b52d1243e22164cb342a",
+  "source_sha256": "c685698f36c9d36fa3335bb0ad0f26adccc5755fc91b3d9a81dda9214e7de2ed",
   "blockers": [
     {
       "minX": -20.7,

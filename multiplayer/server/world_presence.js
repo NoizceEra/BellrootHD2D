@@ -7,7 +7,7 @@ const { randomUUID,createHmac }=require("node:crypto");
 const { WebSocketServer,WebSocket }=require("ws");
 const { issueGuest,resumeGuest }=require("./guest_identity");
 const { TICK_MS,SPAWN,normalizeIntent,advance,mapConfig,standable }=require("./world_movement");
-const { createWorldSocial,titleLabel,awayState }=require("./world_social");
+const { createWorldSocial,createReportStore,titleLabel,awayState }=require("./world_social");
 const { createWorldEncounter }=require("./world_encounter");
 const {SKY_WARDEN}=require("./world_enemy_ai");
 const {createDungeons}=require("./world_dungeons");
@@ -47,6 +47,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const everyone=new Map(); // ws -> peer, every open connection (joined or not)
  const lfgBoard=new Map(); // lfg_v1: one server-wide in-memory board (never persisted)
  const worldChatHistory=[]; // world chat: one server-wide history across maps/instances
+ const reportStore=createReportStore(); // reports: one server-wide store across maps/instances
  const transport=createTransport();
  const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const chorlingCooldowns=require("./world_combat_resources").createTacticCooldowns();
@@ -96,7 +97,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
-  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone,lfgBoard,worldHistory:worldChatHistory});
+  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore});
   inst.progression=createWorldProgression({send:emit,peers,repository});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
@@ -694,7 +695,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  });
  function stats(){
   const byInstance={};for(const i of instances.values())byInstance[i.key]=i.peers.size;
-  return {players:[...instances.values()].reduce((a,i)=>a+i.peers.size,0)+(homes?.size()||0),housing_rooms:homes?.roomCount()||0,connections:everyone.size,instanceCap,maxTotal,instances:byInstance,transport:transport.stats(),ops:{...ops,session_reports:[...instances.values()].reduce((sum,i)=>sum+i.social.reportCount(),0)},pending_position_writes:positionWrites.size,market_maintenance:marketMaintenance.stats()};
+  return {players:[...instances.values()].reduce((a,i)=>a+i.peers.size,0)+(homes?.size()||0),housing_rooms:homes?.roomCount()||0,connections:everyone.size,instanceCap,maxTotal,instances:byInstance,transport:transport.stats(),ops:{...ops,session_reports:reportStore.reports.length},pending_position_writes:positionWrites.size,market_maintenance:marketMaintenance.stats()};
  }
  return {wss,stats,close:async()=>{clearInterval(ticker);await marketMaintenance.stop();for(const ws of wss.clients)ws.terminate();await new Promise(resolve=>wss.close(resolve));await Promise.allSettled([...positionWrites.values()])}};
 }
