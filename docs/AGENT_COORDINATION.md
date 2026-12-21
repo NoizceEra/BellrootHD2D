@@ -2106,3 +2106,10 @@ Files: scripts/ch5_open_sky_neighbours.gd,
 scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
 chain/journal/prior-wave smokes, new wave56 smoke.
 Assets/QA/MP/placement untouched.
+Story wave 56 result: open-sky thirty-fourth 297->306 (+1 plains/
++1 windgrass), hinterland seventeenth 144->153 (second visits
+to ninth-ask doors), journal/chain 1228->1246. Smokes wave56
+1653/0, chain 55209/0 errands=1246, journal 13768/0,
+regressions 27/30/33-55 green, selftest 652 PASS failures 0.
+Next story slice: wave 57 open-sky thirty-fifth (+2 plains/
++2 windgrass) + core/keepers seventeenth.

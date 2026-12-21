@@ -343,10 +343,12 @@ func _init() -> void:
 			"hinterland sixteenth complete on return: " + room)
 		check(hl_flags.coins == coins_before + int(quest.coins),
 			"hinterland sixteenth coins once: " + room)
-		check(Hinterland.converse(game, room)
-			and hl_flags.coins == coins_before + int(quest.coins)
-			and game.spoken.contains(str(quest.done)),
-			"hinterland sixteenth exactly-once, done line: " + room)
+		# No again-talk here: it would accept the seventeenth ask
+		# (wave 56) and shadow later sixteenth target talks. The
+		# seventeenth offer waiting is the exactly-once proof.
+		check(hl_flags.coins == coins_before + int(quest.coins)
+			and Hinterland.seventeenth_state(hl_flags, room) == "offer",
+			"hinterland sixteenth exactly-once, seventeenth offer waits: " + room)
 	check(hl_flags.keys() == hl_keys, "hinterland sixteenth: no new save fields")
 	for key in hl_flags.chests:
 		check(typeof(key) == TYPE_STRING,
@@ -354,8 +356,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1228,
-		"journal total 1228 (1219 -> 1228), got %d" % totals.total)
+	check(totals.total == 1246,
+		"journal total 1246 (1228 -> 1246), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	for row in Waymarks.entries({}):
@@ -363,8 +365,8 @@ func _init() -> void:
 			os_rows += 1
 		if row.family == "hinterland":
 			hl_rows += 1
-	check(os_rows == 297, "journal open-sky rows 297, got %d" % os_rows)
-	check(hl_rows == 144, "journal hinterland rows 144, got %d" % hl_rows)
+	check(os_rows == 306, "journal open-sky rows 306, got %d" % os_rows)
+	check(hl_rows == 153, "journal hinterland rows 153, got %d" % hl_rows)
 
 	check(OpenSky.thirty_second_state({}, "no_such_quest") == "",
 		"open-sky thirty-second unknown quest empty")
