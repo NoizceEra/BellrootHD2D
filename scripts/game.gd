@@ -3134,6 +3134,23 @@ func respawn_player() -> void:
 func has_save() -> bool:
 	return SaveStore.available(save_path)
 
+## Who and where Continue would resume, read without loading or mutating
+## anything. {} when there is no valid save. The title screen and the
+## replace-save dialog share this one reading so they never disagree.
+func save_summary() -> Dictionary:
+	var d: Dictionary = SaveStore.read(save_path)
+	if d.is_empty():
+		return {}
+	var saved_flags: Dictionary = d.get("flags", {}) if d.get("flags") is Dictionary else {}
+	var pos: Array = d.get("pos", []) if d.get("pos") is Array else []
+	var class_id := str(OLD_CLASSES.get(str(d.get("class", "")), str(d.get("class", ""))))
+	return {
+		"name": PlayerName.display(saved_flags.get("player_name", "")),
+		"level": clampi(int(d.get("level", 1)), 1, Skills.LEVEL_CAP),
+		"calling": str(Data.CLASSES.get(class_id, {}).get("title", "")),
+		"region": zone_at(Vector3(float(pos[0]), 0.0, float(pos[1]))) if pos.size() == 2 else "",
+	}
+
 ## True for a journey that has not progressed yet (safe to replace with a cloud save).
 func fresh_journey() -> bool:
 	return player.level <= 1 and player.xp <= 0 and int(flags.get("kills", 0)) == 0 and not bool(flags.get("talked", false))
