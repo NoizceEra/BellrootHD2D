@@ -15,31 +15,31 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #648 (30eb4656) as of 2026-12-21 12:46 MST retro
+- Main through #661 (0b5d762e) as of 2026-12-21 14:47 MST retro
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  30/60 (#648), colour 0, smoke files 663 (floor 663=actual,
-  lanes self-ratcheted), kit 1121 GLBs avg maxima 39578B/782
-  tris, total GLBs 1731.
-  Perf: fogwood Lite known-red CLEARED (#645 240 draws/71346
-  prims), orchard Lite 266/96573, roots Lite 249/106605;
-  village still over budget desktop 284/377452 vs 350k, Lite
-  230/252020 vs 180k (QA open; #636 census down, runtime
-  flat). draw_call_cull vista 453/1 pre-existing on main
-  (#642, QA-owned, not folded into green).
+  36/72 (#661), colour 0, smoke files 666 (floor 666=actual,
+  lanes self-ratcheted), kit 1133 GLBs avg maxima 39434B/779
+  tris, total GLBs 1743. Room props joined 578/83 surfaces
+  (#654, draws -(props-1) in occupied room).
+  Perf: Lite cap 52->48m (#657) village 223/248853, orchard
+  260/71859, roots 244/86539, fogwood 230/53605 (all Lite,
+  vs 180k prim budget village still over); village desktop
+  285/377419 vs 350k still over (shadow/joined-cell bound,
+  QA open). draw_call_cull vista known-red CLOSED (#651,
+  stale .godot cache, lock 23973, 453/0).
   Board (QA denominator #580, basis as-of #596, no row
   re-based since): Overall ~88/120 (mean of 5 rows excl.
   Multi), Assets ~102, Placed 100, Story ~72 provisional
-  (recount owed; wave63 #640 journal 1327->1336), Inside 100,
-  Perf/QA 64. Multi ~79% est merged-not-live as-of #641
-  (server 510/0/2skip; basis #633 routing + #641 whisper
-  report; Render Dec 18 build, schemas 012-015 + two-browser
-  owed = known-red, MP owns).
-  Open claims: #647 wave40 (studio), MP encounter-aoi, story
-  wave64, QA village-prims2, assets willowmere-b4 branches.
-  20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
+  (recount owed; wave64 #652 journal 1336->1354), Inside 100,
+  Perf/QA 64. Multi ~80% est merged-not-live as-of #659
+  (server 514/0/2skip; basis #650 encounter AOI + #659
+  cooldown parity; Render Dec 18 build, schemas 012-015 +
+  two-browser owed = known-red, MP owns).
+  Open claims: #662 assets amber/dewdrift b11. 20 open PRs
+  are stale drafts <=#44 (Dec 6-17) — not claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -707,6 +707,29 @@ now a checklist, not advice. Before building any slice:
     kit 1097->1109; final 1121): recompute ledger after
     merging latest main before push; ledger file is truth,
     coordination numbers quote as-of PR.
+17. Stale-checkout trap (owed from blocked 14:46 retro):
+    record checkout as-of PR/SHA first; if a coordination
+    snapshot is >20 PRs behind the ledger tail / origin/main,
+    quote board+metrics from origin/main + ledger file only
+    and label the checkout stale — never re-derive % from it.
+    Blocked retro != clean retro: metrics unknown-not-zero,
+    owed landing carries explicitly to next retro.
+18. Flock hang = blocked lane (wave64 smoke held godot flock
+    25min at 4s CPU, QA killed it #651): flock holder with
+    near-zero CPU >5min is hung, not slow — kill, name it in
+    coordination, re-queue behind; never let one smoke starve
+    MP/QA/retro queue silently.
+19. Numeric lock mismatch: check cache before code (vista
+    25732 was stale .godot import cache, lock 24312 correct,
+    #651): warm --import + rerun before changing a lock or
+    calling red-on-main; stale cache mimics regression.
+20. Perf A/B needs the picture, rate limits need stock-flow
+    exemption: Lite cap 44m beat 48m on numbers but ate
+    orchard backdrop, 48 kept (#657) — reject best-numbers
+    if shot loses authored backdrop. MP cooldowns (#659):
+    no-op acks free/no DB write, stamps cleared on legit
+    select/conflict re-reads, bounded client retry — a gate
+    stock client trips is a bug, not protection.
 Godot gates: warm .godot cache, untracked *.import sidecars copied
 from main checkout, AND a headless --import pass in fresh
 worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
@@ -3594,6 +3617,89 @@ streamed_join locks, bundle FenRepair stamp; cg_tie/cg_free
 -13 draws after), then PLAN2 hanging_gardens/skyroot_archive/
 convocation/forbidden_library/proving grouping.
 
+## Retro 2026-12-21 14:47 MST (main 0b5d762e #661, since #648)
+Window: 14 merges (13 lane #647,#650-#661 excl. retro #649;
+#662 assets b11 open claim untouched), duplicates 0,
+blocked/timeout 1 (wave64 flock hang 25min, killed #651),
+flakes 0, red-on-main 0 (vista known-red CLOSED #651).
+Smoke floor 663->666 (=actual), kit 1121->1133 avg maxima
+39578B/782 -> 39434B/779, total GLBs 1731->1743, thin
+PLAN2 30/60->36/72, server 510->514/0/2skip, selftest
+660/0, journal 1336->1354 (#652). Village prims still
+over both budgets (desktop 377419/350k, Lite 248853/180k
+after #657); room-props join 578/83 (#654).
+Lessons -> checklist 17-20 above: stale-checkout/blocked-
+retro (owed 14:46), flock-hang watchdog (#651), stale-cache
+lock check (#651), perf-A/B picture + stock-flow rate-limit
+exemption (#657/#659). Ledger-text delta drift recurred
+(wave64 text 662->663 vs file 663->664) — checklist 16
+stands, quote file value not delta arithmetic. Multi ~80
+basis #650/#659, no silent drift. Board held Overall ~88
+basis #596 — Story + Perf/QA recounts still owed before
+any row moves (carried; one recount per retro).
+Next improvement: Perf/QA recount (Lite cap + vista closed
+since basis; village still over) or Story journal recount
+(1354 errands); MP live-verify (schemas/two-browser)
+before more report-surface hardening.
+## MP claim 2026-12-21 (ember/multiplayer-sentinel-leash-20261221)
+Sentinel contributor leash-prune (queued by cooldown-parity #659
+result): the abandon/out-of-leash contributor prune + HP reset in
+world_encounter update() is gated on the AI branch, so Sky Warden
+resets on abandonment but the Grove Sentinel never does — chip
+damage, contributor_count and pulse cycling persist indefinitely
+while the contributor stays online anywhere on the map, and stale
+damage keeps tactic/chorling gates satisfied on return. Hoist
+prune+reset for all encounters (Sentinel home=POSITION, leash
+mirrors Sky Warden, just outside strike range), broadcast on
+prune. Files: multiplayer/server/world_encounter.js, server
+tests, coordination. Assets/story/placement/QA untouched.
+MP result: sentinel leash-prune landed. Abandon/out-of-leash
+contributor prune + HP reset hoisted out of the AI-only branch in
+world_encounter update(): Sentinel home=POSITION, leash 5.5
+(mirrors Sky Warden, just outside strike range so stepping out of
+the pulse radius keeps you in); prune broadcasts even at full HP
+(support-only contributor), disconnect/character-switch
+abandonment resets too. ren11 chorling test updated: it encoded
+the stale-contributor behavior (cast from x=999 then cast again on
+return) — now asserts reset + chorling_engage_first re-engage.
+Server 515/0/2skip, selftest 660/0/0 SCRIPT ERROR. Multi ~80%
+merged-not-live (no deploy; Render Dec 18 build, schemas 012-015
++ two-browser still owed). Audit-ranked next: offline
+report-by-handle (client fallback + directory.mailTarget +
+async chat_report branch; guest offenders stay unreportable).
+convocation/forbidden_library/proving grouping.
+
+## QA claim 2026-12-21 (ember/qa-lite-label-sprite-cap-20261221)
+Lite label/sprite cap hole (queued by QA Lite-range #657 result):
+LabelCull has no Lite branch (landmark labels stamp 58+6 even on
+Lite, past the 48 m Lite cap) and both LabelCull/SpriteCull skip
+authored ranges, so authored 58+6 labels/sprites draw past the
+Lite cap. Fix inside the two sweeps only: Lite landmark labels
+44+4 (=48), authored ranges clamp end+margin<=48 on Lite,
+keep_far_* exemptions honoured, desktop untouched. Files:
+scripts/label_cull.gd, scripts/sprite_cull.gd, label/sprite
+range smokes, ledger if ceilings move, coordination.
+Placement b19/assets/story/MP claims untouched.
+QA result: Lite label/sprite cap landed. LabelCull gains the
+Lite branch it never had (landmark labels stamp 40+4 on Lite,
+was 58+6) and both sweeps clamp authored ranges to 40+4 on Lite
+via minf — authored 58+6 labels (gather signs, town marks) and
+sprites (gardener/merchant/resident/murmur) drew to 64 m, past
+the 40+4 _lite_clamp promises labels/sprites. Tight authored
+ranges + keep_far_* untouched, desktop unchanged, clamped count
+returned, lite_override param lets smokes force both branches.
+Lite census: labels at 58 m 277 -> 0, 0 labels/sprites past
+40+4. Smokes label 27/0 desktop + 28/0 Lite, sprite 30/0 +
+31/0, qa_lite_environment 14/0 Lite, selftest 660 PASS/0
+failures/0 SCRIPT ERROR, ratchet holds (smoke floor 666->670).
+Lite --shot draws/prims village 227/249049, orchard
+260/71859, roots 247/86733, fogwood 234/53801: draws +3-4 over
+ceilings at village/roots/fogwood is drift from waves since
+#657 (this slice only removes draws), ceilings kept, prims
+inside ceilings. 2.5D unchanged (range only, camera/sprites
+untouched). Next QA: desktop joined-cell prim diet (village
+377419 vs 350k) or Lite draw drift hunt (+3-4 since #657).
+
 ## Assets claim 2026-12-21 (ember/foundry-amber-dewdrift-b11-20261221)
 Next interior slice queued by cloudgrove b10 (#653): remaining
 7-tier pair amber_seedbank + dewdrift, 6 keeper-trade props each
@@ -3616,7 +3722,7 @@ docs/AMBER_DEWDRIFT_INTERIORS_B11_KIT.md. Placement smoke
 SCRIPT ERROR, Inside 83/83, holders bake into room surface
 via room-props join (#654) so no net new draws, none
 outdoors. Ledger: kit GLBs 1133->1145, total 1743->1755,
-smoke files 666->671 (actual incl other lanes), kit avg
+smoke files 670->672 (actual incl other lanes), kit avg
 maxima 39434->39295B / 779->776 tris. Next interior slice:
 remaining 7-tier pair (driftglass/moonweave_reading/
 netmender/reedwatch_house/smithy/throne).

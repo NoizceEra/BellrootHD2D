@@ -17,6 +17,12 @@ extends RefCounted
 ## after the sweep and not touched.
 ## Exemption: set_meta("keep_far_sprite", true) on a sprite that must
 ## draw at any distance.
+## QA 2026-12-21 Lite cap: authored ranges were skipped entirely,
+## so authored 58+6 sprites (gardener/merchant/resident/murmur)
+## drew to 64 m on Lite, past the 40+4 Lite range _lite_clamp's
+## comment promises for labels/sprites. On Lite, authored ranges
+## clamp to 40+4 via minf; tight authored ranges and
+## keep_far_sprite are untouched, desktop behaviour is unchanged.
 
 const Lite := preload("res://scripts/lite.gd")
 
@@ -26,26 +32,38 @@ const LITE_RANGE := 40.0
 const LITE_MARGIN := 4.0
 
 
-static func sweep(root: Node) -> Dictionary:
+## lite_override: -1 = Lite.on(), 0 = force desktop, 1 = force Lite
+## (smokes exercise both branches in one process).
+static func sweep(root: Node, lite_override: int = -1) -> Dictionary:
+	var lite := Lite.on() if lite_override < 0 else lite_override == 1
 	var seen := 0
 	var ranged := 0
+	var clamped := 0
 	var exempt := 0
 	var sprites: Array = []
 	if root is Sprite3D or root is AnimatedSprite3D:
 		sprites.append(root)
 	sprites.append_array(root.find_children("*", "Sprite3D", true, false))
 	sprites.append_array(root.find_children("*", "AnimatedSprite3D", true, false))
-	var range_end := LITE_RANGE if Lite.on() else RANGE
-	var margin := LITE_MARGIN if Lite.on() else MARGIN
+	var range_end := LITE_RANGE if lite else RANGE
+	var margin := LITE_MARGIN if lite else MARGIN
 	for node in sprites:
 		var sprite := node as GeometryInstance3D
 		seen += 1
-		if sprite.visibility_range_end > 0.0:
-			continue
 		if sprite.has_meta("keep_far_sprite"):
 			exempt += 1
+			continue
+		if sprite.visibility_range_end > 0.0:
+			if lite and (sprite.visibility_range_end > LITE_RANGE
+					or sprite.visibility_range_end_margin > LITE_MARGIN):
+				sprite.visibility_range_end = minf(
+					sprite.visibility_range_end, LITE_RANGE)
+				sprite.visibility_range_end_margin = minf(
+					sprite.visibility_range_end_margin, LITE_MARGIN)
+				clamped += 1
 			continue
 		sprite.visibility_range_end = range_end
 		sprite.visibility_range_end_margin = margin
 		ranged += 1
-	return {"seen": seen, "ranged": ranged, "exempt": exempt}
+	return {"seen": seen, "ranged": ranged, "clamped": clamped,
+		"exempt": exempt}

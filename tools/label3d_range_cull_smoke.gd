@@ -6,10 +6,15 @@ extends SceneTree
 ## from main after game setup, and from region_stream on streamed
 ## region builds): no unculled label remains, far-drawn labels at the
 ## census spots are 0, authored ranges are untouched, and the
-## keep_far_label meta exemption holds.
+## keep_far_label meta exemption holds. QA 2026-12-21: Lite cap —
+## landmark labels stamp 40+4 on Lite (was 58+6, no Lite branch)
+## and authored 58+6 labels clamp to 40+4; synthetic probes force
+## both branches via lite_override, census follows Lite.on() so
+## the smoke passes standard and with `-- --lite`.
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . -s tools/label3d_range_cull_smoke.gd
 const Main = preload("res://main.tscn")
 const LabelCull = preload("res://scripts/label_cull.gd")
+const Lite = preload("res://scripts/lite.gd")
 
 var checks := 0
 var failures := 0
@@ -56,13 +61,21 @@ func _run() -> void:
 	authored.visibility_range_end_margin = 1.5
 	var exempt := _label(host, 42, 0.0055)
 	exempt.set_meta("keep_far_label", true)
+	var authored_far := _label(host, 36, 0.01)
+	authored_far.visibility_range_end = 58.0
+	authored_far.visibility_range_end_margin = 6.0
+	var exempt_far := _label(host, 36, 0.01)
+	exempt_far.visibility_range_end = 58.0
+	exempt_far.visibility_range_end_margin = 6.0
+	exempt_far.set_meta("keep_far_label", true)
 	var nested_host := Node3D.new()
 	host.add_child(nested_host)
 	var nested := _label(nested_host, 30, 0.006)
-	var result: Dictionary = LabelCull.sweep(host)
-	check(int(result.seen) == 5, "sweep sees 5 labels, got %s" % result.seen)
+	var result: Dictionary = LabelCull.sweep(host, 0)
+	check(int(result.seen) == 7, "sweep sees 7 labels, got %s" % result.seen)
 	check(int(result.ranged) == 3, "sweep ranges 3 labels, got %s" % result.ranged)
-	check(int(result.exempt) == 1, "sweep exempts 1 label, got %s" % result.exempt)
+	check(int(result.clamped) == 0, "desktop sweep clamps none, got %s" % result.clamped)
+	check(int(result.exempt) == 2, "sweep exempts 2 labels, got %s" % result.exempt)
 	check(plate.visibility_range_end == 40.0 and plate.visibility_range_end_margin == 4.0,
 		"nameplate class ranges 40+4, got %s+%s" % [plate.visibility_range_end, plate.visibility_range_end_margin])
 	check(landmark.visibility_range_end == 58.0 and landmark.visibility_range_end_margin == 6.0,
@@ -71,11 +84,44 @@ func _run() -> void:
 	check(authored.visibility_range_end == 9.0 and authored.visibility_range_end_margin == 1.5,
 		"authored range untouched")
 	check(exempt.visibility_range_end == 0.0, "keep_far_label exemption untouched")
+	check(authored_far.visibility_range_end == 58.0
+		and authored_far.visibility_range_end_margin == 6.0,
+		"desktop authored 58+6 untouched")
+	check(exempt_far.visibility_range_end == 58.0, "desktop exempt 58+6 untouched")
 	check(is_instance_valid(plate) and plate.get_parent() == host and plate.text == "probe",
 		"ranged label kept in place with text")
 	# Idempotent: a second sweep ranges nothing new.
-	var again: Dictionary = LabelCull.sweep(host)
+	var again: Dictionary = LabelCull.sweep(host, 0)
 	check(int(again.ranged) == 0, "second sweep is a no-op")
+	# Lite branch on the same probes: landmark + authored 58+6 clamp
+	# to 40+4, tight authored and both exemptions untouched.
+	var lite_result: Dictionary = LabelCull.sweep(host, 1)
+	check(int(lite_result.clamped) == 2,
+		"lite sweep clamps landmark+authored, got %s" % lite_result.clamped)
+	check(landmark.visibility_range_end == 40.0
+		and landmark.visibility_range_end_margin == 4.0,
+		"lite landmark clamps 40+4, got %s+%s" % [landmark.visibility_range_end, landmark.visibility_range_end_margin])
+	check(authored_far.visibility_range_end == 40.0
+		and authored_far.visibility_range_end_margin == 4.0,
+		"lite authored 58+6 clamps 40+4")
+	check(authored.visibility_range_end == 9.0
+		and authored.visibility_range_end_margin == 1.5,
+		"lite tight authored range untouched")
+	check(exempt_far.visibility_range_end == 58.0
+		and exempt.visibility_range_end == 0.0,
+		"lite keep_far_label exemptions untouched")
+	var lite_again: Dictionary = LabelCull.sweep(host, 1)
+	check(int(lite_again.ranged) == 0 and int(lite_again.clamped) == 0,
+		"second lite sweep is a no-op")
+	# Fresh un-ranged landmark stamps 40+4 directly on Lite.
+	var lite_host := Node3D.new()
+	root.add_child(lite_host)
+	var lite_landmark := _label(lite_host, 36, 0.01)
+	LabelCull.sweep(lite_host, 1)
+	check(lite_landmark.visibility_range_end == 40.0
+		and lite_landmark.visibility_range_end_margin == 4.0,
+		"lite landmark stamps 40+4, got %s+%s" % [lite_landmark.visibility_range_end, lite_landmark.visibility_range_end_margin])
+	lite_host.queue_free()
 	host.queue_free()
 
 	# Dressed world census.
@@ -88,6 +134,7 @@ func _run() -> void:
 	var unculled := 0
 	var plate_ranged := 0
 	var landmark_ranged := 0
+	var over_lite_cap := 0
 	for node in labels:
 		var l := node as Label3D
 		if l.visibility_range_end <= 0.0 and not l.has_meta("keep_far_label"):
@@ -96,9 +143,18 @@ func _run() -> void:
 			plate_ranged += 1
 		if l.visibility_range_end == 58.0:
 			landmark_ranged += 1
+		if l.visibility_range_end + l.visibility_range_end_margin > 44.001 \
+				and not l.has_meta("keep_far_label"):
+			over_lite_cap += 1
 	check(unculled == 0, "no unculled Label3D after sweep, got %d" % unculled)
 	check(plate_ranged >= 200, "nameplate-class labels ranged 40, got %d" % plate_ranged)
-	check(landmark_ranged >= 30, "landmark-class labels ranged 58, got %d" % landmark_ranged)
+	if Lite.on():
+		check(landmark_ranged == 0,
+			"lite no label ranged 58, got %d" % landmark_ranged)
+		check(over_lite_cap == 0,
+			"lite no label past 40+4 cap, got %d" % over_lite_cap)
+	else:
+		check(landmark_ranged >= 30, "landmark-class labels ranged 58, got %d" % landmark_ranged)
 	var spots := {"orchard": Vector3(20, 0, 1.5), "roots": Vector3(20, 0, 34.5),
 		"fogwood": Vector3(30, 0, -34)}
 	for spot_name in spots:

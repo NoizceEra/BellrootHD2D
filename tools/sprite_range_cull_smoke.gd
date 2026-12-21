@@ -7,7 +7,10 @@ extends SceneTree
 ## nameplates / town quest marks submitting draws for no glyphs
 ## (9/4 empty plates in-frustum at orchard/roots).
 ## After: SpriteCull.sweep (main after game setup + region_stream on
-## streamed builds) ranges un-authored sprites 58+6 (40+4 Lite),
+## streamed builds) ranges un-authored sprites 58+6 (40+4 Lite)
+## and, QA 2026-12-21, clamps authored 58+6 sprites to 40+4 on
+## Lite (gardener/merchant/resident/murmur drew to 64 m); synthetic
+## probes force both branches, census follows Lite.on(),
 ## chorlings use the 24 m enemy shadow profile, and plates/marks are
 ## visible only with text. Authored ranges and keep_far_sprite hold.
 ## Wave 44: world-root sprites were the last family casting at
@@ -18,6 +21,7 @@ extends SceneTree
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . -s tools/sprite_range_cull_smoke.gd
 const Main = preload("res://main.tscn")
 const SpriteCull = preload("res://scripts/sprite_cull.gd")
+const Lite = preload("res://scripts/lite.gd")
 const WillowResident = preload("res://scripts/willow_resident.gd")
 
 var checks := 0
@@ -51,14 +55,24 @@ func _run() -> void:
 	var exempt := Sprite3D.new()
 	exempt.set_meta("keep_far_sprite", true)
 	host.add_child(exempt)
+	var authored_far := Sprite3D.new()
+	authored_far.visibility_range_end = 58.0
+	authored_far.visibility_range_end_margin = 6.0
+	host.add_child(authored_far)
+	var exempt_far := Sprite3D.new()
+	exempt_far.visibility_range_end = 58.0
+	exempt_far.visibility_range_end_margin = 6.0
+	exempt_far.set_meta("keep_far_sprite", true)
+	host.add_child(exempt_far)
 	var nested_host := Node3D.new()
 	host.add_child(nested_host)
 	var nested := Sprite3D.new()
 	nested_host.add_child(nested)
-	var result: Dictionary = SpriteCull.sweep(host)
-	check(int(result.seen) == 5, "sweep sees 5 sprites, got %s" % result.seen)
+	var result: Dictionary = SpriteCull.sweep(host, 0)
+	check(int(result.seen) == 7, "sweep sees 7 sprites, got %s" % result.seen)
 	check(int(result.ranged) == 3, "sweep ranges 3 sprites, got %s" % result.ranged)
-	check(int(result.exempt) == 1, "sweep exempts 1 sprite, got %s" % result.exempt)
+	check(int(result.clamped) == 0, "desktop sweep clamps none, got %s" % result.clamped)
+	check(int(result.exempt) == 2, "sweep exempts 2 sprites, got %s" % result.exempt)
 	check(plain.visibility_range_end > 0.0 and plain.visibility_range_end_margin > 0.0,
 		"plain sprite ranged, got %s+%s" % [plain.visibility_range_end, plain.visibility_range_end_margin])
 	check(anim.visibility_range_end == plain.visibility_range_end, "animated sprite ranged alike")
@@ -66,8 +80,33 @@ func _run() -> void:
 	check(authored.visibility_range_end == 9.0 and authored.visibility_range_end_margin == 1.5,
 		"authored range untouched")
 	check(exempt.visibility_range_end == 0.0, "keep_far_sprite exemption untouched")
-	var again: Dictionary = SpriteCull.sweep(host)
+	check(plain.visibility_range_end == 58.0
+		and plain.visibility_range_end_margin == 6.0,
+		"desktop plain sprite ranges 58+6")
+	check(authored_far.visibility_range_end == 58.0,
+		"desktop authored 58+6 untouched")
+	var again: Dictionary = SpriteCull.sweep(host, 0)
 	check(int(again.ranged) == 0, "second sweep is a no-op")
+	# Lite branch: plain/anim/nested + authored 58+6 clamp to 40+4,
+	# tight authored and both exemptions untouched.
+	var lite_result: Dictionary = SpriteCull.sweep(host, 1)
+	check(int(lite_result.clamped) == 4,
+		"lite sweep clamps 4 sprites, got %s" % lite_result.clamped)
+	check(plain.visibility_range_end == 40.0
+		and plain.visibility_range_end_margin == 4.0,
+		"lite plain sprite clamps 40+4")
+	check(authored_far.visibility_range_end == 40.0
+		and authored_far.visibility_range_end_margin == 4.0,
+		"lite authored 58+6 clamps 40+4")
+	check(authored.visibility_range_end == 9.0
+		and authored.visibility_range_end_margin == 1.5,
+		"lite tight authored range untouched")
+	check(exempt_far.visibility_range_end == 58.0
+		and exempt.visibility_range_end == 0.0,
+		"lite keep_far_sprite exemptions untouched")
+	var lite_again: Dictionary = SpriteCull.sweep(host, 1)
+	check(int(lite_again.ranged) == 0 and int(lite_again.clamped) == 0,
+		"second lite sweep is a no-op")
 	host.queue_free()
 
 	# Synthetic resident shadow profile (wave 44): far residents drop
@@ -123,6 +162,19 @@ func _run() -> void:
 			chorling_ranged += 1
 	check(unculled == 0, "no unculled actor Sprite3D after sweep, got %d" % unculled)
 	check(chorling_ranged >= 8, "wild chorling sprites ranged, got %d" % chorling_ranged)
+	if Lite.on():
+		var over_lite_cap := 0
+		for node in sprites:
+			var s := node as GeometryInstance3D
+			var parent := s.get_parent()
+			var transient: bool = parent != null and parent.get_script() != null \
+				and str(parent.get_script().resource_path).ends_with("pixelfx.gd")
+			if not transient and not s.has_meta("keep_far_sprite") \
+					and s.visibility_range_end \
+						+ s.visibility_range_end_margin > 44.001:
+				over_lite_cap += 1
+		check(over_lite_cap == 0,
+			"lite no sprite past 40+4 cap, got %d" % over_lite_cap)
 
 	# Empty plates/marks must not be visible (no draw for no glyphs).
 	var labels: Array = main.find_children("*", "Label3D", true, false)

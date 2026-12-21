@@ -4,7 +4,7 @@
     "kit_avg_bytes_max": 39295,
     "kit_avg_tris_max": 776,
     "kit_glb_count_min": 1145,
-    "smoke_file_count_min": 671,
+    "smoke_file_count_min": 672,
     "total_glb_count_min": 1755
   },
   "budgets": {
@@ -1429,9 +1429,16 @@
     },
     {
       "date": "2026-12-21",
-      "improved": "amber_dewdrift_interiors_b11 built+placed: 6 keeper props each in amber_seedbank + dewdrift (7-tier pair queued by b10), avg 26.2KB/495 tris, max 35.9KB/660; kit avg maxima 39434->39295B / 779->776 tris; smoke floor 666->671 (actual incl other lanes).",
+      "improved": "QA Lite label/sprite cap: LabelCull had no Lite branch (landmark labels stamped 58+6 on Lite) and both sweeps skipped authored ranges, so authored 58+6 labels (gather signs, town marks) and sprites (gardener/merchant/resident/murmur) drew to 64 m on Lite, past the 40+4 Lite range _lite_clamp promises for labels/sprites. Sweeps now stamp/clamp 40+4 on Lite via minf (tight authored + keep_far_* untouched, desktop unchanged, clamped count returned). Lite census: 0 labels/sprites past 40+4 (was 277 labels at 58). Lite --shot draws/prims: village 227/249049, orchard 260/71859, roots 247/86733, fogwood 234/53801 - draws +3-4 over ceilings at village/roots/fogwood is drift from waves since #657 (this slice only removes draws), ceilings kept not raised; prims inside ceilings everywhere.",
+      "lowest_dimension": "village prims over budget both modes (QA lane); Lite draws 227-260 vs 200 budget; board Overall ~88/120 basis #596",
+      "metrics": "label smoke 27/0 desktop 28/0 Lite; sprite smoke 30/0 desktop 31/0 Lite; Lite labels at 58: 277->0",
+      "wave": "ember/qa-lite-label-sprite-cap-20261221"
+    },
+    {
+      "date": "2026-12-21",
+      "improved": "amber_dewdrift_interiors_b11 built+placed: 6 keeper props each in amber_seedbank + dewdrift (7-tier pair queued by b10), avg 26.2KB/495 tris, max 35.9KB/660; kit avg maxima 39434->39295B / 779->776 tris; smoke floor 670->672 (actual incl other lanes).",
       "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~101/120 basis Dec21 lane reports",
-      "metrics": "1145 kit GLBs, 0 colour failures, avg 39295B/776 tris, 1755 total GLBs, 671 smoke files, interiors 83/83, placement 100%",
+      "metrics": "1145 kit GLBs, 0 colour failures, avg 39295B/776 tris, 1755 total GLBs, 672 smoke files, interiors 83/83, placement 100%",
       "wave": "foundry/amber-dewdrift-interiors-b11"
     }
   ],

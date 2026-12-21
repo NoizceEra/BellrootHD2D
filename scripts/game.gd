@@ -2527,6 +2527,7 @@ func _on_enemy_died(e: Node) -> void:
 
 func _on_player_died(_p: Node) -> void:
 	death_timer = 3.0
+	target = null  # frame/ring drop now, not only at respawn (Wave 45)
 	sfx.play("die")
 	hud.banner("Knocked out", "You will wake in Chimecross — nothing lost")
 
