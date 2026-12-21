@@ -1,0 +1,259 @@
+{
+  "kit": "lebellia_civic_interiors_b7",
+  "generator": "tools/build_lebellia_civic_interiors_b7.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "guild_charter_ribbon_bench",
+      "tris": 596,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.144,
+        1.314
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 30676,
+      "description": "Charter ribbon bench (lebellia_guildhall)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "guild_road_repair_model_table",
+      "tris": 348,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        1.9,
+        1.819,
+        1.154
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.5
+      ],
+      "bytes": 17936,
+      "description": "Road repair model table (lebellia_guildhall)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "guild_visitor_cloak_peg_rail",
+      "tris": 420,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        1.71,
+        1.95,
+        1.19
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.46
+      ],
+      "bytes": 23664,
+      "description": "Visitor cloak peg rail (lebellia_guildhall)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "guild_expedition_ration_crate_stack",
+      "tris": 424,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        1.785,
+        1.507,
+        1.036
+      ],
+      "aabb_min_godot": [
+        -0.924,
+        0.0,
+        -0.389
+      ],
+      "bytes": 21660,
+      "description": "Expedition ration crate stack (lebellia_guildhall)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "guild_charter_amendment_slate_stand",
+      "tris": 452,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        2.01,
+        2.031,
+        1.164
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 21928,
+      "description": "Charter amendment slate stand (lebellia_guildhall)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "guild_neighbor_bell_rope_frame",
+      "tris": 484,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        1.96,
+        2.081,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.013,
+        -0.48
+      ],
+      "bytes": 24232,
+      "description": "Neighbor bell rope frame (lebellia_guildhall)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "archive_two_witness_binding_press",
+      "tris": 497,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        1.85,
+        1.892,
+        1.284
+      ],
+      "aabb_min_godot": [
+        -0.925,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 25364,
+      "description": "Two-witness binding press (lebellia_archive)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "archive_doubt_margin_note_board",
+      "tris": 458,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        1.9,
+        2.122,
+        0.959
+      ],
+      "aabb_min_godot": [
+        -0.95,
+        0.0,
+        -0.325
+      ],
+      "bytes": 26660,
+      "description": "Doubt margin note board (lebellia_archive)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "archive_rootsong_listening_horn_stand",
+      "tris": 448,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        1.96,
+        2.031,
+        1.164
+      ],
+      "aabb_min_godot": [
+        -0.98,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 20908,
+      "description": "Rootsong listening horn stand (lebellia_archive)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "archive_fragile_page_drying_rack",
+      "tris": 456,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        2.01,
+        2.031,
+        0.997
+      ],
+      "aabb_min_godot": [
+        -1.005,
+        -0.013,
+        -0.35
+      ],
+      "bytes": 25748,
+      "description": "Fragile page drying rack (lebellia_archive)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "archive_owl_perch_reading_ladder",
+      "tris": 284,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        1.566,
+        2.121,
+        0.997
+      ],
+      "aabb_min_godot": [
+        -0.791,
+        -0.011,
+        -0.35
+      ],
+      "bytes": 15552,
+      "description": "Owl perch reading ladder (lebellia_archive)",
+      "kit": "lebellia_civic_interiors_b7"
+    },
+    {
+      "id": "archive_blank_shelf_promise_cabinet",
+      "tris": 364,
+      "meshes": 1,
+      "materials": [
+        "LebelliaCivicB7Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.75,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.43
+      ],
+      "bytes": 19604,
+      "description": "Blank shelf promise cabinet (lebellia_archive)",
+      "kit": "lebellia_civic_interiors_b7"
+    }
+  ]
+}

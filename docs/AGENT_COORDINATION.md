@@ -3044,6 +3044,38 @@ merged-not-live (no deploy; Render Dec 18 build, schemas
 report context (recipient-only audience); encounter AOI +
 ephemeral; cooldown parity (chat_mute/save_get/character ops).
 
+## Ember assets claim 2026-12-21 (ember/foundry-lebellia-civic-b7-20261221)
+Interior queue: lebellia_civic_interiors_b7 — 12 NEW props, 6 each
+in lebellia_guildhall (Charter Hall) and lebellia_archive
+(Rootsong Reading Hall), the b4-trio rooms queued next after
+cloudgrove b8 (#630; 4 bespoke b4 props each + thin PLAN/PLAN2
+pairs, thinner than the civic six at 6 bespoke each). North
+corners, side-wall segments and south corners, clear of b4
+south/north props, thin pairs, record stand, host (-3.9,2.2),
+code tables/benches/bookshelves/ferns/lanterns and spots.
+Files: tools/build_lebellia_civic_interiors_b7.py,
+art/models/lebellia_civic_interiors_b7/,
+scripts/lebellia_civic_b7_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. QA village-landmark-diet #636 untouched.
+lebellia_civic_interiors_b7 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 22.8KB/435 tris, max
+30.7KB/596), 6 keeper-trade props each in lebellia_guildhall
+(Charter Hall: charter ribbon bench, road repair model table,
+visitor cloak peg rail, expedition ration crate stack, charter
+amendment slate stand, neighbor bell rope frame) and
+lebellia_archive (Rootsong: two-witness binding press, doubt
+margin note board, rootsong listening horn stand, fragile
+page drying rack, owl perch reading ladder, blank shelf
+promise cabinet), north/south corners + side walls;
+docs/LEBELLIA_CIVIC_INTERIORS_B7_KIT.md. Placement smoke
+570/0 (incl. interiors hook source-lock), Inside 83/83,
++6 draws/room, none outdoors. Ledger (recomputed after
+merging main through #645): kit GLBs 1097->1109,
+total 1707->1719, smoke files 662, kit avg maxima
+39912->39727B / 789->785 tris. Next interior slice:
+lebellia_hearth (last b4-trio room) + lodge_marsh, or audit
+thinnest rooms again.
 
 ## QA claim 2026-12-21 (ember/qa-village-landmark-diet-20261221)
 Village joined-cell kit-landmark tri diet (queued by QA
