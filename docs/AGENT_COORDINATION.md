@@ -1880,3 +1880,11 @@ directions and tells the source; accept re-validates the filter.
 New test/world_meet_antigrief 4/4; server 472/0/2skip, selftest
 650/0, m32 social UI smoke PASS. Next MP: mail per-sender cap;
 commission client panel; two-browser/schemas owed.
+
+## Placement claim 2026-12-21 05:22 MST (ember/placement-thin-rooms-b11-20261221)
+Thin-room batch 11: Cloudgrove art-kit rooms audit tier
+(lapis_hearth/sage_house thinnest + next thinnest not in thin
+PLAN), +2 second-instance area props each, no new bytes.
+Files: thin_room_interior_props, thin-room smoke/shot,
+coordination. Assets lodge b3 / QA smoke-exit / story w54
+untouched.
