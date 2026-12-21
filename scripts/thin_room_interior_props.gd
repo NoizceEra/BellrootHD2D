@@ -153,6 +153,16 @@ extends RefCounted
 ## north flanks. Observatory/posthouse left to the assets civic
 ## b6 kit; beds, shelves, globe, bells, plinth, tables, thin
 ## pairs and spots clear.
+## Batch 16 (2026-12-21) second pass for the hinterland resident
+## six (6-GLB tier; perch/zephyr left to assets cloudgrove b6):
+## Alder's cabin gains a kettle stove + trail boot display on the
+## north wall, Pippa's pavilion a sprout nursery + winnowing tray
+## in the north corners past the greenhouse beds, Sedge's shrine
+## a hanging herb rack + pilgrim cloak rack on the side walls,
+## Nerin's hut a reed basket stack + bundle sorter north, Tallow's
+## vault a flood mark pole + shell chime curtain on the side
+## walls, Mallow's lodge a tide bell frame + mooring rope stand
+## north. Bespoke/b3/thin pairs, resident, grate and spots clear.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -501,6 +511,30 @@ const PLAN2 := {
 	"kitefen": [
 		["cloudgrove_interiors_b5", "kitefen_wind_knot_tying_frame", -3.6, -3.85, 0.0, 0.75, Vector3(1.6, 1, 1.0)],
 		["cloudgrove_interiors_b5", "kitefen_pigment_paint_pot_shelf", 3.6, -3.85, 0.0, 0.75, Vector3(1.6, 1, 1.0)],
+	],
+	"bramble_cabin": [
+		["chimecross_interiors", "kettle_stove", -1.7, -3.85, 0.0, 0.75, Vector3(1.6, 1, 0.95)],
+		["wardrobe", "boot_pair_display", 2.3, -3.85, 0.0, 0.7, Vector3(1.35, 1, 1.35)],
+	],
+	"clover_pavilion": [
+		["willowmere_interiors_b2", "sedge_sprout_nursery_rack", -4.85, -3.85, 0.0, 0.65, Vector3(1.4, 1, 0.85)],
+		["willowmere_interiors_b2", "sedge_seed_winnowing_tray_stand", 4.85, -3.85, 0.0, 0.65, Vector3(1.35, 1, 1.25)],
+	],
+	"oldroot_shrine": [
+		["chimecross_interiors", "hanging_herb_rack", -5.15, -1.7, PI / 2.0, 0.7, Vector3(0.65, 1, 1.65)],
+		["wardrobe", "cloak_rack_bell_trim", 5.15, -0.9, -PI / 2.0, 0.7, Vector3(1.35, 1, 1.35)],
+	],
+	"moonreed_hut": [
+		["willowmere_interiors", "reed_basket_stack", -4.85, -3.85, 0.0, 0.7, Vector3(1.5, 1, 0.95)],
+		["willowmere_interiors_b2", "reedsmith_reed_bundle_sorter", 4.85, -3.85, 0.0, 0.7, Vector3(1.45, 1, 1.05)],
+	],
+	"shellsong_vault": [
+		["willowmere_interiors_b2", "archive_flood_mark_pole", -5.15, -0.6, PI / 2.0, 0.75, Vector3(1.05, 1, 1.45)],
+		["willowmere_interiors", "shell_chime_curtain", 5.15, -1.5, -PI / 2.0, 0.7, Vector3(0.5, 1, 1.8)],
+	],
+	"tideglass_lodge": [
+		["willowmere_interiors_b2", "quay_tide_bell_frame", -1.7, -3.85, 0.0, 0.75, Vector3(1.55, 1, 1.05)],
+		["willowmere_interiors_b2", "quay_mooring_rope_coil_stand", 2.3, -3.85, 0.0, 0.75, Vector3(1.5, 1, 1.1)],
 	],
 }
 
