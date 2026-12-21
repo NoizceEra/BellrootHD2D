@@ -1,8 +1,8 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 40199,
-  "kit_avg_tris_max": 797,
+  "kit_avg_bytes_max": 39912,
+  "kit_avg_tris_max": 789,
   "kit_glb_count_min": 1097,
   "smoke_file_count_min": 658,
   "total_glb_count_min": 1707
@@ -1370,6 +1370,13 @@
    "lowest_dimension": "village desktop prims 377442 vs 350k budget + Lite 252010 vs 180k (joined-cell/kit-landmark diet next; lite-join claim owns cell split), then fogwood Lite prims known-red",
    "metrics": "village 284 draws/377442 prims, village Lite 230/252010, orchard 367/273538, orchard Lite 285/139338, roots 314/310722, fogwood 291/130226",
    "wave": "ember/qa-village-prims-20261221"
+  },
+  {
+   "date": "2026-12-21",
+   "improved": "Village kit-landmark tri diet (queued #631): four_bells/market/wren/picture_book build helpers cap-strip cone undersides (sideways cones keep both caps) + limb ends, cone segments capped at 8, ring major at 10, C default 8->7, L default 6->5; pack_glb embedded so reruns stay packed without gltfpack, MANIFEST bytes now packed-actual. Kit tris 59192->50380 (-8812, -14.9%; four_bells 17014->14502, market 16522->14323, wren 14554->12000, picture_book 11102->9555), GLB bytes -8..-10% per kit, kit avg maxima 40199B/797 -> 39912B/789. TRI_BUDGET locked 1500->1350/1350/1200/1150, exact per-kit tri totals locked in vertex_color smoke (575/0). Census frustum prims village 289326->282704, Lite 227114->220492; runtime --shot village flat 284/377442, Lite 230/252010 (generated LODs absorb at village distances, as #631; census/resident win). Village ceilings kept (no measured runtime drop, never raised). Fogwood Lite re-measured 245 draws/75892 prims vs ceilings 243/74322 (was 81550; still known-red QA-owned, ceiling not raised).",
+   "lowest_dimension": "village desktop prims 377442 vs 350k budget + Lite 252010 vs 180k (lite-join claim owns cell split; next QA fogwood Lite prim diet 75892 vs 74322 ceiling), then Lite draws 230-285 vs 200 budget",
+   "metrics": "village 284 draws/377442 prims, village Lite 230/252010, census frustum 282704/220492, fogwood 291/130226, fogwood Lite 245/75892, kit avg 39912B/789 tris",
+   "wave": "ember/qa-village-landmark-diet-20261221"
   }
  ],
  "main_at_seed": "cba07ca",

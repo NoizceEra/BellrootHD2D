@@ -5,28 +5,28 @@
   "props": [
     {
       "id": "second_lantern_post",
-      "tris": 1352,
+      "tris": 1142,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
       ],
       "size_m": [
-        2.852,
+        2.923,
         3.108,
         2.0
       ],
       "aabb_min_godot": [
-        -1.379,
+        -1.45,
         0.0,
         -1.0
       ],
-      "bytes": 124116,
+      "bytes": 64980,
       "description": "Second lantern post (hero): tall crossing post with twin lanterns on a crossarm -- one lit amber, the second cool pale and unlit-ready beside it, waiting for Wren to light it; dotted small lights at the stone base",
       "kit": "wren_epilogue"
     },
     {
       "id": "mended_crossing_rail",
-      "tris": 1232,
+      "tris": 1038,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
@@ -41,97 +41,97 @@
         0.0,
         -0.95
       ],
-      "bytes": 100320,
+      "bytes": 52392,
       "description": "Mended crossing rail: weathered old rails spliced with fresh pale mending planks, rope lashings at every joint, pale diagonal brace, spare plank leaning, lit lantern hung on the rail",
       "kit": "wren_epilogue"
     },
     {
       "id": "wren_letter_reading_desk",
-      "tris": 962,
+      "tris": 792,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
       ],
       "size_m": [
-        2.827,
+        2.9,
         1.531,
         2.17
       ],
       "aabb_min_godot": [
-        -1.379,
+        -1.45,
         -0.0,
         -1.05
       ],
-      "bytes": 78268,
+      "bytes": 40096,
       "description": "Wren's letter-reading desk: sloped desk with the hero's blank letter sheet, brass spectacles, teacup, closed blank book below, cushioned stool and a lit candle lantern on a stand beside it",
       "kit": "wren_epilogue"
     },
     {
       "id": "picture_book_frame_stand",
-      "tris": 848,
+      "tris": 672,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
       ],
       "size_m": [
-        2.757,
+        2.76,
         2.16,
         2.0
       ],
       "aabb_min_godot": [
-        -1.347,
+        -1.35,
         0.0,
         -1.0
       ],
-      "bytes": 72284,
+      "bytes": 36248,
       "description": "Picture-book frame stand: wooden easel holding a brass-framed blank picture-book page (no image shown), closed blank book and open blank spread on the ledge, lit lantern beside it",
       "kit": "wren_epilogue"
     },
     {
       "id": "hero_letter_tray",
-      "tris": 1290,
+      "tris": 1138,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
       ],
       "size_m": [
-        2.587,
+        2.7,
         2.15,
         2.0
       ],
       "aabb_min_godot": [
-        -1.303,
+        -1.35,
         0.0,
         -1.0
       ],
-      "bytes": 101776,
+      "bytes": 54948,
       "description": "Hero letter tray stand: three tiers of blank envelopes with blank wax seals, one hero envelope propped upright on top with a blank seal, streamer and lit lantern beside it",
       "kit": "wren_epilogue"
     },
     {
       "id": "crossing_bell_post",
-      "tris": 964,
+      "tris": 742,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
       ],
       "size_m": [
-        2.694,
+        2.76,
         2.237,
         2.0
       ],
       "aabb_min_godot": [
-        -1.284,
+        -1.35,
         0.0,
         -1.0
       ],
-      "bytes": 78440,
+      "bytes": 38376,
       "description": "Crossing bell post: small local brass crossing bell (not the Great Bell) under a pale mended cap roof, rope pull with wooden handle, streamer and lit lantern beside it",
       "kit": "wren_epilogue"
     },
     {
       "id": "garden_wall_mended_gate",
-      "tris": 1192,
+      "tris": 1030,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
@@ -139,62 +139,62 @@
       "size_m": [
         3.98,
         1.41,
-        2.246
+        2.26
       ],
       "aabb_min_godot": [
         -1.99,
         0.0,
         -1.0
       ],
-      "bytes": 104892,
+      "bytes": 55772,
       "description": "Garden wall mended gate: low friendly stone wall runs with hedge puffs on top, ball-finial gate posts and a pale mended gate swung open, stepping stones through the opening, lit lantern by the gate",
       "kit": "wren_epilogue"
     },
     {
       "id": "dewberry_bowl_table",
-      "tris": 1430,
+      "tris": 1122,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
       ],
       "size_m": [
-        2.973,
+        2.99,
         1.56,
         2.2
       ],
       "aabb_min_godot": [
-        -1.462,
+        -1.48,
         0.0,
         -1.1
       ],
-      "bytes": 120512,
+      "bytes": 59572,
       "description": "Dewberry bowl table: round pedestal table with a heaped bowl of purple dewberries and leaves, two cushioned stools, mugs, blank letter resting and a lit lantern on the table",
       "kit": "wren_epilogue"
     },
     {
       "id": "companion_swap_bench",
-      "tris": 1254,
+      "tris": 1050,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
       ],
       "size_m": [
-        3.383,
+        3.46,
         2.092,
         2.0
       ],
       "aabb_min_godot": [
-        -1.622,
+        -1.7,
         0.0,
         -1.0
       ],
-      "bytes": 100668,
+      "bytes": 52384,
       "description": "Companion-swap bench: long bench with cushions under a hook rail hung with cloaks and satchels, blank book, mug and a lit lantern at the bench end",
       "kit": "wren_epilogue"
     },
     {
       "id": "chorling_carry_home_perch",
-      "tris": 1396,
+      "tris": 1094,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
@@ -209,49 +209,49 @@
         0.0,
         -1.05
       ],
-      "bytes": 115788,
+      "bytes": 57416,
       "description": "Chorling carry-home perch: open arch with five small lit hanging lanterns, side perch branches with nest bowls, open swing cushion, berry and water dishes, never caged",
       "kit": "wren_epilogue"
     },
     {
       "id": "dawn_horizon_marker",
-      "tris": 1276,
+      "tris": 1084,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
       ],
       "size_m": [
-        3.749,
+        3.773,
         2.63,
         2.0
       ],
       "aabb_min_godot": [
-        -1.477,
+        -1.5,
         0.0,
         -1.0
       ],
-      "bytes": 118116,
+      "bytes": 62056,
       "description": "Dawn horizon marker: stacked marker stones, standing stone with a blank sun-disc carving and plain ray ticks, blank marker plate, streamer pole with dawn streamers blowing east, lit lantern at its foot",
       "kit": "wren_epilogue"
     },
     {
       "id": "wren_garden_bench",
-      "tris": 1358,
+      "tris": 1096,
       "meshes": 1,
       "materials": [
         "WrenEpilogueVertex"
       ],
       "size_m": [
-        3.193,
+        3.21,
         1.302,
         2.1
       ],
       "aabb_min_godot": [
-        -1.616,
+        -1.62,
         0.0,
         -1.05
       ],
-      "bytes": 107120,
+      "bytes": 54172,
       "description": "Wren's garden bench: cushioned bench with armrests, blank letter resting, mug, teal watering can and a row of potted seedlings, lit lantern beside it",
       "kit": "wren_epilogue"
     }

@@ -5,7 +5,7 @@
   "props": [
     {
       "id": "chorus_risers_ribbons",
-      "tris": 1416,
+      "tris": 1256,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
@@ -20,124 +20,124 @@
         -0.0,
         -1.1
       ],
-      "bytes": 123844,
+      "bytes": 66888,
       "description": "Three-tier chorus risers with cushions, ribbon poles, pennant and flower garlands, centre lantern and flower pots",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "four_bell_stands_blank",
-      "tris": 1488,
+      "tris": 1272,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        3.33,
+        3.5,
         1.735,
         2.1
       ],
       "aabb_min_godot": [
-        -1.664,
+        -1.75,
         0.0,
         -1.05
       ],
-      "bytes": 125848,
+      "bytes": 66144,
       "description": "Four plain small homecoming bells on wooden stands with blank plaques (no numerals, no text), flower garland, ribbons and a lantern",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "homecoming_garland_arch",
-      "tris": 1460,
+      "tris": 1242,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        3.3,
+        3.4,
         3.025,
-        2.039
+        2.06
       ],
       "aabb_min_godot": [
-        -1.65,
+        -1.7,
         0.0,
         -1.0
       ],
-      "bytes": 129284,
+      "bytes": 67756,
       "description": "Homecoming arch with flower garland swags, pennants, centre lantern, ribbon tails and flower planters at the feet",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "blank_banner_poles",
-      "tris": 1334,
+      "tris": 1118,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        3.556,
+        3.566,
         2.975,
         2.0
       ],
       "aabb_min_godot": [
-        -1.74,
+        -1.75,
         0.0,
         -1.0
       ],
-      "bytes": 111276,
+      "bytes": 57188,
       "description": "Three banner poles with plain blank banners (nothing written), pennant strings, ribbons, lanterns and flower pots",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "feast_long_table",
-      "tris": 1488,
+      "tris": 1276,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        3.424,
+        3.6,
         1.628,
         2.2
       ],
       "aabb_min_godot": [
-        -1.712,
+        -1.8,
         0.0,
         -1.1
       ],
-      "bytes": 130156,
+      "bytes": 68864,
       "description": "Feast long table with benches, plain runner, plates, loaves, jam jars, fruit bowl, end lanterns and a flower garland",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "lantern_choir_perch",
-      "tris": 1284,
+      "tris": 1054,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        2.758,
+        2.9,
         2.709,
         2.02
       ],
       "aabb_min_godot": [
-        -1.379,
+        -1.45,
         0.0,
         -1.0
       ],
-      "bytes": 114196,
+      "bytes": 58480,
       "description": "Open Chorling choir perch (branch, swing, nest cushion, berry and water dishes) ringed with lanterns, never caged",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "bell_polishing_bench",
-      "tris": 1496,
+      "tris": 1306,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        3.093,
+        3.169,
         1.686,
         2.16
       ],
@@ -146,112 +146,112 @@
         0.0,
         -1.0
       ],
-      "bytes": 127908,
+      "bytes": 68492,
       "description": "Bell-polishing bench: shelf of small plain bells, one being polished, cloths, polish jars, brushes, water bowl and stool",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "root_heart_planter",
-      "tris": 1364,
+      "tris": 1124,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        2.853,
+        3.0,
         2.5,
-        2.14
+        2.1
       ],
       "aabb_min_godot": [
-        -1.427,
+        -1.5,
         0.0,
-        -1.09
+        -1.05
       ],
-      "bytes": 127240,
+      "bytes": 66112,
       "description": "Round planter where two roots curve into a heart-ish arch over a dawn-bud sprout, with flowers and lanterns",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "memory_ribbon_tree",
-      "tris": 1362,
+      "tris": 1200,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        2.948,
+        3.1,
         3.35,
         2.1
       ],
       "aabb_min_godot": [
-        -1.474,
+        -1.55,
         0.0,
         -1.05
       ],
-      "bytes": 124976,
+      "bytes": 67572,
       "description": "Memory ribbon tree: blank plain ribbons tied along the branches (no words), bench beneath, lanterns and a flower pot",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "welcome_stepping_stones",
-      "tris": 1488,
+      "tris": 1304,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        3.235,
+        3.32,
         1.747,
-        2.311
+        2.336
       ],
       "aabb_min_godot": [
-        -1.662,
+        -1.67,
         0.0,
         -1.15
       ],
-      "bytes": 132616,
+      "bytes": 71240,
       "description": "Welcome stepping-stone path with moss rings, lantern posts, flower garland, blank welcome board and blooms",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "chorling_chorus_perch",
-      "tris": 1356,
+      "tris": 1134,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        3.043,
+        3.2,
         2.7,
         2.1
       ],
       "aabb_min_godot": [
-        -1.522,
+        -1.6,
         0.0,
         -1.05
       ],
-      "bytes": 123760,
+      "bytes": 64620,
       "description": "Open three-level Chorling chorus perch with nest cushions, swing, berry and water dishes and pennants, never caged",
       "kit": "four_bells_homecoming"
     },
     {
       "id": "dawn_lantern_ring",
-      "tris": 1478,
+      "tris": 1216,
       "meshes": 1,
       "materials": [
         "FourBellsHomecomingVertex"
       ],
       "size_m": [
-        3.234,
+        3.4,
         1.77,
-        2.7
+        2.568
       ],
       "aabb_min_godot": [
-        -1.617,
+        -1.7,
         0.0,
-        -1.35
+        -1.284
       ],
-      "bytes": 129808,
+      "bytes": 66144,
       "description": "Dawn lantern ring: six lanterns around a central dawn-bud planter and stones",
       "kit": "four_bells_homecoming"
     }

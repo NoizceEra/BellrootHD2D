@@ -294,6 +294,29 @@ func _init() -> void:
 		check(raw_tris == row[1],
 			"%s lean tris %d == %d (crown/torus diet)" % [row[0], raw_tris, row[1]])
 		raw.free()
+	# Kit-landmark tri diet (QA 2026-12-21 village): four_bells/
+	# market/wren/picture_book props (avg 1200-1400 tris, joined
+	# cells) cap-stripped cone undersides + limb ends, cone
+	# segments capped at 8, ring major at 10: 59192 -> 50380 tris
+	# (-8812, -14.9%). Exact per-kit totals guard against re-bloat
+	# on rebuild (MANIFEST alone regenerates with the bloat).
+	for row in [["four_bells_homecoming", 14502],
+			["chimecross_market", 14323], ["wren_epilogue", 12000],
+			["picture_book", 9555]]:
+		var kit_total := 0
+		var manifest: Dictionary = JSON.parse_string(
+			FileAccess.get_file_as_string(
+				"res://art/models/%s/MANIFEST.json" % row[0]))
+		for prop in manifest["props"]:
+			var kit_mesh: Mesh = scenery.mesh_of(
+				"%s/%s" % [row[0], prop["id"]])
+			check(kit_mesh != null, "%s/%s loads" % [row[0], prop["id"]])
+			if kit_mesh == null:
+				continue
+			for surf in kit_mesh.get_surface_count():
+				kit_total += (kit_mesh.surface_get_arrays(surf)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		check(kit_total == row[1],
+			"%s lean kit tris %d == %d (landmark diet)" % [row[0], kit_total, row[1]])
 	# Draw-call ratchet: every placed-prop path range-culls at 58 m.
 	var host := Node3D.new()
 	get_root().add_child(host)
