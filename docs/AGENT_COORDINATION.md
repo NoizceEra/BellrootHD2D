@@ -3207,3 +3207,34 @@ tightened orchard/roots). Named-scenic/streamed joins get
 no spread comp (audit gap, next QA candidate). Next QA:
 village prims (desktop 377452/350k, Lite 252020/180k);
 cap-strip scatter cones.
+
+## Ember assets claim 2026-12-21 (ember/foundry-cloudgrove-b9-20261221)
+Interior queue: cloudgrove_interiors_b9 — 12 NEW props, 6 each
+in aether_windhouse (Aetherfern Windhouse) and starweft_lens
+(Starweft Lens Tower), next thinnest tier after lebellia b7
+(#638 in flight, guildhall/archive untouched): 6 PLAN GLB each
+(hinterland b2 side walls + cloudgrove b5 north pair), no thin
+rows. North corners + north side-wall segments + south flanks,
+clear of b2/b5 props, kind furniture, entry corridor and
+entry/rest/inspect/chest/gather/resident/rootway spots.
+Files: tools/build_cloudgrove_interiors_b9.py,
+art/models/cloudgrove_interiors_b9/,
+scripts/cloudgrove_b9_interior_props.gd, one hook line in
+scripts/interiors.gd, placement smoke/rooms shot, kit doc,
+ledger. Placement/QA/story/MP lanes untouched.
+cloudgrove_interiors_b9 built AND placed in-room (Ember
+assets 2026-12-21): 12 lean props (avg 25.8KB/513 tris, max
+35.4KB/758), 6 keeper-trade props each in aether_windhouse
+(bridle line tension rack, gust ribbon dye vat, spar steam
+box, tail feather sorting tray, anchor knot practice post,
+current-return chart easel) and starweft_lens (lens
+polishing turntable, starweft thread spool cabinet, eclipse
+shutter crank stand, dew-point hygrometer post,
+constellation naming slate rack, counterweight chain hoist
+frame), north corners + north side-wall segments + south
+flanks; docs/CLOUDGROVE_INTERIORS_B9_KIT.md. Placement smoke
+480/0 (incl. interiors hook source-lock), selftest 660/0/0
+SCRIPT ERROR, Inside 83/83, +6 draws/room, none outdoors.
+Ledger: kit GLBs 1097->1109, total 1707->1719, smoke files
+661->662, kit avg maxima 39912->39760B / 789->786 tris. Next
+interior slice: nimbus_camp second pass / next thinnest tier.

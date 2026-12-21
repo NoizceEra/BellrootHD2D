@@ -1,11 +1,11 @@
 {
  "automated": {
   "colour_failures_max": 0,
-  "kit_avg_bytes_max": 39912,
-  "kit_avg_tris_max": 789,
-  "kit_glb_count_min": 1097,
-  "smoke_file_count_min": 661,
-  "total_glb_count_min": 1707
+  "kit_avg_bytes_max": 39760,
+  "kit_avg_tris_max": 786,
+  "kit_glb_count_min": 1109,
+  "smoke_file_count_min": 662,
+  "total_glb_count_min": 1719
  },
  "budgets": {
   "draw_calls_desktop": 400,
@@ -1384,6 +1384,13 @@
    "lowest_dimension": "village prims desktop 377452 vs 350k budget + Lite 252020 vs 180k, then Lite draws 230-266 vs 200 budget",
    "metrics": "lite draws/prims orchard 266/96573 roots 249/106605 fogwood 240/71346 village 230/252020; desktop prims 271965/307824/130236/377452",
    "wave": "ember/qa-lite-join-cells-20261221"
+  },
+  {
+   "date": "2026-12-21",
+   "improved": "Cloudgrove interiors b9: 12 lean keeper props built + placed, 6 each in aether_windhouse + starweft_lens, next thinnest tier after lebellia b7; avg 25.8KB/513 tris, max 35.4KB/758. Kit GLBs 1097->1109, total 1707->1719, smoke files 661->662, kit avg maxima 39912->39760B / 789->786 tris. Placement smoke 480/0, selftest 660/0/0 SCRIPT ERROR, Inside 83/83, +6 draws/room streamed, none outdoors.",
+   "lowest_dimension": "thinnest rooms now nimbus_camp second pass / next 6-GLB tier",
+   "metrics": "kit 1109 GLBs avg 39760B/786 tris, total 1719, smoke 662",
+   "wave": "ember/foundry-cloudgrove-b9-20261221"
   }
  ],
  "main_at_seed": "cba07ca",
