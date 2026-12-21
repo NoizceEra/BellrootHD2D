@@ -3850,3 +3850,17 @@ Next story slice: wave 66 open-sky forty-fourth
 twenty-second (189->198, third visits to fourteenth-ask
 doors, chain-gated on each giver's twenty-first from
 wave 64), journal/chain 1363->1381.
+## QA claim 2026-12-21 (ember/qa-lite-draw-drift-20261221)
+Queued by QA Lite label/sprite #667: Lite draw drift +3-4 over
+ceilings at village/roots/fogwood, or desktop village prim diet
+(377419 vs 350k; Lite village 249049 vs 180k). Audit: no
+in-window commit added an always-drawn node; drift suspect is
+fresh-log HUD text in --shot (prims +~195 at all three spots).
+Slice: scatter patch split in scenery._instances (24x25m ->
+12x12.5m, high-prim gated) and/or tight patch custom_aabb in
+world_stream._make, whichever paired --shot A/B proves prims
+down without draw-ceiling breach; shot determinism if drift
+reproduces. Files: scripts/scenery.gd, scripts/world_stream.gd,
+stream/qa smokes, ledger if ceilings move, coordination.
+Placement vigil-fen/MP offline-report/story w65/assets b11
+claims untouched.
