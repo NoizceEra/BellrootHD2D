@@ -7,7 +7,7 @@ const { randomUUID,createHmac }=require("node:crypto");
 const { WebSocketServer,WebSocket }=require("ws");
 const { issueGuest,resumeGuest }=require("./guest_identity");
 const { TICK_MS,SPAWN,normalizeIntent,advance,mapConfig,standable }=require("./world_movement");
-const { createWorldSocial,createReportStore,titleLabel,awayState }=require("./world_social");
+const { createWorldSocial,createReportStore,createChatContextStore,titleLabel,awayState }=require("./world_social");
 const { createWorldEncounter }=require("./world_encounter");
 const {SKY_WARDEN}=require("./world_enemy_ai");
 const {createDungeons}=require("./world_dungeons");
@@ -48,6 +48,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const lfgBoard=new Map(); // lfg_v1: one server-wide in-memory board (never persisted)
  const worldChatHistory=[]; // world chat: one server-wide history across maps/instances
  const reportStore=createReportStore(); // reports: one server-wide store across maps/instances
+ const chatContextStore=createChatContextStore(); // nearby/party lines retained for report context only
  const transport=createTransport();
  const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const chorlingCooldowns=require("./world_combat_resources").createTacticCooldowns();
@@ -97,7 +98,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
-  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore});
+  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore,contextStore:chatContextStore});
   inst.progression=createWorldProgression({send:emit,peers,repository});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
