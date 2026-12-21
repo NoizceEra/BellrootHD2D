@@ -3525,3 +3525,39 @@ joined-cell prim diet (world-root cells ~162k census prims
 at village) or Lite labels/sprites cap hole (58+6 authored
 sprites draw past Lite cap; LabelCull/SpriteCull no Lite
 branch).
+
+## MP claim 2026-12-21 (ember/multiplayer-cooldown-parity-20261221)
+Cooldown parity (queued by encounter-AOI #650 result): chat_mute
+toggle has no cooldown and every ack (even no-op) fires a durable
+setMute DB write; save_get has only the pendingSave mutex (DB read
++ large save_state per sequential packet; save_put already 4s);
+character_create/select have only pendingCharacter (create =
+insert+list, select = full progression/social/encounter re-init +
+viewer leave/join). Add: state-changing mute toggle 500ms +
+no-op ack free/no DB write; save_get 1s (stamp cleared on select
+success + save_conflict so stock client flows never hit it);
+character packets 8/30s attempt window (stock create retries max
+4) + 2s re-select gate after a successful select. Files:
+multiplayer/server/world_social.js, world_presence.js, server
+tests, one client error-code line in scripts/world_presence.gd,
+coordination. Assets/story/placement/QA untouched.
+MP result: cooldown parity landed. chat_mute state-changing toggle
+500ms (mute_cooldown, friendly client notice); no-op toggle acks
+free and presence persists only on a real change (either session or
+account set; reconnect unmute with durable-only mute is a real
+change, m32 regression). /ignore shares the same toggle stamp and
+repeat-ignore writes nothing. save_get 1s between reads
+(save_rate_limited), stamp cleared on character select and on
+completed save_put (ok/conflict) so stock select/conflict re-reads
+never trip it; client retries a rate-limited initial read instead
+of losing cloud sync. character_create/select attempt window
+8/30s (character_cooldown; stock create retries max 4 + select);
+no re-select rest (same-character re-select is a legitimate
+refresh, m30 loadout test); client resends create/select on
+cooldown (bounded) instead of guest fallback. Gates are
+per-connection like existing cooldowns (reconnect resets; join
+cost + already_online bound that loop). Server 514/0/2skip,
+selftest 660/0/0 SCRIPT ERROR. Multi ~80% merged-not-live (no
+deploy; Render Dec 18 build, schemas 012-015 + two-browser still
+owed). Audit-ranked next: sentinel contributor leash-prune;
+offline report-by-handle.
