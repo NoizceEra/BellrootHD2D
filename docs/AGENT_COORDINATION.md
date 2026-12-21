@@ -1480,3 +1480,25 @@ unknown bag/bank/quest (bounty kept)/bell ids, normalizes waystones
 guard unknown ids. Party/chorling paths already guarded (audited).
 save_corrupt_fallback_smoke 56->80/0. Next QA: two-browser/schemas
 owed (MP), village lamp spike (opt).
+## Multiplayer claim 2026-12-21 02:34 MST (ember/multiplayer-trade-invite-antigrief-20261221)
+Trade-invite anti-grief (queued by #554): mirror duel invite rules —
+muted/blocked/hidden-presence recipients not signalled, decline
+cooldown so a declined inviter cannot immediately re-spam. Server
+trade-invite path + tests only; no client/HUD files (PR #543 claim).
+## Multiplayer trade-invite anti-grief 2026-12-21 (ember/multiplayer-trade-invite-antigrief-20261221)
+Trade invites were the last invite surface ignoring mute/hidden: only a
+DB block check, leaking economy_trade_blocked, and decline (recipient
+Cancel in invite phase) could be answered with a re-invite after 400ms.
+Now mirrors duel: filtered() both directions (session/durable mute,
+cached block, showPresence=false) -> generic economy_trade_unavailable,
+target hears nothing, DB block check kept as defense-in-depth under the
+same generic code (settle-time economy_trade_blocked unchanged);
+decline rests the account pair 30s both directions
+(economy_trade_cooldown), inviter withdraw / post-accept cancel free;
+accept re-validates privacy. Server-only, no client/HUD files (#543
+untouched), no schema/save change. New test/trade_invite_antigrief
+4/4 (8-mutation filter matrix, decline rest + expiry, free cancels,
+mute-after-invite accept block). Server 459/0/2skip.
+Next multiplayer: legacy guest first-packet teleport tightening
+(compat decision); two-browser post-[deploy]; schemas 012-015 prod;
+other-calling commissions spec.
