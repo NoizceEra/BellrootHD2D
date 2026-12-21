@@ -55,7 +55,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const reservations=new Map();
  const positionWrites=new Map();
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
- const socialController=createSocialController({repository,everyone,send:emit,contextStore:chatContextStore,onMutate:(p,action)=>{
+ const socialController=createSocialController({repository,everyone,send:emit,contextStore:chatContextStore,reportStore,onMutate:(p,action)=>{
   // A mid-session block/unblock must filter chat without a reconnect.
   if(action==="block"||action==="unblock"||action==="privacy")void refreshSocialFilters(p).catch(()=>{});
  }});

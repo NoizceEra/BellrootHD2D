@@ -3,7 +3,7 @@ const {randomUUID}=require("node:crypto");
 const {sanitizeMessage,retainContextLine,reportIdentity}=require("./world_social");
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const {createMailPresence}=require("./world_mail");
-function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null,contextStore=null}){
+function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null,contextStore=null,reportStore=null}){
  const social=repository?.social, rendezvous=new Map(),travel=new Map();
  // Meet-invite anti-grief (mirrors party #575 / trade #557): mute/block
  // (session peer ids + cached durable account sets) and hidden presence
@@ -18,7 +18,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
   const one=(x,y)=>x.muted?.has(y.id)||!!y.accountId&&(!!x.blockedAccounts?.has(y.accountId)||!!x.mutedAccounts?.has(y.accountId));
   return a.showPresence===false||b.showPresence===false||one(a,b)||one(b,a);
  };
- const mailPresence=createMailPresence({send,everyone,clock,directory:social||null});
+ const mailPresence=createMailPresence({send,everyone,clock,directory:social||null,reportStore});
  const online=id=>[...everyone].find(([ws,p])=>p.joined&&!p.homePhase&&p.characterId&&p.accountId===id);
  const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;
  async function snapshot(ws,p){
@@ -51,7 +51,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  }
  function error(ws,code){send(ws,{type:"error",code})}
  async function handle(ws,p,msg){
-  if(!["social_get","social_action","social_guild_chat","mail_send","mail_list","mail_read","mail_delete","guild_presence","guild_motd","guild_events"].includes(msg.type))return false;
+  if(!["social_get","social_action","social_guild_chat","mail_send","mail_list","mail_read","mail_delete","mail_report","guild_presence","guild_motd","guild_events"].includes(msg.type))return false;
   if(!social||!usable(p)){error(ws,"social_account_required");return true}
   if(p.socialBusy||clock()-(p.lastSocial||0)<600){error(ws,"social_cooldown");return true}
   p.socialBusy=true;p.lastSocial=clock();

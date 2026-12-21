@@ -2823,6 +2823,32 @@ docs/CLOUDGROVE_INTERIORS_B7_KIT.md. Placement smoke 486/0
 ERROR, Inside 83/83, +6 draws/room, none outdoors. Next
 interior slice: scriptorium + academy (6 tier GLB) or
 Lebellia b4 trio + lodge_marsh, same tier.
+
+## MP claim 2026-12-21 (ember/multiplayer-mail-report-20261221)
+Mail report path (queued by #621): a mail sender who is offline
+is unreportable — chat_report resolves only online peers. Let a
+recipient report a mail in their own inbox by mail id; server
+resolves sender identity + captures letter text from the stored
+mail (never client text), same shared report store, dedupe +
+rate limits. Files: multiplayer/server/ world_social/world_mail/
+repository/controller/presence, server tests, client /mail
+report command, coordination. Story/assets/placement/QA
+untouched.
+MP result: mail_report {id,reason} from the recipient's own
+inbox — offline sender now reportable. Shared fileReport()
+extracted from chat_report (one store/dedupe/rate cap/fair
+eviction); dedupe matches target account across channels
+(peer:acct_ vs acct:) and per-letter with no expiry while
+retained. Durable mailRow now carries sender server-internally
+(never serialized; list/letter whitelist fields). One generic
+invalid_report for forged/foreign/malformed/bad-reason/self;
+letter neither read nor deleted by reporting. Client:
+ /mail report N reason + ack + copy. New
+test/world_mail_report (5) + durable-letter report case;
+server 507/0/2skip, mail smoke 60/0, selftest 656/0/0 SCRIPT
+ERROR. Multi ~78% merged-not-live. Next MP: two-browser
+post-[deploy]; schemas 012-015 prod still owed (no deploy this
+slice).
 175562 + multimesh 79540, tufts 20800). Ceilings actual
 +306: roots 428834->312834, orchard 334018->298462,
 fogwood 151746->132118. Smoke
