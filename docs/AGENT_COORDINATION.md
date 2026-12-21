@@ -2482,3 +2482,17 @@ bark/rootways procedurally dense, excluded as in batch 14.
 Files: scripts/thin_room_interior_props.gd,
 tools/thin_room_interior_placement_smoke.gd, rooms shot,
 coordination. Assets b6/MP nameplate/story untouched.
+Placement result: thin-room batch 15 second pass — amber_seedbank,
+reedwatch_house, driftglass, moonweave_reading,
+silverwind_herbarium (remaining 5-GLB tier) + kitefen (6-GLB)
++2 second-instance area props each (12, no new bytes) via PLAN2
+in thin_room_interior_props.gd (PLAN 73/146 unchanged, PLAN2
+12 rooms/24; streamed with room, shared vertex material, shadow
+off, colliders, spots/camera clear, 2.5D walls/corners only).
+Smoke thin_room 4680/0 (incl. PLAN2 clearance vs PLAN pairs),
+selftest 0 failures. Inside 83/83, Placed 100%. Interior audit:
+73 PLAN rooms + 12 second-pass; next tier 6-GLB rooms (perch/
+zephyr/driftglass-class) after observatory/posthouse assets b6.
+Next placement: perf — streamed nested-prim join generalizing
+#609 (range nested prims + join_kit_landmarks in region_stream
+before Lite clamp; census first), interiors alternate after.
