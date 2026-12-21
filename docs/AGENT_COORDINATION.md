@@ -4010,3 +4010,24 @@ scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
 scripts/tests.gd, chain/journal/prior-wave smokes, new
 wave66 smoke. Assets/QA/MP/placement untouched; no other
 story claim open.
+Story wave 66 result: open-sky forty-fourth 387->396
+(+2 plains / +3 windgrass, none repeats forty-third
+door, targets once) + hinterland twenty-second
+189->198 (third visits to fourteenth-ask doors,
+chain-gated on each giver's twenty-first from wave 64),
+journal/chain 1363->1381. Coin ceiling consciously
+raised in-PR: errand issuance +7,389 (open-sky
+532-540 = 4,824; hinterland 281-289 = 2,565) ->
+376,868 incl. start. Smoke floor ratcheted to 679
+(actual, after rebase onto #676). Smokes wave66
+1788/0, chain 62622/0 errands=1381 residents=97,
+journal 15253/0, regressions wave27/30/33-65 green,
+selftest 662 PASS failures 0, 0 SCRIPT ERROR
+(warm .godot from wave65 worktree; /tmp tmpfs full
+moved lane to disk worktree, import-artifact deletions
+caught and reverted pre-merge).
+Next story slice: wave 67 open-sky forty-fifth
+(+3 plains / +4 windgrass, 396->405) + core/keepers
+twenty-second (Items quests 278->286, chain-gated on
+each giver's twenty-first from wave 65),
+journal/chain 1381->1390.
