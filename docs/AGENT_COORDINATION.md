@@ -1464,3 +1464,7 @@ join history, legacy-wiring isolation).
 Next multiplayer: trade-invite mute/hidden-presence + decline cooldown
 (mirror duel); legacy guest position first-packet teleport tightening
 (compat decision); two-browser post-[deploy]; schemas 012-015 prod.
+## QA claim 2026-12-21 02:07 MST (ember/qa-unknown-id-deref-20261221)
+Unknown-id deref probe (queued Dec 19 cover, after #436 hostile-save):
+bag/inventory + party/chorling + waystone ids in saved flags vs
+unguarded dictionary derefs. Slice: sanitize/guard + smoke lock.
