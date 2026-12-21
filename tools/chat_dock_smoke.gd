@@ -79,5 +79,19 @@ func _run() -> void:
 	_check(presence.contains("game.hud.system_sink = chat_ui.add_system_line"), "presence binds HUD log to dock")
 	_check(presence.contains("game.hud.system_sink = Callable()"), "presence unbinds HUD log on detach")
 	_check(presence.contains("chat_ui.start_collapsed"), "presence passes touch collapse to dock")
+	# Wave 39: typing must not walk the frog; Esc leaves chat; /help is
+	# local and unknown slash commands are never broadcast.
+	var esc := InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	touch_ui._input(esc)
+	_check(not touch_ui.entry.has_focus(), "Esc while typing releases chat focus")
+	var player_src := FileAccess.get_file_as_string("res://scripts/player.gd")
+	_check(player_src.contains("not game.chat_typing()"), "movement polling gated while chat typing")
+	var game_src := FileAccess.get_file_as_string("res://scripts/game.gd")
+	_check(game_src.contains("shared_presence.chat_typing()"), "game exposes chat typing state")
+	_check(presence.contains("chat_ui.entry.has_focus()"), "presence reads chat entry focus")
+	_check(presence.contains('message in ["/help", "/commands"]'), "/help handled locally")
+	_check(presence.contains("Unknown command"), "unknown slash command answered locally, not broadcast")
 	print("CHAT_DOCK_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
