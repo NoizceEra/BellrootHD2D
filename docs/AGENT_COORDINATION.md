@@ -2769,3 +2769,13 @@ vertex_color 512/0 exact tri locks, selftest 656/0/0
 SCRIPT ERROR. Next QA: village world-root prim profile
 (joined-cell contents / flora patch cells), village Lite
 prims 251996 vs 180k; QA lite-join still unmerged.
+## Story claim 2026-12-21 09:31 MST (ember/story-wave60-opensky38-hinterland19-20261221)
+Wave 60: open-sky thirty-eighth asks (+2 plains/+1 windgrass
+home-side next offset, 333->342, none repeats thirty-seventh
+door, targets once) + hinterland nineteenth asks (162->171,
+third visits to eleventh-ask doors, chain-gated on each giver's
+eighteenth from wave 58), journal/chain 1282->1300. Files:
+scripts/ch5_open_sky_neighbours.gd, hinterland residents
+script, scripts/tests.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave60 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
