@@ -2656,3 +2656,14 @@ regressions 27/30/33-58 green, selftest 656 PASS failures 0,
 thirty-eighth (+2 plains/+1 windgrass, 333->342) +
 hinterland nineteenth (162->171, third visits to
 eleventh-ask doors), journal/chain 1282->1300.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b16-20261221)
+Interiors alternate (queued by #615): thin-room batch 16 second
+pass — hinterland resident six (bramble_cabin, clover_pavilion,
+oldroot_shrine, moonreed_hut, shellsong_vault, tideglass_lodge;
+6-GLB tier audit, perch/zephyr left to assets cloudgrove b6),
++2 second-instance area props each (12, no new bytes) via PLAN2
+in thin_room_interior_props.gd (PLAN2 12->18 rooms). Files:
+scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b6/QA lite-join-cells/story untouched.
