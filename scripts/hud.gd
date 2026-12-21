@@ -99,6 +99,7 @@ var hud_combat_poll := 0.0
 var hud_combat := false
 var map_refresh_time := 0.0
 var map_close: Button
+var map_nav: VBoxContainer
 var atlas_note: Label
 var dialog_continue: Button
 var dialog_portrait:TextureRect
@@ -886,8 +887,13 @@ func _build_overlays() -> void:
 	_pin(map_legend, 0.5, 0.5, Vector2(0, 132))
 	map_legend.visible = false
 	map_close = _button(null, "X", func(): _show_map(false), 56.0)
+	map_close.tooltip_text = "Close map (M / Esc)"
 	_pin(map_close, 0.5, 0.0, Vector2(262, 14))
 	map_close.visible = false
+	# The map is a menu page like any other: same classic nav bar on top.
+	map_nav = VBoxContainer.new()
+	_pin(map_nav, 0.5, 0.5, Vector2.ZERO)
+	map_nav.visible = false
 	points_label = _label(null, "", 16, Color("ffd84a"))
 	_pin(points_label, 0.5, 1.0, Vector2(0, -156))
 	windows = Windows.new()
@@ -1526,7 +1532,7 @@ func close_menus() -> void:
 	pending_calling = ""
 	dialog_panel.visible = false
 	help_panel.visible = false
-	bigmap.visible = false
+	_show_map(false)
 	skill_panel.visible = false
 	windows.close()
 	set_paused(false)
@@ -1599,15 +1605,23 @@ func _show_map(on: bool) -> void:
 	bigmap.visible = on
 	map_close.visible = on
 	map_legend.visible = on
+	map_nav.visible = on
 	if not on:
 		return
+	for child in map_nav.get_children():
+		map_nav.remove_child(child)
+		child.queue_free()
+	nav_bar(map_nav, "map")
 	var view := root.get_viewport_rect().size
 	atlas_note.text="Travel chart • "+str(bigmap.atlas_filter).capitalize()
 	var shape := Minimap.Lebellia.SIZE.y/Minimap.Lebellia.SIZE.x if Minimap.Lebellia.holds(game.player.global_position) else Minimap.BOUNDS.size.y / Minimap.BOUNDS.size.x
 	if preload("res://scripts/underroot/routes.gd").at(game.player.global_position)!="" and game.underroot_route_allowed():
 		shape=.60
 		atlas_note.text="Underroot survey chart"
-	var wide := minf(minf(980.0, view.x - 60.0), (view.y - 190.0) / shape)
+	var nav_cols := 4 if view.x < 610.0 else (6 if view.x < 1150.0 else 11)
+	var nav_rows := int(ceil(11.0 / nav_cols))
+	var nav_h := nav_rows * (64.0 if touch.active else 44.0) + (nav_rows - 1) * 4.0
+	var wide := minf(minf(980.0, view.x - 60.0), (view.y - 190.0 - nav_h - 8.0) / shape)
 	var tall:=wide*shape
 	bigmap.custom_minimum_size = Vector2(wide,tall)
 	bigmap.offset_left=-wide/2.0
@@ -1621,8 +1635,13 @@ func _show_map(on: bool) -> void:
 	map_legend.offset_bottom=map_legend.offset_top+legend_size.y
 	map_close.offset_left=wide/2.0-56.0
 	map_close.offset_right=wide/2.0
-	map_close.offset_top=maxf(4.0,view.y/2.0+bigmap.offset_top-52.0)
+	map_close.offset_top=view.y/2.0+bigmap.offset_top+8.0
 	map_close.offset_bottom=map_close.offset_top+46.0
+	var nav_w := minf(view.x - 40.0, maxf(wide, 1060.0))
+	map_nav.offset_left=-nav_w/2.0
+	map_nav.offset_right=nav_w/2.0
+	map_nav.offset_bottom=bigmap.offset_top-8.0
+	map_nav.offset_top=map_nav.offset_bottom-nav_h
 
 func toggle_map() -> void:
 	if skill_panel.visible:
@@ -1749,16 +1768,22 @@ func refresh(delta: float) -> void:
 	var dist := Vector2(q[2].x - p.global_position.x, q[2].z - p.global_position.z).length()
 	quest_text.text = "%s\n%d paces away" % [q[1], int(dist)]
 	var side: Array = side_now
-	bag_label.text = "\n".join(side)
+	var profile: String = str(game.options.get("hud_profile","adaptive"))
+	var full := profile == "full"
+	if full and not touch.active:
+		bag_label.text = "\n".join(side)
+	elif not side.is_empty():
+		# Side quests were invisible unless HUD detail was "full"; a one-line
+		# hint keeps them findable (tracker click/tap opens the journal).
+		var ready := side.filter(func(line): return str(line).begins_with("(done) ")).size()
+		bag_label.text = "+%d side quest%s%s — %s for journal" % [side.size(), "" if side.size() == 1 else "s", " (%d ready)" % ready if ready > 0 else "", "tap" if touch.active else "click"]
 	# Keep essential navigation and interaction available; declutter secondary text.
 	hud_combat_poll -= delta
 	if hud_combat_poll <= 0.0:
 		hud_combat_poll = .25
 		hud_combat = game.in_combat() or game.target != null
-	var profile: String = str(game.options.get("hud_profile","adaptive"))
 	var immersive := profile == "immersive" and not hud_combat
-	var full := profile == "full"
-	bag_label.visible = full and not touch.active and not side.is_empty()
+	bag_label.visible = not side.is_empty()
 	objective_panel.visible = not immersive
 	location_panel.visible = not immersive
 	dock.visible = not touch.active and not immersive
