@@ -510,7 +510,7 @@ func _coins(parent: Node, amount: int, size := 15) -> void:
 	_text(r, str(amount), size, Color("ffd84a"))
 
 ## A square item slot with its icon, count and a rarity edge.
-func _slot(parent: Node, id: String, amount: int, action: Callable) -> Button:
+func _slot(parent: Node, id: String, amount: int, action: Callable, right_action := Callable()) -> Button:
 	var b := Button.new()
 	var px:float=72.0 if mode=="bag" and hud.touch.active else 58.0
 	b.custom_minimum_size = Vector2(px, px)
@@ -523,8 +523,16 @@ func _slot(parent: Node, id: String, amount: int, action: Callable) -> Button:
 	b.add_theme_stylebox_override("focus", PixelUI.focus())
 	parent.add_child(b)
 	if id == "":
+		b.focus_mode = Control.FOCUS_NONE  # empty cells are not keyboard/pad stops
 		return b
 	b.tooltip_text = "%s x%d\n%s" % [Items.ITEMS[id].name, maxi(amount,1), Items.describe(id)]
+	if right_action.is_valid():
+		b.tooltip_text += "\nRight-click: use / equip at once"
+		b.gui_input.connect(func(event: InputEvent):
+			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+				right_action.call()
+				redraw.call_deferred()
+				b.accept_event())
 	var pic: TextureRect = hud.picture(Items.ITEMS[id].icon, px-10.0)
 	pic.position = Vector2(5, 4)
 	b.add_child(pic)
@@ -596,6 +604,16 @@ func bag_items() -> Array:
 func _cell(parent: Node, id: String, amount: int, ghost := "") -> void:
 	# Storybook and touch always inspect; mutations require the explicit action button.
 	var again: bool = id != "" and selected == id and hud.ui_skin != "storybook" and not hud.touch.active
+	# Right-click acts at once (classic MMORPG gesture), mirroring the
+	# detail button: worn weapon/armour still swaps by wearing another.
+	var can_act: bool = id != "" and hud.ui_skin != "storybook" and not hud.touch.active \
+		and ((worn(id) and not Items.ITEMS[id].slot in ["weapon", "armour"]) \
+		or (not worn(id) and Items.ITEMS[id].kind in ["gear", "use"]))
+	var right := Callable()
+	if can_act:
+		right = func():
+			selected = id
+			act(id)
 	var b := _slot(parent, id, amount, func():
 		if again:
 			act(id)
@@ -603,7 +621,7 @@ func _cell(parent: Node, id: String, amount: int, ghost := "") -> void:
 			selected = id
 			if mode == "bag" and hud.touch.active and not id.is_empty():
 				bag_section = "detail"
-				scroll_box.scroll_vertical = 0)
+				scroll_box.scroll_vertical = 0, right)
 	if id != "" and selected == id:
 		b.add_theme_stylebox_override("normal", PixelUI.slot("selected"))
 	if id == "" and ghost != "":
@@ -758,7 +776,7 @@ func _detail(side: VBoxContainer) -> void:
 		selected = ""
 	var now := Graphs.snapshot(game)
 	if selected == "":
-		_text(side, "Select an item to inspect.\nUse Equip or Use to confirm." if hud.ui_skin=="storybook" or hud.touch.active else "Tap an item to inspect it.\nTap it again to wear or drink it.", 13, Color("c8c0e0"))
+		_text(side, "Select an item to inspect.\nUse Equip or Use to confirm." if hud.ui_skin=="storybook" or hud.touch.active else "Click an item to inspect it.\nRight-click (or click again) to wear or drink it.", 13, Color("c8c0e0"))
 		Graphs.radar(side, hud.title_font, now, {}, 260.0, 190.0)
 		return
 	var it: Dictionary = Items.ITEMS[selected]
@@ -771,7 +789,8 @@ func _detail(side: VBoxContainer) -> void:
 	if it.kind == "gear" and not wearing and other != "":
 		_text(head, "vs", 12, Color("a8a0c4"))
 		_icon_in(head, Items.ITEMS[other].icon, 32).modulate.a = 0.75
-	var title := _text(head, it.name, 15, Items.RARITY[it.rarity])
+	var owned: int = Items.count(game.flags, id)
+	var title := _text(head, it.name if owned <= 1 else "%s  x%d" % [it.name, owned], 15, Items.RARITY[it.rarity])
 	title.custom_minimum_size.x = 150
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var about := _text(side, Items.describe(id), 14, Color("e0d8f4"))
@@ -814,9 +833,11 @@ func _detail(side: VBoxContainer) -> void:
 	elif it.kind == "gear":
 		_button(side, "Equip", func(): act(id), 240.0)
 	elif it.kind == "use":
-		_button(side, "Use", func(): act(id), 240.0)
+		_button(side, "Use (x%d left)" % owned, func(): act(id), 240.0)
 	else:
 		_text(side, "Used in crafting and quests.", 12, Color("a8a0c4"))
+	if it.kind in ["gear", "use"] and hud.ui_skin != "storybook" and not hud.touch.active:
+		_text(side, "Right-click a slot to use or equip at once.", 12, Color("a8a0c4"))
 	if it.kind == "gear":
 		Graphs.radar(side, hud.title_font, now, after, 260.0, 150.0)
 
