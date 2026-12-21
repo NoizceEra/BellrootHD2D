@@ -9,6 +9,7 @@ const Unit := preload("res://scripts/unit.gd")
 const WorldMoments := preload("res://scripts/world_moments.gd")
 const M24 := preload("res://scripts/m24_finale.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
+const QuestProgress := preload("res://scripts/quest_progress_line.gd")
 
 const REACH := 2.1
 ## Local walks use short hand-checked paths inside the gates. Fixed service NPCs
@@ -441,7 +442,15 @@ func on_kill(e: Node) -> void:
 		if d.get("sky", false) and not aloft:
 			continue
 		if d.kind == "kill" and (e.kind == d.target or (d.target == "discord" and e.is_discord())):
-			game.flags.quests[q].n = int(game.flags.quests[q].n) + 1
+			var n: int = int(game.flags.quests[q].n) + 1
+			game.flags.quests[q].n = n
+			var giver: String = Items.NPCS[d.giver].name if d.has("giver") and Items.NPCS.has(d.giver) else ""
+			var line: String = QuestProgress.line(d.name, n, int(d.count), giver)
+			if line != "":
+				game.say(line)
+				if n == int(d.count):
+					game.hud.toast(line)
+					game.sfx.play("quest")
 	var coins: int = maxi(1, int(e.xp * 0.25))
 	game.flags.coins += coins
 	game.float_text(e.global_position + Vector3(0, 1.4, 0), "+%d Chimes" % coins, Color("ffd84a"), 0.8)
