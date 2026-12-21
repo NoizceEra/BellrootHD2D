@@ -3,10 +3,20 @@ const {randomUUID}=require("node:crypto");
 const {items,recipes,compatible,signature,salvageYield}=require("./world_economy_catalog");
 const {bonusFor}=require("./world_provisions");
 const {ANCHOR}=require("./world_settlement_repository");
-const GATE={x:.6,z:1.8},FEN_WORKSHOP={x:-100,z:-121},TTL=90000;
+const GATE={x:.6,z:1.8},FEN_WORKSHOP={x:-100,z:-121},TTL=90000,TRADE_DECLINE_COOLDOWN_MS=30000;
 const CITY=require("./lebellia_collision.json").services;
 function createEconomyController({repository,everyone,send,clock=Date.now}){
  const economy=repository?.economy,trades=new Map(),byPeer=new Map();
+ const declineCooldowns=new Map(); // sorted account pair -> until; invite-decline anti-spam
+ const pairKey=(a,b)=>a<b?a+"\0"+b:b+"\0"+a;
+ // Privacy filter mirroring world_duel.js, both directions: either side
+ // muting/blocking the other (session peer id or durable account sets
+ // cached on the peer) or hiding presence makes the pair unavailable,
+ // with no signal about which rule fired and nothing sent to the target.
+ const filtered=(a,b)=>a.showPresence===false||b.showPresence===false||
+  !!a.muted?.has(b.id)||!!b.muted?.has(a.id)||
+  !!(a.accountId&&(b.blockedAccounts?.has(a.accountId)||b.mutedAccounts?.has(a.accountId)))||
+  !!(b.accountId&&(a.blockedAccounts?.has(b.accountId)||a.mutedAccounts?.has(b.accountId)));
  const identity=p=>({accountId:p.accountId,characterId:p.characterId});
  const usable=p=>p?.joined&&!p.homePhase&&p.economyEnabled&&p.accountId&&p.characterId&&p.progressionCharacterId===p.characterId&&!p.pendingCharacter&&!p.inst.dungeons.locked(p);
  const near=(a,b)=>Number.isFinite(a.x)&&Number.isFinite(a.z)&&Number.isFinite(b.x)&&Number.isFinite(b.z)&&Math.hypot(a.x-b.x,a.z-b.z)<=4;
@@ -29,7 +39,7 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
  const close=(t,notice)=>{trades.delete(t.id);for(const x of t.members){byPeer.delete(x.p.id);send(x.ws,{type:"trade_closed",notice})}};
  function current(t){return t.members.every(x=>everyone.get(x.ws)===x.p&&usable(x.p)&&same(x.p,x.identity))&&t.members[0].p.inst===t.members[1].p.inst&&near(t.members[0].p,t.members[1].p)}
  function broadcast(t){for(const x of t.members){const other=t.members.find(y=>y!==x);send(x.ws,{type:"trade_state",id:t.id,phase:t.phase,revision:t.revision,expires_ms:Math.max(0,t.expires-clock()),partner:other.p.name,can_accept:t.phase==="invite"&&t.members[1]===x,offer:x.offer,other_offer:other.offer,confirmed:x.confirmed,other_confirmed:other.confirmed})}}
- function update(){for(const t of trades.values())if(t.phase!=="settling"&&(t.expires<=clock()||!current(t)))close(t,"Trade expired or participant unavailable. No items reserved.")}
+ function update(){for(const [key,until]of declineCooldowns)if(until<=clock())declineCooldowns.delete(key);for(const t of trades.values())if(t.phase!=="settling"&&(t.expires<=clock()||!current(t)))close(t,"Trade expired or participant unavailable. No items reserved.")}
  function disconnect(p){const t=member(p);if(t&&t.phase!=="settling")close(t,"Trade cancelled.")}
  async function snapshot(ws,p,extraLearned=[]){
   const id=identity(p),epoch=p.selectionEpoch||0;
@@ -78,18 +88,31 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
    if(msg.type==="trade_open"){
     if(t)throw Error("economy_trade_busy");
     const other=[...everyone].find(([s,q])=>q!==p&&q.id===msg.target_id&&usable(q)&&q.inst===p.inst&&near(p,q));
-    if(!other||member(other[1])||other[1].accountId===p.accountId)throw Error("economy_trade_unavailable");
-    if(repository.social&&await repository.social.ready()&&(await repository.social.blockedAccounts(p.accountId)).has(other[1].accountId))throw Error("economy_trade_blocked");
-    if(member(p)||member(other[1])||everyone.get(ws)!==p||everyone.get(other[0])!==other[1]||!usable(p)||!usable(other[1])||p.inst!==other[1].inst||!near(p,other[1]))throw Error("economy_trade_unavailable");
+    // One generic refusal for unknown / busy / muted / blocked / hidden:
+    // probing reveals nothing and the target is never notified.
+    if(!other||member(other[1])||other[1].accountId===p.accountId||filtered(p,other[1]))throw Error("economy_trade_unavailable");
+    // A declined invite rests the pair (either direction) so decline
+    // cannot be answered with a fresh invite every few seconds.
+    if((declineCooldowns.get(pairKey(p.accountId,other[1].accountId))||0)>clock())throw Error("economy_trade_cooldown");
+    if(repository.social&&await repository.social.ready()&&(await repository.social.blockedAccounts(p.accountId)).has(other[1].accountId))throw Error("economy_trade_unavailable");
+    if(member(p)||member(other[1])||everyone.get(ws)!==p||everyone.get(other[0])!==other[1]||!usable(p)||!usable(other[1])||p.inst!==other[1].inst||!near(p,other[1])||filtered(p,other[1]))throw Error("economy_trade_unavailable");
     const make=(ws,p)=>({ws,p,identity:identity(p),offer:{coins:0,items:{}},confirmed:false});
     t={id:randomUUID(),members:[make(ws,p),make(...other)],phase:"invite",revision:0,expires:clock()+TTL};
     trades.set(t.id,t);for(const x of t.members)byPeer.set(x.p.id,t.id);broadcast(t);return true;
    }
    if(!t||msg.trade_id!==t.id||!current(t))throw Error("economy_trade_unavailable");
    if(t.phase==="settling")throw Error("economy_trade_busy");
-   if(msg.type==="trade_cancel"){close(t,"Trade cancelled.");return true}
+   if(msg.type==="trade_cancel"){
+    // Recipient cancelling a pending invite is a decline: rest the pair.
+    // The inviter withdrawing, or either side cancelling after accept,
+    // carries no cooldown.
+    if(t.phase==="invite"&&t.members[1].p===p)declineCooldowns.set(pairKey(t.members[0].identity.accountId,t.members[1].identity.accountId),clock()+TRADE_DECLINE_COOLDOWN_MS);
+    close(t,"Trade cancelled.");return true}
    if(msg.type==="trade_accept"){
     if(t.phase!=="invite"||t.members[1].p!==p)throw Error("economy_trade_unavailable");
+    // Re-validate privacy at accept: either side may have muted, blocked
+    // or hidden presence since the invite landed.
+    if(filtered(t.members[0].p,t.members[1].p)){close(t,"Trade cancelled.");throw Error("economy_trade_unavailable")}
     t.phase="offer";t.revision++;broadcast(t);return true;
    }
    if(t.phase!=="offer"||msg.revision!==t.revision)throw Error("economy_trade_stale");
@@ -111,4 +134,4 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
  }
  return {handle,update,disconnect,snapshot};
 }
-module.exports={createEconomyController};
+module.exports={createEconomyController,TRADE_DECLINE_COOLDOWN_MS};
