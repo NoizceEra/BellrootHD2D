@@ -21,6 +21,17 @@ extends RefCounted
 ## chime curtain, and the Amber Seedbank sprout nursery +
 ## winnowing tray stands. South/side walls only, counters, vats,
 ## barrels, millstone, beds, desks and greenhouse beds clear.
+## Batch 7 (2026-12-21) does the same for the Lebellia civic six
+## (4 bespoke each; b2 hugs SW/east walls and b3 flanks the entry
+## on the south wall, so both new props take the north-wall
+## flanks): the Court gains a calendar keeper peg counter + a
+## speaker's lectern bell, the Exchangehall a weighing scale +
+## seed packet spinner, the Foundry a tuning fork rack + rope
+## winch for bell work, the Conservatory petal planters + a seed
+## sorting table, the Embassyhall a banner stand + ward record
+## pigeonholes, and the Freighthall caravan queue rope posts + a
+## rope crate stack. North flanks only; record disc, host, rest/
+## chest/gather spots, civic furniture and b2/b3 pairs clear.
 ## Batch 6 (2026-12-21) does the same for the hinterland
 ## resident six (4 bespoke each; b3 pair already flanks the
 ## entry on the south wall, so no south-wall pattern): Alder
@@ -202,6 +213,30 @@ const PLAN := {
 	"tideglass_lodge": [
 		["willowmere_interiors", "marsh_tea_hearth", -5.15, 3.1, PI / 2.0, 0.72, Vector3(1.2, 1, 1.9)],
 		["willowmere_interiors", "heron_feather_screen", 5.15, 2.85, -PI / 2.0, 0.65, Vector3(0.9, 1, 2.0)],
+	],
+	"lebellia_court": [
+		["lebellia_charter", "calendar_keeper_peg_counter", -2.9, -3.85, 0.0, 0.85, Vector3(1.7, 1, 1.1)],
+		["lebellia_charter", "speakers_lectern_bell", 2.9, -3.85, 0.0, 0.85, Vector3(1.6, 1, 1.2)],
+	],
+	"lebellia_exchangehall": [
+		["chimecross_interiors_b2", "store_bramble_weighing_scale", -2.9, -3.85, 0.0, 0.85, Vector3(1.8, 1, 0.9)],
+		["chimecross_interiors_b2", "store_seed_packet_spinner", 2.9, -3.85, 0.0, 0.8, Vector3(1.8, 1, 1.3)],
+	],
+	"lebellia_foundry": [
+		["cloudgrove_interiors_b3", "cloudbell_tuning_fork_rack", -2.9, -3.85, 0.0, 0.8, Vector3(1.8, 1, 1.1)],
+		["cloudgrove_interiors_b3", "cloudbell_rope_winch", 2.9, -3.85, 0.0, 0.8, Vector3(1.8, 1, 1.2)],
+	],
+	"lebellia_conservatory": [
+		["hinterland_interiors", "clover_petal_planters", -2.9, -3.85, 0.0, 0.75, Vector3(1.9, 1, 1.0)],
+		["hinterland_interiors", "clover_seed_sorting_table", 2.9, -3.85, 0.0, 0.8, Vector3(1.9, 1, 1.3)],
+	],
+	"lebellia_embassyhall": [
+		["cloudgrove_interiors_b2", "guild_banner_stand", -2.9, -3.85, 0.0, 0.8, Vector3(1.9, 1, 1.0)],
+		["lebellia_archive", "ward_record_pigeonholes", 2.9, -3.85, 0.0, 0.75, Vector3(1.9, 1, 1.0)],
+	],
+	"lebellia_freighthall": [
+		["lebellia_charter", "queue_rope_posts_lantern", -2.9, -3.85, 0.0, 0.62, Vector3(1.9, 1, 0.9)],
+		["cloudgrove_wave2", "rope_crate_stack", 2.9, -3.85, 0.0, 0.95, Vector3(1.5, 1, 1.1)],
 	],
 }
 

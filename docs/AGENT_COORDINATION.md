@@ -1612,3 +1612,17 @@ Thin-room batch 7: Lebellia civic six (queued after batch 6 #560),
 by civic b2/b3, north flanks. Files: thin_room_interior_props,
 thin-room smoke/shot, coordination. Willowmere (assets b3),
 story wave 50, HUD #543 untouched.
+Placement 2026-12-21 result: thin-room batch 7 — Lebellia civic
+six (lebellia_court/exchangehall/foundry/conservatory/
+embassyhall/freighthall, 4 bespoke each) +2 second-instance
+area props each (12, no new bytes) on north-wall flanks
+(+-2.9, -3.85; south blocked by b2/b3). Court calendar peg
+counter + speaker's lectern bell, Exchange weighing scale +
+seed spinner, Foundry tuning fork rack + rope winch,
+Conservatory petal planters + seed sorting table, Embassy
+banner stand + ward pigeonholes, Freight queue rope posts +
+rope crate stack. Record/host/rest/chest/gather, civic
+furniture, b2/b3 pairs clear; streamed, +2 draws/room, no
+lights. Smoke thin_room 2144/0, selftest failures 0.
+Inside stays 83/83 uniquely dressed. Next interior slice:
+Cloudgrove trio aether/starweft/nimbus (4 bespoke each).

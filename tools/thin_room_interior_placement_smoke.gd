@@ -5,7 +5,8 @@ extends SceneTree
 ## reedwatch_house/amber_seedbank, batch 4 throne/dewdrift/
 ## cloudbell/driftglass/moonweave_reading/silverwind_herbarium,
 ## batch 5 the six lodges, batch 6 the hinterland resident
-## six, each gain +2 second-instance area props (66, no
+## six, batch 7 the Lebellia civic six, each gain +2
+## second-instance area props (78, no
 ## new kit). Footprints (manifest size, yaw, scale) inside the
 ## 12x9 room and clear of entry corridor, entry/rest/inspect/
 ## chest/gather spots, root exits, and smithy forge/anvil/table.
@@ -34,14 +35,14 @@ func check(ok: bool, label: String) -> void:
 
 func _initialize() -> void:
 	var sizes := {}
-	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_interiors", "wardrobe", "willowmere_interiors", "willowmere_interiors_b2", "cloudgrove_wave2", "cloudgrove_academy_interiors_b4", "hinterland_interiors_b3", "chimecross_interiors_b2", "willowmere_interiors"]:
+	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_interiors", "wardrobe", "willowmere_interiors", "willowmere_interiors_b2", "cloudgrove_wave2", "cloudgrove_academy_interiors_b4", "hinterland_interiors_b3", "chimecross_interiors_b2", "lebellia_charter", "lebellia_archive"]:
 		var f := FileAccess.open("res://art/models/%s/MANIFEST.json" % kit, FileAccess.READ)
 		check(f != null, kit + " manifest readable")
 		if f == null:
 			continue
 		for p in JSON.parse_string(f.get_as_text()).get("props", []):
 			sizes[kit + "/" + p.id] = Vector2(p.size_m[0], p.size_m[2])
-	check(Props.PLAN.size() == 33, "plan covers 33 thin rooms (%d)" % Props.PLAN.size())
+	check(Props.PLAN.size() == 39, "plan covers 39 thin rooms (%d)" % Props.PLAN.size())
 	var total := 0
 	for room in Props.PLAN:
 		check(Rooms.LIST.has(room), room + " is a real room")
@@ -50,7 +51,7 @@ func _initialize() -> void:
 			total += 1
 			_check_row(room, row, sizes)
 		_check_build(room)
-	check(total == 66, "66 second-instance props (%d)" % total)
+	check(total == 78, "78 second-instance props (%d)" % total)
 	print("thin room interior placement smoke: %d checks, failures: %d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -125,6 +126,12 @@ func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
 		"moonreed_hut": [Vector2(-5.15, 0.3), Vector2(5.05, 0.5), Vector2(-3.25, 3.55), Vector2(3.25, 3.55), Vector2(-3.9, -1.8), Vector2(3.9, -1.8), Vector2(-3.55, 2.65), Vector2(3, 2.15)],
 		"shellsong_vault": [Vector2(-2.7, -3.6), Vector2(5.05, 2.9), Vector2(-3.25, 3.55), Vector2(3.25, 3.55), Vector2(3, -3), Vector2(-4.5, 1.2), Vector2(-3.55, 2.65), Vector2(0, -2.1)],
 		"tideglass_lodge": [Vector2(-5.15, 0.9), Vector2(5.05, 0.2), Vector2(-3.25, 3.55), Vector2(3.25, 3.55), Vector2(-3.55, 2.65), Vector2(3, 2.15), Vector2(-4.6, -3.0), Vector2(2.8, -1.2)],
+		"lebellia_court": [Vector2(-5.1, 3.15), Vector2(5.1, 1.7), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-3.6, -2.8), Vector2(3.6, -2.8), Vector2(-3.6, -0.9), Vector2(3.6, -0.9)],
+		"lebellia_exchangehall": [Vector2(-5.1, 3.15), Vector2(5.1, 3.15), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-3.7, -1.9), Vector2(3.7, -1.9), Vector2(-4.5, 0.1), Vector2(4.5, 0.1)],
+		"lebellia_foundry": [Vector2(-5.1, 3.15), Vector2(5.1, 1.7), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-3.7, -2.8), Vector2(3.7, -1.8)],
+		"lebellia_conservatory": [Vector2(-5.1, 3.15), Vector2(5.1, 3.15), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-4.6, -2.8), Vector2(4.6, -2.8), Vector2(-4.6, -0.9), Vector2(4.6, -0.9)],
+		"lebellia_embassyhall": [Vector2(-5.1, 3.15), Vector2(5.1, 1.7), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-3.7, -1.9), Vector2(3.7, -1.9)],
+		"lebellia_freighthall": [Vector2(-5.1, 3.15), Vector2(5.1, 3.15), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-3.7, -1.9), Vector2(3.7, -1.9), Vector2(-4.5, -0.3), Vector2(4.5, -0.3)],
 	}
 	if room.begins_with("lodge_"):
 		for fixed in [Vector2(-4.9, -3.0), Vector2(0, -2.22), Vector2(0, -3.2), Vector2(2.6, 1.2), Vector2(-3.5, 3.55), Vector2(3.5, 3.55)]:
