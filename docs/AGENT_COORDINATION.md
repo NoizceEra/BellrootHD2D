@@ -3073,3 +3073,15 @@ Census frustum village 289326->282704, Lite 227114->
 245/75892 vs ceilings 243/74322 (was 81550, known-red
 QA-owned, not raised). Next QA: fogwood Lite prim diet;
 lite-join still owns village cells.
+## Story claim 2026-12-21 (ember/story-wave62-opensky40-hinterland20-20261221)
+Wave 62: open-sky fortieth asks (+1 plains wrapping past
+own door / +3 windgrass home-side next offset, 351->360,
+none repeats thirty-ninth door, targets once) + hinterland
+twentieth asks (171->180, third visits to twelfth-ask
+doors, chain-gated on each giver's nineteenth from
+wave 60), journal/chain 1309->1327. Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave62 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
