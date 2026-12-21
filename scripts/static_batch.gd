@@ -881,7 +881,15 @@ const ABSORB_MAX_GROWTH := 6.0
 
 static func join_kit_landmarks(parent: Node, first := 0,
 		named_scenic := false, range_end := 58.0,
-		range_margin := -1.0) -> int:
+		range_margin := -1.0, lite := false) -> int:
+	# QA 2026-12-21 Lite join cells: prims bind in Lite, draws on
+	# desktop. Lite keeps desktop cells/clusters
+	# (draw ceilings are at actual) but drops absorb and stamps join_spread (max XZ distance
+	# centre->piece) so _lite_clamp can spread-compensate the range:
+	# a joined cell's origin otherwise pulls far pieces ~11 m past
+	# the 52 m Lite cap (orchard prims 161582 vs 143532 ceiling).
+	var landmark_cell := LANDMARK_CELL
+	var cluster_radius := ARRAYMESH_CLUSTER_RADIUS
 	var groups := {}
 	var shadow_groups := {}
 	var prints := {}
@@ -1008,11 +1016,11 @@ static func join_kit_landmarks(parent: Node, first := 0,
 				groups[key].pieces[piece.get_instance_id()] = piece
 			elif piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
 					and not named_scenic and range_margin < 0.0:
-				var cell := Vector2i(floori(place.origin.x / LANDMARK_CELL),
-					floori(place.origin.z / LANDMARK_CELL))
+				var cell := Vector2i(floori(place.origin.x / landmark_cell),
+					floori(place.origin.z / landmark_cell))
 				var key := [cell, print_key]
 				if not groups.has(key):
-					groups[key] = {"cell": cell, "cell_size": LANDMARK_CELL,
+					groups[key] = {"cell": cell, "cell_size": landmark_cell,
 						"material": material, "print_key": print_key,
 						"cast_shadow": piece.cast_shadow,
 						"entries": [], "pieces": {}}
@@ -1053,7 +1061,7 @@ static func join_kit_landmarks(parent: Node, first := 0,
 					continue
 				var at: Vector3 = pool.places[piece.get_instance_id()]
 				if Vector2(at.x - seed_at.x, at.z - seed_at.z).length() \
-						<= ARRAYMESH_CLUSTER_RADIUS:
+						<= cluster_radius:
 					members.append(piece)
 					assigned[piece.get_instance_id()] = true
 			var centre := Vector3.ZERO
@@ -1097,6 +1105,25 @@ static func join_kit_landmarks(parent: Node, first := 0,
 			var cell_size: float = group.cell_size
 			centre = Vector3((cell.x + 0.5) * cell_size, 0.0,
 				(cell.y + 0.5) * cell_size)
+		var spread := 0.0
+		if lite:
+			# Origin at the member centroid (not grid centre) so the
+			# range test tracks the actual pieces; spread records how
+			# far the farthest piece sits from that origin.
+			var seen := {}
+			var sum := Vector3.ZERO
+			for entry: Array in group.entries:
+				var pid: int = (entry[0] as MeshInstance3D).get_instance_id()
+				if seen.has(pid):
+					continue
+				seen[pid] = true
+				sum += (entry[2] as Transform3D).origin
+			centre = sum / seen.size()
+			centre.y = 0.0
+			for entry: Array in group.entries:
+				var at: Vector3 = (entry[2] as Transform3D).origin
+				spread = maxf(spread,
+					Vector2(at.x - centre.x, at.z - centre.z).length())
 		var acc := _empty_join_acc()
 		var members := 0
 		for entry: Array in group.entries:
@@ -1114,6 +1141,8 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		cell_node.position = centre
 		cell_node.set_meta("kit_landmark_cell", members)
 		cell_node.set_meta("arraymesh_cell", members)
+		if lite:
+			cell_node.set_meta("join_spread", spread)
 		parent.add_child(cell_node)
 		baked_cells.append({"node": cell_node, "centre": centre,
 			"aabb": Transform3D(Basis.IDENTITY, centre) * mesh.get_aabb(),
@@ -1134,6 +1163,8 @@ static func join_kit_landmarks(parent: Node, first := 0,
 			cell_buckets[bucket] = []
 		cell_buckets[bucket].append(ci)
 	for piece in pieces:
+		if lite:
+			break  # absorb saves draws, costs prims; Lite binds prims
 		var pid := piece.get_instance_id()
 		if baked.has(pid) or piece_entries[pid].size() != 1 \
 				or piece.cast_shadow \

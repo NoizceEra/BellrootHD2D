@@ -3182,3 +3182,28 @@ canopy 7/0, selftest 660/0/0 SCRIPT ERROR. draw_call_cull
 (pre-existing, QA-owned). Inside 83/83, Placed 100%.
 Next placement: interiors alternate — thin PLAN2 lodges
 amber/glass/ember/star/root + reeve second pass.
+
+## QA claim 2026-12-21 (ember/qa-lite-join-cells-20261221)
+Lite join-cell prim fix (queued #606): orchard Lite prims
+161582 vs 143532 ceiling, fogwood 81550 vs 74322 known-red —
+joined-cell origins pull far pieces inside the 46+6 Lite range.
+Spread-compensate joined cells + flora patches in Lite,
+tighten ceilings to actual, never raise. Files:
+scripts/static_batch.gd, scripts/main.gd, scripts/world_stream.gd,
+join/lite smokes, ledger, coordination.
+QA result: Lite spread compensation landed (recovered local
+commits, rebased onto #639, re-measured) — join lite mode
+(absorb off, centroid origin, join_spread meta), _lite_clamp
+compensates <=12m spread end 46-spread margin 4, flora
+patches 46-min(spread,14) margin 4. Margin is hysteresis
+not fade; end-margin is effective range (margin 6 fogwood
+67066 prims, 2: 74386 over ceiling, 4: 71346 chosen,
+pop-in 42-spread). Lite --shot: orchard 266/96573, roots
+249/106605, fogwood 240/71346 (known-red cleared), village
+230/252020; ceilings tightened actual (+306 prims).
+Desktop unchanged, re-measured 367/271965, 314/307824,
+291/130236, 284/377452 (draw +2 drift kept, prim ceilings
+tightened orchard/roots). Named-scenic/streamed joins get
+no spread comp (audit gap, next QA candidate). Next QA:
+village prims (desktop 377452/350k, Lite 252020/180k);
+cap-strip scatter cones.
