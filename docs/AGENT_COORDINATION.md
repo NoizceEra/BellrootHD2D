@@ -3821,3 +3821,15 @@ outdoors. Ledger (merged after b12 #668): kit GLBs 1145->1157, total
 39226->39090B / 775->772 tris. Next interior slice:
 remaining 7-tier pair (netmender/reedwatch_house/
 smithy/throne).
+
+## Story claim 2026-12-21 (ember/story-wave65-opensky43-core21-20261221)
+Wave 65: open-sky forty-third asks (+1 plains wrapping past
+own door / +2 windgrass home-side next offset, 378->387,
+none repeats forty-second door, targets once) +
+core/keepers twenty-first asks (Items quests 270->278,
+chain-gated on each giver's twentieth from wave 63),
+journal/chain 1354->1363. Files:
+scripts/ch5_open_sky_neighbours.gd, scripts/items.gd,
+scripts/tests.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave65 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
