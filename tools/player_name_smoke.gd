@@ -50,5 +50,18 @@ func _initialize() -> void:
 	check(game.contains('hud.add_line("Progress saved")'), "checkpoint notice in log")
 	check(game.contains("last_save_notice_msec"), "save notice throttled")
 	check(hud.contains("game.save_game(true)"), "manual save skips log notice")
+	# Onboarding leftovers (wave 38): pre-talk calms count, Wren's call
+	# waits behind menus and re-arms on Continue, Enter in the name box
+	# advances, a failed first save warns instead of vanishing.
+	check(not game.contains("elif flags.talked and e.kind"), "pre-talk calms count toward 4")
+	check(game.contains("flags.kills = mini(flags.kills + 1, 4)"), "calm count capped at goal")
+	check(game.contains("wren_call_left = WREN_CALL_AFTER if not flags.talked"), "wren call re-armed on load")
+	check(game.contains("hud.blocking() or hud.windows.visible"), "wren call waits behind menus")
+	check(hud.contains("name_entry.text_submitted.connect"), "name entry Enter wired")
+	check(hud.contains("Now choose your calling below."), "name Enter advances to callings")
+	check(hud.contains("func _start_new_journey(id: String)"), "one new-journey start path")
+	check(hud.contains("if not game.save_game():"), "first-save failure checked")
+	check(hud.contains("Saving failed. Use pause-menu Save game"), "first-save failure warns player")
+	check(not hud.contains("\n\t\tgame.save_game()\n"), "no bare ignored save in hud")
 	print("player_name_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
