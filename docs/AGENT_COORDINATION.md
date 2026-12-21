@@ -2964,3 +2964,13 @@ drift +2 orchard-lite/roots/fogwood, ceilings not raised.
 Vertex 523/0 exact tri locks. Next QA: village joined-cell
 kit-landmark tri diet (four_bells/market/wren/picture_book
 avg ~1200-1400) + fogwood Lite prims; lite-join owns cells.
+## Story claim 2026-12-21 10:11 MST (ember/story-wave61-opensky39-core19-20261221)
+Wave 61: open-sky thirty-ninth asks (+3 plains/+2 windgrass
+home-side next offset, 342->351, none repeats thirty-eighth
+door, targets once) + core/keepers nineteenth asks (Items
+quests 254->262, chain-gated on each giver's eighteenth from
+wave 59), journal/chain 1300->1309. Files:
+scripts/ch5_open_sky_neighbours.gd, scripts/items.gd,
+scripts/tests.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave61 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
