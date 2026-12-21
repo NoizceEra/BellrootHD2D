@@ -1,0 +1,259 @@
+{
+  "kit": "cloudgrove_interiors_b5",
+  "generator": "tools/build_cloudgrove_interiors_b5.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "aether_gust_threading_wheel",
+      "tris": 542,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        2.069,
+        2.126,
+        1.427
+      ],
+      "aabb_min_godot": [
+        -1.069,
+        -0.001,
+        -0.5
+      ],
+      "bytes": 26776,
+      "description": "Gust-thread threading wheel with spools over a sailwright bench (aether_windhouse)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "aether_spar_bending_jig",
+      "tris": 458,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        2.08,
+        1.853,
+        1.419
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        0.0,
+        -0.5
+      ],
+      "bytes": 22168,
+      "description": "Spar bent in a clamped jig with spare spars and shavings (aether_windhouse)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "starweft_moonphase_dial_stand",
+      "tris": 578,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        1.95,
+        2.168,
+        1.419
+      ],
+      "aabb_min_godot": [
+        -0.975,
+        0.0,
+        -0.5
+      ],
+      "bytes": 33436,
+      "description": "Moonphase dial with blank observation log and crank (starweft_lens)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "starweft_prism_spectroscope_bench",
+      "tris": 332,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        2.069,
+        1.521,
+        1.419
+      ],
+      "aabb_min_godot": [
+        -1.0,
+        -0.001,
+        -0.5
+      ],
+      "bytes": 17208,
+      "description": "Prism spectroscope splitting a beam onto a blank screen (starweft_lens)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "nimbus_altitude_barometer_post",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        1.688,
+        2.08,
+        1.329
+      ],
+      "aabb_min_godot": [
+        -0.918,
+        0.0,
+        -0.45
+      ],
+      "bytes": 19240,
+      "description": "Altitude barometer post with gauges, plumb bob and chart crate (nimbus_camp)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "nimbus_waypoint_pennant_rack",
+      "tris": 552,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.3
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.37
+      ],
+      "bytes": 26636,
+      "description": "Waypoint pennant rack over chart tubes (nimbus_camp)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "perch_traveler_cloak_peg_rail",
+      "tris": 440,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        2.135,
+        2.031,
+        1.195
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 24364,
+      "description": "Traveler cloak peg rail with scarves, hat and boots (perch)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "perch_night_sky_tea_trolley",
+      "tris": 634,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        2.082,
+        1.624,
+        1.571
+      ],
+      "aabb_min_godot": [
+        -1.041,
+        -0.025,
+        -0.599
+      ],
+      "bytes": 31724,
+      "description": "Night-sky tea trolley with kettle, cups, cake dome and star lantern (perch)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "kitefen_wind_knot_tying_frame",
+      "tris": 628,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        2.11,
+        2.031,
+        1.228
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.316
+      ],
+      "bytes": 34852,
+      "description": "Wind-knot tying frame with knotted kite tails and cord spool (kitefen)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "kitefen_pigment_paint_pot_shelf",
+      "tris": 604,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        2.11,
+        1.982,
+        1.259
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.014,
+        -0.38
+      ],
+      "bytes": 28792,
+      "description": "Pigment paint-pot shelf under painted kite diamonds (kitefen)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "zephyr_orbital_orrery_table",
+      "tris": 488,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        1.873,
+        1.61,
+        1.841
+      ],
+      "aabb_min_godot": [
+        -0.808,
+        0.0,
+        -0.85
+      ],
+      "bytes": 25548,
+      "description": "Orbital orrery table with sun, arms and planets (zephyr)",
+      "kit": "cloudgrove_interiors_b5"
+    },
+    {
+      "id": "zephyr_meteor_sample_cabinet",
+      "tris": 608,
+      "meshes": 1,
+      "materials": [
+        "CloudgroveB5Vertex"
+      ],
+      "size_m": [
+        2.124,
+        2.031,
+        1.324
+      ],
+      "aabb_min_godot": [
+        -1.055,
+        -0.013,
+        -0.405
+      ],
+      "bytes": 36448,
+      "description": "Meteor sample cabinet with domed rocks and blank labels (zephyr)",
+      "kit": "cloudgrove_interiors_b5"
+    }
+  ]
+}
