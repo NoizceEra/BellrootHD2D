@@ -19,6 +19,17 @@
 // whisper mute/block. Anti-spam reuses the shared chat cooldown
 // (peer.lastChatAt) and per-recipient duplicate suppression.
 //
+// Mail reports (mail_report {id,reason}): the recipient reports a
+// letter in their OWN inbox, so an offline sender is reportable —
+// chat_report alone resolves only online peers. The server resolves
+// the sender account from the stored letter (in-memory `sender`, or
+// the durable row's sender, both server-internal) and captures the
+// letter text itself as the report context; the client sends only
+// the letter id + reason, never text. Filing shares the chat report
+// store/dedupe/rate cap via fileReport, and one generic
+// invalid_report covers unknown id, bad reason and self-mail alike,
+// so probing reveals nothing. The sender is never notified.
+//
 // Guild presence: roster online/offline + last-seen (in-memory, since
 // server start; null when never seen this run) and a login/logout
 // broadcast to online guildmates only. A member who turned show_presence
@@ -28,6 +39,7 @@
 // matching guild chat delivery. Account ids never leave the server.
 const {randomUUID}=require("node:crypto");
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
+const {fileReport,reportIdentity,REPORT_REASONS}=require("./world_social");
 const MAX_INBOX=20,MAX_BODY=280,EXPIRY_MS=14*86400000,COOLDOWN_MS=1800;
 // One sender may hold at most this many UNREAD letters in a recipient's
 // inbox, so a single account cannot fill all MAX_INBOX slots (~36s at
@@ -54,7 +66,7 @@ function sanitizeMail(input){
 // the store (or with the schema unapplied) gets in-memory mail exactly
 // as before; a store that errors after probing ready propagates, so the
 // sender gets social_storage_unavailable instead of a false mail_sent.
-function createMailPresence({send,everyone,clock=Date.now,directory=null}){
+function createMailPresence({send,everyone,clock=Date.now,directory=null,reportStore=null}){
  const inboxes=new Map(); // accountId -> [{id,from_handle,text,at,read}]
  const lastSeen=new Map(); // accountId -> ms timestamp of last logout
  const onlineEntry=accountId=>[...everyone].find(([,p])=>p.joined&&p.characterId&&p.accountId===accountId)||null;
@@ -133,7 +145,7 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
   await broadcastPresence(peer,false);
  }
  async function handle(ws,peer,msg){
-  if(!["mail_send","mail_list","mail_read","mail_delete","guild_presence"].includes(msg.type))return false;
+  if(!["mail_send","mail_list","mail_read","mail_delete","mail_report","guild_presence"].includes(msg.type))return false;
   const error=code=>send(ws,{type:"error",code});
   if(!directory||typeof directory.mailTarget!=="function"){error("mail_unavailable");return true}
   const now=clock();
@@ -148,6 +160,33 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null}){
    send(ws,{type:"mail_list",unread:box.filter(m=>!m.read).length,
     letters:box.map(m=>({id:m.id,from:m.from_handle,at:m.at,read:m.read,
     preview:m.text.length>60?m.text.slice(0,57)+"…":m.text}))});
+   return true;
+  }
+  if(msg.type==="mail_report"){
+   if(!reportStore||typeof msg.id!=="string"||!UUID.test(msg.id)||!REPORT_REASONS.has(msg.reason)){
+    error("invalid_report");return true}
+   const box=await loadBox(peer.accountId,now);
+   const letter=box.find(m=>m.id===msg.id);
+   // Only a letter actually in the reporter's inbox, from someone
+   // else, is reportable; the sender account comes from the stored
+   // letter, never from the client.
+   if(!letter||!letter.sender||letter.sender===peer.accountId){error("invalid_report");return true}
+   const sourceKey=reportIdentity(peer);
+   // Prefer the online peer's identity key when the sender is online,
+   // so a mail report dedupes against a chat report of the same
+   // person (acct_ peer ids differ from the raw account key).
+   const onlineSender=onlineEntry(letter.sender);
+   const targetKey=onlineSender?reportIdentity(onlineSender[1]):"acct:"+letter.sender;
+   if(targetKey===sourceKey){error("invalid_report");return true}
+   const filed=fileReport(reportStore,{sourceKey,targetKey,targetAccount:letter.sender,mailId:letter.id},now,()=>({
+    source_id:peer.id,source_key:sourceKey,source_name:peer.name,source_account:peer.accountId||null,
+    source_region:typeof peer.inst?.map==="string"?peer.inst.map:null,
+    target_id:onlineSender?onlineSender[1].id:null,target_key:targetKey,
+    target_name:letter.from_handle,target_account:letter.sender,
+    target_region:null,nearby:false,reason:msg.reason,at:now,channel:"mail",mail_id:letter.id,
+    recent_lines:[{channel:"mail",text:letter.text,at:letter.at}]}));
+   if(filed==="rate_limited"){error("report_rate_limited");return true}
+   send(ws,{type:"mail_report_ack",id:msg.id});
    return true;
   }
   if(msg.type==="mail_read"||msg.type==="mail_delete"){
