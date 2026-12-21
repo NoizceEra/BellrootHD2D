@@ -845,7 +845,7 @@ func _build_overlays() -> void:
 	var help_row := HBoxContainer.new()
 	help_row.add_theme_constant_override("separation", 28)
 	help_panel.add_child(help_row)
-	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target\nClick / tap a player    invite, whisper, inspect, trade\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nClick the minimap for the map; click the quest notes for the journal.\nH    controls (this panel)\nEsc    close / pause (rename your frog and save live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nClick / tap a player    invite, whisper, inspect, trade\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nClick the minimap for the map; click the quest notes for the journal.\nH    controls (this panel)\nEsc    close / pause (rename your frog and save live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
 	help_pad.visible = false
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
@@ -1624,6 +1624,9 @@ func escape() -> void:
 		dialog_panel.visible = false
 		help_panel.visible = false
 		_show_map(false)
+	elif game.target != null and not pause_menu.visible:
+		# Wave 43: Esc drops the current target before it opens pause.
+		game.target = null
 	else:
 		set_paused(not pause_menu.visible)
 
