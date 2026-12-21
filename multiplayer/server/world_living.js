@@ -47,7 +47,16 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
   const enc=createWorldEncounter({peers:enemyPeers,clock,tacticCooldowns,chorlingCooldowns,config:{id,name,art,map,home:safe(x,z),hp,...BEHAVIOURS[id]},
    send:(ws,m)=>send(ws,{...m,type:"living_"+m.type,enemy_id:id}),
    onDefeat:async(cs,rev,enemyId,defeat)=>{
-    const bucket=Math.floor(clock()/GATHER_MS),payouts=[],reward=BEHAVIOURS[id].reward||{xp:12,coins:2,item:"root_fibre"};
+    const payouts=[],reward=BEHAVIOURS[id].reward||{xp:12,coins:2,item:"root_fibre"};
+    // Receipt key is the defeat event, not a wall-clock minute: mobs
+    // respawn in 25s, so a minute bucket silently deduped a legit
+    // re-kill (0 XP/loot, party share included) while kills straddling
+    // a minute boundary paid twice. Revision+defeat time is stable for
+    // a replayed onDefeat (still dedupes in awardLiving) and unique
+    // across restarts, where the revision counter resets but the
+    // durable receipt does not. Gather keeps its minute bucket: that
+    // cooldown is intentional and signalled (living_already_gathered).
+    const defeatKey=rev+":"+(defeat&&Number.isFinite(defeat.at)?defeat.at:0);
     // Proximity + recency gate (owner mandate 2026-12-18, same rule as
     // awardDefeat): snapshot positions synchronously; only recent nearby
     // contributors collect, and their nearby party members (max 4) share.
@@ -63,7 +72,7 @@ function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},l
     for(const [ws,p]of enemyPeers){
      const s=snap.get(ws);
      if(!eligible.has(ws)&&!(s.partyId&&anchors.has(s.partyId)&&active(p)&&nearDefeat(s.x,s.z,defeat)))continue;
-     payouts.push(onReward(ws,p,{source:id,key:"mob:"+map+":"+id+":"+bucket,xp:reward.xp,coins:reward.coins,item:reward.item,quest:reward.quest}));
+     payouts.push(onReward(ws,p,{source:id,key:"mob:"+map+":"+id+":"+defeatKey,xp:reward.xp,coins:reward.coins,item:reward.item,quest:reward.quest}));
     }
     await Promise.allSettled(payouts);
    }});

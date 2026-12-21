@@ -2345,3 +2345,13 @@ Living-mob re-kill payout: receipt key was wall-clock minute bucket
 included. Key by defeat revision+time instead; replay still dedupes.
 Files: multiplayer/server/world_living.js, server tests,
 coordination. Assets #593/story/placement/QA untouched.
+MP result: living-mob re-kill pays again — receipt key is now the
+defeat event (revision+defeat time) instead of the wall-clock minute
+bucket that silently deduped re-kills after the 25s respawn (0 XP/
+loot, party share included; boundary-straddling kills paid twice).
+Replayed defeat still dedupes; gather minute bucket untouched
+(intentional, signalled). New test world_living_mob_rekill 1/1
+(fails pre-fix), server 486/0/2skip. Multi ~78% merged-not-live.
+Next MP: title/away nameplate AOI gate (instance-wide broadcast
+today, audit 2026-12-21) or durable report evidence; two-browser/
+schemas 012-015 prod still owed.
