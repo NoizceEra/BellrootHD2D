@@ -85,6 +85,7 @@ jobs:
           run_case shop-buyback shop_buyback_smoke.gd
           run_case unstuck unstuck_smoke.gd
           run_case auto-run auto_run_smoke.gd
+          run_case map-pin map_pin_smoke.gd
           run_case party-minimap party_minimap_smoke.gd
           {
             echo "## Proof-run evidence ($GITHUB_SHA)"
