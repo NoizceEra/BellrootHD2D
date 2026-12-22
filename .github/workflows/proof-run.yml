@@ -44,6 +44,7 @@ jobs:
       - name: Execute proof-run matrix
         shell: bash
         run: |
+          set +e
           GODOT=/tmp/godot/Godot_v4.7.2-stable_linux.x86_64
           QA="--qa-underroot-charter --qa-underroot-routes --qa-great-plains"
           mkdir -p build/proof-run
