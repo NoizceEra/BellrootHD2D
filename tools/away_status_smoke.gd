@@ -58,13 +58,13 @@ func _run() -> void:
 		world._receive({"type": "error", "code": code})
 		_check(not world.chat_ui.lines.any(func(l): return l.contains(code)), "no raw %s shown" % code)
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Use /away note")), "invalid_away notice")
-	# Wave 90: Away/Back toggle beside Chat. Hidden until the world
-	# layer refreshes with away_status_v1 on; tap sends bare /away
+	# Wave 90: Away/Back toggle beside Chat. Shown by the refresh
+	# chain / ack once away_status_v1 is on; tap sends bare /away
 	# silently; the ack (not the tap) flips the label to Back; tap
 	# again sends /back; hiding follows the capability flag.
 	var ui = world.chat_ui
 	_check(not world.self_away, "back ack cleared self away state")
-	_check(not ui.away_button.visible, "away button hidden before refresh")
+	_check(ui.away_button.visible, "away ack refresh already showed the button")
 	world._refresh_away_button()
 	_check(ui.away_button.visible and ui.away_button.text == "Away", "away button shows Away on away_status_v1")
 	var tap_before: int = ui.lines.size()
