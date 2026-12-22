@@ -15,33 +15,35 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #699 as of 2026-12-21 20:46 MST retro
-  (audit window #689-#697; #696/#699/wave55 landed mid-retro)
+- Main through #710 c816fefd as of 2026-12-21 22:46 MST retro
+  (audit window #700-#710 since retro #701)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  62/124 (#696), colour 0, smoke files 685 (floor 685=actual,
-  lanes self-ratcheted), kit 1169 GLBs avg maxima 38921B/769
-  tris, total GLBs 1779. Room props joined 578/83 surfaces
-  (#654, draws -(props-1) in occupied room). Journal 1435
-  (story wave70 #699; wave69 direct-to-main 2852c7e3).
-  Perf: village desktop 288 draws/232039 prims (under 350k,
-  #694 district MultiMesh split), Lite village 227/160049
-  (under 180k); orchard 367/228245 (#692). Desktop draw
-  ceilings still BREACHED orchard 367 vs 365, roots/fogwood
-  as #688 = known-red, QA owns, never raise. ren08/ren10
-  (#671) recheck CLAIMED (ember/qa-ren08-ren10-recheck
-  worktree), result owed. Guidance known-red CLEARED #697.
-  Board (QA denominator #580): Overall ~89/120 (mean of 5
-  rows excl. Multi), Assets ~102, Placed 100, Story ~72
-  provisional (recount still owed; journal 1435), Inside 100,
-  Perf/QA 72 (recount #694 strict, was 64). Multi ~80% est
-  merged-not-live basis #670 (#690 party roster merged;
-  [deploy] tag != live-verified; Render/schemas 012-015 +
-  two-browser owed = known-red, MP owns).
-  Open claims: assets b14, MP player-menu,
-  QA ren08/ren10 recheck.
+  73/146 COMPLETE (#703), colour 0, smoke files 687 (floor
+  687=actual, lanes self-ratcheted), kit 1169 GLBs avg maxima
+  38921B/769 tris, total GLBs 1779 (b14 unmerged). Journal
+  1444 (story wave71 #705). Selftest 668/0 (#705/#709).
+  Perf: desktop draw ceilings CLEARED never raised (#708
+  trapezoid caster gate: orchard 352/365, roots 311/312,
+  fogwood 284/289, village 287 draws/231967 prims).
+  ren08/ren10 CLEARED #702. NEW known-red QA owns: Lite prim
+  ceilings breached at HEAD pre-#708 (orchard 69185 vs 63249,
+  roots 78553 vs 72805), claim ember/qa-lite-prim-diet pushed.
+  Board (QA denominator #580, canonical): Overall ~91/120
+  (mean of 5 rows excl. Multi), Assets ~102, Placed 100,
+  Story ~72 provisional (recount still owed; journal 1444),
+  Inside 100, Perf/QA 80 (#708; 72->76 step unrecorded, see
+  checklist 31). Multi ~81% est merged-not-live basis #709
+  (player-menu report #707 + mute/block #709; [deploy] tag
+  != live-verified; Render Dec 18/schemas 012-015 +
+  two-browser owed = known-red, MP owns). Lane boards quoting
+  Overall 94/Assets 113/Story 86/Perf 89/Multi 92 are
+  UNBASED — do not quote; this snapshot is canonical.
+  Open claims (branches, no PR yet): assets b14 (ahead 6/
+  behind 4, watch 90-min rule), story wave72, placement
+  capital-roots join, MP social target_id, QA Lite prim diet.
   20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
@@ -4641,3 +4643,34 @@ Client-only otherwise; no server packet change. Multi ~81%
 merged-not-live (no deploy; Render Dec 18 build, schemas 012-015
 + two-browser still owed). Next: two-browser post-deploy;
 server target_id for social block/ignore (duplicate-name exactness).
+
+## Retro claim 2026-12-21 22:46 MST (ember/retro-20261221-2246)
+Audit window #700-#710 since retro #701 (10 merges incl.
+#700 squash add86321 subject missing PR#): duplicates 0,
+direct-to-main 0, blocked 0, flakes 1 shared-HOME (#707,
+isolated clean). Files: coordination snapshot/checklist only;
+smoke floor already 687=actual, no ledger change. Open claims
+b14/wave72/capital-roots/MP target_id/QA Lite-diet untouched.
+Retro result: snapshot refreshed to #710 c816fefd; PLAN2
+73/73 complete (#703), ren08/ren10 cleared (#702), desktop
+draw ceilings cleared never raised (#708), journal 1444
+(#705), Multi ~81 basis #709. Board canonical Overall ~91
+(Assets 102/Placed 100/Story ~72 prov/Inside 100/Perf-QA 80);
+unbased lane board 94/113/86/89/92 retired, not a regression.
+Checklist:
+31. % moves cite denominator delta in the coordination result
+    (Perf 72->76 unrecorded before #708 76->80; lane board
+    drifted to 94/113/86/89/92 vs snapshot basis). No basis =
+    label unbased, never quote as board.
+32. Clearing a ceiling: measure sibling ceilings same run
+    (desktop draw cleared #708 while Lite prim orchard/roots
+    already breached at HEAD). Breach found = snapshot
+    known-red + owner + claim immediately, never raise.
+33. Derived-export regen applies to district/scenery splits,
+    not just joins (cloudgrove_collision stale since #694,
+    cleared #709; also #687). Any static_batch/district/
+    scenery change regens collision + authoritative check
+    same PR and says so in the PR body.
+Next retro: Story recount (last provisional row, journal
+1444) or verify Lite prim diet + b14 landing; MP
+live-verify/schemas 012-015/two-browser still owed.
