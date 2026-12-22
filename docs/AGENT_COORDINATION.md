@@ -6722,3 +6722,13 @@ b22 432/0 + b25 456/0 after warm import, unit 8+8,
 selftest 0 failures/0 SCRIPT ERROR. Orphans 656, batch-
 covered 25, unbatched 631. Next QA: batch 2 family
 (wave/story or placement smokes) / PR-audit automation.
+
+## Placement claim 2026-12-22 (ember/placement-thin-rooms-b31-20261222)
+Thin-room batch 31 PLAN3 10-GLB tier five queued by bark
+cavern join: lapis_hearth/sage_house/celestial_harbor/
+hanging_gardens/convocation +2 second-instance area props
+each, south corners (inner flanks hold b21/b23/b24 keeper
+kits; south gaps left free for placement lane), no new
+bytes. Files: thin_room_interior_props, thin smoke counts,
+b31 shot, coordination. Assets b26 grandmaster/aerie,
+story w79, MP, QA untouched. 2.5D unchanged.
