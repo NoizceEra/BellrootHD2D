@@ -87,6 +87,7 @@ jobs:
           run_case auto-run auto_run_smoke.gd
           run_case map-pin map_pin_smoke.gd
           run_case party-minimap party_minimap_smoke.gd
+          run_case target-clear-ring target_clear_ring_smoke.gd
           {
             echo "## Proof-run evidence ($GITHUB_SHA)"
             echo ""

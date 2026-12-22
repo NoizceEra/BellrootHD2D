@@ -113,10 +113,16 @@ func gamepad_checks() -> void:
 	foe.reset()
 	foe.global_position = p.global_position + Vector3(1.2, 0, 0)
 	game.target = foe
+	foe.target = p
+	check(hud.target_of_line(foe) == "Hunting you", "target frame says when the foe is hunting you")
+	foe.target = null
+	check(hud.target_of_line(foe) == "Not hunting anyone yet", "target frame says when the foe hunts nobody")
+	foe.target = p
 	p.mana = p.max_mana
 	p.cooldowns[0] = 0.0
 	await pad_button(JOY_BUTTON_X)
 	check(p.cooldowns[0] > 0.0, "controller X casts the first skill")
+	check(hud.target_of.text == "Hunting you", "target-of-target line shows in the frame")
 	await wait(0.5)
 	foe.reset()
 	foe.global_position = home
