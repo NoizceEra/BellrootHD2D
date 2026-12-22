@@ -6732,3 +6732,16 @@ kits; south gaps left free for placement lane), no new
 bytes. Files: thin_room_interior_props, thin smoke counts,
 b31 shot, coordination. Assets b26 grandmaster/aerie,
 story w79, MP, QA untouched. 2.5D unchanged.
+Placement result: batch 31 PLAN3 five rooms +10 props
+(lapis teacup shelf/apron rail, sage shawl frame/scarf
+carousel, celestial lantern rack/bell lantern, gardens
+herbarium baskets/herb rack, convocation feather ledger
+desk/sky chart easel), south corners +-4.95,2.7 clear of
+b21/b23/b24 inner-flank kits, PLAN/PLAN2, benches, spots;
+no new bytes, joins room surface (no draw rise). Smoke
+thin_room 11851/0, selftest 731 PASS/0 failures/0 SCRIPT
+ERROR, shot thin_rooms_b31 (five rooms labelled). PLAN3
+42/84, Inside 83/83, Placed 100 held. Next placement:
+PLAN3 remaining 10-GLB tier (aerie_commons/windwright/
+proving + library/palace) south corners, or GLB
+record/furniture join alternate.
