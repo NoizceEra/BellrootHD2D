@@ -4374,3 +4374,31 @@ prims + Lite measured closures, -4 ren08/ren10 known-red;
 village prims was outside denominator, now closed; Lite
 draws vs 200 budget still open). Next QA: canopy/roots
 median split draw-offset, ren08/ren10 recheck.
+## Story claim 2026-12-21 (ember/story-wave70-opensky48-hinterland24-20261221)
+Wave 70: open-sky forty-eighth asks (+3 plains / +3
+windgrass offsets, 423->432, none repeats forty-seventh
+door, targets once) + hinterland twenty-fourth asks
+(207->216, chain-gated on each giver's twenty-third
+from wave 68), journal/chain 1417->1435.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave70 smoke. Assets/QA/MP/placement
+untouched; no other story claim open.
+Story wave 70 result: open-sky forty-eighth 423->432
+(+3 plains / +3 windgrass, none repeats forty-seventh
+door, targets once) + hinterland twenty-fourth
+(207->216, chain-gated on each giver's twenty-third
+from wave 68), journal/chain 1417->1435.
+Coin ceiling consciously raised in-PR: errand issuance
++7,875 (open-sky 568-576 = 5,148; hinterland 299-307
+= 2,727) -> 402,347 incl. start. Smoke floor ratcheted
+to 685 (actual). Smokes wave70 1842/0, chain 65052/0
+errands=1435 residents=97, journal 15847/0, regressions
+wave27/30/33-69 all 0, selftest 666 PASS failures 0,
+0 SCRIPT ERROR.
+Next story slice: wave 71 open-sky forty-ninth
+(+1 plains / +4 windgrass, 432->441) + core/keepers
+twenty-fourth (Items quests 294->302, chain-gated on
+each giver's twenty-third from wave 69), journal/chain
+1435->1444.
