@@ -6405,3 +6405,28 @@ forbidden_library + eternal_palace pair (next
 Cloudgrove art-kit pair at 4 PLAN GLBs; remainder
 grandmaster/royal/festival/skyroot/citadel) /
 population audit; willowmere six Hermes lane.
+
+## MP claim 2026-12-22 (ember/multiplayer-cloudgrove-exploration-20261222)
+Cloudgrove exploration parity: cloudgrove has 1 discovery landmark
+vs chimecross 6 / lebellia 4 / reedmarsh 3 / fen 3, despite the
+largest server walkable area. Adding 5 server-authoritative
+landmarks at authored island centres (Dewdrift Nursery, Kitefen
+Terraces, Cloudbell Overlook, Silverwind Gardens, Galecrest
+Verge), standable-verified, XP 18/24 like existing far landmarks,
+once-ever receipts unchanged. Files: multiplayer/server/
+world_exploration.js + exploration tests, coordination.
+Story wave78/assets b24/QA untouched. 2.5D unchanged.
+MP result: 5 Cloudgrove landmarks added (Dewdrift Nursery,
+Kitefen Terraces, Cloudbell Overlook 18 XP; Silverwind Gardens,
+Galecrest Verge 24 XP), 17->22 landmarks total, cloudgrove 1->6
+parity with chimecross. Server-position only, once-ever receipts,
+party sharing unchanged; sky_fibre site deliberately landmark-free
+(3.2u from spawn). Tests: parity/unique-id/no-spawn-collect;
+server 552 pass/0 fail/2 skip, selftest 731 PASS/0 failures/
+0 SCRIPT ERROR. Multi ~82% held merged-not-live (exploration
+parity, no % move; Render Dec 18 build, schemas 012-015 +
+two-browser still owed). Audit-ranked next MP (subagent, verified
+claims): bell + encounter name broadcasts ignore mute/block/
+hidden/AOI (world_interactables/world_encounter recipient
+filter); then dungeon invite anti-grief (open cooldown, decline
+rest, accept dedupe); guild MOTD/event-post announce throttle.
