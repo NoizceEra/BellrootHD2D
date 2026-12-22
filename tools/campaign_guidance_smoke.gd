@@ -51,19 +51,21 @@ func _run()->void:
 	check(L.holds(g.player.global_position),"real gate interaction")
 	for id in ["guide","crown","archive"]:
 		var at:=Guide.npc_at(id)
-		check(g.quest_info()[2]==at,"next testimony "+id)
-		# Position at authored service, no claims of walked city navigation.
+		# In-city local objectives outrank the tracker (Wave 50 order), so
+		# assert the guidance goal itself, not quest_info, inside Lebellia.
+		check(Guide.goal(g.flags,at)[2]==at,"next testimony "+id)
+		# Earned-chain visit pattern: close menus, hide dialog, move, interact.
+		g.hud.close_menus()
+		g.hud.dialog_panel.hide()
 		g.dungeon._move(at)
-		await process_frame
 		g.interact()
-		await process_frame
 		check(g.hud.windows.mode=="lebellia" and L.Story.VOICES[id] in g.flags.testimonies,"real testimony "+id)
 		g.hud.close_menus()
-	check(g.quest_info()[2]==Guide.npc_at("watch"),"charter handoff")
+	check(Guide.goal(g.flags,Guide.npc_at("watch"))[2]==Guide.npc_at("watch"),"charter handoff")
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
 	g.dungeon._move(Guide.npc_at("watch"))
-	await process_frame
 	g.interact()
-	await process_frame
 	var button:Button=null
 	for b in g.hud.windows.find_children("*","Button",true,false):
 		if b.text=="Accept survey charter":button=b;break
@@ -74,7 +76,7 @@ func _run()->void:
 	check(g.save_game() and g.load_game(),"reload charter")
 	check(g.quest_info()[2]==L.GATE,"reload route back to city")
 	g.dungeon._move(Guide.npc_at("watch"))
-	check(g.quest_info()[2]==Guide.npc_at("watch"),"resume guidance")
+	check(Guide.goal(g.flags,g.player.global_position)[2]==Guide.npc_at("watch"),"resume guidance")
 	# Completion-state contract: legitimate ordered records, not a playthrough.
 	g.flags.underroot_unaa={"schema":1,"records":["boot","accord_ledger","memorial_register","annex_index"]}
 	g.flags.underroot_act={"schema":1,"stage":4,"choice":"share"}
