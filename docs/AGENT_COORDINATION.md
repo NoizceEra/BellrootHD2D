@@ -4257,3 +4257,30 @@ duplicate enemy/town dict keys merged (3 dead guards
 live again): census + selftest exit 0. Smoke
 draw_call_cull 464/0 (split lock). Next QA: Cloudgrove
 batch cell split for village prims / Perf-QA recount.
+
+## Story claim 2026-12-21 (ember/story-wave68-opensky46-hinterland23-20261221)
+Wave 68: open-sky forty-sixth asks (+1 plains / +1 windgrass
+offsets, wrap past own door, 405->414, none repeats
+forty-fifth door, targets once) + hinterland twenty-third
+asks (198->207, chain-gated on each giver's twenty-second
+from wave 66), journal/chain 1390->1408. Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave68 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
+Story wave 68 result: open-sky forty-sixth 405->414
+(+1 plains / +1 windgrass wrapping past own door, none
+repeats forty-fifth door, targets once) + hinterland
+twenty-third (198->207, third visits to fifteenth-ask
+doors, chain-gated on each giver's twenty-second from
+wave 66), journal/chain 1390->1408. Coin ceiling
+consciously raised in-PR: errand issuance +7,632
+(open-sky 550-558 = 4,986; hinterland 290-298 = 2,646)
+-> 389,405 incl. start. Smoke floor ratcheted to 683
+(actual after rebase onto #690). Smokes wave68 1815/0, chain 63837/0
+errands=1408 residents=97, journal 15550/0.
+Next story slice: wave 69 open-sky forty-seventh
+(+2 plains / +2 windgrass, 414->423) + core/keepers
+twenty-third (Items quests 286->294, chain-gated on
+each giver's twenty-second from wave 67),
+journal/chain 1408->1417.
