@@ -64,14 +64,17 @@ func apply_state(data: Dictionary, input_mode: bool, player_near: bool, own_name
 	if not player_near:
 		return
 	var people: Array = data.get("participants", [])
+	# participants is per-viewer redacted server-side (mute/block/hidden);
+	# participant_count is the true total for the voices-joined count.
+	var people_count := int(data.get("participant_count", people.size()))
 	var phase := str(data.get("phase", "ready"))
 	var required := maxi(2, int(data.get("required", 2)))
 	if phase == "resting":
 		detail.text = "Harmony awakened! The bell is resonating."
 	elif not input_mode:
 		detail.text = "Enable shared Grove trials at entry to ring this bell."
-	elif people.size() > 0:
-		detail.text = "%d / %d voices joined. One more adventurer is needed." % [people.size(), required]
+	elif people_count > 0:
+		detail.text = "%d / %d voices joined. One more adventurer is needed." % [people_count, required]
 	else:
 		detail.text = "Two distinct adventurers must ring this bell together."
 	action.disabled = not input_mode or phase == "resting" or own_name in people
