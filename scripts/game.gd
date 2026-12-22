@@ -143,6 +143,7 @@ var last_discovery_zone := "Chimecross"
 var started := false
 var save_path := "user://save.json"
 var last_save_notice_msec := -300000
+var last_save_fail_notice_msec := -300000
 const DEFAULT_UI_SKIN := "storybook"
 
 var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive", "reduced_motion": false, "readable_text": false, "ui_sounds": true, "music_volume": 1.0, "ambience_volume": 1.0, "sfx_volume": 1.0, "touch_hand": "right", "touch_size": "normal", "touch_opacity": "full", "cam_zoom": 1.0}
@@ -3276,6 +3277,14 @@ func save_game(manual := false) -> bool:
 			hud.add_line("Progress saved")
 	else:
 		push_warning("Bellroot save could not be committed; previous checkpoint retained")
+		# Wave 66: bare autosaves ignore the return value, so a failed save
+		# must tell the player itself - throttled like "Progress saved",
+		# own stamp so it still surfaces right after a success notice.
+		var fail_now_msec := Time.get_ticks_msec()
+		if fail_now_msec - last_save_fail_notice_msec >= 300000 and is_instance_valid(hud):
+			last_save_fail_notice_msec = fail_now_msec
+			hud.add_line("Save failed - your last checkpoint is safe. We will keep trying.")
+			hud.toast("Save failed - last checkpoint kept")
 	return committed
 
 ## Store.valid proves counters are whole and nonnegative, not that they
