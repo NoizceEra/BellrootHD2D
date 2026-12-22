@@ -6459,6 +6459,27 @@ token: add to m1-m25-certification.yml after the save-contract
 tests a step running test_smoke_matrix_audit + the audit.
 Until then the audit is lane-run like quality_ratchet.
 
+## Placement claim 2026-12-22 (ember/placement-thin-rooms-b30-20261222)
+Thin-room batch 30 PLAN3: five unclaimed Cloudgrove art-kit
+rooms at 4 GLBs (forgotten_citadel/grandmaster/royal_aerie/
+skyroot_archive/wind_festival; library+palace are assets b25
+#781, untouched) +2 second-instance area props each, inner
+north flanks, no new bytes. Files: thin_room_interior_props,
+thin smoke counts, b30 shot, coordination, ledger.
+Placement result: batch 30 PLAN3 five rooms +10 props
+(citadel rope-bridge anchor/sky lantern, grandmaster
+lecture bell/marginalia lamp, royal_aerie perch ring/
+Chorling perch, skyroot bound-volume cradle/
+correspondence cabinet, wind_festival kite pole/market
+awning), inner north flanks, no new bytes, joins into
+room surface (no draw rise). Smoke thin_room 11556/0,
+selftest 731/0 (rerun; first run 1 unnamed flaky
+failure), shot thin_rooms_b30. PLAN3 37/74, Inside
+83/83, Placed 100 held. Next placement: bark_cavern_art
+join (32-36 prims/room, 3 materials -> ~3-4, audit
+2026-12-22) alternating PLAN3 next tier (bark nine at
+6 GLBs already PLAN3; 10-GLB tier lapis/sage/aerie/
+celestial/convocation/gardens/proving/windwright).
 ## Assets claim 2026-12-22 (ember/foundry-library-palace-b25-20261222)
 Foundry b25: cloudgrove_forbidden_library (Forbidden
 Library, eternal_library) + cloudgrove_eternal_palace
