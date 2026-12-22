@@ -20,9 +20,9 @@ vercel deploy --prod --yes --archive=tgz
 Templates live in `D:/AI/AI Studios/20-tooling/godot/export_templates/`. `export_presets.cfg` excludes editor addons and effect sheets the game does not use: when adding a new effect, remove it from `exclude_filter`.
 
 ## Controls
-WASD move, Shift run, Space dodge, Tab/click target, 1-6 abilities (equip extra slots in Skills; touch page button switches 1-4 / 5-6), E talk/gather/craft/recruit/befriend, Q swap Chorling, T command Chorling, P companions, K skills, I inventory, J journal, V wardrobe, O options, R/F/G drink potions, M map, H help, Esc close/pause. In the menu, Q and E flip pages.
+WASD move, Shift run (solo; shared world keeps an even pace), Space dodge, Tab/click target, 1-6 abilities (equip extra slots in Skills; touch page button switches 1-4 / 5-6), E talk/gather/craft/recruit/befriend, Q swap Chorling, T command Chorling, P companions, K skills, I inventory, J journal, V wardrobe, O options, R/F/G drink potions, M map, H help, Esc close/pause. In the menu, Q and E flip pages.
 
-Touch: floating stick on the left (push to the rim to run); abilities, Dodge, Foe (next target) and Use on the right; potions bottom centre; menu button beside the minimap; tap a foe to target it. Options > Touch controls: Auto (phones, or after a first touch) / On / Off. Options > Interface size: Small / Normal / Large. Add `--touch` to a `--shot` run to capture the touch layout.
+Touch: floating stick on the left (push to the rim to run, solo); abilities, Dodge, Foe (next target) and Use on the right; potions bottom centre; menu button beside the minimap; tap a foe to target it. Options > Touch controls: Auto (phones, or after a first touch) / On / Off. Options > Interface size: Small / Normal / Large. Add `--touch` to a `--shot` run to capture the touch layout.
 
 ## Menu and equipment
 One tabbed menu: Inventory, Hero, Skills, Journal, Map, Wardrobe, Options. Ten slots: weapon, armour, head, gloves, boots, cloak, amulet, ring, charm, bell. Inventory has filters, sorting and a detail panel with stat comparison. Head, gloves, boots, amulet and ring change stats only, not the avatar.

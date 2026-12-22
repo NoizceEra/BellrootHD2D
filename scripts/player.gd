@@ -29,6 +29,8 @@ var charged := false
 var buff_time := 0.0
 ## Close-range hits store up to five chimes that strengthen the next heal or shield.
 var chimes := 0
+## Session-only: shared-world run hint shown once (see movement cap).
+var _mp_run_hinted := false
 
 func _ready() -> void:
 	apply_class("bellstaff")
@@ -324,8 +326,13 @@ func _physics_process(delta: float) -> void:
 		velocity = dodge_dir * 11.0
 	# Server movement currently authorizes a maximum of 4 units/s. Solo
 	# sprint, talents, companions and dodge displacement remain unchanged.
-	if game.shared_presence!=null and game.shared_presence.uses_authoritative_movement():
+	var authoritative: bool = game.shared_presence!=null and game.shared_presence.uses_authoritative_movement()
+	if authoritative:
 		velocity=velocity.limit_length(SPEED)
+		if run > 1.0 and input != Vector2.ZERO and can_act() and dodge_time <= 0.0 and not _mp_run_hinted:
+			_mp_run_hinted = true
+			game.hud.toast("Shared world keeps an even pace — run works solo.")
+			game.say("Shared world keeps an even pace — Shift run works solo.")
 	var before_step := global_position
 	move_and_slide()
 	if dodge_time>0.0 and dodge_time+delta>=.25:
@@ -337,12 +344,12 @@ func _physics_process(delta: float) -> void:
 			game.sfx.footstep(game.zone_at(global_position))
 	else:
 		footstep_distance = 0.0
-	if game.shared_presence!=null and game.shared_presence.uses_authoritative_movement():
+	if authoritative:
 		game.shared_presence.physics_correction(delta)
 	position.y = 0.0
 	if input != Vector2.ZERO:
 		face(Vector3(input.x, 0, input.y))
-	animate(delta, input != Vector2.ZERO, 8.0 * run)
+	animate(delta, input != Vector2.ZERO, 8.0 * (1.0 if authoritative else run))
 
 func _held(a: Key, b: Key) -> bool:
 	return Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b)
