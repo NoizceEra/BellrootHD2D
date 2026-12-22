@@ -177,7 +177,10 @@ func _join_streamed(group:Node3D)->void:
 				tagged.append(n)
 				break
 	_range_prims(group,Vector3.ONE)
-	StaticBatch.join_kit_landmarks(group,0,true,58.0,6.0)
+	# QA 2026-12-22: streamed regions join with Lite cluster/absorb
+	# parameters on Lite (was desktop 10/22/6 even on Lite, so
+	# Cloudgrove village kept desktop cells); desktop inert.
+	StaticBatch.join_kit_landmarks(group,0,true,58.0,6.0,Lite.on())
 	StaticBatch.shadow_off_ground_hugging(group)
 	for n in tagged:n.remove_meta("no_join")
 func _range_prims(node:Node,holder_scale:Vector3)->void:
@@ -215,7 +218,7 @@ func _apply_lite(group:Node3D)->void:
 			continue
 		if n.get_aabb().size.length()<40.0:
 			var cap:float=unjoined_cap-n.visibility_range_end_margin
-			if not n.has_meta("join_spread") and (n.global_transform*n.get_aabb()).end.y<=2.0:
+			if not n.has_meta("join_spread") and (n.global_transform*n.get_aabb()).end.y<=3.0:
 				cap=low_cap-n.visibility_range_end_margin
 			if n.has_meta("join_spread"):
 				n.visibility_range_end_margin=4.0

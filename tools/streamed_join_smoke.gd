@@ -119,7 +119,7 @@ func run() -> void:
 		group.free()
 	# Margin 6.0 is load-bearing: -1 (grid cells) halves the win silently.
 	var src := FileAccess.get_file_as_string("res://scripts/region_stream.gd")
-	check("join_kit_landmarks(group,0,true,58.0,6.0)" in src, "streamed join margin lock")
+	check("join_kit_landmarks(group,0,true,58.0,6.0,Lite.on())" in src, "streamed join margin+lite lock")
 	check(src.count("_join_streamed(group)") >= 2, "join wired capital+ensure")
 	check("_join_streamed(prep_root)" in src, "join wired cloud finish")
 	print("streamed_join_smoke: %d checks, %d failures" % [checks, failures])
