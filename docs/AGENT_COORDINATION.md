@@ -4099,3 +4099,15 @@ door, 405->414) +
 hinterland twenty-third (198->207, chain-gated on
 each giver's twenty-second from wave 66),
 journal/chain 1390->1408.
+
+## QA claim 2026-12-21 (ember/qa-village-tufts-band-20261221)
+Queued by QA village prim diet #678: VillageTufts z-band split +
+custom_aabb (20800 prims, last empty-AABB MultiMesh; village draws
+288/289 ceiling headroom) or joined-cell member diet (369719 vs
+350k budget). Profile first at HEAD, paired --shot A/B village +
+orchard/roots/fogwood guards, cut prims without draw-ceiling
+breach, tighten ceilings to actual, never raise. Files:
+scenery/world_stream/static_batch as profile dictates, draw/qa
+smokes, ledger if ceilings move, coordination. Assets b14/story
+w67/placement b20+cg-join/MP player-menu claims untouched.
+2.5D unchanged.
