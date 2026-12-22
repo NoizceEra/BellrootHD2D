@@ -6761,3 +6761,17 @@ hinterland twenty-ninth (252->261, third visits to
 twenty-first-ask doors, chain-gated on each giver's
 twenty-eighth from wave 78), journal/chain
 1552->1570.
+
+
+## Story claim 2026-12-22 (ember/story-wave80-opensky58-hinterland29-20261222)
+Wave 80 (stacked on wave 79 PR #791): open-sky
+fifty-eighth asks (+1 plains wrap / +1 windgrass wrap,
+513->522, none repeats fifty-seventh door, targets
+once) + hinterland twenty-ninth (252->261, third visits
+to twenty-first-ask doors, chain-gated on each giver's
+twenty-eighth from wave 78), journal/chain 1552->1570.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave80 smoke, quality ledger floor. 2.5D
+unchanged, canon only, no mystery answered.
