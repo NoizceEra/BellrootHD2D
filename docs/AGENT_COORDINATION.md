@@ -14,36 +14,34 @@ early; merge on green (selftest 0 failures); delete merged branches.
   proximity EXP/loot + chat, recipes/crafting, AOI/stability (owner
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
-## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #710 c816fefd as of 2026-12-21 22:46 MST retro
-  (audit window #700-#710 since retro #701)
+## Shared state (retro snapshot, refreshed 2026-12-22)
+- Main through #723 8409434d as of 2026-12-22 00:46 MST retro
+  (audit window #711-#723 since retro #712)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
-  Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  73/146 COMPLETE (#703), colour 0, smoke files 687 (floor
-  687=actual, lanes self-ratcheted), kit 1169 GLBs avg maxima
-  38921B/769 tris, total GLBs 1779 (b14 unmerged). Journal
-  1444 (story wave71 #705). Selftest 668/0 (#705/#709).
-  Perf: desktop draw ceilings CLEARED never raised (#708
-  trapezoid caster gate: orchard 352/365, roots 311/312,
-  fogwood 284/289, village 287 draws/231967 prims).
-  ren08/ren10 CLEARED #702. NEW known-red QA owns: Lite prim
-  ceilings breached at HEAD pre-#708 (orchard 69185 vs 63249,
-  roots 78553 vs 72805), claim ember/qa-lite-prim-diet pushed.
-  Board (QA denominator #580, canonical): Overall ~91/120
-  (mean of 5 rows excl. Multi), Assets ~102, Placed 100,
-  Story ~72 provisional (recount still owed; journal 1444),
-  Inside 100, Perf/QA 80 (#708; 72->76 step unrecorded, see
-  checklist 31). Multi ~81% est merged-not-live basis #709
-  (player-menu report #707 + mute/block #709; [deploy] tag
-  != live-verified; Render Dec 18/schemas 012-015 +
-  two-browser owed = known-red, MP owns). Lane boards quoting
-  Overall 94/Assets 113/Story 86/Perf 89/Multi 92 are
-  UNBASED — do not quote; this snapshot is canonical.
-  Open claims (branches, no PR yet): assets b14 (ahead 6/
-  behind 4, watch 90-min rule), story wave72, placement
-  capital-roots join, MP social target_id, QA Lite prim diet.
+  Placement 100%, interiors 83/83, thin PLAN3 12/24 (#723;
+  PLAN/PLAN2 complete), colour 0, smoke files 693 (floor
+  692->693=actual this retro; #721 landed unratcheted), kit
+  1193 GLBs avg maxima 38591B/762 tris, total GLBs 1803
+  (b14 landed piggybacked in #722, b15 #722). Journal 1462
+  (story wave72 #714). Selftest 701/0 (#714/#718/#722).
+  Perf: Lite prim ceilings CLEARED #716 + Lite draw ceilings
+  CLEARED #720, never raised, tightened to actuals (Lite
+  orchard 254/59582, roots 242/68141, fogwood 229/43416).
+  capital_expansion known-red CLEARED #725 (511/0; was 8
+  pre-existing failures #713, repair queued #720). Board (QA denominator #580, canonical):
+  Overall ~91/120 (mean of 5 rows excl. Multi), Assets ~102,
+  Placed 100, Story ~72 provisional (recount still owed;
+  journal 1462), Inside 100, Perf/QA 80 held (#720, no
+  denominator delta claimed). Multi ~82% est merged-not-live
+  basis #718 (target_id exact addressing; Render Dec 18/
+  schemas 012-015 + two-browser owed = known-red, MP owns).
+  Lane boards quoting Overall 94/Assets 113/Story 86/Perf
+  89/Multi 92 are UNBASED — do not quote; this snapshot is
+  canonical. Open claims: none visible at audit (20 stale
+  drafts <=#44 are not claims); next slices queued in lane
+  results (story wave73, QA capital repair, assets 8-tier).
   20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
@@ -5010,3 +5008,36 @@ denominator delta claimed; recount owed retro).
 Next QA: Lite draws vs 200; capital_compact profile
 variant of this smoke (vine/leaf counts profile-
 dependent, audit-flagged).
+## Retro claim/result 2026-12-22 00:46 MST (ember/retro-20261222-0046)
+Audit window #711-#723 since retro #712 (13 merges incl.
+2 no-PR landings, see checklist 34). Duplicates 0; blocked
+0; flakes 0 named; known-reds cleared 2 (Lite prim #716,
+Lite draw #720, ceilings never raised, tightened to
+actuals); new known-red 1 (capital_expansion 8 failures,
+pre-existing #713, QA repair queued #720, cleared #725
+mid-retro). Smoke floor
+692->693=actual (#721 shop_sell_stack_smoke unratcheted).
+Kit 1169->1193 avg maxima 38921B/769->38591B/762, total
+1779->1803 (b14+b15). PLAN3 12/24 (#717/#723). Journal
+1444->1462 (wave72 #714). Selftest 701/0. Board held
+Overall ~91 (102/100/72prov/100/80), Multi ~81->~82 basis
+#718 merged-not-live. Files: coordination snapshot/
+checklist + ledger smoke floor only.
+Checklist:
+34. No-PR landings bypass audit: MP target_id 9660e6b7
+    landed direct, assets b14 piggybacked into #722 via
+    merge commits (no own PR/title mention). A claim
+    branch lands via its own PR, or the host PR title/body
+    names it; retro counts no-PR landings every window
+    (extends rules 26/30).
+35. Smoke-floor lag recurred (#721 added smoke, floor
+    stayed 692 vs actual 693; also #593/#608/#632). Any PR
+    adding a *_smoke.gd bumps smoke_file_count_min to
+    actual in the same PR — studio waves included.
+36. Known-red queue validated: Lite prim+draw cleared
+    in-window once claimed with owner (#716/#720,
+    checklist 29/32); Perf/QA held 80 with no denominator
+    claim — clearing a red is not a % move (checklist 31).
+Next retro: Story recount (last provisional row, journal
+1462) or capital_expansion repair verify; MP live-verify/
+schemas 012-015/two-browser still owed.
