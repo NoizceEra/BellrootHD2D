@@ -1,4 +1,9 @@
 extends SceneTree
+## Run with the proof-run QA gates or the charter preview stays shut and
+## guidance checks cascade-fail (Wave 50's misleading 15/23):
+## BELLROOT_QA_SAVE_ROOT=$(mktemp -d) godot --headless --path . \
+##   --script res://tools/campaign_guidance_smoke.gd -- \
+##   --qa-underroot-charter --qa-underroot-routes --qa-great-plains
 const Main=preload("res://main.tscn")
 const Guide=preload("res://scripts/underroot/campaign_guidance.gd")
 const L=preload("res://scripts/lebellia.gd")
@@ -14,7 +19,11 @@ func check(ok:bool,label:String)->void:
 func _initialize()->void:call_deferred("_run")
 func _run()->void:
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
-	if not DirAccess.dir_exists_absolute(scratch):quit(2);return
+	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):quit(2);return
+	for arg in ["--qa-underroot-charter","--qa-underroot-routes","--qa-great-plains"]:
+		if arg not in OS.get_cmdline_user_args():
+			push_error("campaign_guidance_smoke needs proof-run QA args, missing "+arg)
+			quit(2);return
 	var main:=Main.instantiate()
 	root.add_child(main)
 	await process_frame
