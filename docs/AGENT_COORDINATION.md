@@ -6745,3 +6745,31 @@ ERROR, shot thin_rooms_b31 (five rooms labelled). PLAN3
 PLAN3 remaining 10-GLB tier (aerie_commons/windwright/
 proving + library/palace) south corners, or GLB
 record/furniture join alternate.
+## Assets claim 2026-12-22 (ember/foundry-grandmaster-aerie-b26-20261222)
+Foundry b26: cloudgrove_grandmaster (Grandmaster
+Sanctum, grandmaster_trial) + cloudgrove_royal_aerie
+(Royal Aerie, cloudgrove_royal), documented next
+slice after b25 library/palace (#781). 12 NEW lean
+props, 6 keeper props each, distinct from grandmaster
+furnish (astral sigil/arch/beacons/reliquary + weapon
+row north) and royal furnish (divans, lanterns,
+tapestries, dispatch desk) and thin PLAN/PLAN2/PLAN3
+rows (moonphase dial, wind chart rack, constellation
+quiz, dissertation seal press, lecture bell, marginalia
+lamp / guild banner, scholar perch, teacup shelf,
+guestbook, meeting perch ring, chorling perch).
+Inner-flank columns x +-2.6 only, z -0.85/0.2/1.9
+(clear of PLAN3 z -1.9, gather spots z 0.8, south thin
+pair z 3.85), wall/north/south gaps free for placement
+lane; thin_room file untouched. Story wave79 #791,
+MP/QA/placement files untouched.
+Files: tools/build_grandmaster_aerie_interiors_b26.py,
+art/models/grandmaster_aerie_interiors_b26/ (12 GLBs+
+MANIFEST), scripts/grandmaster_aerie_b26_interior_props.gd,
+one hook line in scripts/interiors.gd after b25 hook,
+tools/grandmaster_aerie_b26_placement_smoke.gd,
+tools/grandmaster_aerie_b26_rooms_shot.gd, docs/
+GRANDMASTER_AERIE_INTERIORS_B26_KIT.md, ledger
+(automated counts), coordination. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing,
+streamed with room, no new lights.
