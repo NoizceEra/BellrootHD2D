@@ -117,6 +117,9 @@ var chorling_ability_state := {}
 ## Session-only map marker left by the last show-map ask; drawn by
 ## minimap.gd, expires on its own, never saved.
 var chorling_map_marker := {}
+## Session-only player map pin (Wave 71): click the big chart to drop
+## it, drawn by minimap.gd on chart + minimap. INF = no pin. Never saved.
+var map_pin := Vector3.INF
 var town: Node
 var guardians := {}
 var item_nodes := {}
@@ -2061,6 +2064,7 @@ func new_game(id: String, chosen_name: String = "") -> void:
 	player.alive = true
 	player.global_position = HOME
 	last_safe_ground = HOME
+	map_pin = Vector3.INF
 	for e in enemies:
 		e.reset()
 	for c in chorlings.values():
