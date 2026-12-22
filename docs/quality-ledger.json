@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 38748,
-    "kit_avg_tris_max": 765,
-    "kit_glb_count_min": 1181,
-    "smoke_file_count_min": 690,
-    "total_glb_count_min": 1791
+    "kit_avg_bytes_max": 38591,
+    "kit_avg_tris_max": 762,
+    "kit_glb_count_min": 1193,
+    "smoke_file_count_min": 692,
+    "total_glb_count_min": 1803
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1503,14 +1503,20 @@
       "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~88/120 basis #596",
       "metrics": "kit GLBs 1169->1181, total 1779->1791, smoke files 678->679, kit avg maxima 38921->38748B / 769->765 tris",
       "wave": "ember/foundry-interiors-b14-20261221"
-    }
-,
+    },
     {
       "date": "2026-12-21",
       "wave": "ember/qa-lite-draw-diet-20261221",
       "improved": "Lite DRAW ceilings CLEARED, never raised (queued by #716; nameplate-era drift from #710). Lite-only package: label/sprite Lite cap 32+4 -> 28+4 (effective 32 m covers max zoom-out corner), absorb re-enabled on Lite, flora/drift Lite patches 24x25 -> 48x25 with flora keep 30% -> 24% paying prims, shadow-on cluster radius Lite 10 -> 14 m, _lite_clamp unjoined cap 48 -> 46. Rejected by A/B: landmark cell 16 -> 24 m (draws flat, prims +12k), flora patch depth 25 -> 50 (no draw gain). Paired Lite --shot basis f163c1ee (exact #716 numbers reproduced): orchard 264/62137 -> 254/59582, roots 249/71118 -> 242/68141, fogwood 237/44496 -> 229/43416, village 227/160049 unchanged; ceilings tightened to actuals. Backdrop intact in A/B shots, desktop inert.",
       "lowest_dimension": "Lite draws vs 200 budget; capital_expansion smoke known-red (stale expectations, QA queue)",
       "metrics": "Lite orchard 254/59582 roots 242/68141 fogwood 229/43416 village 227/160049"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "Assets silverwind/kitefen interiors b15: 12 keeper-trade props built+placed, 6 each in silverwind_herbarium (suspended basket pulley rail, seed-drift sorting tray, wind-seed capture net, grafting wax bench, rain-mist mister stand, specimen tag drying rack) and kitefen (spar bending jig, bridle tension board, tail ribbon sorting rail, sail patch mending frame, wind-current sketch easel blank, spool winder bench); avg 23.1KB/439 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 510/0, selftest 701/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "Lite draws vs 200 budget (QA lane); 8-tier remainder lebellia_hearth/lodge_marsh/hinterland six/willowmere six",
+      "metrics": "kit GLBs 1181->1193, total 1791->1803, smoke files 690->692 (incl. #719), kit avg maxima 38748->38591B / 765->762 tris",
+      "wave": "ember/foundry-interiors-b15-20261222"
     }
   ],
   "main_at_seed": "cba07ca",
