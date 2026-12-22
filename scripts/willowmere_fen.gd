@@ -501,7 +501,7 @@ static func build(world:Node)->void:
 			# Regional encounters keep canonical species names and drop rules.
 		for i in preload("res://scripts/hinterland_data.gd").FEN_FOES.size():
 			var row:Array=preload("res://scripts/hinterland_data.gd").FEN_FOES[i]
-			var foe:Node3D=world.game._spawn(row[0],CENTRE+Vector3(row[1],0,row[2]),row[3])
+			var foe:Node3D=world.game._spawn(row[0],CENTRE+Vector3(row[1],0,row[2]),row[3],preload("res://scripts/enemy.gd").FEN_ART.get(row[0],""))
 			foe.set_meta("fen_spawn","hinterland_"+str(i))
 			var rect:Rect2=preload("res://scripts/hinterland_data.gd").FEN[row[4]][1]
 			foe.local_pocket=Rect2(rect.position+Vector2(CENTRE.x,CENTRE.z),rect.size).grow(-.8)
