@@ -1,0 +1,43 @@
+extends SceneTree
+## Wave 70: long walks meant holding W the whole way. Auto-run latches
+## the current hand direction (or facing standing still) on X / NumLock /
+## left-stick click and keeps walking it hands-free, chat included.
+## Manual input, menus/dialog/pause, death, dodge and interact cancel;
+## speed rules unchanged (Shift solo, shared-world cap), and the shared
+## world syncs it free because it already sends input direction.
+## Static checks, unstuck pattern; runtime asserts in tests.gd.
+var checks := 0
+var failures := 0
+func _check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("AUTO_RUN_FAIL: " + message)
+func _initialize() -> void:
+	var player := FileAccess.get_file_as_string("res://scripts/player.gd")
+	var game := FileAccess.get_file_as_string("res://scripts/game.gd")
+	var hud := FileAccess.get_file_as_string("res://scripts/hud.gd")
+	var pad := FileAccess.get_file_as_string("res://scripts/gamepad.gd")
+	var tests := FileAccess.get_file_as_string("res://scripts/tests.gd")
+	_check(player.contains("var auto_run := Vector2.ZERO"), "session-only latch, no save-schema change")
+	_check(player.contains("func toggle_auto_run() -> void:"), "toggle verb exists")
+	_check(player.contains("func manual_input() -> Vector2:"), "hand-direction chain shared by toggle and physics")
+	_check(player.contains("auto_run = dir.normalized()"), "latch is unit length, speed rules unchanged")
+	var phys := player.substr(player.find("func _physics_process("))
+	_check(phys.contains("auto_run = Vector2.ZERO\n\t\telif not game.chat_typing():"), "menu/dialog opening clears the latch, no silent resume")
+	_check(phys.contains("elif not game.chat_typing():"), "chat typing neither cancels nor steers the latch")
+	_check(phys.contains("if input != Vector2.ZERO:\n\t\t\t\tauto_run = Vector2.ZERO"), "manual input cancels the latch")
+	_check(phys.contains("input = auto_run"), "latch drives movement hands-free")
+	_check(phys.contains("KEY_SHIFT) and not game.chat_typing()"), "typing a capital cannot sprint the latch")
+	_check(player.contains("if not alive:\n\t\tauto_run = Vector2.ZERO"), "death clears the latch")
+	_check(game.contains("(k == KEY_X or k == KEY_NUMLOCK) and not input_locked() and not chat_typing()"), "X / NumLock toggle, never while typing or in a menu")
+	_check(game.contains("player.auto_run = Vector2.ZERO\n\t\t\tinteract()"), "interact cancels the latch")
+	_check(game.contains("player.auto_run = Vector2.ZERO\n\tdungeon.leave(false)"), "respawn clears the latch")
+	_check(game.contains("Physics is halted, so the auto-run latch cannot clear itself"), "pause clears the latch while physics is halted")
+	_check(pad.contains("JOY_BUTTON_LEFT_STICK: game.player.toggle_auto_run()"), "left-stick click toggles on pad")
+	_check(pad.contains("Press left stick    auto-run on/off"), "pad help teaches auto-run")
+	_check(hud.contains("X / NumLock    auto-run on/off"), "keyboard help teaches auto-run")
+	_check(tests.contains('"auto-run walks with no hands on the keys"'), "runtime walk assert in tests.gd")
+	_check(tests.contains('"pause clears auto-run so it cannot resume itself"'), "runtime pause assert in tests.gd")
+	print("AUTO_RUN_SMOKE checks=%d failures=%d" % [checks, failures])
+	quit(1 if failures > 0 else 0)
