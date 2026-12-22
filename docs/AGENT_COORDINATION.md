@@ -5214,3 +5214,33 @@ Placement smoke 552/0, selftest 704 PASS/0 failures/
 38444->38298B/759->756 tris. Next: hinterland four
 (oldroot_shrine/moonreed_hut/shellsong_vault/
 tideglass_lodge; willowmere six is Hermes lane).
+## MP claim 2026-12-22 (ember/multiplayer-dungeon-locked-payout-20261222)
+Dungeon-locked (and home-phase) party members still collect
+overworld shared payouts: their frozen x/z sits at the gate/entry
+coords, so awardDefeat party sharing (and sibling proximity
+payouts) pays them without participating — audit #2 from #728.
+Fix: snapshot a blocked flag (dungeon-locked or homePhase) into
+proximity payout eligibility; blocked peers neither anchor nor
+receive shared overworld rewards. Files:
+multiplayer/server/world_progression.js + sibling payout paths
+per audit, tests, coordination. Wave 65 PR #730
+(world_presence.gd/chat_dock_smoke) untouched. 2.5D unchanged.
+MP result: blocked-peer payout gate landed. New
+blockedFromOverworld(peer) (homePhase or
+peer.inst.dungeons.locked(peer)) snapshotted into awardDefeat
+(anchor + shared recipients), awardBellActivation and
+awardExploration (discoverer + party share), so a party member
+frozen at dungeon-gate/home-entry coords inside the 22u share
+radius no longer leeches shared EXP/loot (audit: sentinel farm
+every 25s respawn while earning dungeon rewards; Chimecross
+gate is within 22u of sentinel/bell/mobs/landmarks). Living
+active() now also excludes homePhase (mob/regional/gather);
+Colossus bridge gains present() for fight/earn/refresh/handle
+while recorded-claim reconcile stays location-independent.
+awardLiving deliberately ungated (Fen vault pays locked peers).
+Tests: new world_blocked_payout 7/7, server suite 538 pass/
+0 fail/2 skip, selftest 704/0/0 SCRIPT ERROR. Multi ~82%
+held merged-not-live (anti-leech fix, no % move; Render Dec 18
+build, schemas 012-015 + two-browser still owed). Next MP:
+whisper home-phase parity (needs design call) or live-verify
+post-[deploy].

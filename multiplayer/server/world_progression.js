@@ -33,6 +33,14 @@ function nearDefeat(x,z,defeat){
  return !!defeat&&Number.isFinite(x)&&Number.isFinite(z)&&Number.isFinite(defeat.x)&&Number.isFinite(defeat.z)&&
   Math.hypot(x-defeat.x,z-defeat.z)<=PARTY_SHARE_RADIUS;
 }
+// A peer inside a dungeon run or a home/guild hall is not standing in the
+// overworld, even though their frozen x/z sits at the gate/entry coords.
+// Such peers neither anchor nor receive overworld proximity payouts —
+// otherwise a party member could AFK inside an instance at the gate and
+// collect shared EXP/loot for fights they never joined.
+function blockedFromOverworld(peer){
+ return !!peer.homePhase||!!peer.inst?.dungeons?.locked?.(peer);
+}
 function rewardId(instanceId,revision,characterId){
  const hex=createHash("sha256").update("bellroot-world-reward-v1:").update(instanceId)
   .update(":").update(String(revision)).update(":").update(characterId).digest("hex");
@@ -83,7 +91,7 @@ function createWorldProgression({send,peers,repository=null}){
   // Snapshot positions/party synchronously, before any DB await, so moving
   // during payout cannot change eligibility either way.
   const snapshot=new Map([...peers].map(([ws,peer])=>[ws,
-   {x:peer.x,z:peer.z,partyId:peer.partyId||null}]));
+   {x:peer.x,z:peer.z,partyId:peer.partyId||null,blocked:blockedFromOverworld(peer)}]));
   const nearDefeat=snap=>Number.isFinite(snap.x)&&Number.isFinite(snap.z)&&
    Math.hypot(snap.x-defeat.x,snap.z-defeat.z)<=PARTY_SHARE_RADIUS;
   const recentContributor=(peer)=>{
@@ -99,13 +107,13 @@ function createWorldProgression({send,peers,repository=null}){
   const sharingParties=new Set();
   for(const [ws,peer] of peers){
    const snap=snapshot.get(ws);
-   if(peer.joined&&peer.mode==="input_v1"&&snap.partyId&&nearDefeat(snap)&&recentContributor(peer))
+   if(peer.joined&&peer.mode==="input_v1"&&snap.partyId&&!snap.blocked&&nearDefeat(snap)&&recentContributor(peer))
     sharingParties.add(snap.partyId);
   }
   const results=[];
   for(const [ws,peer] of peers){
    const snap=snapshot.get(ws);
-   if(!peer.joined||peer.mode!=="input_v1"||!nearDefeat(snap))continue;
+   if(!peer.joined||peer.mode!=="input_v1"||snap.blocked||!nearDefeat(snap))continue;
    const shared=snap.partyId&&sharingParties.has(snap.partyId);
    if(!recentContributor(peer)&&!shared)continue;
    if(peer.accountId&&repository){
@@ -155,13 +163,13 @@ function createWorldProgression({send,peers,repository=null}){
   // Fail closed without context, same rule as awardDefeat.
   if(!context||!Number.isFinite(context.x)||!Number.isFinite(context.z)||!Number.isFinite(context.at))
    throw Error("invalid_bell_context");
-  const positions=new Map([...peers].map(([ws,peer])=>[ws,{x:peer.x,z:peer.z}]));
+  const positions=new Map([...peers].map(([ws,peer])=>[ws,{x:peer.x,z:peer.z,blocked:blockedFromOverworld(peer)}]));
   const results=[];
   for(const [ws,peer] of peers){
    const entry=participants.get(peer.id);
    if(!entry||!peer.joined||peers.get(ws)!==peer||peer.mode!=="input_v1")continue;
    const pos=positions.get(ws);
-   if(!nearDefeat(pos.x,pos.z,context))continue;
+   if(pos.blocked||!nearDefeat(pos.x,pos.z,context))continue;
    if((entry.accountId||null)!==(peer.accountId||null)||
       (entry.characterId||null)!==(peer.characterId||null))continue;
    if(peer.accountId&&repository){
@@ -258,7 +266,7 @@ function createWorldProgression({send,peers,repository=null}){
   // restarts and re-entries idempotent in the repository. A duplicate
   // receipt means a previous session already discovered it — mark seen and
   // stay silent instead of re-toasting. Guests are session-only.
-  if(!p.joined||p.mode!=="input_v1"||p.homePhase)return false;
+  if(!p.joined||p.mode!=="input_v1"||blockedFromOverworld(p))return false;
   // Party exploration sharing (owner mandate 2026-12-18): a fresh discovery
   // shares with party members (max 4) the server places within
   // PARTY_SHARE_RADIUS of the landmark at the discovery moment — exploring
@@ -268,7 +276,7 @@ function createWorldProgression({send,peers,repository=null}){
   const shareCandidates=[];
   if(!sharedBy&&p.partyId&&Number.isFinite(landmark.x)&&Number.isFinite(landmark.z)){
    for(const [otherWs,other] of peers){
-    if(other===p||!other.joined||other.mode!=="input_v1"||other.homePhase)continue;
+    if(other===p||!other.joined||other.mode!=="input_v1"||blockedFromOverworld(other))continue;
     if(other.partyId!==p.partyId)continue;
     if(!Number.isFinite(other.x)||!Number.isFinite(other.z))continue;
     if(Math.hypot(other.x-landmark.x,other.z-landmark.z)<=PARTY_SHARE_RADIUS)
@@ -332,4 +340,4 @@ function createWorldProgression({send,peers,repository=null}){
  }
  return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardFenVault,awardLiving,awardExploration,stateOf};
 }
-module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD,PARTY_SHARE_RADIUS,CONTRIBUTION_WINDOW_MS,defeatEligible,nearDefeat};
+module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD,PARTY_SHARE_RADIUS,CONTRIBUTION_WINDOW_MS,defeatEligible,nearDefeat,blockedFromOverworld};
