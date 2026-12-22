@@ -4583,3 +4583,13 @@ checks), server report suites 28/0, selftest 662/0/0 SCRIPT ERROR
 contention). Multi ~81% merged-not-live (no deploy; Render Dec 18
 build, schemas 012-015 + two-browser still owed). Next: two-browser
 post-deploy; player-menu mute/ignore entries (same picker pattern).
+
+## QA claim 2026-12-21 (ember/qa-draw-ceilings-20261221)
+Orchard/roots/fogwood desktop draw ceilings breached
+(queued by #702, retro #701; never raise): profile at HEAD
+93ad76d8 with draw_spot_census + paired --shot, cut draws
+at source (canopy/roots split draw-offset candidate),
+tighten ceilings to actuals. Files: scenery/static_batch/
+world_stream as profile dictates, tools/draw_* smokes,
+ledger, coordination. Story w71 / wave57 frame-cost /
+assets b14 untouched. 2.5D unchanged.
