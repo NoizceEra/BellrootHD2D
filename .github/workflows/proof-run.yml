@@ -89,6 +89,7 @@ jobs:
           run_case party-loot party_loot_smoke.gd
           run_case party-ping party_ping_smoke.gd
           run_case ready-check ready_check_smoke.gd
+          run_case duel duel_smoke.gd
           run_case map-pin map_pin_smoke.gd
           run_case party-minimap party_minimap_smoke.gd
           run_case target-clear-ring target_clear_ring_smoke.gd
