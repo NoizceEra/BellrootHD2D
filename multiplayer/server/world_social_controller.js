@@ -15,7 +15,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  const MEET_DECLINE_COOLDOWN_MS=30000, MEET_PENDING_PER_SOURCE=3;
  const meetPairKey=(a,b)=>a<b?a+"\0"+b:b+"\0"+a;
  const meetFiltered=(a,b)=>{
-  const one=(x,y)=>x.muted?.has(y.id)||!!y.accountId&&(!!x.blockedAccounts?.has(y.accountId)||!!x.mutedAccounts?.has(y.accountId));
+  const one=(x,y)=>x.muted?.has(y.id)||x.blockedIds?.has(y.id)||!!y.accountId&&(!!x.blockedAccounts?.has(y.accountId)||!!x.mutedAccounts?.has(y.accountId));
   return a.showPresence===false||b.showPresence===false||one(a,b)||one(b,a);
  };
  const mailPresence=createMailPresence({send,everyone,clock,directory:social||null,reportStore});
@@ -29,9 +29,18 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  // target_id never falls back to the handle, which could hit the
  // wrong account. Moderation ack oracle (queued by #753): peer ids
  // are a stable HMAC, so success-vs-social_target_unavailable was an
- // online test, hidden players included. The split mirrors whisper:
- // moderation (mute/block) must land on hidden targets but its ack
- // must not confirm presence — unresolved ids get the same generic
+ // online test, hidden players included. #758 made the ack uniform
+ // while still landing durably on hidden targets, but the snapshot
+ // mutes/blocks list (and the block-limit error at cap) then
+ // relocated the oracle: a landed hidden mute/block gains a named
+ // list entry, a fabricated id gains none, reconnect included.
+ // Durable landing + a user-visible list is inherently an oracle,
+ // so id-based moderation resolves durably only for a target the
+ // caller could legitimately see (presence shown, not home,
+ // character selected); hidden/home/fabricated/offline ids are
+ // indistinguishable session-only shields (mute set / blockedIds),
+ // and the handle path stays the durable route to a player whose
+ // name the caller already holds. The ack must not confirm presence — unresolved ids get the same generic
  // success and apply session-only/nothing; solicitation (friend/
  // guild invite) treats hidden/home/filtered exactly like offline.
  // Returns null when no target_id was supplied (handle path).
@@ -40,6 +49,14 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
   for(const other of everyone.values())
    if(other!==p&&other.joined&&other.id===msg.target_id&&other.accountId&&other.accountId!==p.accountId)return other;
   return null;
+ }
+ // Visible-target gate for id-based moderation (see above): returns
+ // the peer only when durable resolution discloses nothing new.
+ function findVisibleTargetPeer(p,msg){
+  const other=findTargetPeer(p,msg);
+  if(other===undefined)return undefined;
+  if(!other||other.homePhase||!other.characterId||other.showPresence===false)return null;
+  return other;
  }
  function resolveTargetAccount(p,msg){
   const other=findTargetPeer(p,msg);
@@ -260,7 +277,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     // by id, and the notice never names a handle the caller did not
     // supply. The handle path keeps its named notice — the caller
     // already holds that handle.
-    const targetPeer=findTargetPeer(p,msg);
+    const targetPeer=findVisibleTargetPeer(p,msg);
     const targetAccount=targetPeer?targetPeer.accountId:null;
     if(!p.muted)p.muted=new Set();
     const known=targetAccount?p.ignoreHandles.get(targetAccount)
@@ -319,13 +336,18 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
    // value, then set it solely from a resolved online peer id.
    const data={...msg};delete data.target_account;
    if(action==="block"||action==="unblock"){
-    // Moderation: uniform generic success for a picked peer id,
-    // resolved or not (see findTargetPeer); an unresolved id blocks
-    // nothing and never falls back to the handle. Residual: the
-    // snapshot blocks list (and the block-limit error at cap) still
-    // distinguishes a landed block — phase 2, like mute snapshots.
-    const targetPeer=findTargetPeer(p,msg);
+    // Moderation: uniform generic success for a picked peer id.
+    // Only a visible target resolves durably (see
+    // findVisibleTargetPeer); hidden/home/fabricated/offline ids
+    // take the same session-only shield (blockedIds, filtered like
+    // the session mute set) and never fall back to the handle, so
+    // snapshot list, limit error and reconnect disclose nothing.
+    const targetPeer=findVisibleTargetPeer(p,msg);
     if(targetPeer===null){
+     if(!p.blockedIds)p.blockedIds=new Set();
+     if(action==="block"&&!p.blockedIds.has(msg.target_id)&&p.blockedIds.size>=100)
+      throw Error("social_block_limit");
+     if(action==="block")p.blockedIds.add(msg.target_id);else p.blockedIds.delete(msg.target_id);
      await snapshot(ws,p);
      send(ws,{type:"social_notice",notice:"Social records updated."});
      return true;

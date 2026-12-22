@@ -556,7 +556,10 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     // Server-wide, matching world_social findPeer: a cross-map mute
     // must persist account-keyed + sync the ignore list exactly like
     // a same-instance one, not silently session-only.
-    const muteTarget=msg.type==="chat_mute"?[...everyone.values()].find(q=>q.joined&&activeWorld(q)&&q.id===msg.target_id&&!(q.accountId&&peer.accountId&&q.accountId===peer.accountId)):null;
+    // Visible-target gate, mirroring world_social chat_mute: durable
+    // landing + ignore-list sync only for a target the caller could
+    // see, or the snapshot list confirms a hidden player's presence.
+    const muteTarget=msg.type==="chat_mute"?[...everyone.values()].find(q=>q.joined&&activeWorld(q)&&q.id===msg.target_id&&q.showPresence!==false&&!q.homePhase&&q.characterId&&!(q.accountId&&peer.accountId&&q.accountId===peer.accountId)):null;
     const muteState=()=>[Boolean(peer.muted?.has(msg.target_id)),
      Boolean(muteTarget?.accountId&&peer.mutedAccounts?.has(muteTarget.accountId))];
     const muteWas=msg.type==="chat_mute"?muteState():null;

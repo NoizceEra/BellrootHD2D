@@ -158,12 +158,12 @@ test("friend_meet by target_id rendezvous the exact friend account",async()=>{
  }finally{await r.close()}
 });
 
-test("hidden/home target: mute+block land, friend/guild invite refuse like offline",async()=>{
+test("hidden/home target: moderation session-only, snapshot parity with fabricated id",async()=>{
  const {repository:r,social:s,accounts:a}=await fixture();
  try{
   const moss=peer("peer-moss",a.Moss,"Moss"),fern=peer("peer-fern",a.Fern,"Fern");
   fern.showPresence=false;
-  const h=harness(r,[["ws-moss",moss],["ws-fern",fern]]);
+  const h=harness(r,[[ "ws-moss",moss],["ws-fern",fern]]);
   await s.mutate(a.Moss,"guild_create",{name:"Fernwatch"});
   // Solicitation by picked id: hidden refuses, nothing delivered.
   for(const action of ["friend_request","guild_invite"]){
@@ -173,20 +173,60 @@ test("hidden/home target: mute+block land, friend/guild invite refuse like offli
   }
   assert.deepEqual((await s.state(a.Fern)).friends,[]);
   assert.equal((await s.state(a.Fern)).invites.length,0);
-  // Moderation by picked id still lands on the hidden target, with a
-  // generic notice that names no handle.
-  h.advance(1000);
-  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"mute",target_id:"peer-fern"});
-  assert.deepEqual((await s.state(a.Moss)).mutes,["Fern"],"hidden mute lands");
-  const notice=h.sent.filter(e=>e.ws==="ws-moss"&&e.m.type==="social_notice").at(-1).m.notice;
-  assert(!notice.includes("Fern"),"target_id notice names no handle: "+notice);
-  h.advance(1000);
-  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"block",target_id:"peer-fern"});
-  assert.deepEqual((await s.state(a.Moss)).blocks,["Fern"],"hidden block lands");
-  // Unresolved mute session-mutes by id with the same generic success.
-  h.advance(1000);
-  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"mute",target_id:"peer-gone"});
-  assert.equal(moss.muted.has("peer-gone"),true,"phantom session mute");
+  // Moderation by picked id: hidden and fabricated ids produce the
+  // same wire snapshot (no named entry either way), the same generic
+  // notice, and session-only shields; nothing lands durably, so a
+  // reconnect snapshot cannot relocate the oracle either.
+  const wire=[];
+  for(const target_id of ["peer-fern","peer-gone"]){
+   for(const action of ["mute","block"]){
+    h.advance(1000);
+    await h.controller.handle("ws-moss",moss,{type:"social_action",action,target_id});
+    const st=h.state("ws-moss");
+    wire.push({mutes:st.mutes,blocks:st.blocks,
+     notice:h.sent.filter(e=>e.ws==="ws-moss"&&e.m.type==="social_notice").at(-1).m.notice
+      .replace("Ignoring that player","Ignoring X").replace("Social records updated.","Social records updated.")});
+   }
+  }
+  assert.deepEqual(wire[0].mutes,[]);assert.deepEqual(wire[0].blocks,[]);
+  assert.deepEqual(wire[2].mutes,wire[0].mutes,"fabricated mute snapshot = hidden");
+  assert.deepEqual(wire[3].blocks,wire[1].blocks,"fabricated block snapshot = hidden");
+  assert(!wire.some(w=>w.notice.includes("Fern")),"notices name no handle");
+  assert(moss.muted.has("peer-fern")&&moss.muted.has("peer-gone"),"session mute shield both");
+  assert(moss.blockedIds.has("peer-fern")&&moss.blockedIds.has("peer-gone"),"session block shield both");
+  assert.deepEqual((await s.state(a.Moss)).mutes,[],"hidden mute not durable");
+  assert.deepEqual((await s.state(a.Moss)).blocks,[],"hidden block not durable");
   assert.deepEqual(h.errors("ws-moss").length,2,"only the two solicitation refusals errored");
+  // The handle path remains the durable route to a named player,
+  // hidden or offline: the caller already holds the name.
+  h.advance(1000);
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"mute",handle:"Fern"});
+  assert.deepEqual((await s.state(a.Moss)).mutes,["Fern"],"handle mute lands");
+  h.advance(1000);
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"block",handle:"Fern"});
+  assert.deepEqual((await s.state(a.Moss)).blocks,["Fern"],"handle block lands");
+  // Session block cap parity: at 100 session shields, hidden and
+  // fabricated ids refuse identically (no limit-error oracle).
+  moss.blockedIds=new Set(Array.from({length:100},(_,i)=>"peer-fill-"+i));
+  for(const target_id of ["peer-fern","peer-gone2"]){
+   h.advance(1000);
+   await h.controller.handle("ws-moss",moss,{type:"social_action",action:"block",target_id});
+   assert.equal(h.errors("ws-moss").at(-1),"social_block_limit",target_id+" at session cap");
+  }
+ }finally{await r.close()}
+});
+
+test("block cap: already-blocked at cap is a no-op success, new entry refuses",async()=>{
+ const {repository:r,social:s,accounts:a}=await fixture();
+ try{
+  const targets=[];
+  for(let i=0;i<101;i++){
+   const id=await r.ensureAccount("https://qa.test","Cap"+i);
+   await r.createCharacter(id,"Cap"+i,"hammer");
+   targets.push(id);
+  }
+  for(let i=0;i<100;i++)await s.mutate(a.Moss,"block",{target_account:targets[i]});
+  await s.mutate(a.Moss,"block",{target_account:targets[0]}); // no throw at cap
+  await assert.rejects(s.mutate(a.Moss,"block",{target_account:targets[100]}),/social_block_limit/);
  }finally{await r.close()}
 });

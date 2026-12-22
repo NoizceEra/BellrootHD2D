@@ -13,10 +13,10 @@ function fixture(){
  const mk=(peers)=>createWorldSocial({send,peers,near,clock:()=>now,everyone,worldHistory});
  const peersA=new Map(),peersB=new Map();
  const aWs={},bWs={},homeWs={},muteWs={};
- const alice={id:"a",name:"Alice",joined:true,x:0,z:0,accountId:"acct-a"};
- const bob={id:"b",name:"Bob",joined:true,x:0,z:0,accountId:"acct-b"};
- const homie={id:"h",name:"Homie",joined:true,x:0,z:0,accountId:"acct-h",homePhase:"inside"};
- const muter={id:"m",name:"Muter",joined:true,x:0,z:0,accountId:"acct-m",mutedAccounts:new Set(["acct-a"])};
+ const alice={id:"a",name:"Alice",joined:true,characterId:"char-a",x:0,z:0,accountId:"acct-a"};
+ const bob={id:"b",name:"Bob",joined:true,characterId:"char-b",x:0,z:0,accountId:"acct-b"};
+ const homie={id:"h",name:"Homie",joined:true,characterId:"char-h",x:0,z:0,accountId:"acct-h",homePhase:"inside"};
+ const muter={id:"m",name:"Muter",joined:true,characterId:"char-m",x:0,z:0,accountId:"acct-m",mutedAccounts:new Set(["acct-a"])};
  peersA.set(aWs,alice);
  peersB.set(bWs,bob);peersB.set(homeWs,homie);peersB.set(muteWs,muter);
  for(const [ws,p] of [...peersA,...peersB])everyone.set(ws,p);
@@ -49,12 +49,12 @@ test("late joiner on another map gets shared world history, mute-filtered",()=>{
  f.socialA.handle(f.aWs,f.alice,{type:"chat",channel:"world",text:"first bell"});
  f.advance(2000);
  f.socialB.handle(f.bWs,f.bob,{type:"chat",channel:"world",text:"second bell"});
- const lateWs={},late={id:"l",name:"Late",joined:true,x:5,z:5,accountId:"acct-l"};
+ const lateWs={},late={id:"l",name:"Late",joined:true,characterId:"char-l",x:5,z:5,accountId:"acct-l"};
  f.socialB.onJoin(lateWs,late);
  const hist=f.sent.at(-1).message;
  assert.equal(hist.type,"chat_history");
  assert.deepEqual(hist.messages.map(m=>m.text),["first bell","second bell"]);
- const muteLateWs={},muteLate={id:"n",name:"Nope",joined:true,x:5,z:5,accountId:"acct-n",mutedAccounts:new Set(["acct-a"])};
+ const muteLateWs={},muteLate={id:"n",name:"Nope",joined:true,characterId:"char-n",x:5,z:5,accountId:"acct-n",mutedAccounts:new Set(["acct-a"])};
  f.socialA.onJoin(muteLateWs,muteLate);
  assert.deepEqual(f.sent.at(-1).message.messages.map(m=>m.text),["second bell"]);
 });
@@ -62,8 +62,8 @@ test("without injected shared history, instances stay isolated (legacy wiring)",
  const sent=[],send=(ws,message)=>sent.push({ws,message});
  const near=()=>true;
  const aWs={},bWs={};
- const alice={id:"a",name:"Alice",joined:true,x:0,z:0};
- const bob={id:"b",name:"Bob",joined:true,x:0,z:0};
+ const alice={id:"a",name:"Alice",joined:true,characterId:"char-a",x:0,z:0};
+ const bob={id:"b",name:"Bob",joined:true,characterId:"char-b",x:0,z:0};
  const socialA=createWorldSocial({send,peers:new Map([[aWs,alice]]),near,clock:()=>100000});
  createWorldSocial({send,peers:new Map([[bWs,bob]]),near,clock:()=>100000});
  socialA.handle(aWs,alice,{type:"chat",channel:"world",text:"local only"});
@@ -97,9 +97,9 @@ test("chat_mute cross-instance: guest session-mutes; self/same-account/unknown a
  let now=200000;
  const mk=peers=>createWorldSocial({send,peers,near,clock:()=>now,everyone,worldHistory});
  const guestWs={},altWs={},bobWs={};
- const guest={id:"g",name:"Guest",joined:true,x:0,z:0}; // no accountId
- const alt={id:"b2",name:"BobAlt",joined:true,x:0,z:0,accountId:"acct-b"};
- const bob={id:"b",name:"Bob",joined:true,x:0,z:0,accountId:"acct-b"};
+ const guest={id:"g",name:"Guest",joined:true,characterId:"char-g",x:0,z:0}; // no accountId
+ const alt={id:"b2",name:"BobAlt",joined:true,characterId:"char-b2",x:0,z:0,accountId:"acct-b"};
+ const bob={id:"b",name:"Bob",joined:true,characterId:"char-b",x:0,z:0,accountId:"acct-b"};
  const peersA=new Map([[guestWs,guest],[altWs,alt]]);
  const peersB=new Map([[bobWs,bob]]);
  for(const [ws,p] of [...peersA,...peersB])everyone.set(ws,p);

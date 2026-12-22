@@ -205,7 +205,10 @@ function createSocialRepository(pool,tx,clock=Date.now){
     }else other=await target(c,data.handle,actor);
     const pair=[actor,other].sort();
     if(action==="block"){
-     if(await count(c,"SELECT count(*) AS total FROM social_blocks WHERE blocker=$1",[actor])>=MAX_BLOCKS)fail("social_block_limit");
+     // Already-blocked is a success no-op even at cap (mute parity);
+     // the limit error must only fire for a genuinely new entry.
+     if(!await one(c,"SELECT blocked FROM social_blocks WHERE blocker=$1 AND blocked=$2",[actor,other])&&
+      await count(c,"SELECT count(*) AS total FROM social_blocks WHERE blocker=$1",[actor])>=MAX_BLOCKS)fail("social_block_limit");
      await c.query("INSERT INTO social_blocks(blocker,blocked) VALUES($1,$2) ON CONFLICT DO NOTHING",[actor,other]);
      await c.query("DELETE FROM social_friends WHERE a=$1 AND b=$2",pair);
      await deleteNotes(c,actor,other);
