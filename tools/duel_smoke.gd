@@ -1,7 +1,9 @@
 extends SceneTree
 ## Friendly duel (duel_v1 client half): /duel gating and help, unknown-name
 ## notice, challenge/started/tap/ended packets render as cozy notices,
-## accept/decline/tap commands track pending state, and server refusals
+## accept/decline/tap commands track pending state, Accept / Decline
+## answer buttons (wave 84: bar shows while pending, tap = slash path,
+## hides on answer/withdrawn), and server refusals
 ## surface friendly with no raw codes. Server half:
 ## multiplayer/server/test/world_duel.test.js (opt-in challenge, first to
 ## 3 taps, mute/block/hidden-presence silence, auto-end rules).
@@ -25,6 +27,7 @@ func _run() -> void:
 	# Without duel_v1 the command explains itself, sends nothing.
 	world._submit_chat("nearby", "/duel Alice")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Friendly duels need a newer")), "gated notice without duel_v1")
+	_check(not world.chat_ui.duel_bar.visible, "duel bar hidden before any challenge")
 	world.duel_enabled = true
 	# Help, unknown target, and empty-state commands are friendly notices.
 	world._submit_chat("nearby", "/duel")
@@ -45,16 +48,29 @@ func _run() -> void:
 	# Incoming challenge arms accept; declining notices and clears it.
 	world._receive({"type": "duel_challenge", "challenge_id": "c1", "name": "Alice", "expires_at": 0.0, "target_taps": 3})
 	_check(world.pending_duel_challenge == "c1", "challenge armed")
-	_check(world.chat_ui.lines.any(func(l): return l.contains("Alice challenges you to a friendly tap-spar")), "challenge notice")
-	world._submit_chat("nearby", "/duel decline")
-	_check(world.pending_duel_challenge.is_empty(), "decline clears pending")
+	_check(world.chat_ui.lines.any(func(l): return l.contains("Alice challenges you to a friendly tap-spar (first to 3 gentle taps, no harm done). Tap Accept or Decline")), "challenge notice mentions buttons")
+	_check(world.chat_ui.duel_bar.visible, "duel bar shows while challenge pending")
+	_check(world.chat_ui.duel_label.text == "Alice challenges you to a tap-spar?", "duel bar names challenger")
+	_check(world.chat_ui.duel_buttons.map(func(b): return b.text) == ["Accept", "Decline"], "duel bar buttons")
+	# Tapping Decline answers through the slash path and hides the bar.
+	world.chat_ui.duel_buttons[1].pressed.emit()
+	_check(world.pending_duel_challenge.is_empty(), "decline tap clears pending")
+	_check(not world.chat_ui.duel_bar.visible, "decline tap hides duel bar")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Duel challenge declined")), "decline notice")
 	world._receive({"type": "duel_declined", "name": "Alice"})
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Alice declined the duel")), "declined-by notice")
 	# Accept path, started/tap/ended rendering, opponent tracking.
 	world._receive({"type": "duel_challenge", "challenge_id": "c2", "name": "Alice", "expires_at": 0.0, "target_taps": 3})
-	world._submit_chat("nearby", "/duel accept")
-	_check(world.pending_duel_challenge.is_empty(), "accept clears pending")
+	_check(world.chat_ui.duel_bar.visible, "duel bar shows again for second challenge")
+	world.chat_ui.duel_buttons[0].pressed.emit()
+	_check(world.pending_duel_challenge.is_empty(), "accept tap clears pending")
+	_check(not world.chat_ui.duel_bar.visible, "accept tap hides duel bar")
+	# A withdrawn challenge hides the bar without an answer.
+	world._receive({"type": "duel_challenge", "challenge_id": "c3", "name": "Alice", "expires_at": 0.0, "target_taps": 3})
+	_check(world.chat_ui.duel_bar.visible, "duel bar shows for withdrawn challenge")
+	world._receive({"type": "duel_left"})
+	_check(world.pending_duel_challenge.is_empty(), "withdrawn clears pending")
+	_check(not world.chat_ui.duel_bar.visible, "withdrawn hides duel bar")
 	world._receive({"type": "duel_started", "opponent": "Alice", "target_taps": 3})
 	_check(world.duel_opponent_name == "Alice", "opponent tracked")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Tap-spar with Alice begins")), "started notice")
