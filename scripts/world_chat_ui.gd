@@ -327,9 +327,16 @@ func _player_menu_entries(mode: String) -> Array:
 	# Follow reads Stop Following while this member is being followed.
 	var main_rows: Array = PLAYER_MENU_MAIN.map(func(row: Array) -> Array:
 		return ["Stop Following", "follow"] if row[1] == "follow" and player_menu_state.get("following", false) else row)
-	if player_menu_state.get("social", false):
-		return main_rows
-	return main_rows.filter(func(row: Array) -> bool: return row[1] not in ["friend", "guild_invite"])
+	if not player_menu_state.get("social", false):
+		main_rows = main_rows.filter(func(row: Array) -> bool: return row[1] not in ["friend", "guild_invite"])
+	# Wave 85: leader party controls were slash-only with typed names
+	# (/kick Name, /promote Name). Rows exist only when the world
+	# layer says I lead and this player is in my party.
+	if player_menu_state.get("party_leader", false):
+		var at := main_rows.find_custom(func(row: Array) -> bool: return row[1] == "safety")
+		main_rows.insert(at, ["Make Leader", "promote"])
+		main_rows.insert(at, ["Kick from Party", "kick"])
+	return main_rows
 
 func _build_invite_popup() -> void:
 	invite_popup = PanelContainer.new()
@@ -369,8 +376,9 @@ func show_player_menu(player_name: String, at: Vector2, state: Dictionary = {}) 
 	player_menu_state = state
 	_fill_player_menu("main")
 	var view := root.get_viewport_rect().size
-	# Main menu is up to 11 buttons + title (~505px); clamp on screen.
-	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 505.0)))
+	# Main menu is up to 13 buttons + title (~593px with the leader
+	# rows); clamp on screen.
+	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 593.0)))
 	player_menu.visible = true
 
 func _on_player_action(action: String) -> void:

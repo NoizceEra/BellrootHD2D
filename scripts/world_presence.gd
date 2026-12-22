@@ -16,7 +16,7 @@ const BellMarker := preload("res://scripts/world_bell_marker.gd")
 const HOSTED_TIMEOUT := 90.0
 ## Proximity emotes (server allowlist in world_social.js EMOTES; keep in sync).
 const EMOTE_COMMANDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
-const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes"
+const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /kick Name (leader), /promote Name (leader), /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes"
 ## Baked production world endpoint (free Render service bellroot-coop-alpha).
 ## Override per launch with --world-url=<wss://...> or BELLROOT_WORLD_URL;
 ## --world-url=off (or env "off") disables shared presence entirely.
@@ -1434,7 +1434,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _player_menu_state(peer_id_: String, peer_name: String) -> Dictionary:
-	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != ""}
+	# Wave 85: Kick / Make Leader rows only for the leader looking at
+	# a party member (never self); the server re-checks leadership.
+	var party_leader := peer_id != "" and party_leader_id == peer_id and peer_id_ != "" and peer_id_ != peer_id and party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == peer_id_)
+	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != "", "party_leader": party_leader}
+
+## Wave 85: roster Leave Party button; same packet as /leave.
+func leave_party() -> void:
+	if party_member_count > 0:
+		_send({"type":"party_leave"})
 
 ## Wave 73: clicking a party roster row opens the same menu, addressed
 ## by the exact member id (works for elsewhere/away rows too; Follow
@@ -1506,6 +1514,14 @@ func _on_player_action(action: String, player_name: String) -> void:
 				chat_ui.show_notice("Nearby player not found or name ambiguous")
 			else:
 				_send({"type":"party_invite","target_id":target_id})
+		"kick", "promote":
+			# Wave 85: menu rows mirror /kick + /promote, addressed by
+			# the exact picked id so duplicate names cannot redirect
+			# them; server refuses non-leaders with a friendly notice.
+			if target_id.is_empty() or target_id == peer_id or not party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == target_id):
+				chat_ui.show_notice("Party member not found")
+			else:
+				_send({"type":"party_promote" if action == "promote" else "party_kick","target_id":target_id})
 		"inspect":
 			if not inspect_enabled:
 				chat_ui.show_notice("Player profiles need a newer shared-world server — try again after it updates")
