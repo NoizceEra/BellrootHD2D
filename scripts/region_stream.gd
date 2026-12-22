@@ -196,6 +196,10 @@ func _range_prims(node:Node,holder_scale:Vector3)->void:
 			if not (child as Node3D).visible:continue
 			_range_prims(child,holder_scale*(child as Node3D).scale.abs())
 func _apply_lite(group:Node3D)->void:
+	# QA 2026-12-22: aligned with main._lite_clamp (46 cap,
+	# joined spread compensation, low-piece 32 cap); the old
+	# flat 48 left streamed Cloudgrove village Lite draws at
+	# 230 vs 227 ceiling, alignment measured 213.
 	# QA 2026-12-21: minf guard — flat 52.0 raised tight authored
 	# Lite ranges (joined 40 cells, fauna 32) and pre-stamped
 	# labels/sprites ahead of LabelCull/SpriteCull (Lite 40+4).
@@ -205,7 +209,12 @@ func _apply_lite(group:Node3D)->void:
 			if n is Label3D or n is Sprite3D or n is AnimatedSprite3D:
 				continue
 			if n.get_aabb().size.length()<40.0:
-				var cap:float=48.0-n.visibility_range_end_margin
+				var cap:float=46.0-n.visibility_range_end_margin
+				if not n.has_meta("join_spread") and (n.global_transform*n.get_aabb()).end.y<=2.0:
+					cap=32.0-n.visibility_range_end_margin
+				if n.has_meta("join_spread"):
+					n.visibility_range_end_margin=4.0
+					cap=42.0-minf(float(n.get_meta("join_spread")),12.0)
 				n.visibility_range_end=cap if n.visibility_range_end==0.0 else minf(n.visibility_range_end,cap)
 func _discard(id:String)->void:
 	var entry:Dictionary=live[id]

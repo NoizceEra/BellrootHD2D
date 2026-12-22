@@ -5531,3 +5531,27 @@ main _lite_clamp as profile dictates, tools/draw_*
 smokes, ledger, coordination. Wave69 PR #745
 (game/hud/tests), story w75, assets, placement, MP
 untouched. 2.5D unchanged.
+QA result: Lite draws cut at HEAD 0c7c247c, ceilings
+tightened to actuals, never raised. Baseline drifted
+over #720 ceilings (orchard 256/roots 244/fogwood
+231/village 230). Lite-only package: shadow cluster
+14->20 m + absorb caps 22/6->28/10 (static_batch),
+low-piece clamp (world top <=2 m, unjoined) 32 m in
+main._lite_clamp, region_stream._apply_lite aligned
+to main (46/low32/joined-spread; was flat 48).
+Paired --shot --lite 1280x720: orchard 256->249
+prims 59588->54464, roots 244->238 / 68147->67209,
+fogwood 231->227 / 43422->43304, village (Cloudgrove)
+230->213 / 159531->157219. Still over 200 budget
+(gap 49/38/27/13). Rejected A/B: flat clamp 40
+(-3 draws, backdrop eaten), prim grid 8->16 (flat).
+Desktop inert proven: orchard desktop 366/226093
+identical before/after (pre-existing drift over 352
+ceiling, queued next QA). Backdrop intact in A/B
+shots, 2.5D unchanged. Smokes draw_call_cull 500/0
+(+5 locks), qa_lite 24/0 + 26/0 lite, ratchet +
+draw census hold, smoke floor 700->701=actual.
+Perf/QA 80 held (ceilings cleared, budget gap
+remains, no denominator delta). Next QA: desktop
+orchard draw drift 366 vs 352; Lite grove-patch
+widen / canvas-HUD draw term toward 200.
