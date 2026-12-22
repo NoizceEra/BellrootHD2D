@@ -21,7 +21,7 @@ func _initialize() -> void:
 	_check(town.contains("var value:=Items.sell_price(id) * n"), "stack pays unit price times count")
 	_check(town.contains("Items.add(game.flags, id, -n)"), "whole stack leaves the bag at once")
 	_check(town.contains('game.say("Sold %s x%d for %d Chimes"'), "stack sale announced once with count and total")
-	var sell_body := town.substr(town.find("func sell("), town.find("func craft(") - town.find("func sell("))
+	var sell_body := town.substr(town.find("func sell("), town.find("func buyback(") - town.find("func sell(")) # W68 buyback sits between sell and craft
 	_check(sell_body.count("game.save_game()") == 1, "one save for the whole stack")
 	_check(sell_body.contains("game.flags.bag=before"), "save-failure rollback kept")
 	_check(windows.contains('var held := Items.count(game.flags, id)'), "sell row reads held count")
