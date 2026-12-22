@@ -4,6 +4,7 @@ extends CharacterBody3D
 signal died(unit)
 
 const Data := preload("res://scripts/data.gd")
+const LabelCull := preload("res://scripts/label_cull.gd")
 const Weather := preload("res://scripts/weather.gd")
 
 var base_tint := Color.WHITE      # regional colouring
@@ -104,6 +105,7 @@ func build_body(texture: Texture2D, size := 1.0, pixel := 0.04) -> void:
 	plate.pixel_size = 0.006
 	plate.position.y = texture.get_height() * pixel * size + 0.3
 	plate.visible = false # wave 42: shown only when a foe sets plate text
+	plate.add_to_group("nameplate") # wave 79: Alt+V sweep
 	add_child(plate)
 
 func has_status(s: String) -> bool:

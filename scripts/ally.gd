@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 	var hp_pct: int = roundi(clampf(hp / maxf(1.0, max_hp), 0.0, 1.0) * 100.0)
 	plate.text = ("Lv%d  %d%% HP" % [level, hp_pct] if alive else "DOWN  %.0fs" % maxf(0.0, 14.0 - down_time)) if recruited else "%s - %s  Lv%d" % [title, c.title, level]
 	plate.modulate = Data.COLORS[element]
-	plate.visible = recruited or global_position.distance_to(game.player.global_position) < 4.0
+	plate.visible = LabelCull.plates_shown and (recruited or global_position.distance_to(game.player.global_position) < 4.0)
 	if not recruited:
 		animate(delta, false)
 		return

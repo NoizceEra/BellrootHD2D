@@ -367,7 +367,7 @@ func _physics_process(delta: float) -> void:
 		plate.text = ""
 	# Wave 42: empty plates (9/4 in-frustum at orchard/roots) submit
 	# a draw for no glyphs; hide until there is text to show.
-	plate.visible = not plate.text.is_empty()
+	plate.visible = LabelCull.plates_shown and not plate.text.is_empty()
 	plate.modulate = Color("ffd84a") if selected else (Color("e07aff") if is_discord() else Color("ff6a5a"))
 	taunt = maxf(0.0, taunt - delta)
 	if get_meta("deep_foe","")=="dripglass_choir":

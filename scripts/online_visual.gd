@@ -2,6 +2,7 @@ extends Node3D
 ## Bellroot pixel-sheet avatar for a server-owned network actor.
 ## Render-only, with no collision, local inventory, or gameplay authority.
 const ContentIds := preload("res://scripts/world_content_ids.gd")
+const LabelCull := preload("res://scripts/label_cull.gd")
 const HERO_IDS := ContentIds.HERO_IDS
 const ENEMY_IDS := ContentIds.ENEMY_IDS
 const Look := preload("res://scripts/look.gd")
@@ -108,6 +109,8 @@ func configure(name: String, kind: String, is_enemy := false, appearance := "") 
 	plate.outline_size = 9
 	plate.pixel_size = 0.006
 	plate.position.y = 2.05
+	plate.add_to_group("nameplate") # wave 79: Alt+V sweep
+	plate.set_meta("plate_always", true) # peer/foe plate text is never empty
 	add_child(plate)
 	_render_health()
 
@@ -233,6 +236,7 @@ func _render_health() -> void:
 	if not ping_kind.is_empty():
 		shown_name += " [!%s]" % ping_kind
 	plate.text = shown_name if presence_only else "%s  %d/%d%s" % [shown_name, hp, max_hp, "" if alive else "  KO"]
+	plate.visible = LabelCull.plates_shown # wave 79: peers spawning while hidden stay hidden
 	plate.modulate = Color("f5d2b5") if enemy else (Color("ff9999") if not alive else Color("d1f6e7"))
 	sprite.modulate = Color(0.55, 0.55, 0.6, 0.7) if not alive else Color.WHITE
 

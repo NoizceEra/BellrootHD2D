@@ -2,6 +2,7 @@ extends Node
 ## Townsfolk, quests, loot, shops, crafting and consumables.
 
 const Data := preload("res://scripts/data.gd")
+const LabelCull := preload("res://scripts/label_cull.gd")
 const LootGuide := preload("res://scripts/loot_guide.gd")
 const Items := preload("res://scripts/items.gd")
 const Hero := preload("res://scripts/hero.gd")
@@ -105,7 +106,8 @@ func setup(g: Node) -> void:
 		var available: bool = WorldMoments.marsh_npc_available(game.flags, id)
 		if sprites.has(id):
 			sprites[id].visible = available
-		names[id].visible = available
+		names[id].add_to_group("nameplate") # wave 79: Alt+V sweep (marks stay)
+		names[id].visible = available and LabelCull.plates_shown
 		marks[id].visible = available
 		if WALKS.has(id) and sprites.has(id):
 			var route: Dictionary = WALKS[id]
@@ -202,7 +204,7 @@ func _process(delta: float) -> void:
 		actor.visible=show_actor
 		# Name tags only appear when you are close, and fade in, so the village stays readable.
 		var reach := sqrt(actor.global_position.distance_squared_to(player_at))
-		names[id].visible = show_actor and reach < NAME_REACH
+		names[id].visible = LabelCull.plates_shown and show_actor and reach < NAME_REACH
 		names[id].modulate.a = clampf((NAME_REACH - reach) / 3.0, 0.0, 1.0)
 		marks[id].visible = show_actor and reach < MARK_REACH
 		if not available:

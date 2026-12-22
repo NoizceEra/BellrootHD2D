@@ -3740,6 +3740,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			command_chorling()
 		elif k == KEY_Y and not hud.windows.visible and not hud.bigmap.visible:
 			use_chorling_ability()
+		elif k == KEY_V and event.alt_pressed and not chat_typing():
+			hud.toggle_nameplates() # wave 79: before plain V, or Alt+V opens wardrobe
 		elif k == KEY_V:
 			hud.windows.toggle("wardrobe")
 		elif k == KEY_J:
