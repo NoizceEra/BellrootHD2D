@@ -4462,3 +4462,38 @@ census!=runtime, known-red needs claim/expiry, tools-bin
 gh before direct-to-main. Next: Story recount (journal
 1417, last owed row); MP live-verify/schemas/two-browser;
 ren08/ren10 recheck result; draw-ceiling known-red QA.
+
+## QA claim 2026-12-21 (ember/qa-ren08-ren10-recheck-20261221)
+ren08/ren10 known-red recheck (queued by #694, retro):
+ren08_living_kingdom_smoke timed out 900s w/ siltvault
+SCRIPT ERROR (#671, under lane contention); ren10 Lite
+fails pre-existing unowned. Re-run both at HEAD isolated;
+repair stale asserts / root-cause SCRIPT ERROR at source,
+never weaken a live assert. Files: tools/ren08_*,
+tools/ren10_*, touched scripts as profile dictates,
+coordination, ledger if floors move. Placement #696 /
+wave55 #698 untouched. 2.5D unchanged.
+QA result: ren08/ren10 known-red CLEARED. Root causes, all
+fixed at source: (1) Bracken/Cowrie talk routes stand on the
+market/shell testimony stones and Talk outranked Read, so
+testimonies were unreadable at the stone and the Fen chapter
+never began (cascade to vault; unguarded dungeons.siltvault
+access aborted _run before quit() = the 900s timeout).
+Willowmere prompt/interact now nearest-wins. (2) Lite sheet
+halving never worked: enemy sheets are VRAM-compressed
+(compress/mode=4) and Image.resize fails on compressed
+images ("Cannot resize" in every log); decompress first in
+enemy sheet_of/deep/regional + hinterland chorling habitats,
+sheet/frame caches mode-keyed. (3) Hinterland fen foes now
+spawn with fen art where it exists. Smoke repairs: foe
+total derived (5 chapter + 6 annex = 11), reachable grid
+covers annex gathers (x32/72), node budget mode-aware
+measured 483 Lite / 701 Full -> ceilings 520/740, hang
+guards (blocker/marker/dict accesses count, never abort).
+ren08 Lite+Full failures=0, ren10 Lite+Full failures=0
+(art frames 360), ren05/talk/story/texture-budget/m15-lite/
+vigil-fen-join green, selftest 0 failures / 0 SCRIPT ERROR.
+Perf/QA 72 -> 76 (ren08/ren10 -4 known-red removed, #694
+basis); Overall ~90. Next QA: orchard/roots/fogwood draw
+ceilings breached (#688, never raise), canopy/roots split
+draw-offset.
