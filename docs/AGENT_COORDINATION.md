@@ -6512,3 +6512,17 @@ Next: grandmaster + royal_aerie pair (next Cloudgrove
 art-kit pair at 4 PLAN GLBs; remainder
 festival/skyroot/citadel) / population audit;
 willowmere six Hermes lane.
+
+twenty-seventh from wave 76), journal/chain 1525->1543.
+
+## Story claim 2026-12-22 (ember/story-wave78-opensky56-hinterland28-20261222)
+Wave 78: open-sky fifty-sixth asks (+2 plains /
++3 windgrass, 495->504, none repeats fifty-fifth door,
+targets once) + hinterland twenty-eighth (243->252,
+third visits to twentieth-ask doors, chain-gated on
+each giver's twenty-seventh from wave 76), journal/
+chain 1525->1543. Files: scripts/ch5_open_sky_neighbours.gd,
+hinterland neighbour script, scripts/journal_waymarks.gd,
+scripts/tests.gd, chain/journal/prior-wave smokes, new
+wave78 smoke, quality ledger floor. 2.5D unchanged,
+canon only, no mystery answered.
