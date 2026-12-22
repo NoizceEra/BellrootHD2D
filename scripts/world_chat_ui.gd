@@ -20,6 +20,10 @@ signal mail_requested
 ## nothing itself.
 signal player_action(action: String, player_name: String)
 signal invite_responded(accepted: bool)
+## Need/greed loot buttons (wave 75): shown only while the party loot
+## rule is need/greed; each tap is exactly one /roll need|greed|pass,
+## so touch players are not locked out of rolling. No new packet.
+signal loot_roll_chosen(choice: String)
 
 var root: Control
 var panel: PanelContainer
@@ -47,6 +51,7 @@ var player_menu_mode := "main" # main | report | safety | block_confirm (pickers
 var player_menu_state := {} # {muted, blocked, social} from the world layer, labels only
 var invite_popup: PanelContainer
 var invite_label: Label
+var loot_roll_bar: PanelContainer
 const FILTER_CHANNELS := ["all", "world", "nearby", "party", "guild", "whisper"]
 # Bottom-left dock geometry (anchors 0,1): panel sits above the screen
 # edge, clear of the centred hotbar dock and bottom-right menu corner.
@@ -180,6 +185,7 @@ func _ready() -> void:
 
 	_build_player_menu()
 	_build_invite_popup()
+	_build_loot_roll_bar()
 
 const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Follow", "follow"], ["Add Friend", "friend"], ["Guild Invite", "guild_invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
 # Same reason vocabulary as /report and the server's chat_report gate.
@@ -305,6 +311,40 @@ func _on_player_action(action: String) -> void:
 	if action == "whisper":
 		prefill("/w %s " % player_menu_name)
 	player_action.emit(action, player_menu_name)
+
+## Standing Need / Greed / Pass bar above the chat toggle, so it stays
+## reachable on touch even while the dock is collapsed. Hidden unless
+## the world layer says the party rule is need/greed.
+func _build_loot_roll_bar() -> void:
+	loot_roll_bar = PanelContainer.new()
+	loot_roll_bar.anchor_left = 0.0
+	loot_roll_bar.anchor_right = 0.0
+	loot_roll_bar.anchor_top = 1.0
+	loot_roll_bar.anchor_bottom = 1.0
+	loot_roll_bar.offset_left = DOCK_LEFT
+	loot_roll_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 80.0
+	loot_roll_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
+	loot_roll_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 32.0
+	loot_roll_bar.visible = false
+	root.add_child(loot_roll_bar)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	loot_roll_bar.add_child(row)
+	var label := Label.new()
+	label.text = "Loot roll:"
+	row.add_child(label)
+	for entry in [["Need", "need"], ["Greed", "greed"], ["Pass", "pass"]]:
+		var b := Button.new()
+		b.text = entry[0]
+		b.tooltip_text = "Roll %s for party loot (same as /roll %s)" % [entry[0], entry[1]]
+		b.custom_minimum_size = Vector2(84, 44)
+		var choice: String = entry[1]
+		b.pressed.connect(func(): loot_roll_chosen.emit(choice))
+		row.add_child(b)
+
+func set_loot_roll_visible(on: bool) -> void:
+	if loot_roll_bar != null:
+		loot_roll_bar.visible = on
 
 func show_party_invite(from_name: String) -> void:
 	invite_label.text = "%s invited you to a party." % from_name
