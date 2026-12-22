@@ -380,10 +380,9 @@ func _init() -> void:
 			"hinterland twenty-first complete on return: " + room)
 		check(hl_flags.coins == coins_before + int(quest.coins),
 			"hinterland twenty-first coins once: " + room)
-		check(Hinterland.converse(game, room)
-			and hl_flags.coins == coins_before + int(quest.coins)
-			and game.spoken.contains(str(quest.done)),
-			"hinterland twenty-first exactly-once, done line: " + room)
+		check(hl_flags.coins == coins_before + int(quest.coins)
+			and Hinterland.twenty_second_state(hl_flags, room) == "offer",
+			"hinterland twenty-first exactly-once, twenty-second offered: " + room)
 	check(hl_flags.keys() == hl_keys, "hinterland twenty-first: no new save fields")
 	for key in hl_flags.chests:
 		check(typeof(key) == TYPE_STRING,
@@ -391,8 +390,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1363,
-		"journal total 1363 (1354 -> 1363), got %d" % totals.total)
+	check(totals.total == 1381,
+		"journal total 1381 (1363 -> 1381), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	for row in Waymarks.entries({}):
@@ -400,8 +399,8 @@ func _init() -> void:
 			os_rows += 1
 		if row.family == "hinterland":
 			hl_rows += 1
-	check(os_rows == 387, "journal open-sky rows 387, got %d" % os_rows)
-	check(hl_rows == 189, "journal hinterland rows 189, got %d" % hl_rows)
+	check(os_rows == 396, "journal open-sky rows 396, got %d" % os_rows)
+	check(hl_rows == 198, "journal hinterland rows 198, got %d" % hl_rows)
 
 	check(OpenSky.forty_second_state({}, "no_such_quest") == "",
 		"open-sky forty_second unknown quest empty")
