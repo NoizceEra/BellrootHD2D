@@ -5922,6 +5922,115 @@ schemas 012-015 + two-browser still owed). Audit-ranked
 next MP: hidden sender world/guild broadcast warn;
 emote target hidden+mute/block gate; snapshot residual.
 
+## QA claim 2026-12-22 (ember/qa-lite200-grove-canvas-20261222)
+Lite draws vs 200, round 2 (queued #749/#755: orchard
+249 / roots 238 / fogwood 227 / village 213, gap
+49/38/27/13). Census Lite spots at HEAD d27b8b77
+(grove-patch + canvas-HUD terms first), cut draws at
+source in Lite path only toward 200, tighten ceilings
+to actuals, never raise; desktop ceilings from #755
+must hold. Files: scenery/static_batch/world_stream/
+main _lite_clamp/hud canvas as census dictates,
+tools/draw_* smokes, ledger, coordination. Story w76,
+foundry b21, MP moderation-ack, wave71 map-pin
+untouched. 2.5D unchanged.
+QA result: Lite UNDER 200 at all four spots. Census:
+canvas HUD is the dominant term, not 3D (orchard Lite
+249 total, 53 HUD hidden, minimap alone 64 of which 24
+two-circle dots = 48; canvas primitives do not batch in
+Compatibility, each draw_circle/rect is a draw call).
+Minimap dots/areas/painted trees+peaks queue as
+triangles, flush as one canvas triangle array per
+painter-order segment (flush before labels/quest arc/
+party/chorling/north); inactive banner/vignette/
+cooldown shade+label hidden not alpha/zero-size (-7
+village); grove patches wide 48x25 Lite; streamed join
+Lite parameters; low-piece height gate 2 -> 3 m.
+Rejected A/B cluster 26/absorb 34/14 (fogwood +2).
+Paired --shot --no-warmup 1280x720 at d72cd22f: Lite
+orchard 249->181/48102, roots 238->185/65405, fogwood
+227->172/42126, village 213->199/153191; desktop
+336/292/278/257 -> 265/237/216/236, prims down all.
+Ceilings tightened to actuals, never raised; smoke
+floor 706->707. Minimap/backdrop intact in shots, 2.5D
+unchanged. Perf/QA 80 held (budget met, no denominator
+delta). Next QA: village Lite margin 1 — HUD slot/
+corner chrome batch (dock ~45 runs, corner 19) or
+village 3D; desktop headroom 135+ under 400.
+
+## Placement claim 2026-12-22 (ember/placement-plan3-observatory-posthouse-lodges-20261222)
+Interiors alternate after bark ecology join #756, queued
+there: PLAN3 observatory/posthouse/lodges tier. Thin
+batch 29: lebellia_observatory, lebellia_posthouse and
+the six lodges (marsh/amber/glass/ember/star/root) each
++2 second-instance area props on the inner north flanks
+(+-2.45,-1.9, b28 civic pattern), clear of rest/chest/
+inspect/counter/entry spots, lodge bed/counter/host,
+civic record stand/furniture, PLAN/PLAN2 pairs, lodge
+b1/b2/b3 and civic b6 kits. No new bytes; joins into
+room surface, shadow-off, colliders as PLAN rows. Files:
+scripts/thin_room_interior_props.gd, tools/
+thin_room_interior_placement_smoke.gd (PLAN3 24->32
+rooms, 48->64 props), shot tool, coordination. Assets
+b22 aerie/windwright, QA lite200, story w76 untouched.
+2.5D unchanged.
+Placement result: thin batch 29 PLAN3 observatory/
+posthouse + six lodges, +16 second-instance props
+(observatory lens turntable/eclipse crank, posthouse
+mail sacks/chorling lamp perch, marsh herb-drying/
+sedge nursery, amber sail frame/driftglass sorter,
+glass preserve shelf/dipper stand, ember herb rack/
+weighing scale, star skydew still/sky chart easel,
+root ribbon rack/offering shelf) inner north flanks
++-2.45,-1.9; PLAN3 32 rooms/64 props, no new bytes,
+shadow-off, streamed with room. Smoke thin_room
+11235/0, selftest 726 PASS/0 failures/0 SCRIPT ERROR,
+shot thin_rooms_b29_shot (8 rooms labelled). Inside
+83/83 held, Placed 100 held. Next placement: perf
+alternate (lebellia_civic_interiors join, b28 audit)
+or PLAN3 next tier audit.
+## Story claim 2026-12-22 (ember/story-wave76-opensky54-hinterland27-20261222)
+Wave 76: open-sky fifty-fourth asks (+3 plains / +1
+windgrass, 477->486, none repeats fifty-third door,
+targets once) + hinterland twenty-seventh asks
+(234->243, third visits to nineteenth-ask doors,
+chain-gated on each giver's twenty-sixth from wave 74),
+journal/chain 1498->1516 (18 new asks). Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave76 smoke,
+quality ledger floor. Builds on wave75 branch (PR #748
+merges first; rebase onto main after). Assets/QA/MP/
+placement/minimap untouched. 2.5D unchanged, canon
+only, no mystery answered.
+Story wave 76 result: open-sky fifty-fourth 477->486
+(+3 plains / +1 windgrass, none repeats fifty-third
+door, targets once) + hinterland twenty-seventh
+234->243 (third visits to nineteenth-ask doors,
+chain-gated on each giver's twenty-sixth from wave 74),
+journal/chain 1498->1516 (18 new asks). Coin ceiling
+consciously raised in-PR (chain header): errand
+issuance +8,604 (open-sky 622-630 = 5,634; hinterland
+326-334 = 2,970) -> 443,603 incl. start; one-time
+asks, materials consumed, no repeatable faucet. Smoke
+floor ratcheted to actual 706 (705 after #748 merge +
+wave76 smoke; ledger kept full, wave75 truncation
+fixed in #748). Smokes wave76 1923/0,
+chain 68697/0 errands=1516 residents=97, journal
+16738/0, regressions wave27/30/33-75 all 0, selftest
+721 PASS failures 0, 0 SCRIPT ERROR (after full
+--import). Caveats: prior-wave current-total
+assertions updated legitimately (journal 1498->1516,
+open-sky rows 477->486, hinterland rows 234->243);
+wave75 again-talk now opens the fifty-fourth; wave74
+hinterland exactly-once now expects twenty-seventh
+offered. Branch builds on wave75 (PR #748); rebase
+onto main after #748 merges, then PR. No deploy tag.
+Next story slice: wave 77 open-sky fifty-fifth
+(+1 plains wrapping past own door / +2 windgrass,
+486->495) + core/keepers twenty-seventh (Items quests
+318->326, chain-gated on each giver's twenty-sixth
+from wave 75), journal/chain 1516->1525.
 ## Assets claim 2026-12-22 (ember/foundry-aerie-windwright-b22-20261222)
 Foundry b22: cloudgrove_aerie_commons (Aerie
 Commons, communal sky-owl gathering/perch commons)
@@ -5939,9 +6048,10 @@ distinct from civic furnish (dispatch desk, benches
 perch, meeting perch ring, correspondence cabinet /
 route board, kite silk stock, pigeonhole cabinet,
 kite spar sorting rack). Inner-flank columns
-x +-2.6 z -1.5/0.15/1.85 only, wall/north/south
-gaps free for placement lane. Files: tools/
-build_aerie_windwright_interiors_b22.py, art/models/
+x +-2.6 z -1.5/0.0/2.05 only (rows nudged from
+b21 so footprints clear civic benches z 0.8/1.3),
+wall/north/south gaps free for placement lane.
+Files: tools/build_aerie_windwright_interiors_b22.py, art/models/
 aerie_windwright_interiors_b22/ (12 GLBs+MANIFEST),
 scripts/aerie_windwright_b22_interior_props.gd, one
 hook line in scripts/interiors.gd after b21 hook,

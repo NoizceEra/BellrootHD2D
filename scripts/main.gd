@@ -650,7 +650,7 @@ func _lite_clamp() -> void:
 			# shows ground ~22 m north, so low dressing past 32 m
 			# is off-screen; tall backdrop keeps the 46 m cap
 			# (flat 40 ate orchard backdrop, A/B-rejected).
-			if not g.has_meta("join_spread") and (g.global_transform * g.get_aabb()).end.y <= 2.0:
+			if not g.has_meta("join_spread") and (g.global_transform * g.get_aabb()).end.y <= 3.0:
 				cap = low_cap - g.visibility_range_end_margin
 			if g.has_meta("join_spread"):
 				g.visibility_range_end_margin = 4.0

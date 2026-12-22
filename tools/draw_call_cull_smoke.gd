@@ -1052,12 +1052,12 @@ func _init() -> void:
 		"var absorb_growth := 10.0 if lite else ABSORB_MAX_GROWTH"),
 		"Lite absorb caps 28/10, desktop 22/6")
 	var clamp_src := FileAccess.get_file_as_string("res://scripts/main.gd")
-	check(clamp_src.contains("end.y <= 2.0")
+	check(clamp_src.contains("end.y <= 3.0")
 		and clamp_src.contains(
 		"cap = low_cap - g.visibility_range_end_margin")
 		and clamp_src.contains(
 		"var low_cap := 32.0 if lite else 36.0"),
-		"main low-piece clamp Lite 32 / desktop 36 m at top <= 2 m")
+		"main low-piece clamp Lite 32 / desktop 36 m at top <= 3 m")
 	# QA 2026-12-22 desktop draw drift locks: desktop clamp caps
 	# (unjoined 54, joined 54-spread) in both clamps, join_spread
 	# stamped on desktop too.
@@ -1077,6 +1077,29 @@ func _init() -> void:
 		"region clamp aligned Lite 46/low32, desktop 54/low36")
 	check(not region_src.contains("48.0-n.visibility_range_end_margin"),
 		"region Lite flat 48 cap retired")
+
+	# QA 2026-12-22 Lite vs 200 round 2 locks: canvas HUD was the
+	# dominant term (minimap dots/areas/trees batch into one
+	# triangle array; inactive banner/vignette/shade/cool hidden),
+	# grove patches wide on Lite, streamed join Lite parameters.
+	var minimap_src := FileAccess.get_file_as_string(
+		"res://scripts/minimap.gd")
+	check(minimap_src.contains("canvas_item_add_triangle_array")
+		and minimap_src.contains("_batch_disc(m, r + 1.0, Color.BLACK)")
+		and not minimap_src.contains("draw_circle(m, r, c)"),
+		"minimap dots batch, no per-dot draw_circle")
+	var hud_src := FileAccess.get_file_as_string("res://scripts/hud.gd")
+	check(hud_src.contains("banner_box.visible = banner_time > 0.0")
+		and hud_src.contains("vignette.visible = vignette_strength > 0.001")
+		and hud_src.contains("s.shade.visible = left > 0.05"),
+		"inactive HUD chrome hidden, not alpha/zero-size drawn")
+	var scenery_src := FileAccess.get_file_as_string(
+		"res://scripts/scenery.gd")
+	check(scenery_src.contains("_instances(id, spots, true, Lite.on())"),
+		"grove patches wide on Lite")
+	check(region_src.contains(
+		"join_kit_landmarks(group,0,true,58.0,6.0,Lite.on())"),
+		"streamed join Lite parameters")
 
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

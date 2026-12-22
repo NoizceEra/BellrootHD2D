@@ -529,6 +529,7 @@ func build() -> void:
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(vignette)
 	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vignette.visible = false
 	root.add_child(hud_root)
 	hud_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -860,6 +861,7 @@ func _build_overlays() -> void:
 	banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pin(banner_box, 0.5, 0.27, Vector2.ZERO)
 	banner_box.modulate.a = 0.0
+	banner_box.visible = false
 	dialog_panel = _panel(20, "parchment")
 	var dv := VBoxContainer.new()
 	dialog_panel.add_child(dv)
@@ -1370,6 +1372,8 @@ func rebuild_hotbar() -> void:
 		var s := _action_slot(str(i + 1), 60.0)
 		if a.is_empty():
 			s.cool.text = "+"
+			s.icon.visible = false
+			s.number.visible = false
 			s.panel.tooltip_text = "Empty slot %d. Equip a skill in Skills [K]." % (i + 1)
 			hotbar.add_child(s.panel)
 			slots.append(s)
@@ -1884,7 +1888,13 @@ func refresh(delta: float) -> void:
 	var low := 0.0
 	if game.started and p.alive and p.hp < p.max_hp * 0.3:
 		low = 0.35 if access_motion else 0.35 + sin(Time.get_ticks_msec() / 180.0) * 0.12
-	vignette.material.set_shader_parameter("strength", low if access_motion else maxf(hurt,low))
+	var vignette_strength: float = low if access_motion else maxf(hurt,low)
+	vignette.material.set_shader_parameter("strength", vignette_strength)
+	# QA 2026-12-22: a strength-0 fullscreen shader rect and an
+	# alpha-0 banner still issue canvas draws every frame; hide
+	# both while inactive (zero visual change, HUD is the Lite
+	# draw-budget term).
+	vignette.visible = vignette_strength > 0.001
 	touch.visible = touch.active and game.started and not (blocking() or windows.visible or bigmap.visible or help_panel.visible)
 	if not game.started:
 		return
@@ -1905,6 +1915,7 @@ func refresh(delta: float) -> void:
 		_set_bar(xp_bar, p.xp, p.xp_needed(), "XP %d / %d" % [p.xp, p.xp_needed()])
 	var free: int = SkillPanel.Skills.points(p.build(), p.level)
 	points_label.text = "%d skill point%s  -  %s" % [free, "" if free == 1 else "s", "open the menu" if touch.active else ("press View" if is_instance_valid(game.gamepad) and game.gamepad.pad_active else "press K")] if free > 0 and prompt.text == "" and not tooltip.visible and not blocking() and not bigmap.visible and not windows.visible and not help_panel.visible else ""
+	points_label.visible = points_label.text != ""
 	_refresh_weather()
 	var party: Array = game.allies.filter(func(a): return a.recruited)
 	for i in party_frames.size():
@@ -2000,6 +2011,8 @@ func refresh(delta: float) -> void:
 			info += "    [%s]" % VitalsLine.status_line(t.statuses, 0.0)
 		target_info.text = info
 		_label_ink(target_info, Data.COLORS.get(t.weak, Color.WHITE))
+	# QA 2026-12-22: empty cooldown labels / zero-height shades stay
+	# visible=false while ready (canvas draws are the Lite term).
 	for i in slots.size():
 		var a: Dictionary = p.ability(i)
 		var s: Dictionary = slots[i]
@@ -2007,7 +2020,9 @@ func refresh(delta: float) -> void:
 			continue
 		var left: float = p.cooldowns[i]
 		s.cool.text = ("%d" % ceili(left)) if left > 0.05 else ""
+		s.cool.visible = left > 0.05
 		s.shade.size = Vector2(s.px - 8.0, (s.px - 8.0) * clampf(left / a.cd, 0.0, 1.0))
+		s.shade.visible = left > 0.05
 		var state: String = "ready" if p.mana >= a.cost else "poor"
 		if s.style != state:
 			s.style = state
@@ -2021,9 +2036,11 @@ func refresh(delta: float) -> void:
 		s.number.text = str(have)
 		s.icon.modulate.a = 1.0 if have > 0 else 0.3
 		s.shade.size = Vector2(s.px - 8.0, (s.px - 8.0) * clampf(game.town.use_cd / 5.0, 0.0, 1.0))
+		s.shade.visible = game.town.use_cd > 0.05
 		# Potion slots show seconds like ability slots (Wave 48): a shade
 		# alone cannot tell 1s from 4s on the shared 5s drink cooldown.
 		s.cool.text = ("%d" % ceili(game.town.use_cd)) if game.town.use_cd > 0.05 else ""
+		s.cool.visible = game.town.use_cd > 0.05
 	dodge_label.text = "Space  dodge " + ("ready" if p.dodge_cd <= 0.0 else "%.1f" % p.dodge_cd)
 	if windows.visible:
 		prompt_now = ""
@@ -2048,6 +2065,7 @@ func refresh(delta: float) -> void:
 		prompt.text = VitalsLine.low_hp_line(p.hp, p.max_hp, p.alive, drinks, game.town.use_cd <= 0.0, hud_combat, drink_action)
 		if prompt.text != "":
 			points_label.text = ""  # same spot as the prompt panel; health wins
+			points_label.visible = false
 	if prompt.text == "" and not blocking() and not windows.visible and not bigmap.visible and not help_panel.visible:
 		prompt.text = onboarding_hint(bool(game.flags.get("talked", false)), int(game.flags.get("kills", 0)), touch.active, pad)
 	help_keys.visible = not pad
@@ -2074,6 +2092,7 @@ func refresh(delta: float) -> void:
 		death_plaque = false
 		banner_time = 0.0
 	banner_box.modulate.a = float(banner_time>0.0) if access_motion else clampf(banner_time, 0.0, 1.0)
+	banner_box.visible = banner_time > 0.0
 	var shown: Array = []
 	for line in lines:
 		line.age += delta

@@ -946,7 +946,8 @@ static func join_kit_landmarks(parent: Node, first := 0,
 	# 28/10 on Lite only (draws bind, prims have headroom;
 	# paired --shot --lite orchard/roots/fogwood draws
 	# -2/-1/-2 from cluster, absorb prims paid back by the
-	# low-piece clamp in main/region_stream).
+	# low-piece clamp in main/region_stream). Round 2 A/B rejected:
+	# cluster 20 -> 26 / absorb 34/14 (fogwood +2 draws, village flat).
 	var cluster_radius := 20.0 if lite else ARRAYMESH_CLUSTER_RADIUS
 	var absorb_union := 28.0 if lite else ABSORB_MAX_UNION_DIAG
 	var absorb_growth := 10.0 if lite else ABSORB_MAX_GROWTH

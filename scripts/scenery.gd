@@ -445,7 +445,8 @@ func flora(id: String, count: int, area: Rect2, lo := 0.8, hi := 1.4) -> void:
 		spots.append(_xform(at, rng.randf_range(lo, hi)))
 	# QA 2026-12-21 Lite draw diet: Lite flora patches widen
 	# 24x25 -> 48x25 (draws bind on Lite; grove trees keep the
-	# tight patch, their prims bind). Same spots, fewer patches
+	# tight patch, their prims bind; grove widened 2026-12-22
+	# once prims stopped binding). Same spots, fewer patches
 	# intersect the fixed-camera frustum per species.
 	_instances(id, spots.slice(0,int(spots.size()*0.24)) if Lite.on() else spots, false, Lite.on())
 
@@ -464,7 +465,10 @@ func grove(id: String, count: int, area: Rect2, lo: float, hi: float, block: flo
 		spots.append(_xform(at, s))
 		_chart(id, at)
 		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block) * s)
-	_instances(id, spots, true)
+	# QA 2026-12-22 Lite draws vs 200: grove patches widen 24x25 ->
+	# 48x25 on Lite like flora (prims no longer bind mainland Lite:
+	# 43-67k vs 180k budget; the canvas HUD was the binding term).
+	_instances(id, spots, true, Lite.on())
 
 ## Notes a tree for the world map, in its land's colour.
 func _chart(id: String, at: Vector3) -> void:
