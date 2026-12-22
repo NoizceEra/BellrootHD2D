@@ -7,9 +7,9 @@ extends SceneTree
 ## region builds): no unculled label remains, far-drawn labels at the
 ## census spots are 0, authored ranges are untouched, and the
 ## keep_far_label meta exemption holds. QA 2026-12-21: Lite cap —
-## landmark labels stamp 32+4 on Lite (was 58+6, no Lite branch;
+## landmark labels stamp 28+4 on Lite (was 58+6, no Lite branch;
 ## 40+4 until the Lite draw-drift slice) and authored 58+6 labels
-## clamp to 32+4; synthetic probes force
+## clamp to 28+4; synthetic probes force
 ## both branches via lite_override, census follows Lite.on() so
 ## the smoke passes standard and with `-- --lite`.
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . -s tools/label3d_range_cull_smoke.gd
@@ -95,19 +95,19 @@ func _run() -> void:
 	var again: Dictionary = LabelCull.sweep(host, 0)
 	check(int(again.ranged) == 0, "second sweep is a no-op")
 	# Lite branch on the same probes: landmark + authored 58+6 and
-	# the desktop-stamped plate/nested 40+4 clamp to 32+4, tight
+	# the desktop-stamped plate/nested 40+4 clamp to 28+4, tight
 	# authored and both exemptions untouched.
 	var lite_result: Dictionary = LabelCull.sweep(host, 1)
 	check(int(lite_result.clamped) == 4,
 		"lite sweep clamps landmark+authored+plate+nested, got %s" % lite_result.clamped)
-	check(plate.visibility_range_end == 32.0 and nested.visibility_range_end == 32.0,
-		"lite plate+nested clamp 32+4")
-	check(landmark.visibility_range_end == 32.0
+	check(plate.visibility_range_end == 28.0 and nested.visibility_range_end == 28.0,
+		"lite plate+nested clamp 28+4")
+	check(landmark.visibility_range_end == 28.0
 		and landmark.visibility_range_end_margin == 4.0,
-		"lite landmark clamps 32+4, got %s+%s" % [landmark.visibility_range_end, landmark.visibility_range_end_margin])
-	check(authored_far.visibility_range_end == 32.0
+		"lite landmark clamps 28+4, got %s+%s" % [landmark.visibility_range_end, landmark.visibility_range_end_margin])
+	check(authored_far.visibility_range_end == 28.0
 		and authored_far.visibility_range_end_margin == 4.0,
-		"lite authored 58+6 clamps 32+4")
+		"lite authored 58+6 clamps 28+4")
 	check(authored.visibility_range_end == 9.0
 		and authored.visibility_range_end_margin == 1.5,
 		"lite tight authored range untouched")
@@ -117,14 +117,14 @@ func _run() -> void:
 	var lite_again: Dictionary = LabelCull.sweep(host, 1)
 	check(int(lite_again.ranged) == 0 and int(lite_again.clamped) == 0,
 		"second lite sweep is a no-op")
-	# Fresh un-ranged landmark stamps 32+4 directly on Lite.
+	# Fresh un-ranged landmark stamps 28+4 directly on Lite.
 	var lite_host := Node3D.new()
 	root.add_child(lite_host)
 	var lite_landmark := _label(lite_host, 36, 0.01)
 	LabelCull.sweep(lite_host, 1)
-	check(lite_landmark.visibility_range_end == 32.0
+	check(lite_landmark.visibility_range_end == 28.0
 		and lite_landmark.visibility_range_end_margin == 4.0,
-		"lite landmark stamps 32+4, got %s+%s" % [lite_landmark.visibility_range_end, lite_landmark.visibility_range_end_margin])
+		"lite landmark stamps 28+4, got %s+%s" % [lite_landmark.visibility_range_end, lite_landmark.visibility_range_end_margin])
 	lite_host.queue_free()
 	host.queue_free()
 
@@ -143,11 +143,11 @@ func _run() -> void:
 		var l := node as Label3D
 		if l.visibility_range_end <= 0.0 and not l.has_meta("keep_far_label"):
 			unculled += 1
-		if l.visibility_range_end == (32.0 if Lite.on() else 40.0):
+		if l.visibility_range_end == (28.0 if Lite.on() else 40.0):
 			plate_ranged += 1
 		if l.visibility_range_end == 58.0:
 			landmark_ranged += 1
-		if l.visibility_range_end + l.visibility_range_end_margin > 36.001 \
+		if l.visibility_range_end + l.visibility_range_end_margin > 32.001 \
 				and not l.has_meta("keep_far_label"):
 			over_lite_cap += 1
 	check(unculled == 0, "no unculled Label3D after sweep, got %d" % unculled)
@@ -156,7 +156,7 @@ func _run() -> void:
 		check(landmark_ranged == 0,
 			"lite no label ranged 58, got %d" % landmark_ranged)
 		check(over_lite_cap == 0,
-			"lite no label past 32+4 cap, got %d" % over_lite_cap)
+			"lite no label past 28+4 cap, got %d" % over_lite_cap)
 	else:
 		check(landmark_ranged >= 30, "landmark-class labels ranged 58, got %d" % landmark_ranged)
 	var spots := {"orchard": Vector3(20, 0, 1.5), "roots": Vector3(20, 0, 34.5),

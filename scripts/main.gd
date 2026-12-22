@@ -615,9 +615,11 @@ func _lite_clamp() -> void:
 	# vs 200 budget and village Lite prims 251987 vs 180k, while
 	# the fixed camera shows ground ~22 m north — cells ranged
 	# 48-52 m drew wholly off-screen; cap 44 ate orchard's north
-	# backdrop in A/B shots, 48 kept it), and after game/ecosystem
+	# backdrop in A/B shots, 48 kept it; QA Lite draw diet moved
+	# the unjoined cap 48 -> 46, backdrop intact in A/B), and
+	# after game/ecosystem
 	# builders so their pieces are covered too. Tight authored
-	# ranges survive via minf; un-ranged named pieces stamp 48.
+	# ranges survive via minf; un-ranged named pieces stamp 46.
 	# Labels/sprites are LabelCull/SpriteCull's (Lite 40+4) —
 	# never pre-stamp them. AABB diag >= 40 (ground, long walls,
 	# backdrop) untouched.
@@ -628,7 +630,7 @@ func _lite_clamp() -> void:
 			continue
 		var g := node as GeometryInstance3D
 		if g.get_aabb().size.length() < 40.0:
-			var cap := 48.0 - g.visibility_range_end_margin
+			var cap := 46.0 - g.visibility_range_end_margin  # QA Lite draw diet: 48 -> 46 (joined cells already <=42-spread; unjoined far pieces only)
 			# QA 2026-12-21: joined Lite cells range-test near their
 			# centroid; compensate up to 12 m of member spread so far
 			# pieces stop drawing past the 48 m cap. Margin is

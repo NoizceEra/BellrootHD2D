@@ -121,11 +121,11 @@ func _run() -> void:
 		if Lite.on():
 			if r == 0.0:
 				unstamped += 1
-			elif r + g.visibility_range_end_margin > 48.001:
+			elif r + g.visibility_range_end_margin > 46.001:
 				over += 1
 				if first_over.is_empty():
 					first_over = "%s range=%.1f" % [g.name, r]
-			elif is_equal_approx(r, 48.0):
+			elif is_equal_approx(r, 46.0):
 				at_cap += 1
 			elif r <= 40.0:
 				tight += 1
@@ -134,9 +134,9 @@ func _run() -> void:
 		elif is_equal_approx(r, 48.0) or is_equal_approx(r, 56.0) or is_equal_approx(r, 80.0):
 			tight += 1
 	if Lite.on():
-		check(over == 0, "lite no small geometry ranged past 48+margin over=%d first=%s" % [over, first_over])
+		check(over == 0, "lite no small geometry ranged past 46+margin over=%d first=%s" % [over, first_over])
 		check(unstamped == 0, "lite every small geometry stamped unstamped=%d" % unstamped)
-		check(at_cap > 0, "lite joined/clamped cells at 48 count=%d" % at_cap)
+		check(at_cap > 0, "lite joined/clamped cells at 46 count=%d" % at_cap)
 		check(tight > 0, "lite tight authored ranges survive (<=40) count=%d" % tight)
 	else:
 		check(at_cap > 0, "desktop joined cells stay 58 count=%d" % at_cap)

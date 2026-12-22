@@ -33,13 +33,18 @@ extends RefCounted
 ## unreadable, so Lite labels (landmark, plate and authored clamp)
 ## now cap at 32+4 instead of 40+4 (SpriteCull Lite cap likewise).
 ## Desktop unchanged.
+## QA 2026-12-21 Lite draw diet (#716 queue): Lite cap 32+4 ->
+## 28+4 (SpriteCull likewise). Effective cut 32 m still covers
+## the max zoom-out (1.12x, #715) visible corner (~31.6 m radial:
+## ~24.5 north, ~20 half-width); the 32-36 m annulus was wholly
+## off-screen. Desktop unchanged.
 
 const Lite := preload("res://scripts/lite.gd")
 
 const LANDMARK_HEIGHT := 0.34
 const LANDMARK_RANGE := 58.0
 const LANDMARK_MARGIN := 6.0
-const LITE_RANGE := 32.0
+const LITE_RANGE := 28.0
 const LITE_MARGIN := 4.0
 const PLATE_RANGE := 40.0
 const PLATE_MARGIN := 4.0

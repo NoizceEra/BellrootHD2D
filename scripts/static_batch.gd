@@ -934,12 +934,15 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		range_margin := -1.0, lite := false) -> int:
 	# QA 2026-12-21 Lite join cells: prims bind in Lite, draws on
 	# desktop. Lite keeps desktop cells/clusters
-	# (draw ceilings are at actual) but drops absorb and stamps join_spread (max XZ distance
+	# (draw ceilings are at actual) and stamps join_spread (max XZ distance
 	# centre->piece) so _lite_clamp can spread-compensate the range:
 	# a joined cell's origin otherwise pulls far pieces ~11 m past
 	# the 52 m Lite cap (orchard prims 161582 vs 143532 ceiling).
 	var landmark_cell := LANDMARK_CELL
-	var cluster_radius := ARRAYMESH_CLUSTER_RADIUS
+	# QA 2026-12-21 Lite draw diet: Lite shadow-on clusters widen
+	# 10 -> 14 m (no Lite shadow pass to pull into splits; fewer
+	# cluster cells intersect the frustum).
+	var cluster_radius := 14.0 if lite else ARRAYMESH_CLUSTER_RADIUS
 	var groups := {}
 	var shadow_groups := {}
 	var prints := {}
@@ -1289,8 +1292,12 @@ static func join_kit_landmarks(parent: Node, first := 0,
 			cell_buckets[bucket] = []
 		cell_buckets[bucket].append(ci)
 	for piece in pieces:
-		if lite:
-			break  # absorb saves draws, costs prims; Lite binds prims
+		# QA 2026-12-21 Lite draw diet: absorb re-enabled on Lite.
+		# It was dropped when Lite prims bound and draws were at
+		# actual; now Lite draws breach (nameplate era) and prims
+		# sit at ceilings with flora keep% as the compensating
+		# lever. Desktop absorb measured orchard -3/roots -1 draws
+		# for +0.10%/+0.08% prims.
 		var pid := piece.get_instance_id()
 		if baked.has(pid) or split_pids.has(pid) \
 				or piece_entries[pid].size() != 1 \

@@ -33,12 +33,16 @@ extends RefCounted
 ## pixels at the top edge). Measured Lite --shot draws: roots
 ## 247 -> 243, fogwood 234 -> 233, orchard 260 -> 255, village
 ## flat 227 (label+sprite caps combined). Desktop unchanged.
+## QA 2026-12-21 Lite draw diet (#716 queue): Lite cap 32+4 ->
+## 28+4 (LabelCull likewise); effective 32 m covers the max
+## zoom-out visible corner (~31.6 m radial, #715). Desktop
+## unchanged.
 
 const Lite := preload("res://scripts/lite.gd")
 
 const RANGE := 48.0
 const MARGIN := 2.0
-const LITE_RANGE := 32.0
+const LITE_RANGE := 28.0
 const LITE_MARGIN := 4.0
 
 

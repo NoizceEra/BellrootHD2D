@@ -430,9 +430,9 @@ func _tower_ground(at: Vector3) -> bool:
 	return at.x > 40.5 and at.x < 69.5 and absf(at.z) < 19.5
 
 ## Low plants: many instances, no collision, no shadow.
-## Lite keeps the first 30% of spots (was 35%; QA 2026-12-21
-## Lite prim diet — orchard/roots sat ~300 prims over their
-## Lite ceilings after the split exemption, flora is the
+## Lite keeps the first 24% of spots (was 35%, then 30% in the
+## QA 2026-12-21 Lite prim diet; 24% pays the prim cost of the
+## Lite draw diet's wide flora patches + absorb, flora is the
 ## lowest visual loss per prim).
 func flora(id: String, count: int, area: Rect2, lo := 0.8, hi := 1.4) -> void:
 	var spots: Array[Transform3D] = []
@@ -443,7 +443,11 @@ func flora(id: String, count: int, area: Rect2, lo := 0.8, hi := 1.4) -> void:
 		if walkway(at, -0.4) or _tower_ground(at):
 			continue
 		spots.append(_xform(at, rng.randf_range(lo, hi)))
-	_instances(id, spots.slice(0,int(spots.size()*0.30)) if Lite.on() else spots, false)
+	# QA 2026-12-21 Lite draw diet: Lite flora patches widen
+	# 24x25 -> 48x25 (draws bind on Lite; grove trees keep the
+	# tight patch, their prims bind). Same spots, fewer patches
+	# intersect the fixed-camera frustum per species.
+	_instances(id, spots.slice(0,int(spots.size()*0.24)) if Lite.on() else spots, false, Lite.on())
 
 ## Trees and boulders: scattered in clumps, solid, never over a path or something you need to reach.
 func grove(id: String, count: int, area: Rect2, lo: float, hi: float, block: float) -> void:
@@ -470,15 +474,16 @@ func _chart(id: String, at: Vector3) -> void:
 func _xform(at: Vector3, s: float) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, rng.randf_range(-0.45, 0.45)).scaled(Vector3.ONE * s), at)
 
-func _instances(id: String, spots: Array, shadows: bool) -> void:
+func _instances(id: String, spots: Array, shadows: bool, wide := false) -> void:
+	var patch_w := 48.0 if wide else 24.0
 	var patches := {}
 	for t in spots:
-		var key := Vector2i(floori(t.origin.x / 24.0), floori(t.origin.z / 25.0))
+		var key := Vector2i(floori(t.origin.x / patch_w), floori(t.origin.z / 25.0))
 		if not patches.has(key):
 			patches[key] = []
 		patches[key].append(t)
 	for key in patches:
-		var centre := Vector3((key.x + 0.5) * 24.0, 0, (key.y + 0.5) * 25.0)
+		var centre := Vector3((key.x + 0.5) * patch_w, 0, (key.y + 0.5) * 25.0)
 		# Register deterministic transforms; only nearby visual patches allocate MultiMeshes.
 		world.world_stream.register_patch(centre,patches[key],mesh_of.bind(id),shadows and not Lite.on())
 
@@ -2365,7 +2370,7 @@ func _drift(id: String, count: int, area: Rect2, land: String, lo: float, hi: fl
 		if rng.randf() > _belongs(at, land) * (1.0 if thick else 0.08):
 			continue
 		spots.append(_xform(at, rng.randf_range(lo, hi)))
-	_instances(mesh_id, spots.slice(0,int(spots.size()*0.30)) if Lite.on() else spots, false)
+	_instances(mesh_id, spots.slice(0,int(spots.size()*0.24)) if Lite.on() else spots, false, Lite.on())
 
 ## Low heritage clusters augment the existing far-zone flora. Deterministic,
 ## separately seeded and streamed; no added collision, lights or enemy changes.
