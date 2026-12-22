@@ -6666,3 +6666,28 @@ Smoke floor 715->716. Inside 83/83 held, Placed 100
 held. Next placement: PLAN3 10-GLB tier (lapis/sage/
 aerie/celestial/convocation/gardens/proving/
 windwright) or GLB record/furniture join.
+## MP claim 2026-12-22 (ember/multiplayer-broadcast-filter-20261222)
+Bell + encounter name broadcasts recipient filter (audit-ranked
+next after #779): world_interactables/world_encounter broadcasts
+naming an actor ignore mute/block/hidden/AOI. Files:
+multiplayer/server/world_interactables.js, world_encounter.js
+(+ shared filter helper if needed) + tests, coordination.
+Wave83 #787 hud/world_presence untouched; story/assets/
+placement/QA untouched. 2.5D unchanged.
+MP result: bell + encounter name broadcasts filtered. Shared
+recipient_filter.js (filtered/nameVisibleTo, world_social now
+imports it): encounter hit/support/tactic drop for a viewer who
+muted/blocked source (support: or target), nameless state still
+syncs, hidden actor still named to AOI viewers (nameplate/nearby
+parity, deliberate); bell participants redacted per viewer
+(mute/block/hidden, self always named, participant_count true
+total + bell UI count fix), bell state/event AOI-gated 28/34
+hysteresis + entry resync, home-phase excluded. Covers living
+mobs + Colossus via shared encounter. Tests: new
+world_broadcast_filter 6; server 558 pass/0 fail/2 skip,
+selftest 731 PASS/0 failures/0 SCRIPT ERROR, m28 bell smoke
+PASS. Multi ~82% held merged-not-live (moderation/AOI parity,
+no % move; Render Dec 18 build, schemas 012-015 + two-browser
+still owed). Audit-ranked next MP: dungeon invite anti-grief
+(open cooldown, decline rest, accept dedupe); guild
+MOTD/event-post announce throttle.
