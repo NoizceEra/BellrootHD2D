@@ -5989,3 +5989,43 @@ shot thin_rooms_b29_shot (8 rooms labelled). Inside
 83/83 held, Placed 100 held. Next placement: perf
 alternate (lebellia_civic_interiors join, b28 audit)
 or PLAN3 next tier audit.
+## Story claim 2026-12-22 (ember/story-wave76-opensky54-hinterland27-20261222)
+Wave 76: open-sky fifty-fourth asks (+3 plains / +1
+windgrass, 477->486, none repeats fifty-third door,
+targets once) + hinterland twenty-seventh asks
+(234->243, third visits to nineteenth-ask doors,
+chain-gated on each giver's twenty-sixth from wave 74),
+journal/chain 1498->1516 (18 new asks). Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave76 smoke,
+quality ledger floor. Builds on wave75 branch (PR #748
+merges first; rebase onto main after). Assets/QA/MP/
+placement/minimap untouched. 2.5D unchanged, canon
+only, no mystery answered.
+Story wave 76 result: open-sky fifty-fourth 477->486
+(+3 plains / +1 windgrass, none repeats fifty-third
+door, targets once) + hinterland twenty-seventh
+234->243 (third visits to nineteenth-ask doors,
+chain-gated on each giver's twenty-sixth from wave 74),
+journal/chain 1498->1516 (18 new asks). Coin ceiling
+consciously raised in-PR (chain header): errand
+issuance +8,604 (open-sky 622-630 = 5,634; hinterland
+326-334 = 2,970) -> 443,603 incl. start; one-time
+asks, materials consumed, no repeatable faucet. Smoke
+floor ratcheted to actual 705. Smokes wave76 1923/0,
+chain 68697/0 errands=1516 residents=97, journal
+16738/0, regressions wave27/30/33-75 all 0, selftest
+721 PASS failures 0, 0 SCRIPT ERROR (after full
+--import). Caveats: prior-wave current-total
+assertions updated legitimately (journal 1498->1516,
+open-sky rows 477->486, hinterland rows 234->243);
+wave75 again-talk now opens the fifty-fourth; wave74
+hinterland exactly-once now expects twenty-seventh
+offered. Branch builds on wave75 (PR #748); rebase
+onto main after #748 merges, then PR. No deploy tag.
+Next story slice: wave 77 open-sky fifty-fifth
+(+1 plains wrapping past own door / +2 windgrass,
+486->495) + core/keepers twenty-seventh (Items quests
+318->326, chain-gated on each giver's twenty-sixth
+from wave 75), journal/chain 1516->1525.
