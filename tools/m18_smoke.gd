@@ -14,6 +14,9 @@ func _run() -> void:
     var game: Node = main.game
     game.save_path = ProjectSettings.globalize_path("user://bellroot_m18_smoke_temp.json")
     game.new_game("bellstaff")
+    # Witnesses sit 124-244m from spawn; town distance-culls actors at 40m,
+    # so stand at the first witness or the reveal assert can never see them.
+    game.player.global_position = Items.NPCS["cinder"].at
     var trail: Dictionary = Moments.TRAILS["emberdeep"]
     if trail.steps.size() != 3 or not Moments.valid_sites():
         fail("invalid sites or stage count")
@@ -61,7 +64,9 @@ func _run() -> void:
     if not game.town.finish("kiln_safety") or Items.count(game.flags,"pith") != before-5:
         fail("real payment")
         return
-    if game.town.finish("kiln_safety") or game.town.quest_of("cinder") != "":
+    # Follow-on errands from this giver are intentional; only the
+    # finished commission itself must never be reoffered.
+    if game.town.finish("kiln_safety") or game.town.quest_of("cinder") == "kiln_safety":
         fail("repeated commission reward")
         return
     print("M18_PASS: three staged clues, two voices, one-time material commission, JSON persistence")

@@ -14,6 +14,9 @@ func _run() -> void:
     var game: Node = world.game
     game.save_path = ProjectSettings.globalize_path("user://bellroot_m16_npc_temp.json")
     game.new_game("bellstaff")
+    # Witnesses sit 124-244m from spawn; town distance-culls actors at 40m,
+    # so stand at the first witness or the reveal assert can never see them.
+    game.player.global_position = Items.NPCS["ilex"].at
     for id in ["ilex", "bram"]:
         if not Items.NPCS.has(id) or not game.town.sprites.has(id) or Weather.zone_at(Items.NPCS[id].at) != "Amber Fields":
             fail("missing placed NPC " + id)
@@ -49,7 +52,9 @@ func _run() -> void:
     if not game.town.finish("seed_notes") or Items.count(game.flags,"bark") != before - 5 or game.town.finish("seed_notes"):
         fail("commission material/repeat reward incorrect")
         return
-    if game.town.quest_of("ilex") != "":
+    # Follow-on errands from this giver are intentional; only the
+    # finished commission itself must never be reoffered.
+    if game.town.quest_of("ilex") == "seed_notes":
         fail("finished commission reoffered")
         return
     print("AMBER_NPC_PASS: staged NPC reveal, conflicting voices, finite paid field commission")

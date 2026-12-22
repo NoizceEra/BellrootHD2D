@@ -10,6 +10,9 @@ $ErrorActionPreference='Continue'
 if(-not(Test-Path $GodotExe)){throw "Godot missing: $GodotExe"}
 $out=Join-Path $ProjectPath 'build/audit/m1-m25'
 New-Item -ItemType Directory -Force -Path $out|Out-Null
+# m15_touch exits 2 without a QA save root (proof-run.yml sets one; certify too).
+$env:BELLROOT_QA_SAVE_ROOT=Join-Path $out 'qa-save'
+New-Item -ItemType Directory -Force -Path $env:BELLROOT_QA_SAVE_ROOT|Out-Null
 # One hung smoke must fail by name, never eat the whole job budget and
 # cancel certification (travel_stability hung 36+ min in run 50955345102,
 # so the visual group and full selftest never ran). Returns exit code,
