@@ -5610,3 +5610,14 @@ posthouse + lodges five at 10, bellkeeper 11. Next
 placement: perf alternate (bark_room_ecology join
 28->10/room or lebellia_civic_interiors join, audit
 2026-12-22), then PLAN3 observatory/posthouse/lodges.
+
+## QA claim 2026-12-22 (ember/qa-orchard-desktop-draw-20261222)
+Desktop orchard draw drift (queued #749: orchard desktop
+366 draws vs 352 ceiling, prims 226093; Lite inert-proven
+there). Census orchard desktop at HEAD cd9c2c31, cut draws
+at source in desktop path toward/under 352, tighten
+ceiling to actual, never raise; Lite ceilings from #749
+must hold. Files: scenery/static_batch/world_stream/main
+clamp as profile dictates, tools/draw_* smokes, ledger,
+coordination. Story w75 #748, wave71 #750, assets,
+placement, MP untouched. 2.5D unchanged.
