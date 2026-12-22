@@ -181,7 +181,7 @@ func _ready() -> void:
 	_build_player_menu()
 	_build_invite_popup()
 
-const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
+const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Add Friend", "friend"], ["Guild Invite", "guild_invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
 # Same reason vocabulary as /report and the server's chat_report gate.
 const PLAYER_MENU_REPORT := [["Report: Spam", "report:spam"], ["Report: Harassment", "report:harassment"], ["Report: Abuse", "report:abuse"], ["Report: Other", "report:other"], ["Back", "back"]]
 
@@ -230,7 +230,10 @@ func _player_menu_entries(mode: String) -> Array:
 			rows.append(["Unblock" if player_menu_state.get("blocked", false) else "Block...", "unblock" if player_menu_state.get("blocked", false) else "block_confirm"])
 		rows.append(["Back", "back"])
 		return rows
-	return PLAYER_MENU_MAIN
+	# Add Friend is account play only, like Block; guests never see it.
+	if player_menu_state.get("social", false):
+		return PLAYER_MENU_MAIN
+	return PLAYER_MENU_MAIN.filter(func(row: Array) -> bool: return row[1] not in ["friend", "guild_invite"])
 
 func _build_invite_popup() -> void:
 	invite_popup = PanelContainer.new()
@@ -270,8 +273,8 @@ func show_player_menu(player_name: String, at: Vector2, state: Dictionary = {}) 
 	player_menu_state = state
 	_fill_player_menu("main")
 	var view := root.get_viewport_rect().size
-	# Main menu is 8 buttons + title (~385px); clamp so it stays on screen.
-	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 385.0)))
+	# Main menu is up to 10 buttons + title (~465px); clamp on screen.
+	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 465.0)))
 	player_menu.visible = true
 
 func _on_player_action(action: String) -> void:

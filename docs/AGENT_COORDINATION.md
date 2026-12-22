@@ -4824,3 +4824,31 @@ Smoke thin_room 9309/0, selftest 701 PASS/0 failures/
 (hinterland district range-62 join) or PLAN3 bark
 remainder (starweft_orrery/shellsong_cistern/
 inknewt_nest) + rootways.
+
+## MP claim 2026-12-21 (ember/multiplayer-social-invite-target-id-20261221)
+Social invite exact addressing (queued by target_id result):
+extend target_id from block/mute to friend_request, guild_invite
+and friend_meet — picked online peer resolved server-side to the
+exact account, supplied-but-stale target_id refuses with no handle
+fallback, client target_account stripped. Player menu gains
+Add Friend sending target_id. Handle stays the typed/offline path;
+all anti-grief filters (block, decline rests, meet filter) stay.
+Files: world_social_controller.js, world_social_repository.js,
+world_social_target_id.test.js, world_chat_ui.gd,
+world_presence.gd, chat_dock_smoke, coordination.
+Assets/story/placement/QA untouched. 2.5D unchanged.
+MP result: social invite target_id landed (queued by target_id
+result). friend_request, guild_invite and friend_meet accept the
+picked online peer's target_id, resolved server-side to the exact
+account; stale/self/guest target_id refuses generically with no
+handle fallback, client target_account stripped, repository
+revalidates. canMeetAccount shares accepted-friend/presence/block
+gates; meet accept + travel redeem now check the known account
+pair exactly instead of by display name. Player menu gains
+Add Friend + Guild Invite (account play only) sending target_id; handle stays
+the typed/friends-panel path; block/decline-rest/meet filters
+unchanged. Server 529 pass / 0 fail / 2 skip (+2 tests), chat
+dock smoke 79/0, selftest 701 PASS / 0 failures / 0 SCRIPT ERROR.
+Multi ~82% merged-not-live (no deploy; Render Dec 18 build,
+schemas 012-015 + two-browser still owed). Next: two-browser
+post-deploy; mail_send target exactness audit.
