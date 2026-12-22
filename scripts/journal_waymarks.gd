@@ -1,7 +1,7 @@
 extends RefCounted
 ## Journal waymarks (wave 18): the resident kindness errands --
 ## chain-gated asks across seven neighbour modules (count asserted
-## by tools/journal_waymarks_smoke.gd; 1552 at wave 79) -- lived
+## by tools/journal_waymarks_smoke.gd; 1570 at wave 80) -- lived
 ## only in flags.chests string keys. The journal's Story tab
 ## showed Items.QUESTS alone, so an accepted errand had no
 ## objective line, no reminder, and no count anywhere a player
@@ -63,8 +63,8 @@ static func _row(family: String, label: String, quest_id: String,
 static func entries(flags: Dictionary) -> Array:
 	var view := _view(flags)
 	var rows: Array = []
-	# Inner Roads hinterland: keyed by resident, twenty-eight rounds.
-	# Row ids carry the round ("_ask1".."_ask28") so all 252 rows
+	# Inner Roads hinterland: keyed by resident, twenty-nine rounds.
+	# Row ids carry the round ("_ask1".."_ask29") so all 261 rows
 	# are unique, like every other family; save keys are untouched.
 	for id in Hinterland.RESIDENTS:
 		var resident: Dictionary = Hinterland.RESIDENTS[id]
@@ -155,6 +155,9 @@ static func entries(flags: Dictionary) -> Array:
 	for id in Hinterland.TWENTY_EIGHTH:
 		rows.append(_hinterland_row(id + "_ask28", _hinterland_quest(id, Hinterland.TWENTY_EIGHTH[id]),
 			Hinterland.twenty_eighth_state(view, id)))
+	for id in Hinterland.TWENTY_NINTH:
+		rows.append(_hinterland_row(id + "_ask29", _hinterland_quest(id, Hinterland.TWENTY_NINTH[id]),
+			Hinterland.twenty_ninth_state(view, id)))
 	# Single-dictionary families (chain-gated inside QUESTS).
 	_append_family(rows, view, "lebellia", "Lebellia ward neighbours",
 		Lebellia.QUESTS, Lebellia.state)
@@ -279,6 +282,8 @@ static func entries(flags: Dictionary) -> Array:
 		OpenSky.FIFTY_SIXTH_QUESTS, OpenSky.fifty_sixth_state)
 	_append_family(rows, view, "open_sky", "Open-sky neighbours",
 		OpenSky.FIFTY_SEVENTH_QUESTS, OpenSky.fifty_seventh_state)
+	_append_family(rows, view, "open_sky", "Open-sky neighbours",
+		OpenSky.FIFTY_EIGHTH_QUESTS, OpenSky.fifty_eighth_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.QUESTS, Ring.state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
