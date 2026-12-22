@@ -53,7 +53,16 @@ func run()->void:
 	for id in A.LANDMARKS:
 		var b:Node3D=group.find_child("Landmark_"+id,true,false)
 		check(b!=null,"unique landmark "+id)
-		if b!=null:check(b.find_children("*","MeshInstance3D",true,false).size()>=3,"geometry "+id)
+	# Authored geometry probe: in-world pieces join away into
+	# kit-landmark cells (#615), so descendant count under the
+	# holder is the unjoined remainder, not the authored count.
+	# Stamping meta on holder/pieces would block the join.
+	for bld in L.layout().buildings:
+		if not A.landmark(bld):continue
+		var probe:=Node3D.new()
+		A.roof(probe,bld,StandardMaterial3D.new(),StandardMaterial3D.new(),StandardMaterial3D.new())
+		check(probe.find_children("*","MeshInstance3D",true,false).size()>=3,"geometry "+str(bld.district))
+		probe.free()
 	check(group.find_child("CapitalOutskirtsGate",true,false)!=null,"city gate")
 	var space=world.get_world_3d().direct_space_state
 	for x in [-.6,0,.6]:
@@ -104,8 +113,14 @@ func run()->void:
 			check(not space.intersect_point(point).any(func(h):return h.collider is StaticBody3D),"resident clearance")
 			game.dungeon._move(at)
 			check(game.nearby_prompt().contains(community.PEOPLE[id][k][0]),"resident dialogue")
+			# First talk records the resident's oral history
+			# (#374): testimonies grows by exactly their voice
+			# id, nothing else in flags moves.
 			var before:Dictionary=game.flags.duplicate(true)
-			game.interact();check(game.flags==before,"resident read-only")
+			game.interact()
+			var expected:Dictionary=before.duplicate(true)
+			expected.testimonies.append(preload("res://scripts/ring_resident_depth.gd").voice_for(id+":"+str(k)))
+			check(game.flags==expected,"resident first-talk testimony "+id)
 		game.dungeon._move(O.citizen(id))
 		check(game.nearby_prompt().contains(O.LAYOUT[id].person),"citizen dialogue prompt")
 		var old:Dictionary=game.flags.duplicate(true)

@@ -29,9 +29,8 @@ early; merge on green (selftest 0 failures); delete merged branches.
   Perf: Lite prim ceilings CLEARED #716 + Lite draw ceilings
   CLEARED #720, never raised, tightened to actuals (Lite
   orchard 254/59582, roots 242/68141, fogwood 229/43416).
-  Known-red QA owns: capital_expansion 8 pre-existing
-  failures (#713 identical on unmodified main; repair queued
-  in #720 result). Board (QA denominator #580, canonical):
+  capital_expansion known-red CLEARED #725 (511/0; was 8
+  pre-existing failures #713, repair queued #720). Board (QA denominator #580, canonical):
   Overall ~91/120 (mean of 5 rows excl. Multi), Assets ~102,
   Placed 100, Story ~72 provisional (recount still owed;
   journal 1462), Inside 100, Perf/QA 80 held (#720, no
@@ -4979,13 +4978,44 @@ Placement smoke 510/0, selftest 701 PASS/0 failures/
 lebellia_hearth/lodge_marsh/hinterland six/
 willowmere six.
 
+## QA claim 2026-12-22 (ember/qa-capital-expansion-smoke-20261222)
+capital_expansion smoke repair (queued by #720 audit:
+8 failures, all stale expectations — resident read-only
+x6 first-talk testimony flag since #374; geometry
+archive/embassy x2 joined away since #615, stamp
+piece_count meta). Repair smoke expectations to current
+intended behavior, prove each stale (not a live bug),
+no gameplay change unless a failure is real. Files:
+tools/capital_expansion_smoke.gd, coordination, ledger
+floor only if actual moves. Assets b16 / story w73 /
+placement / MP untouched. 2.5D unchanged.
+QA result: capital_expansion known-red CLEARED,
+smoke-only, no gameplay change. Reproduced 503/8 at
+308246c4, repaired to 511/0, selftest 701 PASS/0
+failures/0 SCRIPT ERROR. Resident x6: first talk
+records oral history (#374) — assertion now exact
+delta, testimonies += voice_for(id:k), nothing else
+moves (citizen read-only x3 untouched as control).
+Geometry archive/embassy x2: authored pieces join
+away into kit-landmark cells (#615); descendant count
+was unjoined remainder. TRAP avoided: stamping
+piece_count meta on holder/pieces would block join
+descent (static_batch meta-empty eligibility) and
+regress #615 draws — instead isolated authored probe
+A.roof() per landmark building, >=3 pieces (authored
+min 6). Perf/QA 80 held (known-red cleared, no
+denominator delta claimed; recount owed retro).
+Next QA: Lite draws vs 200; capital_compact profile
+variant of this smoke (vine/leaf counts profile-
+dependent, audit-flagged).
 ## Retro claim/result 2026-12-22 00:46 MST (ember/retro-20261222-0046)
 Audit window #711-#723 since retro #712 (13 merges incl.
 2 no-PR landings, see checklist 34). Duplicates 0; blocked
 0; flakes 0 named; known-reds cleared 2 (Lite prim #716,
 Lite draw #720, ceilings never raised, tightened to
 actuals); new known-red 1 (capital_expansion 8 failures,
-pre-existing #713, QA repair queued #720). Smoke floor
+pre-existing #713, QA repair queued #720, cleared #725
+mid-retro). Smoke floor
 692->693=actual (#721 shop_sell_stack_smoke unratcheted).
 Kit 1169->1193 avg maxima 38921B/769->38591B/762, total
 1779->1803 (b14+b15). PLAN3 12/24 (#717/#723). Journal
