@@ -5307,3 +5307,14 @@ Next story slice: wave 75 open-sky fifty-third
 twenty-sixth (Items quests 310->318, chain-gated on
 each giver's twenty-fifth from wave 73),
 journal/chain 1489->1498.
+
+## QA claim 2026-12-22 (ember/qa-capital-compact-20261222)
+capital_compact profile variant of capital_expansion
+smoke (queued #725: vine/leaf counts profile-dependent).
+Run smoke under --lite --qa-mobile-capital, repair
+profile-dependent expectations to exact compact values
+(derive from layout, no weakening), prove desktop/Lite
+unchanged. Files: tools/capital_expansion_smoke.gd,
+coordination, ledger floor only if actual moves.
+Assets b18 / story w75 / placement b27 / MP untouched.
+2.5D unchanged, no ceiling raised.
