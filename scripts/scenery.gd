@@ -430,6 +430,10 @@ func _tower_ground(at: Vector3) -> bool:
 	return at.x > 40.5 and at.x < 69.5 and absf(at.z) < 19.5
 
 ## Low plants: many instances, no collision, no shadow.
+## Lite keeps the first 30% of spots (was 35%; QA 2026-12-21
+## Lite prim diet — orchard/roots sat ~300 prims over their
+## Lite ceilings after the split exemption, flora is the
+## lowest visual loss per prim).
 func flora(id: String, count: int, area: Rect2, lo := 0.8, hi := 1.4) -> void:
 	var spots: Array[Transform3D] = []
 	var tries := 0
@@ -439,7 +443,7 @@ func flora(id: String, count: int, area: Rect2, lo := 0.8, hi := 1.4) -> void:
 		if walkway(at, -0.4) or _tower_ground(at):
 			continue
 		spots.append(_xform(at, rng.randf_range(lo, hi)))
-	_instances(id, spots.slice(0,int(spots.size()*0.35)) if Lite.on() else spots, false)
+	_instances(id, spots.slice(0,int(spots.size()*0.30)) if Lite.on() else spots, false)
 
 ## Trees and boulders: scattered in clumps, solid, never over a path or something you need to reach.
 func grove(id: String, count: int, area: Rect2, lo: float, hi: float, block: float) -> void:
@@ -2361,7 +2365,7 @@ func _drift(id: String, count: int, area: Rect2, land: String, lo: float, hi: fl
 		if rng.randf() > _belongs(at, land) * (1.0 if thick else 0.08):
 			continue
 		spots.append(_xform(at, rng.randf_range(lo, hi)))
-	_instances(mesh_id, spots.slice(0,int(spots.size()*0.35)) if Lite.on() else spots, false)
+	_instances(mesh_id, spots.slice(0,int(spots.size()*0.30)) if Lite.on() else spots, false)
 
 ## Low heritage clusters augment the existing far-zone flora. Deterministic,
 ## separately seeded and streamed; no added collision, lights or enemy changes.

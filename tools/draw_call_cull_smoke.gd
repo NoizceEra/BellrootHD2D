@@ -981,6 +981,29 @@ func _init() -> void:
 	StaticBatch.join_kit_landmarks(light_host)
 	check(light_host.find_children("*", "MeshInstance3D", true,
 		false).size() == 1, "prim-light 16 m cell stays whole")
+	# QA 2026-12-21 Lite prim diet: Lite skips the split (subcell
+	# join_spread shrinks, so the 42-spread Lite cap lets far
+	# subcells draw past the whole cell's range).
+	var lite_host := Node3D.new()
+	get_root().add_child(lite_host)
+	for at: Vector3 in [Vector3(1, 0, 8), Vector3(2, 0, 8),
+			Vector3(13, 0, 8), Vector3(14, 0, 8)]:
+		var piece := MeshInstance3D.new()
+		piece.mesh = heavy_mesh
+		piece.position = at
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.visibility_range_end = 58.0
+		piece.visibility_range_end_margin = 6.0
+		lite_host.add_child(piece)
+	StaticBatch.join_kit_landmarks(lite_host, 0, false, 58.0, -1.0, true)
+	var lite_cells := lite_host.find_children("*", "MeshInstance3D",
+		true, false)
+	check(lite_cells.size() == 1,
+		"Lite prim-heavy cell stays whole, got %d cells" \
+		% lite_cells.size())
+	if lite_cells.size() == 1:
+		check((lite_cells[0] as MeshInstance3D).has_meta("join_spread"),
+			"Lite whole cell stamps join_spread")
 	# District MultiMesh median split (QA 2026-12-21): a backdrop patch
 	# over MM_SPLIT_PRIMS halves by origin median into culled cells with
 	# exact custom_aabb; instances preserved, prim-light patch stays one.
