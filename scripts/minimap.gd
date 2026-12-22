@@ -428,7 +428,7 @@ func _draw() -> void:
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		_draw_party_dots()
 		_draw_chorling_marker()
-	_draw_map_pin()
+		_draw_map_pin()
 		_draw_north_marker()
 		return
 	var outer=load("res://scripts/lebellia_outskirts.gd")
@@ -446,7 +446,7 @@ func _draw() -> void:
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		_draw_party_dots()
 		_draw_chorling_marker()
-	_draw_map_pin()
+		_draw_map_pin()
 		_draw_north_marker()
 		return
 	var routes=preload("res://scripts/underroot/routes.gd")
@@ -455,7 +455,7 @@ func _draw() -> void:
 		_underroot_map(ur_id)
 		_draw_party_dots()
 		_draw_chorling_marker()
-	_draw_map_pin()
+		_draw_map_pin()
 		_draw_north_marker()
 		return
 	if Lebellia.holds(game.player.global_position):
@@ -474,7 +474,7 @@ func _draw() -> void:
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		_draw_party_dots()
 		_draw_chorling_marker()
-	_draw_map_pin()
+		_draw_map_pin()
 		_draw_north_marker()
 		return
 	var local_id:=_realm_id()
@@ -482,7 +482,7 @@ func _draw() -> void:
 		_realm_map(local_id)
 		_draw_party_dots()
 		_draw_chorling_marker()
-	_draw_map_pin()
+		_draw_map_pin()
 		_draw_north_marker()
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("2e5064") if whole else Color("0d0b16"))
