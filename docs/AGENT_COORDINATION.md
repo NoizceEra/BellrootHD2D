@@ -6458,3 +6458,11 @@ CI wiring BLOCKED: push token has no `workflow` scope
 token: add to m1-m25-certification.yml after the save-contract
 tests a step running test_smoke_matrix_audit + the audit.
 Until then the audit is lane-run like quality_ratchet.
+
+## Placement claim 2026-12-22 (ember/placement-thin-rooms-b30-20261222)
+Thin-room batch 30 PLAN3: five unclaimed Cloudgrove art-kit
+rooms at 4 GLBs (forgotten_citadel/grandmaster/royal_aerie/
+skyroot_archive/wind_festival; library+palace are assets b25
+#781, untouched) +2 second-instance area props each, inner
+north flanks, no new bytes. Files: thin_room_interior_props,
+thin smoke counts, b30 shot, coordination, ledger.
