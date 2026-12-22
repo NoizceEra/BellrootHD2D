@@ -4917,3 +4917,40 @@ claimed). Next QA: capital_expansion smoke repair
 read-only x6 first-talk testimony flag since #374;
 geometry archive/embassy x2 joined away since #615,
 stamp piece_count meta), then Lite draws vs 200.
+
+## Assets claim 2026-12-22 (ember/foundry-interiors-b15-20261222)
+Foundry b15: silverwind_herbarium (7 PLAN GLBs, last
+of 7-tier; b14 note wrongly said exhausted) + kitefen
+(8 PLAN GLBs, 8-tier), both Cloudgrove owl rooms.
+12 NEW lean props, 6 keeper-trade props each,
+area-specific. Files: tools/build_silverwind_kitefen_
+interiors_b15.py, art/models/silverwind_kitefen_
+interiors_b15/ (12 GLBs+MANIFEST), scripts/
+silverwind_kitefen_b15_interior_props.gd, one hook
+line in scripts/interiors.gd after b14 hook, tools/
+silverwind_kitefen_b15_placement_smoke.gd, tools/
+silverwind_kitefen_b15_rooms_shot.gd, docs/
+SILVERWIND_KITEFEN_INTERIORS_B15_KIT.md, ledger
+(automated counts only), coordination. QA PR #720
+files untouched: label_cull/main/scenery/sprite_cull/
+static_batch/ledger — ledger overlap: only automated
+counts (+12/+12/+1 smoke), rebase carefully. MP wave
+62 (#719) / story / placement untouched. Blank labels
+only, weather fixed, no weather bells, 2.5D dressing.
+Assets b15 result: 12 props built+placed, 6 each in
+silverwind_herbarium (basket pulley rail, seed-drift
+sorting tray, wind-seed capture net, grafting wax
+bench, rain-mist mister stand, specimen tag drying
+rack; inner flanks +-2.7,-1.9/+-2.7,1.7, side gaps
+-5.3,-1.15/5.3,1.3 between greenhouse beds) and
+kitefen (spar bending jig, bridle tension board, tail
+ribbon sorting rail, sail patch mending frame,
+wind-current sketch easel blank, spool winder bench;
+inner flanks +-2.45,-1.9/+-2.7,1.7, side gaps
++-5.3,-1.6). Avg 23.1KB/439 tris, max 39.0KB/804 tris.
+Placement smoke 510/0, selftest 701 PASS/0 failures/
+0 SCRIPT ERROR. Ledger kit 1181->1193, total
+1791->1803, smoke 690->692 (incl. #719), avg maxima
+38748->38591B/765->762 tris. Next: 8-tier remainder
+lebellia_hearth/lodge_marsh/hinterland six/
+willowmere six.
