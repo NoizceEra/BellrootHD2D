@@ -90,8 +90,12 @@ func run() -> void:
 				check(pieces.size() == 2,
 					"gather prims stamped under " + str(g.name))
 				for piece in pieces:
-					check((piece as MeshInstance3D).visibility_range_end == 58.0,
-						"gather prim range 58 under " + str(g.name))
+					# QA 2026-12-22: low-piece height gate 2 -> 3 m, so
+					# gather prims clamp to desktop low cap 36 - margin
+					# 6 = 30 (was 58 when their tops cleared 2 m).
+					check((piece as MeshInstance3D).visibility_range_end == 30.0,
+						"gather prim range 30 under " + str(g.name)
+						+ " got " + str((piece as MeshInstance3D).visibility_range_end))
 		w.region_stream._discard(id)
 		await process_frame
 	# Gated builders (not in the native registry): same wrap ensure()
