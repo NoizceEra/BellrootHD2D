@@ -6650,3 +6650,19 @@ smoke + shot, bark_caverns smoke child-count assert
 if join lowers it, ledger floor, coordination.
 Assets b25, QA HUD, story w78, MP untouched.
 2.5D unchanged: same authored dressing, fewer draws.
+Placement result: bark cavern art joined per material
+in all nine rooms (hubs 32->5, archives 36->5, nests
+27->5 meshes/room; earth/stone/light/entrance
+stone/glow), entrance marker 3->2; colliders (4/room),
+labels, trader host, habitat, ecology, thin PLAN3
+untouched; shadow kept on (identical visuals),
+visibility_range_end 58. Repaired bark_caverns smoke
+shadow_cull mock (was 3 fails/13 SCRIPT ERROR on
+main). Smokes bark_cavern_join 184/0, bark_caverns
+121/0, bark_ecology 603/0, thin_room 11556/0,
+selftest 731 PASS/0 failures/0 SCRIPT ERROR, shot
+bark_cavern_join (seedroot/orrery/wickbun labelled).
+Smoke floor 715->716. Inside 83/83 held, Placed 100
+held. Next placement: PLAN3 10-GLB tier (lapis/sage/
+aerie/celestial/convocation/gardens/proving/
+windwright) or GLB record/furniture join.

@@ -9,8 +9,12 @@ const P=preload("res://scripts/underroot/props.gd")
 class Stream:
 	var live:Dictionary={}
 	func update(_p:Vector3)->void:pass
+class ShadowCullStub:
+	func register(_n:Node)->void:pass
+	func invalidate()->void:pass
 class World:
 	extends Node3D
+	var shadow_cull=ShadowCullStub.new()
 	var room_stream=Stream.new()
 	var region_stream=Stream.new()
 	var game:Node
@@ -141,7 +145,8 @@ func run()->void:
 		check(game.enemies.is_empty(),"completed encounter does not respawn")
 		var room:=World.new()
 		R._room(room,id)
-		check(room.get_child_count()>25,"distinct cavern geometry")
+		var art=room.get_node_or_null("BarkCavernArt_"+id)
+		check(art!=null and art.get_child_count()==5,"joined cavern geometry 5 meshes")
 		room.free()
 	# Exercise the actual streamed room owner and its encounter cleanup on route changes.
 	game.flags={"chests":[],"bag":{},"coins":0}

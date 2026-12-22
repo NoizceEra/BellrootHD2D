@@ -4,7 +4,7 @@
     "kit_avg_bytes_max": 36926,
     "kit_avg_tris_max": 728,
     "kit_glb_count_min": 1313,
-    "smoke_file_count_min": 715,
+    "smoke_file_count_min": 716,
     "total_glb_count_min": 1923
   },
   "budgets": {
@@ -1613,7 +1613,15 @@
       "lowest_dimension": "Smoke-matrix orphans 655/713 lane-only (#780); village Lite margin closed",
       "metrics": "Lite draws village 173/orchard 155/roots 159/fogwood 146; desktop 210/239/211/190",
       "wave": "ember/qa-hud-chrome-batch-20261222"
+    }    ,
+    {
+      "date": "2026-12-22",
+      "improved": "Placement bark cavern art join: nine bark rooms code dressing 27-36 -> 5 meshes/room per material (earth/stone/light/entrance stone/glow), colliders/labels/trader/habitat/ecology untouched; entrance marker 3->2. New bark_cavern_join smoke.",
+      "lowest_dimension": "merged-not-live gap (prod rc.1, Render Dec 18, schemas 012-015, two-browser owed)",
+      "metrics": "smoke files 715->716, kit 1313 held, Inside 83/83, Placed 100",
+      "wave": "ember/placement-bark-cavern-join-20261222"
     }
+
   ],
   "main_at_seed": "cba07ca",
   "manual": {
