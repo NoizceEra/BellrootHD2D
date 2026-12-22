@@ -4979,3 +4979,15 @@ Placement smoke 510/0, selftest 701 PASS/0 failures/
 38748->38591B/765->762 tris. Next: 8-tier remainder
 lebellia_hearth/lodge_marsh/hinterland six/
 willowmere six.
+
+## QA claim 2026-12-22 (ember/qa-capital-expansion-smoke-20261222)
+capital_expansion smoke repair (queued by #720 audit:
+8 failures, all stale expectations — resident read-only
+x6 first-talk testimony flag since #374; geometry
+archive/embassy x2 joined away since #615, stamp
+piece_count meta). Repair smoke expectations to current
+intended behavior, prove each stale (not a live bug),
+no gameplay change unless a failure is real. Files:
+tools/capital_expansion_smoke.gd, coordination, ledger
+floor only if actual moves. Assets b16 / story w73 /
+placement / MP untouched. 2.5D unchanged.
