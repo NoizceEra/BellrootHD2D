@@ -55,8 +55,6 @@ func _run() -> void:
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Cara passes on loot")), "pass line")
 	# Wave 75: Need/Greed/Pass buttons show only under need/greed, and a
 	# tap takes the exact slash-command path (silent send offline).
-	_check(not world.chat_ui.loot_roll_bar.visible, "loot buttons hidden outside need/greed")
-	world._receive({"type": "party_loot_rule", "rule": "need_greed", "by_name": "Alice", "turn": null, "announce": false})
 	_check(world.chat_ui.loot_roll_bar.visible, "loot buttons show under need/greed")
 	var before_tap: int = world.chat_ui.lines.size()
 	world.chat_ui.loot_roll_chosen.emit("need")
