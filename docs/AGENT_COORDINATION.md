@@ -5445,3 +5445,27 @@ Multi ~82% held merged-not-live (anti-ghost fix, no % move; Render
 Dec 18 build, schemas 012-015 + two-browser still owed). Next MP:
 whisper home-phase parity (needs design call) or live-verify
 post-[deploy].
+
+## Assets claim 2026-12-22 (ember/foundry-interiors-b19-20261222)
+Foundry b19: shellsong_vault (Shellsong Shellhouse,
+Tallow shell archivist, 8 PLAN GLBs) + tideglass_lodge
+(Tideglass Stilt Retreat, Mallow marsh host, 8 PLAN
+GLBs), last two of the hinterland four queued by b18
+#737 (willowmere six is Hermes lane per AGENTS.md,
+untouched). 12 NEW lean props, 6 keeper-trade props
+each, area-specific (journey-not-years tablet sorting/
+same-crossing pair/amber listening vs both-sides guest
+ledger/stilt tide staff/passage drawing). Inner-flank
+pattern only, leaving placement b27 wall/north/south
+gaps free in the same rooms. Files:
+tools/build_shellsong_tideglass_interiors_b19.py,
+art/models/shellsong_tideglass_interiors_b19/ (12 GLBs+
+MANIFEST), scripts/shellsong_tideglass_b19_interior_
+props.gd, one hook line in scripts/interiors.gd after
+b18 hook, tools/shellsong_tideglass_b19_placement_
+smoke.gd, tools/shellsong_tideglass_b19_rooms_shot.gd,
+docs/SHELLSONG_TIDEGLASS_INTERIORS_B19_KIT.md, ledger
+(automated counts only), coordination. Placement b27 /
+story / QA / MP untouched. Blank labels only, weather
+fixed, no weather bells, 2.5D dressing, streamed with
+room, no new lights.
