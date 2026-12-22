@@ -56,10 +56,24 @@ static func attach(parent:Node3D,room:String,c:Vector3,lite:bool)->Node3D:
 	parent.add_child(n)
 	n.build(lite)
 	return n
+## One mesh for same-material cylinders [centre, top, bottom, height, sides, z tilt]:
+## static ecology joins into a single draw per material (C04.8); motes stay separate
+## because they animate, patches stay separate because harvest hides them singly.
+func _joined(parent:Node3D,parts:Array,mat:Material,node_name:String)->void:
+	var st:=SurfaceTool.new()
+	for part in parts:
+		var shape:=CylinderMesh.new()
+		shape.top_radius=part[1];shape.bottom_radius=part[2];shape.height=part[3]
+		shape.radial_segments=part[4];shape.rings=0
+		st.append_from(shape,0,Transform3D(Basis(Vector3.BACK,part[5]),part[0]))
+	var n:=P.mesh(parent,st.commit(),Vector3.ZERO,mat)
+	n.name=node_name
 func build(lite:bool)->void:
 	var theme:String=PROFILES[id][0]
 	var base:=P.material(Color(B.ROOMS[id].palette[0]))
 	var light:=P.material(Color(B.ROOMS[id].palette[1]),.16)
+	var base_parts:Array=[]
+	var light_parts:Array=[]
 	# Place ornamental clusters against the back wall, away from portal/foe/harvest positions.
 	for j in (2 if lite else 4):
 		var x:float=-4.4+j*(8.8/3.0) if not lite else -4.4+j*8.8
@@ -67,27 +81,30 @@ func build(lite:bool)->void:
 		match theme:
 			"wood":
 				for k in 2:
-					P.cylinder(self,at+Vector3(k*.22,.23,0),.035,.13,.46,base,6)
-					P.cylinder(self,at+Vector3(k*.22,.49,0),.16,.07,.12,light,7)
+					base_parts.append([at+Vector3(k*.22,.23,0),.035,.13,.46,6,0.0])
+					light_parts.append([at+Vector3(k*.22,.49,0),.16,.07,.12,7,0.0])
 			"sky":
-				var crystal:=P.cylinder(self,at+Vector3(0,.36,0),.02,.26,.72,light,5)
-				crystal.rotation.z=.18
-				P.cylinder(self,at+Vector3(.3,.14,0),.03,.14,.28,base,5)
+				light_parts.append([at+Vector3(0,.36,0),.02,.26,.72,5,.18])
+				base_parts.append([at+Vector3(.3,.14,0),.03,.14,.28,5,0.0])
 			"fen":
-				P.cylinder(self,at+Vector3(0,.16,0),.28,.34,.32,base,9)
-				P.cylinder(self,at+Vector3(0,.36,0),.11,.24,.15,light,9)
+				base_parts.append([at+Vector3(0,.16,0),.28,.34,.32,9,0.0])
+				light_parts.append([at+Vector3(0,.36,0),.11,.24,.15,9,0.0])
 		var mote:=P.cylinder(self,at+Vector3(.25,.90,0),.035,.055,.07,light,6)
 		anchors.append(mote)
 		origins.append(mote.position)
+	_joined(self,base_parts,base,"ClusterBase")
+	_joined(self,light_parts,light,"ClusterLight")
 	for i in 2:
 		var patch:=Node3D.new()
 		patch.name="Resource_"+str(i)
 		patch.position=spot(Vector3.ZERO,i)
 		add_child(patch)
-		P.cylinder(patch,Vector3(0,.09,0),.27,.34,.18,base,8)
+		_joined(patch,[[Vector3(0,.09,0),.27,.34,.18,8,0.0]],base,"PatchBase")
+		var patch_light:Array=[]
 		for j in 3:
 			var x:float=(j-1)*.16
-			P.cylinder(patch,Vector3(x,.29+j*.035,0),.04,.11,.20+j*.07,light,6)
+			patch_light.append([Vector3(x,.29+j*.035,0),.04,.11,.20+j*.07,6,0.0])
+		_joined(patch,patch_light,light,"PatchLight")
 		resource_meshes.append(patch)
 		var label:=Label3D.new()
 		label.text=resource_name(id,i)

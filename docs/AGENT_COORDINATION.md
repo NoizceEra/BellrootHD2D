@@ -5822,3 +5822,15 @@ colliders, no new lights, spots untouched. Files:
 scripts/bark_room_ecology.gd, tools/bark_ecology_smoke.gd
 (count locks), shot tool, coordination. Assets b21
 lapis/sage, QA #755, story w76 untouched. 2.5D unchanged.
+Placement result: bark ecology joined per material via
+SurfaceTool (clusters base+light, per-patch base+light,
+animated motes separate): wood 28->10 meshes/room,
+sky/fen 20->10, lite 18/14->8; transforms, colours,
+emission, harvest-hide, labels identical, no colliders
+or lights added (C04.8 draw cut, 9 rooms). Smoke
+bark_ecology 603/0 with joined-count + shadow-off locks
+per room/lite, selftest 721 PASS/0 failures/0 SCRIPT
+ERROR, shot bark_ecology_join_shot (seedroot_burrow/
+starweft_crypt/shellsong_grotto). Inside 83/83 held.
+Next placement: PLAN3 observatory/posthouse/lodges
+tier or lebellia_civic_interiors join (b28 audit).
