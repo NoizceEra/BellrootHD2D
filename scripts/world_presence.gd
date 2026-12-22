@@ -196,6 +196,7 @@ var titles_enabled := false # titles_v1: /title list/choose/clear, server-author
 var peer_titles: Dictionary = {} # id -> title label, for nameplates
 var away_enabled := false # away_status_v1: /away [note] + /back, session-only
 var peer_away: Dictionary = {} # id -> true while away, for nameplates
+var self_away := false # wave 90: own away state from the server ack, drives the Away/Back button label
 var markers_enabled := false # party_markers_v1: leader /mark Name bell|leaf|star|moon|acorn|feather
 var party_markers: Dictionary = {} # member id -> marker id, from party_markers (names only)
 const PARTY_MARKER_IDS := ["bell", "leaf", "star", "moon", "acorn", "feather"]
@@ -1649,6 +1650,15 @@ func _refresh_ping_button() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_ping_visible(ping_enabled and party_member_count > 1)
 	_refresh_ready_buttons()
+	_refresh_away_button()
+
+## Away/Back toggle mirrors /away + /back exactly; it only shows on
+## an away_status_v1 server, since the server refuses it otherwise.
+## Routed through the loot/ping refresh chain so welcome/clear/attach
+## update it with no extra call sites.
+func _refresh_away_button() -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_away_visible(away_enabled, self_away)
 
 ## Ready / Not Ready buttons mirror /ready + /notready exactly; the
 ## bar only shows while a check is pending on a ready-check server.
@@ -1697,6 +1707,7 @@ func _attach_chat() -> void:
 	chat_ui.loot_roll_chosen.connect(func(choice: String): _submit_chat("nearby", "/roll " + choice))
 	chat_ui.emote_chosen.connect(func(emote: String): _submit_chat("nearby", "/" + emote))
 	chat_ui.ping_chosen.connect(func(kind: String): _submit_chat("nearby", "/ping " + kind))
+	chat_ui.away_chosen.connect(func(): _submit_chat("nearby", "/back" if self_away else "/away"))
 	chat_ui.ready_chosen.connect(func(ready: bool): _submit_chat("nearby", "/ready" if ready else "/notready"))
 	chat_ui.duel_chosen.connect(func(accepted: bool): _submit_chat("nearby", "/duel accept" if accepted else "/duel decline"))
 	chat_ui.duel_running_chosen.connect(func(tap: bool): _submit_chat("nearby", "/duel tap" if tap else "/duel leave"))
@@ -1791,6 +1802,7 @@ func _clear() -> void:
 	peer_titles.clear()
 	away_enabled = false
 	peer_away.clear()
+	self_away = false
 	markers_enabled = false
 	party_markers.clear()
 	ping_enabled = false
@@ -2876,6 +2888,10 @@ func _receive(data: Dictionary) -> void:
 			if titled_actor != null and is_instance_valid(titled_actor) and titled_actor.has_method("set_title"):
 				titled_actor.set_title(title_text)
 		"away":
+			# Wave 90: label state comes from the ack, not the tap, so
+			# a cooldown refusal cannot strand the button on Back.
+			self_away = bool(data.get("away", false))
+			_refresh_away_button()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if bool(data.get("away", false)):
 					var away_line := "You are away: " + str(data.get("away_message", "")) + " — /back when you return"
