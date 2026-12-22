@@ -5921,3 +5921,33 @@ live (oracle fix, no % move; Render Dec 18 build,
 schemas 012-015 + two-browser still owed). Audit-ranked
 next MP: hidden sender world/guild broadcast warn;
 emote target hidden+mute/block gate; snapshot residual.
+
+## Assets claim 2026-12-22 (ember/foundry-aerie-windwright-b22-20261222)
+Foundry b22: cloudgrove_aerie_commons (Aerie
+Commons, communal sky-owl gathering/perch commons)
++ cloudgrove_windwright_exchange (Windwright
+Exchange, windwrights' trade/bridge crews),
+Cloudgrove civic pair, documented next slice after
+b21 lapis/sage (#757). Thinnest tier: 4 PLAN GLBs
+each (thin PLAN south pair + PLAN2 side-wall pair,
+no b11-b21 6-prop keeper kit). Willowmere six
+Hermes lane untouched; observatory/posthouse/lodges
+left for placement PLAN3; story/MP files untouched.
+12 NEW lean props, 6 keeper-trade props each,
+distinct from civic furnish (dispatch desk, benches
+/ stalls) and thin pairs (feather post box, scholar
+perch, meeting perch ring, correspondence cabinet /
+route board, kite silk stock, pigeonhole cabinet,
+kite spar sorting rack). Inner-flank columns
+x +-2.6 z -1.5/0.15/1.85 only, wall/north/south
+gaps free for placement lane. Files: tools/
+build_aerie_windwright_interiors_b22.py, art/models/
+aerie_windwright_interiors_b22/ (12 GLBs+MANIFEST),
+scripts/aerie_windwright_b22_interior_props.gd, one
+hook line in scripts/interiors.gd after b21 hook,
+tools/aerie_windwright_b22_placement_smoke.gd,
+tools/aerie_windwright_b22_rooms_shot.gd, docs/
+AERIE_WINDWRIGHT_INTERIORS_B22_KIT.md, ledger
+(automated counts), coordination. Blank labels
+only, weather fixed, no weather bells, 2.5D
+dressing, streamed with room, no new lights.
