@@ -5883,3 +5883,16 @@ Cloudgrove art-kit pair at 4 PLAN GLBs (e.g.
 aerie_commons + windwright_exchange, or
 celestial_harbor + hanging_gardens) / population
 audit; willowmere six Hermes lane.
+
+## MP claim 2026-12-22 (ember/multiplayer-moderation-ack-20261222)
+Moderation ack oracle (HIGH queued by #753): chat_mute/
+chat_report target_id ack vs invalid_target/invalid_report
+relocates the hidden-presence leak (stable HMAC peer ids,
+cooldown-free no-op probe), plus social controller
+resolveTargetAccount gating mute/block/friend/guild-invite.
+Uniform ack design, moderation function preserved (mute/
+report still land for real targets; no presence disclosed
+for hidden/offline/fabricated ids). Files:
+multiplayer/server/world_social.js + social controller +
+tests, coordination. Assets/story/placement/QA untouched.
+2.5D unchanged.
