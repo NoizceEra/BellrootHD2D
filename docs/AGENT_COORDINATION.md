@@ -6150,3 +6150,25 @@ warning that the line + history disclose their name server-wide.
 Files: multiplayer/server/world_social.js + social controller
 (guild warn) + tests, coordination. Assets/story/placement/QA
 untouched. 2.5D unchanged.
+MP result: targeted emote presence gate + hidden broadcast
+warning. Targeted emote now refuses generically
+(emote_target_unavailable, pre-cooldown) when target or
+sender is hidden-presence or mute/block either direction
+-- no same-party exemption, bystanders outside the party
+saw target_id/target_name too; untargeted emote stays
+voluntary local speech. Hidden-presence sender speaking
+in world or guild chat gets one sender-only social_notice
+per 10min (shared throttle across both channels; world
+text names recent-history disclosure); speech never
+blocked, nearby/party never warn. Residual: a bystander
+who blocked a visible target still sees that target_name
+(no oracle, visible player); snapshot mutes/blocks list +
+block-limit error still distinguish a landed moderation
+action (#758 phase-2). Tests: emote matrix case + new
+world_hidden_broadcast (world/guild/throttle/local);
+server 550 pass/0 fail/2 skip, selftest 729 PASS/
+0 failures/0 SCRIPT ERROR. Multi ~82% held merged-
+not-live (presence parity, no % move; Render Dec 18
+build, schemas 012-015 + two-browser still owed).
+Audit-ranked next MP: snapshot moderation residual;
+two-browser post-[deploy]; schemas 012-015 prod.
