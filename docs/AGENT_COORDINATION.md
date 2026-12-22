@@ -5488,3 +5488,19 @@ Avg 18.7KB/352 tris. Placement smoke 558/0, selftest
 maxima 38125->37937B/752->749 tris. Hinterland four
 complete. Next: audit next thinnest tier beyond
 willowmere six (Hermes lane) / population audit.
+
+## Placement claim 2026-12-22 (ember/placement-thin-rooms-b27-20261222)
+Thin-room batch 27, interiors alternate (queued by #731):
+PLAN3 next tier = thinnest remaining rooms by PLAN-dict
+count — hinterland four (oldroot_shrine/moonreed_hut/
+shellsong_vault/tideglass_lodge, 8) + reeve/sunleaf_tailor
+(9), +2 second-instance area props each (12, no new bytes)
+in thin_room_interior_props.gd (PLAN3 12->18 rooms,
+24->36 props). Wall/north/south gaps only, leaving assets
+inner-flank pattern free for its hinterland-four queue.
+Props join into room surface, no net draw rise; entry/
+rest/inspect/chest/gather, resident, grate, camera clear.
+Files: scripts/thin_room_interior_props.gd, tools/
+thin_room_interior_placement_smoke.gd, tools/
+thin_rooms_b27_shot.gd, coordination. Assets/story/QA/MP
+untouched; willowmere six Hermes lane. 2.5D unchanged.
