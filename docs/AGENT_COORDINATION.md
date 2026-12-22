@@ -4374,3 +4374,14 @@ prims + Lite measured closures, -4 ren08/ren10 known-red;
 village prims was outside denominator, now closed; Lite
 draws vs 200 budget still open). Next QA: canopy/roots
 median split draw-offset, ren08/ren10 recheck.
+## Story claim 2026-12-21 (ember/story-wave70-opensky48-hinterland24-20261221)
+Wave 70: open-sky forty-eighth asks (+3 plains / +3
+windgrass offsets, 423->432, none repeats forty-seventh
+door, targets once) + hinterland twenty-fourth asks
+(207->216, chain-gated on each giver's twenty-third
+from wave 68), journal/chain 1417->1435.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave70 smoke. Assets/QA/MP/placement
+untouched; no other story claim open.
