@@ -5445,3 +5445,46 @@ Multi ~82% held merged-not-live (anti-ghost fix, no % move; Render
 Dec 18 build, schemas 012-015 + two-browser still owed). Next MP:
 whisper home-phase parity (needs design call) or live-verify
 post-[deploy].
+
+## Assets claim 2026-12-22 (ember/foundry-interiors-b19-20261222)
+Foundry b19: shellsong_vault (Shellsong Shellhouse,
+Tallow shell archivist, 8 PLAN GLBs) + tideglass_lodge
+(Tideglass Stilt Retreat, Mallow marsh host, 8 PLAN
+GLBs), last two of the hinterland four queued by b18
+#737 (willowmere six is Hermes lane per AGENTS.md,
+untouched). 12 NEW lean props, 6 keeper-trade props
+each, area-specific (journey-not-years tablet sorting/
+same-crossing pair/amber listening vs both-sides guest
+ledger/stilt tide staff/passage drawing). Inner-flank
+pattern only, leaving placement b27 wall/north/south
+gaps free in the same rooms. Files:
+tools/build_shellsong_tideglass_interiors_b19.py,
+art/models/shellsong_tideglass_interiors_b19/ (12 GLBs+
+MANIFEST), scripts/shellsong_tideglass_b19_interior_
+props.gd, one hook line in scripts/interiors.gd after
+b18 hook, tools/shellsong_tideglass_b19_placement_
+smoke.gd, tools/shellsong_tideglass_b19_rooms_shot.gd,
+docs/SHELLSONG_TIDEGLASS_INTERIORS_B19_KIT.md, ledger
+(automated counts only), coordination. Placement b27 /
+story / QA / MP untouched. Blank labels only, weather
+fixed, no weather bells, 2.5D dressing, streamed with
+room, no new lights.
+Assets b19 result: 12 props built+placed, 6 each in
+shellsong_vault (journey tablet sorter rows not years,
+same-crossing pair neither corrected, amber listening
+stand, undated tablet cradle empty tag hook,
+thimblecrab ink desk, flood-line reed gauge second
+line beneath; inner columns x -2.7 z -1.9/-0.1/1.7,
+x 2.7 z -1.75/0.1, SE pocket 2.1,1.55) and
+tideglass_lodge (both-sides guest ledger desk, passage
+drawing bench, mist tea trolley, stilt tide staff
+rack, guest slipper bench, mooring lantern stand;
+inner flanks -2.45,-1.9 / 2.7,-2.6 / -2.7,1.7 /
+-2.7,-0.1 / 3.3,-0.1, SE pocket 2.1,1.55). Inner-flank
+only; placement b27 wall/north/south gaps left free.
+Avg 18.7KB/352 tris. Placement smoke 558/0, selftest
+705 PASS/0 failures/0 SCRIPT ERROR. Ledger kit
+1229->1241, total 1839->1851, smoke 698->700, avg
+maxima 38125->37937B/752->749 tris. Hinterland four
+complete. Next: audit next thinnest tier beyond
+willowmere six (Hermes lane) / population audit.

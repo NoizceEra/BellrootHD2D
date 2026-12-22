@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 38125,
-    "kit_avg_tris_max": 752,
-    "kit_glb_count_min": 1229,
-    "smoke_file_count_min": 698,
-    "total_glb_count_min": 1839
+    "kit_avg_bytes_max": 37937,
+    "kit_avg_tris_max": 749,
+    "kit_glb_count_min": 1241,
+    "smoke_file_count_min": 700,
+    "total_glb_count_min": 1851
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1538,6 +1538,13 @@
       "lowest_dimension": "Lite draws vs 200 budget (QA lane); 8-tier remainder hinterland two (shellsong_vault/tideglass_lodge)/willowmere six (willowmere Hermes lane)",
       "metrics": "kit GLBs 1217->1229, total 1827->1839, smoke files 697->698, kit avg maxima 38298->38125B / 756->752 tris",
       "wave": "ember/foundry-interiors-b18-20261222"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "Assets shellsong/tideglass interiors b19: 12 keeper-trade props built+placed, 6 each in shellsong_vault (journey tablet sorter rows not years, same-crossing pair neither corrected, amber listening stand, undated tablet cradle empty tag hook, thimblecrab ink desk, flood-line reed gauge second line beneath) and tideglass_lodge (both-sides guest ledger desk, passage drawing bench, mist tea trolley, stilt tide staff rack, guest slipper bench, mooring lantern stand); inner-flank only, placement b27 wall gaps left free; avg 18.7KB/352 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 558/0, selftest 705/0/0 SCRIPT ERROR. Hinterland four complete.",
+      "lowest_dimension": "Lite draws vs 200 budget (QA lane); 8-tier remainder willowmere six (Hermes lane)",
+      "metrics": "kit GLBs 1229->1241, total 1839->1851, smoke files 698->700, kit avg maxima 38125->37937B / 752->749 tris",
+      "wave": "ember/foundry-interiors-b19-20261222"
     }
   ],
   "main_at_seed": "cba07ca",
