@@ -4111,3 +4111,27 @@ scenery/world_stream/static_batch as profile dictates, draw/qa
 smokes, ledger if ceilings move, coordination. Assets b14/story
 w67/placement b20+cg-join/MP player-menu claims untouched.
 2.5D unchanged.
+QA result: VillageTufts split into three z bands (z<0 / 0..11 /
+>11; 1414/527/659 instances), each recentred with exact
+custom_aabb + plain 58 m range from AABB near edge (#678 patch
+convention); world transforms/rng identical, census empty-AABB
+MultiMesh 1/20800 -> 0. Runtime --shot at c5d50320 (#684)+slice:
+village desktop unchanged 288/369719 (south band AABB is fully
+below the bottom frustum plane at the spot, min corner +1.87,
+yet runtime total identical -- cull margin/second pass, not
+chased; no regression), orchard 366/242967 -> 366/233479
+(-9488 = mid+south culled), roots 316/263802 -> 316/248274
+(-15528 = north+mid culled), fogwood 293/106032 unchanged.
+Lite: village 227/245249, orchard 254/63249, roots 242/72805,
+fogwood 233/45319. Prim ceilings tightened to actuals
+(orchard 233479, roots 248274, village_lite 245249,
+orchard_lite 63249, roots_lite 72805, fogwood_lite 45319;
+lite draws orchard 254, roots 242); desktop draw ceilings
+orchard/roots/fogwood already breached at HEAD, not raised.
+Smokes qa_lite_environment 24/0 + 26/0 Lite (band totals/
+custom_aabb/range locked), draw_call_cull 456/0,
+opt_visibility_cull 1392/0, selftest 664 PASS failures 0,
+0 SCRIPT ERROR. Screenshot village mean-abs-diff 0.68
+(animation noise), 2.5D unchanged. Next QA: joined-cell member
+diet (village 369719 vs 350k budget) / village south-band
+runtime cull anomaly / Perf-QA recount.

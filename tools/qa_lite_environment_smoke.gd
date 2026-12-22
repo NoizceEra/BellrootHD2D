@@ -37,17 +37,35 @@ func _run() -> void:
 		"camera dof gated lite=%s compat=%s" % [Lite.on(), compat])
 	check((main.get_node_or_null("WebDepthBlur") != null) == (compat and not Lite.on()),
 		"web depth blur fallback iff compat and not lite lite=%s compat=%s" % [Lite.on(), compat])
+	# QA 2026-12-21 tuft bands: three z bands (VillageTufts/Mid/South),
+	# each with exact custom_aabb + 58 m range from the AABB near edge,
+	# so bands behind/below the fixed camera cull. Totals must still
+	# place every instance exactly once.
 	var tufts := main.get_node_or_null("VillageTufts") as MultiMeshInstance3D
 	check(tufts != null, "VillageTufts multimesh present")
 	if tufts != null:
 		var expected: int = Lite.particles(2600, 600)
-		check(tufts.multimesh.instance_count == expected,
-			"tuft instances lite=%s expected=%d got=%d" % [Lite.on(), expected, tufts.multimesh.instance_count])
-		# Headless dummy RenderingServer retains no multimesh buffer, so
-		# placement is verified via the placed_instances meta _tufts records.
-		check(int(tufts.get_meta("placed_instances", -1)) == expected,
-			"every tuft instance placed placed=%s expected=%d" % [tufts.get_meta("placed_instances", -1), expected])
-		check(tufts.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "tufts cast no shadow")
+		var total_instances := 0
+		var total_placed := 0
+		for band_name in ["VillageTufts", "VillageTuftsMid", "VillageTuftsSouth"]:
+			var band := main.get_node_or_null(band_name) as MultiMeshInstance3D
+			check(band != null, "tuft band present %s" % band_name)
+			if band == null:
+				continue
+			total_instances += band.multimesh.instance_count
+			# Headless dummy RenderingServer retains no multimesh buffer, so
+			# placement is verified via the placed_instances meta _tufts records.
+			total_placed += int(band.get_meta("placed_instances", -1))
+			check(band.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+				"tuft band casts no shadow %s" % band_name)
+			check(band.custom_aabb.size.length() > 0.0,
+				"tuft band custom_aabb stamped %s" % band_name)
+			check(band.visibility_range_end <= 58.0,
+				"tuft band range from AABB edge %s end=%s" % [band_name, band.visibility_range_end])
+		check(total_instances == expected,
+			"tuft instances lite=%s expected=%d got=%d" % [Lite.on(), expected, total_instances])
+		check(total_placed == expected,
+			"every tuft instance placed placed=%d expected=%d" % [total_placed, expected])
 		# Prim lock (QA 2026-12-21): blade is one 4-seg cone band, no
 		# caps = 8 prims/instance; rings/caps regressed orchard prims
 		# past its ceiling (20/instance x 2600).
