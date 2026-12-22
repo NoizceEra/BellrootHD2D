@@ -5142,3 +5142,36 @@ Next story slice: wave 74 open-sky fifty-second
 third visits to eighteenth-ask doors, chain-gated
 on each giver's twenty-fifth from wave 72),
 journal/chain 1471->1489.
+
+## Placement claim 2026-12-22 (ember/placement-hinterland-district-join-20261222)
+Perf alternate (queued by b26 #723): join hinterland
+district cluster primitives in districts() — fen 72 /
+cloudgrove 36 / chimecross 54 range-62 (Lite 40)
+shadow-off meshes, the unjoined remainder while sibling
+builders (architecture/waystations/gardens) already join
+at the same range. StaticBatch.join_kit_landmarks per
+patch, named_scenic, exact range/margin preserved;
+heritage centrepiece + label untouched semantics,
+prims/positions/materials identical, streamed-gated
+with the region. Files: scripts/hinterland_scenery.gd,
+tools/hinterlands_smoke.gd (join lock + budget tighten),
+shot tool, coordination. Assets b17 (bramble/clover) /
+story / QA / MP untouched; willowmere_fen.gd untouched
+(Hermes lane). 2.5D unchanged.
+Placement result: hinterland district join landed.
+Cluster primitives join per patch via join_kit_landmarks
+(named_scenic, exact 62/40 range, margin 0 — margin 6
+would silently join nothing): desktop direct meshes
+fen 72->15, cloudgrove 36->20, chimecross 54->24;
+Lite 36->10 / 18->10 / 27->18. Prims identical
+(1152/2168/3196 desktop), positions/materials baked,
+heritage centrepiece (meta holder) + label untouched,
+streamed with region. Smoke hinterlands 3453 passed
+with join lock (mesh caps, range/margin/shadow exact,
+heritage/label kept); 5 "east island approach" failures
+identical on unmodified main (3126/5) = pre-existing
+known-red, QA/cloudgrove-walkable owns. Heritage smoke
+152/0, selftest 0 failures / 0 SCRIPT ERROR. Next
+placement: interiors alternate PLAN3 next tier, or
+shader-material kit-prop join (1514 meshes, touches
+static_batch/region_stream — coordinate with QA).

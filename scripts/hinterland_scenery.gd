@@ -1,6 +1,7 @@
 extends RefCounted
 const D=preload("res://scripts/hinterland_data.gd")
 const P=preload("res://scripts/underroot/props.gd")
+const StaticBatch=preload("res://scripts/static_batch.gd")
 static func home(world:Node,lite:bool)->void:
 	for row in D.HOME:
 		var r:Rect2=row[1]
@@ -65,6 +66,12 @@ static func districts(world:Node,id:String,offset:Vector3,lite:bool,include_site
 			if n is GeometryInstance3D:
 				n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				n.visibility_range_end=40 if lite else 62
+		# Draw-call ratchet (placement 2026-12-22): district cluster
+		# primitives join per material/cell at their exact authored
+		# range (fen 72 / cloudgrove 36 / chimecross 54 desktop
+		# meshes), like the sibling hinterland builders. Heritage
+		# holder carries meta and is never descended; label stays.
+		StaticBatch.join_kit_landmarks(patch,0,true,40.0 if lite else 62.0,0.0,lite)
 	if include_sites:
 		for step in site_steps(world,id,offset,lite):
 			step.call()
