@@ -6430,3 +6430,14 @@ claims): bell + encounter name broadcasts ignore mute/block/
 hidden/AOI (world_interactables/world_encounter recipient
 filter); then dungeon invite anti-grief (open cooldown, decline
 rest, accept dedupe); guild MOTD/event-post announce throttle.
+
+## QA claim 2026-12-22 (ember/qa-smoke-matrix-audit-20261222)
+Retro checklist 55: smoke file != smoke run (712 smokes,
+proof-run matrix 25 unique). Slice: tools/smoke_matrix_audit.py
++ unit test (matrix refs exist, coverage/orphan counts,
+--json/--selftest), quality_ratchet proof-matrix floor so the
+matrix cannot silently shrink, ledger entry. Files: tools/
+smoke_matrix_audit.py, tools/test_smoke_matrix_audit.py,
+tools/quality_ratchet.py, docs/quality-ledger.json,
+coordination. Story-wave78 #774, assets/placement/MP untouched.
+2.5D unchanged (QA tooling only, no gameplay/camera change).
