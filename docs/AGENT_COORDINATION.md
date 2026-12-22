@@ -5391,3 +5391,14 @@ Checklist:
 Next retro: Story recount (last provisional row, journal
 1489); MP live-verify/schemas 012-015/two-browser owed;
 QA Lite draws vs 200.
+## MP claim 2026-12-22 (ember/multiplayer-dungeon-presence-20261222)
+Dungeon-locked peers are overworld ghosts: frozen gate coords stay
+in AOI/presence (home-phase peers are hidden, dungeon peers are
+not), so passersby see them, they receive overworld join/move
+traffic mid-run, and nearby chat/emote/inspect/duel-challenge reach
+them by frozen distance. Fix: presentInOverworld predicate in
+syncAOI/occupants + hide on dungeon enter + re-sync on exit +
+duel/nearby/emote/inspect defense-in-depth. Files:
+multiplayer/server/world_presence.js, world_dungeons.js,
+world_social.js, world_duel.js, new test, coordination.
+Assets/story/placement/QA untouched. 2.5D unchanged.
