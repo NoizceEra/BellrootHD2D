@@ -4991,3 +4991,22 @@ no gameplay change unless a failure is real. Files:
 tools/capital_expansion_smoke.gd, coordination, ledger
 floor only if actual moves. Assets b16 / story w73 /
 placement / MP untouched. 2.5D unchanged.
+QA result: capital_expansion known-red CLEARED,
+smoke-only, no gameplay change. Reproduced 503/8 at
+308246c4, repaired to 511/0, selftest 701 PASS/0
+failures/0 SCRIPT ERROR. Resident x6: first talk
+records oral history (#374) — assertion now exact
+delta, testimonies += voice_for(id:k), nothing else
+moves (citizen read-only x3 untouched as control).
+Geometry archive/embassy x2: authored pieces join
+away into kit-landmark cells (#615); descendant count
+was unjoined remainder. TRAP avoided: stamping
+piece_count meta on holder/pieces would block join
+descent (static_batch meta-empty eligibility) and
+regress #615 draws — instead isolated authored probe
+A.roof() per landmark building, >=3 pieces (authored
+min 6). Perf/QA 80 held (known-red cleared, no
+denominator delta claimed; recount owed retro).
+Next QA: Lite draws vs 200; capital_compact profile
+variant of this smoke (vine/leaf counts profile-
+dependent, audit-flagged).
