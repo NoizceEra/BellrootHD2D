@@ -145,7 +145,7 @@ var save_path := "user://save.json"
 var last_save_notice_msec := -300000
 const DEFAULT_UI_SKIN := "storybook"
 
-var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive", "reduced_motion": false, "readable_text": false, "ui_sounds": true, "music_volume": 1.0, "ambience_volume": 1.0, "sfx_volume": 1.0, "touch_hand": "right", "touch_size": "normal", "touch_opacity": "full"}
+var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive", "reduced_motion": false, "readable_text": false, "ui_sounds": true, "music_volume": 1.0, "ambience_volume": 1.0, "sfx_volume": 1.0, "touch_hand": "right", "touch_size": "normal", "touch_opacity": "full", "cam_zoom": 1.0}
 
 func setup(w: Node3D, p: Node3D) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -3314,6 +3314,8 @@ func load_game() -> bool:
 	# options.ui is only >=0-checked by the store; 1e6 sets a huge
 	# content_scale_factor and the UI never recovers. Clamp to sane.
 	options.ui = clampf(float(options.get("ui", 1.0)), 0.25, 4.0)
+	# Same guard for camera zoom: a corrupt save must not strand the camera.
+	options.cam_zoom = preload("res://scripts/camera_feel.gd").clamp_zoom(float(options.get("cam_zoom", 1.0)))
 	# Sound preferences belong to the player, not to the checkpoint being loaded.
 	AudioSettings.read_into(options)
 	apply_options()
@@ -3665,6 +3667,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_map()
 		elif k == KEY_H:
 			hud.toggle_help()
+		elif started and (k == KEY_EQUAL or k == KEY_KP_ADD):
+			zoom_camera(1)
+		elif started and (k == KEY_MINUS or k == KEY_KP_SUBTRACT):
+			zoom_camera(-1)
 		elif input_locked() and not (k==KEY_E and hud.dialog_panel.visible):
 			return
 		elif k == KEY_R:
@@ -3683,10 +3689,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			cycle_target()
 		elif k == KEY_SPACE:
 			player.dodge()
+	elif started and not get_tree().paused and event is InputEventMagnifyGesture:
+		zoom_camera(0, event.factor)
+	elif started and not get_tree().paused and event is InputEventMouseButton and event.pressed and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		# _unhandled_input: scroll containers (bag/journal/chat) already ate
+		# wheel events over them, so what reaches here is world zoom. Menus
+		# open over the world still block it — the wheel belongs to them.
+		if not hud.windows.visible and not hud.bigmap.visible and not hud.dialog_panel.visible:
+			zoom_camera(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
 	elif not input_locked() and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		# a finger on a touch button also arrives as a click; it is not a target pick
 		if not (hud.touch.visible and hud.touch.covers(event.position)):
 			pick_target(event.position)
+
+## Wave 61: wheel/pinch/+- camera zoom. Persists in options (saved with the
+## journey); main.gd eases the live camera scale toward it.
+func zoom_camera(dir: int, pinch_factor := 0.0) -> void:
+	if input_locked():
+		return
+	const CameraFeel = preload("res://scripts/camera_feel.gd")
+	var current := float(options.get("cam_zoom", 1.0))
+	options.cam_zoom = CameraFeel.magnify_zoom(current, pinch_factor) if dir == 0 else CameraFeel.step_zoom(current, dir)
 
 func pick_target(at: Vector2) -> void:
 	var cam := get_viewport().get_camera_3d()
