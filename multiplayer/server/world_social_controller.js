@@ -1,6 +1,6 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
-const {sanitizeMessage,retainContextLine,reportIdentity}=require("./world_social");
+const {sanitizeMessage,retainContextLine,reportIdentity,warnHiddenBroadcast}=require("./world_social");
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const {createMailPresence}=require("./world_mail");
 function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null,contextStore=null,reportStore=null}){
@@ -179,6 +179,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     // this a guild-abuse report captured no guild lines. Never on the
     // wire beyond the delivery above. (Whisper retains in
     // world_social with a recipient-only audience.)
+    warnHiddenBroadcast(send,ws,p,"guild",now);
     if(contextStore)retainContextLine(contextStore,{channel:"guild",text:content,at:now,id:p.id,
      accountId:p.accountId||null,key:reportIdentity(p),audience,
      region:typeof p.inst?.map==="string"?p.inst.map:null});

@@ -72,3 +72,29 @@ test("emotes share chat cooldown and dedupe per emote+target",()=>{
  s.social.handle(s.a,s.alice,{type:"emote",emote:"wave",target_id:"b"});
  assert.equal(s.emotes(s.b).filter(e=>e.msg.target_id==="b").length,1,"targeted variant is distinct");
 });
+test("targeted emote refuses hidden or mute/block either direction, generically, pre-cooldown",()=>{
+ const s=setup();
+ const dana={id:"d",name:"Dana",joined:true,x:3,z:0,accountId:"acct-d"};
+ s.peers.set(s.d,dana); // bystander who must never see the target named
+ const cases=[
+  ["target hidden",()=>{s.bob.showPresence=false},()=>{s.bob.showPresence=true}],
+  ["sender hidden",()=>{s.alice.showPresence=false},()=>{s.alice.showPresence=true}],
+  ["target blocked sender",()=>{s.bob.blockedAccounts=new Set(["acct-a"])},()=>{s.bob.blockedAccounts.clear()}],
+  ["target muted sender",()=>{s.bob.muted=new Set(["a"])},()=>{s.bob.muted.clear()}],
+  ["sender blocked target",()=>{s.alice.blockedAccounts=new Set(["acct-b"])},()=>{s.alice.blockedAccounts.clear()}],
+  ["sender muted target",()=>{s.alice.mutedAccounts=new Set(["acct-b"])},()=>{s.alice.mutedAccounts.clear()}],
+ ];
+ const verbs=["wave","bow","cheer","clap","laugh","dance"];
+ cases.forEach(([label,set,clear],i)=>{ const verb=verbs[i];
+  s.seen.length=0;set();
+  s.social.handle(s.a,s.alice,{type:"emote",emote:verb,target_id:"b"});
+  assert.deepEqual(s.errors(s.a),["emote_target_unavailable"],label);
+  assert.equal(s.emotes(s.a).length,0,label+": no echo naming target");
+  assert.equal(s.emotes(s.b).length,0,label+": target sees nothing");
+  assert.equal(s.emotes(s.d).length,0,label+": bystander sees nothing");
+  clear();
+  s.social.handle(s.a,s.alice,{type:"emote",emote:verb,target_id:"b"});
+  assert.equal(s.emotes(s.b).length,1,label+": refusal spent no cooldown");
+  s.advance(2000);
+ });
+});

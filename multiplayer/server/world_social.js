@@ -181,6 +181,25 @@ const MUTE_COOLDOWN_MS=500;
 // wire: never coordinates, account ids, or emails.
 const AWAY_NOTE_MAX=80, AWAY_COOLDOWN_MS=2000, AWAY_NOTICE_MS=60000;
 const AWAY_DEFAULT="resting a moment";
+// Hidden-presence broadcast warning: showPresence=false hides a player
+// from /who, inspect, LFG and invites, but speaking in world/guild
+// chat voluntarily discloses their name to the whole channel (world
+// also lands in join history). Speech is never blocked -- it is the
+// sender's own disclosure -- but the sender gets one social_notice
+// per window so the opt-out is not silently defeated by a stray line.
+// Nearby/party/untargeted-emote stay local (avatar already visible /
+// party already shares presence), so they never warn. One throttle
+// field on the peer is shared by world (here) and guild (controller),
+// so alternating channels cannot double-warn.
+const HIDDEN_BROADCAST_WARN_MS=600000;
+function warnHiddenBroadcast(send,ws,peer,channel,now){
+ if(peer.showPresence!==false)return;
+ if(now-(peer.hiddenBroadcastWarnedAt??-Infinity)<HIDDEN_BROADCAST_WARN_MS)return;
+ peer.hiddenBroadcastWarnedAt=now;
+ send(ws,{type:"social_notice",notice:"Your presence is hidden, but speaking in "+channel+
+  " chat shows your name to everyone there"+(channel==="world"?" and in recent history":"")+
+  ". Nearby and party chat stay local."});
+}
 function awayState(p){return p.awayMessage?{away:true,away_message:p.awayMessage}:{away:false,away_message:""}}
 function levelOf(p){return Number.isInteger(p.trialProgress?.level)?Math.min(999,Math.max(1,p.trialProgress.level)):0}
 function titleLabel(p){const t=TITLES.find(t=>t.id===p.titleId);return t?t.label:""}
@@ -569,11 +588,18 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    if(!verb){send(ws,{type:"error",code:"invalid_emote"});return true}
    // Optional target must be online, in nearby range and receivable;
    // refused before the cooldown is spent, like whisper_unavailable.
+   // Presence parity (inspect gate): a hidden target, a hidden sender,
+   // or mute/block in either direction refuses with the same generic
+   // code -- otherwise the sender echo and every bystander would get
+   // target_id/target_name for a hidden or blocking player, an online
+   // oracle that also publicly names them. No same-party exemption
+   // (unlike whisper): the broadcast names the target to bystanders
+   // outside the party too. Untargeted emotes stay voluntary speech.
    let target=null;
    if(msg.target_id!==undefined){
     if(typeof msg.target_id!=="string"||msg.target_id===peer.id){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
     for(const other of peers.values())if(other.joined&&other.id===msg.target_id){target=other;break}
-    if(!target||!canReceive(target)||target.homePhase||peer.homePhase||!inOverworld(target)||!inOverworld(peer)||!near(peer,target,22)){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
+    if(!target||!canReceive(target)||target.homePhase||peer.homePhase||!inOverworld(target)||!inOverworld(peer)||!near(peer,target,22)||target.showPresence===false||peer.showPresence===false||filtered(target,peer)||filtered(peer,target)){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
    }
    const now=clock();
    const dedupeChannel="emote:"+msg.emote+(target?":"+target.id:"");
@@ -673,6 +699,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    send(otherWs,event);
    if(other!==peer)audience.push(reportIdentity(other));
   }
+  if(channel==="world")warnHiddenBroadcast(send,ws,peer,"world",now);
   if(channel==="nearby"||channel==="party"){
    // Retain for report context only (see createChatContextStore):
    // bounded ring, aged out with the context window, audience-gated
@@ -689,4 +716,4 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  return {handle,onJoin,reportCount:()=>store.reports.length,
   reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};
 }
-module.exports={createWorldSocial,createReportStore,fileReport,REPORT_REASONS:REASONS,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,CONTEXT_WHISPER_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_LOOKUP_COOLDOWN_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,MUTE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState};
+module.exports={createWorldSocial,createReportStore,fileReport,REPORT_REASONS:REASONS,createChatContextStore,retainContextLine,reportIdentity,CONTEXT_CAP,CONTEXT_WHISPER_CAP,REPORT_CAP,REPORT_MAX,REPORT_WINDOW_MS,REPORT_DEDUPE_MS,REPORT_LOOKUP_COOLDOWN_MS,REPORT_CONTEXT_LINES,REPORT_CONTEXT_MS,sanitizeMessage,EMOTES,WHO_CAP,LFG_CAP,LFG_NOTE_MAX,LFG_TTL_MS,INSPECT_RANGE,INSPECT_COOLDOWN_MS,TITLES,TITLE_COOLDOWN_MS,MUTE_COOLDOWN_MS,titleLabel,AWAY_NOTE_MAX,AWAY_COOLDOWN_MS,AWAY_NOTICE_MS,AWAY_DEFAULT,awayState,HIDDEN_BROADCAST_WARN_MS,warnHiddenBroadcast};
