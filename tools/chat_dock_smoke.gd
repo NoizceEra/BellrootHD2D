@@ -121,6 +121,13 @@ func _run() -> void:
 	_check(presence.contains('friend_packet["target_id"] = target_id'), "menu Add Friend carries picked peer id for exact account resolution")
 	_check(presence.contains('guild_packet["target_id"] = target_id'), "menu Guild Invite carries picked peer id for exact account resolution")
 	_check(not presence.contains("Type /accept or /decline"), "no type-to-accept instruction left")
+	# Wave 65: first peer seen teaches the click/tap gesture, once ever.
+	_check(presence.contains("_maybe_first_peer_hint(str(player_data.get("), "first peer spawn offers click hint")
+	_check(presence.contains('game.flags.get("peer_click_hint_seen", false)'), "peer hint gated by seen flag")
+	_check(presence.contains('game.flags["peer_click_hint_seen"] = true'), "peer hint marks seen before save")
+	_check(presence.contains("to invite, whisper, inspect or trade."), "peer hint names menu actions")
+	_check(presence.contains('verb = "Tap"'), "peer hint touch wording")
+	_check(presence.contains("chat_ui.show_notice(line)"), "peer hint lands in chat dock")
 	# Wave 28 queue #2: HUD log merges into the dock, Enter opens chat,
 	# touch starts collapsed, unread shows on the toggle.
 	ui.add_system_line("Fern gathered 3 dewberries")
