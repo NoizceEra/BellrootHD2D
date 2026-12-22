@@ -189,3 +189,17 @@ Wave 53 added its QA-args fail-fast guard, `started=true`, the earned
 visit pattern and fuller prior-campaign seeding; identifying the exact
 preemptor in `game.interact()`'s chain is the next guidance slice. Do
 not delete its checks to make it pass.
+
+## Execution record — 2026-12-21 (Wave 54): guidance known-red cleared
+
+`campaign_guidance_smoke`'s 15/23 was not a guidance bug: the seeded
+fixture left `lebellia_intro_seen` unset, so the capital arrival film
+opened on the gate frame and input-locked every testimony interact
+(the film holding interaction is intended, covered by
+`capital_civic_smoke`). The fixture now seeds the flag — one line, no
+assertion weakened. The smoke joins the proof matrix, along with four
+player-facing smokes that previously ran nowhere in CI (party roster,
+chat dock, inventory nav, death plaque). Run 50962807392: guidance
+23/0, party roster 16/0, chat dock 39/0, inventory nav 48/0, death
+plaque 15/0, earned 231/0 both branches, journal 15649/0 — full
+14-case matrix green. No game-code change.
