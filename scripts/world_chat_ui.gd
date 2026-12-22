@@ -41,6 +41,13 @@ signal ping_chosen(kind: String)
 ## away_status_v1 server and its label flips Away <-> Back from the
 ## server ack. No new packet.
 signal away_chosen
+## Who button (wave 91): /who was slash-only, so a touch player could
+## not see who is online without typing. The toggle row beside Chat is
+## full, so Who lives in the chat filter row — the online list renders
+## as log lines, so the panel must be open to read it anyway. Each tap
+## is exactly one /who through the world layer; the button only shows
+## on a who_v1 server. No new packet.
+signal who_chosen
 ## Ready-check answer buttons (wave 83): answering was slash-only
 ## (/ready, /notready), so a touch player asked "ready?" could not
 ## answer without typing. Event-driven bar, shown only while a check
@@ -78,6 +85,7 @@ var lines: Array[String] = []
 var entries: Array[Dictionary] = []
 var filter_tabs: OptionButton
 var filter_count: Label
+var who_button: Button
 var chat_filter := "all"
 var player_menu: PanelContainer
 var player_menu_name := ""
@@ -275,7 +283,18 @@ func _ready() -> void:
 	filter_row.add_child(filter_tabs)
 	filter_count = Label.new()
 	filter_count.add_theme_font_size_override("font_size", 11)
+	filter_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filter_row.add_child(filter_count)
+	# Who button (wave 91): hidden until the world layer says the
+	# server speaks who_v1 (set_who_visible).
+	who_button = Button.new()
+	who_button.text = "Who"
+	who_button.tooltip_text = "See who's online (same as /who)"
+	who_button.add_theme_font_size_override("font_size", 11)
+	who_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
+	who_button.visible = false
+	who_button.pressed.connect(func(): who_chosen.emit())
+	filter_row.add_child(who_button)
 
 	var tools := HBoxContainer.new()
 	v.add_child(tools)
@@ -572,6 +591,10 @@ func set_away_visible(on: bool, is_away: bool) -> void:
 	if away_button != null:
 		away_button.visible = on
 		away_button.text = "Back" if is_away else "Away"
+
+func set_who_visible(on: bool) -> void:
+	if who_button != null:
+		who_button.visible = on
 
 ## Ready / Not Ready bar above the emote/ping slot (wave 83), so it
 ## never overlaps the loot bar or an open emote/ping bar and stays

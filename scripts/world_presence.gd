@@ -1659,6 +1659,14 @@ func _refresh_ping_button() -> void:
 func _refresh_away_button() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_away_visible(away_enabled, self_away)
+	_refresh_who_button()
+
+## Who button mirrors /who exactly; it only shows on a who_v1 server,
+## since the server refuses it otherwise. Chained off the away refresh
+## so welcome/clear/attach update it with no extra call sites.
+func _refresh_who_button() -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_who_visible(who_enabled)
 
 ## Ready / Not Ready buttons mirror /ready + /notready exactly; the
 ## bar only shows while a check is pending on a ready-check server.
@@ -1708,6 +1716,7 @@ func _attach_chat() -> void:
 	chat_ui.emote_chosen.connect(func(emote: String): _submit_chat("nearby", "/" + emote))
 	chat_ui.ping_chosen.connect(func(kind: String): _submit_chat("nearby", "/ping " + kind))
 	chat_ui.away_chosen.connect(func(): _submit_chat("nearby", "/back" if self_away else "/away"))
+	chat_ui.who_chosen.connect(func(): _submit_chat("nearby", "/who"))
 	chat_ui.ready_chosen.connect(func(ready: bool): _submit_chat("nearby", "/ready" if ready else "/notready"))
 	chat_ui.duel_chosen.connect(func(accepted: bool): _submit_chat("nearby", "/duel accept" if accepted else "/duel decline"))
 	chat_ui.duel_running_chosen.connect(func(tap: bool): _submit_chat("nearby", "/duel tap" if tap else "/duel leave"))
