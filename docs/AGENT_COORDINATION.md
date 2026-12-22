@@ -5610,3 +5610,25 @@ posthouse + lodges five at 10, bellkeeper 11. Next
 placement: perf alternate (bark_room_ecology join
 28->10/room or lebellia_civic_interiors join, audit
 2026-12-22), then PLAN3 observatory/posthouse/lodges.
+## Assets claim 2026-12-22 (ember/foundry-interiors-b20-20261222)
+Foundry b20: perch (The Perch Inn, Cirro innkeeper) +
+zephyr (Zephyr Observatory, Aster sky cartographer),
+Cloudgrove owl rooms with no b10-b19 6-prop kit yet
+(willowmere six is Hermes lane, untouched; story
+wave75 in flight, story files untouched). 12 NEW lean
+props, 6 keeper-trade props each, area-specific
+(floorboard bed roll/chorling eaves lamp/wing-drying
+rail vs blank-year lamp/drift pin board/unrecorded-
+wind jars), distinct from b1/b5/b6 + thin PLAN/PLAN2
++ code furniture. Inner-flank pattern only, leaving
+wall/north/south gaps free for placement lane. Files:
+tools/build_perch_zephyr_interiors_b20.py,
+art/models/perch_zephyr_interiors_b20/ (12 GLBs+
+MANIFEST), scripts/perch_zephyr_b20_interior_props.gd,
+one hook line in scripts/interiors.gd after b19 hook,
+tools/perch_zephyr_b20_placement_smoke.gd,
+tools/perch_zephyr_b20_rooms_shot.gd,
+docs/PERCH_ZEPHYR_INTERIORS_B20_KIT.md, ledger
+(automated counts), coordination. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing,
+streamed with room, no new lights.
