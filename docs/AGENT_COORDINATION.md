@@ -15,33 +15,33 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #688 (42283a66) as of 2026-12-21 18:46 MST retro
+- Main through #699 as of 2026-12-21 20:46 MST retro
+  (audit window #689-#697; #696/#699/wave55 landed mid-retro)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  47/94 (#688), colour 0, smoke files 681 (floor 681=actual,
+  62/124 (#696), colour 0, smoke files 685 (floor 685=actual,
   lanes self-ratcheted), kit 1169 GLBs avg maxima 38921B/769
   tris, total GLBs 1779. Room props joined 578/83 surfaces
-  (#654, draws -(props-1) in occupied room).
-  Perf: village desktop 288 draws/369719 prims (still over
-  350k budget, QA joined-cell diet claim open); Lite village
-  227/245249, orchard 254/63249, roots 242/72805, fogwood
-  233/45319 (#685). Desktop draw ceilings BREACHED at HEAD
-  orchard 366/365, roots 316/312, fogwood 293/289 (#678/#685
-  improved, never raised) = known-red, QA owns. ren08 900s
-  timeout + ren10 pre-existing fails (#671) = known-red,
-  QA owns recheck (checklist 23), still unrechecked.
-  Board (QA denominator #580, basis as-of #596, no row
-  re-based since): Overall ~88/120 (mean of 5 rows excl.
-  Multi), Assets ~102, Placed 100, Story ~72 provisional
-  (recount owed; wave67 #684 journal 1381->1390), Inside 100,
-  Perf/QA 64 (recount owed). Multi ~80% est merged-not-live
-  as-of #670 (server 524/0/2skip; #687 [deploy] was collision
-  export regen only, no % move; Render Dec 18 build, schemas
-  012-015 + two-browser owed = known-red, MP owns).
-  Open claims (branches, no PR yet): assets b14 smithy/throne,
-  story wave68, QA joined-cell diet, MP player-menu report.
+  (#654, draws -(props-1) in occupied room). Journal 1435
+  (story wave70 #699; wave69 direct-to-main 2852c7e3).
+  Perf: village desktop 288 draws/232039 prims (under 350k,
+  #694 district MultiMesh split), Lite village 227/160049
+  (under 180k); orchard 367/228245 (#692). Desktop draw
+  ceilings still BREACHED orchard 367 vs 365, roots/fogwood
+  as #688 = known-red, QA owns, never raise. ren08/ren10
+  (#671) recheck CLAIMED (ember/qa-ren08-ren10-recheck
+  worktree), result owed. Guidance known-red CLEARED #697.
+  Board (QA denominator #580): Overall ~89/120 (mean of 5
+  rows excl. Multi), Assets ~102, Placed 100, Story ~72
+  provisional (recount still owed; journal 1435), Inside 100,
+  Perf/QA 72 (recount #694 strict, was 64). Multi ~80% est
+  merged-not-live basis #670 (#690 party roster merged;
+  [deploy] tag != live-verified; Render/schemas 012-015 +
+  two-browser owed = known-red, MP owns).
+  Open claims: assets b14, MP player-menu,
+  QA ren08/ren10 recheck.
   20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
@@ -776,6 +776,23 @@ now a checklist, not advice. Before building any slice:
     resolution; additions-only diff does not catch it.
     After resolving, grep your claim header (count == 1)
     and eyeball for duplicated adjacent lines pre-push.
+28. Census != runtime prims: census frustum read 42,623
+    while runtime resident was 369,719 — one district
+    MultiMesh (CloudRim 275,280) drew whole on any frustum
+    touch (#694). Profile resident prims per district
+    before trusting census; tune split thresholds on
+    paired draw+prim shots (80k cost +1 draw, 160k flat).
+29. Known-red closes only when queued as a claim: village
+    prims + guidance cleared in one window once owned
+    slices existed (#692->#694, #695->#697), while
+    ren08/ren10 sat 3 retros until claimed. Snapshot
+    known-reds carry owner + claim branch or expiry wave;
+    unclaimed at next retro = owner's next slice.
+30. Direct-to-main recurred (story wave69 2852c7e3, gh 401
+    cited) though ~/workspace/tools/bin/gh works (system
+    gh 401). Try tools-bin gh before any direct merge;
+    direct only if both fail, both failures named in the
+    commit body. Retro keeps counting (rule 26).
 Godot gates: warm .godot cache, untracked *.import sidecars copied
 from main checkout, AND a headless --import pass in fresh
 worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
@@ -4433,3 +4450,15 @@ selftest 0 failures. Next placement: PLAN2 remaining 11
 (cloudgrove academy/laboratory/scriptorium/eternal_palace/
 royal_aerie/grandmaster, guild, lebellia_observatory/
 posthouse, perch, zephyr) or perf slice alternate.
+
+## Retro 2026-12-21 20:46 MST (main a7ee44c5 #697, since #688)
+9 merges/2h (incl retro #689, 1 direct-to-main wave69);
+duplicates 0; blocked 0 new; flakes 0 named; known-reds
+cleared 2 (village prims #694, guidance #697); smoke floor
+681->684 (=actual); PLAN2 47/94->53/106; journal 1390->1417;
+Perf/QA recount 64->72/120 (#694), Overall ~88->~89;
+Multi ~80 held (#690 merged-not-live). Checklist 28-30:
+census!=runtime, known-red needs claim/expiry, tools-bin
+gh before direct-to-main. Next: Story recount (journal
+1417, last owed row); MP live-verify/schemas/two-browser;
+ren08/ren10 recheck result; draw-ceiling known-red QA.
