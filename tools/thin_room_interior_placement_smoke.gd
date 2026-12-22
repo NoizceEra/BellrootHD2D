@@ -18,7 +18,15 @@ extends SceneTree
 ## (aerie_commons/hanging_gardens/skyroot_archive/convocation/
 ## forbidden_library/proving), batch 13 last Cloudgrove
 ## art-kit three (eternal_palace/royal_aerie/grandmaster),
-## batch 22 second pass on Chimecross store/brewery/mill +
+## batch 24 second pass on the last 11 rooms
+## (lebellia_observatory/posthouse, perch, zephyr, guild,
+## cloudgrove academy/laboratory/scriptorium/eternal_palace/
+## royal_aerie/grandmaster, +22; PLAN2 complete 73/146),
+## batch 23 second pass on the bark nine
+## (seedroot_burrow/starweft_crypt/shellsong_grotto/
+## bramble_archive/starweft_orrery/shellsong_cistern/
+## wickbun_nest/starpip_nest/inknewt_nest, +18), batch 22
+## second pass on Chimecross store/brewery/mill +
 ## bramble/sky/fen rootways (+12), batch 21 second pass on
 ## the Lebellia civic six
 ## (court/exchangehall/foundry/conservatory/embassyhall/
@@ -59,7 +67,7 @@ func check(ok: bool, label: String) -> void:
 
 func _initialize() -> void:
 	var sizes := {}
-	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_interiors", "wardrobe", "willowmere_interiors", "willowmere_interiors_b2", "cloudgrove_wave2", "cloudgrove_academy_interiors_b4", "hinterland_interiors_b3", "chimecross_interiors_b2", "lebellia_charter", "lebellia_archive", "chorling_habitats", "cloudgrove_interiors_b5", "chimecross_interiors_b3", "cloudgrove_interiors_b7"]:
+	for kit in ["lebellia_civic_interiors_b2", "hinterland_interiors", "hinterland_interiors_b2", "cloudgrove_interiors", "cloudgrove_interiors_b2", "cloudgrove_interiors_b3", "cloudgrove_story", "lebellia_post", "chimecross_interiors", "wardrobe", "willowmere_interiors", "willowmere_interiors_b2", "cloudgrove_wave2", "cloudgrove_academy_interiors_b4", "hinterland_interiors_b3", "chimecross_interiors_b2", "lebellia_charter", "lebellia_archive", "chorling_habitats", "cloudgrove_interiors_b5", "chimecross_interiors_b3", "cloudgrove_interiors_b7", "cloudgrove_interiors_b8", "cloudgrove_interiors_b9", "lebellia_civic_interiors_b4"]:
 		var f := FileAccess.open("res://art/models/%s/MANIFEST.json" % kit, FileAccess.READ)
 		check(f != null, kit + " manifest readable")
 		if f == null:
@@ -76,7 +84,7 @@ func _initialize() -> void:
 			_check_row(room, row, sizes)
 		_check_build(room)
 	check(total == 146, "146 second-instance props (%d)" % total)
-	check(Props.PLAN2.size() == 53, "plan2 covers 53 second-pass rooms (%d)" % Props.PLAN2.size())
+	check(Props.PLAN2.size() == 73, "plan2 covers 73 second-pass rooms (%d)" % Props.PLAN2.size())
 	var total2 := 0
 	for room in Props.PLAN2:
 		check(Rooms.LIST.has(room), room + " plan2 is a real room")
@@ -88,7 +96,7 @@ func _initialize() -> void:
 			for first in Props.PLAN[room]:
 				check(Vector2(row[2], row[3]).distance_to(Vector2(first[2], first[3])) > 1.6,
 					"%s in %s clear of plan prop %s" % [row[1], room, first[1]])
-	check(total2 == 106, "106 second-pass props (%d)" % total2)
+	check(total2 == 146, "146 second-pass props (%d)" % total2)
 	# Bark rooms return early in Interiors._room, before the shared
 	# prop builds: lock the thin build inside that branch or the
 	# nine bark rooms' props silently never spawn (batch 9 gap).
@@ -204,10 +212,18 @@ func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
 		"cloudgrove_royal_aerie": [Vector2(-3.8, -2.3), Vector2(3.8, -2.3), Vector2(-4.8, 1.5), Vector2(4.8, 1.5), Vector2(-3.3, -4.2), Vector2(0, -4.2), Vector2(3.3, -4.2), Vector2(0, -2.8)],
 		"cloudgrove_grandmaster": [Vector2(0, -0.1), Vector2(0, -3.7), Vector2(-4.6, -2.9), Vector2(4.6, -2.9), Vector2(-4.6, 1.7), Vector2(4.6, 1.7), Vector2(3, -3.2), Vector2(-4.9, -3.8), Vector2(-1.1, -3.8), Vector2(3, -1.95), Vector2(0, -0.8)],
 	}
-	if room in ["seedroot_burrow", "starweft_crypt", "shellsong_grotto", "bramble_archive", "wickbun_nest", "starweft_orrery", "starpip_nest", "shellsong_cistern", "inknewt_nest"]:
-		for fixed in [Vector2(0, -3.0), Vector2(-1.85, 1.0), Vector2(1.85, 1.0), Vector2(-3.7, 2.8), Vector2(3.7, 2.8), Vector2(-2.6, -1.6), Vector2(2.6, -1.6)]:
-			check(not _contains(at, half, fixed),
-				"%s in %s clear of bark fixed %s" % [key, room, str(fixed)])
+	var bark_fixed := [Vector2(0, -3.0), Vector2(-1.85, 1.0), Vector2(1.85, 1.0), Vector2(-3.7, 2.8), Vector2(3.7, 2.8), Vector2(-2.6, -1.6), Vector2(2.6, -1.6), Vector2(-4.4, -3.75), Vector2(4.4, -3.75), Vector2(-1.47, -3.75), Vector2(1.47, -3.75)]
+	if room in ["seedroot_burrow", "starweft_crypt", "shellsong_grotto"]:
+		bark_fixed.append_array([Vector2(-4.65, 0), Vector2(4.65, 0), Vector2(-4.75, -3.3), Vector2(4.75, -3.3), Vector2(-4.75, -0.3), Vector2(4.75, -0.3), Vector2(-4.75, 2.1), Vector2(4.75, 2.1)])
+	elif room in ["bramble_archive", "starweft_orrery", "shellsong_cistern"]:
+		bark_fixed.append_array([Vector2(-4.4, -3.2), Vector2(4.4, -3.2), Vector2(-4.4, -1.8), Vector2(4.4, -1.8), Vector2(-4.4, 2.0), Vector2(4.4, 2.0)])
+	elif room in ["wickbun_nest", "starpip_nest", "inknewt_nest"]:
+		bark_fixed.append_array([Vector2(3.3, -1.35), Vector2(-4.0, -2.8), Vector2(4.0, -2.8), Vector2(-4.0, 1.0), Vector2(4.0, 1.0)])
+	else:
+		bark_fixed = []
+	for fixed in bark_fixed:
+		check(not _contains(at, half, fixed),
+			"%s in %s clear of bark fixed %s" % [key, room, str(fixed)])
 	if room.begins_with("lodge_"):
 		for fixed in [Vector2(-4.9, -3.0), Vector2(0, -2.22), Vector2(0, -3.2), Vector2(2.6, 1.2), Vector2(-3.5, 3.55), Vector2(3.5, 3.55), Vector2(-3.6, -3.8), Vector2(3.6, -3.8)]:
 			check(not _contains(at, half, fixed),

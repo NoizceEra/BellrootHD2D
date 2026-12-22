@@ -27,6 +27,7 @@ func add_sighting(id:String,at:Vector3)->void:
 	if texture==null or texture.get_height()%8!=0:return
 	if lite_mode:
 		var img:=texture.get_image()
+		if img.is_compressed():img.decompress()
 		img.resize(img.get_width()/2,img.get_height()/2,Image.INTERPOLATE_NEAREST)
 		texture=ImageTexture.create_from_image(img)
 	var cell:=int(texture.get_height()/8)

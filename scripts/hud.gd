@@ -1264,6 +1264,16 @@ func _build_pause() -> void:
 			else:
 				set_paused(false)
 				toast("Save failed. Your journey is still open."))
+	else:
+		# Web has no quit: save, then reload the page so the title rebuilds
+		# exactly as at boot (fresh Continue summary, clean MP disconnect).
+		# Never reload on a failed save.
+		_button(pv, "Save and return to title", func():
+			if game.save_game(true):
+				JavaScriptBridge.eval("location.reload()")
+			else:
+				set_paused(false)
+				toast("Save failed. Your journey is still open."))
 	pause_menu.visible = false
 
 func _skill_kind(a: Dictionary) -> String:

@@ -4,7 +4,7 @@
     "kit_avg_bytes_max": 38748,
     "kit_avg_tris_max": 765,
     "kit_glb_count_min": 1181,
-    "smoke_file_count_min": 683,
+    "smoke_file_count_min": 686,
     "total_glb_count_min": 1791
   },
   "budgets": {
@@ -1471,24 +1471,24 @@
     },
     {
       "date": "2026-12-21",
-      "improved": "Assets smithy/throne interiors b14: 12 keeper-trade props built+placed, 6 each in smithy (tuning fork bench, quench trough with lilies, hammer/tong rack, bell pattern board, apron/glove rail, order tag board) and throne (petition scroll table, decree seal press, regional gift table, year bead counter, regent cloak rail, audience request board); avg 21.9KB/417 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 492/0, selftest 662/0/0 SCRIPT ERROR.",
-      "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~88/120 basis #596",
-      "metrics": "kit GLBs 1169->1181, total 1779->1791, smoke files 678->679, kit avg maxima 38921->38748B / 769->765 tris",
-      "wave": "ember/foundry-interiors-b14-20261221"
-    },
-    {
-      "date": "2026-12-21",
       "wave": "ember/placement-cg-tie-free-join-20261221",
       "improved": "Cloudgrove ending join: cg_tie 4 prims -> 1 mesh and cg_free 12 prims -> 2 meshes in place under CgTie/CgFree holders (vigil precedent), 58+6 range, shadow off, tris preserved 192/288, apply() toggle unchanged; tether 14.0->13.9 m so its AABB diagonal clears the join cap. Cloudgrove census meshes 834->821, range-0 109->93; streamed_join ceilings tightened to measured+5 [826,98]. Runtime --sky draws tie 317 / free 318 (chosen ending only: tie -3, free -10 vs unjoined). Smokes cg_tie_free_join 22/0, streamed_join 62/0, pseries region+save PASS. Smoke floor to 680 (=actual incl. wave66 smoke).",
       "lowest_dimension": "board Overall ~88/120 basis #596 (Perf/QA recount owed, QA lane); draw_call_census world_stream guard needle stale since #678 (pre-existing on main, QA owns)",
       "metrics": "cloudgrove meshes 821 range0 93; smoke files 680"
     },
     {
-     "date": "2026-12-21",
-     "wave": "ember/qa-village-tufts-band-20261221",
-     "improved": "VillageTufts (last empty-AABB MultiMesh, 20800 prims point-tested at centroid) split into three z bands z<0/0..11/>11 (1414/527/659), each exact custom_aabb + 58m range from AABB near edge; transforms/rng identical, census empty-AABB 1/20800 -> 0. Runtime --shot c5d50320+slice: orchard prims 242967->233479, roots 263802->248274, village 288/369719 unchanged, fogwood unchanged; Lite village 245249 orchard 63249 roots 72805 fogwood 45319. Prim ceilings tightened to actuals + lite draw orchard 254 roots 242; desktop draw ceilings pre-breached at HEAD not raised. Smokes qa_lite 24/0+26/0 lite, draw_call_cull 456/0, opt_visibility 1392/0, selftest 664/0.",
-     "lowest_dimension": "board Overall ~88/120 basis #596 (Perf/QA recount owed, QA lane); village prims 369719 vs 350k budget (joined-cell diet next)",
-     "metrics": "empty-AABB multimesh 0; orchard prims 233479; roots prims 248274"
+      "date": "2026-12-21",
+      "wave": "ember/qa-village-tufts-band-20261221",
+      "improved": "VillageTufts (last empty-AABB MultiMesh, 20800 prims point-tested at centroid) split into three z bands z<0/0..11/>11 (1414/527/659), each exact custom_aabb + 58m range from AABB near edge; transforms/rng identical, census empty-AABB 1/20800 -> 0. Runtime --shot c5d50320+slice: orchard prims 242967->233479, roots 263802->248274, village 288/369719 unchanged, fogwood unchanged; Lite village 245249 orchard 63249 roots 72805 fogwood 45319. Prim ceilings tightened to actuals + lite draw orchard 254 roots 242; desktop draw ceilings pre-breached at HEAD not raised. Smokes qa_lite 24/0+26/0 lite, draw_call_cull 456/0, opt_visibility 1392/0, selftest 664/0.",
+      "lowest_dimension": "board Overall ~88/120 basis #596 (Perf/QA recount owed, QA lane); village prims 369719 vs 350k budget (joined-cell diet next)",
+      "metrics": "empty-AABB multimesh 0; orchard prims 233479; roots prims 248274"
+    },
+    {
+      "date": "2026-12-21",
+      "improved": "Assets smithy/throne interiors b14: 12 keeper-trade props built+placed, 6 each in smithy (tuning fork bench, quench trough with lilies, hammer/tong rack, bell pattern board, apron/glove rail, order tag board) and throne (petition scroll table, decree seal press, regional gift table, year bead counter, regent cloak rail, audience request board); avg 21.9KB/417 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 492/0, selftest 662/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~88/120 basis #596",
+      "metrics": "kit GLBs 1169->1181, total 1779->1791, smoke files 678->679, kit avg maxima 38921->38748B / 769->765 tris",
+      "wave": "ember/foundry-interiors-b14-20261221"
     }
   ],
   "main_at_seed": "cba07ca",
@@ -1516,8 +1516,8 @@
     "scenes_pct_min": 79,
     "village_draw_calls_max": 289,
     "village_lite_draw_calls_max": 227,
-    "village_lite_prims_max": 245249,
-    "village_prims_max": 369719,
+    "village_lite_prims_max": 160049,
+    "village_prims_max": 232039,
     "village_spike_draw_calls_max": 400
   },
   "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR. RETIRED Dec 21 retro: manual dashboard_*_pct_min/scenes_pct_min/dialogue_pct_min are Dec-18 seed floors (QA denominator #580 adopted; board in AGENT_COORDINATION snapshot) - no tool reads them, never quote (story seed 79 > re-based ~72). png_count_max undefined subset, do not gate on it.",

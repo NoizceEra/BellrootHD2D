@@ -12,6 +12,9 @@ const Save:=preload("res://scripts/save_store.gd")
 const Zones:=preload("res://scripts/zones.gd")
 const Journey:=preload("res://scripts/renaissance_journeys.gd")
 const Profiles:=preload("res://scripts/chorling_profiles.gd")
+const Hinterland:=preload("res://scripts/hinterland_data.gd")
+# Chapter FOES plus hinterland annex foes, both tagged fen_spawn.
+var foe_total:=0
 var fails:=0
 func _initialize()->void:
 	call_deferred("_run")
@@ -37,7 +40,7 @@ func reachable(world:Node)->Dictionary:
 	var probe:=PhysicsPointQueryParameters3D.new()
 	probe.collision_mask=1
 	# Clear a conservative 0.35m radius around each one-metre cell.
-	for x in range(-23,24):
+	for x in range(-23,84):
 		for z in range(-20,21):
 			var open:=true
 			for off in [Vector2.ZERO,Vector2(.35,0),Vector2(-.35,0),Vector2(0,.35),Vector2(0,-.35)]:
@@ -81,6 +84,7 @@ func _run()->void:
 	game.hud.pause_menu.visible=false
 	game.hud.close_menu_pages()
 	paused=false
+	foe_total=Fen.FOES.size()+Hinterland.FEN_FOES.size()
 	var base_count:int=game.enemies.size()
 	check(foes(game).is_empty() and not game.chorling_available("lilychime"),"Unvisited region and companion gated")
 	move_and_use(game,Willow.FERRY)
@@ -112,12 +116,15 @@ func _run()->void:
 	check(Willow.reedgate_holds(game.player.global_position),"Archive exit")
 	move_and_use(game,Fen.GATE)
 	check(Fen.holds(game.player.global_position) and world.region_stream.current=="willowmere_fen","Fen skiff travel")
-	check(not world.region_stream.live.has("willowmere") and foes(game).size()==5 and game.enemies.size()==base_count+5,"Streamed ecology residency")
+	check(not world.region_stream.live.has("willowmere") and foes(game).size()==foe_total and game.enemies.size()==base_count+foe_total,"Streamed ecology residency")
 	check(game.zone_at(game.player.global_position)=="Willowmere" and game.shared_presence._map_id()=="","Local-only authority")
 	check("Willowmere" in Loot.habitats("rainwick",[]),"Unloaded bestiary habitat")
 	var group:Node3D=world.region_stream.live.willowmere_fen.root
 	var nodes:=group.get_child_count()
-	check(nodes>=125 and nodes<340,"Fen node budget")
+	# Measured 2026-12-21 after annex/quay/hinterland growth: 483 Lite /
+	# 701 Full (was <340 pre-annex). Ceilings = actual + ~5%, mode-aware;
+	# node count is residency, draw cost is gated by the census ceilings.
+	check(nodes>=125 and nodes<(520 if Lite.on() else 740),"Fen node budget "+str(nodes))
 	await physics_frame
 	await physics_frame
 	var probe:=PhysicsPointQueryParameters3D.new()
@@ -145,7 +152,8 @@ func _run()->void:
 	check(Fen.phase(game.flags)==1,"Tidewatch accepts chapter")
 	move_and_use(game,Fen.CENTRE+Fen.GATHERS.fen_reeds.at)
 	var gathered:=Items.count(game.flags,"wickthread")
-	check(not group.get_node("FenGather_fen_reeds").visible,"Gather marker hides")
+	var gather_marker:Node3D=group.get_node_or_null("FenGather_fen_reeds")
+	check(gather_marker!=null and not gather_marker.visible,"Gather marker hides")
 	check("fen_reeds" in game.flags.chests and not Fen.gather(game.flags,"fen_reeds") and Items.count(game.flags,"wickthread")==gathered,"One-time gathering")
 	move_and_use(game,Fen.CENTRE+Fen.GATHERS.fen_resin.at)
 	var rep:int=game.flags.sky_rep
@@ -157,7 +165,7 @@ func _run()->void:
 	check(game.load_game() and Fen.defeated(game.flags)==["wick_west"] and not Willow.holds(game.player.global_position),"Quest survives reload at mainland dock")
 	move_and_use(game,Willow.FERRY)
 	move_and_use(game,Fen.GATE)
-	check(foes(game).size()==5 and game.enemies.size()==base_count+5,"Re-entry no duplicate nodes")
+	check(foes(game).size()==foe_total and game.enemies.size()==base_count+foe_total,"Re-entry no duplicate nodes")
 	for id in Fen.FOES:
 		kill(game,id)
 	check(Fen.phase(game.flags)==2 and Fen.all_defeated(game.flags,Fen.CHAPTER_REQUIRED),"All four required encounters")
@@ -166,7 +174,9 @@ func _run()->void:
 		move_and_use(game,Fen.CENTRE+Fen.SLUICES[id])
 	check(Fen.sluices(game.flags).size()==2,"Both actual sluice interactions")
 	var current_group:Node3D=world.region_stream.live.willowmere_fen.root
-	check(current_group.get_node("FenRepair_west").visible and current_group.get_node("FenRepair_east").visible,"Repair markers reflect state")
+	var repair_w:Node3D=current_group.get_node_or_null("FenRepair_west")
+	var repair_e:Node3D=current_group.get_node_or_null("FenRepair_east")
+	check(repair_w!=null and repair_e!=null and repair_w.visible and repair_e.visible,"Repair markers reflect state")
 	var before:int=game.flags.coins
 	move_and_use(game,Fen.CENTRE+Fen.CHOICES.share)
 	check(Fen.phase(game.flags)==3 and game.flags.coins==before+Fen.REWARD and Fen.state(game.flags).choice=="share","Permanent choice and chapter reward")
@@ -212,9 +222,9 @@ func _run()->void:
 		check(game.dungeon.cleared,"Actual floor clear")
 		if floor<3:
 			move_and_use(game,game.dungeon.stair())
-	check(int(game.flags.dungeons.siltvault)==clear_before+1 and Journey.ready(game.flags),"Final vault clear and contract")
+	check(int(game.flags.dungeons.get("siltvault",0))==clear_before+1 and Journey.ready(game.flags),"Final vault clear and contract")
 	move_and_use(game,game.dungeon.exit_spot())
-	check(not game.dungeon.inside() and world.region_stream.current=="willowmere_fen" and foes(game).size()==5,"Vault exit restores Fen")
+	check(not game.dungeon.inside() and world.region_stream.current=="willowmere_fen" and foes(game).size()==foe_total,"Vault exit restores Fen")
 	check(Fen.transaction(game,func():return Journey.claim(game.flags)) and not Journey.claim(game.flags),"Vault expedition exact-once reward")
 	check(not Fen.heritage_ready(game.flags),"Heritage requires festival")
 	game.flags.willow_festival=true
@@ -227,17 +237,21 @@ func _run()->void:
 	check(not Fen.claim_heritage(game.flags,"share"),"Heritage exact once")
 	var old:Dictionary=game.flags.duplicate(true)
 	var file:=FileAccess.open(qa.path_join("blocker"),FileAccess.WRITE)
-	file.store_string("file blocks directory")
-	file.close()
+	check(file!=null,"Blocker file writable")
+	if file!=null:
+		file.store_string("file blocks directory")
+		file.close()
 	var path:String=game.save_path
 	game.save_path=qa.path_join("blocker/save.json")
 	check(not Fen.transaction(game,func():return Fen.begin_patrol(game.flags)) and game.flags==old,"Failed save rollback")
 	game.save_path=path
 	check(game.save_game() and game.load_game() and Fen.phase(game.flags)==3 and Fen.patrols(game.flags)==1 and game.flags.companion=="lilychime" and game.flags.willow_heritage,"Full persisted chapter and friendship")
 	var data:=Save.read(path)
+	if not data.flags.get("willowmere_journey") is Dictionary:
+		data.flags.willowmere_journey={"phase":3,"choice":"share","sluices":["west","east"]}
 	data.flags.willowmere_journey.defeated=["shell","shell"]
 	check(not Save.valid(data),"Reject duplicate saved encounter")
-	print("REN08_LIVING_KINGDOM mode=",("Lite" if Lite.on() else "Full")," nodes=",nodes," foes=",5," reachable_cells=",routes.size()," failures=",fails)
+	print("REN08_LIVING_KINGDOM mode=",("Lite" if Lite.on() else "Full")," nodes=",nodes," foes=",foe_total," reachable_cells=",routes.size()," failures=",fails)
 	world.queue_free()
 	await process_frame
 	quit(0 if fails==0 else 1)

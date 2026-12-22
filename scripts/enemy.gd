@@ -49,14 +49,17 @@ const Lite := preload("res://scripts/lite.gd")
 
 ## Phones keep each monster sheet at half size: a quarter of the memory.
 static func sheet_of(id: String) -> Texture2D:
-	if not _sheets.has(id):
+	var key := id + ("/lite" if Lite.on() else "/standard")
+	if not _sheets.has(key):
 		var sheet: Texture2D = load("res://art/enemies/%s.png" % id)
 		if Lite.on():
 			var img := sheet.get_image()
+			if img.is_compressed():
+				img.decompress()
 			img.resize(img.get_width() / 2, img.get_height() / 2, Image.INTERPOLATE_NEAREST)
 			sheet = ImageTexture.create_from_image(img)
-		_sheets[id] = sheet
-	return _sheets[id]
+		_sheets[key] = sheet
+	return _sheets[key]
 
 ## A foe's sheet (up to 18 MB decoded) loads when the party first comes near, not at boot.
 ## Until then it wears a clear frame of the right size, so the cell size is listed here.
@@ -98,6 +101,7 @@ static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
 			if sheet_tex==null:return frame_of("imp",dir,col)
 			if Lite.on():
 				var im:=sheet_tex.get_image()
+				if im.is_compressed():im.decompress()
 				im.resize(720,384,Image.INTERPOLATE_NEAREST)
 				_deep_sheets[key]=ImageTexture.create_from_image(im)
 			else:_deep_sheets[key]=sheet_tex
@@ -109,7 +113,7 @@ static func frame_of(id: String, dir: int, col: int) -> AtlasTexture:
 		return f
 	if Data.CHORLINGS.has(id):
 		id=Data.CHORLINGS[id].get("art",id)
-	var key := "%s/%d/%d" % [id, dir, col]
+	var key := "%s/%d/%d/%s" % [id, dir, col, "lite" if Lite.on() else "standard"]
 	if not _frames.has(key):
 		var sheet := sheet_of(id)
 		var size := sheet.get_height() / 8
@@ -131,6 +135,7 @@ static func regional_frame(id:String,dir:int,col:int,low_detail:bool=false)->Atl
 		if _regional_sheets.size()>=10:_regional_sheets.erase(_regional_sheets.keys().front())
 		if low_detail:
 			var image:=sheet_tex.get_image()
+			if image.is_compressed():image.decompress()
 			image.resize(cell*15/2,cell*8/2,Image.INTERPOLATE_NEAREST)
 			_regional_sheets[key]=ImageTexture.create_from_image(image)
 		else:_regional_sheets[key]=sheet_tex

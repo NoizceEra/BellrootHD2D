@@ -14,6 +14,9 @@ func _run() -> void:
     var game: Node = world.game
     game.save_path = ProjectSettings.globalize_path("user://bellroot_m17_npc_temp.json")
     game.new_game("bellstaff")
+    # Witnesses sit 124-244m from spawn; town distance-culls actors at 40m,
+    # so stand at the first witness or the reveal assert can never see them.
+    game.player.global_position = Items.NPCS["neri"].at
     for id in ["neri", "venn"]:
         if not Items.NPCS.has(id) or not game.town.sprites.has(id) or Weather.zone_at(Items.NPCS[id].at) != "Glasswater Shore":
             fail("missing NPC or wrong zone " + id)
@@ -46,7 +49,9 @@ func _run() -> void:
     if not game.town.finish("shore_charts") or Items.count(game.flags,"mist") != before - 5 or game.town.finish("shore_charts"):
         fail("material payment or repeat reward")
         return
-    if game.town.quest_of("neri") != "":
+    # Follow-on errands from this giver are intentional; only the
+    # finished commission itself must never be reoffered.
+    if game.town.quest_of("neri") == "shore_charts":
         fail("finished commission reoffered")
         return
     print("GLASS_NPC_PASS: staged Neri/Venn dialogue, single paid chart-preservation quest")

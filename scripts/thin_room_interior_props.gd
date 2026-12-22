@@ -1,4 +1,17 @@
 extends RefCounted
+## Batch 24 (2026-12-21) completes the PLAN2 second pass on
+## the last 11 rooms: Observatory constellation slate + map
+## tubes and Posthouse senderless rack + feather post box on
+## the north inner flanks, Perch cushion nest SW + glimmermoth
+## perch in the north gap (saturated room, small scale),
+## Zephyr hygrometer + lens polishing north flanks, Guild
+## bridle tension rack + sail frame in the north inner gaps,
+## Academy rolling ladder north gap + ink quill table east,
+## Laboratory spectroscope + skydew still north inner gaps,
+## Scriptorium ledger case + sorting desk side walls, Eternal
+## Palace honor board + bound volumes, Royal Aerie teacup
+## shelf + guestbook, Grandmaster constellation quiz + seal
+## press on the side walls. PLAN2 73/73 rooms, 146 props.
 ## Thin-room interior enrichment (placement 2026-12-18): batch 1
 ## gave the four thinnest non-Cloudgrove rooms (1 bespoke GLB each)
 ## +2 second-instance area props apiece, no new kit; batch 2 does
@@ -252,6 +265,26 @@ extends RefCounted
 ## pairs, PLAN pairs, NPC discs, spots, root exits and
 ## entry corridor clear; props join into the room surface
 ## (#654), no net draw rise.
+## Batch 23 (2026-12-21) second pass for the bark nine
+## (seedroot_burrow/starweft_crypt/shellsong_grotto hubs,
+## bramble_archive/starweft_orrery/shellsong_cistern archives,
+## wickbun_nest/starpip_nest/inknewt_nest sanctuaries; PLAN
+## pairs hug the south entry flanks, so each form takes its
+## free band): hubs take the north flanks between ecology
+## clusters -- Seedroot petal planters + seedling mist bench,
+## Echo Vault song stones + skydew still, Flood Grotto
+## highwater mark post + guestbook stand; archives take the
+## side-wall mids in the shelf gap -- Memory Archive seed
+## tally board + calendar ring, Sunken Orrery star chart desk
+## + lens cradle, Ancient Cistern listening shells +
+## tide-thread rack; sanctuaries take the west mid between
+## nest mounds + a slim east mid clear of trader crate and
+## mound -- Wickbun feeding bowl + trail marker rack, Starpip
+## wind perch + kite silk rack, Inknewt lily pad ring + woven
+## mat rack. Cache, ecology, gather spots, foes, traders,
+## habitat nests, columns/shelves/mounds, bark exits, PLAN
+## pairs and entry corridor clear; props join into the room
+## surface (#654), no net draw rise.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -764,6 +797,86 @@ const PLAN2 := {
 	"fen_rootway": [
 		["hinterland_interiors", "tideglass_host_tea_shelf", 5.25, -1.3, -PI / 2.0, 0.65, Vector3(0.85, 1, 1.6)],
 		["hinterland_interiors_b3", "moonreed_woven_mat_rack", -5.3, 1.05, PI / 2.0, 0.65, Vector3(0.85, 1, 1.35)],
+	],
+	"seedroot_burrow": [
+		["hinterland_interiors", "clover_petal_planters", -2.95, -3.85, 0.0, 0.65, Vector3(1.6, 1, 0.85)],
+		["hinterland_interiors_b3", "clover_seedling_mist_bench", 2.95, -3.85, 0.0, 0.7, Vector3(1.4, 1, 1.1)],
+	],
+	"starweft_crypt": [
+		["chorling_habitats", "chorling_song_stones", -2.95, -3.85, 0.0, 0.65, Vector3(1.45, 1, 1.4)],
+		["hinterland_interiors_b2", "starweft_skydew_still", 2.95, -3.85, 0.0, 0.75, Vector3(1.4, 1, 1.1)],
+	],
+	"shellsong_grotto": [
+		["hinterland_interiors_b3", "moonreed_highwater_mark_post", -2.95, -3.85, 0.0, 0.7, Vector3(1.45, 1, 0.9)],
+		["hinterland_interiors", "tideglass_guestbook_stand", 2.95, -3.85, 0.0, 0.65, Vector3(1.45, 1, 1.05)],
+	],
+	"bramble_archive": [
+		["hinterland_interiors", "bramble_seed_tally_board", -5.25, 0.1, PI / 2.0, 0.6, Vector3(0.75, 1, 1.55)],
+		["hinterland_interiors", "oldroot_calendar_ring", 5.25, 0.1, -PI / 2.0, 0.6, Vector3(0.9, 1, 1.55)],
+	],
+	"starweft_orrery": [
+		["hinterland_interiors_b2", "starweft_star_chart_desk", -5.25, 0.1, PI / 2.0, 0.65, Vector3(0.95, 1, 1.25)],
+		["hinterland_interiors_b2", "starweft_lens_cradle", 5.25, 0.1, -PI / 2.0, 0.7, Vector3(0.9, 1, 1.25)],
+	],
+	"shellsong_cistern": [
+		["hinterland_interiors", "shellsong_listening_shells", -5.25, 0.1, PI / 2.0, 0.65, Vector3(1.05, 1, 1.45)],
+		["hinterland_interiors", "moonreed_tide_thread_rack", 5.25, 0.1, -PI / 2.0, 0.65, Vector3(0.95, 1, 1.5)],
+	],
+	"wickbun_nest": [
+		["chorling_habitats", "dewberry_feeding_bowl", -5.25, -0.9, PI / 2.0, 0.6, Vector3(1.2, 1, 1.3)],
+		["hinterland_interiors_b3", "bramble_trail_marker_rack", 5.25, -0.15, -PI / 2.0, 0.55, Vector3(0.75, 1, 1.2)],
+	],
+	"starpip_nest": [
+		["chorling_habitats", "puffernote_wind_perch", -5.25, -0.9, PI / 2.0, 0.65, Vector3(0.95, 1, 1.3)],
+		["hinterland_interiors_b2", "aether_kite_silk_rack", 5.25, -0.15, -PI / 2.0, 0.6, Vector3(0.85, 1, 1.15)],
+	],
+	"inknewt_nest": [
+		["chorling_habitats", "lilychime_lily_pad_ring", -5.25, -0.9, PI / 2.0, 0.55, Vector3(1.15, 1, 1.35)],
+		["hinterland_interiors_b3", "moonreed_woven_mat_rack", 5.25, -0.15, -PI / 2.0, 0.55, Vector3(0.75, 1, 1.2)],
+	],
+	"lebellia_observatory": [
+		["cloudgrove_interiors_b9", "starweft_constellation_naming_slate_rack", -2.2, -3.9, 0.0, 0.65, Vector3(1.4, 1, 0.85)],
+		["lebellia_archive", "map_tube_rack", 2.2, -3.9, 0.0, 0.6, Vector3(1.45, 1, 0.85)],
+	],
+	"lebellia_posthouse": [
+		["lebellia_post", "senderless_letter_rack", -2.2, -3.9, 0.0, 0.55, Vector3(1.4, 1, 1.35)],
+		["cloudgrove_story", "feather_post_box", 2.2, -3.9, 0.0, 0.6, Vector3(1.3, 1, 1.05)],
+	],
+	"perch": [
+		["chimecross_interiors", "chorling_cushion_nest", -4.6, 3.9, 0.0, 0.5, Vector3(1.15, 1, 1.1)],
+		["chorling_habitats", "glimmermoth_lantern_perch", -1.2, -3.95, 0.0, 0.45, Vector3(1.0, 1, 0.85)],
+	],
+	"zephyr": [
+		["cloudgrove_interiors_b9", "starweft_dewpoint_hygrometer_post", -3.4, -3.9, 0.0, 0.6, Vector3(1.1, 1, 0.9)],
+		["cloudgrove_interiors_b9", "starweft_lens_polishing_turntable", 3.4, -3.9, 0.0, 0.6, Vector3(1.25, 1, 0.9)],
+	],
+	"guild": [
+		["cloudgrove_interiors_b9", "aether_bridle_line_tension_rack", -2.0, -3.9, 0.0, 0.55, Vector3(1.25, 1, 0.75)],
+		["hinterland_interiors_b2", "aether_sail_pattern_frame", 2.0, -3.9, 0.0, 0.55, Vector3(1.2, 1, 0.8)],
+	],
+	"cloudgrove_academy": [
+		["lebellia_archive", "rolling_ladder", -3.65, -3.95, 0.0, 0.55, Vector3(0.95, 1, 0.95)],
+		["lebellia_archive", "ink_quill_side_table", 5.15, 1.2, -PI / 2.0, 0.6, Vector3(0.9, 1, 1.0)],
+	],
+	"cloudgrove_laboratory": [
+		["cloudgrove_interiors_b5", "starweft_prism_spectroscope_bench", -3.45, -3.95, 0.0, 0.55, Vector3(1.25, 1, 0.9)],
+		["hinterland_interiors_b2", "starweft_skydew_still", 3.45, -3.95, 0.0, 0.55, Vector3(1.15, 1, 0.9)],
+	],
+	"cloudgrove_scriptorium": [
+		["lebellia_archive", "ledger_leaf_display_case", -5.2, 2.0, PI / 2.0, 0.7, Vector3(1.1, 1, 1.4)],
+		["cloudgrove_interiors_b3", "driftglass_ledger_sorting_desk", 5.15, 1.98, -PI / 2.0, 0.6, Vector3(1.15, 1, 1.45)],
+	],
+	"cloudgrove_eternal_palace": [
+		["cloudgrove_interiors_b8", "academy_first_flight_honor_board", -5.2, -0.6, PI / 2.0, 0.7, Vector3(0.8, 1, 1.45)],
+		["cloudgrove_interiors_b8", "script_bound_volume_cradle_rack", 5.2, -0.6, -PI / 2.0, 0.7, Vector3(0.8, 1, 1.55)],
+	],
+	"cloudgrove_royal_aerie": [
+		["lebellia_civic_interiors_b4", "hearth_teacup_shelf", -5.2, -0.2, PI / 2.0, 0.7, Vector3(1.0, 1, 1.65)],
+		["lebellia_civic_interiors_b4", "hearth_guestbook_stand", 5.2, -0.2, -PI / 2.0, 0.7, Vector3(1.1, 1, 1.5)],
+	],
+	"cloudgrove_grandmaster": [
+		["cloudgrove_interiors_b8", "academy_constellation_quiz_stand", -5.2, -0.6, PI / 2.0, 0.7, Vector3(0.8, 1, 1.55)],
+		["cloudgrove_interiors_b8", "academy_dissertation_seal_press", 5.2, -0.6, -PI / 2.0, 0.7, Vector3(1.0, 1, 1.45)],
 	],
 }
 

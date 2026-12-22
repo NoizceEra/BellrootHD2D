@@ -434,8 +434,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1408,
-		"journal total 1408 (1390 -> 1408), got %d" % totals.total)
+	check(totals.total == 1444,
+		"journal total 1444 (1435 -> 1444), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	var ac_rows := 0
@@ -446,8 +446,8 @@ func _init() -> void:
 			hl_rows += 1
 		if row.family == "accord_annex_vault":
 			ac_rows += 1
-	check(os_rows == 414, "journal open-sky rows 414, got %d" % os_rows)
-	check(hl_rows == 207, "journal hinterland rows 207, got %d" % hl_rows)
+	check(os_rows == 441, "journal open-sky rows 441, got %d" % os_rows)
+	check(hl_rows == 216, "journal hinterland rows 216, got %d" % hl_rows)
 	check(ac_rows == 72, "journal accord rows 72, got %d" % ac_rows)
 
 	check(OpenSky.twenty_second_state({}, "no_such_quest") == "",

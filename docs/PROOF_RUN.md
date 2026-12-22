@@ -164,3 +164,61 @@ provisional and lists answered questions as open (owner answers recorded
 in `docs/DECISIONS.md`, 2026-12-20). It is claimed by open draft PRs
 #15–#18 and #36, so this wave does not edit it; whoever lands one of
 those should truth it up against DECISIONS.md.
+
+## Execution record — 2026-12-21 (Wave 53): seam closed
+
+The earned chain now runs past the charter in the same fresh-character
+session: Underroot expedition (six beats), repair key, UNAA-XII boot and
+four records, vault listen/relay/custodian, the Preserve/Share choice
+button, real Great Plains and Windgrass gates, epilogue pages I-V and
+credits, forged-save rejection and completed-state reload. No seeded
+story flags; save-fault rollback is checked at boot, choice and finale;
+bag/Chimes/XP are asserted unchanged across the seam. Runs 50956284923,
+50957740309, 50959161324 and 50960531052: earned Preserve and Share
+**231 checks, 0 failures each**; epilogue 59/0 x4; journal, pebble and
+ch345 green. Plain reading: one fresh character reaches credits in both
+branches — the proof run has passed, with the listed assists (teleports,
+lethal-damage kills, arrival skipped) still not proving walking
+navigation, combat pacing or economy pacing.
+
+`campaign_guidance_smoke` remains a known-red outside the matrix
+(23 checks, 15 failures): guidance `goal()` itself is correct (verified
+by debug print, run 50959161324), but `interact()` at the guide steward
+is preempted before the Lebellia testimony records, cascading the rest.
+Wave 53 added its QA-args fail-fast guard, `started=true`, the earned
+visit pattern and fuller prior-campaign seeding; identifying the exact
+preemptor in `game.interact()`'s chain is the next guidance slice. Do
+not delete its checks to make it pass.
+
+## Execution record — 2026-12-21 (Wave 54): guidance known-red cleared
+
+`campaign_guidance_smoke`'s 15/23 was not a guidance bug: the seeded
+fixture left `lebellia_intro_seen` unset, so the capital arrival film
+opened on the gate frame and input-locked every testimony interact
+(the film holding interaction is intended, covered by
+`capital_civic_smoke`). The fixture now seeds the flag — one line, no
+assertion weakened. The smoke joins the proof matrix, along with four
+player-facing smokes that previously ran nowhere in CI (party roster,
+chat dock, inventory nav, death plaque). Run 50962807392: guidance
+23/0, party roster 16/0, chat dock 39/0, inventory nav 48/0, death
+plaque 15/0, earned 231/0 both branches, journal 15649/0 — full
+14-case matrix green. No game-code change.
+
+## Execution record — 2026-12-21 (Wave 57): CPU frame-cost calibration
+
+No probe gated frame time before this wave: `start_perf` and
+`cloudgrove_perf_stats` print draw counts, run nowhere in CI, and never
+measure frame time. `tools/frame_cost_smoke.gd` now boots the real main
+scene headless at the starting village, warms up 30 frames, and samples
+wall time per process frame over 120 frames. Headless rendering is a
+dummy driver (draw_calls=0), so this measures script/scene CPU cost,
+not GPU or device frame time. Asserts are sanity-only (frames advance,
+average under a generous 250 ms ceiling) so CI noise cannot flake it;
+the printed line is the calibration baseline future ratchets tighten.
+The existing `campaign_stream_hotpath_smoke` also joins the matrix.
+
+Run 50972260523 (17 cases, all green): FRAME_COST avg_ms=7.44
+p95_ms=20.69 max_ms=21.90, nodes=5464; HOTPATH new_median_usec=14973
+vs old 53072 per 12,340 queries; earned 231/0 both branches, journal
+15847/0. Plain reading: starting-village CPU frame cost is now measured
+in CI; device/GPU frame time remains unproven.

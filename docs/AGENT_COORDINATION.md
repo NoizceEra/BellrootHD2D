@@ -15,33 +15,33 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #688 (42283a66) as of 2026-12-21 18:46 MST retro
+- Main through #699 as of 2026-12-21 20:46 MST retro
+  (audit window #689-#697; #696/#699/wave55 landed mid-retro)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  47/94 (#688), colour 0, smoke files 681 (floor 681=actual,
+  62/124 (#696), colour 0, smoke files 685 (floor 685=actual,
   lanes self-ratcheted), kit 1169 GLBs avg maxima 38921B/769
   tris, total GLBs 1779. Room props joined 578/83 surfaces
-  (#654, draws -(props-1) in occupied room).
-  Perf: village desktop 288 draws/369719 prims (still over
-  350k budget, QA joined-cell diet claim open); Lite village
-  227/245249, orchard 254/63249, roots 242/72805, fogwood
-  233/45319 (#685). Desktop draw ceilings BREACHED at HEAD
-  orchard 366/365, roots 316/312, fogwood 293/289 (#678/#685
-  improved, never raised) = known-red, QA owns. ren08 900s
-  timeout + ren10 pre-existing fails (#671) = known-red,
-  QA owns recheck (checklist 23), still unrechecked.
-  Board (QA denominator #580, basis as-of #596, no row
-  re-based since): Overall ~88/120 (mean of 5 rows excl.
-  Multi), Assets ~102, Placed 100, Story ~72 provisional
-  (recount owed; wave67 #684 journal 1381->1390), Inside 100,
-  Perf/QA 64 (recount owed). Multi ~80% est merged-not-live
-  as-of #670 (server 524/0/2skip; #687 [deploy] was collision
-  export regen only, no % move; Render Dec 18 build, schemas
-  012-015 + two-browser owed = known-red, MP owns).
-  Open claims (branches, no PR yet): assets b14 smithy/throne,
-  story wave68, QA joined-cell diet, MP player-menu report.
+  (#654, draws -(props-1) in occupied room). Journal 1435
+  (story wave70 #699; wave69 direct-to-main 2852c7e3).
+  Perf: village desktop 288 draws/232039 prims (under 350k,
+  #694 district MultiMesh split), Lite village 227/160049
+  (under 180k); orchard 367/228245 (#692). Desktop draw
+  ceilings still BREACHED orchard 367 vs 365, roots/fogwood
+  as #688 = known-red, QA owns, never raise. ren08/ren10
+  (#671) recheck CLAIMED (ember/qa-ren08-ren10-recheck
+  worktree), result owed. Guidance known-red CLEARED #697.
+  Board (QA denominator #580): Overall ~89/120 (mean of 5
+  rows excl. Multi), Assets ~102, Placed 100, Story ~72
+  provisional (recount still owed; journal 1435), Inside 100,
+  Perf/QA 72 (recount #694 strict, was 64). Multi ~80% est
+  merged-not-live basis #670 (#690 party roster merged;
+  [deploy] tag != live-verified; Render/schemas 012-015 +
+  two-browser owed = known-red, MP owns).
+  Open claims: assets b14, MP player-menu,
+  QA ren08/ren10 recheck.
   20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
@@ -776,6 +776,23 @@ now a checklist, not advice. Before building any slice:
     resolution; additions-only diff does not catch it.
     After resolving, grep your claim header (count == 1)
     and eyeball for duplicated adjacent lines pre-push.
+28. Census != runtime prims: census frustum read 42,623
+    while runtime resident was 369,719 — one district
+    MultiMesh (CloudRim 275,280) drew whole on any frustum
+    touch (#694). Profile resident prims per district
+    before trusting census; tune split thresholds on
+    paired draw+prim shots (80k cost +1 draw, 160k flat).
+29. Known-red closes only when queued as a claim: village
+    prims + guidance cleared in one window once owned
+    slices existed (#692->#694, #695->#697), while
+    ren08/ren10 sat 3 retros until claimed. Snapshot
+    known-reds carry owner + claim branch or expiry wave;
+    unclaimed at next retro = owner's next slice.
+30. Direct-to-main recurred (story wave69 2852c7e3, gh 401
+    cited) though ~/workspace/tools/bin/gh works (system
+    gh 401). Try tools-bin gh before any direct merge;
+    direct only if both fail, both failures named in the
+    commit body. Retro keeps counting (rule 26).
 Godot gates: warm .godot cache, untracked *.import sidecars copied
 from main checkout, AND a headless --import pass in fresh
 worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
@@ -4340,3 +4357,232 @@ camera clear, Inside 83/83. Smoke thin_room 7118/0,
 selftest 664/0/0 SCRIPT ERROR (re-verified pre-rebase
 onto #691; rebase coordination-only). Next placement:
 PLAN2 bark nine or perf slice alternate.
+
+## Story claim 2026-12-21 (ember/story-wave69-opensky47-core23-20261221)
+Wave 69: open-sky forty-seventh asks (+2 plains / +2
+windgrass offsets, 414->423, none repeats forty-sixth
+door, targets once) + core/keepers twenty-third asks
+(Items quests 286->294, chain-gated on each giver's
+twenty-second from wave 67), journal/chain 1408->1417.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/tests.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave69 smoke. Assets/QA/MP/placement
+untouched; no other story claim open.
+Story wave 69 result: open-sky forty-seventh 414->423
+(+2 plains / +2 windgrass, none repeats forty-sixth
+door, targets once) + core/keepers twenty-third
+(Items quests 286->294, chain-gated on each giver's
+twenty-second from wave 67), journal/chain 1408->1417.
+Coin ceilings consciously raised in-PR: errand issuance
++5,067 (open-sky 559-567) -> 394,472 incl. start;
+Items.QUESTS +3,200 -> 75,380. Smoke floor ratcheted
+to 684 (actual). Smokes wave69 1148/0, chain 64249/0
+errands=1417 residents=97, journal 15649/0, regressions
+wave27/30/33-68 all 0, selftest 666 PASS failures 0,
+0 SCRIPT ERROR.
+Next story slice: wave 70 open-sky forty-eighth
+(+3 plains / +3 windgrass, 423->432) + hinterland
+twenty-fourth (207->216, chain-gated on each giver's
+twenty-third from wave 68), journal/chain 1417->1435.
+## QA claim 2026-12-21 (ember/qa-cg-village-split-20261221)
+Cloudgrove village prim split (queued by #692): village/
+cgvillage view 288 draws / 369,719 prims vs 350k budget;
+Cloudgrove cells join via cloudgrove_batch/region_stream,
+not landmark grid. Apply prim-heavy cell half-split there
+(or equivalent cull tightening), paired --shot census,
+tighten ceilings to actuals, never raise. Files:
+cloudgrove batch/region_stream/static_batch as profile
+dictates, tools/draw_call_census.py, draw/qa smokes,
+ledger if ceilings move, coordination. Assets/story/
+placement/MP claims untouched. 2.5D unchanged.
+QA result: profile first — census frustum prims 42,623 vs
+runtime 369,719; probe attributed resident prims: CloudRim
+one district MultiMesh 275,280 prims (4301 instances,
+vis 260) drew whole on any frustum touch. New
+StaticBatch.multimesh_cells: patches over MM_SPLIT_PRIMS
+160,000 half-split by origin median (depth<=4), cells
+recentred + exact custom_aabb + 58/spread cull, transforms
+identical. CloudRim/IslandRoots/canopy flush route through
+it (only rim splits today; threshold tuned: 80k split rim
+quarters + lobe but cost +1 draw both modes, 160k halves
+draw-flat). Paired --shot --village: draws 288->288,
+prims 369,719->232,039 (under 350k budget); Lite draws
+227->227, prims 245,249->160,049 (under 180k Lite budget).
+Orchard guard 367/228,245 unchanged (#692 actuals).
+Screenshot mean abs diff 0.51 (animation noise), 2.5D
+unchanged. Ceilings tightened village prims 369719->
+232039, lite 245249->160049; draw ceilings held.
+Smoke draw_call_cull 492/0 (split lock), opt_visibility
+1390/0, canopy 7/0, census holds. Perf/QA recount audit:
+72/120 strict vs #580 denominator (64 + orchard/roots
+prims + Lite measured closures, -4 ren08/ren10 known-red;
+village prims was outside denominator, now closed; Lite
+draws vs 200 budget still open). Next QA: canopy/roots
+median split draw-offset, ren08/ren10 recheck.
+## Story claim 2026-12-21 (ember/story-wave70-opensky48-hinterland24-20261221)
+Wave 70: open-sky forty-eighth asks (+3 plains / +3
+windgrass offsets, 423->432, none repeats forty-seventh
+door, targets once) + hinterland twenty-fourth asks
+(207->216, chain-gated on each giver's twenty-third
+from wave 68), journal/chain 1417->1435.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave70 smoke. Assets/QA/MP/placement
+untouched; no other story claim open.
+Story wave 70 result: open-sky forty-eighth 423->432
+(+3 plains / +3 windgrass, none repeats forty-seventh
+door, targets once) + hinterland twenty-fourth
+(207->216, chain-gated on each giver's twenty-third
+from wave 68), journal/chain 1417->1435.
+Coin ceiling consciously raised in-PR: errand issuance
++7,875 (open-sky 568-576 = 5,148; hinterland 299-307
+= 2,727) -> 402,347 incl. start. Smoke floor ratcheted
+to 685 (actual). Smokes wave70 1842/0, chain 65052/0
+errands=1435 residents=97, journal 15847/0, regressions
+wave27/30/33-69 all 0, selftest 666 PASS failures 0,
+0 SCRIPT ERROR.
+Next story slice: wave 71 open-sky forty-ninth
+(+1 plains / +4 windgrass, 432->441) + core/keepers
+twenty-fourth (Items quests 294->302, chain-gated on
+each giver's twenty-third from wave 69), journal/chain
+1435->1444.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b23-20261221)
+Thin-room batch 23, interiors alternate (queued by b22 #693):
+PLAN2 second pass on the bark nine (seedroot_burrow/
+starweft_crypt/shellsong_grotto hubs, bramble_archive/
+starweft_orrery/shellsong_cistern archives, wickbun_nest/
+starpip_nest/inknewt_nest sanctuaries) +2 second-instance
+area props each (18, no new bytes) via PLAN2 in
+thin_room_interior_props.gd (PLAN2 53->62 rooms). PLAN pairs
+hold south entry flanks, so hubs take north flanks between
+ecology clusters, archives side-wall mids in the shelf gap,
+sanctuaries west mid + slim east mid clear of trader crate/
+mound; cache/gather/foes/traders/exits/entry clear, props
+join into the room surface (#654) so no net draw rise.
+Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd (bark fixed
+points extended: side exits/trader/columns/shelves/mounds/
+ecology), tools/thin_rooms_b23_shot.gd, coordination.
+Assets/story/QA/MP untouched. 2.5D unchanged.
+Thin-room batch 23 landed (Ember placement 2026-12-21):
+PLAN2 second pass on the bark nine, +2 second-instance area
+props each (18, no new bytes), PLAN2 53->62 rooms /
+106->124 props. Hubs north flanks between ecology clusters,
+archives side-wall mids in the shelf gap, sanctuaries west
+mid + slim east mid clear of trader crate/mound. Props join
+into room surface (#654), no net draw rise, spots/entry/
+camera clear, Inside 83/83. Smoke thin_room 8003/0,
+selftest 0 failures. Next placement: PLAN2 remaining 11
+(cloudgrove academy/laboratory/scriptorium/eternal_palace/
+royal_aerie/grandmaster, guild, lebellia_observatory/
+posthouse, perch, zephyr) or perf slice alternate.
+
+## Retro 2026-12-21 20:46 MST (main a7ee44c5 #697, since #688)
+9 merges/2h (incl retro #689, 1 direct-to-main wave69);
+duplicates 0; blocked 0 new; flakes 0 named; known-reds
+cleared 2 (village prims #694, guidance #697); smoke floor
+681->684 (=actual); PLAN2 47/94->53/106; journal 1390->1417;
+Perf/QA recount 64->72/120 (#694), Overall ~88->~89;
+Multi ~80 held (#690 merged-not-live). Checklist 28-30:
+census!=runtime, known-red needs claim/expiry, tools-bin
+gh before direct-to-main. Next: Story recount (journal
+1417, last owed row); MP live-verify/schemas/two-browser;
+ren08/ren10 recheck result; draw-ceiling known-red QA.
+
+## QA claim 2026-12-21 (ember/qa-ren08-ren10-recheck-20261221)
+ren08/ren10 known-red recheck (queued by #694, retro):
+ren08_living_kingdom_smoke timed out 900s w/ siltvault
+SCRIPT ERROR (#671, under lane contention); ren10 Lite
+fails pre-existing unowned. Re-run both at HEAD isolated;
+repair stale asserts / root-cause SCRIPT ERROR at source,
+never weaken a live assert. Files: tools/ren08_*,
+tools/ren10_*, touched scripts as profile dictates,
+coordination, ledger if floors move. Placement #696 /
+wave55 #698 untouched. 2.5D unchanged.
+QA result: ren08/ren10 known-red CLEARED. Root causes, all
+fixed at source: (1) Bracken/Cowrie talk routes stand on the
+market/shell testimony stones and Talk outranked Read, so
+testimonies were unreadable at the stone and the Fen chapter
+never began (cascade to vault; unguarded dungeons.siltvault
+access aborted _run before quit() = the 900s timeout).
+Willowmere prompt/interact now nearest-wins. (2) Lite sheet
+halving never worked: enemy sheets are VRAM-compressed
+(compress/mode=4) and Image.resize fails on compressed
+images ("Cannot resize" in every log); decompress first in
+enemy sheet_of/deep/regional + hinterland chorling habitats,
+sheet/frame caches mode-keyed. (3) Hinterland fen foes now
+spawn with fen art where it exists. Smoke repairs: foe
+total derived (5 chapter + 6 annex = 11), reachable grid
+covers annex gathers (x32/72), node budget mode-aware
+measured 483 Lite / 701 Full -> ceilings 520/740, hang
+guards (blocker/marker/dict accesses count, never abort).
+ren08 Lite+Full failures=0, ren10 Lite+Full failures=0
+(art frames 360), ren05/talk/story/texture-budget/m15-lite/
+vigil-fen-join green, selftest 0 failures / 0 SCRIPT ERROR.
+Perf/QA 72 -> 76 (ren08/ren10 -4 known-red removed, #694
+basis); Overall ~90. Next QA: orchard/roots/fogwood draw
+ceilings breached (#688, never raise), canopy/roots split
+draw-offset.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b24-20261221)
+Thin-room batch 24, interiors alternate (queued by b23 #696):
+PLAN2 second pass on the last 11 rooms without one
+(lebellia_observatory/posthouse, perch, zephyr, guild,
+cloudgrove academy/laboratory/scriptorium/eternal_palace/
+royal_aerie/grandmaster) +2 second-instance area props each
+(22, no new bytes) via PLAN2 in thin_room_interior_props.gd
+(PLAN2 62->73 rooms, completing the second pass). Props join
+into the room surface (#654) so no net draw rise; entry/
+counter/rest/chest/inspect/gather spots, doors and camera
+line clear. Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd,
+tools/thin_rooms_b24_shot.gd, coordination.
+Assets b14 (smithy/throne) / story / QA / MP untouched.
+2.5D unchanged.
+Thin-room batch 24 landed (Ember placement 2026-12-21):
+PLAN2 second pass on the last 11 rooms, +2 second-instance
+area props each (22, no new bytes), PLAN2 62->73 rooms /
+124->146 props — second pass COMPLETE (every PLAN room now
+has PLAN+PLAN2 pairs; Inside 83/83). North inner flanks/
+gaps for observatory/posthouse/zephyr/guild/laboratory,
+perch SW cushion nest + north-gap glimmermoth perch (small
+scale, saturated room), academy rolling ladder + ink quill
+table, side walls for scriptorium/eternal_palace/
+royal_aerie/grandmaster. Props join into the room surface
+(#654), no net draw rise, spots/entry/camera clear.
+Smoke thin_room 8657/0, selftest 666 PASS/0 failures/
+0 SCRIPT ERROR. Next placement: perf slice alternate
+(streamed-region kit-landmark join / Underroot prim join,
+audit-ranked) or PLAN3/population audit.
+## Story claim 2026-12-21 (ember/story-wave71-opensky49-core24-20261221)
+Wave 71: open-sky forty-ninth asks (+1 plains / +4
+windgrass offsets, 432->441, none repeats forty-eighth
+door, targets once) + core/keepers twenty-fourth asks
+(Items quests 294->302, chain-gated on each giver's
+twenty-third from wave 69), journal/chain 1435->1444.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/journal_waymarks.gd,
+scripts/tests.gd if analogous, chain/journal/prior-wave
+smokes, new wave71 smoke, quality ledger floor.
+Assets/QA/MP/placement untouched; no other story claim
+open. 2.5D unchanged, canon only, no mystery answered.
+Story wave 71 result: open-sky forty-ninth 432->441
+(+1 plains / +4 windgrass, none repeats forty-eighth
+door, targets once) + core/keepers twenty-fourth
+(Items quests 294->302, chain-gated on each giver's
+twenty-third from wave 69), journal/chain 1435->1444.
+Coin ceilings consciously raised in-PR: errand issuance
++5,229 (open-sky 577-585) -> 407,576 incl. start;
+Items.QUESTS +3,280 -> 78,660. Smoke floor ratcheted
+to 686 (actual). Smokes wave71 1166/0, chain 65464/0
+errands=1444 residents=97, journal 15946/0, regressions
+wave27/30/33-70 all 0, selftest 668 PASS failures 0,
+0 SCRIPT ERROR.
+Next story slice: wave 72 open-sky fiftieth
+(+2 plains / +1 windgrass, 441->450) + hinterland
+twenty-fifth (216->225, chain-gated on each giver's
+twenty-fourth from wave 70), journal/chain
+1444->1462.
