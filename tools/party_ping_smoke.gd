@@ -27,10 +27,34 @@ func _run() -> void:
 	# Without party_ping_v1 the command explains itself, sends nothing.
 	world._submit_chat("nearby", "/ping here")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Party pings need a newer")), "gated notice without party_ping_v1")
+	# Ping buttons (wave 82): hidden solo / without the feature, shown
+	# in a party; a tap sends silently through the slash path and
+	# closes the bar, so touch players can call for help.
+	var ui = world.chat_ui
+	_check(not ui.ping_button.visible, "ping toggle hidden without party_ping_v1")
+	_check(not ui.ping_bar.visible, "ping bar starts hidden")
+	_check(ui.ping_buttons.size() == 6, "six ping buttons")
+	_check(ui.PING_WORDS == world.PARTY_PING_KINDS, "button words match ping kinds")
+	_check(ui.ping_buttons[0].text == "Here" and ui.ping_buttons[5].text == "Go", "ping button labels")
 	world.ping_enabled = true
 	world.party_members = [{"id": "a", "name": "Alice", "online": true}, {"id": "me", "name": "Me", "online": true}]
+	world.party_member_count = 2
+	world._refresh_ping_button()
+	_check(ui.ping_button.visible, "ping toggle shows in a party")
+	ui.emote_bar.visible = true
+	ui.ping_button.pressed.emit()
+	_check(ui.ping_bar.visible and not ui.emote_bar.visible, "Ping toggle opens bar, closes emote bar")
+	var ping_before: int = ui.lines.size()
+	ui.ping_buttons[1].pressed.emit()
+	_check(not ui.ping_bar.visible, "picking a ping closes bar")
+	_check(ui.lines.size() == ping_before, "ping button sends without notice")
+	world.party_member_count = 1
+	world._refresh_ping_button()
+	_check(not ui.ping_button.visible, "ping toggle hides solo")
+	world.party_member_count = 2
 	world._submit_chat("nearby", "/ping ?")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("preset signal to your party")), "help lists kinds")
+	_check(world.chat_ui.lines.any(func(l): return l.contains("Ping button beside Chat")), "/ping help mentions the button")
 	world._submit_chat("nearby", "/ping skull")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Pings are here, help, look, ready, wait, or go")), "unknown kind notice")
 	world._submit_chat("nearby", "/ping meet me at the bridge")
