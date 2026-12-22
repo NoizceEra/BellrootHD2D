@@ -6333,3 +6333,23 @@ the hidden-presence oracle #758 closed at the ack. Files:
 multiplayer/server/world_social_controller.js (+ repository if
 needed) + tests, coordination. PR #771 emote-button files,
 assets/story/placement/QA untouched. 2.5D unchanged.
+MP result: snapshot moderation residual closed. Id-based
+mute/block (social_action + chat_mute + presence persist)
+resolves durably only for a visible target (presence shown,
+not home, character selected); hidden/home/fabricated/
+offline ids are indistinguishable session-only shields
+(mute set / new blockedIds, filtered in chat/history/
+meet), so snapshot mutes/blocks, limit errors and
+reconnect disclose nothing. Handle path stays the durable
+route to a named player. Already-blocked at cap is now a
+no-op success (mute parity). Tradeoff stated: durable
+moderation of a hidden player by id alone no longer lands
+(durable landing + own list is inherently an oracle);
+session shield + handle path preserve moderation. Tests:
+hidden-vs-fabricated wire snapshot parity, handle landing,
+session-cap parity, block-cap no-op; server 551 pass/
+0 fail/2 skip, selftest 731 PASS/0 failures/0 SCRIPT
+ERROR. Multi ~82% held merged-not-live (oracle fix, no
+% move; Render Dec 18 build, schemas 012-015 + two-browser
+still owed). Audit-ranked next MP: two-browser
+post-[deploy]; schemas 012-015 prod.
