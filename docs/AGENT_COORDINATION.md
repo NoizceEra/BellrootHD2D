@@ -5652,3 +5652,37 @@ south gaps left free for placement lane. Avg
 maxima 37937->37749B/749->745 tris. Next: audit
 next thinnest tier beyond willowmere six (Hermes
 lane) / population audit.
+## MP claim 2026-12-22 (ember/multiplayer-whisper-presence-20261222)
+ShowPresence whisper oracle (queued by #746): hidden peers are
+omitted from /who, inspect, LFG and every invite surface, but a
+whisper to a showPresence=false target still delivers + echoes
+with target_name, confirming they are online to anyone holding
+their peer id; a hidden sender likewise discloses themselves and
+then cannot be replied to. Fix mirrors duel/trade/party/meet:
+either direction hidden refuses generically whisper_unavailable
+before cooldown/dedupe, same-party exception (roster/party chat
+already share presence), mail stays the async route. Files:
+multiplayer/server/world_social.js, test/world_whisper.test.js
+(+ away test if it pins delivery), coordination. Assets/story/
+placement/QA untouched. 2.5D unchanged.
+MP result: whisper presence oracle closed. Either direction
+showPresence=false (outside same party) refuses generically
+whisper_unavailable before cooldown/dedupe, indistinguishable
+from offline/home; no delivery, echo, away notice or report
+context. Same-party exempt (roster/party chat already share
+presence; party roster online:true regardless). Hidden sender
+protected from self-disclosure into an unreplyable line, mirroring
+duel/trade/party/meet/commission invites. Tests: world_whisper
++1 (hidden target/sender, cooldown+dedupe unspent, same-party
+lands, leaving party restores refusal), server suite 543 pass/
+0 fail/2 skip, selftest 719 PASS/0 failures/0 SCRIPT ERROR.
+Multi ~82% held merged-not-live (oracle fix, no % move; Render
+Dec 18 build, schemas 012-015 + two-browser still owed).
+Audit-ranked next MP (subagent, origin/main d12e23c6): HIGH
+chat_mute/chat_report target_id ack oracle relocates the same
+leak (ack vs invalid_target/invalid_report, stable HMAC peer
+ids, cooldown-free no-op) + social controller resolveTargetAccount
+gating mute/block/friend/guild-invite -- uniform ack design,
+moderation function preserved; MEDIUM hidden sender world/guild
+broadcast unwarned (suppress/warn like guild events vs document
+self-disclosure); LOW-MED emote target ignores hidden+mute/block.
