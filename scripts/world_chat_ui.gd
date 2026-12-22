@@ -34,6 +34,13 @@ signal emote_chosen(emote: String)
 ## layer; the toggle only shows in a party on a ping-capable server.
 ## No new packet.
 signal ping_chosen(kind: String)
+## Away toggle button (wave 90): /away + /back were slash-only, so a
+## touch player could not step away without typing, and nothing on
+## screen said they were away. Each tap is exactly one /away or /back
+## through the world layer; the toggle only shows on an
+## away_status_v1 server and its label flips Away <-> Back from the
+## server ack. No new packet.
+signal away_chosen
 ## Ready-check answer buttons (wave 83): answering was slash-only
 ## (/ready, /notready), so a touch player asked "ready?" could not
 ## answer without typing. Event-driven bar, shown only while a check
@@ -87,6 +94,7 @@ var emote_buttons: Array[Button] = []
 var ping_button: Button
 var ping_bar: PanelContainer
 var ping_buttons: Array[Button] = []
+var away_button: Button
 var ready_bar: PanelContainer
 var ready_label: Label
 var ready_buttons: Array[Button] = []
@@ -194,6 +202,26 @@ func _ready() -> void:
 		emote_bar.visible = false
 		ping_bar.visible = not ping_bar.visible)
 	root.add_child(ping_button)
+
+	# Away toggle beside Ping (wave 90): hidden until the world layer
+	# says the server speaks away_status_v1 (set_away_visible); label
+	# flips to Back while away so the state is visible at a glance.
+	away_button = Button.new()
+	away_button.text = "Away"
+	away_button.tooltip_text = "Mark yourself away — tap again when you're back (same as /away, /back)"
+	away_button.add_theme_font_size_override("font_size", 11)
+	away_button.anchor_left = 0.0
+	away_button.anchor_right = 0.0
+	away_button.anchor_top = 1.0
+	away_button.anchor_bottom = 1.0
+	away_button.offset_left = DOCK_LEFT + 284.0
+	away_button.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 28.0
+	away_button.offset_right = DOCK_LEFT + 348.0
+	away_button.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 4.0
+	away_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
+	away_button.visible = false
+	away_button.pressed.connect(func(): away_chosen.emit())
+	root.add_child(away_button)
 
 	panel = PanelContainer.new()
 	panel.anchor_left = 0.0
@@ -539,6 +567,11 @@ func set_ping_visible(on: bool) -> void:
 		ping_button.visible = on
 	if not on and ping_bar != null:
 		ping_bar.visible = false
+
+func set_away_visible(on: bool, is_away: bool) -> void:
+	if away_button != null:
+		away_button.visible = on
+		away_button.text = "Back" if is_away else "Away"
 
 ## Ready / Not Ready bar above the emote/ping slot (wave 83), so it
 ## never overlaps the loot bar or an open emote/ping bar and stays
