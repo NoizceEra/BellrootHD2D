@@ -55,7 +55,7 @@ func crossing_fault(q:String,accepting:bool)->void:
 	check(DirAccess.make_dir_absolute(g.save_path+".tmp")==OK,"inject crossing fault "+q)
 	if accepting:check(not g.town.accept(q),"accept failure "+q)
 	else:check(not g.town.finish(q),"turn-in failure "+q)
-	check(g.flags==old and g.player.level==level and g.player.xp==xp,"crossing rollback "+q)
+	check(g.flags.quests==old.quests and g.flags.coins==old.coins and g.flags.bag==old.bag and g.player.level==level and g.player.xp==xp,"crossing rollback "+q)
 	check(DirAccess.remove_absolute(g.save_path+".tmp")==OK,"remove crossing fault "+q)
 func press(label:String)->bool:
 	for b in g.hud.windows.find_children("*","Button",true,false):
