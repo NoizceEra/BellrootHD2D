@@ -5519,3 +5519,14 @@ check caught a third candidate. Smoke thin_room
 ERROR, shot thin_rooms_b27_shot. Inside 83/83 held.
 Next placement: perf slice (C04.7/C04.8) alternate,
 then PLAN3 next tier.
+
+## MP claim 2026-12-22 (ember/multiplayer-home-phase-parity-20261222)
+Home-phase parity for spatial surfaces (queued by #728/#740):
+home-inside peers are hidden from presence, who, world chat and
+inspect, but nearby chat, emote audience/target and duel
+challenge/accept still reach them at frozen cottage-door coords.
+Fix: exclude homePhase from nearby/emote/duel like dungeon-locked
+(#740); party/whisper private lines unchanged. Files:
+multiplayer/server/world_social.js, world_duel.js (or presence
+predicate), new/extended test, coordination. Assets/story/
+placement/QA untouched. 2.5D unchanged.
