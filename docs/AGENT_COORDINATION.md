@@ -5307,3 +5307,24 @@ Next story slice: wave 75 open-sky fifty-third
 twenty-sixth (Items quests 310->318, chain-gated on
 each giver's twenty-fifth from wave 73),
 journal/chain 1489->1498.
+## Assets claim 2026-12-22 (ember/foundry-interiors-b18-20261222)
+Foundry b18: oldroot_shrine (Oldroot Wayside Shrine,
+Burdock wayside keeper, 8 PLAN GLBs) + moonreed_hut
+(Moonreed Reedweaver's Hut, Nerin reedweaver, 8 PLAN
+GLBs), next two of the hinterland four queued by b17
+#732 (shellsong_vault/tideglass_lodge after; willowmere
+six is Hermes lane per AGENTS.md, untouched). 12 NEW
+lean props, 6 keeper-trade props each, area-specific
+(twin-root bell/departure-reunion tokens/mist bowls vs
+tide-door sample/two-dates weaving/moonreed ties).
+Files: tools/build_oldroot_moonreed_interiors_b18.py,
+art/models/oldroot_moonreed_interiors_b18/ (12 GLBs+
+MANIFEST), scripts/oldroot_moonreed_b18_interior_
+props.gd, one hook line in scripts/interiors.gd after
+b17 hook, tools/oldroot_moonreed_b18_placement_
+smoke.gd, tools/oldroot_moonreed_b18_rooms_shot.gd,
+docs/OLDROOT_MOONREED_INTERIORS_B18_KIT.md, ledger
+(automated counts only), coordination. Wave66 PR #736
+/ placement / QA / MP untouched. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing,
+streamed with room, no new lights.
