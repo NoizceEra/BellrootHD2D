@@ -15,34 +15,35 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-22)
-- Main through #723 8409434d as of 2026-12-22 00:46 MST retro
-  (audit window #711-#723 since retro #712)
+- Main through #737 e1fcf03c as of 2026-12-22 02:46 MST retro
+  (audit window #724-#737 since retro #727; #737 landed
+  mid-retro)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN3 12/24 (#723;
-  PLAN/PLAN2 complete), colour 0, smoke files 693 (floor
-  692->693=actual this retro; #721 landed unratcheted), kit
-  1193 GLBs avg maxima 38591B/762 tris, total GLBs 1803
-  (b14 landed piggybacked in #722, b15 #722). Journal 1462
-  (story wave72 #714). Selftest 701/0 (#714/#718/#722).
-  Perf: Lite prim ceilings CLEARED #716 + Lite draw ceilings
-  CLEARED #720, never raised, tightened to actuals (Lite
-  orchard 254/59582, roots 242/68141, fogwood 229/43416).
-  capital_expansion known-red CLEARED #725 (511/0; was 8
-  pre-existing failures #713, repair queued #720). Board (QA denominator #580, canonical):
-  Overall ~91/120 (mean of 5 rows excl. Multi), Assets ~102,
-  Placed 100, Story ~72 provisional (recount still owed;
-  journal 1462), Inside 100, Perf/QA 80 held (#720, no
-  denominator delta claimed). Multi ~82% est merged-not-live
-  basis #718 (target_id exact addressing; Render Dec 18/
-  schemas 012-015 + two-browser owed = known-red, MP owns).
+  PLAN/PLAN2 complete), colour 0, smoke files 698 (floor
+  693->698=actual, lanes self-ratcheted every PR, no lag),
+  kit 1229 GLBs avg maxima 38125B/752 tris, total GLBs 1839
+  (b16 #724, b17 #732, b18 #737). Journal 1489 (story
+  wave74 #735). Selftest 704/0 (#729/#732/#735/#737).
+  Perf: hinterland district join fen 72->15 meshes (#731);
+  east-island seam known-red CLEARED #734 (seam cells never
+  carve, general lock); capital_expansion CLEARED #725.
+  No known-red at HEAD except MP live gap. Board (QA
+  denominator #580, canonical): Overall ~91/120 (mean of
+  5 rows excl. Multi), Assets ~102, Placed 100, Story ~72
+  provisional (recount still owed; journal 1489), Inside
+  100, Perf/QA 80 held (reds cleared, no denominator
+  delta claimed). Multi ~82% est merged-not-live basis
+  #733 (blocked-peer payout gate; Render Dec 18/schemas
+  012-015 + two-browser owed = known-red, MP owns).
   Lane boards quoting Overall 94/Assets 113/Story 86/Perf
   89/Multi 92 are UNBASED — do not quote; this snapshot is
-  canonical. Open claims: none visible at audit (20 stale
-  drafts <=#44 are not claims); next slices queued in lane
-  results (story wave73, QA capital repair, assets 8-tier).
-  20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
+  canonical. Open claims: none (20 stale drafts <=#44 are
+  not claims); next queued: story wave75, assets
+  shellsong/tideglass, QA Lite draws vs 200/capital_compact,
+  MP whisper home-phase (design call) or live-verify.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -5347,3 +5348,46 @@ smoke 558/0, selftest 704 PASS/0 failures/
 38298->38125B/756->752 tris. Next: hinterland two
 (shellsong_vault/tideglass_lodge; willowmere six is
 Hermes lane).
+
+## Retro claim/result 2026-12-22 02:46 MST (ember/retro-20261222-0246)
+Audit window #724-#737 since retro #727 (13 lane merges,
+0 duplicates, 0 closed-unmerged, 0 direct-to-main, 0
+blocked/timeout, 0 flakes named). Known-reds cleared 2
+(capital_expansion #725, east-island seam #734, neither
+ceiling raised nor assert weakened). Smoke floor
+693->698=actual, lanes self-ratcheted same-PR all window
+(checklist 35 worked). Kit 1193->1229 avg maxima
+38591B/762->38125B/752, total 1803->1839 (b16-b18).
+Journal 1462->1489 (wave73/74). Server 529->538/0/2skip
+(#728/#733). Selftest 704/0. Board held Overall ~91
+(102/100/72prov/100/80), Multi ~82 held basis #733
+merged-not-live. Files: coordination snapshot/checklist
+only; ledger already =actual, no ratchet change needed.
+Checklist:
+37. Coordination splice fragments: keep-both tail merges
+    orphaned a b15 ledger fragment after MP #728 entry
+    (lesson 27/66 recurred). After resolving coordination,
+    read the junction lines around your insertion and grep
+    your header count==1; no orphan fragments either side.
+38. Presence, not just coords, gates payouts: dungeon-
+    locked/home-phase peers froze at gate coords inside
+    22u and leeched shared EXP/loot (#728 audit -> #733).
+    Every proximity payout checks anchor + recipient +
+    presence state; audit sibling paths same PR.
+39. Audit-next-item queues clear fast: #728 audit #2 ->
+    #733, #731 known-red -> #734, #720 queue -> #725, all
+    same/next window once owner named in discovering PR.
+    Keep naming owner + next slice in every result entry.
+40. Wave PRs without coordination entries are audit-blind:
+    #726/#730/#736 merged with no claim/result entry (3/13),
+    so flakes/blocked/next-slice are invisible to retro.
+    Every merged PR leaves a coordination entry or a PR
+    body with tests + next slice; retro counts missing.
+41. Core-wave journal arithmetic: wave73 queued journal
+    1479, corrected 1471 — core/keepers asks live in
+    Items.QUESTS outside journal ledger (waves 67/69/71/73).
+    Core wave journal delta = open-sky asks only; state
+    Items delta separately in claim.
+Next retro: Story recount (last provisional row, journal
+1489); MP live-verify/schemas 012-015/two-browser owed;
+QA Lite draws vs 200.
