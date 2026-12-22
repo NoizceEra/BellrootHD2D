@@ -1463,6 +1463,19 @@ func _on_player_action(action: String, player_name: String) -> void:
 				if not target_id.is_empty():
 					friend_packet["target_id"] = target_id
 				_send(friend_packet)
+		"guild_invite":
+			# Same exact addressing as Add Friend; guild role is the
+			# server's call (guild_permission_denied / guild_required
+			# already have friendly notices).
+			if not social_enabled:
+				chat_ui.show_notice("Guild invites need a verified account")
+			elif target_id.is_empty() and _name_ambiguous(player_name):
+				chat_ui.show_notice("That name is shared by more than one player — invite them from the guild panel so the right account is picked")
+			else:
+				var guild_packet := {"type":"social_action","action":"guild_invite","handle":player_name}
+				if not target_id.is_empty():
+					guild_packet["target_id"] = target_id
+				_send(guild_packet)
 		"invite":
 			if target_id.is_empty():
 				chat_ui.show_notice("Nearby player not found or name ambiguous")

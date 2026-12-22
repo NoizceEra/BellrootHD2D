@@ -4845,10 +4845,10 @@ handle fallback, client target_account stripped, repository
 revalidates. canMeetAccount shares accepted-friend/presence/block
 gates; meet accept + travel redeem now check the known account
 pair exactly instead of by display name. Player menu gains
-Add Friend (account play only) sending target_id; handle stays
+Add Friend + Guild Invite (account play only) sending target_id; handle stays
 the typed/friends-panel path; block/decline-rest/meet filters
 unchanged. Server 529 pass / 0 fail / 2 skip (+2 tests), chat
-dock smoke 78/0, selftest 701 PASS / 0 failures / 0 SCRIPT ERROR.
+dock smoke 79/0, selftest 701 PASS / 0 failures / 0 SCRIPT ERROR.
 Multi ~82% merged-not-live (no deploy; Render Dec 18 build,
 schemas 012-015 + two-browser still owed). Next: two-browser
 post-deploy; mail_send target exactness audit.

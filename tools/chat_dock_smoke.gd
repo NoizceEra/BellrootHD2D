@@ -89,11 +89,11 @@ func _run() -> void:
 	# Add Friend row is account-play only, like Block; pick emits friend.
 	actions.clear()
 	ui.show_player_menu("Fern", Vector2(100, 100), {"muted": false, "blocked": false, "social": true})
-	_check("Add Friend" in menu_labels.call(), "account menu has Add Friend entry")
+	_check("Add Friend" in menu_labels.call() and "Guild Invite" in menu_labels.call(), "account menu has Add Friend + Guild Invite entries")
 	ui._on_player_action("friend")
 	_check(actions == [["friend", "Fern"]], "friend pick emits friend")
 	ui.show_player_menu("Fern", Vector2(100, 100), {"muted": false, "blocked": false, "social": false})
-	_check(not ("Add Friend" in menu_labels.call()), "guest menu has no Add Friend row")
+	_check(not ("Add Friend" in menu_labels.call()) and not ("Guild Invite" in menu_labels.call()), "guest menu has no Add Friend / Guild Invite rows")
 	ui._on_player_action("safety")
 	_check("Mute" in menu_labels.call() and not ("Block..." in menu_labels.call()), "guest menu has Mute but no Block row")
 	ui._on_player_action("back")
@@ -119,6 +119,7 @@ func _run() -> void:
 	_check(presence.contains("target_id.is_empty() and _name_ambiguous(player_name)"), "ambiguous block refuses only without a live peer id")
 	_check(presence.contains('{"type":"social_action","action":"friend_request","handle":player_name}'), "menu Add Friend sends friend_request by handle")
 	_check(presence.contains('friend_packet["target_id"] = target_id'), "menu Add Friend carries picked peer id for exact account resolution")
+	_check(presence.contains('guild_packet["target_id"] = target_id'), "menu Guild Invite carries picked peer id for exact account resolution")
 	_check(not presence.contains("Type /accept or /decline"), "no type-to-accept instruction left")
 	# Wave 28 queue #2: HUD log merges into the dock, Enter opens chat,
 	# touch starts collapsed, unread shows on the toggle.
