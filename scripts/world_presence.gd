@@ -1429,8 +1429,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	picked_peer_id = best_id
 	var picked_name := str(peer_names.get(best_id, "Adventurer"))
-	chat_ui.show_player_menu(picked_name, event.position, {"muted": muted_peer_ids.has(best_id) or ignored_handles.has(picked_name.to_lower()), "blocked": blocked_handles.has(picked_name.to_lower()), "social": social_enabled})
+	chat_ui.show_player_menu(picked_name, event.position, _player_menu_state(best_id, picked_name))
 	get_viewport().set_input_as_handled()
+
+func _player_menu_state(peer_id_: String, peer_name: String) -> Dictionary:
+	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != ""}
+
+## Wave 73: clicking a party roster row opens the same menu, addressed
+## by the exact member id (works for elsewhere/away rows too; Follow
+## itself refuses unless they are nearby).
+func open_roster_menu(member_id: String, member_name: String, at: Vector2) -> void:
+	if chat_ui == null or not is_instance_valid(chat_ui) or member_id == "":
+		return
+	picked_peer_id = member_id
+	chat_ui.show_player_menu(member_name, at, _player_menu_state(member_id, member_name))
 
 ## Player-menu buttons send the same packets as /invite, /inspect,
 ## /trade and /report, addressed by the picked peer id. Whisper is
@@ -1450,6 +1462,18 @@ func _on_player_action(action: String, player_name: String) -> void:
 			_send(_report_packet(player_name, report_reason, target_id))
 		return
 	match action:
+		"follow":
+			# Client-side only: steer toward the replicated peer actor.
+			# Refuses for elsewhere/away members instead of walking at a
+			# stale point; toggling the same member stops.
+			if game == null or not is_instance_valid(game):
+				pass
+			elif game.player.follow_id == target_id and target_id != "":
+				chat_ui.show_notice(game.player.toggle_follow(target_id, player_name))
+			elif target_id.is_empty() or not peers.has(target_id):
+				chat_ui.show_notice("%s is not nearby — follow works when you can see them." % player_name)
+			else:
+				chat_ui.show_notice(game.player.toggle_follow(target_id, player_name))
 		"friend":
 			# Picked peer id addresses the exact account server-side,
 			# so duplicate display names cannot redirect the request;

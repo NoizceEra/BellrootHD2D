@@ -6,6 +6,7 @@ const Skills := preload("res://scripts/skills.gd")
 const FieldWardrobe := preload("res://scripts/field_wardrobe.gd")
 const Items := preload("res://scripts/items.gd")
 const Gamepad := preload("res://scripts/gamepad.gd")
+const PartyRoster := preload("res://scripts/party_roster.gd")
 
 const SPEED := 4.0
 
@@ -15,6 +16,11 @@ var touch_input := Vector2.ZERO
 ## click), session-only. Manual input, menus, death, dodge and interact
 ## cancel it; chat typing does not, so you can talk while travelling.
 var auto_run := Vector2.ZERO
+## Wave 73 party Follow: peer id being followed (session-only, client
+## steering toward the replicated peer actor; no protocol change).
+## Same cancel rules as auto-run: hands, menus, death, dodge, interact.
+var follow_id := ""
+var follow_name := ""
 var mana := 100.0
 var max_mana := 100.0
 var cooldowns := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
@@ -289,6 +295,7 @@ func dodge() -> void:
 	if dodge_cd > 0.0 or not can_act():
 		return
 	auto_run = Vector2.ZERO
+	follow_id = ""
 	dodge_cd = 0.7 if talent("fleet") > 0 else 1.4
 	dodge_time = 0.25
 	var v := Vector3(velocity.x, 0, velocity.z)
@@ -320,6 +327,45 @@ func toggle_auto_run() -> void:
 		dir = Vector2(f.x, f.z)
 	auto_run = dir.normalized()
 
+## Wave 73: start/stop following a nearby party member. Returns a
+## plain-words notice for the caller to show ("" = silent).
+func toggle_follow(peer_id: String, peer_name: String) -> String:
+	if follow_id == peer_id and peer_id != "":
+		follow_id = ""
+		follow_name = ""
+		return "Stopped following %s." % peer_name
+	follow_id = peer_id
+	follow_name = peer_name
+	auto_run = Vector2.ZERO
+	return "Following %s — move, dodge or talk to stop." % peer_name
+
+func stop_follow() -> void:
+	follow_id = ""
+	follow_name = ""
+
+## Steering for Follow: direction toward the followed peer actor, or
+## zero while waiting behind them. Peer gone / ported away ends the
+## follow with a notice instead of walking at a stale point.
+func _follow_input() -> Vector2:
+	var presence: Variant = game.get("shared_presence")
+	var peers: Dictionary = presence.get("peers") if is_instance_valid(presence) and presence.get("peers") is Dictionary else {}
+	var actor: Variant = peers.get(follow_id)
+	if actor == null or not is_instance_valid(actor):
+		var gone := follow_name
+		stop_follow()
+		game.hud.toast("%s is no longer nearby — follow ended." % gone)
+		return Vector2.ZERO
+	var target_pos: Vector3 = actor.get("target_position") if actor.get("target_position") is Vector3 else actor.global_position
+	var step: Dictionary = PartyRoster.follow_step(
+		Vector2(global_position.x, global_position.z),
+		Vector2(target_pos.x, target_pos.z))
+	if step.state == "lost":
+		var far := follow_name
+		stop_follow()
+		game.hud.toast("%s is too far away — follow ended." % far)
+		return Vector2.ZERO
+	return step.input
+
 func _physics_process(delta: float) -> void:
 	game.world.region_stream.update(global_position)
 	game.world.room_stream.update(global_position)
@@ -333,6 +379,7 @@ func _physics_process(delta: float) -> void:
 	tick_statuses(delta)
 	if not alive:
 		auto_run = Vector2.ZERO
+		stop_follow()
 		return
 	mana = minf(max_mana, mana + 7.0 * (1.0 + 0.2 * talent("focus")) * delta)
 	if since_hurt > 5.0:
@@ -344,10 +391,14 @@ func _physics_process(delta: float) -> void:
 			# silently resume when the panel closes. (Pause/skill panels
 			# halt physics, so game._process clears it there too.)
 			auto_run = Vector2.ZERO
+			stop_follow()
 		elif not game.chat_typing():
 			input = manual_input()
 			if input != Vector2.ZERO:
 				auto_run = Vector2.ZERO
+				stop_follow()
+		if input == Vector2.ZERO and follow_id != "":
+			input = _follow_input()
 		if input == Vector2.ZERO:
 			input = auto_run
 	input = input.limit_length(1.0)

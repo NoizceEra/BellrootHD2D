@@ -11,7 +11,9 @@ extends RefCounted
 const LOW_FRACTION := 0.3
 
 ## One row per OTHER party member, server order kept:
-## {"text": "Alice (leader) — nearby", "tone": "leader"|"online"|"away"}.
+## {"id", "name", "text": "Alice (leader) — nearby",
+##  "tone": "leader"|"online"|"away"}. Id/name ride along (Wave 73)
+## so roster rows are clickable into the player menu / Follow.
 ## Self, malformed rows, and id-less rows are excluded. `nearby_ids`
 ## holds ids with a live peer actor (the minimap-dot set): online but
 ## not nearby reads "elsewhere", offline reads "away" — the same words
@@ -38,7 +40,7 @@ static func rows(members: Array, peer_id: String, leader_id: String, nearby_ids:
 			text += " — nearby"
 		else:
 			text += " — elsewhere"
-		out.append({"text": text, "tone": "away" if not online else ("leader" if leader else "online")})
+		out.append({"id": id, "name": name, "text": text, "tone": "away" if not online else ("leader" if leader else "online")})
 	return out
 
 ## Ally/companion frame state for the name tint: "down", "low", "ok".
@@ -49,3 +51,19 @@ static func ally_state(hp: float, max_hp: float, alive: bool) -> String:
 	if max_hp > 0.0 and hp < max_hp * LOW_FRACTION:
 		return "low"
 	return "ok"
+
+## Wave 73 party Follow steering (pure): walk toward the followed
+## member, idle inside STOP_DISTANCE so you settle behind them instead
+## of shoving into their sprite, and give up past MAX_DISTANCE (they
+## ported / left the area — following across the map would be a ferry,
+## not a follow). Returns {"input": Vector2, "state": "walk"|"wait"|"lost"}.
+const FOLLOW_STOP_DISTANCE := 2.2
+const FOLLOW_MAX_DISTANCE := 60.0
+static func follow_step(from_xz: Vector2, to_xz: Vector2) -> Dictionary:
+	var delta := to_xz - from_xz
+	var dist := delta.length()
+	if dist > FOLLOW_MAX_DISTANCE:
+		return {"input": Vector2.ZERO, "state": "lost"}
+	if dist <= FOLLOW_STOP_DISTANCE + 0.001: # float32 length of exactly 2.2 overshoots
+		return {"input": Vector2.ZERO, "state": "wait"}
+	return {"input": delta / dist, "state": "walk"}
