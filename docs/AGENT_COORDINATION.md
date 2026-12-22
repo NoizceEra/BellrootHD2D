@@ -5834,3 +5834,33 @@ ERROR, shot bark_ecology_join_shot (seedroot_burrow/
 starweft_crypt/shellsong_grotto). Inside 83/83 held.
 Next placement: PLAN3 observatory/posthouse/lodges
 tier or lebellia_civic_interiors join (b28 audit).
+
+## Assets claim 2026-12-22 (ember/foundry-lapis-sage-b21-20261222)
+Foundry b21: cloudgrove_lapis_hearth (Lapis Hearth,
+hearthkeeper) + cloudgrove_sage_house (Sage House,
+storm-curtain weaver), Cloudgrove residential pair.
+Audit 2026-12-22 (PLAN-dict GLB census, 83 rooms):
+thinnest tier = Cloudgrove art-kit rooms at 4 PLAN
+GLBs each (thin PLAN south pair + PLAN2 side-wall
+pair, no b11-b20 6-prop keeper kit); lapis/sage is
+the same-region residential pairing, next after b20
+perch/zephyr. Willowmere six Hermes lane untouched;
+observatory/posthouse/lodges left for placement
+PLAN3; story #748 / map pin #750 files untouched.
+12 NEW lean props, 6 keeper-trade props each,
+distinct from residential furnish (bed/stove|loom/
+table/benches), thin pairs (laundry line, tea
+trolley, cloak peg rail, reading nook / silk rack,
+loom frame, curtain drying rack, dye-pot shelf).
+Inner-flank columns x +-2.6 only, wall/north/south
+gaps free for placement lane. Files: tools/
+build_lapis_sage_interiors_b21.py, art/models/
+lapis_sage_interiors_b21/ (12 GLBs+MANIFEST),
+scripts/lapis_sage_b21_interior_props.gd, one hook
+line in scripts/interiors.gd after b20 hook, tools/
+lapis_sage_b21_placement_smoke.gd, tools/
+lapis_sage_b21_rooms_shot.gd, docs/
+LAPIS_SAGE_INTERIORS_B21_KIT.md, ledger (automated
+counts), coordination. Blank labels only, weather
+fixed, no weather bells, 2.5D dressing, streamed
+with room, no new lights.
