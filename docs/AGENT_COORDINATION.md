@@ -5519,3 +5519,15 @@ check caught a third candidate. Smoke thin_room
 ERROR, shot thin_rooms_b27_shot. Inside 83/83 held.
 Next placement: perf slice (C04.7/C04.8) alternate,
 then PLAN3 next tier.
+
+## QA claim 2026-12-22 (ember/qa-lite-draws-200-20261222)
+Lite draws vs 200 budget (queued #742: orchard 254 /
+roots 242 / fogwood 229 / village 227 at #720,
+re-measure at HEAD, census first). Profile Lite spots
+at HEAD 0c7c247c, cut draws at source in Lite path
+only toward 200, tighten ceilings to actuals, never
+raise. Files: scenery/static_batch/world_stream/
+main _lite_clamp as profile dictates, tools/draw_*
+smokes, ledger, coordination. Wave69 PR #745
+(game/hud/tests), story w75, assets, placement, MP
+untouched. 2.5D unchanged.
