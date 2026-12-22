@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 37749,
-    "kit_avg_tris_max": 745,
-    "kit_glb_count_min": 1253,
-    "smoke_file_count_min": 705,
-    "total_glb_count_min": 1863
+    "kit_avg_bytes_max": 37567,
+    "kit_avg_tris_max": 741,
+    "kit_glb_count_min": 1265,
+    "smoke_file_count_min": 706,
+    "total_glb_count_min": 1875
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1548,7 +1548,7 @@
     },
     {
       "date": "2026-12-22",
-      "improved": "Assets perch/zephyr interiors b20: 12 keeper-trade props built+placed, 6 each in perch (floorboard bed roll stand, chorling eaves lamp shelf blank bill tags, guest feather register stand, wind-dried pantry shelf, wayfinder map tube stand, wing-drying towel rail) and zephyr (blank-year lamp stand, drift route pin board, unrecorded-wind jar shelf blank tags, star sighting log stand, lens cloth drying rack, drift compass calibration bench); inner-flank only, wall/north/south gaps left free; avg 18.3KB/346 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 558/0, selftest 719/0/0 SCRIPT ERROR.",
+      "improved": "Assets perch/zephyr interiors b20: 12 keeper-trade props built+placed, 6 each in perch (floorboard bed roll stand, chorling eaves lamp shelf blank bill tags, guest feather register stand, wind-dried pantry shelf, wayfinder map tube stand, wing-drying towel rail) and zephyr (blank-year lamp stand, drift route pin board, unrecorded-wind jar shelf blank tags, star sighting log stand, lens cloth drying rack, drift compass calibration bench); inner-flank only, wall/north/south gaps left free; avg 18.3KB/346 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 558/0, selftest 721/0/0 SCRIPT ERROR.",
       "lowest_dimension": "Lite draws vs 200 budget (QA lane); 8-tier remainder willowmere six (Hermes lane)",
       "metrics": "kit GLBs 1241->1253, total 1851->1863, smoke files 703->704, kit avg maxima 37937->37749B / 749->745 tris",
       "wave": "ember/foundry-interiors-b20-20261222"
@@ -1559,6 +1559,13 @@
       "lowest_dimension": "Lite draws vs 200 budget (QA lane)",
       "metrics": "desktop orchard 366->336 draws 226093->152445 prims, roots 321->292, fogwood 290->278, village 289->257; Lite flat 249/238/227/213",
       "wave": "ember/qa-orchard-desktop-draw-20261222"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "Assets lapis/sage interiors b21: 12 keeper-trade props built+placed, 6 each in cloudgrove_lapis_hearth (supper place setting stand, storm curtain measure board blank marks, hearth kettle trivet stand, neighbor supper basket shelf, window latch tool rack, welcome lamp niche stand) and cloudgrove_sage_house (Kitefen Silk bolt stand, storm curtain patch frame, thread spool sorting stand, curtain hem weight bench, needle pin cushion stand, finished curtain roll shelf); thinnest tier 4 PLAN GLBs each, inner-flank only, wall/north/south gaps left free; avg 18.6KB/367 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 432/0, selftest 721/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "Lite draws vs 200 budget (QA lane); Cloudgrove art-kit remainder at 4 PLAN GLBs (convocation/proving/grandmaster/eternal/forbidden/aerie/exchange/harbor/gardens/royal/festival/skyroot/citadel), willowmere six Hermes lane",
+      "metrics": "kit GLBs 1253->1265, total 1863->1875, smoke files 705->706, kit avg maxima 37749->37567B / 745->741 tris",
+      "wave": "ember/foundry-lapis-sage-b21-20261222"
     }
   ],
   "main_at_seed": "cba07ca",

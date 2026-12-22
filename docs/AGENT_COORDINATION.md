@@ -5607,7 +5607,7 @@ shard cabinet + mist pump bench, conservatory herb press
 + seed journal desk, embassy feather ledger desk + route
 board, freight rope spool rack + pigeonhole cabinet, all
 inner north flanks +-2.45,-1.9. Smoke thin_room 10651/0,
-selftest 719 PASS/0 failures/0 SCRIPT ERROR, shot
+selftest 721 PASS/0 failures/0 SCRIPT ERROR, shot
 thin_rooms_b28_shot. Inside 83/83 held. Audit: 13 rooms
 at 10 PLAN-dict GLBs, civic six done; next tier observatory/
 posthouse + lodges five at 10, bellkeeper 11. Next
@@ -5651,7 +5651,7 @@ calibration bench; inner x -2.7 z -1.6/0.1,
 SE pocket 2.1,1.55). Inner-flank only; wall/north/
 south gaps left free for placement lane. Avg
 18.3KB/346 tris. Placement smoke 558/0, selftest
-719 PASS/0 failures/0 SCRIPT ERROR. Ledger kit
+721 PASS/0 failures/0 SCRIPT ERROR. Ledger kit
 1241->1253, total 1851->1863, smoke 703->704, avg
 maxima 37937->37749B/749->745 tris. Next: audit
 next thinnest tier beyond willowmere six (Hermes
@@ -5679,7 +5679,7 @@ protected from self-disclosure into an unreplyable line, mirroring
 duel/trade/party/meet/commission invites. Tests: world_whisper
 +1 (hidden target/sender, cooldown+dedupe unspent, same-party
 lands, leaving party restores refusal), server suite 543 pass/
-0 fail/2 skip, selftest 719 PASS/0 failures/0 SCRIPT ERROR.
+0 fail/2 skip, selftest 721 PASS/0 failures/0 SCRIPT ERROR.
 Multi ~82% held merged-not-live (oracle fix, no % move; Render
 Dec 18 build, schemas 012-015 + two-browser still owed).
 Audit-ranked next MP (subagent, origin/main d12e23c6): HIGH
@@ -5864,3 +5864,22 @@ LAPIS_SAGE_INTERIORS_B21_KIT.md, ledger (automated
 counts), coordination. Blank labels only, weather
 fixed, no weather bells, 2.5D dressing, streamed
 with room, no new lights.
+Assets b21 result: 12 props built+placed, 6 each in
+cloudgrove_lapis_hearth (supper place setting stand,
+storm curtain measure board blank marks, hearth
+kettle trivet stand, neighbor supper basket shelf,
+window latch tool rack, welcome lamp niche stand)
+and cloudgrove_sage_house (Kitefen Silk bolt stand,
+storm curtain patch frame, thread spool sorting
+stand, curtain hem weight bench, needle pin cushion
+stand, finished curtain roll shelf), inner columns
+x +-2.6 z -1.5/0.15/1.85 both rooms. Wall/north/
+south gaps left free for placement lane. Avg
+18.6KB/367 tris. Placement smoke 432/0, selftest
+721 PASS/0 failures/0 SCRIPT ERROR. Ledger kit
+1253->1265, total 1863->1875, smoke 705->706, avg
+maxima 37749->37567B/745->741 tris. Next: next
+Cloudgrove art-kit pair at 4 PLAN GLBs (e.g.
+aerie_commons + windwright_exchange, or
+celestial_harbor + hanging_gardens) / population
+audit; willowmere six Hermes lane.

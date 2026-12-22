@@ -1,0 +1,259 @@
+{
+  "kit": "lapis_sage_interiors_b21",
+  "generator": "tools/build_lapis_sage_interiors_b21.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "lapis_supper_place_setting_stand",
+      "tris": 432,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 20276,
+      "description": "Supper place setting stand, place for the neighbor (lapis)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "lapis_storm_curtain_measure_board",
+      "tris": 252,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 14280,
+      "description": "Storm curtain measure board, blank marks (lapis)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "lapis_hearth_kettle_trivet_stand",
+      "tris": 386,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.539,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 19728,
+      "description": "Hearth kettle and trivet stand (lapis)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "lapis_neighbor_supper_basket_shelf",
+      "tris": 516,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.832,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 26192,
+      "description": "Neighbor supper basket shelf, blank tags (lapis)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "lapis_window_latch_tool_rack",
+      "tris": 358,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.783,
+        1.001
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 17788,
+      "description": "Window latch tool rack (lapis)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "lapis_welcome_lamp_niche_stand",
+      "tris": 272,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        1.001
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 15032,
+      "description": "Welcome lamp niche stand, guest slippers (lapis)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "sage_kitefen_silk_bolt_stand",
+      "tris": 292,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 14388,
+      "description": "Kitefen Silk bolt stand, blank tags (sage)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "sage_storm_curtain_patch_frame",
+      "tris": 184,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.982,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 10024,
+      "description": "Storm curtain patch frame (sage)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "sage_thread_spool_sorting_stand",
+      "tris": 652,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.832,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 29280,
+      "description": "Thread spool sorting stand, blank dye tags (sage)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "sage_curtain_hem_weight_bench",
+      "tris": 236,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.112,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 14020,
+      "description": "Curtain hem weight bench, blank work order (sage)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "sage_needle_pin_cushion_stand",
+      "tris": 352,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.683,
+        1.009
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 19472,
+      "description": "Needle and pin cushion stand (sage)",
+      "kit": "lapis_sage_interiors_b21"
+    },
+    {
+      "id": "sage_finished_curtain_roll_shelf",
+      "tris": 472,
+      "meshes": 1,
+      "materials": [
+        "LapisSageB21Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 22800,
+      "description": "Finished curtain roll shelf, blank tags (sage)",
+      "kit": "lapis_sage_interiors_b21"
+    }
+  ]
+}
