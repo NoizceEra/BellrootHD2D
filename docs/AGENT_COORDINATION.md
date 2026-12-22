@@ -4917,3 +4917,23 @@ claimed). Next QA: capital_expansion smoke repair
 read-only x6 first-talk testimony flag since #374;
 geometry archive/embassy x2 joined away since #615,
 stamp piece_count meta), then Lite draws vs 200.
+
+## Assets claim 2026-12-22 (ember/foundry-interiors-b15-20261222)
+Foundry b15: silverwind_herbarium (7 PLAN GLBs, last
+of 7-tier; b14 note wrongly said exhausted) + kitefen
+(8 PLAN GLBs, 8-tier), both Cloudgrove owl rooms.
+12 NEW lean props, 6 keeper-trade props each,
+area-specific. Files: tools/build_silverwind_kitefen_
+interiors_b15.py, art/models/silverwind_kitefen_
+interiors_b15/ (12 GLBs+MANIFEST), scripts/
+silverwind_kitefen_b15_interior_props.gd, one hook
+line in scripts/interiors.gd after b14 hook, tools/
+silverwind_kitefen_b15_placement_smoke.gd, tools/
+silverwind_kitefen_b15_rooms_shot.gd, docs/
+SILVERWIND_KITEFEN_INTERIORS_B15_KIT.md, ledger
+(automated counts only), coordination. QA PR #720
+files untouched: label_cull/main/scenery/sprite_cull/
+static_batch/ledger — ledger overlap: only automated
+counts (+12/+12/+1 smoke), rebase carefully. MP wave
+62 (#719) / story / placement untouched. Blank labels
+only, weather fixed, no weather bells, 2.5D dressing.
