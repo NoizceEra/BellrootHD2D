@@ -1,0 +1,259 @@
+{
+  "kit": "celestial_gardens_interiors_b23",
+  "generator": "tools/build_celestial_gardens_interiors_b23.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "celestial_star_chart_table",
+      "tris": 284,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.72,
+        1.1,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.87,
+        0.0,
+        -0.5
+      ],
+      "bytes": 16944,
+      "description": "Blank star chart table (celestial)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "celestial_mooring_cleat_stand",
+      "tris": 412,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 20160,
+      "description": "Mooring cleat stand, blank berth tags (celestial)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "celestial_signal_lantern_rack",
+      "tris": 420,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 21332,
+      "description": "Signal lantern rack (celestial)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "celestial_cargo_manifest_shelf",
+      "tris": 640,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 33896,
+      "description": "Blank cargo manifest shelf (celestial)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "celestial_keeper_perch_stand",
+      "tris": 288,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.882,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 15732,
+      "description": "Keeper perch stand, blank watch tag (celestial)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "celestial_docking_fender_stand",
+      "tris": 520,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.832,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 25016,
+      "description": "Docking fender stand (celestial)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "gardens_seed_packet_cabinet",
+      "tris": 316,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 18500,
+      "description": "Blank seed packet cabinet (gardens)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "gardens_watering_can_stand",
+      "tris": 378,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.803,
+        1.417,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 18232,
+      "description": "Watering can stand (gardens)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "gardens_vine_training_frame",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.982,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 24216,
+      "description": "Vine training frame (gardens)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "gardens_harvest_basket_shelf",
+      "tris": 596,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.1
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.397
+      ],
+      "bytes": 31708,
+      "description": "Harvest basket shelf, blank tag (gardens)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "gardens_pruning_tool_board",
+      "tris": 296,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.882,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 14936,
+      "description": "Pruning tool board (gardens)",
+      "kit": "celestial_gardens_interiors_b23"
+    },
+    {
+      "id": "gardens_compost_tea_barrel",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "CelestialGardensB23Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.783,
+        1.046
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.35
+      ],
+      "bytes": 18016,
+      "description": "Compost-tea barrel (gardens)",
+      "kit": "celestial_gardens_interiors_b23"
+    }
+  ]
+}
