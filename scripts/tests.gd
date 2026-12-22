@@ -1931,6 +1931,30 @@ func run() -> void:
 	check(game.unstuck() != "" and p.global_position == Vector3(6.6, 0, 1.8), "unstuck cannot stand in for a ferry")
 	game.last_safe_ground = Vector3(0.6, 0, 1.8)
 
+	# Wave 70 auto-run: latched direction walks hands-free, hands cancel it
+	p.position = Vector3(0, 0, 2)
+	p.face(Vector3(1, 0, 0))
+	p.toggle_auto_run()
+	check(p.auto_run.length() > 0.99 and p.auto_run.x > 0.9, "auto-run latches the facing direction standing still")
+	await wait(0.5)
+	check(p.position.x > 1.0, "auto-run walks with no hands on the keys")
+	p.toggle_auto_run()
+	check(p.auto_run == Vector2.ZERO, "auto-run toggles off")
+	p.auto_run = Vector2.RIGHT
+	p.touch_input = Vector2.LEFT
+	await frames(3)
+	check(p.auto_run == Vector2.ZERO, "manual input cancels auto-run")
+	p.touch_input = Vector2.ZERO
+	p.auto_run = Vector2.RIGHT
+	game.hud.set_paused(true)
+	await frames(3)
+	check(p.auto_run == Vector2.ZERO, "pause clears auto-run so it cannot resume itself")
+	game.hud.set_paused(false)
+	p.auto_run = Vector2.RIGHT
+	p.dodge()
+	check(p.auto_run == Vector2.ZERO, "dodge cancels auto-run")
+	p.position = Vector3(6.6, 0, 1.8)
+
 	# live fight: enemy attacks, allies help, knockout and respawn
 	# (backlog #52: the ally is a species companion now, not a frog)
 	for a in game.allies:

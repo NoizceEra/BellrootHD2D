@@ -3223,6 +3223,7 @@ func unstuck() -> String:
 	return ""
 
 func respawn_player() -> void:
+	player.auto_run = Vector2.ZERO
 	dungeon.leave(false)
 	player.alive = true
 	player.hp = player.max_hp
@@ -3603,6 +3604,10 @@ func _process(delta: float) -> void:
 		navigator.tick(world,navigator_zone() if navigator_enabled() else "",player.global_position,navigator_enabled(),delta,hud.access_motion)
 		if navigator.mode!="archive":unaa_sync()
 	if get_tree().paused:
+		# Physics is halted, so the auto-run latch cannot clear itself
+		# here; a pause/skill panel must not leave it running on resume.
+		if is_instance_valid(player):
+			player.auto_run = Vector2.ZERO
 		hud.refresh(delta)
 		return
 	if started and is_instance_valid(player) and underroot_region_allowed("underroot_refuge") and preload("res://scripts/underroot/routes.gd").at(player.global_position)=="underroot_refuge":
@@ -3735,6 +3740,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_map()
 		elif k == KEY_H:
 			hud.toggle_help()
+		elif (k == KEY_X or k == KEY_NUMLOCK) and not input_locked() and not chat_typing():
+			player.toggle_auto_run()
 		elif started and (k == KEY_EQUAL or k == KEY_KP_ADD):
 			zoom_camera(1)
 		elif started and (k == KEY_MINUS or k == KEY_KP_SUBTRACT):
@@ -3748,6 +3755,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif k == KEY_G:
 			town.quick(2)
 		elif k == KEY_E:
+			player.auto_run = Vector2.ZERO
 			interact()
 		elif k == KEY_Q:
 			swap_chorling()

@@ -7,7 +7,7 @@ extends Node
 const DEADZONE := 0.25
 const SLOT_GLYPHS := ["X", "Y", "RB", "RT", "LT+X", "LT+Y"]
 const QUICK_GLYPHS := ["◀", "▲", "▶"]
-const HELP := "CONTROLLER\nLeft stick    move (push fully to run, solo)\nA    talk, gather, confirm\nB    dodge / back\nX Y RB RT    abilities 1-4\nLT + X / Y    abilities 5-6\nLB    select target\nD-pad left, up, right    potions\nD-pad down    swap Chorling\nPress right stick    command Chorling\nView    bag (LB/RB flip pages)\nStart    pause"
+const HELP := "CONTROLLER\nLeft stick    move (push fully to run, solo)\nA    talk, gather, confirm\nB    dodge / back\nX Y RB RT    abilities 1-4\nLT + X / Y    abilities 5-6\nLB    select target\nD-pad left, up, right    potions\nD-pad down    swap Chorling\nPress right stick    command Chorling\nPress left stick    auto-run on/off (any stick push stops it)\nView    bag (LB/RB flip pages)\nStart    pause"
 const STICK_ACTIONS := {
 	"pad_left": [JOY_AXIS_LEFT_X, -1.0], "pad_right": [JOY_AXIS_LEFT_X, 1.0],
 	"pad_up": [JOY_AXIS_LEFT_Y, -1.0], "pad_down": [JOY_AXIS_LEFT_Y, 1.0],
@@ -158,7 +158,10 @@ func press(button: JoyButton) -> bool:
 	if game.input_locked():
 		return true
 	match button:
-		JOY_BUTTON_A: game.interact()
+		JOY_BUTTON_A:
+			game.player.auto_run = Vector2.ZERO
+			game.interact()
+		JOY_BUTTON_LEFT_STICK: game.player.toggle_auto_run()
 		JOY_BUTTON_B: game.player.dodge()
 		JOY_BUTTON_X: game.cast_slot(4 if _left_trigger else 0)
 		JOY_BUTTON_Y: game.cast_slot(5 if _left_trigger else 1)
