@@ -68,6 +68,8 @@ jobs:
           run_case epilogue-preserve-mobile campaign_epilogue_smoke.gd $QA --mobile
           run_case epilogue-share-mobile campaign_epilogue_smoke.gd $QA --share --mobile
           run_case journal-waymarks journal_waymarks_smoke.gd
+          run_case campaign-guidance campaign_guidance_smoke.gd $QA
+          run_case pebble-return pebble_return_smoke.gd
           run_case ch345-coin-ceilings ch345_chain_integrity_smoke.gd
           {
             echo "## Proof-run evidence ($GITHUB_SHA)"
