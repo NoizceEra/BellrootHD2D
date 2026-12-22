@@ -167,6 +167,12 @@ func _run() -> void:
 	_check(player_src.contains("not game.chat_typing()"), "movement polling gated while chat typing")
 	var game_src := FileAccess.get_file_as_string("res://scripts/game.gd")
 	_check(game_src.contains("shared_presence.chat_typing()"), "game exposes chat typing state")
+	# Wave 66: a failed autosave warns the player, throttled, both channels.
+	_check(game_src.contains("last_save_fail_notice_msec"), "save failure notice has own throttle stamp")
+	_check(game_src.contains('hud.toast("Save failed - last checkpoint kept")'), "save failure toasts the player")
+	_check(game_src.contains('hud.add_line("Save failed - your last checkpoint is safe.'), "save failure lands in chat dock log")
+	_check(game_src.contains('push_warning("Bellroot save could not be committed'), "save failure still warns in console")
+	_check(game_src.contains("fail_now_msec - last_save_fail_notice_msec >= 300000"), "save failure notice throttled to 5 minutes")
 	_check(presence.contains("chat_ui.entry.has_focus()"), "presence reads chat entry focus")
 	_check(presence.contains('message in ["/help", "/commands"]'), "/help handled locally")
 	_check(presence.contains("Unknown command"), "unknown slash command answered locally, not broadcast")
