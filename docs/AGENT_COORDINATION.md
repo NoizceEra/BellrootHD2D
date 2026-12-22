@@ -5106,3 +5106,39 @@ selftest 701 PASS/0 failures/0 SCRIPT ERROR. Ledger
 kit 1193->1205, total 1803->1815, smoke 692->694 (incl. #721), avg
 maxima 38591->38444B/762->759 tris. Next: hinterland
 six (willowmere six is Hermes lane per AGENTS.md).
+
+## Story claim 2026-12-22 (ember/story-wave73-opensky51-core25-20261222)
+Wave 73: open-sky fifty-first asks (+3 plains / +2
+windgrass offsets, 450->459, none repeats fiftieth
+door, targets once) + core/keepers twenty-fifth asks
+(Items quests 302->310, chain-gated on each giver's
+twenty-fourth from wave 71), journal/chain 1462->1479.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/journal_waymarks.gd,
+scripts/tests.gd if analogous, chain/journal/prior-wave
+smokes, new wave73 smoke, quality ledger floor.
+Assets/QA/MP/placement untouched; no other story claim
+open. 2.5D unchanged, canon only, no mystery answered.
+Story wave 73 result: open-sky fifty-first 450->459
+(+3 plains / +2 windgrass, none repeats fiftieth
+door, targets once) + core/keepers twenty-fifth
+(Items quests 302->310, chain-gated on each giver's
+twenty-fourth from wave 71), journal/chain
+1462->1471 (queued 1479 corrected: core asks live
+in Items.QUESTS outside the journal ledger, as in
+waves 67/69/71; 17 new asks total).
+Coin ceilings consciously raised in-PR: errand
+issuance +5,391 (open-sky 595-603) -> 421,085 incl.
+start; Items.QUESTS +3,360 -> 82,020. Smoke floor
+ratcheted to actual. Smokes wave73 1184/0, chain
+66679/0 errands=1471 residents=97, journal
+16243/0, regressions wave27/30/33-72 all 0,
+selftest 704 PASS failures 0, 0 SCRIPT ERROR
+(post-rebase onto #721/#722/#723; key gates
+re-verified, quality ratchet holds, smoke 694).
+Next story slice: wave 74 open-sky fifty-second
+(+1 plains wrapping past own door / +3 windgrass,
+459->468) + hinterland twenty-sixth (225->234,
+third visits to eighteenth-ask doors, chain-gated
+on each giver's twenty-fifth from wave 72),
+journal/chain 1471->1489.

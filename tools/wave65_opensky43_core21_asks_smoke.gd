@@ -291,7 +291,7 @@ func _init() -> void:
 			"open-sky forty-third chests-only state: " + str(key))
 
 	# --- Core/keepers twenty-first structural (Items.QUESTS) ---
-	check(Items.QUESTS.size() == 302,
+	check(Items.QUESTS.size() == 310,
 		"Items quests 286 (270 -> 278), got %d" % Items.QUESTS.size())
 	for quest_id in CORE_TWENTY_FIRST:
 		check(Items.QUESTS.has(quest_id), quest_id + " exists")
@@ -331,17 +331,17 @@ func _init() -> void:
 		for quest_id in Items.QUESTS:
 			if str(Items.QUESTS[quest_id].giver) == giver:
 				count += 1
-		check(count == 24, giver + " gives twenty-four asks, got %d" % count)
+		check(count == 25, giver + " gives twenty-five asks, got %d" % count)
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1462,
-		"journal total 1462 (1444 -> 1462), got %d" % totals.total)
+	check(totals.total == 1471,
+		"journal total 1471 (1462 -> 1471), got %d" % totals.total)
 	var os_rows := 0
 	for row in Waymarks.entries({}):
 		if row.family == "open_sky":
 			os_rows += 1
-	check(os_rows == 450, "journal open-sky rows 450, got %d" % os_rows)
+	check(os_rows == 459, "journal open-sky rows 459, got %d" % os_rows)
 
 	check(OpenSky.forty_third_state({}, "no_such_quest") == "",
 		"open-sky forty-third unknown quest empty")
