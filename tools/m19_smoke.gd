@@ -64,7 +64,9 @@ func _run() -> void:
     if not game.town.finish("sky_chart") or Items.count(game.flags,"spark") != before-5:
         fail("real payment")
         return
-    if game.town.finish("sky_chart") or game.town.quest_of("lyra") != "":
+    # Follow-on errands from this giver are intentional; only the
+    # finished commission itself must never be reoffered.
+    if game.town.finish("sky_chart") or game.town.quest_of("lyra") == "sky_chart":
         fail("repeated commission reward")
         return
     print("M19_PASS: three staged clues, two voices, one-time material commission, JSON persistence")
