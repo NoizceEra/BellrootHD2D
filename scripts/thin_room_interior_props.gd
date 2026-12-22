@@ -1,4 +1,16 @@
 extends RefCounted
+## Batch 31 (2026-12-22) extends PLAN3 to the 10-GLB tier
+## five queued by bark cavern join: lapis_hearth teacup
+## shelf + apron rail (hearthkeeper), sage_house shawl
+## frame + scarf carousel (storm-curtain weaver),
+## celestial_harbor lantern rack + bell lantern (skyport),
+## hanging_gardens herbarium baskets + herb rack,
+## convocation feather ledger desk + sky chart easel
+## (Five Orders). South corners (+-4.95,2.7): inner flanks
+## hold the b21/b23/b24 keeper kits, so PLAN3 takes the
+## south gaps those kits left free, clear of PLAN/PLAN2
+## pairs, benches, spots and entry corridor. PLAN3 42
+## rooms, 84 props, no new bytes, joins room surface.
 ## Batch 30 (2026-12-22) extends PLAN3 to the five unclaimed
 ## Cloudgrove art-kit rooms at 4 GLBs (library/palace are
 ## assets b25): forgotten_citadel rope-bridge anchor + sky
@@ -1089,6 +1101,26 @@ const PLAN3 := {
 	"cloudgrove_wind_festival": [
 		["cloudgrove_wave2", "kite_pole", -2.45, -1.9, 0.0, 0.6, Vector3(0.8, 1, 0.5)],
 		["cloudgrove_wave2", "market_awning", 2.45, -1.9, 0.0, 0.55, Vector3(1.5, 1, 0.75)],
+	],
+	"cloudgrove_lapis_hearth": [
+		["lebellia_civic_interiors_b4", "hearth_teacup_shelf", -4.95, 2.7, 0.0, 0.55, Vector3(1.2, 1, 0.75)],
+		["wardrobe", "apron_rail", 4.95, 2.7, 0.0, 0.55, Vector3(1.05, 1, 1.05)],
+	],
+	"cloudgrove_sage_house": [
+		["wardrobe", "shawl_frame", -4.95, 2.7, 0.0, 0.55, Vector3(1.05, 1, 1.05)],
+		["wardrobe", "scarf_carousel", 4.95, 2.7, 0.0, 0.55, Vector3(1.0, 1, 1.0)],
+	],
+	"cloudgrove_celestial_harbor": [
+		["cloudgrove_interiors_b2", "reeve_lantern_rack", -4.95, 2.7, 0.0, 0.5, Vector3(1.25, 1, 0.65)],
+		["cloudgrove_wave2", "bell_lantern", 4.95, 2.7, 0.0, 0.85, Vector3(0.8, 1, 0.45)],
+	],
+	"cloudgrove_hanging_gardens": [
+		["cloudgrove_interiors", "silverwind_herbarium_baskets", -4.95, 2.7, 0.0, 0.5, Vector3(1.2, 1, 0.75)],
+		["chimecross_interiors", "hanging_herb_rack", 4.95, 2.7, 0.0, 0.55, Vector3(1.3, 1, 0.55)],
+	],
+	"cloudgrove_convocation": [
+		["cloudgrove_interiors_b2", "guild_feather_ledger_desk", -4.95, 2.7, 0.0, 0.5, Vector3(1.15, 1, 0.85)],
+		["cloudgrove_interiors_b3", "skyhall_sky_chart_easel", 4.95, 2.7, 0.0, 0.6, Vector3(1.1, 1, 0.85)],
 	],
 }
 
