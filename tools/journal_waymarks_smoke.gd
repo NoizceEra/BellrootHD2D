@@ -1,6 +1,6 @@
 extends SceneTree
 ## Journal waymarks (wave 18): the resident kindness errands
-## (1381 at wave 66; count asserted below)
+## (1390 at wave 67; count asserted below)
 ## across seven neighbour modules become journal-visible. Ledger
 ## is read-only over existing flags.chests/testimonies, states are
 ## each module's own verdicts, malformed saves are safe, and a
@@ -25,7 +25,7 @@ func _initialize() -> void:
 			{"chests": "ring_done_x", "testimonies": 42},
 			{"chests": [42, null, {}], "testimonies": [null]}]:
 		var totals: Dictionary = Waymarks.summary(flags)
-		check(totals.total == 1381, "total errands 1381, got %d" % totals.total)
+		check(totals.total == 1390, "total errands 1390, got %d" % totals.total)
 		check(totals.complete == 0 and totals.seeking == 0 and totals.ready == 0,
 			"empty save: nothing in hand")
 		check(Waymarks.active(flags).is_empty(), "empty save: no active errands")
@@ -34,7 +34,7 @@ func _initialize() -> void:
 	var expected := {
 		"hinterland": 198, "lebellia": 132, "rootside": 147,
 		"lumen_brass": 56, "accord_annex_vault": 72,
-		"open_sky": 396, "ring": 380,
+		"open_sky": 405, "ring": 380,
 	}
 	var families: Array = Waymarks.family_rows({})
 	check(families.size() == expected.size(), "seven families")
