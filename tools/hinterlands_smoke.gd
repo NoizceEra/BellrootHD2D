@@ -70,6 +70,19 @@ func _initialize()->void:
 		for x in range(22,73):check(F.holds(F.CENTRE+Vector3(x,0,z)),"south fen path")
 	check(not F.holds(F.CENTRE+Vector3(27,0,0)),"water between boardwalks")
 	check(not C.walkable(C.CENTRE.x+120,C.CENTRE.z-16),"sky void retained")
+	# Seam lock (QA 2026-12-22): touching Cloudgrove rects are
+	# connections; shape carving must never punch a hole in a
+	# seam cell (Larkglass east edge lost 5 cells to bays).
+	var areas:Array=C.ISLES+C.WILDS
+	for i in C.ISLES.size():
+		var r:Rect2=C.ISLES[i]
+		for x in range(int(r.position.x),int(r.end.x)):
+			for z in range(int(r.position.y),int(r.end.y)):
+				for st in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+					var n:=Vector2(x+st.x+0.5,z+st.y+0.5)
+					for j in areas.size():
+						if j!=i and (areas[j] as Rect2).has_point(n):
+							check(C.walkable(C.CENTRE.x+x,C.CENTRE.z+z),"seam cell walkable")
 	for row in D.HOME_FOES:check((D.HOME[row[3]][1] as Rect2).grow(-1).has_point(Vector2(row[1].x,row[1].z)),"home spawn bounded")
 	for row in D.SKY_FOES:check((D.SKY[row[4]][1] as Rect2).grow(-1).has_point(Vector2(row[1],row[2])),"sky spawn bounded")
 	for row in D.FEN_FOES:check((D.FEN[row[4]][1] as Rect2).grow(-1).has_point(Vector2(row[1],row[2])),"fen spawn bounded")

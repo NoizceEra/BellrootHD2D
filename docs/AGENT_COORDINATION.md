@@ -5244,3 +5244,28 @@ held merged-not-live (anti-leech fix, no % move; Render Dec 18
 build, schemas 012-015 + two-browser still owed). Next MP:
 whisper home-phase parity (needs design call) or live-verify
 post-[deploy].
+
+## QA claim 2026-12-22 (ember/qa-east-island-approach-20261222)
+Known-red from placement #731: hinterlands_smoke 5x "east
+island approach" failures on unmodified main, QA-owned.
+Slice: reproduce, root-cause (cloudgrove_shape carving vs
+Larkglass->east-wilds touching rects), fix at source, lock
+in hinterlands_smoke. Files: scripts/cloudgrove_shape.gd
+and/or tools/hinterlands_smoke.gd, coordination. Assets
+b17 / story wave74 / MP dungeon-locked untouched. 2.5D
+unchanged; no ceiling raised, no assert weakened without
+geometry evidence.
+QA east-island result: root cause was cloudgrove_shape
+bay/corner carving treating the Larkglass east seam
+(x=137, touching east-wilds rect x=138) as exposed coast:
+5 carved cells (137,-10/-8/-7/4/5) punched holes in the
+walkable join. Fix at source: seam cells (neighbour owned
+by a different ISLES/WILDS rect) never carve, both carve
+sites; _zone rail marking unchanged. Hinterlands smoke
+3453/5 -> 3478/0 incl. new general seam lock (25 checks,
+every ISLES cell touching another area rect walkable).
+cloudgrove_expansion PASS, celestial 131/0, cg_tie_free
+22/0, selftest 0 failures/0 SCRIPT ERROR. Known-red
+cleared, no assert weakened, no ceiling raised. Next QA:
+capital_compact profile variant (#725 queue) or Lite
+draws vs 200 (#720 queue).

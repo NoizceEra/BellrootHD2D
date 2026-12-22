@@ -89,6 +89,15 @@ static func build() -> void:
 				if not owner.has(Vector2i(x, z)):
 					owner[Vector2i(x, z)] = -2
 	var isle_count: int = c.ISLES.size()
+	# Touching rects are connections (e.g. Larkglass east edge
+	# against the east wilds): carving a seam cell punches a
+	# hole in the walkable join, so seam cells never carve.
+	var seam := func(cell: Vector2i, i: int) -> bool:
+		for st in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var o: int = owner.get(cell + st, -1)
+			if o >= 0 and o != i:
+				return true
+		return false
 	for i in isle_count:
 		var r: Rect2 = rs[i]
 		var crng := RandomNumberGenerator.new()
@@ -111,7 +120,7 @@ static func build() -> void:
 						for b in c.BRIDGES:
 							if (b as Rect2).grow(0.6).has_point(q):
 								in_bridge = true
-						if not in_bridge and not protected_cell(cell.x, cell.y):
+						if not in_bridge and not protected_cell(cell.x, cell.y) and not seam.call(cell, i):
 							_carved[cell] = true
 	# bays: edge cells wash out where a slow noise dips; deep (up to 4 cells) wherever no scenery stands, never at a bridge mouth.
 	# This is what pulls the islands visibly apart without moving a single building.
@@ -134,7 +143,8 @@ static func build() -> void:
 					if (b as Rect2).grow(3.4).has_point(q):
 						near_bridge = true
 				if not near_bridge:
-					_carved[Vector2i(x, z)] = true
+					if not seam.call(Vector2i(x, z), i):
+						_carved[Vector2i(x, z)] = true
 					_zone[Vector2i(x, z)] = true
 	for i in rs.size():
 		var r: Rect2 = rs[i]
