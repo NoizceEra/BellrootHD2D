@@ -1498,6 +1498,30 @@ const QUESTS := {
 		"ask": "The tie hooks rest soft and even along the row now, and the snow still keeps its own counsel by the frost kettle. Five Rootbark for hook tie rows by the frost kettle, so cold hands find warmth waiting by the cup rail — kind hands are remembered here, and kind hands rest warm."},
 	"cog_lantern_stand_hook_tie_rows": {"giver": "cog", "name": "Hook Tie Rows by the Lantern Stand", "kind": "bring", "target": "spark", "count": 5, "after": ["cog_lantern_stand_row_tie_hooks"], "coins": 620, "xp": 1400, "reward": {"tonic": 3},
 		"ask": "The tie hooks rest soft and even along the row now, and every small tool rests in reach beneath the reading lamp by the lantern stand. Five Drumsparks to warm hook tie rows by the lantern stand, so each tie glows known in the lamplight — kind hands are remembered here, and kind hands rest warm."},
+	# Chapter I core + guardian-road keepers twenty-eighth asks
+	# (wave 79): the Chimecross core (tansy/puddle/barley/
+	# bramble) and the keepers (morel/wick/frost/cog) each give
+	# a twenty-eighth ask after their twenty-seventh, carrying
+	# the hook tie rows one neighbourly step further along.
+	# Existing givers/materials/rewards only; no new quest
+	# fields (no save-format change); no old question settled;
+	# Chorlings free; every ask ends on light/home/warm.
+	"tansy_brazier_stool_tie_hook_rows": {"giver": "tansy", "name": "Tie Hook Rows by the Brazier Stool", "kind": "bring", "target": "bark", "count": 5, "after": ["tansy_brazier_stool_hook_tie_rows"], "coins": 380, "xp": 1100, "reward": {"tonic": 3},
+		"ask": "The hook tie rows rest soft and even along the row now, and the forge light still walks everyone home past the brazier. Five Rootbark for tie hook rows by the brazier stool, so each tie hangs known beside the warm stool — kind hands are remembered here, and kind hands rest warm."},
+	"puddle_cauldron_tie_hook_rows": {"giver": "puddle", "name": "Tie Hook Rows by the Cauldron", "kind": "bring", "target": "feather", "count": 5, "after": ["puddle_cauldron_hook_tie_rows"], "coins": 390, "xp": 1110, "reward": {"potion_blue": 3},
+		"ask": "The hook tie rows rest soft and even along the row now, and the stories still run longer than the ladlefuls by the cauldron. Five Gale Feathers for tie hook rows by the cauldron, so each wrap hangs soft above the warm steam — kind hands are remembered here, and kind hands rest warm."},
+	"barley_gate_bench_tie_hook_rows": {"giver": "barley", "name": "Tie Hook Rows by the Gate Bench", "kind": "bring", "target": "feather", "count": 5, "after": ["barley_gate_bench_hook_tie_rows"], "coins": 420, "xp": 1140, "reward": {"potion_red": 3},
+		"ask": "The hook tie rows rest soft and even along the row now, and resting feet stay dry above the cold ground by the gate bench. Five Gale Feathers for tie hook rows by the gate bench, so each resting place stays known in the lamplight — kind hands are remembered here, and kind hands rest warm."},
+	"bramble_glove_tie_hook_rows": {"giver": "bramble", "name": "Tie Hook Rows by the Glove Rail", "kind": "bring", "target": "bark", "count": 5, "after": ["bramble_glove_hook_tie_rows"], "coins": 420, "xp": 1100, "reward": {"stew": 3},
+		"ask": "The hook tie rows rest soft and even along the row now, and spare tags wait soft and dry along the glove rail, folded once with thanks tucked in the cuff. Five Rootbark for tie hook rows by the glove rail, so no tag drifts when the sorting wind visits — kind hands are remembered here, and kind hands rest warm."},
+	"morel_hearth_shelf_tie_hook_rows": {"giver": "morel", "name": "Tie Hook Rows by the Hearth Shelf", "kind": "bring", "target": "bark", "count": 5, "after": ["morel_hearth_shelf_hook_tie_rows"], "coins": 470, "xp": 1220, "reward": {"tonic": 3},
+		"ask": "The hook tie rows rest soft and even along the row now, and the steeping caps still glow brighter after rain, as they do, by the hearth shelf. Five Rootbark for tie hook rows by the hearth shelf, so each reading keeps its place by the hearth light — kind hands are remembered here, and kind hands rest warm."},
+	"wick_fog_bell_tie_hook_rows": {"giver": "wick", "name": "Tie Hook Rows by the Fog Bell", "kind": "bring", "target": "feather", "count": 5, "after": ["wick_fog_bell_hook_tie_rows"], "coins": 440, "xp": 1280, "reward": {"potion_blue": 3},
+		"ask": "The hook tie rows rest soft and even along the row now, and bell and lamp still agree about the path home. Five Gale Feathers for tie hook rows by the fog bell, so the ties hang soft and even for walkers — kind hands are remembered here, and kind hands rest warm."},
+	"frost_kettle_tie_hook_rows": {"giver": "frost", "name": "Tie Hook Rows by the Frost Kettle", "kind": "bring", "target": "feather", "count": 5, "after": ["frost_kettle_hook_tie_rows"], "coins": 450, "xp": 1360, "reward": {"tonic": 3},
+		"ask": "The hook tie rows rest soft and even along the row now, and the snow still keeps its own counsel by the frost kettle. Five Gale Feathers for tie hook rows by the frost kettle, so cold hands find warmth waiting by the cup rail — kind hands are remembered here, and kind hands rest warm."},
+	"cog_lantern_stand_tie_hook_rows": {"giver": "cog", "name": "Tie Hook Rows by the Lantern Stand", "kind": "bring", "target": "spark", "count": 5, "after": ["cog_lantern_stand_hook_tie_rows"], "coins": 630, "xp": 1430, "reward": {"tonic": 3},
+		"ask": "The hook tie rows rest soft and even along the row now, and every small tool rests in reach beneath the reading lamp by the lantern stand. Five Drumsparks to warm tie hook rows by the lantern stand, so each tie glows known in the lamplight — kind hands are remembered here, and kind hands rest warm."},
 }
 
 ## The board offers these in turn, forever.

@@ -11,6 +11,20 @@ extends SceneTree
 ## 9 crest alias PNGs ship excluded (export_presets.cfg) with no
 ## committed .import; look.gd resolves them to their heavy_* canonicals.
 const SAMPLE := ["cast_body", "cast_robe0", "melee_sword1"]
+# Export-excluded crest aliases: no committed .import, but a local
+# editor import generates untracked mode=0 sidecars on disk -- skip
+# them or every warm worktree false-fails (QA 2026-12-22).
+const ALIAS_NO_IMPORT := [
+	"melee_order_arcanist_crest.png.import",
+	"melee_order_arcanist_crest_d.png.import",
+	"melee_order_knight_crest.png.import",
+	"melee_order_knight_crest_d.png.import",
+	"melee_order_ranger_crest_d.png.import",
+	"melee_order_skywarden_crest.png.import",
+	"melee_order_skywarden_crest_d.png.import",
+	"melee_order_windblade_crest.png.import",
+	"melee_order_windblade_crest_d.png.import",
+]
 
 var checks := 0
 var failures := 0
@@ -28,7 +42,7 @@ func _init() -> void:
 	check(dir != null, "art/layers opens")
 	if dir != null:
 		for file in dir.get_files():
-			if not file.ends_with(".png.import"):
+			if not file.ends_with(".png.import") or file in ALIAS_NO_IMPORT:
 				continue
 			var import_text := FileAccess.get_file_as_string(
 				"res://art/layers/" + file)

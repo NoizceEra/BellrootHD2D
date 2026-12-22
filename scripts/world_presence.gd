@@ -1006,6 +1006,7 @@ func _submit_chat(channel: String, message: String) -> void:
 				pending_duel_expires_at = 0.0
 				if duel_rest == "decline":
 					chat_ui.show_notice("Duel challenge declined — no hard feelings")
+			_refresh_duel_buttons()
 		elif duel_rest == "tap":
 			if duel_opponent_name.is_empty():
 				chat_ui.show_notice("No duel is running — challenge a nearby player with /duel Name")
@@ -1573,6 +1574,25 @@ func _refresh_loot_buttons() -> void:
 func _refresh_ping_button() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_ping_visible(ping_enabled and party_member_count > 1)
+	_refresh_ready_buttons()
+
+## Ready / Not Ready buttons mirror /ready + /notready exactly; the
+## bar only shows while a check is pending on a ready-check server.
+## Routed through the loot/ping refresh chain so leave/kick/clear
+## hide it with no extra call sites.
+func _refresh_ready_buttons(from_name: String = "") -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_ready_visible(ready_check_enabled and not pending_ready_check.is_empty(), from_name)
+	_refresh_duel_buttons()
+
+## Accept / Decline buttons mirror /duel accept + /duel decline
+## exactly; the bar only shows while a challenge is pending on a
+## duel server. Chained off the ready refresh so clear/welcome hide
+## it with no extra call sites; answering also refreshes directly
+## because it consumes the pending challenge.
+func _refresh_duel_buttons(from_name: String = "") -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_duel_visible(duel_enabled and not pending_duel_challenge.is_empty(), from_name)
 
 func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
@@ -1595,6 +1615,8 @@ func _attach_chat() -> void:
 	chat_ui.loot_roll_chosen.connect(func(choice: String): _submit_chat("nearby", "/roll " + choice))
 	chat_ui.emote_chosen.connect(func(emote: String): _submit_chat("nearby", "/" + emote))
 	chat_ui.ping_chosen.connect(func(kind: String): _submit_chat("nearby", "/ping " + kind))
+	chat_ui.ready_chosen.connect(func(ready: bool): _submit_chat("nearby", "/ready" if ready else "/notready"))
+	chat_ui.duel_chosen.connect(func(accepted: bool): _submit_chat("nearby", "/duel accept" if accepted else "/duel decline"))
 	chat_ui.mail_requested.connect(func():
 		if mail_enabled:
 			_send({"type":"mail_list"})
@@ -2506,9 +2528,11 @@ func _receive(data: Dictionary) -> void:
 					parts.append("not ready: " + ", ".join(not_ready_names))
 				if not waiting_names.is_empty():
 					parts.append("waiting on: " + ", ".join(waiting_names))
-				chat_ui.show_notice("Ready check from %s — %s. Answer /ready or /notready." % [str(data.get("name", "the party leader")), "; ".join(parts)])
+				chat_ui.show_notice("Ready check from %s — %s. Tap Ready or Not Ready, or answer /ready or /notready." % [str(data.get("name", "the party leader")), "; ".join(parts)])
+			_refresh_ready_buttons(str(data.get("name", "")))
 		"party_ready_result":
 			pending_ready_check = ""
+			_refresh_ready_buttons()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if bool(data.get("all_ready", false)):
 					chat_ui.show_notice("Ready check: everyone is ready (%d/%d) — go!" % [int(data.get("ready_count", 0)), int(data.get("total", 0))])
@@ -2519,7 +2543,8 @@ func _receive(data: Dictionary) -> void:
 			pending_duel_challenge = str(data.get("challenge_id", ""))
 			pending_duel_expires_at = float(data.get("expires_at", 0.0))
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.show_notice("%s challenges you to a friendly tap-spar (first to %d gentle taps, no harm done). Type /duel accept or /duel decline." % [str(data.get("name", "Adventurer")), int(data.get("target_taps", 3))])
+				chat_ui.show_notice("%s challenges you to a friendly tap-spar (first to %d gentle taps, no harm done). Tap Accept or Decline, or type /duel accept or /duel decline." % [str(data.get("name", "Adventurer")), int(data.get("target_taps", 3))])
+			_refresh_duel_buttons(str(data.get("name", "")))
 		"duel_challenge_sent":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Duel challenge sent to %s — they can accept or decline freely" % str(data.get("name", "Adventurer")))
@@ -2531,11 +2556,13 @@ func _receive(data: Dictionary) -> void:
 		"duel_left":
 			pending_duel_challenge = ""
 			pending_duel_expires_at = 0.0
+			_refresh_duel_buttons()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Duel challenge withdrawn")
 		"duel_started":
 			pending_duel_challenge = ""
 			pending_duel_expires_at = 0.0
+			_refresh_duel_buttons()
 			duel_opponent_name = str(data.get("opponent", "Adventurer"))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Tap-spar with %s begins — first to %d gentle taps. Stay close and /duel tap!" % [duel_opponent_name, int(data.get("target_taps", 3))])

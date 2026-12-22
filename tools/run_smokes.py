@@ -20,6 +20,9 @@ Usage:
   python3 tools/run_smokes.py --list
   python3 tools/run_smokes.py --filter 'underroot_*' --timeout 180
   python3 tools/run_smokes.py --shard 1/4 --json build/qa/smokes-1.json
+  python3 tools/run_smokes.py --batch tools/qa_batches/core_qa.txt
+Batch files (orphan burn-down, #780): one smoke stem per line,
+# comments and blanks ignored; see tools/qa_batches/.
 Godot binary: --godot, else $BELLROOT_GODOT, else $GODOT, else `godot` on PATH.
 Exit code: 0 when nothing FAILed (SKIPs allowed), 1 otherwise, 2 on usage error.
 """
@@ -51,6 +54,18 @@ def discover(patterns):
     return names
 
 
+def load_batch(path):
+    """Smoke stems from a batch manifest, order preserved, deduped."""
+    names = []
+    for line in Path(path).read_text().splitlines():
+        name = line.split("#", 1)[0].strip()
+        if name.endswith(".gd"):
+            name = name[:-3]
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
 def classify(code, text):
     if FAIL_RE.search(text):
         return "FAIL"
@@ -64,6 +79,8 @@ def classify(code, text):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--godot", default=os.environ.get("BELLROOT_GODOT") or os.environ.get("GODOT") or shutil.which("godot"))
+    ap.add_argument("--batch", action="append", default=[], metavar="PATH",
+                    help="run smokes listed in a batch manifest (repeatable)")
     ap.add_argument("--filter", action="append", default=[], metavar="GLOB",
                     help="only smokes matching this glob/substring (repeatable)")
     ap.add_argument("--exclude", action="append", default=[], metavar="GLOB")
@@ -76,6 +93,17 @@ def main():
     args = ap.parse_args()
 
     names = discover(args.filter)
+    if args.batch:
+        wanted = []
+        for batch in args.batch:
+            try:
+                wanted += [n for n in load_batch(batch) if n not in wanted]
+            except OSError as exc:
+                ap.error(f"--batch {batch}: {exc}")
+        missing = [n for n in wanted if n not in names]
+        if missing:
+            ap.error(f"--batch references unknown smokes: {', '.join(missing)}")
+        names = [n for n in wanted if n in names]
     if args.exclude:
         names = [n for n in names if not any(fnmatch.fnmatch(n, pat) or pat in n for pat in args.exclude)]
     if args.shard:

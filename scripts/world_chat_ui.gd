@@ -34,6 +34,20 @@ signal emote_chosen(emote: String)
 ## layer; the toggle only shows in a party on a ping-capable server.
 ## No new packet.
 signal ping_chosen(kind: String)
+## Ready-check answer buttons (wave 83): answering was slash-only
+## (/ready, /notready), so a touch player asked "ready?" could not
+## answer without typing. Event-driven bar, shown only while a check
+## is pending; each tap is exactly one /ready-style command through
+## the world layer, and the bar stays up so flip-answering works.
+## No new packet.
+signal ready_chosen(ready: bool)
+## Duel answer buttons (wave 84): a challenge arrived as chat text
+## only and answering was slash-only (/duel accept|decline) inside a
+## 30s expiry, so a touch player could not answer without typing.
+## Event-driven bar, shown only while a challenge is pending; each
+## tap is exactly one /duel command through the world layer, which
+## consumes the challenge and hides the bar. No new packet.
+signal duel_chosen(accepted: bool)
 
 var root: Control
 var panel: PanelContainer
@@ -68,6 +82,12 @@ var emote_buttons: Array[Button] = []
 var ping_button: Button
 var ping_bar: PanelContainer
 var ping_buttons: Array[Button] = []
+var ready_bar: PanelContainer
+var ready_label: Label
+var ready_buttons: Array[Button] = []
+var duel_bar: PanelContainer
+var duel_label: Label
+var duel_buttons: Array[Button] = []
 # Keep in sync with world_presence EMOTE_COMMANDS + server allowlist;
 # emote_chat_smoke pins the two client lists together.
 const EMOTE_WORDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
@@ -251,6 +271,8 @@ func _ready() -> void:
 	_build_loot_roll_bar()
 	_build_emote_bar()
 	_build_ping_bar()
+	_build_ready_bar()
+	_build_duel_bar()
 
 const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Follow", "follow"], ["Add Friend", "friend"], ["Guild Invite", "guild_invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
 # Same reason vocabulary as /report and the server's chat_report gate.
@@ -477,6 +499,87 @@ func set_ping_visible(on: bool) -> void:
 		ping_button.visible = on
 	if not on and ping_bar != null:
 		ping_bar.visible = false
+
+## Ready / Not Ready bar above the emote/ping slot (wave 83), so it
+## never overlaps the loot bar or an open emote/ping bar and stays
+## reachable while the dock is collapsed on touch. The world layer
+## shows it while a ready check is pending and hides it on the
+## result; picking an answer does not close it (flip-answering is
+## supported server-side until the result lands).
+func _build_ready_bar() -> void:
+	ready_bar = PanelContainer.new()
+	ready_bar.anchor_left = 0.0
+	ready_bar.anchor_right = 0.0
+	ready_bar.anchor_top = 1.0
+	ready_bar.anchor_bottom = 1.0
+	ready_bar.offset_left = DOCK_LEFT
+	ready_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 240.0
+	ready_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
+	ready_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 192.0
+	ready_bar.visible = false
+	root.add_child(ready_bar)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	ready_bar.add_child(row)
+	ready_label = Label.new()
+	ready_label.text = "Ready check?"
+	row.add_child(ready_label)
+	for entry in [["Ready", true], ["Not Ready", false]]:
+		var b := Button.new()
+		b.text = entry[0]
+		b.tooltip_text = "Answer the ready check (same as /%s)" % ("ready" if entry[1] else "notready")
+		b.custom_minimum_size = Vector2(84, 44)
+		b.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
+		var answer: bool = entry[1]
+		b.pressed.connect(func(): ready_chosen.emit(answer))
+		row.add_child(b)
+		ready_buttons.append(b)
+
+func set_ready_visible(on: bool, from_name: String = "") -> void:
+	if ready_bar != null:
+		ready_bar.visible = on
+	if on and ready_label != null and not from_name.is_empty():
+		ready_label.text = "Ready check from %s?" % from_name
+
+## Accept / Decline bar above the ready bar (wave 84), so a duel
+## challenge and a ready check can pend at once without overlap and
+## both stay reachable while the dock is collapsed on touch. The
+## world layer shows it while a challenge is pending; answering
+## consumes the challenge, so the bar hides on either tap.
+func _build_duel_bar() -> void:
+	duel_bar = PanelContainer.new()
+	duel_bar.anchor_left = 0.0
+	duel_bar.anchor_right = 0.0
+	duel_bar.anchor_top = 1.0
+	duel_bar.anchor_bottom = 1.0
+	duel_bar.offset_left = DOCK_LEFT
+	duel_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 288.0
+	duel_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
+	duel_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 240.0
+	duel_bar.visible = false
+	root.add_child(duel_bar)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	duel_bar.add_child(row)
+	duel_label = Label.new()
+	duel_label.text = "Duel challenge?"
+	row.add_child(duel_label)
+	for entry in [["Accept", true], ["Decline", false]]:
+		var b := Button.new()
+		b.text = entry[0]
+		b.tooltip_text = "Answer the duel challenge (same as /duel %s)" % ("accept" if entry[1] else "decline")
+		b.custom_minimum_size = Vector2(84, 44)
+		b.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
+		var answer: bool = entry[1]
+		b.pressed.connect(func(): duel_chosen.emit(answer))
+		row.add_child(b)
+		duel_buttons.append(b)
+
+func set_duel_visible(on: bool, from_name: String = "") -> void:
+	if duel_bar != null:
+		duel_bar.visible = on
+	if on and duel_label != null and not from_name.is_empty():
+		duel_label.text = "%s challenges you to a tap-spar?" % from_name
 
 func show_party_invite(from_name: String) -> void:
 	invite_label.text = "%s invited you to a party." % from_name

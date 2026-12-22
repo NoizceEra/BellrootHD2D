@@ -6,6 +6,7 @@ const {createCombatResources,createTacticCooldowns,COSTS}=require("./world_comba
 const {damageWithLoadout,pulseDrainWithLoadout,loadoutFor}=require("./world_loadout");
 const {createVitals,SUPPORT,REVIVE}=require("./world_combat_vitals");
 const {createEnemyAI}=require("./world_enemy_ai");
+const {filtered}=require("./recipient_filter");
 const POSITION=Object.freeze({x:5,z:4});
 const MAX_HP=180, RESPAWN_MS=25000, STRIKE_RANGE=4.5, COOLDOWN_MS=require("./world_content").content.combat.globalMs;
 const {content}=require("./world_content");
@@ -110,7 +111,12 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
   sendResources(ws,peer);if(target.p!==peer)sendResources(target.socket,target.p);
   revision++;broadcast();
   const packet={type:"encounter_support_event",id,action:ability.id,source_id:peer.id,source_name:peer.name,target_id:target.p.id,target_name:target.p.name,amount,revision};
-  for(const [other,p]of peers)if(audience(other,p))send(other,packet);
+  // Name packets honour recipient mute/block (2026-12-22, chat/title
+  // precedent): drop for a viewer who filtered source or target; the
+  // nameless encounter_state still syncs their fight. Hidden actors are
+  // NOT suppressed here: AOI viewers already see their nameplate via
+  // player_join, matching nearby-chat/title/away delivery.
+  for(const [other,p]of peers)if(audience(other,p)&&!filtered(p,peer)&&!filtered(p,target.p))send(other,packet);
   return true;
  }
  function update(){
@@ -231,7 +237,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
     if(tactic.effect==="narrow"){pulse.radius=Math.max(.5,pulse.radius-tactic.strength);pulse.narrowed=true}
     sendResources(ws,peer);revision++;broadcast();
     const packet={type:"encounter_tactic",id,effect:tactic.effect,ability_name:tactic.name,source_id:peer.id,source_name:peer.name,revision};
-    for(const [other,p]of peers)if(p.tacticsEnabled&&audience(other,p))send(other,packet);
+    for(const [other,p]of peers)if(p.tacticsEnabled&&audience(other,p)&&!filtered(p,peer))send(other,packet);
     return true;
    }
   }else if(support&&!companion)return supportAction(ws,peer,msg);
@@ -258,7 +264,7 @@ function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=nu
     action:skill||tactic||companion?"skill":"strike",slot:skill?slot:null,
     ability_name:companion?companion.name:tactic?tactic.name:skill?skillFor(peer,slot)?.name||"Shared Art":null,
     source_calling:peer.classId};
-  for(const [targetWs,target] of peers)if(audience(targetWs,target))send(targetWs,hit);
+  for(const [targetWs,target] of peers)if(audience(targetWs,target)&&!filtered(target,peer))send(targetWs,hit);
   if(companion)send(ws,{type:"chorling_assist",companion:peer.companion,name:companion.name,effect:companion.effect,cooldown_ms:companion.cooldown});
   if(hp===0&&onDefeat){
    const eligible=new Map(contributors),defeatRevision=revision;

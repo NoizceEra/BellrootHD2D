@@ -4,7 +4,10 @@ Run: python3 -m unittest discover -s tools -p test_run_smokes.py -v
 """
 import unittest
 
-from run_smokes import classify, discover
+import tempfile
+from pathlib import Path
+
+from run_smokes import classify, discover, load_batch
 
 
 class Classify(unittest.TestCase):
@@ -45,3 +48,11 @@ class Discover(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LoadBatch(unittest.TestCase):
+    def test_parses_comments_blanks_gd_suffix_and_dupes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            batch = Path(tmp) / "core.txt"
+            batch.write_text("# header\n\nalpha_smoke\nbeta_smoke.gd  # note\nalpha_smoke\n")
+            self.assertEqual(load_batch(batch), ["alpha_smoke", "beta_smoke"])

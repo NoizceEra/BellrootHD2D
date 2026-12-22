@@ -18,6 +18,8 @@ smoke into CI so the gain is locked in.
 
 Floor history:
   2026-12-22  COVERED_MIN = 58 (seed; 712 total, 654 orphan)
+  2026-12-22  COVERED_MIN = 60 (party_ping #785, ready-check #787);
+              BATCH_MIN = 25 (core_qa batch 1, orphan burn-down)
 
 Usage:
   python3 tools/smoke_matrix_audit.py            # report + gate
@@ -33,7 +35,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-COVERED_MIN = 58
+COVERED_MIN = 60
+# Batch manifests (tools/qa_batches/*.txt) are the lane/nightly
+# orphan burn-down: smokes run as a named batch via
+# run_smokes.py --batch, NOT CI-covered (workflow scope blocked,
+# #780) -- counted separately, never as CI coverage. Raise
+# BATCH_MIN in the PR that adds a batch/family.
+BATCH_MIN = 25
 
 SMOKE_REF_RE = re.compile(r"([a-z0-9_]+_smoke)\.gd")
 RUN_CASE_RE = re.compile(r"^\s*run_case\s+(\S+)\s+(\S+)", re.M)
@@ -86,6 +94,25 @@ def _ps1_refs(root):
     return stems
 
 
+def _batch_refs(root):
+    """{batch filename: [smoke stems]} from tools/qa_batches/*.txt.
+    One stem per line, # comments/blanks ignored, order kept so
+    duplicates are detectable (run_smokes dedupes at run time)."""
+    refs = {}
+    batch_dir = root / "tools" / "qa_batches"
+    if batch_dir.is_dir():
+        for batch in sorted(batch_dir.glob("*.txt")):
+            names = []
+            for line in batch.read_text(errors="replace").splitlines():
+                name = line.split("#", 1)[0].strip()
+                if name.endswith(".gd"):
+                    name = name[:-3]
+                if name:
+                    names.append(name)
+            refs[batch.name] = names
+    return refs
+
+
 def _proof_case_names(root):
     proof = root / ".github" / "workflows" / "proof-run.yml"
     if not proof.is_file():
@@ -94,7 +121,7 @@ def _proof_case_names(root):
         proof.read_text(errors="replace"))]
 
 
-def audit(root=ROOT, covered_min=COVERED_MIN):
+def audit(root=ROOT, covered_min=COVERED_MIN, batch_min=BATCH_MIN):
     smokes = _tracked_smokes(root)
     smoke_set = set(smokes)
     sources = _workflow_refs(root)
@@ -117,8 +144,33 @@ def audit(root=ROOT, covered_min=COVERED_MIN):
     dupes = sorted({c for c in cases if cases.count(c) > 1})
     for dupe in dupes:
         problems.append(f"proof-run.yml duplicate run_case name {dupe!r}")
+    batches = _batch_refs(root)
+    batch_all = [n for names in batches.values() for n in names]
+    for batch, names in sorted(batches.items()):
+        for missing in sorted(set(names) - smoke_set):
+            problems.append(f"qa_batches/{batch} references missing smoke {missing}.gd")
+        for dupe in sorted({n for n in names if names.count(n) > 1}):
+            problems.append(f"qa_batches/{batch} duplicate smoke {dupe}")
+    cross = sorted({n for n in batch_all if batch_all.count(n) > 1})
+    for dupe in cross:
+        if not any(dupe in p and "duplicate" in p for p in problems):
+            problems.append(f"qa_batches duplicate smoke across batches {dupe}")
+    batch_existing = set(batch_all) & smoke_set
+    for name in sorted(batch_existing & covered):
+        problems.append(
+            f"qa_batches smoke {name} is already CI-covered; "
+            "remove it from the batch (no double-counting)")
+    if len(batch_existing) < batch_min:
+        problems.append(
+            f"batch-covered smokes {len(batch_existing)} < floor "
+            f"{batch_min} (a smoke left a qa batch; restore it or "
+            "record the regression in the PR)")
     orphans = sorted(smoke_set - covered)
     return {
+        "batch_covered": len(batch_existing),
+        "batch_min": batch_min,
+        "batches": {k: sorted(set(v)) for k, v in sorted(batches.items())},
+        "unbatched_orphans": sorted(set(orphans) - batch_existing),
         "total_smokes": len(smokes),
         "covered": len(covered_existing),
         "covered_min": covered_min,
@@ -140,11 +192,15 @@ def main(argv=None):
     result = audit()
     for source, refs in result["sources"].items():
         print(f"  {source}: {len(refs)} smokes")
+    for batch, names in result["batches"].items():
+        print(f"  qa_batches/{batch}: {len(names)} smokes")
     print(f"smokes {result['total_smokes']}, CI-covered "
           f"{result['covered']} ({result['coverage_pct']}%, floor "
-          f"{result['covered_min']}), lane-only orphans "
-          f"{result['orphan_count']}, proof-run cases "
-          f"{result['proof_cases']}")
+          f"{result['covered_min']}), batch-covered "
+          f"{result['batch_covered']} (floor {result['batch_min']}, "
+          f"not CI), lane-only orphans {result['orphan_count']} "
+          f"({len(result['unbatched_orphans'])} unbatched), "
+          f"proof-run cases {result['proof_cases']}")
     if args.orphans:
         for name in result["orphans"]:
             print(f"  orphan {name}")

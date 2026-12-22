@@ -6636,3 +6636,128 @@ pixel_ui 17/0, selftest 0 failures.
 Perf/QA 80 held (margin closed, no denominator
 delta). Next QA: smoke-matrix orphan burn-down
 (#780, exit-contract first) / PR-audit automation.
+
+## Placement claim 2026-12-22 (ember/placement-bark-cavern-join-20261222)
+Perf alternate queued in b30 result: bark_cavern_art
+join. Nine bark rooms' code dressing (floor/walls/
+pillars/archive/sanctuary/trader/entrances/cache/
+inlays, 32-36 prims/room, 3 palette materials +
+entrance stone/glow) joins per material like civic
+#773 / ecology #756; colliders, labels, trader host,
+habitat, ecology, thin PLAN3 untouched. Files:
+scripts/bark_cavern_art.gd, new bark cavern join
+smoke + shot, bark_caverns smoke child-count assert
+if join lowers it, ledger floor, coordination.
+Assets b25, QA HUD, story w78, MP untouched.
+2.5D unchanged: same authored dressing, fewer draws.
+Placement result: bark cavern art joined per material
+in all nine rooms (hubs 32->5, archives 36->5, nests
+27->5 meshes/room; earth/stone/light/entrance
+stone/glow), entrance marker 3->2; colliders (4/room),
+labels, trader host, habitat, ecology, thin PLAN3
+untouched; shadow kept on (identical visuals),
+visibility_range_end 58. Repaired bark_caverns smoke
+shadow_cull mock (was 3 fails/13 SCRIPT ERROR on
+main). Smokes bark_cavern_join 184/0, bark_caverns
+121/0, bark_ecology 603/0, thin_room 11556/0,
+selftest 731 PASS/0 failures/0 SCRIPT ERROR, shot
+bark_cavern_join (seedroot/orrery/wickbun labelled).
+Smoke floor 715->716. Inside 83/83 held, Placed 100
+held. Next placement: PLAN3 10-GLB tier (lapis/sage/
+aerie/celestial/convocation/gardens/proving/
+windwright) or GLB record/furniture join.
+## MP claim 2026-12-22 (ember/multiplayer-broadcast-filter-20261222)
+Bell + encounter name broadcasts recipient filter (audit-ranked
+next after #779): world_interactables/world_encounter broadcasts
+naming an actor ignore mute/block/hidden/AOI. Files:
+multiplayer/server/world_interactables.js, world_encounter.js
+(+ shared filter helper if needed) + tests, coordination.
+Wave83 #787 hud/world_presence untouched; story/assets/
+placement/QA untouched. 2.5D unchanged.
+MP result: bell + encounter name broadcasts filtered. Shared
+recipient_filter.js (filtered/nameVisibleTo, world_social now
+imports it): encounter hit/support/tactic drop for a viewer who
+muted/blocked source (support: or target), nameless state still
+syncs, hidden actor still named to AOI viewers (nameplate/nearby
+parity, deliberate); bell participants redacted per viewer
+(mute/block/hidden, self always named, participant_count true
+total + bell UI count fix), bell state/event AOI-gated 28/34
+hysteresis + entry resync, home-phase excluded. Covers living
+mobs + Colossus via shared encounter. Tests: new
+world_broadcast_filter 6; server 558 pass/0 fail/2 skip,
+selftest 731 PASS/0 failures/0 SCRIPT ERROR, m28 bell smoke
+PASS. Multi ~82% held merged-not-live (moderation/AOI parity,
+no % move; Render Dec 18 build, schemas 012-015 + two-browser
+still owed). Audit-ranked next MP: dungeon invite anti-grief
+(open cooldown, decline rest, accept dedupe); guild
+MOTD/event-post announce throttle.
+
+## QA claim 2026-12-22 (ember/qa-orphan-batch-20261222)
+Smoke-matrix orphan burn-down batch 1 (#780/#786 queue,
+exit-contract first): checked-in QA batch manifest +
+run_smokes --batch + audit batch-coverage ratchet
+(separate from CI COVERED_MIN; workflow scope still
+blocked, no fake CI claim). Run batch green, fix reds
+at source. Files: tools/run_smokes.py,
+tools/smoke_matrix_audit.py, tools/qa_batches/,
+unit tests, coordination. Wave83 #787 untouched.
+2.5D unchanged (QA tooling only).
+QA result: orphan burn-down batch 1 landed. tools/qa_batches/
+core_qa.txt (25 core QA/perf orphans, exit-contract first) +
+run_smokes --batch + smoke_matrix_audit batch ratchet
+(BATCH_MIN=25, counted separately from CI; COVERED_MIN
+58->60 actual). Batch found 4 real reds, fixed at source:
+(1) main_startup_load closure 408/369 over ceiling -- 47
+room-kit hooks in interiors.gd preload()->load() lazy
+(closure 362/323, ceilings tightened 385->370/345->331;
+22 placement hook asserts updated, collider labels now
+print want/got in 42 placement smokes); (2) qa_lite
+desktop branch stale vs Dec22 54/36 clamp (updated,
+range histogram printed; desktop 25/0, lite 26/0);
+(3) hero census 85->84 tracked; (4) layers smoke skips
+9 export-excluded crest alias .imports (untracked local
+sidecars false-failed warm worktrees). Batch 25/25 pass
+after fixes (first run 14/16, expanded 23/25), placement
+b22 432/0 + b25 456/0 after warm import, unit 8+8,
+selftest 0 failures/0 SCRIPT ERROR. Orphans 656, batch-
+covered 25, unbatched 631. Next QA: batch 2 family
+(wave/story or placement smokes) / PR-audit automation.
+
+
+## Story claim 2026-12-22 (ember/story-wave79-opensky57-core28-20261222)
+Wave 79: open-sky fifty-seventh asks (+3 plains /
++4 windgrass, 504->513, none repeats fifty-sixth door,
+targets once) + core/keepers twenty-eighth (Items
+quests 326->334, chain-gated on each giver's
+twenty-seventh from wave 77), journal/chain
+1543->1552. Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/journal_waymarks.gd,
+scripts/tests.gd, chain/journal/prior-wave smokes, new
+wave79 smoke, quality ledger floor. 2.5D unchanged,
+canon only, no mystery answered.
+Story wave 79 result: open-sky fifty-seventh 504->513
+(+3 plains / +4 windgrass, none repeats fifty-sixth
+door, targets once) + core/keepers twenty-eighth
+(Items quests 326->334, chain-gated on each giver's
+twenty-seventh from wave 77), journal/chain
+1543->1552 (17 new asks; core asks live in
+Items.QUESTS outside the journal ledger). Coin
+ceilings consciously raised in-PR (chain header):
+errand issuance +5,877 (open-sky 649-657) -> 464,042
+incl. start; Items.QUESTS +3,600 -> 92,580; one-time
+asks, materials consumed, no repeatable faucet.
+Smoke floor ratcheted to actual 717. Smokes wave79
+1238/0, chain 70297/0 errands=1552 residents=97,
+journal 17134/0, regressions wave27/30/33-78 all 0,
+selftest 733 PASS failures 0, 0 SCRIPT ERROR.
+Caveats: prior-wave current-total assertions updated
+legitimately (journal 1543->1552, open-sky rows
+504->513, Items quests 326->334, core givers 27->28
+asks); wave78 again-talk now opens the fifty-seventh.
+No deploy tag.
+Next story slice: wave 80 open-sky fifty-eighth
+(+1 plains wrap / +1 windgrass wrap, 513->522) +
+hinterland twenty-ninth (252->261, third visits to
+twenty-first-ask doors, chain-gated on each giver's
+twenty-eighth from wave 78), journal/chain
+1552->1570.

@@ -106,6 +106,7 @@ func _run() -> void:
 	# the join with a minf guard; labels/sprites belong to
 	# LabelCull/SpriteCull. Census every small non-label/sprite
 	# geometry piece in the built tree.
+	var range_hist := {}
 	var over := 0
 	var unstamped := 0
 	var at_cap := 0
@@ -118,6 +119,7 @@ func _run() -> void:
 		if g.get_aabb().size.length() >= 40.0:
 			continue
 		var r := g.visibility_range_end
+		range_hist[int(round(r))] = int(range_hist.get(int(round(r)), 0)) + 1
 		if Lite.on():
 			if r == 0.0:
 				unstamped += 1
@@ -129,9 +131,13 @@ func _run() -> void:
 				at_cap += 1
 			elif r <= 40.0:
 				tight += 1
-		elif is_equal_approx(r, 58.0):
+		elif r > 54.001:
+			over += 1
+			if first_over.is_empty():
+				first_over = "%s range=%.1f" % [g.name, r]
+		elif is_equal_approx(r, 54.0):
 			at_cap += 1
-		elif is_equal_approx(r, 48.0) or is_equal_approx(r, 56.0) or is_equal_approx(r, 80.0):
+		elif is_equal_approx(r, 48.0):
 			tight += 1
 	if Lite.on():
 		check(over == 0, "lite no small geometry ranged past 46+margin over=%d first=%s" % [over, first_over])
@@ -139,8 +145,12 @@ func _run() -> void:
 		check(at_cap > 0, "lite joined/clamped cells at 46 count=%d" % at_cap)
 		check(tight > 0, "lite tight authored ranges survive (<=40) count=%d" % tight)
 	else:
-		check(at_cap > 0, "desktop joined cells stay 58 count=%d" % at_cap)
-		check(tight > 0, "desktop authored 48/56/80 ranges survive count=%d" % tight)
+		# QA 2026-12-22 desktop clamp: joined/unjoined cap 54,
+		# low cap 36 (main.gd); pre-clamp 58 expectation retired.
+		check(over == 0, "desktop no small geometry ranged past 54 over=%d first=%s" % [over, first_over])
+		check(at_cap > 0, "desktop capped cells at 54 count=%d" % at_cap)
+		check(tight > 0, "desktop authored 48 ranges survive count=%d" % tight)
+	print("QA_LITE_RANGES ", range_hist)
 	print("QA_LITE_ENVIRONMENT_%s: checks=%d failures=%d lite=%s compat=%s" % [
 		"PASS" if failures == 0 else "FAIL", checks, failures, Lite.on(), compat])
 	quit(1 if failures > 0 else 0)
