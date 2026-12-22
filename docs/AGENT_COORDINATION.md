@@ -15,34 +15,34 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #675 (6fcefa54) as of 2026-12-21 16:46 MST retro
+- Main through #688 (42283a66) as of 2026-12-21 18:46 MST retro
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  36/72 (#661), colour 0, smoke files 678 (floor 678=actual,
+  47/94 (#688), colour 0, smoke files 681 (floor 681=actual,
   lanes self-ratcheted), kit 1169 GLBs avg maxima 38921B/769
   tris, total GLBs 1779. Room props joined 578/83 surfaces
   (#654, draws -(props-1) in occupied room).
-  Perf: Lite label/sprite cap 32+4 (#673) roots 243, orchard
-  255, fogwood 233, village 227 Lite draws; village prims
-  still over (Lite 249049 vs 180k, desktop 377623 vs 350k,
-  QA joined-cell diet open). #657 ceilings were pre-rebase
-  actuals — phantom drift, see checklist 21. ren08 900s
+  Perf: village desktop 288 draws/369719 prims (still over
+  350k budget, QA joined-cell diet claim open); Lite village
+  227/245249, orchard 254/63249, roots 242/72805, fogwood
+  233/45319 (#685). Desktop draw ceilings BREACHED at HEAD
+  orchard 366/365, roots 316/312, fogwood 293/289 (#678/#685
+  improved, never raised) = known-red, QA owns. ren08 900s
   timeout + ren10 pre-existing fails (#671) = known-red,
-  QA owns recheck (checklist 23).
+  QA owns recheck (checklist 23), still unrechecked.
   Board (QA denominator #580, basis as-of #596, no row
   re-based since): Overall ~88/120 (mean of 5 rows excl.
   Multi), Assets ~102, Placed 100, Story ~72 provisional
-  (recount owed; wave65 #663 journal 1354->1363), Inside 100,
-  Perf/QA 64. Multi ~80% est merged-not-live as-of #670
-  (server 524/0/2skip; basis #664 sentinel parity + #670
-  offline report; Render Dec 18 build, schemas 012-015 +
-  two-browser owed = known-red, MP owns).
-  Open claims (worktrees, no PR yet): assets b13 landed
-  #675, next smithy/throne; placement b20, story wave66,
-  QA village prim diet, MP player-menu report. 20 open PRs
-  are stale drafts <=#44 (Dec 6-17) — not claims.
+  (recount owed; wave67 #684 journal 1381->1390), Inside 100,
+  Perf/QA 64 (recount owed). Multi ~80% est merged-not-live
+  as-of #670 (server 524/0/2skip; #687 [deploy] was collision
+  export regen only, no % move; Render Dec 18 build, schemas
+  012-015 + two-browser owed = known-red, MP owns).
+  Open claims (branches, no PR yet): assets b14 smithy/throne,
+  story wave68, QA joined-cell diet, MP player-menu report.
+  20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -757,6 +757,25 @@ now a checklist, not advice. Before building any slice:
     godot.lock) — three Godot runs "serialized" against
     different locks. Canonical = /tmp/bellroot-godot.lock;
     grep your command before running.
+25. Geometry slices regenerate derived exports same PR:
+    cg_tie/cg_free join (#683) moved Cloudgrove geometry
+    without regenerating the collision export ->
+    authoritative-server red on main until #687. Any slice
+    joining/moving geometry in an exported region runs the
+    export regen + authoritative check before merge
+    (kin to derived-export rule, lesson 42).
+26. Direct-to-main is counted, not absorbed: two no-PR
+    commits landed this window (a086e997, 11d4a6b2, studio
+    waves 49/50) despite the branch->PR rule — no claim, no
+    audit trail. Ember lanes never; retro reports the count
+    each window so it cannot silently become normal. (Its
+    commit message did name the pre-existing red — keep
+    that part.)
+27. Keep-both coordination merges duplicate fragments:
+    wave66/67 entries carry duplicated lines from conflict
+    resolution; additions-only diff does not catch it.
+    After resolving, grep your claim header (count == 1)
+    and eyeball for duplicated adjacent lines pre-push.
 Godot gates: warm .godot cache, untracked *.import sidecars copied
 from main checkout, AND a headless --import pass in fresh
 worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
@@ -4191,3 +4210,18 @@ spots/entry/camera clear, Inside 83/83. Smoke thin_room
 6804/0, selftest 664/0/0 SCRIPT ERROR. Next placement:
 PLAN2 next grouping (Chimecross store/brewery/mill +
 rootways, or bark nine) alternate perf slice.
+
+## Retro 2026-12-21 18:46 MST (main 42283a66 #688, since #675)
+13 merges/2h (incl. retro #676, 2 direct-to-main no-PR);
+duplicates 0; blocked 0 new; flakes 0 named; red-on-main 1
+(authoritative-server collision export #683->#687, cleared);
+smoke floor 678->681 (=actual, lane-ratcheted); kit 1169
+avg maxima 38921B/769 held, total 1779; PLAN2 36/72->47/94;
+journal 1363->1390; village prims 369719 (over 350k);
+desktop draw ceilings breached orchard/roots/fogwood =
+known-red QA (snapshot); Multi ~80 held basis #670.
+Checklist 25-27 added: same-PR collision-export regen,
+direct-to-main counted each retro, coordination duplicate-
+fragment check. Board held Overall ~88 basis #596.
+Next: Perf/QA or Story recount (one per retro, both owed);
+MP live-verify/schemas 012-015/two-browser; ren08/ren10.
