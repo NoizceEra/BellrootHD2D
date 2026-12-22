@@ -199,8 +199,12 @@ func _init() -> void:
 	# World-stream patches (draw ratchet 2026-12-19): flora/grove
 	# MultiMesh patches load at 58 m centre distance, unload at 82 m,
 	# and desktop had no range cull — loaded patches drew (groves into
-	# every shadow split) until 82 m. They now cull at 58 m + spread,
-	# margin 6, instance world positions and shadow mode unchanged.
+	# every shadow split) until 82 m. QA 2026-12-21 village prim diet:
+	# desktop patches stamp an exact local custom_aabb (unstamped
+	# MultiMeshes frustum-cull as a point at the patch origin) and
+	# cull at a plain 58 m from the AABB near edge (58+spread was
+	# emulating that from the origin), margin 6, positions and
+	# shadow mode unchanged.
 	var stream_host := Node3D.new()
 	get_root().add_child(stream_host)
 	var stream = WorldStream.new()
@@ -220,9 +224,13 @@ func _init() -> void:
 	for node in patches:
 		var patch := node as MultiMeshInstance3D
 		if patch.position == Vector3.ZERO:
-			check(patch.visibility_range_end == 68.0,
-				"grove patch culls at 68 (58+10 spread), got %s" % patch.visibility_range_end)
+			check(patch.visibility_range_end == 58.0,
+				"grove patch culls at 58 (AABB near edge), got %s" % patch.visibility_range_end)
 			check(patch.visibility_range_end_margin == 6.0, "grove patch fade margin 6")
+			check(patch.custom_aabb.size.x > 15.0 and patch.custom_aabb.size.z > 7.0,
+				"grove patch custom_aabb covers instances, got %s" % patch.custom_aabb)
+			check(patch.custom_aabb.position.x <= -6.0 and patch.custom_aabb.end.x >= 10.0,
+				"grove patch custom_aabb spans -6..10 x, got %s" % patch.custom_aabb)
 			check(patch.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"grove patch keeps shadow-casting (no visual change up close)")
 			check(patch.multimesh.instance_count == 2, "grove patch instance count preserved")
@@ -230,9 +238,11 @@ func _init() -> void:
 			# recentres transforms on the patch centre; untouched here).
 			# No buffer readback assert: headless dummy RS returns identity.
 		else:
-			check(patch.visibility_range_end == 61.0,
-				"flora patch culls at 61 (58+3 spread), got %s" % patch.visibility_range_end)
+			check(patch.visibility_range_end == 58.0,
+				"flora patch culls at 58 (AABB near edge), got %s" % patch.visibility_range_end)
 			check(patch.visibility_range_end_margin == 6.0, "flora patch fade margin 6")
+			check(patch.custom_aabb.size.length() > 0.0,
+				"flora patch custom_aabb volumetric, got %s" % patch.custom_aabb)
 			check(patch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"flora patch keeps shadow-off")
 

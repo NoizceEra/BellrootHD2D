@@ -86,7 +86,34 @@ func _make(index: int) -> void:
 		# village-shadow round 3, was 52). Margin is hysteresis,
 		# not fade; end-margin is effective range; pop-in 38-spread.
 	else:
-		node.visibility_range_end=58.0+spread
+		# QA 2026-12-21 village prim diet: stamp the exact local AABB
+		# (relative instance transforms x mesh AABB, CPU-side in
+		# records). An unstamped MultiMesh has an empty AABB: the
+		# renderer frustum-culls it as a point at the patch origin
+		# (edge instances pop in/out with the origin, not the patch)
+		# and the draw census cannot attribute its prims (headless RS
+		# keeps no instance buffer). Range compensation: visibility
+		# range is judged from the AABB near edge, which is what
+		# 58+spread was emulating from the origin, so the end becomes
+		# a plain 58 (tight AABB without compensation cost roots
+		# +2636 prims, QA Lite draw-drift). Paired --shot A/B at
+		# village/orchard/roots/fogwood: draws/prims identical.
+		# Desktop only: Lite's 42-spread already compensates origin
+		# distance and would double-compensate.
+		var mesh_aabb: AABB=mm.mesh.get_aabb()
+		var local_aabb:=AABB()
+		var first_aabb:=true
+		for t in r.transforms:
+			var rel: Transform3D=t
+			rel.origin-=Vector3(r.center)
+			var inst_aabb: AABB=rel*mesh_aabb
+			if first_aabb:
+				local_aabb=inst_aabb
+				first_aabb=false
+			else:
+				local_aabb=local_aabb.merge(inst_aabb)
+		node.custom_aabb=local_aabb
+		node.visibility_range_end=58.0
 		node.visibility_range_end_margin=6.0
 	parent.add_child(node)
 	if r.shadows and "shadow_cull" in parent:  # smoke mocks lack it (QA 2026-12-21)

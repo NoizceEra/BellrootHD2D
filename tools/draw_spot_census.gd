@@ -61,6 +61,16 @@ func _aabb_in_frustum(frustum: Array[Plane], aabb: AABB) -> bool:
 			return false
 	return true
 
+## Effective local AABB (QA 2026-12-21): MultiMeshInstance3D.get_aabb()
+## ignores custom_aabb (probe-verified headless: stamped AABB reads
+## back empty), so a build-site-stamped patch still point-tested at
+## its origin here. Prefer a volumetric custom_aabb; that is also
+## what the renderer frustum-culls against.
+func _local_aabb(gi: GeometryInstance3D) -> AABB:
+	if gi.custom_aabb.size.length() > 0.0:
+		return gi.custom_aabb
+	return gi.get_aabb()
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var spot := Vector3(20, 0, 1.5)
@@ -102,6 +112,10 @@ func _run() -> void:
 	var frustum_prims := 0
 	var by_family_far := {}
 	var by_family_shadow := {}
+	var by_family_shadow_prims := {}
+	var top_casters: Array = []
+	var empty_aabb_mm := 0
+	var empty_aabb_prims := 0
 	var by_band := {}
 	var top_surfaces: Array = []
 	var total := 0
@@ -173,6 +187,14 @@ func _run() -> void:
 				sh_fam += ":" + gi_mesh.get_class()
 			sh_fam += " [" + gi.get_class() + "]"
 			by_family_shadow[sh_fam] = int(by_family_shadow.get(sh_fam, 0)) + surf
+			# Shadow prim attribution (QA 2026-12-21): runtime prims run
+			# ~117k over census frustum prims at village; surface counts
+			# cannot size that delta. Caster prims x PSSM splits + lamp
+			# redraws is the missing term, so attribute prims too.
+			by_family_shadow_prims[sh_fam] = int(by_family_shadow_prims.get(sh_fam, 0)) + prims
+			if prims > 0:
+				var caabb := gi.global_transform * _local_aabb(gi)
+				top_casters.append([prims, sh_fam, caabb.get_center(), caabb.size, dist])
 		if dist > 82.0:
 			# Unculled far geometry: GPU frustum-culls most of it, but it
 			# still costs CPU culling + shadow-pass tests every frame.
@@ -181,7 +203,7 @@ func _run() -> void:
 			# plane (must stay) from a 1 m prop piece (should cull).
 			var far_fam := _family(gi, world) + " [" + gi.get_class() + "]"
 			if gi_mesh != null:
-				var diag := (gi.global_transform * gi.get_aabb()).size.length()
+				var diag := (gi.global_transform * _local_aabb(gi)).size.length()
 				var bucket := "<2m" if diag < 2.0 else ("2-14m" if diag < 14.0 else ">14m")
 				far_fam += ":" + gi_mesh.get_class() + " " + bucket
 				# Why StaticBatch left it: direct world child vs unnamed
@@ -197,11 +219,20 @@ func _run() -> void:
 				if gi.get_child_count() > 0:
 					far_fam += " kids"
 			by_family_far[far_fam] = int(by_family_far.get(far_fam, 0)) + surf
-		if cam != null and _aabb_in_frustum(frustum, gi.global_transform * gi.get_aabb()):
+		if cam != null and _aabb_in_frustum(frustum, gi.global_transform * _local_aabb(gi)):
 			in_frustum += 1
 			frustum_surfaces += surf
 			if gi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				shadow_casters += surf
+			# Empty-AABB MultiMesh (QA 2026-12-21): headless RS keeps no
+			# instance buffer (get_instance_transform = identity), so an
+			# unstamped patch tests as a point at its origin here while
+			# the renderer frustum-culls it as that same point. Flag the
+			# population so prim attribution knows its error term; the
+			# fix is stamping custom_aabb at the build site.
+			if gi is MultiMeshInstance3D and _local_aabb(gi).size.length() == 0.0:
+				empty_aabb_mm += 1
+				empty_aabb_prims += prims
 			var fam := _family(gi, world) + " [" + gi.get_class() + "]"
 			by_family[fam] = int(by_family.get(fam, 0)) + surf
 			by_family_prims[fam] = int(by_family_prims.get(fam, 0)) + prims
@@ -209,7 +240,7 @@ func _run() -> void:
 			# Top individual surfaces (QA 2026-12-21): family totals hide
 			# which joined cell / patch carries the prims; AABB centre+size
 			# locates it on the map so the source geometry can be fixed.
-			var waabb := gi.global_transform * gi.get_aabb()
+			var waabb := gi.global_transform * _local_aabb(gi)
 			top_surfaces.append([prims, fam, waabb.get_center(), waabb.size,
 				gi.visibility_range_end, gi.cast_shadow, instances, surf,
 				gi_mesh.resource_path if gi_mesh != null else "", str(gi.name)])
@@ -242,7 +273,14 @@ func _run() -> void:
 	print("omni lights visible=", lights, " far>58m=", lights_far, " shadow_enabled=", lights_shadow, " distance_fade=", lights_faded)
 	print("shadow casters <50m surfaces=", sh_total)
 	for f in sh.slice(0, 15):
-		print("  shadow family ", f, " surfaces=", by_family_shadow[f])
+		print("  shadow family ", f, " surfaces=", by_family_shadow[f],
+			" prims_est=", by_family_shadow_prims.get(f, 0))
+	top_casters.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	for t in top_casters.slice(0, 15):
+		print("  top caster prims=", t[0], " ", t[1], " centre=", t[2],
+			" size=", t[3], " dist=", snappedf(float(t[4]), 0.1))
+	print("empty-AABB MultiMesh in frustum=", empty_aabb_mm,
+		" prims_est=", empty_aabb_prims, " (point-test at origin; stamp custom_aabb at build site)")
 	var far := by_family_far.keys()
 	far.sort_custom(func(a: String, b: String) -> bool: return int(by_family_far[a]) > int(by_family_far[b]))
 	for f in far.slice(0, 15):

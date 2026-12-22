@@ -200,6 +200,8 @@ func ring(at: Vector3, radius: float, c: Color, t := 0.45) -> void:
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.85
 	torus.outer_radius = 1.0
+	torus.rings = 24
+	torus.ring_segments = 6
 	var r := _mi(torus, at + Vector3(0, 0.12, 0), glow(c, 3.0))
 	if reduced():
 		r.scale=Vector3(radius,.3,radius)
@@ -215,6 +217,7 @@ func marker(at: Vector3, radius: float, c: Color, t: float) -> void:
 	disc.top_radius = radius
 	disc.bottom_radius = radius
 	disc.height = 0.03
+	disc.radial_segments = 24
 	_expire(_mi(disc, at + Vector3(0, 0.08, 0), glow(c, 1.0, 0.35)), t)
 
 func zap(a: Vector3, b: Vector3, c: Color) -> void:
@@ -326,6 +329,8 @@ func cast(caster: Node3D, a: Dictionary, foe: Node3D, strength := 1.0) -> void:
 				var s := SphereMesh.new()
 				s.radius = 0.17
 				s.height = 0.34
+				s.radial_segments = 12
+				s.rings = 6
 				orb = _mi(s, from, glow(c, 4.0))
 				if not Lite.on() and not reduced():
 					var light := OmniLight3D.new()
@@ -639,6 +644,8 @@ func deep_attack(src:Node,at:Vector3,spec:Dictionary)->void:
 		var shape:=TorusMesh.new()
 		shape.inner_radius=spec.inner
 		shape.outer_radius=spec.radius
+		shape.rings=24
+		shape.ring_segments=6
 		var m:=_mi(shape,origin+Vector3.UP*.10,glow(Color("#f1a44b"),1.0,.45))
 		m.scale.y=.025
 		_expire(m,spec.delay)

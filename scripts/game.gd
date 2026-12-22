@@ -158,11 +158,18 @@ func setup(w: Node3D, p: Node3D) -> void:
 	combat.game = self
 	combat.process_mode = Node.PROCESS_MODE_PAUSABLE
 	world.add_child(combat)
+	# QA 2026-12-21 prim diet: default TorusMesh is 64x32 = 4096
+	# prims for a 1 m ground ring, shadow-casting into both PSSM
+	# splits. 24x6 = 288 prims, glow ring casts no shadow (target
+	# ring precedent), silhouette identical at authored camera.
 	var mark := TorusMesh.new()
 	mark.inner_radius = 0.42
 	mark.outer_radius = 0.52
+	mark.rings = 24
+	mark.ring_segments = 6
 	var mi := MeshInstance3D.new()
 	mi.mesh = mark
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.material_override = combat.glow(Color.WHITE, 1.4)
 	mi.scale.y = 0.2
 	mi.position.y = 0.06
@@ -173,6 +180,8 @@ func setup(w: Node3D, p: Node3D) -> void:
 	var tring := TorusMesh.new()
 	tring.inner_radius = 0.5
 	tring.outer_radius = 0.62
+	tring.rings = 24
+	tring.ring_segments = 6
 	target_ring = MeshInstance3D.new()
 	target_ring.mesh = tring
 	target_ring.material_override = combat.glow(Color("ffd84a"), 1.4)
@@ -3708,6 +3717,7 @@ func _heritage_marker(id: String) -> Node3D:
 	base.top_radius = 0.55
 	base.bottom_radius = 0.7
 	base.height = 0.35
+	base.radial_segments = 16
 	plinth.mesh = base
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = Color("67665f")
@@ -3766,6 +3776,7 @@ func _heritage_marker(id: String) -> Node3D:
 			bed.top_radius = 0.38
 			bed.bottom_radius = 0.5
 			bed.height = 0.28
+			bed.radial_segments = 12
 			ornament.mesh = bed
 			group.position = Vector3(-1.45, 0.21, -0.5)
 		elif phase == 1:
@@ -3773,6 +3784,7 @@ func _heritage_marker(id: String) -> Node3D:
 			stand.top_radius = 0.09
 			stand.bottom_radius = 0.17
 			stand.height = 1.25
+			stand.radial_segments = 12
 			ornament.mesh = stand
 			group.position = Vector3(1.45, 0.65, -0.55)
 		else:
@@ -4024,7 +4036,10 @@ func _sky_secret_marker(id: String) -> Node3D:
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.32
 	mesh.height = 0.64
+	mesh.radial_segments = 12
+	mesh.rings = 6
 	bulb.mesh = mesh
+	bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bulb.position.y = 0.6
 	bulb.material_override = combat.glow(Color("9ce9e0"), 0.8)
 	node.add_child(bulb)
@@ -4032,7 +4047,10 @@ func _sky_secret_marker(id: String) -> Node3D:
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.4
 	torus.outer_radius = 0.54
+	torus.rings = 24
+	torus.ring_segments = 6
 	rim.mesh = torus
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rim.position.y = 0.15
 	rim.material_override = combat.glow(Color("ffe5a2"), 0.7)
 	node.add_child(rim)
@@ -4077,15 +4095,22 @@ func _story_marker(position: Vector3, color: Color, symbol: String) -> Node3D:
 	cylinder.top_radius = 0.3
 	cylinder.bottom_radius = 0.43
 	cylinder.height = 0.32
+	cylinder.radial_segments = 12
 	pedestal.mesh = cylinder
 	pedestal.position.y = 0.15
 	pedestal.material_override = combat.glow(color.darkened(0.35), 0.35)
 	node.add_child(pedestal)
 	var lamp := MeshInstance3D.new()
+	# Default SphereMesh is 64x32 = 4224 prims for a 0.5 m lamp,
+	# shadow-casting (census top caster at village). 12x6 glow
+	# lamp, no shadow: identical read, ~4k prims/marker saved.
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.25
 	sphere.height = 0.5
+	sphere.radial_segments = 12
+	sphere.rings = 6
 	lamp.mesh = sphere
+	lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lamp.position.y = 0.52
 	lamp.material_override = combat.glow(color, 0.75)
 	node.add_child(lamp)
