@@ -60,6 +60,10 @@ var party_frames: Array = []
 var roster_panel: PanelContainer
 var roster_rows: Array = []
 var ready_check_btn: Button
+var loot_rule_box: VBoxContainer
+var loot_rule_label: Label
+var loot_rule_btns: Array = []
+var loot_next_btn: Button
 var quest_title: Label
 var quest_text: Label
 var zone_label: Label
@@ -667,6 +671,39 @@ func _build_frames() -> void:
 	ready_check_btn.visible = false
 	ready_check_btn.pressed.connect(_on_ready_check_pressed)
 	rv.add_child(ready_check_btn)
+	# Wave 88: setting the loot sharing rule was leader slash-only
+	# (/loot free|round|needgreed, /loot next) even though rolling
+	# got buttons in Wave 75. Leader controls live in this panel
+	# beside Ready Check; shown only to the leader (refreshed with
+	# the roster rows), current rule labelled and its button off.
+	loot_rule_box = VBoxContainer.new()
+	loot_rule_box.add_theme_constant_override("separation", 1)
+	loot_rule_label = _label(loot_rule_box, "Loot sharing: Free-for-all", 12, GOLD)
+	var loot_row := HBoxContainer.new()
+	loot_row.add_theme_constant_override("separation", 2)
+	loot_rule_box.add_child(loot_row)
+	for entry in [["Free", "free"], ["Round", "round"], ["Need-Greed", "needgreed"]]:
+		var loot_btn := Button.new()
+		loot_btn.text = entry[0]
+		loot_btn.tooltip_text = "Set party loot sharing (same as /loot %s)" % entry[1]
+		loot_btn.focus_mode = Control.FOCUS_NONE
+		loot_btn.custom_minimum_size = Vector2(0, 34)
+		loot_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		loot_btn.add_theme_font_size_override("font_size", 12)
+		loot_btn.set_meta("loot_choice", entry[1])
+		loot_btn.pressed.connect(_on_loot_rule_pressed.bind(entry[1]))
+		loot_row.add_child(loot_btn)
+		loot_rule_btns.append(loot_btn)
+	loot_next_btn = Button.new()
+	loot_next_btn.text = "Next Pick"
+	loot_next_btn.tooltip_text = "Pass the round-robin pick (same as /loot next)"
+	loot_next_btn.focus_mode = Control.FOCUS_NONE
+	loot_next_btn.custom_minimum_size = Vector2(0, 34)
+	loot_next_btn.add_theme_font_size_override("font_size", 12)
+	loot_next_btn.pressed.connect(_on_loot_rule_pressed.bind("next"))
+	loot_rule_box.add_child(loot_next_btn)
+	loot_rule_box.visible = false
+	rv.add_child(loot_rule_box)
 	# Wave 85: leaving was slash-only (/leave), so a touch player
 	# could not leave a party without typing. The button rides the
 	# roster panel, so it shows exactly while the party list does.
@@ -702,6 +739,14 @@ func _on_ready_check_pressed() -> void:
 	var presence: Variant = game.get("shared_presence")
 	if is_instance_valid(presence) and presence.has_method("start_ready_check"):
 		presence.start_ready_check()
+
+## Wave 88: loot rule tap takes the exact /loot slash path in the
+## world layer; the server re-checks leadership and announces the
+## new rule to the party.
+func _on_loot_rule_pressed(choice: String) -> void:
+	var presence: Variant = game.get("shared_presence")
+	if is_instance_valid(presence) and presence.has_method("set_loot_rule"):
+		presence.set_loot_rule(choice)
 
 ## Wave 85: Leave Party tap sends the same packet as /leave; the
 ## server's party_left notice confirms and the roster panel hides.
@@ -1086,7 +1131,7 @@ func _build_overlays() -> void:
 	var help_row := HBoxContainer.new()
 	help_row.add_theme_constant_override("separation", 28)
 	help_panel.add_child(help_row)
-	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, duel, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who, /emotes (or the Emote button beside Chat), /away note, /back — type /help in chat for every command\nParty    Leave Party button under the party list (or /leave); leader clicks a member to Kick or Make Leader (or /kick Name, /promote Name); leader taps Ready Check under the party list (or /readycheck; tap Ready / Not Ready when asked), /ping help (or the Ping button beside Chat)\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, duel, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who, /emotes (or the Emote button beside Chat), /away note, /back — type /help in chat for every command\nParty    Leave Party button under the party list (or /leave); leader clicks a member to Kick or Make Leader (or /kick Name, /promote Name); leader taps Ready Check under the party list (or /readycheck; tap Ready / Not Ready when asked), leader sets Loot sharing Free / Round / Need-Greed under the party list (or /loot round; Next Pick passes a round-robin pick), /ping help (or the Ping button beside Chat)\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
 	help_pad.visible = false
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
@@ -2178,6 +2223,15 @@ func refresh(delta: float) -> void:
 	# Wave 86: only the leader can start a ready check, and only
 	# when the server speaks ready_check_v1.
 	ready_check_btn.visible = roster_panel.visible and is_instance_valid(presence) and str(presence.get("peer_id")) != "" and str(presence.get("peer_id")) == str(presence.get("party_leader_id")) and bool(presence.get("ready_check_enabled"))
+	# Wave 88: loot sharing controls, leader only, loot server only.
+	var loot_leader: bool = roster_panel.visible and is_instance_valid(presence) and str(presence.get("peer_id")) != "" and str(presence.get("peer_id")) == str(presence.get("party_leader_id")) and bool(presence.get("loot_enabled"))
+	loot_rule_box.visible = loot_leader
+	if loot_leader:
+		var rule := str(presence.get("party_loot_rule"))
+		loot_rule_label.text = "Loot sharing: " + str({"free_for_all": "Free-for-all", "round_robin": "Round-robin", "need_greed": "Need-Greed"}.get(rule, rule))
+		for loot_btn in loot_rule_btns:
+			loot_btn.disabled = str(loot_btn.get_meta("loot_choice")) == str({"free_for_all": "free", "round_robin": "round", "need_greed": "needgreed"}.get(rule, ""))
+		loot_next_btn.visible = rule == "round_robin"
 	for i in roster_rows.size():
 		var row_btn: Button = roster_rows[i]
 		if rows.size() > roster_rows.size() and i == roster_rows.size() - 1:
