@@ -4762,3 +4762,34 @@ Next story slice: wave 73 open-sky fifty-first
 twenty-fifth (Items quests 302->310, chain-gated on
 each giver's twenty-fourth from wave 71),
 journal/chain 1462->1479.
+
+## QA claim 2026-12-21 (ember/qa-lite-prim-diet-20261221)
+Lite prim ceilings breached at HEAD (queued by #708,
+never raise): orchard Lite 69185 vs 63249, roots Lite
+78553 vs 72805. Profile Lite orchard/roots at HEAD
+277ed343 (census + paired --shot --lite), cut prims at
+source in Lite path only, tighten ceilings to actuals.
+Files: scenery/static_batch/world_stream/main _lite_clamp
+as profile dictates, tools/draw_* smokes, ledger,
+coordination. Wave59 #710 (enemy/frame_cost) untouched.
+2.5D unchanged.
+QA result: Lite prim ceilings CLEARED, never raised.
+Root cause: #692 prim-heavy half-split shrinks subcell
+join_spread, so _lite_clamp 42-spread cap lets far
+subcells draw past the whole cell's range (+5.9k/+5.7k
+= the breach). Lite skips the split in
+join_kit_landmarks (desktop keeps it, frustum-exact);
+flora Lite keep 35% -> 30% (both flora paths) for the
+remaining ~300. Paired Lite --shot basis c816fefd,
+re-verified identical on 9660e6b7: orchard 265/69521
+-> 264/62137 (ceil 63249 -> 62137), roots 250/78773
+-> 249/71118 (72805 -> 71118), fogwood 237/45407 ->
+237/44496 (45319 -> 44496), village 227/160049
+unchanged. Backdrop intact in shots; 2.5D unchanged.
+Lite DRAW ceilings still breached 264/254, 249/242,
+237/233 (nameplate-era drift, +9/+6/+4 since lite-draw
+drift entry) = known-red, QA owns next slice.
+Smokes draw_call_cull 495/0 (Lite no-split lock),
+qa_lite 24/0 + 26/0 lite, census/ratchet hold.
+Perf/QA 80 held (prim known-red cleared, draw
+known-red remains). Next QA: Lite draw diet.
