@@ -3959,3 +3959,43 @@ ledger written after b12 #668, final 1157; b13 #675 ->1169).
 Next: Perf/QA recount (Lite caps since basis) or Story
 recount (1363); MP live-verify/schemas 012-015/two-browser
 owed; ren08/ren10 recheck (QA).
+
+## QA claim 2026-12-21 (ember/qa-village-prim-diet-20261221)
+Queued by QA Lite draw-drift #673 result: desktop joined-cell
+prim diet (village 377623 vs 350k budget) or census frustum
+model fix (empty-AABB MultiMesh overcounted). Profile first,
+paired --shot A/B at village (+orchard/roots/fogwood guard
+spots), cut invisible prims without draw-ceiling breach,
+tighten ceilings to actual, never raise. Files: static_batch/
+scenery/world_stream as profile dictates, draw/qa smokes,
+ledger if ceilings move, coordination. Assets b13/story w66/
+placement b20/MP player-menu claims untouched. 2.5D unchanged.
+QA result: village prim diet landed via marker prim bombs, not
+joined cells. Census gained shadow-caster prim attribution +
+empty-AABB MultiMesh flag + custom_aabb-aware frustum test
+(get_aabb ignores custom_aabb, probe-verified; headless RS keeps
+no instance buffer). Top casters were default-segment
+primitives: player ground ring TorusMesh 64x32=4096 prims
+shadow-on, story-marker lamp SphereMesh 64x32=4224 shadow-on.
+Diet: rings 24x6, spheres 12x6, cylinders 12-16 seg, glow
+markers shadow-off (game.gd player/target rings, story/sky
+markers, heritage cylinders; combat ring/marker/orb transient).
+world_stream desktop patches stamp exact local custom_aabb +
+range 58 from AABB near edge (58+spread emulated that from
+origin; paired A/B identical draws/prims all 4 spots, census
+empty-AABB 30 patches/90092 prims -> VillageTufts only
+20800). Runtime --shot desktop: village 288/377621 ->
+288/369719 (-7902), orchard 367/250871 -> 366/242967,
+roots 318/281234 -> 316/263802, fogwood 295/122840 ->
+293/106032; screenshot mean-abs-diff 0.79-1.96 (animation
+noise), 2.5D unchanged. Prim ceilings tightened to actuals
+(village 369719, orchard 242967, roots 263802, fogwood
+106032). Draw ceilings orchard/roots/fogwood were already
+breached at HEAD de4c6451 by waves since #673 (367/318/295 vs
+365/312/289); this slice improved all three, ceilings not
+raised. Smokes draw_call_cull 456/0, opt_visibility 1392/0,
+qa_lite_environment 13/0 + 15/0 Lite (new prim-bomb lock: no
+torus/sphere >1024 prims in built tree). Next QA: VillageTufts
+z-band split + custom_aabb (20800 prims, last empty-AABB;
+draw headroom village 288/289) or joined-cell member diet
+(village still 369719 vs 350k budget).

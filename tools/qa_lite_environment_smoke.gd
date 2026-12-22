@@ -58,6 +58,29 @@ func _run() -> void:
 			var idx: Variant = arrays[Mesh.ARRAY_INDEX]
 			blade_prims += (idx.size() / 3) if idx != null and idx.size() > 0 else 0
 		check(blade_prims == 8, "tuft blade prims/instance == 8 got %d" % blade_prims)
+	# Marker prim diet lock (QA 2026-12-21): default TorusMesh/
+	# SphereMesh are 64x32 (~4.1k prims) — the player ground ring
+	# and story-marker lamps were census top casters at village.
+	# Every torus/sphere primitive in the built tree must carry an
+	# explicit segment diet (<=1024 prims) or be a named exception.
+	var prim_bombs := 0
+	var bomb_worst := 0
+	var stack: Array = [main]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		for child in node.get_children():
+			stack.append(child)
+		if node is MeshInstance3D and (node as MeshInstance3D).mesh is PrimitiveMesh:
+			var pm := (node as MeshInstance3D).mesh as PrimitiveMesh
+			if pm is TorusMesh or pm is SphereMesh:
+				var arrays := pm.get_mesh_arrays()
+				var idx: Variant = arrays[Mesh.ARRAY_INDEX]
+				var prims: int = idx.size() / 3 if idx != null else 0
+				if prims > 1024:
+					prim_bombs += 1
+					bomb_worst = maxi(bomb_worst, prims)
+	check(prim_bombs == 0,
+		"no default-segment torus/sphere prim bombs, got %d worst %d" % [prim_bombs, bomb_worst])
 	# Lite sweep lock (QA 2026-12-21): the flat 52.0 assign raised
 	# tight authored Lite ranges (28 pockets/blooms, 36 flora, 40
 	# town) and, running before join_kit_landmarks, rewrote 58-range
