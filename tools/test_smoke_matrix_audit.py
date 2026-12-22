@@ -10,7 +10,7 @@ from pathlib import Path
 import smoke_matrix_audit as audit_mod
 
 
-def make_tree(root, smokes, proof="", extra_workflow="", ps1=""):
+def make_tree(root, smokes, proof="", extra_workflow="", ps1="", batches=None):
     (root / "tools").mkdir(parents=True)
     (root / ".github" / "workflows").mkdir(parents=True)
     for name in smokes:
@@ -21,6 +21,9 @@ def make_tree(root, smokes, proof="", extra_workflow="", ps1=""):
         (root / ".github" / "workflows" / "rc.yml").write_text(extra_workflow)
     if ps1:
         (root / "tools" / "audit_m1_m25.ps1").write_text(ps1)
+    for name, text in (batches or {}).items():
+        (root / "tools" / "qa_batches").mkdir(exist_ok=True)
+        (root / "tools" / "qa_batches" / name).write_text(text)
 
 
 PROOF = """jobs:
@@ -41,11 +44,12 @@ foreach($group in $groups.Keys){ $script="tools/$($name)_smoke.gd" }
 
 
 class SmokeMatrixAuditTest(unittest.TestCase):
-    def audit(self, smokes, covered_min=0, **kw):
+    def audit(self, smokes, covered_min=0, batch_min=0, **kw):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             make_tree(root, smokes, **kw)
-            return audit_mod.audit(root=root, covered_min=covered_min)
+            return audit_mod.audit(root=root, covered_min=covered_min,
+                                   batch_min=batch_min)
 
     def test_counts_covered_and_orphans_across_sources(self):
         result = self.audit(
@@ -82,6 +86,32 @@ class SmokeMatrixAuditTest(unittest.TestCase):
         proof = PROOF + "          run_case alpha beta_smoke.gd\n"
         result = self.audit(["alpha_smoke", "beta_smoke"], proof=proof)
         self.assertTrue(any("duplicate" in p for p in result["problems"]))
+
+    def test_batch_counts_separately_from_ci(self):
+        result = self.audit(
+            ["alpha_smoke", "beta_smoke", "lonely_smoke", "other_smoke"],
+            proof=PROOF, batch_min=2,
+            batches={"core.txt": "# c\nlonely_smoke\nother_smoke.gd\n"})
+        self.assertEqual(result["covered"], 2)
+        self.assertEqual(result["batch_covered"], 2)
+        self.assertEqual(result["unbatched_orphans"], [])
+        self.assertEqual(result["problems"], [])
+
+    def test_batch_missing_dupe_ci_overlap_and_floor_fail(self):
+        missing = self.audit(["alpha_smoke"],
+                             batches={"core.txt": "ghost_smoke\n"})
+        self.assertTrue(any("ghost_smoke" in p for p in missing["problems"]))
+        dupe = self.audit(["lonely_smoke"],
+                          batches={"a.txt": "lonely_smoke\n",
+                                   "b.txt": "lonely_smoke\n"})
+        self.assertTrue(any("duplicate" in p for p in dupe["problems"]))
+        overlap = self.audit(["alpha_smoke", "beta_smoke"], proof=PROOF,
+                             batches={"core.txt": "alpha_smoke\n"})
+        self.assertTrue(any("already CI-covered" in p
+                            for p in overlap["problems"]))
+        floor = self.audit(["lonely_smoke"], batch_min=2,
+                           batches={"core.txt": "lonely_smoke\n"})
+        self.assertTrue(any("batch-covered" in p for p in floor["problems"]))
 
     def test_no_ci_sources_means_all_orphan_no_problems(self):
         result = self.audit(["alpha_smoke"])

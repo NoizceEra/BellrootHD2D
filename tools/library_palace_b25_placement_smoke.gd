@@ -84,7 +84,7 @@ func _initialize() -> void:
 	for kind in sizes:
 		check(placed.has(kind), kind + " placed")
 	var hook := FileAccess.get_file_as_string("res://scripts/interiors.gd")
-	check(hook.contains('preload("res://scripts/library_palace_b25_interior_props.gd").build(world,id,c)'),
+	check(hook.contains('load(\"res://scripts/library_palace_b25_interior_props.gd\").build(world,id,c)'),
 		"interiors hook line present (live spawn wiring)")
 	for room in Props.PLAN:
 		var rows: Array = Props.PLAN[room]
@@ -162,7 +162,7 @@ func _check_build(room: String) -> void:
 	check(world.get_child_count() == Props.PLAN[room].size(),
 		"%s builds exactly its props" % room)
 	check(world.colliders.size() == want_colliders,
-		"%s collider count %d" % [room, want_colliders])
+		"%s collider count want %d got %d" % [room, want_colliders, world.colliders.size()])
 	world.queue_free()
 
 func _half(row: Array, sizes: Dictionary) -> Vector2:

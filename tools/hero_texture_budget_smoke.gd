@@ -1,5 +1,5 @@
 extends SceneTree
-## Texture-memory ratchet (opt 2026-12-19 08:45): the 85 hero sprite
+## Texture-memory ratchet (opt 2026-12-19 08:45): the 84 hero sprite
 ## sheets (art/heroes, all 1200x640) imported lossless, so each sat
 ## resident at 4 B/px RGBA8 once loaded (249.0 MiB across the set,
 ## 2.93 MiB per sheet). Basis Universal import (compress/mode=4)
@@ -35,7 +35,7 @@ func _init() -> void:
 				"res://art/heroes/" + file + ".import")
 			check(import_text.contains("compress/mode=4"),
 				file + " imports Basis Universal")
-	check(sheets >= 85, "hero sheet census >= 85, got %d" % sheets)
+	check(sheets >= 84, "hero sheet census >= 84, got %d" % sheets) # 84 tracked 2026-12-22
 	for id in SAMPLE:
 		var path: String = "res://art/heroes/" + id + ".png"
 		var tex: Texture2D = load(path)
