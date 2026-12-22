@@ -4257,3 +4257,14 @@ duplicate enemy/town dict keys merged (3 dead guards
 live again): census + selftest exit 0. Smoke
 draw_call_cull 464/0 (split lock). Next QA: Cloudgrove
 batch cell split for village prims / Perf-QA recount.
+
+## Story claim 2026-12-21 (ember/story-wave68-opensky46-hinterland23-20261221)
+Wave 68: open-sky forty-sixth asks (+1 plains / +1 windgrass
+offsets, wrap past own door, 405->414, none repeats
+forty-fifth door, targets once) + hinterland twenty-third
+asks (198->207, chain-gated on each giver's twenty-second
+from wave 66), journal/chain 1390->1408. Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave68 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
