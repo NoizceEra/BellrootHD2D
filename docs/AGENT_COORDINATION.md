@@ -4225,3 +4225,35 @@ direct-to-main counted each retro, coordination duplicate-
 fragment check. Board held Overall ~88 basis #596.
 Next: Perf/QA or Story recount (one per retro, both owed);
 MP live-verify/schemas 012-015/two-browser; ren08/ren10.
+
+## QA claim 2026-12-21 (ember/qa-joined-cell-diet-20261221)
+Queued by QA #685: joined-cell member diet (village desktop
+369719 prims vs 350k budget) + known-red draw_call_census
+world_stream guard needle stale since #678 (QA owns).
+Profile first at HEAD, paired --shot A/B village +
+orchard/roots/fogwood guards, cut prims without draw-ceiling
+breach, tighten ceilings to actual, never raise. Files:
+scenery/world_stream/static_batch as profile dictates,
+tools/draw_call_census.py, draw/qa smokes, ledger if
+ceilings move, coordination. Assets b14/story w68/placement
+b21/MP player-menu claims untouched. 2.5D unchanged.
+QA result: prim-heavy landmark cells (>6000 prims) half-split
+along longer member-spread axis in join_kit_landmarks
+(+32 extra-cell cap/join, singleton halves absorb-excluded;
+quadrant split rejected +4/+2 draws, 9000 threshold flat).
+Runtime --shot paired at 42283a66: orchard 366/233479 ->
+367/228245 (-5234 prims, +1 draw), roots 316/248274 ->
+317/244735 (-3539, +1), fogwood 293/106032 flat, village
+(--village = Cloudgrove view, not Chimecross spawn; census
+gains --cgvillage spot) 288/369719 flat — Cloudgrove cells
+join via cloudgrove_batch/region_stream, not landmark grid,
+so village 350k budget still open there. Draw ceilings
+orchard/roots pre-breached, not raised (+1 disclosed);
+prim ceilings tightened to actuals. Screenshot diffs
+orchard 1.05/roots 2.26/cgvillage 0.44 (animation noise),
+2.5D unchanged. Known-red census needle repaired
+(world_stream custom_aabb+58+margin needles, #678) +
+duplicate enemy/town dict keys merged (3 dead guards
+live again): census + selftest exit 0. Smoke
+draw_call_cull 464/0 (split lock). Next QA: Cloudgrove
+batch cell split for village prims / Perf-QA recount.
