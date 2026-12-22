@@ -5066,3 +5066,43 @@ selftest 702/0. Next MP: dungeon-locked party members still
 collect overworld shared payouts at gate coords (audit #2:
 awardDefeat/exploration sharing lack locked check) or whisper
 home-phase parity (needs design call).
+1791->1803, smoke 690->692 (incl. #719), avg maxima
+38748->38591B/765->762 tris. Next: 8-tier remainder
+lebellia_hearth/lodge_marsh/hinterland six/
+willowmere six.
+
+## Assets claim 2026-12-22 (ember/foundry-interiors-b16-20261222)
+Foundry b16: lebellia_hearth (Hearthroot Inn, Lebellia
+rat/owl civic, 8 PLAN GLBs) + lodge_marsh (Reedmarsh
+Lodge, marsh lodge, 8 PLAN GLBs), 8-tier remainder
+queued by b15 #722. 12 NEW lean props, 6 keeper-trade
+props each, area-specific (inn guestbook/hearth comfort
+vs reedkeeper marsh trade). Files: tools/build_hearth_
+marsh_interiors_b16.py, art/models/hearth_marsh_
+interiors_b16/ (12 GLBs+MANIFEST), scripts/hearth_
+marsh_b16_interior_props.gd, one hook line in scripts/
+interiors.gd after b15 hook, tools/hearth_marsh_b16_
+placement_smoke.gd, tools/hearth_marsh_b16_rooms_
+shot.gd, docs/HEARTH_MARSH_INTERIORS_B16_KIT.md,
+ledger (automated counts only), coordination. Wave 63
+PR #721 / story / placement / QA / MP untouched. Blank
+labels only, weather fixed, no weather bells, 2.5D
+dressing, streamed with room, no new lights.
+Assets b16 result: 12 props built+placed, 6 each in
+lebellia_hearth (lantern ladder stand, soup tureen
+warmer, boot warming rail, cider barrel cradle, mending
+basket stand, room key board cabinet blank tags one
+room let; inner flanks -2.7,-1.5/2.7,-1.9/-2.7,1.7, SE
+pocket 2.7,2.6, west gap -5.3,1.75, north gap
+-0.7,-3.85) and lodge_marsh (plank float gauge blank
+marks, stew spice bench, footbridge brace rack with
+bark bundles, rain barrel dipper, cattail candle stand,
+tide chart easel blank; inner flanks +-2.7,-1.9/
+-2.7,1.7, SE pocket 2.55,2.55, east gap 5.3,1.35,
+north gap 1.7,-3.9). Audit correction: lodge_marsh had
+10 PLAN GLBs, not 8 as b15 doc said. Avg 23.8KB/472
+tris, max 35.6KB/728 tris. Placement smoke 582/0,
+selftest 701 PASS/0 failures/0 SCRIPT ERROR. Ledger
+kit 1193->1205, total 1803->1815, smoke 692->694 (incl. #721), avg
+maxima 38591->38444B/762->759 tris. Next: hinterland
+six (willowmere six is Hermes lane per AGENTS.md).
