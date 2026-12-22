@@ -4402,3 +4402,34 @@ Next story slice: wave 71 open-sky forty-ninth
 twenty-fourth (Items quests 294->302, chain-gated on
 each giver's twenty-third from wave 69), journal/chain
 1435->1444.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b23-20261221)
+Thin-room batch 23, interiors alternate (queued by b22 #693):
+PLAN2 second pass on the bark nine (seedroot_burrow/
+starweft_crypt/shellsong_grotto hubs, bramble_archive/
+starweft_orrery/shellsong_cistern archives, wickbun_nest/
+starpip_nest/inknewt_nest sanctuaries) +2 second-instance
+area props each (18, no new bytes) via PLAN2 in
+thin_room_interior_props.gd (PLAN2 53->62 rooms). PLAN pairs
+hold south entry flanks, so hubs take north flanks between
+ecology clusters, archives side-wall mids in the shelf gap,
+sanctuaries west mid + slim east mid clear of trader crate/
+mound; cache/gather/foes/traders/exits/entry clear, props
+join into the room surface (#654) so no net draw rise.
+Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd (bark fixed
+points extended: side exits/trader/columns/shelves/mounds/
+ecology), tools/thin_rooms_b23_shot.gd, coordination.
+Assets/story/QA/MP untouched. 2.5D unchanged.
+Thin-room batch 23 landed (Ember placement 2026-12-21):
+PLAN2 second pass on the bark nine, +2 second-instance area
+props each (18, no new bytes), PLAN2 53->62 rooms /
+106->124 props. Hubs north flanks between ecology clusters,
+archives side-wall mids in the shelf gap, sanctuaries west
+mid + slim east mid clear of trader crate/mound. Props join
+into room surface (#654), no net draw rise, spots/entry/
+camera clear, Inside 83/83. Smoke thin_room 8003/0,
+selftest 0 failures. Next placement: PLAN2 remaining 11
+(cloudgrove academy/laboratory/scriptorium/eternal_palace/
+royal_aerie/grandmaster, guild, lebellia_observatory/
+posthouse, perch, zephyr) or perf slice alternate.
