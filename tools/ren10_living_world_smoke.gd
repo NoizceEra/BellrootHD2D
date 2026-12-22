@@ -85,8 +85,10 @@ func _run()->void:
 	var before:int=game.flags.coins
 	var old:Dictionary=game.flags.duplicate(true)
 	var blocker:=FileAccess.open(qa.path_join("blocker"),FileAccess.WRITE)
-	blocker.store_string("not a directory")
-	blocker.close()
+	check(blocker!=null,"Blocker file writable")
+	if blocker!=null:
+		blocker.store_string("not a directory")
+		blocker.close()
 	var path:String=game.save_path
 	game.save_path=qa.path_join("blocker/save.json")
 	use(game,Willow.FESTIVAL)
@@ -124,7 +126,7 @@ func _run()->void:
 	game.dungeon._move(Fen.landing())
 	for enemy in game.enemies:
 		if enemy.has_meta("fen_spawn"):
-			check(enemy.visual_kind=="fen_"+enemy.kind,"Actual local encounter uses variant")
+			check(enemy.visual_kind==Enemy.FEN_ART.get(enemy.kind,enemy.kind),"Actual local encounter uses variant "+enemy.kind)
 	print("REN10_ART_FRAMES=",art_frames)
 	print("REN10_LIVING_WORLD mode=",("Lite" if Lite.on() else "Full")," schedule_samples=",samples," failures=",fails)
 	world.queue_free()

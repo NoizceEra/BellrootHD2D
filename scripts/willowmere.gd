@@ -86,6 +86,35 @@ static func return_spot() -> Vector3:
 	return FERRY+Vector3(0,0,1.1)
 static func complete(flags: Dictionary) -> bool:
 	return SITES.keys().all(func(id):return id in flags.get("inspected_sites",[]))
+static func _nearest_site(p:Vector3)->Array:
+	var best:=""
+	var dist:=1.8
+	for id in SITES:
+		var d:float=p.distance_to(CENTRE+SITES[id].at)
+		if d<dist:
+			dist=d
+			best=id
+	return [best,dist]
+# Talkers stand on the market/shell testimony stones (Bracken/Cowrie
+# routes pass within Talk radius of the site), so fixed Talk-over-Read
+# priority made those testimonies unreadable standing at the stone.
+# Nearest target wins; ties keep Talk/merchant.
+static func _read_first(game:Node)->bool:
+	var p:Vector3=game.player.global_position
+	var site:=_nearest_site(p)
+	if site[0]=="":
+		return false
+	var group:Node3D=game.world.region_stream.live.willowmere.root if game.world.region_stream.live.has("willowmere") else null
+	if group==null:
+		return true
+	for id in TALK:
+		var n:=group.get_node_or_null(id) as Node3D
+		if is_instance_valid(n) and n.global_position.distance_to(p)<=site[1]:
+			return false
+	var vendor:=group.get_node_or_null("reedtraveller") as Node3D
+	if is_instance_valid(vendor) and vendor.global_position.distance_to(p)<=site[1]:
+		return false
+	return true
 static func prompt(game: Node) -> String:
 	var p: Vector3=game.player.global_position
 	var fen_prompt:=Fen.prompt(game)
@@ -96,6 +125,8 @@ static func prompt(game: Node) -> String:
 			return "[E]  Return to Chimecross"
 		if p.distance_to(FESTIVAL)<1.6:
 			return "[E]  Lantern Vigil"
+		if _read_first(game):
+			return "[E]  Read "+SITES[_nearest_site(p)[0]].name
 		if merchant_near(game):
 			return "[E]  Browse travelling merchant"
 		if talker_near(game)!="":
@@ -140,6 +171,8 @@ static func interact(game: Node) -> bool:
 			refresh_festival(game)
 			game.hud.banner("Lantern Keeper","Vigil completed - 60 Chimes and Lantern Broth")
 		return true
+	if _read_first(game):
+		return _read_site(game,_nearest_site(p)[0])
 	if merchant_near(game):
 		game.hud.windows.open("willow_shop")
 		return true
@@ -149,15 +182,17 @@ static func interact(game: Node) -> bool:
 		return true
 	for id in SITES:
 		if p.distance_to(CENTRE+SITES[id].at)<1.8:
-			if not id in game.flags.inspected_sites:
-				game.flags.inspected_sites.append(str(id))
-				if not game.save_game():
-					game.flags.inspected_sites.erase(id)
-					game._deny("Could not save discovery")
-					return true
-			game.hud.show_dialog(SITES[id].name,SITES[id].note)
-			return true
+			return _read_site(game,id)
 	return false
+static func _read_site(game:Node,id:String)->bool:
+	if not id in game.flags.inspected_sites:
+		game.flags.inspected_sites.append(str(id))
+		if not game.save_game():
+			game.flags.inspected_sites.erase(id)
+			game._deny("Could not save discovery")
+			return true
+	game.hud.show_dialog(SITES[id].name,SITES[id].note)
+	return true
 static func _resident(world: Node, id: String, pos: Vector3, name: String, node_id: String="", stops: Array[Vector3]=[]) -> void:
 	var models:=preload("res://scripts/capital_species_3d.gd")
 	var rat:=models.rat_model(id)
