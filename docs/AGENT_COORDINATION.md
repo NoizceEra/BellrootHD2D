@@ -5142,3 +5142,19 @@ Next story slice: wave 74 open-sky fifty-second
 third visits to eighteenth-ask doors, chain-gated
 on each giver's twenty-fifth from wave 72),
 journal/chain 1471->1489.
+
+## Placement claim 2026-12-22 (ember/placement-hinterland-district-join-20261222)
+Perf alternate (queued by b26 #723): join hinterland
+district cluster primitives in districts() — fen 72 /
+cloudgrove 36 / chimecross 54 range-62 (Lite 40)
+shadow-off meshes, the unjoined remainder while sibling
+builders (architecture/waystations/gardens) already join
+at the same range. StaticBatch.join_kit_landmarks per
+patch, named_scenic, exact range/margin preserved;
+heritage centrepiece + label untouched semantics,
+prims/positions/materials identical, streamed-gated
+with the region. Files: scripts/hinterland_scenery.gd,
+tools/hinterlands_smoke.gd (join lock + budget tighten),
+shot tool, coordination. Assets b17 (bramble/clover) /
+story / QA / MP untouched; willowmere_fen.gd untouched
+(Hermes lane). 2.5D unchanged.
