@@ -1458,6 +1458,19 @@ func start_ready_check() -> void:
 	elif party_member_count > 1:
 		_send({"type":"party_ready_check","action":"start"})
 
+## Wave 88: roster loot-rule buttons (leader only in the HUD);
+## same commands and gating as /loot free|round|needgreed|next —
+## the server re-checks leadership and refuses with a friendly
+## notice. Unknown choices send nothing.
+func set_loot_rule(choice: String) -> void:
+	if choice not in ["free", "round", "needgreed", "next"]:
+		return
+	if not loot_enabled:
+		if chat_ui != null and is_instance_valid(chat_ui):
+			chat_ui.show_notice("Party loot rules need a newer shared-world server — try again after it updates")
+	elif party_member_count > 1:
+		_submit_chat("nearby", "/loot " + choice)
+
 ## Wave 73: clicking a party roster row opens the same menu, addressed
 ## by the exact member id (works for elsewhere/away rows too; Follow
 ## itself refuses unless they are nearby).
