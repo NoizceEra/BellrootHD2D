@@ -6611,3 +6611,14 @@ Checklist:
 Next retro: Story recount (journal 1525, last provisional
 row); MP live-verify/schemas 012-015/two-browser; QA
 PR-audit + orphan burn-down.
+
+## QA claim 2026-12-22 (ember/qa-hud-chrome-batch-20261222)
+Village Lite margin 1 (199/200, queued #760): HUD
+slot/corner chrome canvas batch (dock ~45 runs,
+corner 19). Census hud.gd canvas primitives, batch
+dock/corner fills/borders via triangle arrays like
+#760 minimap, painter order + labels preserved,
+tighten ceilings to actuals, never raise; desktop
+ceilings #755/#760 must hold. Files: scripts/hud.gd,
+tools/draw_* smokes, ledger, coordination. Wave74
+#761 (target-of-target) untouched. 2.5D unchanged.
