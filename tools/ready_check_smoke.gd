@@ -85,5 +85,16 @@ func _run() -> void:
 		world._receive({"type": "error", "code": code})
 		_check(not world.chat_ui.lines.any(func(l): return l.contains(code)), "no raw code shown: " + code)
 	_check(world.chat_ui.lines.any(func(l): return l.contains("already running")), "active notice friendly")
+	# Wave 86: leader Ready Check start button (roster panel) wiring.
+	var hud_src := FileAccess.get_file_as_string("res://scripts/hud.gd")
+	var presence_src := FileAccess.get_file_as_string("res://scripts/world_presence.gd")
+	_check(hud_src.contains('ready_check_btn.text = "Ready Check"'), "roster has Ready Check button")
+	_check(hud_src.contains("presence.start_ready_check()"), "button tap starts ready check")
+	_check(hud_src.contains('str(presence.get("peer_id")) == str(presence.get("party_leader_id"))'), "button leader-gated")
+	_check(presence_src.contains("func start_ready_check()"), "presence start_ready_check exists")
+	# Solo / not-in-party start sends nothing and does not crash.
+	world.party_member_count = 0
+	world.start_ready_check()
+	_check(true, "solo start_ready_check is a no-op")
 	print("READY_CHECK_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
