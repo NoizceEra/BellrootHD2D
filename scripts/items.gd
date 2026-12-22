@@ -1426,6 +1426,30 @@ const QUESTS := {
 		"ask": "Each cloth keeps its place beside the cup rail through the cold now that the row stands along the kettle hooks, and the snow still keeps its own counsel. Five Gale Feathers to pad row hooks by the frost kettle, so cloths hang even through the coldest evenings — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
 	"cog_lantern_stand_tie_row_hooks": {"giver": "cog", "name": "Row Hooks by the Lantern Stand", "kind": "bring", "target": "spark", "count": 5, "after": ["cog_lantern_stand_rail_tie_row"], "coins": 590, "xp": 1310, "reward": {"tonic": 3},
 		"ask": "Nothing small wanders between tinkerings now that the row stands along the lantern stand hooks, and every small tool rests in reach beneath the reading lamp. Five Drumsparks to warm row hooks by the lantern stand, so spare lids and cloths wait known and handy — free power is best shared warm, and a steady light makes for a safe walk home."},
+	# Chapter I core + guardian-road keepers twenty-fifth asks
+	# (wave 73): the Chimecross core (tansy/puddle/barley/
+	# bramble) and the keepers (morel/wick/frost/cog) each give
+	# a twenty-fifth ask after their twenty-fourth, tying the
+	# row hooks one neighbourly step further along the row.
+	# Existing givers/materials/rewards only; no new quest
+	# fields (no save-format change); no old question settled;
+	# Chorlings free; every ask ends on light/home/warm.
+	"tansy_brazier_stool_row_hook_ties": {"giver": "tansy", "name": "Hooks Tied Along the Row", "kind": "bring", "target": "feather", "count": 5, "after": ["tansy_brazier_stool_tie_row_hooks"], "coins": 350, "xp": 1010, "reward": {"tonic": 3},
+		"ask": "Each tie rests soft and known between warmings beside the brazier now that the hooks stand along the tie row, and the forge light still walks everyone home. Five Gale Feathers to tie hooks along the row, so no hook swings loose beside the warm stool — bells remember kind hands, and kind hands rest warm."},
+	"puddle_cauldron_row_hook_ties": {"giver": "puddle", "name": "Row Hook Ties by the Cauldron", "kind": "bring", "target": "bark", "count": 5, "after": ["puddle_cauldron_tie_row_hooks"], "coins": 360, "xp": 1020, "reward": {"potion_blue": 3},
+		"ask": "Each wrap rests known between pours now that the hooks stand along the cauldron row, and the stories still run longer than the ladlefuls. Five Rootbark to tie row hooks by the cauldron, so each wrap hangs soft between liftings — a brew judged by its bubbles deserves company, and nobody leaves before the lantern light walks them home."},
+	"barley_gate_bench_row_hook_ties": {"giver": "barley", "name": "Row Hook Ties by the Gate Bench", "kind": "bring", "target": "bark", "count": 5, "after": ["barley_gate_bench_tie_row_hooks"], "coins": 390, "xp": 1050, "reward": {"potion_red": 3},
+		"ask": "No hook swings loose when the orchard wind gets playful now that the hooks stand along the bench row, and resting feet stay dry above the cold ground. Five Rootbark to tie row hooks by the gate bench, so each tie rests known between lanterns — a keeper climbs careful, and the orchard should hold its warm light for guests as well as kin."},
+	"bramble_glove_row_hook_ties": {"giver": "bramble", "name": "Row Hook Ties by the Glove Rail", "kind": "bring", "target": "feather", "count": 5, "after": ["bramble_glove_tie_row_hooks"], "coins": 390, "xp": 1010, "reward": {"stew": 3},
+		"ask": "Spare tags wait soft and dry now that the hooks stand along the glove rail row, folded once with thanks tucked in the cuff. Five Gale Feathers to tie row hooks by the glove rail, so no tag drifts when the sorting basket is lifted warm — late arrivals should find the light on, warm and a little like home."},
+	"morel_hearth_shelf_row_hook_ties": {"giver": "morel", "name": "Row Hook Ties by the Hearth Shelf", "kind": "bring", "target": "feather", "count": 5, "after": ["morel_hearth_shelf_tie_row_hooks"], "coins": 440, "xp": 1130, "reward": {"tonic": 3},
+		"ask": "Spare ties rest even between readings now that the hooks stand along the hearth shelf row, and the steeping caps still glow brighter after rain, as they do. Five Gale Feathers to tie row hooks by the hearth shelf, so each tie keeps its own place between readings — gatherers take what is offered, never all of it, and the glow marks the path home."},
+	"wick_fog_bell_row_hook_ties": {"giver": "wick", "name": "Row Hook Ties by the Fog Bell", "kind": "bring", "target": "bark", "count": 5, "after": ["wick_fog_bell_tie_row_hooks"], "coins": 410, "xp": 1190, "reward": {"potion_blue": 3},
+		"ask": "Each cover tie rests known now that the hooks stand along the fog bell row, and bell and lamp still agree about the path. Five Rootbark to tie row hooks by the fog bell, so the hooks hang soft and even for walkers who settle warm a moment — keep to the lanterns, listen for the bell, and the light will see you home."},
+	"frost_kettle_row_hook_ties": {"giver": "frost", "name": "Row Hook Ties by the Frost Kettle", "kind": "bring", "target": "bark", "count": 5, "after": ["frost_kettle_tie_row_hooks"], "coins": 420, "xp": 1270, "reward": {"tonic": 3},
+		"ask": "Each cloth keeps its place beside the cup rail through the cold now that the hooks stand along the kettle row, and the snow still keeps its own counsel. Five Rootbark to tie row hooks by the frost kettle, so cloths hang even through the coldest evenings — hear what I hear, or hear nothing at all, and still step in to a warm hearth."},
+	"cog_lantern_stand_row_hook_ties": {"giver": "cog", "name": "Row Hook Ties by the Lantern Stand", "kind": "bring", "target": "spark", "count": 5, "after": ["cog_lantern_stand_tie_row_hooks"], "coins": 600, "xp": 1340, "reward": {"tonic": 3},
+		"ask": "Nothing small wanders between tinkerings now that the hooks stand along the lantern stand row, and every small tool rests in reach beneath the reading lamp. Five Drumsparks to warm row hook ties by the lantern stand, so spare lids and cloths wait known and handy — free power is best shared warm, and a steady light makes for a safe walk home."},
 }
 
 ## The board offers these in turn, forever.
