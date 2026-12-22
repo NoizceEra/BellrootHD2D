@@ -4010,3 +4010,21 @@ scripts/smithy_throne_b14_interior_props.gd, one hook
 line in scripts/interiors.gd, placement smoke/rooms shot,
 kit doc, ledger. Story w66/placement b20/QA prim-diet/MP
 lanes untouched.
+smithy_throne_interiors_b14 built AND placed in-room
+(Ember assets 2026-12-21): 12 lean props (avg 21.9KB/417
+tris, max 38.3KB/620), 6 keeper-trade props each in
+smithy (tuning fork bench, quench trough with lilies,
+hammer/tong rack, bell pattern board, apron/glove rail,
+order tag board) and throne (petition scroll table,
+decree seal press, regional gift table, year bead
+counter, regent cloak rail, audience request board);
+both 7-tier, exhausting that tier. Inner flanks + narrow
+side-gap frames, smoke-asserted clear.
+docs/SMITHY_THRONE_INTERIORS_B14_KIT.md. Placement
+smoke 492/0 (incl. interiors hook source-lock), selftest
+662/0/0 SCRIPT ERROR, Inside 83/83, holders bake into
+room surface via room-props join (#654) so no net new
+draws, none outdoors. Ledger: kit GLBs 1169->1181, total
+1779->1791, smoke files 678->679, kit avg maxima
+38921->38748B / 769->765 tris. Next interior slice:
+re-audit for next thinnest tier pair (7-tier exhausted).

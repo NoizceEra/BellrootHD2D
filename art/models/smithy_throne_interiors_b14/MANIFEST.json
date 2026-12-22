@@ -1,0 +1,259 @@
+{
+  "kit": "smithy_throne_interiors_b14",
+  "generator": "tools/build_smithy_throne_interiors_b14.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "smithy_tuning_fork_bench",
+      "tris": 380,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.43,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 19396,
+      "description": "Tuning fork bench (smithy)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "smithy_quench_trough_lilies",
+      "tris": 356,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.467,
+        1.199
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        -0.001,
+        -0.45
+      ],
+      "bytes": 18136,
+      "description": "Quench trough with lilies (smithy)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "smithy_hammer_tong_rack",
+      "tris": 476,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.982,
+        1.024
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 23688,
+      "description": "Hammer and tong rack (smithy)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "smithy_bell_pattern_board",
+      "tris": 464,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.877,
+        1.294
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        -0.002,
+        -0.5
+      ],
+      "bytes": 23472,
+      "description": "Bell pattern board (smithy)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "smithy_apron_glove_rail",
+      "tris": 372,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        1.05
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 19544,
+      "description": "Apron and glove rail (smithy)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "smithy_order_tag_board",
+      "tris": 452,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        0.984
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 21464,
+      "description": "Order tag board (smithy)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "skyhall_petition_scroll_table",
+      "tris": 344,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.421,
+        1.234
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 19952,
+      "description": "Petition scroll table (throne)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "skyhall_decree_seal_press",
+      "tris": 320,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.72,
+        1.227
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 17040,
+      "description": "Decree seal press (throne)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "skyhall_regional_gift_table",
+      "tris": 444,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.895,
+        1.485,
+        1.227
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 22512,
+      "description": "Regional gift table (throne)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "skyhall_year_bead_counter",
+      "tris": 620,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.982,
+        1.024
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 38320,
+      "description": "Year bead counter (throne)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "skyhall_regent_cloak_rail",
+      "tris": 320,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        1.05
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 17316,
+      "description": "Regent cloak rail (throne)",
+      "kit": "smithy_throne_interiors_b14"
+    },
+    {
+      "id": "skyhall_audience_request_board",
+      "tris": 456,
+      "meshes": 1,
+      "materials": [
+        "SmithyThroneB14Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.035,
+        0.984
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 22224,
+      "description": "Audience request board (throne)",
+      "kit": "smithy_throne_interiors_b14"
+    }
+  ]
+}

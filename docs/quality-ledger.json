@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 38921,
-    "kit_avg_tris_max": 769,
-    "kit_glb_count_min": 1169,
-    "smoke_file_count_min": 678,
-    "total_glb_count_min": 1779
+    "kit_avg_bytes_max": 38748,
+    "kit_avg_tris_max": 765,
+    "kit_glb_count_min": 1181,
+    "smoke_file_count_min": 679,
+    "total_glb_count_min": 1791
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1468,6 +1468,13 @@
       "improved": "Village prim diet: census shadow-caster prim attribution found default-segment primitive bombs (player ring torus 4096 prims shadow-on, story-marker lamp sphere 4224 shadow-on). Segment diet rings 24x6/spheres 12x6/cylinders 12-16 + glow markers shadow-off (game.gd, combat.gd transient ring/marker/orb); world_stream desktop patches stamp exact local custom_aabb + range 58 from AABB near edge (paired A/B identical, census empty-AABB 30/90092 -> VillageTufts only 20800). Desktop --shot village 288/377621->288/369719, orchard 367/250871->366/242967, roots 318/281234->316/263802, fogwood 295/122840->293/106032. Prim ceilings tightened to actuals; draw ceilings orchard/roots/fogwood already breached at HEAD by waves since #673, improved not raised. Smokes draw_call_cull 456/0, opt_visibility 1392/0, qa_lite_environment 13/0+15/0 Lite with prim-bomb lock.",
       "lowest_dimension": "village desktop prims 369719 vs 350k budget (QA lane; next VillageTufts band split / joined-cell diet); board Overall ~88/120 basis #596",
       "metrics": "desktop village 288/369719 orchard 366/242967 roots 316/263802 fogwood 293/106032"
+    },
+    {
+      "date": "2026-12-21",
+      "improved": "Assets smithy/throne interiors b14: 12 keeper-trade props built+placed, 6 each in smithy (tuning fork bench, quench trough with lilies, hammer/tong rack, bell pattern board, apron/glove rail, order tag board) and throne (petition scroll table, decree seal press, regional gift table, year bead counter, regent cloak rail, audience request board); avg 21.9KB/417 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 492/0, selftest 662/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "village prims over budget both modes (QA lane); board Overall ~88/120 basis #596",
+      "metrics": "kit GLBs 1169->1181, total 1779->1791, smoke files 678->679, kit avg maxima 38921->38748B / 769->765 tris",
+      "wave": "ember/foundry-interiors-b14-20261221"
     }
   ],
   "main_at_seed": "cba07ca",
