@@ -5175,3 +5175,14 @@ known-red, QA/cloudgrove-walkable owns. Heritage smoke
 placement: interiors alternate PLAN3 next tier, or
 shader-material kit-prop join (1514 meshes, touches
 static_batch/region_stream — coordinate with QA).
+
+## QA claim 2026-12-22 (ember/qa-east-island-approach-20261222)
+Known-red from placement #731: hinterlands_smoke 5x "east
+island approach" failures on unmodified main, QA-owned.
+Slice: reproduce, root-cause (cloudgrove_shape carving vs
+Larkglass->east-wilds touching rects), fix at source, lock
+in hinterlands_smoke. Files: scripts/cloudgrove_shape.gd
+and/or tools/hinterlands_smoke.gd, coordination. Assets
+b17 / story wave74 / MP dungeon-locked untouched. 2.5D
+unchanged; no ceiling raised, no assert weakened without
+geometry evidence.
