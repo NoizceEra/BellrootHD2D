@@ -120,7 +120,7 @@ static func valid(data: Variant) -> bool:
 		for id in ["music", "shake", "numbers", "compact_hud", "reduced_motion", "readable_text", "ui_sounds"]:
 			if opts.has(id) and not opts[id] is bool:
 				return false
-		for id in ["volume", "ui", "music_volume", "ambience_volume", "sfx_volume", "cam_zoom"]:
+		for id in ["volume", "ui", "music_volume", "ambience_volume", "sfx_volume", "cam_zoom", "minimap_span"]:
 			if opts.has(id) and (not (opts[id] is int or opts[id] is float)
 					or not is_finite(float(opts[id])) or float(opts[id]) < 0.0):
 				return false
