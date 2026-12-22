@@ -71,7 +71,7 @@ func _run() -> void:
 	var result: Dictionary = SpriteCull.sweep(host, 0)
 	check(int(result.seen) == 7, "sweep sees 7 sprites, got %s" % result.seen)
 	check(int(result.ranged) == 3, "sweep ranges 3 sprites, got %s" % result.ranged)
-	check(int(result.clamped) == 0, "desktop sweep clamps none, got %s" % result.clamped)
+	check(int(result.clamped) == 1, "desktop sweep clamps authored_far, got %s" % result.clamped)
 	check(int(result.exempt) == 2, "sweep exempts 2 sprites, got %s" % result.exempt)
 	check(plain.visibility_range_end > 0.0 and plain.visibility_range_end_margin > 0.0,
 		"plain sprite ranged, got %s+%s" % [plain.visibility_range_end, plain.visibility_range_end_margin])
@@ -83,8 +83,9 @@ func _run() -> void:
 	check(plain.visibility_range_end == 48.0
 		and plain.visibility_range_end_margin == 2.0,
 		"desktop plain sprite ranges 48+2 (QA draw ceilings)")
-	check(authored_far.visibility_range_end == 58.0,
-		"desktop authored 58+6 untouched")
+	check(authored_far.visibility_range_end == 48.0
+		and authored_far.visibility_range_end_margin == 2.0,
+		"desktop authored 58+6 clamps 48+2")
 	var again: Dictionary = SpriteCull.sweep(host, 0)
 	check(int(again.ranged) == 0, "second sweep is a no-op")
 	# Lite branch: plain/anim/nested + authored 58+6 clamp to 28+4,

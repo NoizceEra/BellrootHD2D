@@ -38,12 +38,19 @@ extends RefCounted
 ## the max zoom-out (1.12x, #715) visible corner (~31.6 m radial:
 ## ~24.5 north, ~20 half-width); the 32-36 m annulus was wholly
 ## off-screen. Desktop unchanged.
+## QA 2026-12-22 desktop draw drift: all four desktop spots
+## over ceiling (feature cost: wave59 nameplates, wave64
+## minimap marker; ceilings never raised). Landmark labels
+## stamp 48+2 on desktop (was 58+6) and authored ranges clamp
+## to 48+2, matching SpriteCull's desktop cap: ground ends
+## ~38 m from camera and max text height is 0.49 m, so
+## 50-64 m labels drew off-screen or unreadable.
 
 const Lite := preload("res://scripts/lite.gd")
 
 const LANDMARK_HEIGHT := 0.34
-const LANDMARK_RANGE := 58.0
-const LANDMARK_MARGIN := 6.0
+const LANDMARK_RANGE := 48.0
+const LANDMARK_MARGIN := 2.0
 const LITE_RANGE := 28.0
 const LITE_MARGIN := 4.0
 const PLATE_RANGE := 40.0
@@ -68,13 +75,15 @@ static func sweep(root: Node, lite_override: int = -1) -> Dictionary:
 		if label.has_meta("keep_far_label"):
 			exempt += 1
 			continue
+		var cap_range := LITE_RANGE if lite else LANDMARK_RANGE
+		var cap_margin := LITE_MARGIN if lite else LANDMARK_MARGIN
 		if label.visibility_range_end > 0.0:
-			if lite and (label.visibility_range_end > LITE_RANGE
-					or label.visibility_range_end_margin > LITE_MARGIN):
+			if label.visibility_range_end > cap_range \
+					or label.visibility_range_end_margin > cap_margin:
 				label.visibility_range_end = minf(
-					label.visibility_range_end, LITE_RANGE)
+					label.visibility_range_end, cap_range)
 				label.visibility_range_end_margin = minf(
-					label.visibility_range_end_margin, LITE_MARGIN)
+					label.visibility_range_end_margin, cap_margin)
 				clamped += 1
 			continue
 		var height := float(label.font_size) * label.pixel_size

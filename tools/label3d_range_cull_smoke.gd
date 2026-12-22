@@ -75,19 +75,19 @@ func _run() -> void:
 	var result: Dictionary = LabelCull.sweep(host, 0)
 	check(int(result.seen) == 7, "sweep sees 7 labels, got %s" % result.seen)
 	check(int(result.ranged) == 3, "sweep ranges 3 labels, got %s" % result.ranged)
-	check(int(result.clamped) == 0, "desktop sweep clamps none, got %s" % result.clamped)
+	check(int(result.clamped) == 1, "desktop sweep clamps authored_far, got %s" % result.clamped)
 	check(int(result.exempt) == 2, "sweep exempts 2 labels, got %s" % result.exempt)
 	check(plate.visibility_range_end == 40.0 and plate.visibility_range_end_margin == 4.0,
 		"nameplate class ranges 40+4, got %s+%s" % [plate.visibility_range_end, plate.visibility_range_end_margin])
-	check(landmark.visibility_range_end == 58.0 and landmark.visibility_range_end_margin == 6.0,
-		"landmark class ranges 58+6, got %s+%s" % [landmark.visibility_range_end, landmark.visibility_range_end_margin])
+	check(landmark.visibility_range_end == 48.0 and landmark.visibility_range_end_margin == 2.0,
+		"landmark class ranges 48+2, got %s+%s" % [landmark.visibility_range_end, landmark.visibility_range_end_margin])
 	check(nested.visibility_range_end == 40.0, "nested label ranged")
 	check(authored.visibility_range_end == 9.0 and authored.visibility_range_end_margin == 1.5,
 		"authored range untouched")
 	check(exempt.visibility_range_end == 0.0, "keep_far_label exemption untouched")
-	check(authored_far.visibility_range_end == 58.0
-		and authored_far.visibility_range_end_margin == 6.0,
-		"desktop authored 58+6 untouched")
+	check(authored_far.visibility_range_end == 48.0
+		and authored_far.visibility_range_end_margin == 2.0,
+		"desktop authored 58+6 clamps 48+2")
 	check(exempt_far.visibility_range_end == 58.0, "desktop exempt 58+6 untouched")
 	check(is_instance_valid(plate) and plate.get_parent() == host and plate.text == "probe",
 		"ranged label kept in place with text")
@@ -145,7 +145,7 @@ func _run() -> void:
 			unculled += 1
 		if l.visibility_range_end == (28.0 if Lite.on() else 40.0):
 			plate_ranged += 1
-		if l.visibility_range_end == 58.0:
+		if l.visibility_range_end == 48.0:
 			landmark_ranged += 1
 		if l.visibility_range_end + l.visibility_range_end_margin > 32.001 \
 				and not l.has_meta("keep_far_label"):
@@ -158,7 +158,7 @@ func _run() -> void:
 		check(over_lite_cap == 0,
 			"lite no label past 28+4 cap, got %d" % over_lite_cap)
 	else:
-		check(landmark_ranged >= 30, "landmark-class labels ranged 58, got %d" % landmark_ranged)
+		check(landmark_ranged >= 30, "landmark-class labels ranged 48, got %d" % landmark_ranged)
 	var spots := {"orchard": Vector3(20, 0, 1.5), "roots": Vector3(20, 0, 34.5),
 		"fogwood": Vector3(30, 0, -34)}
 	for spot_name in spots:
@@ -171,6 +171,6 @@ func _run() -> void:
 			if draws and d > 82.0:
 				far += 1
 		check(far == 0, "%s far>82m drawn Label3D == 0, got %d" % [spot_name, far])
-	print("label3d_range_cull_smoke: %d checks, %d failures (labels=%d plate40=%d landmark58=%d)" \
+	print("label3d_range_cull_smoke: %d checks, %d failures (labels=%d plate40=%d landmark48=%d)" \
 		% [checks, failures, labels.size(), plate_ranged, landmark_ranged])
 	quit(1 if failures > 0 else 0)
