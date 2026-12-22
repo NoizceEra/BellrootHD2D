@@ -1,0 +1,259 @@
+{
+  "kit": "library_palace_interiors_b25",
+  "generator": "tools/build_library_palace_interiors_b25.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "library_chained_folio_cradle",
+      "tris": 398,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.37,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 20352,
+      "description": "Chained blank folio cradle (library)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "library_seal_chain_stand",
+      "tris": 426,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.982,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 21432,
+      "description": "Seal chain stand, blank custody tag (library)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "library_index_card_cabinet",
+      "tris": 400,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.054
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.35
+      ],
+      "bytes": 22360,
+      "description": "Blank index card cabinet (library)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "library_reading_perch",
+      "tris": 404,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 21976,
+      "description": "Reading perch, blank reading books (library)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "library_lens_polishing_bench",
+      "tris": 262,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.54,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 13736,
+      "description": "Lens polishing bench (library)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "library_redacted_scroll_shelf",
+      "tris": 640,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 33892,
+      "description": "Redacted scroll shelf, blank scrolls (library)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "palace_accord_lectern",
+      "tris": 250,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.501,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 13892,
+      "description": "Blank final accord lectern (palace)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "palace_scholar_perch_throne",
+      "tris": 296,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.073,
+        1.044
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.013,
+        -0.348
+      ],
+      "bytes": 16216,
+      "description": "Scholar perch throne, blank scholar tag (palace)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "palace_guardian_brazier_stand",
+      "tris": 260,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.44,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 13928,
+      "description": "Guardian brazier stand, blank guardian tags (palace)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "palace_relic_tablet_shelf",
+      "tris": 328,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 19124,
+      "description": "Blank relic tablet shelf (palace)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "palace_star_crown_stand",
+      "tris": 372,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.982,
+        1.066
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.37
+      ],
+      "bytes": 20628,
+      "description": "Star crown stand, blank crown tag (palace)",
+      "kit": "library_palace_interiors_b25"
+    },
+    {
+      "id": "palace_accord_seal_press",
+      "tris": 316,
+      "meshes": 1,
+      "materials": [
+        "LibraryPalaceB25Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.83,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 16416,
+      "description": "Accord seal press, blank accord leaves (palace)",
+      "kit": "library_palace_interiors_b25"
+    }
+  ]
+}
