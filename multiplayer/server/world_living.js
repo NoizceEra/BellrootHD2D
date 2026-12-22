@@ -12,7 +12,7 @@ const {createBossBridge}=require("./world_lw_boss_bridge");
 const {defeatEligible,nearDefeat,PARTY_SHARE_RADIUS}=require("./world_progression");
 function createLivingWorld({map,peers,send,clock=Date.now,onReward=async()=>{},locked=()=>false,tacticCooldowns,chorlingCooldowns,festivalEnabled=false,festivalRepository=null,bossClaimRepository=null,bossEnabled=false,caravanBoardingEnabled=false}){
  const region=REGIONS[map],enemies=new Map(),participants=new Map(),claims=new Map();
- const active=p=>p?.joined&&p.livingWorld&&p.regionalCombat&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&!locked(p);
+ const active=p=>p?.joined&&p.livingWorld&&p.regionalCombat&&p.mode==="input_v1"&&(!p.accountId||p.characterId)&&!locked(p)&&!p.homePhase;
  const identity=p=>p.accountId?"account:"+p.accountId:"guest:"+p.id;
  const near=(p,s,r)=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.hypot(p.x-s.x,p.z-s.z)<=r;
  const config=mapConfig(map);

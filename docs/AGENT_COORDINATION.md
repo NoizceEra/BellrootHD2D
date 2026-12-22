@@ -5175,6 +5175,75 @@ known-red, QA/cloudgrove-walkable owns. Heritage smoke
 placement: interiors alternate PLAN3 next tier, or
 shader-material kit-prop join (1514 meshes, touches
 static_batch/region_stream — coordinate with QA).
+## Assets claim 2026-12-22 (ember/foundry-interiors-b17-20261222)
+Foundry b17: bramble_cabin (Bramblebrook Keeper's Cabin,
+Alder woodland keeper, 8 PLAN GLBs) + clover_pavilion
+(Cloverbell Seed Pavilion, Pippa seed gardener, 8 PLAN
+GLBs), first two of the hinterland six 8-tier queue
+queued by b16 #724 (audit: each of the six holds 2+2
+bespoke + thin PLAN 2 + PLAN2 2 = 8; willowmere six is
+Hermes lane per AGENTS.md, untouched). 12 NEW lean
+props, 6 keeper-trade props each, area-specific (fallen
+branches/wickthread/promise vs thirteenth season/seed
+vault/shade frame). Files: tools/build_bramble_clover_
+interiors_b17.py, art/models/bramble_clover_interiors_
+b17/ (12 GLBs+MANIFEST), scripts/bramble_clover_b17_
+interior_props.gd, one hook line in scripts/interiors.gd
+after b16 hook, tools/bramble_clover_b17_placement_
+smoke.gd, tools/bramble_clover_b17_rooms_shot.gd, docs/
+BRAMBLE_CLOVER_INTERIORS_B17_KIT.md, ledger (automated
+counts only), coordination. Story wave73 PR #729 /
+placement / QA / MP untouched. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing, streamed
+with room, no new lights.
+Assets b17 result: 12 props built+placed, 6 each in
+bramble_cabin (fallen branch rack, wickthread spool
+bench, seed pouch cabinet blank tags one pouch out,
+keeper cloak stand, acorn lantern stand, promise scroll
+shelf; inner flanks -2.7,-1.9/2.7,-2.4/-2.7,1.7, west
+gap -5.3,-1.35, east gap 5.3,1.6, north gap 0.35,-3.9)
+and clover_pavilion (thirteenth season calendar blank
+centre, seed vault drawers blank labels, clover
+pollinator perch, watering can stand, bark label drying
+rack, seedling shade frame; inner flanks +-2.7,-1.9/
+-2.7,1.7, SE pocket 2.1,1.55, east gap 5.3,1.3, north
+gap 0,-3.9). Avg 23.6KB/436 tris, max 32.8KB/612 tris.
+Placement smoke 552/0, selftest 704 PASS/0 failures/
+0 SCRIPT ERROR. Ledger kit 1205->1217, total
+1815->1827, smoke 695->696 (incl. #729), avg maxima
+38444->38298B/759->756 tris. Next: hinterland four
+(oldroot_shrine/moonreed_hut/shellsong_vault/
+tideglass_lodge; willowmere six is Hermes lane).
+## MP claim 2026-12-22 (ember/multiplayer-dungeon-locked-payout-20261222)
+Dungeon-locked (and home-phase) party members still collect
+overworld shared payouts: their frozen x/z sits at the gate/entry
+coords, so awardDefeat party sharing (and sibling proximity
+payouts) pays them without participating — audit #2 from #728.
+Fix: snapshot a blocked flag (dungeon-locked or homePhase) into
+proximity payout eligibility; blocked peers neither anchor nor
+receive shared overworld rewards. Files:
+multiplayer/server/world_progression.js + sibling payout paths
+per audit, tests, coordination. Wave 65 PR #730
+(world_presence.gd/chat_dock_smoke) untouched. 2.5D unchanged.
+MP result: blocked-peer payout gate landed. New
+blockedFromOverworld(peer) (homePhase or
+peer.inst.dungeons.locked(peer)) snapshotted into awardDefeat
+(anchor + shared recipients), awardBellActivation and
+awardExploration (discoverer + party share), so a party member
+frozen at dungeon-gate/home-entry coords inside the 22u share
+radius no longer leeches shared EXP/loot (audit: sentinel farm
+every 25s respawn while earning dungeon rewards; Chimecross
+gate is within 22u of sentinel/bell/mobs/landmarks). Living
+active() now also excludes homePhase (mob/regional/gather);
+Colossus bridge gains present() for fight/earn/refresh/handle
+while recorded-claim reconcile stays location-independent.
+awardLiving deliberately ungated (Fen vault pays locked peers).
+Tests: new world_blocked_payout 7/7, server suite 538 pass/
+0 fail/2 skip, selftest 704/0/0 SCRIPT ERROR. Multi ~82%
+held merged-not-live (anti-leech fix, no % move; Render Dec 18
+build, schemas 012-015 + two-browser still owed). Next MP:
+whisper home-phase parity (needs design call) or live-verify
+post-[deploy].
 
 ## QA claim 2026-12-22 (ember/qa-east-island-approach-20261222)
 Known-red from placement #731: hinterlands_smoke 5x "east
