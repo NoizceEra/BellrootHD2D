@@ -3999,3 +3999,14 @@ torus/sphere >1024 prims in built tree). Next QA: VillageTufts
 z-band split + custom_aabb (20800 prims, last empty-AABB;
 draw headroom village 288/289) or joined-cell member diet
 (village still 369719 vs 350k budget).
+
+## Assets claim 2026-12-21 (ember/foundry-interiors-b14-20261221)
+Next interior slice queued by netmender/reedwatch b13
+(#675): remaining 7-tier pair smithy + throne, 6
+keeper-trade props each (12 props), following b13 pattern.
+Files: new tools/build_smithy_throne_interiors_b14.py,
+art/models/smithy_throne_interiors_b14/,
+scripts/smithy_throne_b14_interior_props.gd, one hook
+line in scripts/interiors.gd, placement smoke/rooms shot,
+kit doc, ledger. Story w66/placement b20/QA prim-diet/MP
+lanes untouched.
