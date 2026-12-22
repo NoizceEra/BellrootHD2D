@@ -70,6 +70,11 @@ jobs:
           run_case journal-waymarks journal_waymarks_smoke.gd
           run_case pebble-return pebble_return_smoke.gd
           run_case ch345-coin-ceilings ch345_chain_integrity_smoke.gd
+          run_case campaign-guidance campaign_guidance_smoke.gd $QA
+          run_case party-roster party_roster_smoke.gd
+          run_case chat-dock chat_dock_smoke.gd
+          run_case inventory-nav inventory_nav_smoke.gd
+          run_case death-plaque death_plaque_smoke.gd
           {
             echo "## Proof-run evidence ($GITHUB_SHA)"
             echo ""
