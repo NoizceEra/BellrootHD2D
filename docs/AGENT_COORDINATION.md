@@ -5269,3 +5269,16 @@ cloudgrove_expansion PASS, celestial 131/0, cg_tie_free
 cleared, no assert weakened, no ceiling raised. Next QA:
 capital_compact profile variant (#725 queue) or Lite
 draws vs 200 (#720 queue).
+## Story claim 2026-12-22 (ember/story-wave74-opensky52-hinterland26-20261222)
+Wave 74: open-sky fifty-second asks (+1 plains wrapping
+past own door / +3 windgrass, 459->468, none repeats
+fifty-first door, targets once) + hinterland twenty-sixth
+asks (225->234, third visits to eighteenth-ask doors,
+chain-gated on each giver's twenty-fifth from wave 72),
+journal/chain 1471->1489. Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave74 smoke, quality ledger floor.
+Assets/QA/MP/placement untouched; no other story claim
+open. 2.5D unchanged, canon only, no mystery answered.
