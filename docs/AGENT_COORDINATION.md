@@ -4063,3 +4063,39 @@ needle stale since #678 (absent on main; QA owns). Inside
 83/83, Placed 100%. Next placement: PLAN2 grouping after
 b20 (remaining PLAN rooms) alternate interiors; perf queue
 empty audited — next perf audit after b20.
+each giver's twenty-first from wave 65),
+journal/chain 1381->1390.
+
+## Story claim 2026-12-21 (ember/story-wave67-opensky45-core22-20261221)
+Wave 67: open-sky forty-fifth asks (+3 plains / +4 windgrass
+home-side offsets, 396->405, none repeats forty-fourth door,
+targets once) + core/keepers twenty-second asks (Items
+quests 278->286, chain-gated on each giver's twenty-first
+from wave 65), journal/chain 1381->1390. Files:
+scripts/ch5_open_sky_neighbours.gd, scripts/core_keepers.gd
+(or wave65 core file), scripts/journal_waymarks.gd,
+scripts/tests.gd, chain/journal/prior-wave smokes, new
+wave67 smoke. Assets/QA/MP/placement untouched; no other
+story claim open.
+(or wave65 core file), scripts/journal_waymarks.gd,
+scripts/tests.gd, chain/journal/prior-wave smokes, new
+wave67 smoke. Assets/QA/MP/placement untouched; no other
+story claim open.
+Story wave 67 result: open-sky forty-fifth 396->405
+(+3 plains / +4 windgrass, none repeats forty-fourth
+door, targets once) + core/keepers twenty-second
+(Items quests 278->286, chain-gated on each giver's
+twenty-first from wave 65), journal/chain 1381->1390.
+Coin ceilings consciously raised in-PR: errand
+issuance +4,905 (open-sky 541-549) -> 381,773 incl.
+start; Items.QUESTS +3,120 -> 72,180. Smoke floor
+ratcheted to 680 (actual). Smokes wave67 1130/0,
+chain 63034/0 errands=1390 residents=97, journal
+15352/0, regressions wave27/30/33-66 green, selftest
+664 PASS failures 0, 0 SCRIPT ERROR.
+Next story slice: wave 68 open-sky forty-sixth
+(+0 plains wrapping to next ring offset / +0 windgrass
+— verify offsets from forty-fifth doors, 405->414) +
+hinterland twenty-third (198->207, chain-gated on
+each giver's twenty-second from wave 66),
+journal/chain 1390->1408.
