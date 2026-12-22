@@ -1576,6 +1576,8 @@ func _attach_chat() -> void:
 	if game != null and game.hud != null and game.hud.touch != null:
 		chat_ui.start_collapsed = game.hud.touch.active
 	add_child(chat_ui)
+	if game != null and game.hud != null:
+		chat_ui.visible = not game.hud.hud_hidden
 	# One bottom-left log: HUD system/combat lines render in the dock
 	# while it is attached; the HUD label resumes solo (wave 28).
 	if game != null and game.hud != null:
