@@ -1,0 +1,259 @@
+{
+  "kit": "shellsong_tideglass_interiors_b19",
+  "generator": "tools/build_shellsong_tideglass_interiors_b19.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "shellsong_journey_tablet_sorter",
+      "tris": 464,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.86,
+        2.022,
+        1.053
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.369
+      ],
+      "bytes": 23996,
+      "description": "Journey tablet sorter, rows not years (shellsong_vault)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "shellsong_same_crossing_pair",
+      "tris": 328,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.261,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 17700,
+      "description": "Same crossing told twice, neither corrected (shellsong_vault)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "shellsong_amber_listening_stand",
+      "tris": 528,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.832,
+        1.074
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.39
+      ],
+      "bytes": 27908,
+      "description": "Amber listening shells and jars (shellsong_vault)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "shellsong_undated_tablet_cradle",
+      "tris": 232,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.683,
+        1.009
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 12124,
+      "description": "Undated tablet cradle, empty tag hook (shellsong_vault)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "shellsong_thimblecrab_ink_desk",
+      "tris": 264,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.633,
+        1.009
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 14236,
+      "description": "Thimblecrab ink desk (shellsong_vault)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "shellsong_flood_line_reed_gauge",
+      "tris": 288,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.031,
+        0.981
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 15700,
+      "description": "Flood-line reed gauge, second line beneath (shellsong_vault)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "tideglass_both_sides_ledger_desk",
+      "tris": 304,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.783,
+        1.014
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.015,
+        -0.33
+      ],
+      "bytes": 16080,
+      "description": "Both-sides guest ledger desk (tideglass_lodge)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "tideglass_passage_drawing_bench",
+      "tris": 180,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.576,
+        1.239
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 9856,
+      "description": "Passage drawing bench, guest drawing kept (tideglass_lodge)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "tideglass_mist_tea_trolley",
+      "tris": 558,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.683,
+        1.101
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.015,
+        -0.35
+      ],
+      "bytes": 26316,
+      "description": "Mist tea trolley (tideglass_lodge)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "tideglass_stilt_tide_staff_rack",
+      "tris": 416,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.982,
+        0.989
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 22832,
+      "description": "Stilt tide staff rack (tideglass_lodge)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "tideglass_guest_slipper_bench",
+      "tris": 292,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.435,
+        1.001
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.017,
+        -0.325
+      ],
+      "bytes": 17400,
+      "description": "Guest slipper bench (tideglass_lodge)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    },
+    {
+      "id": "tideglass_mooring_lantern_stand",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "ShellsongTideglassB19Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.982,
+        1.001
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 20192,
+      "description": "Mooring lantern stand (tideglass_lodge)",
+      "kit": "shellsong_tideglass_interiors_b19"
+    }
+  ]
+}

@@ -5469,3 +5469,22 @@ docs/SHELLSONG_TIDEGLASS_INTERIORS_B19_KIT.md, ledger
 story / QA / MP untouched. Blank labels only, weather
 fixed, no weather bells, 2.5D dressing, streamed with
 room, no new lights.
+Assets b19 result: 12 props built+placed, 6 each in
+shellsong_vault (journey tablet sorter rows not years,
+same-crossing pair neither corrected, amber listening
+stand, undated tablet cradle empty tag hook,
+thimblecrab ink desk, flood-line reed gauge second
+line beneath; inner columns x -2.7 z -1.9/-0.1/1.7,
+x 2.7 z -1.75/0.1, SE pocket 2.1,1.55) and
+tideglass_lodge (both-sides guest ledger desk, passage
+drawing bench, mist tea trolley, stilt tide staff
+rack, guest slipper bench, mooring lantern stand;
+inner flanks -2.45,-1.9 / 2.7,-2.6 / -2.7,1.7 /
+-2.7,-0.1 / 3.3,-0.1, SE pocket 2.1,1.55). Inner-flank
+only; placement b27 wall/north/south gaps left free.
+Avg 18.7KB/352 tris. Placement smoke 558/0, selftest
+705 PASS/0 failures/0 SCRIPT ERROR. Ledger kit
+1229->1241, total 1839->1851, smoke 698->700, avg
+maxima 38125->37937B/752->749 tris. Hinterland four
+complete. Next: audit next thinnest tier beyond
+willowmere six (Hermes lane) / population audit.
