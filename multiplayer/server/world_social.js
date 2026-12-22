@@ -191,7 +191,7 @@ function sanitizeMessage(input){
  if(content.length<1||content.length>MAX_MESSAGE||/https?:\/\/|www\./i.test(content))return null;
  return content;
 }
-function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,everyone=null,lfgBoard=null,worldHistory=null,reportStore=null,contextStore=null,directory=null}){
+function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,inOverworld=()=>true,everyone=null,lfgBoard=null,worldHistory=null,reportStore=null,contextStore=null,directory=null}){
  const world=everyone||peers; // server-wide view for /who + whisper reach
  // Shared across instances when presence injects one board, so the LFG
  // list is server-wide like /who instead of fragmenting per instance.
@@ -329,7 +329,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    const sameParty=!!(target&&peer.partyId&&target.partyId===peer.partyId);
    const nearby=!!(target&&[...peers.values()].includes(target)&&near(peer,target,INSPECT_RANGE));
    if(!target||!canReceive(target)||target.homePhase||target.underrootExclusive||
-      (!self&&!sameParty&&!nearby)||
+      (!self&&!sameParty&&(!nearby||!inOverworld(target)||!inOverworld(peer)))||
       (!self&&(target.showPresence===false||filtered(target,peer)||filtered(peer,target)))){
     send(ws,{type:"error",code:"inspect_unavailable"});return true;
    }
@@ -549,7 +549,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    if(msg.target_id!==undefined){
     if(typeof msg.target_id!=="string"||msg.target_id===peer.id){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
     for(const other of peers.values())if(other.joined&&other.id===msg.target_id){target=other;break}
-    if(!target||!canReceive(target)||!near(peer,target,22)){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
+    if(!target||!canReceive(target)||!inOverworld(target)||!inOverworld(peer)||!near(peer,target,22)){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
    }
    const now=clock();
    const dedupeChannel="emote:"+msg.emote+(target?":"+target.id:"");
@@ -560,7 +560,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    const event={type:"emote",emote:msg.emote,id:peer.id,name:peer.name,text:verb,at:now};
    if(target){event.target_id=target.id;event.target_name=target.name}
    for(const [otherWs,other]of peers){
-    if(other!==peer&&(!canReceive(other)||filtered(other,peer)||!near(peer,other,22)))continue;
+    if(other!==peer&&(!canReceive(other)||!inOverworld(other)||!inOverworld(peer)||filtered(other,peer)||!near(peer,other,22)))continue;
     send(otherWs,event);
    }
    return true;
@@ -629,7 +629,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   for(const [otherWs,other]of channel==="world"?world:peers){
    if(!canReceive(other) || filtered(other,peer))continue;
    if(channel==="world"&&other.homePhase)continue;
-   if(channel==="nearby"&&!near(peer,other,22))continue;
+   if(channel==="nearby"&&(other!==peer&&(!inOverworld(other)||!inOverworld(peer))||!near(peer,other,22)))continue;
    if(channel==="party"&&other.partyId!==peer.partyId)continue;
    send(otherWs,event);
    if(other!==peer)audience.push(reportIdentity(other));

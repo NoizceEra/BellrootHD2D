@@ -15,7 +15,7 @@ const GATE={x:.6,z:1.8}, CAP=4, TTL=60000, RUN_MS=300000;
 // snapshot taken at clear, ungated, like the Colossus claim reconcile.
 const PAYOUT_RECENCY_MS=30000;
 const WAVES=[{name:"Rootbound Guardian",hp:90},{name:"Vault Keeper",hp:150}];
-function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=()=>{},region="chimecross",chorlingCooldowns=createTacticCooldowns(clock)}){
+function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=()=>{},onExit=()=>{},region="chimecross",chorlingCooldowns=createTacticCooldowns(clock)}){
  const fen=region==="willowmere_fen";
  const gate=fen?{x:-100,z:-157}:GATE;
  const name=fen?"Siltbound Vault (Shared)":"Underroot Vault";
@@ -36,7 +36,7 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
    support_ms:resource.support_ms,abilities:[SUPPORT[p.classId],REVIVE,chorling].filter(Boolean).map(a=>({id:a.id,name:a.name,cost:a.cost})),notice:r.notice,...(r.space?{space:r.space.packet(p.id,r.wave),can_strike:r.space.near(p.id,r.space.enemy(r.wave),2.1)}:{})};
  }
  function broadcast(r){for(const id of r.roster.keys()){const e=socket(id);if(e&&same(r.roster.get(id),e[1]))send(e[0],packet(r,e[1]))}}
- function end(r,notice){for(const id of r.roster.keys()){const e=socket(id);if(e&&same(r.roster.get(id),e[1]))send(e[0],{type:"dungeon_closed",notice});membership.delete(id)}runs.delete(r.id)}
+ function end(r,notice){const members=[];for(const id of r.roster.keys()){const e=socket(id);if(e&&same(r.roster.get(id),e[1])){send(e[0],{type:"dungeon_closed",notice});members.push(e[1])}membership.delete(id)}runs.delete(r.id);for(const q of members)onExit(q)}
  function active(r){return [...r.roster.keys()].map(id=>socket(id)).filter(e=>e&&same(r.roster.get(e[1].id),e[1])&&r.accepted.has(e[1].id))}
  function update(){
   const now=clock();
@@ -154,7 +154,7 @@ function createDungeons({peers,send,clock=Date.now,onClear=async()=>{},onEnter=(
     r.pulse=0;r.dodged.clear();r.markUntil=0;
     if(r.wave===0){r.wave=1;r.phase="checkpoint";r.notice="Guardian defeated. Rally at the checkpoint."}
     else{
-     r.phase="complete";r.deadline=clock()+TTL;r.notice="Vault cleared. Rewards are being recorded.";
+     r.phase="complete";r.deadline=clock()+TTL;for(const [_,q]of active(r))onExit(q);r.notice="Vault cleared. Rewards are being recorded.";
      r.earned=active(r).filter(([_,q])=>{const last=r.contributions.get(q.id);return last!==undefined&&(clock()-last<=PAYOUT_RECENCY_MS||(r.vitals.snapshot(q).downed&&clock()-last<=2*PAYOUT_RECENCY_MS))});r.rewardPending=true;
      void Promise.resolve(onClear(r.id,r.earned)).then(()=>{r.notice="Vault cleared. Check your quest journal.";}).catch(()=>{r.rewardFailed=true;r.notice="Reward storage unavailable. Refresh to retry.";}).finally(()=>{r.rewardPending=false;if(runs.has(r.id))broadcast(r)});
     }
