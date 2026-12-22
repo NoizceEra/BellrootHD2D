@@ -5307,3 +5307,43 @@ Next story slice: wave 75 open-sky fifty-third
 twenty-sixth (Items quests 310->318, chain-gated on
 each giver's twenty-fifth from wave 73),
 journal/chain 1489->1498.
+## Assets claim 2026-12-22 (ember/foundry-interiors-b18-20261222)
+Foundry b18: oldroot_shrine (Oldroot Wayside Shrine,
+Burdock wayside keeper, 8 PLAN GLBs) + moonreed_hut
+(Moonreed Reedweaver's Hut, Nerin reedweaver, 8 PLAN
+GLBs), next two of the hinterland four queued by b17
+#732 (shellsong_vault/tideglass_lodge after; willowmere
+six is Hermes lane per AGENTS.md, untouched). 12 NEW
+lean props, 6 keeper-trade props each, area-specific
+(twin-root bell/departure-reunion tokens/mist bowls vs
+tide-door sample/two-dates weaving/moonreed ties).
+Files: tools/build_oldroot_moonreed_interiors_b18.py,
+art/models/oldroot_moonreed_interiors_b18/ (12 GLBs+
+MANIFEST), scripts/oldroot_moonreed_b18_interior_
+props.gd, one hook line in scripts/interiors.gd after
+b17 hook, tools/oldroot_moonreed_b18_placement_
+smoke.gd, tools/oldroot_moonreed_b18_rooms_shot.gd,
+docs/OLDROOT_MOONREED_INTERIORS_B18_KIT.md, ledger
+(automated counts only), coordination. Wave66 PR #736
+/ placement / QA / MP untouched. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing,
+streamed with room, no new lights.
+Assets b18 result: 12 props built+placed, 6 each in
+oldroot_shrine (twin-root bell arch, departure/reunion
+token board one taken, mist offering bowls, pilgrim
+staff rack, pebblebeak nest shelf, wayside ledger
+stand two blank accounts; inner flanks -2.7,-1.9/
+2.7,-1.75/-2.7,1.7, west gap -5.3,0.2, east gap
+5.35,1.55, north gap 1.75,-3.9) and moonreed_hut
+(tide-door sample frame mark kept high, two-dates
+weaving bench, wickthread dye crocks, moonreed tie
+bundle stand, siltwhisk reed perch, crescent reed
+screen; inner flanks +-2.45,-1.9/-2.7,1.7, SE pocket
+2.1,1.55, west gap -5.3,-2.2, north gap 0,-3.9).
+Avg 20.6KB/396 tris, max 28.3KB/536 tris. Placement
+smoke 558/0, selftest 704 PASS/0 failures/
+0 SCRIPT ERROR. Ledger kit 1217->1229, total
+1827->1839, smoke 697->698, avg maxima
+38298->38125B/756->752 tris. Next: hinterland two
+(shellsong_vault/tideglass_lodge; willowmere six is
+Hermes lane).
