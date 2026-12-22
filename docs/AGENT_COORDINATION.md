@@ -6061,3 +6061,23 @@ AERIE_WINDWRIGHT_INTERIORS_B22_KIT.md, ledger
 (automated counts), coordination. Blank labels
 only, weather fixed, no weather bells, 2.5D
 dressing, streamed with room, no new lights.
+Assets b22 result: 12 props built+placed, 6 each in
+cloudgrove_aerie_commons (shared perch roster stand
+blank tags, communal kettle/tea stand, message kite
+drop basket, guest perch cushion shelf, commons
+notice easel blank notices, lost-feather return
+tray) and cloudgrove_windwright_exchange (sailcloth
+bolt stand blank tags, wind-vane calibration bench
+blank marks, rigging knot sample board, bridge crew
+tool stand, blank charter scroll shelf, brass wind
+gauge cradle blank dial), inner columns x +-2.6
+z -1.5/0.0/2.05 both rooms (nudged from b21 rows to
+clear civic benches z 0.8/1.3). Wall/north/south
+gaps left free for placement lane. Avg 19.3KB/368
+tris. Placement smoke 432/0, selftest 726 PASS/0
+failures/0 SCRIPT ERROR (post-merge with #760/#762/
+#763). Ledger kit 1265->1277, total 1875->1887,
+smoke 708->709, avg maxima 37567->37395B/741->738
+tris. Next: celestial_harbor + hanging_gardens pair
+(next Cloudgrove art-kit pair at 4 PLAN GLBs) /
+population audit; willowmere six Hermes lane.

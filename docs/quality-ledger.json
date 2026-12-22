@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 37567,
-    "kit_avg_tris_max": 741,
-    "kit_glb_count_min": 1265,
-    "smoke_file_count_min": 708,
-    "total_glb_count_min": 1875
+    "kit_avg_bytes_max": 37395,
+    "kit_avg_tris_max": 738,
+    "kit_glb_count_min": 1277,
+    "smoke_file_count_min": 709,
+    "total_glb_count_min": 1887
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1573,6 +1573,13 @@
       "lowest_dimension": "Lite village 199/200 margin 1 (next QA: HUD slot/corner chrome batch or village 3D)",
       "metrics": "Lite orchard 249->181 draws 54464->48102 prims, roots 238->185, fogwood 227->172, village 213->199; desktop 336/292/278/257 -> 265/237/216/236",
       "wave": "ember/qa-lite200-grove-canvas-20261222"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "Assets aerie/windwright interiors b22: 12 keeper-trade props built+placed, 6 each in cloudgrove_aerie_commons (shared perch roster stand blank tags, communal kettle/tea stand, message kite drop basket, guest perch cushion shelf, commons notice easel blank notices, lost-feather return tray) and cloudgrove_windwright_exchange (sailcloth bolt stand blank tags, wind-vane calibration bench blank marks, rigging knot sample board, bridge crew tool stand, blank charter scroll shelf, brass wind gauge cradle blank dial); thinnest tier 4 PLAN GLBs each, inner-flank only z -1.5/0.0/2.05 (nudged from b21 to clear civic benches), wall/north/south gaps left free; avg 19.3KB/368 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 432/0, selftest 726/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "Cloudgrove art-kit remainder at 4 PLAN GLBs (convocation/proving/grandmaster/eternal/forbidden/harbor/gardens/royal/festival/skyroot/citadel), willowmere six Hermes lane",
+      "metrics": "kit GLBs 1265->1277, total 1875->1887, smoke files 708->709, kit avg maxima 37567->37395B / 741->738 tris",
+      "wave": "ember/foundry-aerie-windwright-b22-20261222"
     }
   ],
   "main_at_seed": "cba07ca",

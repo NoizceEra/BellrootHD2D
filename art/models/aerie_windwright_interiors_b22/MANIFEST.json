@@ -1,0 +1,259 @@
+{
+  "kit": "aerie_windwright_interiors_b22",
+  "generator": "tools/build_aerie_windwright_interiors_b22.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "aerie_perch_roster_stand",
+      "tris": 336,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 17128,
+      "description": "Shared perch roster stand, blank tags (aerie)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "aerie_communal_kettle_tea_stand",
+      "tris": 374,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.573,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 18700,
+      "description": "Communal kettle and tea stand (aerie)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "aerie_message_kite_drop_basket",
+      "tris": 332,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.882,
+        1.096
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.37
+      ],
+      "bytes": 17680,
+      "description": "Message kite drop basket, blank tags (aerie)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "aerie_guest_perch_cushion_shelf",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 18316,
+      "description": "Guest perch cushion shelf, blank tags (aerie)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "aerie_commons_notice_easel",
+      "tris": 348,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.982,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 19408,
+      "description": "Commons notice easel, blank notices (aerie)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "aerie_lost_feather_return_tray",
+      "tris": 372,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.733,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 20604,
+      "description": "Lost-feather return tray, blank tags (aerie)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "windwright_sailcloth_bolt_stand",
+      "tris": 292,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 14400,
+      "description": "Sailcloth bolt stand, blank tags (windwright)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "windwright_vane_calibration_bench",
+      "tris": 216,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.71,
+        1.71,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.86,
+        0.0,
+        -0.5
+      ],
+      "bytes": 11872,
+      "description": "Wind-vane calibration bench, blank marks (windwright)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "windwright_rigging_knot_sample_board",
+      "tris": 484,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 23848,
+      "description": "Rigging knot sample board (windwright)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "windwright_bridge_crew_tool_stand",
+      "tris": 296,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.832,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 14908,
+      "description": "Bridge crew tool stand (windwright)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "windwright_charter_scroll_shelf",
+      "tris": 640,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 33896,
+      "description": "Blank charter scroll shelf (windwright)",
+      "kit": "aerie_windwright_interiors_b22"
+    },
+    {
+      "id": "windwright_wind_gauge_cradle",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "AerieWindwrightB22Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.783,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 20332,
+      "description": "Brass wind gauge cradle, blank dial (windwright)",
+      "kit": "aerie_windwright_interiors_b22"
+    }
+  ]
+}
