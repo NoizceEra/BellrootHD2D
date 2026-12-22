@@ -61,18 +61,23 @@ test("recent lines survive logoff as context; whisper only for its recipient",as
   "bystander report must not extract Bob's whisper");
 });
 
-test("self, nonexistent, guest, malformed and bad-reason handles are one generic refusal",async()=>{
+test("self/nonexistent/guest handles ack uniformly and file nothing; malformed shape invalid",async()=>{
  const s=harness();const bob=s.join("b","Bob","acct-b");
+ // Well-formed handles ack immediately and uniformly, real or not.
+ for(const handle of["Bob","Nobody","Guest Name","x".repeat(21)]){
+  s.advance(2000);
+  s.social.handle(bob.ws,bob.peer,{type:"chat_report",handle,reason:"spam"});
+  assert.deepEqual(s.seen.at(-1).msg,{type:"chat_report_ack",target_id:null},
+   "ack before lookup, identical for "+handle);
+  await s.flush();
+ }
+ // Shape-only refusals: malformed handle, bad reason, no target at all.
  for(const msg of[
-  {type:"chat_report",handle:"Bob",reason:"spam"},        // self
-  {type:"chat_report",handle:"Nobody",reason:"spam"},     // nonexistent
-  {type:"chat_report",handle:"Guest Name",reason:"spam"}, // guest-shaped
-  {type:"chat_report",handle:"x".repeat(21),reason:"spam"},
   {type:"chat_report",handle:42,reason:"spam"},
   {type:"chat_report",handle:"Alice",reason:"rude"},
   {type:"chat_report",reason:"spam"},
  ]){s.advance(2000);s.social.handle(bob.ws,bob.peer,msg);await s.flush()}
- assert.deepEqual(s.errors(bob.ws),Array(7).fill("invalid_report"));
+ assert.deepEqual(s.errors(bob.ws),Array(3).fill("invalid_report"));
  assert.equal(s.store.reports.length,0);
  assert.equal(s.store.windows.size,0,"refusals spend no rate budget");
  // No directory (guest-only server): same generic refusal.
@@ -114,12 +119,12 @@ test("offline reports share the 5-per-window budget; duplicates stay free",async
  s.advance(2000);
  s.social.handle(bob.ws,bob.peer,{type:"chat_report",handle:"Gwen",reason:"spam"});
  await s.flush();
- assert.deepEqual(s.errors(bob.ws),["report_rate_limited"]);
+ assert.deepEqual(s.errors(bob.ws),[],"over-cap acks like filed");
  assert.equal(s.store.reports.length,5);
  s.advance(2000); // duplicate of a filed report still acks
  s.social.handle(bob.ws,bob.peer,{type:"chat_report",handle:"Alice",reason:"spam"});
  await s.flush();
- assert.equal(s.of(bob.ws,"chat_report_ack").length,6);
+ assert.equal(s.of(bob.ws,"chat_report_ack").length,7,"filed, over-cap and duplicate all ack");
  assert.equal(s.store.reports.length,5);
 });
 
@@ -134,12 +139,13 @@ test("handle report of an online account files against the online peer",async()=
  assert.equal(r.nearby,true);assert.equal(r.offline,undefined);
 });
 
-test("online same-name guest makes the handle ambiguous; refusal until they leave",async()=>{
+test("online same-name guest makes the handle ambiguous; ack, no file, until they leave",async()=>{
  const s=harness();const guest=s.join("g1","Alice",null);
  const bob=s.join("b","Bob","acct-b");
  s.social.handle(bob.ws,bob.peer,{type:"chat_report",handle:"Alice",reason:"spam"});
  await s.flush();
- assert.deepEqual(s.errors(bob.ws),["invalid_report"]);
+ assert.deepEqual(s.errors(bob.ws),[]);
+ assert.equal(s.of(bob.ws,"chat_report_ack").length,1);
  assert.equal(s.store.reports.length,0,"must not blame the account holder for a guest");
  s.peers.delete(guest.ws);s.advance(2000);
  s.social.handle(bob.ws,bob.peer,{type:"chat_report",handle:"Alice",reason:"spam"});
@@ -153,10 +159,11 @@ test("guest reporter can report an offline account; lookup spacing bounds probin
  await s.flush();
  assert.equal(s.store.reports.length,1);
  assert.equal(s.store.reports[0].source_key,"peer:g1");
- // Immediate second lookup is refused generically, spends nothing.
+ // Immediate second lookup acks and drops, spends nothing.
  s.social.handle(guest.ws,guest.peer,{type:"chat_report",handle:"Cara",reason:"spam"});
  await s.flush();
- assert.deepEqual(s.errors(guest.ws),["invalid_report"]);
+ assert.deepEqual(s.errors(guest.ws),[]);
+ assert.equal(s.of(guest.ws,"chat_report_ack").length,2);
  assert.equal(s.store.reports.length,1);
  s.advance(2000);
  s.social.handle(guest.ws,guest.peer,{type:"chat_report",handle:"Cara",reason:"spam"});
@@ -172,7 +179,7 @@ test("directory failure and reporter leaving mid-lookup file nothing",async()=>{
   directory:{async mailTarget(){throw new Error("db down")}}});
  throwing.handle(bob.ws,bob.peer,{type:"chat_report",handle:"Alice",reason:"spam"});
  await s.flush();
- assert.deepEqual(s.errors(bob.ws),["invalid_report"]);
+ assert.deepEqual(s.errors(bob.ws),[],"directory failure acks uniformly");
  assert.equal(s.store.reports.length,0);
  // Deferred lookup; reporter disconnects before it resolves.
  let resolve;const deferred=createWorldSocial({send:(ws,msg)=>s.seen.push({ws,msg}),
@@ -183,5 +190,6 @@ test("directory failure and reporter leaving mid-lookup file nothing",async()=>{
  resolve({account_id:"acct-a",handle:"Alice"});
  await s.flush();
  assert.equal(s.store.reports.length,0,"no filing for a departed reporter");
- assert.equal(s.of(bob.ws,"chat_report_ack").length,0);
+ assert.equal(s.of(bob.ws,"chat_report_ack").length,2,
+  "uniform acks went out before the lookups resolved");
 });

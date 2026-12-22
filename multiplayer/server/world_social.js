@@ -211,6 +211,10 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  function findPeer(id){return [...world.values()].find(p=>p.joined&&canReceive(p)&&p.id===id)||null}
  // Recipient-side filter: true when `other` must not receive from `sender`.
  function filtered(other,sender){
+  // Same account (self / alt session) is never filtered: a uniform-ack
+  // session mute may hold the caller's own id as a shadow entry, and it
+  // must not suppress their own echo or their alt's lines.
+  if(other===sender||(other.accountId&&sender.accountId&&other.accountId===sender.accountId))return false;
   if(other.muted?.has(sender.id))return true;
   return !!sender.accountId&&(!!other.blockedAccounts?.has(sender.accountId)||!!other.mutedAccounts?.has(sender.accountId));
  }
@@ -409,13 +413,22 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    return true;
   }
   if(msg.type==="chat_mute"){
-   const found=typeof msg.target_id==="string"&&msg.target_id!==peer.id?findPeer(msg.target_id):null;
-   // A second session of your own account is self, not a mute target
-   // (mirrors report): muting it would suppress your own echo.
-   const target=found&&!(found.accountId&&peer.accountId&&found.accountId===peer.accountId)?found:null;
-   if(!target){
+   // Uniform ack (moderation ack oracle, queued by #753): peer ids are
+   // a stable HMAC, so ack-vs-invalid_target was a free online test for
+   // anyone holding an id, hidden players included. Every well-formed
+   // id now acks identically — visible, hidden, home, offline,
+   // fabricated, self/alt — and the session mute set records the id
+   // either way (bounded by the same 100 cap; truthful if they log in
+   // later this session), so cooldown/limit behaviour matches across
+   // classes too. The account/durable mute lands only when the target
+   // actually resolves to another account; self/alt never persist and
+   // filtered() exempts same-account senders, so the shadow entry
+   // cannot suppress your own echo. invalid_target is shape-only.
+   if(typeof msg.target_id!=="string"||!msg.target_id||msg.target_id.length>128){
     send(ws,{type:"error",code:"invalid_target"});return true;
    }
+   const found=findPeer(msg.target_id);
+   const target=found&&!(found.accountId&&peer.accountId&&found.accountId===peer.accountId)?found:null;
    if(!peer.muted)peer.muted=new Set();
    if(!peer.mutedAccounts)peer.mutedAccounts=new Set();
    const want=msg.muted!==false;
@@ -424,7 +437,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    // Both sets must already agree: after a reconnect the durable
    // account mute is loaded while the session set is empty, and an
    // unmute then is a real change, not a no-op.
-   const accountMuted=target.accountId?peer.mutedAccounts.has(target.accountId):want;
+   const accountMuted=target?.accountId?peer.mutedAccounts.has(target.accountId):want;
    if(peer.muted.has(msg.target_id)===want&&accountMuted===want){
     send(ws,{type:"chat_mute_ack",id:msg.target_id,muted:want});return true;
    }
@@ -438,10 +451,10 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    peer.lastMuteAt=now;
    if(!want){
     peer.muted.delete(msg.target_id);
-    if(target.accountId)peer.mutedAccounts.delete(target.accountId);
+    if(target?.accountId)peer.mutedAccounts.delete(target.accountId);
    }else{
     peer.muted.add(msg.target_id);
-    if(target.accountId)peer.mutedAccounts.add(target.accountId);
+    if(target?.accountId)peer.mutedAccounts.add(target.accountId);
    }
    send(ws,{type:"chat_mute_ack",id:msg.target_id,muted:peer.muted.has(msg.target_id)});
    return true;
@@ -451,16 +464,22 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    // offenders must be reportable from any map), not just this
    // instance. Hidden presence / mute / block never shield a target:
    // reporting is exactly how a hidden or blocked offender is flagged.
-   // One generic invalid_report covers unknown, self (incl. a second
-   // session of the same account) and bad reason alike. An offender
+   // Uniform ack (moderation ack oracle, queued by #753): ack-vs-
+   // invalid_report was a free online test for a stable peer id, and
+   // report_rate_limited a second one once the budget filled. Every
+   // well-formed attempt now acks identically — filed, duplicate,
+   // over-cap (silently not filed, like dedupe), offline, fabricated,
+   // self/alt (nothing filed) — and the handle path acks immediately,
+   // before its directory lookup, so timing tells nothing either.
+   // invalid_report is shape-only: bad reason, malformed id/handle,
+   // or no directory on this server. An offender
    // who logged off first stays reportable by handle: when no online
    // peer resolves, msg.handle goes through the mail directory
    // (existing character handles only, so guest offenders with no
    // character row stay unreportable) and files into the same shared
    // store/dedupe/rate cap, keyed acct:<uuid> so it dedupes against
    // an online or mail report of the same account. Self, nonexistent
-   // and guest handles are the same generic refusal (mail_send
-   // already reveals handle existence; this adds no new oracle).
+   // and guest handles ack the same and file nothing.
    // Context still attaches by account, so their recent
    // world/audience-gated lines survive the logoff as evidence.
    const sourceKey=reportIdentity(peer);
@@ -468,7 +487,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    // {id:null,name:canonicalHandle,accountId,inst:null,offline:true}.
    const fileChatReport=(target)=>{
     const targetKey=target.offline?"acct:"+target.accountId:reportIdentity(target);
-    if(targetKey===sourceKey){send(ws,{type:"error",code:"invalid_report"});return}
+    if(targetKey===sourceKey)return; // self/alt: acked by caller, never filed
     const now=clock();
     const filed=fileReport(store,{sourceKey,targetKey,targetAccount:target.accountId||null},now,()=>{
      // Server-captured context: who/where from server state, plus the
@@ -495,45 +514,50 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
       nearby:!target.offline&&sameInstance&&near(peer,target,22),
       ...(target.offline?{offline:true}:{}),reason:msg.reason,at:now,recent_lines:recentLines};
     });
-    if(filed==="rate_limited"){send(ws,{type:"error",code:"report_rate_limited"});return}
-    send(ws,{type:"chat_report_ack",target_id:typeof msg.target_id==="string"?msg.target_id:null});
+    void filed; // filed / duplicate / rate_limited all ack identically
    };
-   let target=null;
-   if(typeof msg.target_id==="string"&&msg.target_id!==peer.id&&REASONS.has(msg.reason))
+   if(!REASONS.has(msg.reason)){
+    send(ws,{type:"error",code:"invalid_report"});return true;
+   }
+   // A well-formed target_id is exact targeting: it acks uniformly and
+   // never falls back to a handle, which could blame the wrong account
+   // (mirrors resolveTargetAccount in the social controller).
+   if(typeof msg.target_id==="string"&&msg.target_id&&msg.target_id.length<=128){
+    let target=null;
     for(const other of world.values())if(other.joined&&canReceive(other)&&other.id===msg.target_id){target=other;break}
-   if(target){fileChatReport(target);return true}
-   if(!REASONS.has(msg.reason)||typeof msg.handle!=="string"||!directory||typeof directory.mailTarget!=="function"){
+    if(target)fileChatReport(target);
+    send(ws,{type:"chat_report_ack",target_id:msg.target_id});
+    return true;
+   }
+   if(typeof msg.handle!=="string"||!msg.handle||!directory||typeof directory.mailTarget!=="function"){
     send(ws,{type:"error",code:"invalid_report"});return true;
    }
-   // The offline branch costs a directory lookup, unlike the free
-   // online refusal: space lookups per peer so handle probing cannot
-   // turn into a query flood. Refusals spend no report budget,
-   // exactly like the online path.
+   // Ack before the lookup: sync-vs-DB timing must not distinguish a
+   // real handle from a fabricated one. The offline branch costs a
+   // directory lookup, so space lookups per peer; an over-spaced
+   // attempt acks and drops, spending no report budget.
+   send(ws,{type:"chat_report_ack",target_id:null});
    const lookupAt=clock();
-   if(lookupAt-(peer.lastReportLookupAt??-Infinity)<REPORT_LOOKUP_COOLDOWN_MS){
-    send(ws,{type:"error",code:"invalid_report"});return true;
-   }
+   if(lookupAt-(peer.lastReportLookupAt??-Infinity)<REPORT_LOOKUP_COOLDOWN_MS)return true;
    peer.lastReportLookupAt=lookupAt;
    void (async()=>{
     let row=null;
     try{row=await directory.mailTarget(msg.handle,peer.accountId||null)}catch{row=null}
-    // Reporter left (or switched character) during the lookup: file
-    // nothing, ack nothing.
+    // Reporter left (or switched character) during the lookup: the
+    // uniform ack already went out; file nothing.
     if(!peer.joined||![...world.values()].includes(peer))return;
-    if(!row||!row.account_id||row.account_id===peer.accountId){
-     send(ws,{type:"error",code:"invalid_report"});return;
-    }
+    if(!row||!row.account_id||row.account_id===peer.accountId)return;
     // Misattribution guard: a guest (or another account) online under
     // the same display name makes the handle ambiguous — the abuse
     // the reporter saw may be theirs, not the account holder's.
-    // Refuse generically; if the resolved account itself is online,
-    // file against that peer exactly like the online path.
+    // File nothing; if the resolved account itself is online, file
+    // against that peer exactly like the online path.
     const wanted=(typeof row.handle==="string"?row.handle:msg.handle).toLowerCase();
     let online=null;
     for(const other of world.values()){
      if(!other.joined||other===peer||typeof other.name!=="string"||other.name.toLowerCase()!==wanted)continue;
      if(other.accountId===row.account_id){if(canReceive(other))online=other}
-     else{send(ws,{type:"error",code:"invalid_report"});return}
+     else return;
     }
     fileChatReport(online||{id:null,name:typeof row.handle==="string"?row.handle:msg.handle,
      accountId:row.account_id,inst:null,offline:true});

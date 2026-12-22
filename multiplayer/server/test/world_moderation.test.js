@@ -24,8 +24,9 @@ test("self-mute filters chat and report rate is capped, without accepting forged
   social.handle(b,bob,{type:"chat_report",target_id,reason:"spam"});
  assert.equal(social.reportCount(),5);
  social.handle(b,bob,{type:"chat_report",target_id:"g",reason:"spam"});
- assert.equal(social.reportCount(),5);
- assert(seen.some(e=>e.ws===b&&e.msg.code==="report_rate_limited"));
+ assert.equal(social.reportCount(),5,"over-cap report silently not filed");
+ assert.deepEqual(seen.at(-1).msg,{type:"chat_report_ack",target_id:"g"},
+  "over-cap ack identical to filed (no budget oracle)");
  now+=500;social.handle(b,bob,{type:"chat_mute",target_id:"a",muted:false});
  now+=2000;social.handle(a,alice,{type:"chat",channel:"world",text:"hello again",name:"Admin"});
  assert(seen.some(e=>e.ws===b&&e.msg.type==="chat"&&e.msg.name==="Alice"));
