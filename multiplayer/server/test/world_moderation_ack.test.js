@@ -5,13 +5,16 @@
 // (visible/hidden/offline/fabricated/self/alt), moderation still lands
 // on real targets incl. hidden, phantom mutes session-record by id so
 // cooldown/limit behaviour matches, and over-cap reports ack like
-// filed ones. Shape-only refusals remain.
+// filed ones. Shape-only refusals remain. Snapshot residual: only a
+// visible target lands account/durable-keyed; hidden/home targets
+// session-mute exactly like fabricated ids, or the ignore list in
+// the next social_state confirms their presence and handle.
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const {createWorldSocial,createReportStore}=require("../world_social");
 
 function fixture(){
  let now=100000;const seen=[],everyone=new Map(),store=createReportStore();
- const mk=(id,name,extra={})=>{const ws={},p={id,name,joined:true,x:0,z:0,...extra};
+ const mk=(id,name,extra={})=>{const ws={},p={id,name,joined:true,characterId:"char-"+id,x:0,z:0,...extra};
   everyone.set(ws,p);return {ws,p}};
  const bob=mk("b","Bob",{accountId:"acct-b"});
  const social=createWorldSocial({send:(ws,msg)=>seen.push({ws,msg}),
@@ -30,10 +33,12 @@ test("chat_mute ack identical for visible, hidden, offline, fabricated, self, al
   f.social.handle(f.bob.ws,f.bob.p,{type:"chat_mute",target_id,muted:true});
   assert.deepEqual(f.last(),{type:"chat_mute_ack",id:target_id,muted:true},target_id);
  }
- // Real targets (hidden included) land account-keyed; phantom/self/alt
- // never touch the durable set.
- assert(f.bob.p.mutedAccounts.has("acct-vis")&&f.bob.p.mutedAccounts.has("acct-hid"));
- assert.equal(f.bob.p.mutedAccounts.size,2);
+ // Only the visible target lands account-keyed; hidden, phantom,
+ // self and alt session-mute by id only, indistinguishable in the
+ // snapshot ignore list and on reconnect.
+ assert(f.bob.p.mutedAccounts.has("acct-vis"));
+ assert.equal(f.bob.p.mutedAccounts.size,1);
+ assert(f.bob.p.muted.has("hid")&&f.bob.p.muted.has("gone"));
  // Cooldown parity: toggling a phantom inside the window refuses
  // exactly like toggling a real target; no-op re-mute acks free.
  f.social.handle(f.bob.ws,f.bob.p,{type:"chat_mute",target_id:"gone",muted:false});

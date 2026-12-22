@@ -234,7 +234,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   // session mute may hold the caller's own id as a shadow entry, and it
   // must not suppress their own echo or their alt's lines.
   if(other===sender||(other.accountId&&sender.accountId&&other.accountId===sender.accountId))return false;
-  if(other.muted?.has(sender.id))return true;
+  if(other.muted?.has(sender.id)||other.blockedIds?.has(sender.id))return true;
   return !!sender.accountId&&(!!other.blockedAccounts?.has(sender.accountId)||!!other.mutedAccounts?.has(sender.accountId));
  }
  // Nameplate events (title/away) only matter to viewers who can see
@@ -447,7 +447,12 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
     send(ws,{type:"error",code:"invalid_target"});return true;
    }
    const found=findPeer(msg.target_id);
-   const target=found&&!(found.accountId&&peer.accountId&&found.accountId===peer.accountId)?found:null;
+   // Snapshot residual: account/durable landing only for a target
+   // the caller could legitimately see (presence shown, not home,
+   // character selected); hidden/home targets session-mute exactly
+   // like fabricated ids, or the ignore list relocates the oracle.
+   const target=found&&found.showPresence!==false&&!found.homePhase&&found.characterId&&
+    !(found.accountId&&peer.accountId&&found.accountId===peer.accountId)?found:null;
    if(!peer.muted)peer.muted=new Set();
    if(!peer.mutedAccounts)peer.mutedAccounts=new Set();
    const want=msg.muted!==false;
@@ -711,7 +716,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   return true;
  }
  function onJoin(ws,peer){
-  send(ws,{type:"chat_history",messages:history.filter(m=>!peer.muted?.has(m.event.id)&&!(m.accountId&&(peer.blockedAccounts?.has(m.accountId)||peer.mutedAccounts?.has(m.accountId)))).slice(-15).map(m=>m.event)});
+  send(ws,{type:"chat_history",messages:history.filter(m=>!peer.muted?.has(m.event.id)&&!peer.blockedIds?.has(m.event.id)&&!(m.accountId&&(peer.blockedAccounts?.has(m.accountId)||peer.mutedAccounts?.has(m.accountId)))).slice(-15).map(m=>m.event)});
  }
  return {handle,onJoin,reportCount:()=>store.reports.length,
   reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};

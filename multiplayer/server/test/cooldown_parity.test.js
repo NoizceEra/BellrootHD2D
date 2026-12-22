@@ -16,8 +16,8 @@ const signingKey="test-server-long-signer-for-cooldown-parity";
 
 test("chat_mute toggle cools down, no-op ack is free",()=>{
  let now=100000;const a={},b={},seen=[];
- const alice={id:"a",name:"Alice",joined:true,x:0,z:0,accountId:"acct-a"};
- const bob={id:"b",name:"Bob",joined:true,x:0,z:0,accountId:"acct-b"};
+ const alice={id:"a",name:"Alice",joined:true,characterId:"char-a",x:0,z:0,accountId:"acct-a"};
+ const bob={id:"b",name:"Bob",joined:true,characterId:"char-b",x:0,z:0,accountId:"acct-b"};
  const social=createWorldSocial({send:(ws,msg)=>seen.push({ws,msg}),
   peers:new Map([[a,alice],[b,bob]]),near:()=>true,clock:()=>now});
  const last=()=>seen.at(-1).msg;

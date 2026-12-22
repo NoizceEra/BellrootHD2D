@@ -36,7 +36,7 @@ test("persistent block and account mute are directional recipient-side filters",
  let now=50000;const a={},b={},c={},seen=[];
  const alice={id:"a",name:"Alice",joined:true,x:0,z:0,accountId:"acct-a",partyId:"g1",
    blockedAccounts:new Set(["acct-b"]),mutedAccounts:new Set()};
- const bob={id:"b",name:"Bob",joined:true,x:0,z:0,accountId:"acct-b",partyId:"g1"};
+ const bob={id:"b",name:"Bob",joined:true,characterId:"char-b",x:0,z:0,accountId:"acct-b",partyId:"g1"};
  const cara={id:"c",name:"Cara",joined:true,x:0,z:0,accountId:"acct-c",partyId:"g1"};
  const peers=new Map([[a,alice],[b,bob],[c,cara]]);
  const social=createWorldSocial({send:(ws,msg)=>seen.push({ws,msg}),peers,near:()=>true,clock:()=>now});
