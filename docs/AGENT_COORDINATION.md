@@ -5575,7 +5575,7 @@ identical before/after (pre-existing drift over 352
 ceiling, queued next QA). Backdrop intact in A/B
 shots, 2.5D unchanged. Smokes draw_call_cull 500/0
 (+5 locks), qa_lite 24/0 + 26/0 lite, ratchet +
-draw census hold, smoke floor 700->701=actual.
+draw census hold, smoke floor 700->703=actual.
 Perf/QA 80 held (ceilings cleared, budget gap
 remains, no denominator delta). Next QA: desktop
 orchard draw drift 366 vs 352; Lite grove-patch

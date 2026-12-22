@@ -4,7 +4,7 @@
     "kit_avg_bytes_max": 37937,
     "kit_avg_tris_max": 749,
     "kit_glb_count_min": 1241,
-    "smoke_file_count_min": 701,
+    "smoke_file_count_min": 703,
     "total_glb_count_min": 1851
   },
   "budgets": {
