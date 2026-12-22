@@ -357,7 +357,14 @@ func _physics_process(delta: float) -> void:
 	sprite.position.y = fly + (sin(anim * 3.0) * 0.12 if fly > 0.0 and not frozen else 0.0)
 	var selected: bool = game.target == self
 	var near: bool = global_position.distance_to(game.player.global_position) < 9.0
-	plate.text = "%s  Lv%d" % [title, level] if selected else ("|".repeat(ceili(hp / max_hp * 12.0)) if near and hp < max_hp else "")
+	# Wave 59: nearby foes name themselves like NPCs/peers do, so quest
+	# targets, too-strong foes, and purple Discords read before targeting.
+	if selected or near:
+		plate.text = "%s  Lv%d" % [title, level]
+		if hp < max_hp:
+			plate.text += "\n" + "|".repeat(ceili(hp / max_hp * 12.0))
+	else:
+		plate.text = ""
 	# Wave 42: empty plates (9/4 in-frustum at orchard/roots) submit
 	# a draw for no glyphs; hide until there is text to show.
 	plate.visible = not plate.text.is_empty()

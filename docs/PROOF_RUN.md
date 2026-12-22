@@ -222,3 +222,7 @@ p95_ms=20.69 max_ms=21.90, nodes=5464; HOTPATH new_median_usec=14973
 vs old 53072 per 12,340 queries; earned 231/0 both branches, journal
 15847/0. Plain reading: starting-village CPU frame cost is now measured
 in CI; device/GPU frame time remains unproven.
+
+Wave 59 ratchet: ceilings tightened to avg < 50 ms and p95 < 100 ms
+(6.7x/4.8x the Wave 57 sample; proof-run is manual-only, so a trip
+costs a re-dispatch and is itself the regression signal).
