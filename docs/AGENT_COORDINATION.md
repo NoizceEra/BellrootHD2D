@@ -15,39 +15,41 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-22)
-- Main through #753 e4502cca as of 2026-12-22 04:46 MST retro
-  (audit window #738-#753 since retro #739; open #748/#750)
+- Main through #763 0f19b6a8 as of 2026-12-22 06:46 MST retro
+  (audit window since retro #754: #748,#755-#760,#762,#763
+  + direct [deploy] e5c91504 wave71/72; open #761 wave74)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
-  Placement 100%, interiors 83/83, thin PLAN3 24/24 rooms
-  48 props complete (#744 b27, #751 b28; PLAN/PLAN2 complete),
-  colour 0, smoke files 704 (floor 698->704=actual, but wave
-  PRs #738/#741/#745/#747 added smokes without ledger bump;
-  Ember catch-up #743/#749/#752 -- checklist 42). Kit 1253
-  GLBs avg maxima 37749B/745 tris, total GLBs 1863
-  (b19 #743, b20 #752). Journal 1489 held (wave75 #748 open
-  CONFLICTING, needs rebase + floor 704->705 on merge).
-  Selftest 719/0 (#751/#752/#753). Server 543/0/2skip (#753).
-  Perf: Lite draws cut, ceilings tightened never raised
-  (#749 orchard 249/roots 238/fogwood 227/village 213, still
-  over 200 budget gaps 49/38/27/13); capital_compact matrix
-  513/0 x3 profiles (#742). Known-reds at HEAD: desktop
-  orchard draws 366 vs 352 ceiling (pre-existing drift #749,
-  QA owns, never raise) + MP live gap. Board (QA denominator
-  #580, canonical): Overall ~91/120 (mean of 5 rows excl.
-  Multi), Assets ~102, Placed 100, Story ~72 provisional
-  (recount still owed; journal 1489), Inside 100, Perf/QA 80
-  held (no denominator delta claimed). Multi ~82% est
-  merged-not-live basis #753 (presence/oracle chain
-  #740/#746/#753; Render Dec 18/schemas 012-015 + two-browser
-  owed = known-red, MP owns). Lane boards quoting Overall
-  94/Assets 113/Story 86/Perf 89/Multi 92 are UNBASED -- do
-  not quote; this snapshot is canonical. Open claims: #748
-  story wave75 CONFLICTING, #750 wave71 map pin (20 stale
-  drafts <=#44 are not claims); next queued: story recount,
-  QA desktop orchard ceiling + Lite vs 200, MP chat_mute/
-  chat_report ack oracle (HIGH, #753) or live-verify.
+  Placement 100%, interiors 83/83, thin PLAN3 32/64
+  (#762 b29; PLAN/PLAN2 complete), colour 0, smoke files
+  708 (floor 704->708=actual; Ember lanes self-ratcheted
+  #748/#757/#760/#763, wave map_pin e5c91504 added smoke
+  unratcheted, QA #760 catch-up -- checklist 42/47).
+  Kit 1265 GLBs avg maxima 37567B/741 tris, total 1875
+  (b21 #757). Journal 1516 (#748 1498, #763 1516).
+  Selftest 721/0 (#757/#758/#763; 726/0 placement #762
+  lane asserts). Server 546/0/2skip (#758).
+  Perf: desktop ceilings cleared #755 (336/292/278/257
+  ->265/237/216/236 after #760), Lite UNDER 200 all
+  spots #760 (181/185/172/199, village margin 1);
+  ceilings tightened never raised. Known-reds: MP live
+  gap only (Render Dec 18/schemas 012-015/two-browser,
+  MP owns) + village Lite margin-1 watch (QA).
+  Board (QA denominator #580, canonical): Overall
+  ~91/120 (mean of 5 rows excl. Multi), Assets ~102,
+  Placed 100, Story ~72 provisional (recount owed;
+  journal 1516), Inside 100, Perf/QA 80 held (budget
+  met != denominator delta, #755/#760). Multi ~82%
+  est merged-not-live basis #758 (oracle chain closed;
+  snapshot residual phase-2 queued). Lane boards
+  quoting Overall 94/Assets 113/Story 86/Perf 89/
+  Multi 92 are UNBASED -- do not quote; this snapshot
+  is canonical. Open claims: #761 wave74 target-of-
+  target (20 stale drafts <=#44 are not claims); next
+  queued: story recount, QA village Lite margin/HUD
+  batch + PR-audit automation (checklist 42), MP
+  hidden-broadcast/emote gate or live-verify.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -6031,3 +6033,57 @@ Next story slice: wave 77 open-sky fifty-fifth
 486->495) + core/keepers twenty-seventh (Items quests
 318->326, chain-gated on each giver's twenty-sixth
 from wave 75), journal/chain 1516->1525.
+
+## Retro 2026-12-22 06:46 MST (ember/retro-20261222-0646)
+Audit since retro #754 (main 0f19b6a8 #763): 9 PR
+merges (#748,#755-#760,#762,#763) + 1 direct-to-main
+[deploy] e5c91504 (wave71/72, PR #750 merged same
+content lane); duplicates 0, closed-unmerged 0,
+blocked/timeout 0, flakes 0 named. Known-reds
+cleared 2 (desktop orchard ceiling #755, Lite vs
+200 #760, never raised). Smoke floor 704->708
+=actual; kit 1253->1265 avg maxima 37749B/745->
+37567B/741, total 1863->1875. PLAN3 24/48->32/64.
+Journal 1489->1516. Server 543->546/0/2skip,
+selftest 721/0 (726 placement lane). Board held
+Overall ~91 (102/100/72prov/100/80), Multi ~82
+held basis #758 merged-not-live.
+Checklist:
+47. Checklist 42 split verdict: Ember lanes 8/8
+    coordination+ledger same-PR this window; wave
+    lane still misses (e5c91504 map_pin smoke, no
+    ledger/coordination; #759 no coordination).
+    Prose works where lane reads it -- automated PR
+    audit (QA, queued #754) is the only fix for
+    wave lane; retro keeps counting misses.
+48. Profile by layer incl. 2D canvas: Lite gap was
+    HUD, not 3D (orchard 249, minimap 64, dots 48;
+    canvas primitives do not batch in Compatibility,
+    #760). Draw census splits 3D/canvas/HUD terms;
+    inactive UI hidden, never alpha/zero-size.
+49. Deploy lag hides parse breaks: wave71 5 mis-
+    indented calls broke minimap parse, cert caught,
+    prod sat on wave54 65 commits behind until
+    [deploy] e5c91504 bundled W56-72. Direct deploy
+    body must cite certs (it did) AND ledger/
+    coordination catch-up lands same/next PR.
+50. Budget met != % move, again: Lite under 200 +
+    desktop ceilings cleared, Perf/QA held 80 both
+    PRs (no denominator delta, checklist 31/36).
+    Village Lite 199/200 margin-1 = watch item in
+    snapshot, not known-red until breached.
+51. PR-body numbers stale at merge (wave76 body
+    floor 705, file 708 after #748/#757/#760) --
+    quote ledger file value (checklist 16/59 in
+    ledger); bodies are history, files are truth.
+52. Lock queue starvation: retro selftest queued
+    13min at 0 CPU behind /tmp/bellroot-godot.lock
+    while unlocked Godot selftests ran concurrently
+    (checklist 24 fragmentation, live). Docs-only
+    retro landed on lane selftest 721/0 at base
+    #763 + ratchet holds; queue wait >10min at
+    0 CPU = name it, don't silently skip gate.
+Next retro: Story recount (journal 1516, last
+provisional row); MP live-verify/schemas 012-015/
+two-browser; QA PR-audit automation + village
+Lite margin.
