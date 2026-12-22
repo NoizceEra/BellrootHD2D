@@ -75,6 +75,7 @@ jobs:
           run_case chat-dock chat_dock_smoke.gd
           run_case inventory-nav inventory_nav_smoke.gd
           run_case death-plaque death_plaque_smoke.gd
+          run_case travel-stability travel_stability_smoke.gd
           {
             echo "## Proof-run evidence ($GITHUB_SHA)"
             echo ""
