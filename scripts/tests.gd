@@ -889,6 +889,18 @@ func run() -> void:
 	check(not town.craft(recipe), "cannot craft without materials")
 	Items.add(f, "bark", 4)
 	check(town.craft(recipe) and Items.count(f, "bell_0") == 1 and Items.count(f, "bark") == 0 and f.coins == 945, "crafting consumes materials and fee")
+	# Cauldron bench fee: brewing consumables is a named recurring Chime sink.
+	# Every cauldron consumable pays a fee, brewing to sell never profits, and
+	# brewing stays cheaper than buying outright.
+	for r in Items.RECIPES:
+		if r[0] != "cauldron" or Items.ITEMS[r[1]].get("kind", "") != "use":
+			continue
+		var mats := 0
+		for ing in r[3]:
+			mats += Items.sell_price(ing) * r[3][ing]
+		check(r[4] > 0, "cauldron bench fee charged for " + r[1])
+		check(r[2] * Items.sell_price(r[1]) <= r[4] + mats, "brewing " + r[1] + " to sell never profits")
+		check(r[4] + mats < r[2] * Items.ITEMS[r[1]].value, "brewing " + r[1] + " stays cheaper than buying")
 	var power_before: float = p.power()
 	check(town.use("bell_0") and f.gear.bell == "bell_0" and p.power() > power_before, "a bell raises damage")
 	var hp_before: int = p.max_hp
