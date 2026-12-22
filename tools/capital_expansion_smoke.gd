@@ -46,8 +46,18 @@ func run()->void:
 		check(roots.has_node("RootInlays") and roots.has_node("FacadeVines"),"joined inlays and vines")
 		check(int(roots.get_meta("high_root_count"))==8 and int(roots.get_meta("inlay_count"))==8,"eight roots and inlays")
 		check(roots.find_children("*","MeshInstance3D",true,false).size()==3,"living roots joined to 3 meshes")
-		check(int(roots.get_meta("vine_count"))==(39 if Lite.on() else 78),"vine count across all 39 facades")
-		check(int(roots.get_meta("leaf_instances"))==(117 if Lite.on() else 468),"batched leaf count")
+		# Profile-exact vine/leaf counts, derived from the layout so a
+		# wrong-profile run cannot pass: full = every building, both
+		# sides, 6 leaves/vine; Lite = one side, 3 leaves/vine;
+		# capital_compact (Lite + web/--qa-mobile-capital) also skips
+		# every even-indexed building (lebellia_landmarks.gd).
+		var buildings:int=L.layout().buildings.size()
+		var vine_buildings:int=(buildings+1)/2 if Lite.capital_compact() else buildings
+		var expected_vines:int=vine_buildings*(1 if Lite.on() else 2)
+		check(int(roots.get_meta("vine_count"))==expected_vines,"vine count across facades for profile")
+		check(int(roots.get_meta("leaf_instances"))==expected_vines*(3 if Lite.on() else 6),"batched leaf count for profile")
+		check(not Lite.capital_compact() or Lite.on(),"capital_compact implies Lite")
+		check(is_equal_approx(root.get_viewport().scaling_3d_scale,0.55 if Lite.capital_compact() else 0.7 if Lite.on() else 1.0),"viewport scale matches profile")
 		check(roots.find_children("*","MultiMeshInstance3D",true,false).size()<=36,"spatial batch budget")
 		print("CAPITAL_ROOT_MESHES ",roots.find_children("*","MeshInstance3D",true,false).size()," leaf_batches=",roots.find_children("*","MultiMeshInstance3D",true,false).size()," leaf_instances=",roots.get_meta("leaf_instances"))
 	for id in A.LANDMARKS:
@@ -143,7 +153,7 @@ func run()->void:
 		check(L.holds(game.player.global_position) if i==0 else O.at(game.player.global_position)==O.IDS[i-1],"return traversal")
 	check(world.region_stream.live.size()==1 and world.region_stream.live.has("lebellia"),"back to capital")
 	check(game.load_game() and game.player.global_position==L.RETURN,"load safe recovery")
-	print("CAPITAL_EXPANSION ",passed," passed; ",failed," failures; lite=",Lite.on())
+	print("CAPITAL_EXPANSION ",passed," passed; ",failed," failures; lite=",Lite.on()," compact=",Lite.capital_compact())
 	world.queue_free()
 	await process_frame
 	quit(0 if failed==0 else 1)
