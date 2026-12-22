@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 37395,
-    "kit_avg_tris_max": 738,
-    "kit_glb_count_min": 1277,
-    "smoke_file_count_min": 710,
-    "total_glb_count_min": 1887
+    "kit_avg_bytes_max": 37248,
+    "kit_avg_tris_max": 735,
+    "kit_glb_count_min": 1289,
+    "smoke_file_count_min": 711,
+    "total_glb_count_min": 1899
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1580,6 +1580,13 @@
       "lowest_dimension": "Cloudgrove art-kit remainder at 4 PLAN GLBs (convocation/proving/grandmaster/eternal/forbidden/harbor/gardens/royal/festival/skyroot/citadel), willowmere six Hermes lane",
       "metrics": "kit GLBs 1265->1277, total 1875->1887, smoke files 708->709, kit avg maxima 37567->37395B / 741->738 tris",
       "wave": "ember/foundry-aerie-windwright-b22-20261222"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "Assets celestial harbor/hanging gardens interiors b23: 12 keeper-trade props built+placed, 6 each in cloudgrove_celestial_harbor (blank star chart table, mooring cleat stand blank berth tags, signal lantern rack, blank cargo manifest shelf, keeper perch stand, docking fender stand) and cloudgrove_hanging_gardens (blank seed packet cabinet, vine training frame, watering can stand, harvest basket shelf, pruning tool board, compost-tea barrel); thinnest tier 4 PLAN GLBs each, inner-flank only x +-2.6 z -1.35/0.0/2.15 (nudged from b22 rows to clear gardens north planters and benches z 1.4), wall/north/south gaps left free; avg 21.6KB/411 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 432/0, selftest 731/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "Cloudgrove art-kit remainder at 4 PLAN GLBs (convocation/proving/grandmaster/eternal/forbidden/royal/festival/skyroot/citadel), willowmere six Hermes lane",
+      "metrics": "kit GLBs 1277->1289, total 1887->1899, smoke files 710->711, kit avg maxima 37395->37248B / 738->735 tris",
+      "wave": "ember/foundry-celestial-gardens-b23-20261222"
     }
   ],
   "main_at_seed": "cba07ca",
