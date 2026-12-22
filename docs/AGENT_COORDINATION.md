@@ -6324,3 +6324,12 @@ Checklist:
 Next retro: Story recount (journal 1525, last
 provisional row); MP live-verify/schemas 012-015/
 two-browser; QA PR-audit + smoke-matrix audit.
+## MP claim 2026-12-22 (ember/multiplayer-snapshot-moderation-20261222)
+Snapshot moderation residual (queued by #768/#758 phase-2):
+social_state mutes/blocks lists + block/mute-limit errors still
+distinguish a landed mute/block by picked peer id (hidden target
+gains a named snapshot entry; fabricated id gains none), relocating
+the hidden-presence oracle #758 closed at the ack. Files:
+multiplayer/server/world_social_controller.js (+ repository if
+needed) + tests, coordination. PR #771 emote-button files,
+assets/story/placement/QA untouched. 2.5D unchanged.
