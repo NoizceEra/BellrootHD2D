@@ -1561,6 +1561,12 @@ func _on_player_action(action: String, player_name: String) -> void:
 func _on_invite_responded(accepted: bool) -> void:
 	_submit_chat("nearby", "/accept" if accepted else "/decline")
 
+## Need/Greed/Pass buttons mirror the slash commands exactly; they
+## only show while the party agreement is need/greed on a loot server.
+func _refresh_loot_buttons() -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_loot_roll_visible(loot_enabled and party_loot_rule == "need_greed")
+
 func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		return
@@ -1577,12 +1583,14 @@ func _attach_chat() -> void:
 	chat_ui.submitted.connect(_submit_chat)
 	chat_ui.player_action.connect(_on_player_action)
 	chat_ui.invite_responded.connect(_on_invite_responded)
+	chat_ui.loot_roll_chosen.connect(func(choice: String): _submit_chat("nearby", "/roll " + choice))
 	chat_ui.mail_requested.connect(func():
 		if mail_enabled:
 			_send({"type":"mail_list"})
 		else:
 			chat_ui.show_notice("Mail requires a verified account and enabled social storage."))
 	chat_ui.set_mail_unread(mail_unread)
+	_refresh_loot_buttons()
 	_refresh_social_status()
 	chat_ui.show_notice(COMMANDS_NOTICE)
 
@@ -1676,6 +1684,7 @@ func _clear() -> void:
 	loot_enabled = false
 	party_loot_rule = "free_for_all"
 	party_loot_turn_name = ""
+	_refresh_loot_buttons()
 	mail_ids = []
 	_set_mail_unread(0)
 	if social_ui != null and is_instance_valid(social_ui):
@@ -2373,6 +2382,7 @@ func _receive(data: Dictionary) -> void:
 			party_banner_by = ""
 			party_loot_rule = "free_for_all"
 			party_loot_turn_name = ""
+			_refresh_loot_buttons()
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You left the party")
@@ -2386,6 +2396,7 @@ func _receive(data: Dictionary) -> void:
 			party_banner_by = ""
 			party_loot_rule = "free_for_all"
 			party_loot_turn_name = ""
+			_refresh_loot_buttons()
 			_refresh_social_status()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You were removed from the party by %s" % str(data.get("name", "the party leader")))
@@ -2425,8 +2436,9 @@ func _receive(data: Dictionary) -> void:
 			party_loot_rule = str(data.get("rule", "free_for_all"))
 			var loot_turn: Dictionary = data.get("turn", {}) if data.get("turn") is Dictionary else {}
 			party_loot_turn_name = str(loot_turn.get("name", ""))
+			_refresh_loot_buttons()
 			if bool(data.get("announce", false)) and chat_ui != null and is_instance_valid(chat_ui):
-				var loot_label: String = {"free_for_all": "free-for-all (first to a drop keeps it)", "round_robin": "round-robin (take turns picking)", "need_greed": "need/greed (roll with /roll need, /roll greed, or /roll pass)"}.get(party_loot_rule, party_loot_rule)
+				var loot_label: String = {"free_for_all": "free-for-all (first to a drop keeps it)", "round_robin": "round-robin (take turns picking)", "need_greed": "need/greed (tap Need / Greed / Pass above chat, or /roll need, /roll greed, or /roll pass)"}.get(party_loot_rule, party_loot_rule)
 				var loot_line := "Party loot: " + loot_label
 				if party_loot_rule == "round_robin" and not party_loot_turn_name.is_empty():
 					loot_line += " — next pick: " + party_loot_turn_name
