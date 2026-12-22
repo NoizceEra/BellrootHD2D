@@ -632,7 +632,10 @@ func set_title_visible(on: bool) -> void:
 
 ## Title picker panel above the dock (wave 93), in the emote bar's
 ## slot so it never covers the log. Rows are rebuilt from each
-## server list reply; picking an earned title or Clear closes it.
+## server list reply; picking keeps it open (the list reply spends
+## the server title cooldown, so a fast first pick may be refused —
+## the picker stays for a second tap, and the set/clear reply
+## refreshes the rows with the new wearing mark).
 func _build_title_panel() -> void:
 	title_panel = PanelContainer.new()
 	title_panel.anchor_left = 0.0
@@ -677,9 +680,7 @@ func show_title_picker(titles: Array, selected: String, worn: String) -> void:
 		row.focus_mode = Control.FOCUS_NONE
 		row.disabled = not earned or tid == selected
 		if earned and tid != selected:
-			row.pressed.connect(func():
-				title_panel.visible = false
-				title_chosen.emit(tid))
+			row.pressed.connect(func(): title_chosen.emit(tid))
 		title_box.add_child(row)
 		title_buttons.append(row)
 	var clear_btn := Button.new()
@@ -688,9 +689,7 @@ func show_title_picker(titles: Array, selected: String, worn: String) -> void:
 	clear_btn.custom_minimum_size = Vector2(0, 34)
 	clear_btn.focus_mode = Control.FOCUS_NONE
 	clear_btn.disabled = selected.is_empty()
-	clear_btn.pressed.connect(func():
-		title_panel.visible = false
-		title_chosen.emit("clear"))
+	clear_btn.pressed.connect(func(): title_chosen.emit("clear"))
 	title_box.add_child(clear_btn)
 	title_buttons.append(clear_btn)
 	var close_btn := Button.new()
