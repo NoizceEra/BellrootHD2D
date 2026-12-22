@@ -136,3 +136,24 @@ test("discovery packet carries the hint exactly once; plain landmarks omit it",a
  const plain=out.find(m=>m.type==="progression_reward");
  assert(!("hint" in plain)&&!("material" in plain));
 });
+
+test("cloudgrove landmark parity: authored isles, unique ids, no spawn collect",()=>{
+ // Cloudgrove is the largest server map; it held one landmark while
+ // chimecross held six. Island-centre landmarks bring it to parity
+ // without a client claim path (server position only, as ever).
+ assert.equal(LANDMARKS.cloudgrove.length,6);
+ const ids=new Set();
+ for(const list of Object.values(LANDMARKS))for(const l of list){
+  assert(!ids.has(l.id),"duplicate landmark id "+l.id);ids.add(l.id);
+ }
+ assert.equal(ids.size,22);
+ for(const [x,z,id] of [[-20,-174,"cloudgrove_dewdrift"],[30,-138,"cloudgrove_kitefen"],
+  [78,-172,"cloudgrove_cloudbell"],[129,-173,"cloudgrove_silverwind"],[59,-232,"cloudgrove_galecrest"]]){
+  const hit=discoveriesAt("cloudgrove",x,z);
+  assert.equal(hit.length,1,id);assert.equal(hit[0].id,id);
+  assert.deepEqual(discoveriesAt("chimecross",x,z),[],id+" must not leak across maps");
+ }
+ // Spawn (30,-155) and the sky_fibre site beside it collect nothing.
+ assert.deepEqual(discoveriesAt("cloudgrove",30,-155),[]);
+ assert.deepEqual(discoveriesAt("cloudgrove",27,-154),[]);
+});

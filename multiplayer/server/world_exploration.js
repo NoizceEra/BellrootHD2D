@@ -28,6 +28,18 @@ const LANDMARKS=Object.freeze({
  ]),
  cloudgrove:Object.freeze([
   {id:"cloudgrove_sky_glass",name:"Driftglass Perch",x:33,z:-175,xp:18,material:"driftglass",hint:"Driftglass gathers here — holding it teaches tier 2 recipes."},
+  // Island-centre landmarks (scripts/cloudgrove.gd ISLES + CENTRE
+  // 30,-170): cloudgrove is the largest server map but had one
+  // landmark; these reward walking its authored isles like the
+  // chimecross far rises. Centres nudged only where a blocker sits
+  // on the exact centre (Cloudbell). The sky_fibre gather site
+  // (27,-154) is 3.2u from spawn, inside the discovery radius, so
+  // it deliberately gets no landmark — joining must never collect.
+  {id:"cloudgrove_dewdrift",name:"Dewdrift Nursery",x:-20,z:-174,xp:18},
+  {id:"cloudgrove_kitefen",name:"Kitefen Terraces",x:30,z:-138,xp:18},
+  {id:"cloudgrove_cloudbell",name:"Cloudbell Overlook",x:78,z:-172,xp:18},
+  {id:"cloudgrove_silverwind",name:"Silverwind Gardens",x:129,z:-173,xp:24},
+  {id:"cloudgrove_galecrest",name:"Galecrest Verge",x:59,z:-232,xp:24},
  ]),
  reedmarsh:Object.freeze([
   {id:"reedmarsh_reed_iron",name:"Marsh Iron Bloom",x:145,z:-34,xp:12,material:"iron_bloom",hint:"Iron Bloom thrives in the marsh too — a second source for crafting metal."},
