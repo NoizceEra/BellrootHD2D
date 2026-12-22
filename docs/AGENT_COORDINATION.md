@@ -6211,3 +6211,30 @@ Next story slice: wave 78 open-sky fifty-sixth
 twenty-eighth (243->252, third visits to
 twentieth-ask doors, chain-gated on each giver's
 twenty-seventh from wave 76), journal/chain 1525->1543.
+## Assets claim 2026-12-22 (ember/foundry-celestial-gardens-b23-20261222)
+Foundry b23: cloudgrove_celestial_harbor (Celestial
+Harbor, sky-owl skyport/harbor) +
+cloudgrove_hanging_gardens (Hanging Gardens, sky
+gardens), documented next slice after b22
+aerie/windwright (#765). Thinnest tier: 4 PLAN GLBs
+each (thin PLAN south pair + PLAN2 side-wall pair,
+no b11-b22 6-prop keeper kit). Willowmere six
+Hermes lane untouched; story/MP files untouched.
+12 NEW lean props, 6 keeper-trade props each,
+distinct from harbor furnish (cargo/planter north
+pair, dispatch desk, benches) and thin pairs
+(sky lantern post, rope spool rack, rope crates,
+tether winch / nursery tray, dew funnel rack,
+hanging planter, cloud moss). Inner-flank columns
+x +-2.6 z -1.5/0.0/2.05 only, wall/north/south
+gaps free for placement lane.
+Files: tools/build_celestial_gardens_interiors_b23.py, art/models/
+celestial_gardens_interiors_b23/ (12 GLBs+MANIFEST),
+scripts/celestial_gardens_b23_interior_props.gd, one
+hook line in scripts/interiors.gd after b22 hook,
+tools/celestial_gardens_b23_placement_smoke.gd,
+tools/celestial_gardens_b23_rooms_shot.gd, docs/
+CELESTIAL_GARDENS_INTERIORS_B23_KIT.md, ledger
+(automated counts), coordination. Blank labels
+only, weather fixed, no weather bells, 2.5D
+dressing, streamed with room, no new lights.
