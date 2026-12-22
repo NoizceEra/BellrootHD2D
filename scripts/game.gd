@@ -3228,6 +3228,7 @@ func unstuck() -> String:
 
 func respawn_player() -> void:
 	player.auto_run = Vector2.ZERO
+	player.stop_follow()
 	dungeon.leave(false)
 	player.alive = true
 	player.hp = player.max_hp
@@ -3612,6 +3613,7 @@ func _process(delta: float) -> void:
 		# here; a pause/skill panel must not leave it running on resume.
 		if is_instance_valid(player):
 			player.auto_run = Vector2.ZERO
+			player.stop_follow()
 		hud.refresh(delta)
 		return
 	if started and is_instance_valid(player) and underroot_region_allowed("underroot_refuge") and preload("res://scripts/underroot/routes.gd").at(player.global_position)=="underroot_refuge":
@@ -3760,6 +3762,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			town.quick(2)
 		elif k == KEY_E:
 			player.auto_run = Vector2.ZERO
+			player.stop_follow()
 			interact()
 		elif k == KEY_Q:
 			swap_chorling()

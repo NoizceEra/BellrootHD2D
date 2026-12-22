@@ -160,6 +160,7 @@ func press(button: JoyButton) -> bool:
 	match button:
 		JOY_BUTTON_A:
 			game.player.auto_run = Vector2.ZERO
+			game.player.stop_follow()
 			game.interact()
 		JOY_BUTTON_LEFT_STICK: game.player.toggle_auto_run()
 		JOY_BUTTON_B: game.player.dodge()

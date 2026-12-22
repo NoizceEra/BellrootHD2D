@@ -1958,6 +1958,20 @@ func run() -> void:
 	check(p.auto_run == Vector2.ZERO, "dodge cancels auto-run")
 	p.position = Vector3(6.6, 0, 1.8)
 
+	# Wave 73 party Follow: toggle, steering, cancel rules (no peer = ends)
+	check(p.toggle_follow("peer-a", "Alice").begins_with("Following Alice"), "follow starts with a plain notice")
+	check(p.follow_id == "peer-a", "follow remembers the member")
+	check(p.toggle_follow("peer-a", "Alice").begins_with("Stopped following"), "follow toggles off on the same member")
+	p.toggle_follow("peer-a", "Alice")
+	await frames(3)
+	check(p.follow_id == "", "follow ends when the member is not nearby")
+	p.toggle_follow("peer-a", "Alice")
+	p.touch_input = Vector2.LEFT
+	await frames(3)
+	check(p.follow_id == "", "manual input cancels follow")
+	p.touch_input = Vector2.ZERO
+	p.position = Vector3(6.6, 0, 1.8)
+
 	# live fight: enemy attacks, allies help, knockout and respawn
 	# (backlog #52: the ally is a species companion now, not a frog)
 	for a in game.allies:
