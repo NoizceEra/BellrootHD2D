@@ -45,8 +45,11 @@ func _run() -> void:
 	_check(not s.ring.visible, "ring hides after hover")
 	_check(s.panel.get_node_or_null("KeyCap") != null, "key cap chip present")
 	_check(s.cap.text == "1", "key cap glyph")
-	var box: StyleBoxFlat = s.panel.get_theme_stylebox("panel")
-	_check(box != null and box.corner_radius_top_left == 0, "hotbar pixel frame in game")
+	# Slot frame is batched chrome since QA 2026-12-22 (canvas
+	# runs); the panel stylebox stays empty, chrome layers exist.
+	_check(s.panel.get_theme_stylebox("panel") is StyleBoxEmpty, "hotbar frame batched, panel empty")
+	_check(hud.dock_chrome_back != null and hud.dock_chrome_front != null and hud.corner_chrome != null, "HUD chrome layers present")
+	_check(hud.corner_buttons.size() == 7, "seven corner buttons batched")
 	# Dialogue nameplate plaque wraps the speaker name.
 	_check(hud.dialog_name.get_parent().name == "SpeakerNameplate", "speaker nameplate plaque")
 	# Inventory slot states incl. gold selected.
