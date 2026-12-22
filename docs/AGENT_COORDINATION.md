@@ -6441,3 +6441,20 @@ smoke_matrix_audit.py, tools/test_smoke_matrix_audit.py,
 tools/quality_ratchet.py, docs/quality-ledger.json,
 coordination. Story-wave78 #774, assets/placement/MP untouched.
 2.5D unchanged (QA tooling only, no gameplay/camera change).
+QA result: tools/smoke_matrix_audit.py + 6 unit tests
+(CI wiring attempted, blocked below). Parses all three CI sources
+(proof-run 25 + audit_m1_m25.ps1 33 + m25 RC 2, overlaps 2):
+713 smokes, 58 CI-covered (8.1%), 655 lane-only orphans,
+29 proof cases. In-file COVERED_MIN=58 floor (draw_call_census
+precedent; ledger/ratchet untouched -- hottest file, zero gain):
+fails on covered<floor, matrix->missing smoke, duplicate
+run_case name; new orphans reported, never blocked. Next QA:
+burn orphans down family by family (wave/placement/assets all
+CI-orphan) via sharded run_smokes manual/nightly job, raising
+COVERED_MIN per wire-in; smoke_exit_contract_smoke itself is
+an orphan -- first candidate.
+CI wiring BLOCKED: push token has no `workflow` scope
+(remote rejected workflow update). Whoever holds a scoped
+token: add to m1-m25-certification.yml after the save-contract
+tests a step running test_smoke_matrix_audit + the audit.
+Until then the audit is lane-run like quality_ratchet.
