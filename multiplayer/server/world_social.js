@@ -8,6 +8,7 @@
 // guest fallback. Reports live in one shared in-memory store (below);
 // no durable moderation evidence or moderation dashboard yet.
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
+const {filtered}=require("./recipient_filter");
 const CHANNELS=new Set(["world","nearby","party","whisper"]);
 // Proximity emotes: fixed allowlist, server-authored verb phrase (clients
 // send only the id, never text, so nothing can be injected). Delivered to
@@ -228,15 +229,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  // map, not just the sender's instance. Hidden/home phase does not
  // shield the target; ack goes only to the muter.
  function findPeer(id){return [...world.values()].find(p=>p.joined&&canReceive(p)&&p.id===id)||null}
- // Recipient-side filter: true when `other` must not receive from `sender`.
- function filtered(other,sender){
-  // Same account (self / alt session) is never filtered: a uniform-ack
-  // session mute may hold the caller's own id as a shadow entry, and it
-  // must not suppress their own echo or their alt's lines.
-  if(other===sender||(other.accountId&&sender.accountId&&other.accountId===sender.accountId))return false;
-  if(other.muted?.has(sender.id)||other.blockedIds?.has(sender.id))return true;
-  return !!sender.accountId&&(!!other.blockedAccounts?.has(sender.accountId)||!!other.mutedAccounts?.has(sender.accountId));
- }
+ // Recipient-side filter: shared recipient_filter.filtered (mute/block).
  // Nameplate events (title/away) only matter to viewers who can see
  // the actor: presence maintains each peer's AOI visible set (enter
  // 28u, exit 34u) and player_join summaries already carry the current
