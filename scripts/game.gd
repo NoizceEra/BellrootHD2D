@@ -3720,6 +3720,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			online.respawn_online()
 		elif started and k == KEY_F4:
 			online.bell_pulse()
+		elif started and (k == KEY_F12 or k == KEY_F10) and not chat_typing():
+			capture_screenshot()
 		elif started and (k == KEY_Q or k == KEY_E) and hud.flip_menu(-1 if k == KEY_Q else 1):
 			pass
 		elif started and k == KEY_O:
@@ -3789,6 +3791,35 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Wave 61: wheel/pinch/+- camera zoom. Persists in options (saved with the
 ## journey); main.gd eases the live camera scale toward it.
+## Wave 77: F12/F10 saves a screenshot (F10 because browsers may claim
+## F12 for devtools on web). Works paused/in menus; toast fires after
+## frame_post_draw so it never lands in the shot. Web saves land in
+## browser game storage — no download path yet, and the message says so.
+var _shot_busy := false
+func capture_screenshot() -> void:
+	if _shot_busy:
+		return
+	_shot_busy = true
+	await RenderingServer.frame_post_draw
+	var dir := "user://screenshots"
+	if not DirAccess.dir_exists_absolute(dir):
+		DirAccess.make_dir_recursive_absolute(dir)
+	var stamp := Time.get_datetime_string_from_system().replace("T", "_").replace(":", "-")
+	var path := "%s/bellroot_%s_%d.png" % [dir, stamp, Time.get_ticks_msec() % 1000]
+	var img := get_viewport().get_texture().get_image()
+	var ok := img != null and img.save_png(path) == OK
+	if ok and OS.has_feature("web") and OS.is_userfs_persistent():
+		JavaScriptBridge.force_fs_sync()
+	_shot_busy = false
+	if not ok:
+		hud.toast("Screenshot failed")
+	elif OS.has_feature("web"):
+		hud.add_line("Screenshot saved in this browser's game storage (downloads coming later)")
+		hud.toast("Screenshot saved (browser storage)")
+	else:
+		hud.add_line("Screenshot saved: " + ProjectSettings.globalize_path(path))
+		hud.toast("Screenshot saved")
+
 func zoom_camera(dir: int, pinch_factor := 0.0) -> void:
 	if input_locked():
 		return
