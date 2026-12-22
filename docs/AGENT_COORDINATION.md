@@ -4179,3 +4179,15 @@ scripts/thin_room_interior_props.gd,
 tools/thin_room_interior_placement_smoke.gd, rooms shot,
 coordination. Assets b14 smithy/throne, story/QA/MP
 untouched. 2.5D unchanged.
+Thin-room batch 21 landed (Ember placement 2026-12-21):
+PLAN2 second pass on Lebellia civic six (court/exchangehall/
+foundry/conservatory/embassyhall/freighthall), +2
+second-instance area props each (12, no new bytes), PLAN2
+41->47 rooms / 82->94 props. Side-wall mid segments;
+conservatory pair shifted south (z 0.75) clear of garden
+furniture colliders, freight pair x+-5.25 clear of barrels.
+Props join into room surface (#654), no net draw rise,
+spots/entry/camera clear, Inside 83/83. Smoke thin_room
+6804/0, selftest 664/0/0 SCRIPT ERROR. Next placement:
+PLAN2 next grouping (Chimecross store/brewery/mill +
+rootways, or bark nine) alternate perf slice.

@@ -216,6 +216,22 @@ extends RefCounted
 ## rack west + feather quill cabinet east, Astral Proving
 ## Grounds a prism spectroscope bench west + prism lens
 ## shelf east. Furnish, PLAN pairs, spots and entry clear.
+## Batch 21 (2026-12-21) second pass for the Lebellia civic six
+## (court/exchangehall/foundry/conservatory/embassyhall/
+## freighthall; PLAN north flanks, civic b2 south side walls,
+## b3 south entry flanks and b5 north side walls taken, so
+## both new props take the free side-wall mid segments):
+## Hall of the Crown a hearing-room lantern stand west +
+## council-door Chorling perch east, Saffron Exchange a marsh
+## trade scale west + lily-jam preserve shelf east, Glassbell
+## Foundry a keeper tool wall west + waterwheel gear bench
+## east, Petalglass Conservatory a lily lantern stand west +
+## reed basket stack east, House of Many Banners a festival
+## sash stand west + scarf carousel east, Golden Freight Hall
+## a mail sack cluster west + twelve-wards signpost east.
+## Civic code furniture, b2/b3/b5 pairs, PLAN pairs, host,
+## record stand, spots and entry corridor clear; props join
+## into the room surface (#654), no net draw rise.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -680,6 +696,30 @@ const PLAN2 := {
 	"cloudgrove_proving": [
 		["cloudgrove_interiors_b5", "starweft_prism_spectroscope_bench", -5.15, -0.6, PI / 2.0, 0.75, Vector3(1.05, 1, 1.6)],
 		["cloudgrove_academy_interiors_b4", "lab_prism_lens_shelf", 5.15, -0.6, -PI / 2.0, 0.75, Vector3(0.95, 1, 1.65)],
+	],
+	"lebellia_court": [
+		["lebellia_charter", "hearing_room_lantern_stand", -5.15, -0.6, PI / 2.0, 0.75, Vector3(1.15, 1, 1.15)],
+		["lebellia_charter", "chorling_perch_council_door", 5.15, -0.6, -PI / 2.0, 0.7, Vector3(1.05, 1, 1.4)],
+	],
+	"lebellia_exchangehall": [
+		["willowmere_interiors", "marsh_trade_scale", -5.15, -0.6, PI / 2.0, 0.7, Vector3(0.8, 1, 1.7)],
+		["chimecross_interiors_b2", "store_lily_jam_preserve_shelf", 5.15, -0.6, -PI / 2.0, 0.7, Vector3(0.9, 1, 1.5)],
+	],
+	"lebellia_foundry": [
+		["hinterland_interiors", "bramble_keeper_tool_wall", -5.15, -0.6, PI / 2.0, 0.65, Vector3(0.85, 1, 1.7)],
+		["chimecross_interiors_b2", "mill_waterwheel_gear_bench", 5.15, -0.6, -PI / 2.0, 0.75, Vector3(1.05, 1, 1.5)],
+	],
+	"lebellia_conservatory": [
+		["willowmere_interiors", "lily_lantern_stand", -5.15, 0.75, PI / 2.0, 0.75, Vector3(0.85, 1, 1.25)],
+		["willowmere_interiors", "reed_basket_stack", 5.15, 0.75, -PI / 2.0, 0.7, Vector3(0.95, 1, 1.5)],
+	],
+	"lebellia_embassyhall": [
+		["wardrobe", "festival_sash_stand", -5.15, -0.6, PI / 2.0, 0.65, Vector3(1.25, 1, 1.25)],
+		["wardrobe", "scarf_carousel", 5.15, -0.6, -PI / 2.0, 0.65, Vector3(1.2, 1, 1.2)],
+	],
+	"lebellia_freighthall": [
+		["lebellia_post", "mail_sack_cluster", -5.25, -0.6, PI / 2.0, 0.5, Vector3(1.3, 1, 1.3)],
+		["lebellia_post", "twelve_wards_signpost", 5.25, -0.6, -PI / 2.0, 0.55, Vector3(1.25, 1, 1.25)],
 	],
 }
 
