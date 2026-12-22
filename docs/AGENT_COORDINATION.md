@@ -6458,3 +6458,36 @@ CI wiring BLOCKED: push token has no `workflow` scope
 token: add to m1-m25-certification.yml after the save-contract
 tests a step running test_smoke_matrix_audit + the audit.
 Until then the audit is lane-run like quality_ratchet.
+
+## Assets claim 2026-12-22 (ember/foundry-library-palace-b25-20261222)
+Foundry b25: cloudgrove_forbidden_library (Forbidden
+Library, eternal_library) + cloudgrove_eternal_palace
+(Palace of the Eternal Scholars, eternal_trial),
+documented next slice after b24 convocation/proving
+(#778). Thinnest tier: 4 PLAN GLBs each (thin PLAN
+south pair + PLAN2 side-wall pair, no b11-b24 6-prop
+keeper kit). Willowmere six Hermes lane untouched;
+story-wave78 #774, MP/QA/placement files untouched.
+12 NEW lean props, 6 keeper props each, distinct from
+library furnish (archive stacks x +-3.7 z -3.0/0.1,
+lens north centre) and palace furnish (floor sigil,
+arch, beacons, reliquary, lens) and thin pairs
+(blank folio press, seal stamp desk, windscript
+drying rack, feather quill cabinet / blank folio
+press, prism lens shelf, first-flight honor board,
+bound volume cradle rack). Inner-flank columns
+x +-2.6 only (library z -1.45/1.45/2.55 nudged to
+clear archive stacks at z 0.1; palace z
+-1.35/0.0/2.15 as b24 proving, clear of sigil and
+guardian spawn), wall/north/south gaps free for
+placement lane.
+Files: tools/build_library_palace_interiors_b25.py,
+art/models/library_palace_interiors_b25/ (12 GLBs+
+MANIFEST), scripts/library_palace_b25_interior_props.gd,
+one hook line in scripts/interiors.gd after b24 hook,
+tools/library_palace_b25_placement_smoke.gd,
+tools/library_palace_b25_rooms_shot.gd, docs/
+LIBRARY_PALACE_INTERIORS_B25_KIT.md, ledger
+(automated counts), coordination. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing,
+streamed with room, no new lights.
