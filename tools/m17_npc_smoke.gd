@@ -14,6 +14,9 @@ func _run() -> void:
     var game: Node = world.game
     game.save_path = ProjectSettings.globalize_path("user://bellroot_m17_npc_temp.json")
     game.new_game("bellstaff")
+    # Witnesses sit 124-244m from spawn; town distance-culls actors at 40m,
+    # so stand at the first witness or the reveal assert can never see them.
+    game.player.global_position = Items.NPCS["neri"].at
     for id in ["neri", "venn"]:
         if not Items.NPCS.has(id) or not game.town.sprites.has(id) or Weather.zone_at(Items.NPCS[id].at) != "Glasswater Shore":
             fail("missing NPC or wrong zone " + id)
