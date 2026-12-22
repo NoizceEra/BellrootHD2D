@@ -1,0 +1,259 @@
+{
+  "kit": "bramble_clover_interiors_b17",
+  "generator": "tools/build_bramble_clover_interiors_b17.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "bramble_fallen_branch_rack",
+      "tris": 496,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.209
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.518
+      ],
+      "bytes": 26256,
+      "description": "Fallen branch shelter rack (bramble_cabin)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "bramble_wickthread_spool_bench",
+      "tris": 452,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.178,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 22004,
+      "description": "Wickthread spool bench (bramble_cabin)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "bramble_seed_pouch_cabinet",
+      "tris": 612,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.016
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 32636,
+      "description": "Seed pouch cabinet, blank tags (bramble_cabin)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "bramble_keeper_cloak_stand",
+      "tris": 280,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.982,
+        1.091
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.42
+      ],
+      "bytes": 14316,
+      "description": "Keeper cloak stand (bramble_cabin)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "bramble_acorn_lantern_stand",
+      "tris": 452,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        0.993
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 23756,
+      "description": "Acorn lantern stand (bramble_cabin)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "bramble_promise_scroll_shelf",
+      "tris": 346,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.683,
+        1.016
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 18880,
+      "description": "Promise scroll keepsake shelf (bramble_cabin)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "clover_thirteenth_season_calendar",
+      "tris": 550,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.86,
+        2.031,
+        1.016
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 32760,
+      "description": "Thirteenth season calendar, blank centre (clover_pavilion)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "clover_seed_vault_drawers",
+      "tris": 572,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.46,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 31760,
+      "description": "Seed vault drawers, blank labels (clover_pavilion)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "clover_pollinator_perch",
+      "tris": 392,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.783,
+        1.016
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 23752,
+      "description": "Clover pollinator perch (clover_pavilion)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "clover_watering_can_stand",
+      "tris": 342,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.378,
+        1.633,
+        0.989
+      ],
+      "aabb_min_godot": [
+        -0.748,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 17328,
+      "description": "Watering can stand (clover_pavilion)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "clover_bark_label_drying_rack",
+      "tris": 356,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        0.993
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 18620,
+      "description": "Bark label drying rack (clover_pavilion)",
+      "kit": "bramble_clover_interiors_b17"
+    },
+    {
+      "id": "clover_seedling_shade_frame",
+      "tris": 392,
+      "meshes": 1,
+      "materials": [
+        "BrambleCloverB17Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.783,
+        0.989
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 21476,
+      "description": "Seedling shade frame (clover_pavilion)",
+      "kit": "bramble_clover_interiors_b17"
+    }
+  ]
+}
