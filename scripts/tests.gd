@@ -889,6 +889,8 @@ func run() -> void:
 	check(not town.craft(recipe), "cannot craft without materials")
 	Items.add(f, "bark", 4)
 	check(town.craft(recipe) and Items.count(f, "bell_0") == 1 and Items.count(f, "bark") == 0 and f.coins == 945, "crafting consumes materials and fee")
+	Items.add(f, "potion_red", 5)
+	check(town.sell("potion_red", 99) and f.coins == 995 and not f.bag.has("potion_red"), "selling a stack clamps to held and pays 40% each")
 	# Cauldron bench fee: brewing consumables is a named recurring Chime sink.
 	# Every cauldron consumable pays a fee, brewing to sell never profits, and
 	# brewing stays cheaper than buying outright.

@@ -545,19 +545,25 @@ func buy(id: String,merchant: String="") -> bool:
 	game.say("Bought %s for %d Chimes" % [Items.ITEMS[id].name, price])
 	return true
 
-func sell(id: String) -> bool:
-	if not Items.ITEMS.has(id) or Items.sell_price(id) <= 0 or Items.count(game.flags, id) < 1:
+func sell(id: String, amount: int = 1) -> bool:
+	if not Items.ITEMS.has(id) or Items.sell_price(id) <= 0:
 		return false
+	# Wave 63: sell a whole stack in one tap/save; clamp so a stale
+	# window (double-click, already sold) can never oversell.
+	var held := Items.count(game.flags, id)
+	if held < 1:
+		return false
+	var n := clampi(amount, 1, held)
 	var before:Dictionary=game.flags.bag.duplicate(true)
-	var value:=Items.sell_price(id)
-	Items.add(game.flags, id, -1)
+	var value:=Items.sell_price(id) * n
+	Items.add(game.flags, id, -n)
 	game.flags.coins += value
 	if not game.save_game():
 		game.flags.bag=before
 		game.flags.coins-=value
 		return game._deny("Sale save failed; item returned")
 	game.sfx.play("ui_confirm")
-	game.say("Sold %s for %d Chimes" % [Items.ITEMS[id].name, value])
+	game.say("Sold %s x%d for %d Chimes" % [Items.ITEMS[id].name, n, value] if n > 1 else "Sold %s for %d Chimes" % [Items.ITEMS[id].name, value])
 	return true
 
 func craft(recipe: Array) -> bool:

@@ -80,6 +80,7 @@ jobs:
           run_case stream-hotpath campaign_stream_hotpath_smoke.gd
           run_case camera-zoom camera_zoom_smoke.gd
           run_case shift-run-mp-hint shift_run_mp_hint_smoke.gd
+          run_case shop-sell-stack shop_sell_stack_smoke.gd
           {
             echo "## Proof-run evidence ($GITHUB_SHA)"
             echo ""
