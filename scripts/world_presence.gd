@@ -103,6 +103,9 @@ var social_enabled := false
 var ignore_enabled := false # friends_ignore_v1: ignore list in the friends panel
 var friend_notes_enabled := false # friend_notes_v1: private per-friend note (/note Name text), owner-only
 var friend_notes: Dictionary = {} # handle -> own note, from last social_state, for /note Name readback
+var muted_peer_ids: Dictionary = {} # peer id -> true, from chat_mute_ack (guest/session mutes)
+var ignored_handles: Dictionary = {} # lowercased handle -> true, from social_state mutes
+var blocked_handles: Dictionary = {} # lowercased handle -> true, from social_state blocks
 var housing_enabled:=false
 var guild_hall_enabled:=false
 var housing_pending:=false
@@ -651,6 +654,16 @@ func _peer_id_for_name(name: String) -> String:
 					return ""
 				found = str(id)
 	return found
+
+## True when 2+ known peers share this display name (handle-addressed
+## social actions could then hit the wrong account).
+func _name_ambiguous(name: String) -> bool:
+	var seen := {}
+	for source in [peer_names, lfg_names]:
+		for id in source.keys():
+			if str(source[id]).to_lower() == name.to_lower():
+				seen[str(id)] = true
+	return seen.size() > 1
 
 # /inspect resolves nearby names plus party roster and last /who (party
 # members can be inspected at any distance; the server refuses the rest
@@ -1415,7 +1428,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if best_id.is_empty():
 		return
 	picked_peer_id = best_id
-	chat_ui.show_player_menu(str(peer_names.get(best_id, "Adventurer")), event.position)
+	var picked_name := str(peer_names.get(best_id, "Adventurer"))
+	chat_ui.show_player_menu(picked_name, event.position, {"muted": muted_peer_ids.has(best_id) or ignored_handles.has(picked_name.to_lower()), "blocked": blocked_handles.has(picked_name.to_lower()), "social": social_enabled})
 	get_viewport().set_input_as_handled()
 
 ## Player-menu buttons send the same packets as /invite, /inspect,
@@ -1458,6 +1472,28 @@ func _on_player_action(action: String, player_name: String) -> void:
 				_send({"type":"commission_open","target_id":target_id})
 			else:
 				chat_ui.show_notice("Nearby crafter unavailable. Commissions meet at the base workshop.")
+		"mute", "unmute":
+			# One underlying state, two paths (they write the same
+			# durable row): account play ignores by handle (durable,
+			# works if they just left), guests / ambiguous duplicate
+			# names mute by picked peer id so the exact peer is hit.
+			var want_muted := action == "mute"
+			if ignore_enabled and not _name_ambiguous(player_name):
+				_send({"type":"social_action","action":"mute" if want_muted else "unmute","handle":player_name})
+			elif target_id.is_empty():
+				chat_ui.show_notice("Nearby player not found or name ambiguous")
+			else:
+				_send({"type":"chat_mute","target_id":target_id,"muted":want_muted})
+		"block", "unblock":
+			# Handle-addressed server-side with no peer-id field, so an
+			# ambiguous duplicate name could hit the wrong account:
+			# refuse here and point at the friends panel instead.
+			if not social_enabled:
+				chat_ui.show_notice("Blocking needs a verified account — Mute still works nearby")
+			elif _name_ambiguous(player_name):
+				chat_ui.show_notice("That name is shared by more than one player — block from the friends panel (/friends) so the right account is picked")
+			else:
+				_send({"type":"social_action","action":action,"handle":player_name})
 		_:
 			pass # whisper: chat entry already prefilled "/w Name "
 
@@ -1553,6 +1589,9 @@ func _clear() -> void:
 	ignore_enabled = false
 	friend_notes_enabled = false
 	friend_notes.clear()
+	muted_peer_ids.clear()
+	ignored_handles.clear()
+	blocked_handles.clear()
 	mail_enabled = false
 	guild_presence_enabled = false
 	guild_motd_enabled = false
@@ -1875,6 +1914,8 @@ func _receive(data: Dictionary) -> void:
 				_attach_living()
 			if economy_enabled and chat_ui != null:
 				chat_ui.show_notice("Economy: /inventory, /market, /craft, /trade"+(", /commission" if commission_enabled else ""))
+			if social_enabled:
+				_send({"type":"social_get"})
 			if social_enabled and chat_ui != null:
 				chat_ui.show_notice("Social: /friends, /guild, /g message" + (", /mail, /guild roster" if mail_enabled else "") + (", /motd" if guild_motd_enabled else "") + (", /events" if guild_events_enabled else ""))
 				if data.get("rendezvous_unavailable",false):
@@ -2155,6 +2196,14 @@ func _receive(data: Dictionary) -> void:
 			for f in data.get("friends", []):
 				if f is Dictionary and not str(f.get("note", "")).is_empty():
 					friend_notes[str(f.get("handle", ""))] = str(f.get("note", ""))
+			ignored_handles.clear()
+			for h in _rows(data.get("mutes", [])):
+				if h is String and not h.is_empty():
+					ignored_handles[h.to_lower()] = true
+			blocked_handles.clear()
+			for h in _rows(data.get("blocks", [])):
+				if h is String and not h.is_empty():
+					blocked_handles[h.to_lower()] = true
 			social_ui.viewed_home={}
 			social_ui.apply_state(data)
 		"social_home_view":
@@ -2163,6 +2212,8 @@ func _receive(data: Dictionary) -> void:
 		"social_notice":
 			if social_ui != null and is_instance_valid(social_ui):
 				social_ui.notice(str(data.get("notice","")))
+			if chat_ui != null and is_instance_valid(chat_ui) and not str(data.get("notice","")).is_empty():
+				chat_ui.show_notice(str(data.get("notice","")))
 		"social_meet_invite":
 			_attach_social()
 			social_ui.meet_invite(data)
@@ -2427,8 +2478,15 @@ func _receive(data: Dictionary) -> void:
 				else:
 					chat_ui.show_notice("Tap-spar over — %s stepped away" % str(data.get("opponent", "Adventurer")))
 		"chat_mute_ack":
+			var ack_id := str(data.get("id", ""))
+			var ack_muted: bool = data.get("muted", false) is bool and data.get("muted", false)
+			if ack_muted:
+				muted_peer_ids[ack_id] = true
+			else:
+				muted_peer_ids.erase(ack_id)
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.show_notice("Mute preference updated")
+				var ack_name := str(peer_names.get(ack_id, ""))
+				chat_ui.show_notice(("Muted %s — you will not see their chat" % ack_name) if ack_muted and not ack_name.is_empty() else (("Unmuted %s" % ack_name) if not ack_name.is_empty() else "Mute preference updated"))
 		"chat_report_ack":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Report noted for this server session")

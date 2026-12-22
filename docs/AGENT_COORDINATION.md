@@ -4608,3 +4608,36 @@ identical without slice) = next QA, never raise.
 Perf/QA 76 -> 80 (draw-ceiling known-red cleared).
 Next QA: Lite prim diet orchard/roots; canopy/roots
 split draw-offset.
+
+## MP claim 2026-12-21 (ember/multiplayer-player-menu-mute-ignore-20261221)
+Player-menu mute/ignore entries (queued by #707 result): click/tap
+menu has Report... picker but mute/block still need typed /mute or
+/block commands. Add Mute/Block (and Unmute/Unblock where client
+state allows) entries sending the existing packets addressed by
+picked peer id with handle riding along, mirroring #707. Files:
+scripts/world_chat_ui.gd, scripts/world_presence.gd,
+tools/chat_dock_smoke.gd, coordination; server only if audit shows
+peer-id addressing missing. Assets/story/placement/QA untouched.
+2.5D unchanged.
+MP result: player-menu Mute / Block... safety picker landed
+(queued by #707). One entry (mute and ignore write the same
+durable row, so separate toggles would contradict): picker shows
+Mute/Unmute from a new client cache (chat_mute_ack peer ids +
+social_state mutes/blocks handles, social_get once at welcome —
+never on menu open, 600ms cooldown), Block.../Unblock for account
+play with in-place Confirm Block (mirrors friends-panel
+double-press; block deletes friendship), guests get Mute only.
+Mute path: ignore-by-handle in account play (durable, survives
+target leaving), chat_mute by picked peer id for guests and
+ambiguous duplicate names; block/unblock refuse ambiguous names
+(handle-addressed server-side could hit the wrong account) and
+point at /friends. social_notice now also lands in chat (menu
+clicks happen there; panel was hidden). Also regenerated
+cloudgrove_collision.json (1 line, stale since #694; MP did same
+#687) clearing the server suite's only red. Chat dock smoke 71/0
+(+18), server 523 pass / 1 pre-existing red -> green after regen
+(2 skip), selftest 668 PASS / 0 failures / 0 SCRIPT ERROR.
+Client-only otherwise; no server packet change. Multi ~81%
+merged-not-live (no deploy; Render Dec 18 build, schemas 012-015
++ two-browser still owed). Next: two-browser post-deploy;
+server target_id for social block/ignore (duplicate-name exactness).

@@ -2,7 +2,7 @@
   "version": 1,
   "region": "cloudgrove",
   "source": "scripts/cloudgrove.gd",
-  "source_sha256": "d3b0f057128815e77ddb2a01b38c22bb79229fa82956aabc3bc20bc07c314cfd",
+  "source_sha256": "f80933914e82f684adf7189b3e2ef20f1365f510327996dd3bd4a823167b6d21",
   "spawn": {
     "x": 30,
     "z": -155
