@@ -92,20 +92,28 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   if(p.ignoreHandles)for(const id of p.ignoreHandles.keys())p.mutedAccounts.add(id);
  }
  function activeWorld(p){return p.joined&&!p.underrootExclusive&&!(p.accountId&&repository&&!p.characterId)}
+ // Dungeon-locked peers are inside the run, not standing at their frozen
+ // gate coords: like home-phase peers they leave overworld presence/AOI
+ // (party/world/whisper chat still reach them; nearby/emote/inspect/duel
+ // do not). p.inst is the peer's own instance, so cross-instance inspect
+ // resolves the target's lock correctly.
+ function inOverworld(p){return !p.inst?.dungeons?.locked(p)}
+ function presentInOverworld(p){return activeWorld(p)&&inOverworld(p)}
  function summary(p,viewer=p){return {id:p.id,name:p.name,title:titleLabel(p),away:awayState(p).away,class_id:p.classId,x:p.x,z:p.z,look:appearanceFor(p.look,viewer.fieldWardrobe),...(viewer.companionVisual?{companion:companionLook(p.companion)}:{})}}
  function near(a,b,radius=AOI_RADIUS){return Math.hypot(a.x-b.x,a.z-b.z)<=radius}
- function occupants(of){return [...of.inst.peers.values()].filter(p=>activeWorld(p)&&p!==of&&near(of,p)).map(p=>summary(p,of))}
+ function occupants(of){return [...of.inst.peers.values()].filter(p=>presentInOverworld(p)&&p!==of&&near(of,p)).map(p=>summary(p,of))}
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
-  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore,contextStore:chatContextStore,directory:repository?.social||null});
+  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,inOverworld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore,contextStore:chatContextStore,directory:repository?.social||null});
   inst.progression=createWorldProgression({send:emit,peers,repository});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
    onDefeat:(contributors,revision,source,defeat)=>inst.progression.awardDefeat(contributors,revision,source,defeat)});
   inst.parties=createWorldParties({send:emit,peers,near});
-  inst.duel=createWorldDuel({send:emit,peers,near,canReceive:activeWorld});
-  inst.dungeons=createDungeons({send:emit,peers,region:map,chorlingCooldowns,onClear:(id,entries)=>map==="willowmere_fen"?inst.progression.awardFenVault(id,entries):inst.progression.awardDungeon(id,entries),onEnter:p=>{inst.duel.onLeave(p);inst.encounter.onCharacterSwitch(p);inst.interactables.onCharacterSwitch(p);inst.living.remove(p)}});
+  inst.duel=createWorldDuel({send:emit,peers,near,canReceive:activeWorld,inOverworld});
+  inst.dungeons=createDungeons({send:emit,peers,region:map,chorlingCooldowns,onClear:(id,entries)=>map==="willowmere_fen"?inst.progression.awardFenVault(id,entries):inst.progression.awardDungeon(id,entries),onEnter:p=>{inst.duel.onLeave(p);inst.encounter.onCharacterSwitch(p);inst.interactables.onCharacterSwitch(p);inst.living.remove(p);hideForDungeon(p)},
+   onExit:p=>{const entry=[...inst.peers].find(([,q])=>q===p);if(entry&&!p.pendingCharacter&&entry[0].readyState===WebSocket.OPEN)syncAOI(entry[0],p)}});
   inst.interactables=createWorldInteractables({send:emit,peers,
    onComplete:(participants,revision,context)=>inst.progression.awardBellActivation(participants,revision,context)});
   // Capital has no ecology/combat/harvest rewards.
@@ -127,10 +135,29 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function retire(inst){if(inst.n>1&&inst.peers.size===0&&inst.dungeons.count()===0&&inst.parties.partyCount()===0)instances.delete(inst.key)}
  for(const m of MAPS)makeInstance(m,1);
  if(lebelliaEnabled===true)makeInstance("lebellia",1);
+ // Entering a run hides the peer from overworld AOI both ways, mirroring
+ // hideForHome's visible-set clearing but keeping inst.peers membership
+ // (party/dungeon state lives there). onEnter fires before phase leaves
+ // "invite", so this cannot rely on locked() yet; syncAOI's predicate
+ // keeps them hidden for the whole run and onExit re-syncs on return.
+ function hideForDungeon(p){
+  for(const [otherWs,other]of p.inst.peers){
+   if(other===p)continue;
+   if(other.visible.delete(p.id))emit(otherWs,{type:"player_leave",id:p.id});
+  }
+  const entry=[...p.inst.peers].find(([,q])=>q===p);
+  if(entry)for(const id of p.visible)emit(entry[0],{type:"player_leave",id});
+  p.visible.clear();
+ }
  function syncAOI(ws,peer){
-  if(!activeWorld(peer))return;
+  if(!presentInOverworld(peer)){if(activeWorld(peer))hideForDungeon(peer);return}
   for(const [otherWs,other] of peer.inst.peers){
-   if(!activeWorld(other)||other===peer)continue;
+   if(other===peer)continue;
+   if(!presentInOverworld(other)){
+    if(peer.visible.delete(other.id))emit(ws,{type:"player_leave",id:other.id});
+    if(other.visible.delete(peer.id))emit(otherWs,{type:"player_leave",id:peer.id});
+    continue;
+   }
    const otherVisible=other.visible.has(peer.id);
    const peerVisible=peer.visible.has(other.id);
    const dx=peer.x-other.x,dz=peer.z-other.z,radius=peerVisible?AOI_EXIT:AOI_RADIUS;
@@ -145,7 +172,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   syncAOI(ws,peer);
   const move={type:"player_move",id:peer.id,x:peer.x,z:peer.z};
   const packet=JSON.stringify(move);
-  for(const [otherWs,other]of peer.inst.peers)if(activeWorld(other)&&other!==peer&&other.visible.has(peer.id)&&
+  for(const [otherWs,other]of peer.inst.peers)if(presentInOverworld(other)&&other!==peer&&other.visible.has(peer.id)&&
       otherWs.readyState===WebSocket.OPEN){
    transport.movement(otherWs,other,move,packet);
   }
@@ -291,7 +318,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(peer.batchMovement&&now-(peer.lastFullMovement||0)>=2500){
     peer.lastFullMovement=now;
     // Recover a final dropped update after congestion, without replaying stale queues.
-    for(const other of inst.peers.values())if(other!==peer&&activeWorld(other)&&peer.visible.has(other.id)){
+    for(const other of inst.peers.values())if(other!==peer&&presentInOverworld(other)&&peer.visible.has(other.id)){
      const move={type:"player_move",id:other.id,x:other.x,z:other.z};
      transport.movement(ws,peer,move,"");
     }

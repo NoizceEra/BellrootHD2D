@@ -16,7 +16,7 @@ const {randomUUID}=require("node:crypto");
 const CHALLENGE_RANGE=20,TAP_RANGE=8,TARGET_TAPS=3;
 const CHALLENGE_TTL_MS=30000,DUEL_MS=90000,TAP_COOLDOWN_MS=800;
 const CHALLENGE_COOLDOWN_MS=5000,REMATCH_COOLDOWN_MS=10000,DECLINE_COOLDOWN_MS=30000;
-function createWorldDuel({peers,send,near,canReceive=null,clock=Date.now}){
+function createWorldDuel({peers,send,near,canReceive=null,inOverworld=()=>true,clock=Date.now}){
  const challenges=new Map(); // challengeId -> {source,target,expires}
  const duels=new Map(); // duelId -> {players:[id,id],names,taps:Map,lastTap:Map,endsAt}
  const pairCooldowns=new Map(); // "idA\0idB" (sorted) -> until; rematch/decline anti-spam
@@ -81,7 +81,7 @@ function createWorldDuel({peers,send,near,canReceive=null,clock=Date.now}){
   // One generic refusal for self / unknown / far / busy / muted / blocked /
   // hidden-presence / not-yet-in-world: probing reveals nothing, and the
   // target is never notified of a refused challenge.
-  if(!target||target.p.id===p.id||(canReceive&&(!canReceive(p)||!canReceive(target.p)))||
+  if(!target||target.p.id===p.id||!inOverworld(p)||!inOverworld(target.p)||(canReceive&&(!canReceive(p)||!canReceive(target.p)))||
      filtered(p,target.p)||!near(p,target.p,CHALLENGE_RANGE)||busy(p.id)||busy(target.p.id)){
    unavailable(ws);return;
   }
@@ -108,7 +108,7 @@ function createWorldDuel({peers,send,near,canReceive=null,clock=Date.now}){
   // Re-validate at accept time: either side may have moved away, muted,
   // hidden presence, or started another duel since the challenge. The
   // challenger hears only that it did not start, never why.
-  if(!source||(canReceive&&(!canReceive(p)||!canReceive(source.p)))||
+  if(!source||!inOverworld(p)||!inOverworld(source.p)||(canReceive&&(!canReceive(p)||!canReceive(source.p)))||
      filtered(source.p,p)||!near(source.p,p,CHALLENGE_RANGE)||duelOf(p.id)||duelOf(source.p.id)){
    unavailable(ws);
    if(source)send(source.ws,{type:"duel_ended",reason:"unavailable",opponent:p.name,

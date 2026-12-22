@@ -5402,3 +5402,21 @@ duel/nearby/emote/inspect defense-in-depth. Files:
 multiplayer/server/world_presence.js, world_dungeons.js,
 world_social.js, world_duel.js, new test, coordination.
 Assets/story/placement/QA untouched. 2.5D unchanged.
+MP result: dungeon-locked presence hide landed. presentInOverworld
+(activeWorld + not dungeon-locked) gates occupants/syncAOI/move/batch
+traffic; hideForDungeon clears visible sets both ways on enter
+(membership kept), dungeons onExit re-syncs AOI on leave/expire/
+complete so stationary returnees reappear. Defense-in-depth via
+inOverworld predicate: nearby chat + emote audience/target, inspect
+(non-party), duel challenge/accept. Party/world/whisper unchanged.
+Tests: new world_dungeon_presence socket test 1/1 (hide both ways,
+welcome excludes locked, nearby blocked/party reaches, inspect+duel
+refused, exit restores); server suite 536 pass/3 fail/2 skip where
+all 3 fails are ERR_SQLITE_ERROR disk-full from /tmp at 100% (another
+lane worktree) — that file rerun with workspace TMPDIR 5/5, so
+539/0/2 effective; selftest 704 PASS failures 0 (SCRIPT ERRORs in
+fresh-worktree run are stale-import mesh_of artifacts, JS-only diff).
+Multi ~82% held merged-not-live (anti-ghost fix, no % move; Render
+Dec 18 build, schemas 012-015 + two-browser still owed). Next MP:
+whisper home-phase parity (needs design call) or live-verify
+post-[deploy].
