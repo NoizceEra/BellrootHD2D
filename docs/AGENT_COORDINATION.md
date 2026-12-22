@@ -6466,3 +6466,17 @@ skyroot_archive/wind_festival; library+palace are assets b25
 #781, untouched) +2 second-instance area props each, inner
 north flanks, no new bytes. Files: thin_room_interior_props,
 thin smoke counts, b30 shot, coordination, ledger.
+Placement result: batch 30 PLAN3 five rooms +10 props
+(citadel rope-bridge anchor/sky lantern, grandmaster
+lecture bell/marginalia lamp, royal_aerie perch ring/
+Chorling perch, skyroot bound-volume cradle/
+correspondence cabinet, wind_festival kite pole/market
+awning), inner north flanks, no new bytes, joins into
+room surface (no draw rise). Smoke thin_room 11556/0,
+selftest 731/0 (rerun; first run 1 unnamed flaky
+failure), shot thin_rooms_b30. PLAN3 37/74, Inside
+83/83, Placed 100 held. Next placement: bark_cavern_art
+join (32-36 prims/room, 3 materials -> ~3-4, audit
+2026-12-22) alternating PLAN3 next tier (bark nine at
+6 GLBs already PLAN3; 10-GLB tier lapis/sage/aerie/
+celestial/convocation/gardens/proving/windwright).

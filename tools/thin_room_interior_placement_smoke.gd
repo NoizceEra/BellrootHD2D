@@ -18,7 +18,9 @@ extends SceneTree
 ## (aerie_commons/hanging_gardens/skyroot_archive/convocation/
 ## forbidden_library/proving), batch 13 last Cloudgrove
 ## art-kit three (eternal_palace/royal_aerie/grandmaster),
-## batch 29 PLAN3 observatory/posthouse + six lodges
+## batch 30 PLAN3 cloudgrove art-kit five (citadel/grandmaster/
+## royal_aerie/skyroot_archive/wind_festival, inner north
+## flanks, +10; PLAN3 37/74), batch 29 PLAN3 observatory/posthouse + six lodges
 ## (inner north flanks, +16; PLAN3 32/64), batch 28 PLAN3 Lebellia civic six (inner north flanks,
 ## +12; PLAN3 24/48), batch 27 PLAN3 hinterland four + reeve/sunleaf
 ## (oldroot/moonreed/shellsong/tideglass wall gaps, reeve
@@ -109,7 +111,7 @@ func _initialize() -> void:
 				check(Vector2(row[2], row[3]).distance_to(Vector2(first[2], first[3])) > 1.6,
 					"%s in %s clear of plan prop %s" % [row[1], room, first[1]])
 	check(total2 == 146, "146 second-pass props (%d)" % total2)
-	check(Props.PLAN3.size() == 32, "plan3 covers 32 third-pass rooms (%d)" % Props.PLAN3.size())
+	check(Props.PLAN3.size() == 37, "plan3 covers 37 third-pass rooms (%d)" % Props.PLAN3.size())
 	var total3 := 0
 	for room in Props.PLAN3:
 		check(Rooms.LIST.has(room), room + " plan3 is a real room")
@@ -125,7 +127,7 @@ func _initialize() -> void:
 		check(Vector2(Props.PLAN3[room][0][2], Props.PLAN3[room][0][3]).distance_to(
 			Vector2(Props.PLAN3[room][1][2], Props.PLAN3[room][1][3])) > 1.6,
 			room + " plan3 pair apart")
-	check(total3 == 64, "64 third-pass props (%d)" % total3)
+	check(total3 == 74, "74 third-pass props (%d)" % total3)
 	# Bark rooms return early in Interiors._room, before the shared
 	# prop builds: lock the thin build inside that branch or the
 	# nine bark rooms' props silently never spawn (batch 9 gap).

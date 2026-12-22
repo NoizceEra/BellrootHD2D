@@ -1,4 +1,14 @@
 extends RefCounted
+## Batch 30 (2026-12-22) extends PLAN3 to the five unclaimed
+## Cloudgrove art-kit rooms at 4 GLBs (library/palace are
+## assets b25): forgotten_citadel rope-bridge anchor + sky
+## lantern post, grandmaster lecture bell + marginalia lamp,
+## royal_aerie meeting perch ring + open Chorling perch,
+## skyroot_archive bound-volume cradle + correspondence
+## cabinet, wind_festival kite pole + market awning, inner
+## north flanks (+-2.45,-1.9; grandmaster east 2.3 clear of
+## its fixed point) clear of PLAN/PLAN2 pairs, spots and
+## fixed furniture. PLAN3 37 rooms, 74 props, no new bytes.
 ## Batch 29 (2026-12-22) extends PLAN3 to the observatory/
 ## posthouse + six lodges tier (queued by bark join #756):
 ## observatory lens-polishing turntable + eclipse shutter
@@ -1059,6 +1069,26 @@ const PLAN3 := {
 	"lodge_root": [
 		["hinterland_interiors_b3", "tideglass_journey_ribbon_rack", -2.45, -1.9, 0.0, 0.6, Vector3(1.3, 1, 0.8)],
 		["hinterland_interiors", "oldroot_offering_shelf", 2.45, -1.9, 0.0, 0.6, Vector3(1.25, 1, 0.85)],
+	],
+	"cloudgrove_forgotten_citadel": [
+		["cloudgrove_story", "rope_bridge_anchor", -2.45, -1.9, 0.0, 0.55, Vector3(1.4, 1, 1.15)],
+		["cloudgrove_story", "sky_lantern_post", 2.45, -1.9, 0.0, 0.6, Vector3(1.25, 1, 0.95)],
+	],
+	"cloudgrove_grandmaster": [
+		["cloudgrove_interiors_b8", "academy_lecture_bell_stand", -2.45, -1.9, 0.0, 0.6, Vector3(1.2, 1, 0.8)],
+		["cloudgrove_interiors_b8", "script_marginalia_lamp_stand", 2.3, -1.9, 0.0, 0.6, Vector3(1.0, 1, 0.65)],
+	],
+	"cloudgrove_royal_aerie": [
+		["cloudgrove_interiors_b2", "guild_meeting_perch_ring", -2.45, -1.9, 0.0, 0.5, Vector3(1.4, 1, 1.55)],
+		["cloudgrove_interiors_b2", "sky_chorling_perch_open", 2.45, -1.9, 0.0, 0.55, Vector3(1.25, 1, 0.95)],
+	],
+	"cloudgrove_skyroot_archive": [
+		["cloudgrove_interiors_b8", "script_bound_volume_cradle_rack", -2.45, -1.9, 0.0, 0.6, Vector3(1.25, 1, 0.65)],
+		["cloudgrove_academy_interiors_b4", "academy_correspondence_cabinet", 2.45, -1.9, 0.0, 0.6, Vector3(1.3, 1, 0.85)],
+	],
+	"cloudgrove_wind_festival": [
+		["cloudgrove_wave2", "kite_pole", -2.45, -1.9, 0.0, 0.6, Vector3(0.8, 1, 0.5)],
+		["cloudgrove_wave2", "market_awning", 2.45, -1.9, 0.0, 0.55, Vector3(1.5, 1, 0.75)],
 	],
 }
 
