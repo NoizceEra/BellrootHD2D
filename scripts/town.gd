@@ -67,6 +67,10 @@ var names := {}
 var marks := {}
 var walks := {}
 var use_cd := 0.0
+## Wave 68: last sold batch {id, n, total} for vendor buyback.
+## Session-only (never saved): a misclicked Sell/All can be undone at
+## the exact sell proceeds until another sale replaces the batch.
+var last_sold := {}
 ## Last announced bring-quest progress per quest id (Wave 48 watcher).
 var bring_seen := {}
 var distant_elapsed:=0.0
@@ -567,8 +571,39 @@ func sell(id: String, amount: int = 1) -> bool:
 		game.flags.bag=before
 		game.flags.coins-=value
 		return game._deny("Sale save failed; item returned")
+	# Wave 68: remember the batch (merging repeat sales of the same item)
+	# so buyback can undo a misclick at exactly what it paid out.
+	if last_sold.get("id", "") == id:
+		last_sold.n += n
+		last_sold.total += value
+	else:
+		last_sold = {"id": id, "n": n, "total": value}
 	game.sfx.play("ui_confirm")
 	game.say("Sold %s x%d for %d Chimes" % [Items.ITEMS[id].name, n, value] if n > 1 else "Sold %s for %d Chimes" % [Items.ITEMS[id].name, value])
+	return true
+
+## Wave 68: undo the last sale at its exact proceeds. Economy-neutral
+## by construction: sell -> buyback -> sell nets zero, the batch is
+## bounded by what was actually sold, and it clears on use. Gear comes
+## back to the bag (not re-equipped) — that is the misclick that hurts.
+func buyback() -> bool:
+	if last_sold.is_empty() or not Items.ITEMS.has(last_sold.id):
+		return false
+	var total: int = last_sold.total
+	if game.flags.coins < total:
+		return game._deny("Not enough Chimes to buy that back")
+	var before:Dictionary=game.flags.bag.duplicate(true)
+	game.flags.coins -= total
+	Items.add(game.flags, last_sold.id, last_sold.n)
+	if not game.save_game():
+		game.flags.bag=before
+		game.flags.coins+=total
+		return game._deny("Buyback save failed; Chimes returned")
+	var name: String = Items.ITEMS[last_sold.id].name
+	var n: int = last_sold.n
+	last_sold = {}
+	game.sfx.play("ui_confirm")
+	game.say("Bought back %s x%d for %d Chimes" % [name, n, total] if n > 1 else "Bought back %s for %d Chimes" % [name, total])
 	return true
 
 func craft(recipe: Array) -> bool:

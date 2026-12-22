@@ -885,6 +885,9 @@ func run() -> void:
 	f.coins = 1000
 	check(town.buy("potion_red") and f.coins == 975 and Items.count(f, "potion_red") == 1, "buying takes Chimes and fills the bag")
 	check(town.sell("potion_red") and f.coins == 985 and not f.bag.has("potion_red"), "selling pays 40%")
+	check(town.buyback() and f.coins == 975 and Items.count(f, "potion_red") == 1, "buyback undoes a misclicked sale at exact proceeds")
+	check(not town.buyback(), "buyback batch clears after one use")
+	check(town.sell("potion_red") and f.coins == 985 and not f.bag.has("potion_red"), "selling again after buyback nets zero")
 	var recipe: Array = Items.RECIPES.filter(func(r): return r[1] == "bell_0")[0]
 	check(not town.craft(recipe), "cannot craft without materials")
 	Items.add(f, "bark", 4)

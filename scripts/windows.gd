@@ -1275,6 +1275,17 @@ func _shop() -> void:
 	var merchant:=npc if game.living_service_allowed(npc) else ""
 	var discount:=LivingWorld.merchant_discount(game.flags,merchant)
 	if discount>0:_text(body,"Settlement goodwill: %d%% off purchases" % discount,14,Color("bfe8c0"),420.0)
+	# Wave 68: buy back a misclicked sale at its exact proceeds (top of
+	# the Sell tab; shown even when the satchel is otherwise empty).
+	if tab == 1 and not game.town.last_sold.is_empty():
+		var sold: Dictionary = game.town.last_sold
+		var br := _row(body, 10)
+		_slot(br, sold.id, sold.n, func(): pass)
+		var bc := _col(br, 250.0, 1)
+		_text(bc, "Sold by mistake?", 16, Color("ffd84a"))
+		_text(bc, "%s x%d" % [Items.ITEMS[sold.id].name, sold.n], 13, Color("c8c0e0"), 250.0)
+		_coins(br, sold.total)
+		_button(br, "Buy back", func(): game.town.buyback(), 84.0, game.flags.coins >= sold.total)
 	var ids: Array = Items.SHOPS[Items.NPCS[npc].shop] if tab == 0 else Items.ITEMS.keys().filter(func(id): return Items.count(game.flags, id) > 0 and Items.sell_price(id) > 0)
 	if ids.is_empty():
 		_text(body, "Your satchel holds nothing to sell.")
