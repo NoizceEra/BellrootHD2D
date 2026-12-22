@@ -4608,3 +4608,14 @@ identical without slice) = next QA, never raise.
 Perf/QA 76 -> 80 (draw-ceiling known-red cleared).
 Next QA: Lite prim diet orchard/roots; canopy/roots
 split draw-offset.
+
+## MP claim 2026-12-21 (ember/multiplayer-player-menu-mute-ignore-20261221)
+Player-menu mute/ignore entries (queued by #707 result): click/tap
+menu has Report... picker but mute/block still need typed /mute or
+/block commands. Add Mute/Block (and Unmute/Unblock where client
+state allows) entries sending the existing packets addressed by
+picked peer id with handle riding along, mirroring #707. Files:
+scripts/world_chat_ui.gd, scripts/world_presence.gd,
+tools/chat_dock_smoke.gd, coordination; server only if audit shows
+peer-id addressing missing. Assets/story/placement/QA untouched.
+2.5D unchanged.
