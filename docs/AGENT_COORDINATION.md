@@ -6013,7 +6013,9 @@ consciously raised in-PR (chain header): errand
 issuance +8,604 (open-sky 622-630 = 5,634; hinterland
 326-334 = 2,970) -> 443,603 incl. start; one-time
 asks, materials consumed, no repeatable faucet. Smoke
-floor ratcheted to actual 705. Smokes wave76 1923/0,
+floor ratcheted to actual 706 (705 after #748 merge +
+wave76 smoke; ledger kept full, wave75 truncation
+fixed in #748). Smokes wave76 1923/0,
 chain 68697/0 errands=1516 residents=97, journal
 16738/0, regressions wave27/30/33-75 all 0, selftest
 721 PASS failures 0, 0 SCRIPT ERROR (after full
