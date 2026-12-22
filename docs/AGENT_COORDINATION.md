@@ -15,41 +15,39 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-22)
-- Main through #763 0f19b6a8 as of 2026-12-22 06:46 MST retro
-  (audit window since retro #754: #748,#755-#760,#762,#763
-  + direct [deploy] e5c91504 wave71/72; open #761 wave74)
+- Main through #773 aca79668 as of 2026-12-22 08:46 MST retro
+  (audit window since retro #766: #767-#770,#772,#773;
+  open #771 scout-wave78 emote bar)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN3 32/64
   (#762 b29; PLAN/PLAN2 complete), colour 0, smoke files
-  708 (floor 704->708=actual; Ember lanes self-ratcheted
-  #748/#757/#760/#763, wave map_pin e5c91504 added smoke
-  unratcheted, QA #760 catch-up -- checklist 42/47).
-  Kit 1265 GLBs avg maxima 37567B/741 tris, total 1875
-  (b21 #757). Journal 1516 (#748 1498, #763 1516).
-  Selftest 721/0 (#757/#758/#763; 726/0 placement #762
-  lane asserts). Server 546/0/2skip (#758).
-  Perf: desktop ceilings cleared #755 (336/292/278/257
-  ->265/237/216/236 after #760), Lite UNDER 200 all
-  spots #760 (181/185/172/199, village margin 1);
-  ceilings tightened never raised. Known-reds: MP live
-  gap only (Render Dec 18/schemas 012-015/two-browser,
-  MP owns) + village Lite margin-1 watch (QA).
+  712 (floor 708->712=actual, ratchet holds verified retro;
+  Ember lanes self-ratcheted #770/#772/#773, scout #767/#769
+  reused auto_run_smoke +8 ea, no new file, floor intact).
+  Kit 1289 GLBs avg maxima 37248B/735 tris, total 1899
+  (b23 #772). Journal 1525 (#770). Selftest 731/0
+  (#768/#770/#772/#773). Server 550/0/2skip (#768).
+  Perf: Lite UNDER 200 all spots #760 (village margin 1
+  watch); civic join #773 code dressing 4-18->2-7
+  meshes/room. Known-reds: MP live gap only (Render
+  Dec 18/schemas 012-015/two-browser, MP owns) + village
+  Lite margin-1 watch (QA) + sinkless coin ceiling
+  449,318 watch (#770 raise, scout #769/#771 flag).
   Board (QA denominator #580, canonical): Overall
   ~91/120 (mean of 5 rows excl. Multi), Assets ~102,
   Placed 100, Story ~72 provisional (recount owed;
-  journal 1516), Inside 100, Perf/QA 80 held (budget
-  met != denominator delta, #755/#760). Multi ~82%
-  est merged-not-live basis #758 (oracle chain closed;
-  snapshot residual phase-2 queued). Lane boards
+  journal 1525), Inside 100, Perf/QA 80 held. Multi
+  ~82% est merged-not-live basis #768 (presence parity
+  closed; snapshot residual phase-2 queued). Lane boards
   quoting Overall 94/Assets 113/Story 86/Perf 89/
   Multi 92 are UNBASED -- do not quote; this snapshot
-  is canonical. Open claims: #761 wave74 target-of-
-  target (20 stale drafts <=#44 are not claims); next
-  queued: story recount, QA village Lite margin/HUD
-  batch + PR-audit automation (checklist 42), MP
-  hidden-broadcast/emote gate or live-verify.
+  is canonical. Open claims: #771 scout-wave78 emote
+  bar (20 stale drafts <=#44 are not claims); next
+  queued: story recount, QA PR-audit automation +
+  smoke-matrix coverage audit + village Lite margin,
+  MP snapshot residual or live-verify.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -6288,3 +6286,41 @@ embassy/court/foundry labelled). Smoke floor 710->711.
 Inside 83/83 held, Placed 100 held. Next placement:
 PLAN3 next tier audit or GLB record/furniture join
 (shared shader, audit 2026-12-22).
+
+## Retro 2026-12-22 08:46 MST (main aca79668 #773, since #766)
+Metrics: 6 merges/2h (#767-#770,#772,#773; #771 open);
+duplicates 0; closed-unmerged 0; direct-to-main 0;
+blocked/timeout 0; flakes 0 named; known-reds new 0
+(sinkless coin ceiling watch); smoke floor 708->712
+(=actual, ratchet holds); kit 1265->1289 avg maxima
+37567B/741->37248B/735 total 1875->1899; journal
+1516->1525; server 546->550/0/2skip; selftest 731/0
+lane-reported; Multi ~82 held basis #768 merged-not-
+live; board held Overall ~91 (102/100/72prov/100/80).
+Checklist:
+53. Wave numbers collide across lanes: story-wave77
+    #770 vs scout Wave 77 #769, story-wave76 #763 vs
+    scout Wave 76 #767, story-wave78 next vs open
+    scout Wave 78 #771 -- bare "wave N" is ambiguous
+    in titles/reports/search. Qualify lane always:
+    story-waveN vs scout-waveN (checklist 17 topic
+    claims extended to numbering).
+54. Scout lane partially learned checklist 42/47:
+    #767/#769 reused auto_run_smoke (+8 ea, no new
+    file, floor intact) with detailed PR bodies, but
+    still no coordination entry (2/6 this window).
+    PR body = audit trail, not coordination; automated
+    PR audit (QA) remains the only fix.
+55. Smoke file != smoke run: emote_chat_smoke ran
+    nowhere in CI until #771 added it to proof-run
+    matrix (24 smokes of 712). QA audit: which smokes
+    run in any matrix/selftest vs lane-only; orphan
+    smokes are regression-blind.
+56. Parallel floor text stale, file correct: #772
+    and #773 both wrote floor 710->711, merged ledger
+    712=actual (recompute-after-merge worked).
+    Coordination text quoting 711 is history; ledger
+    file is truth (checklist 16/51 stands).
+Next retro: Story recount (journal 1525, last
+provisional row); MP live-verify/schemas 012-015/
+two-browser; QA PR-audit + smoke-matrix audit.
