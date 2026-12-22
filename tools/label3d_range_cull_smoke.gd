@@ -102,12 +102,14 @@ func _run() -> void:
 		"lite sweep clamps landmark+authored+plate+nested, got %s" % lite_result.clamped)
 	check(plate.visibility_range_end == 28.0 and nested.visibility_range_end == 28.0,
 		"lite plate+nested clamp 28+4")
+	# Desktop-stamped margin 2 is tighter than Lite 4; minf
+	# never loosens, so the Lite clamp lands 28+2.
 	check(landmark.visibility_range_end == 28.0
-		and landmark.visibility_range_end_margin == 4.0,
-		"lite landmark clamps 28+4, got %s+%s" % [landmark.visibility_range_end, landmark.visibility_range_end_margin])
+		and landmark.visibility_range_end_margin == 2.0,
+		"lite landmark clamps 28+2, got %s+%s" % [landmark.visibility_range_end, landmark.visibility_range_end_margin])
 	check(authored_far.visibility_range_end == 28.0
-		and authored_far.visibility_range_end_margin == 4.0,
-		"lite authored 58+6 clamps 28+4")
+		and authored_far.visibility_range_end_margin == 2.0,
+		"lite authored 48+2 clamps 28+2")
 	check(authored.visibility_range_end == 9.0
 		and authored.visibility_range_end_margin == 1.5,
 		"lite tight authored range untouched")

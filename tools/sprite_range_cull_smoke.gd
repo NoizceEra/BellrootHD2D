@@ -97,8 +97,8 @@ func _run() -> void:
 		and plain.visibility_range_end_margin == 2.0,
 		"lite plain sprite clamps 28+2 (desktop margin tighter)")
 	check(authored_far.visibility_range_end == 28.0
-		and authored_far.visibility_range_end_margin == 4.0,
-		"lite authored 58+6 clamps 28+4")
+		and authored_far.visibility_range_end_margin == 2.0,
+		"lite authored 48+2 clamps 28+2 (margin never loosens)")
 	check(authored.visibility_range_end == 9.0
 		and authored.visibility_range_end_margin == 1.5,
 		"lite tight authored range untouched")
