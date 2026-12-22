@@ -47,6 +47,100 @@ func _to_map(p: Vector3) -> Vector2:
 	var c: Vector3 = game.player.global_position
 	return size / 2.0 + Vector2(p.x - c.x, p.z - c.z) * (size.x / span)
 
+## Inverse of _to_map for dropping a pin: chart point -> world spot.
+## The whole Underroot chart is schematic, so it refuses (INF) rather
+## than misplacing a pin in world coordinates.
+func _from_map(pos: Vector2) -> Vector3:
+	if whole and preload("res://scripts/underroot/routes.gd").at(game.player.global_position) != "":
+		return Vector3.INF
+	var ring = load("res://scripts/lebellia_ring.gd")
+	var rid: String = ring.at(game.player.global_position)
+	if whole and rid != "":
+		var rb: Rect2 = ring.bounds(rid)
+		var w := rb.position + pos / size * rb.size
+		return Vector3(w.x, 0, w.y)
+	var outer = load("res://scripts/lebellia_outskirts.gd")
+	var oid: String = outer.at(game.player.global_position)
+	if whole and oid != "":
+		var bounds: Rect2 = outer.bounds(oid)
+		var w := bounds.position + pos / size * bounds.size
+		return Vector3(w.x, 0, w.y)
+	if whole and _realm_id() != "":
+		var f := RealmAtlas.fit(_realm_id(), size)
+		if not f.has_point(pos):
+			return Vector3.INF
+		var b := RealmAtlas.bounds(_realm_id())
+		var w := b.position + (pos - f.position) / f.size * b.size
+		return Vector3(w.x, 0, w.y)
+	if whole:
+		var bounds := Rect2(Vector2(Lebellia.CENTER.x, Lebellia.CENTER.z) - Lebellia.SIZE / 2, Lebellia.SIZE) if Lebellia.holds(game.player.global_position) else BOUNDS
+		var w := bounds.position + pos / size * bounds.size
+		return Vector3(w.x, 0, w.y)
+	var c: Vector3 = game.player.global_position
+	var d := (pos - size / 2.0) / (size.x / span)
+	return Vector3(c.x + d.x, 0, c.z + d.y)
+
+## Click/tap the big chart to drop your pin; click the pin again or
+## right-click anywhere on the chart to clear it. The small minimap
+## keeps its click-to-open-the-map job and never sets pins.
+func _gui_input(event: InputEvent) -> void:
+	if not whole or not event is InputEventMouseButton:
+		return
+	var click := event as InputEventMouseButton
+	if not click.pressed:
+		return
+	var pin: Variant = game.get("map_pin")
+	var has_pin: bool = pin is Vector3 and (pin as Vector3).x != INF
+	if click.button_index == MOUSE_BUTTON_RIGHT:
+		if has_pin:
+			game.map_pin = Vector3.INF
+			game.say("Pin cleared.")
+			queue_redraw()
+		accept_event()
+		return
+	if click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if has_pin and click.position.distance_to(_to_map(pin)) <= 14.0:
+		game.map_pin = Vector3.INF
+		game.say("Pin cleared.")
+	else:
+		var at := _from_map(click.position)
+		if at.x == INF:
+			game.say("This survey chart is schematic — no pin can be dropped here.")
+		else:
+			game.map_pin = at
+			game.say("Pin dropped — follow the pink pin on your minimap. Right-click the chart to clear it.")
+	queue_redraw()
+	accept_event()
+
+## Your own pin: a pink teardrop, distinct from the gold quest ring,
+## the Chorling diamond and blue party dots. Edge-clamped on the
+## minimap so it always points the way; labelled with distance on
+## the big chart.
+func _draw_map_pin() -> void:
+	var pin: Variant = game.get("map_pin")
+	if not pin is Vector3 or (pin as Vector3).x == INF:
+		return
+	if whole and preload("res://scripts/underroot/routes.gd").at(game.player.global_position) != "":
+		return
+	var pos := _to_map(pin)
+	if not whole:
+		pos = size / 2.0 + (pos - size / 2.0).limit_length(size.x * 0.40)
+	pos = pos.clamp(Vector2(10, 10), size - Vector2(10, 10))
+	var tint := Color("ff4fa3")
+	draw_colored_polygon(PackedVector2Array([pos + Vector2(-5, -9), pos + Vector2(5, -9), pos]), tint)
+	draw_circle(pos + Vector2(0, -9), 6.0, Color.BLACK)
+	draw_circle(pos + Vector2(0, -9), 5.0, tint)
+	draw_circle(pos + Vector2(0, -9), 2.0, Color.WHITE)
+	if whole:
+		var dist := int(round(game.player.global_position.distance_to(pin)))
+		var text := "Your pin · %dm" % dist
+		var px := 13
+		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var label_at := Vector2(clampf(pos.x - width / 2.0, 4.0, maxf(4.0, size.x - width - 4.0)), pos.y - 22.0 if pos.y > 40.0 else pos.y + 24.0)
+		draw_string_outline(font, label_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 4, Color("2a1c10"))
+		draw_string(font, label_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color("ffd7ea"))
+
 func _area(r: Rect2, c: Color) -> void:
 	var a := _to_map(Vector3(r.position.x, 0, r.position.y))
 	var b := _to_map(Vector3(r.end.x, 0, r.end.y))
@@ -334,6 +428,7 @@ func _draw() -> void:
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		_draw_party_dots()
 		_draw_chorling_marker()
+	_draw_map_pin()
 		_draw_north_marker()
 		return
 	var outer=load("res://scripts/lebellia_outskirts.gd")
@@ -351,6 +446,7 @@ func _draw() -> void:
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		_draw_party_dots()
 		_draw_chorling_marker()
+	_draw_map_pin()
 		_draw_north_marker()
 		return
 	var routes=preload("res://scripts/underroot/routes.gd")
@@ -359,6 +455,7 @@ func _draw() -> void:
 		_underroot_map(ur_id)
 		_draw_party_dots()
 		_draw_chorling_marker()
+	_draw_map_pin()
 		_draw_north_marker()
 		return
 	if Lebellia.holds(game.player.global_position):
@@ -377,6 +474,7 @@ func _draw() -> void:
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		_draw_party_dots()
 		_draw_chorling_marker()
+	_draw_map_pin()
 		_draw_north_marker()
 		return
 	var local_id:=_realm_id()
@@ -384,6 +482,7 @@ func _draw() -> void:
 		_realm_map(local_id)
 		_draw_party_dots()
 		_draw_chorling_marker()
+	_draw_map_pin()
 		_draw_north_marker()
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("2e5064") if whole else Color("0d0b16"))
@@ -444,4 +543,5 @@ func _draw() -> void:
 			_curved(z[0], _to_map(Vector3(z[1], 0, z[2])), px)
 	_draw_party_dots()
 	_draw_chorling_marker()
+	_draw_map_pin()
 	_draw_north_marker()
