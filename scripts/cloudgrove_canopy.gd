@@ -76,34 +76,13 @@ func _flush(group: Node3D) -> void:
 		var local := src.transform
 		inst.free()
 		var list: Array = batches[path]
-		# Draw-call ratchet (QA 2026-12-21): canopy batches sat at the
-		# origin with no range cull and drew from anywhere. Recentring
-		# on the batch centroid + 58 m/spread cull (patch convention)
-		# keeps every instance's world transform identical.
-		var centre := Vector3.ZERO
+		# QA 2026-12-21: heavy canopy kinds split into median cells
+		# (StaticBatch.multimesh_cells); transforms identical.
+		var placed: Array = []
 		for t in list:
-			centre += (t as Transform3D).origin
-		centre /= maxf(1.0, float(list.size()))
-		var spread := 0.0
-		for t in list:
-			spread = maxf(spread, Vector2(t.origin.x - centre.x, t.origin.z - centre.z).length())
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh
-		mm.instance_count = list.size()
-		for i in list.size():
-			var t: Transform3D = list[i] * local
-			t.origin -= centre
-			mm.set_instance_transform(i, t)
-		var node := MultiMeshInstance3D.new()
-		node.name = "Canopy_" + path.get_file().get_basename()
-		node.position = centre
-		node.multimesh = mm
-		node.material_override = mat
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.visibility_range_end = 58.0 + ceilf(spread)
-		node.visibility_range_end_margin = 6.0
-		group.add_child(node)
+			placed.append((t as Transform3D) * local)
+		load("res://scripts/static_batch.gd").multimesh_cells(group,
+				"Canopy_" + path.get_file().get_basename(), mesh, placed, mat)
 		stats.instances += list.size()
 		stats.kinds += 1
 

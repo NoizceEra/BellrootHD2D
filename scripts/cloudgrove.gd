@@ -600,34 +600,9 @@ static func _rim(world: Node) -> void:
 	soft.emission_energy_multiplier = 0.35
 	soft.roughness = 1.0
 	ball.material = soft
-	# Draw-call ratchet (placement 2026-12-19): the rim sat at the origin
-	# with no range cull and drew from anywhere. Recentring on the batch
-	# centroid + 58 m/spread cull (patch convention) keeps every cloud's
-	# world transform identical; far regions stop paying the draw.
-	var centre := Vector3.ZERO
-	for s in spots:
-		centre += s.origin
-	centre /= maxf(1.0, float(spots.size()))
-	var spread := 0.0
-	for s in spots:
-		spread = maxf(spread, Vector2(s.origin.x - centre.x, s.origin.z - centre.z).length())
-	var many := MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = ball
-	many.instance_count = spots.size()
-	for i in spots.size():
-		var t: Transform3D = spots[i]
-		t.origin -= centre
-		many.set_instance_transform(i, t)
-	var node := MultiMeshInstance3D.new()
-	node.name = "CloudRim"
-	node.position = centre
-	node.multimesh = many
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.visibility_range_end = 58.0 + ceilf(spread)
-	node.visibility_range_end_margin = 6.0
-	world.add_child(node)
-
+	# QA 2026-12-21: one district MultiMesh drew all 275k rim prims on
+	# any frustum touch; split into median cells (transforms identical).
+	load("res://scripts/static_batch.gd").multimesh_cells(world, "CloudRim", ball, spots)
 ## Both endings are built hidden; apply() shows the chosen one.
 ## Perf (placement 2026-12-21): the 16 ending prims sat grouped+
 ## invisible range-0/shadow-on, so the streamed join never touched

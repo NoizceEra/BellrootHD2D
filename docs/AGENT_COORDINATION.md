@@ -4350,3 +4350,27 @@ cloudgrove batch/region_stream/static_batch as profile
 dictates, tools/draw_call_census.py, draw/qa smokes,
 ledger if ceilings move, coordination. Assets/story/
 placement/MP claims untouched. 2.5D unchanged.
+QA result: profile first — census frustum prims 42,623 vs
+runtime 369,719; probe attributed resident prims: CloudRim
+one district MultiMesh 275,280 prims (4301 instances,
+vis 260) drew whole on any frustum touch. New
+StaticBatch.multimesh_cells: patches over MM_SPLIT_PRIMS
+160,000 half-split by origin median (depth<=4), cells
+recentred + exact custom_aabb + 58/spread cull, transforms
+identical. CloudRim/IslandRoots/canopy flush route through
+it (only rim splits today; threshold tuned: 80k split rim
+quarters + lobe but cost +1 draw both modes, 160k halves
+draw-flat). Paired --shot --village: draws 288->288,
+prims 369,719->232,039 (under 350k budget); Lite draws
+227->227, prims 245,249->160,049 (under 180k Lite budget).
+Orchard guard 367/228,245 unchanged (#692 actuals).
+Screenshot mean abs diff 0.51 (animation noise), 2.5D
+unchanged. Ceilings tightened village prims 369719->
+232039, lite 245249->160049; draw ceilings held.
+Smoke draw_call_cull 492/0 (split lock), opt_visibility
+1390/0, canopy 7/0, census holds. Perf/QA recount audit:
+72/120 strict vs #580 denominator (64 + orchard/roots
+prims + Lite measured closures, -4 ren08/ren10 known-red;
+village prims was outside denominator, now closed; Lite
+draws vs 200 budget still open). Next QA: canopy/roots
+median split draw-offset, ren08/ren10 recheck.
