@@ -1066,7 +1066,7 @@ func _submit_chat(channel: String, message: String) -> void:
 			return
 		var ping_rest := message.trim_prefix("/ping").strip_edges().to_lower()
 		if ping_rest in ["?", "kinds", "list"]:
-			chat_ui.show_notice("Party ping (a preset signal to your party, no typing needed): /ping here, /ping help, /ping look, /ping ready, /ping wait, or /ping go. Plain /ping means over here.")
+			chat_ui.show_notice("Party ping (a preset signal to your party, no typing needed): /ping here, /ping help, /ping look, /ping ready, /ping wait, or /ping go — or tap the Ping button beside Chat while in a party. Plain /ping means over here.")
 			return
 		var ping_kind: String = {"": "here", "over": "here", "sos": "help", "see": "look", "move": "go"}.get(ping_rest, ping_rest)
 		if not ping_kind in PARTY_PING_KINDS:
@@ -1566,6 +1566,13 @@ func _on_invite_responded(accepted: bool) -> void:
 func _refresh_loot_buttons() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_loot_roll_visible(loot_enabled and party_loot_rule == "need_greed")
+	_refresh_ping_button()
+
+## Ping toggle mirrors /ping exactly; it only shows in a party on a
+## ping-capable server, since the server refuses solo pings anyway.
+func _refresh_ping_button() -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_ping_visible(ping_enabled and party_member_count > 1)
 
 func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
@@ -1587,6 +1594,7 @@ func _attach_chat() -> void:
 	chat_ui.invite_responded.connect(_on_invite_responded)
 	chat_ui.loot_roll_chosen.connect(func(choice: String): _submit_chat("nearby", "/roll " + choice))
 	chat_ui.emote_chosen.connect(func(emote: String): _submit_chat("nearby", "/" + emote))
+	chat_ui.ping_chosen.connect(func(kind: String): _submit_chat("nearby", "/ping " + kind))
 	chat_ui.mail_requested.connect(func():
 		if mail_enabled:
 			_send({"type":"mail_list"})
@@ -1968,6 +1976,7 @@ func _receive(data: Dictionary) -> void:
 			away_enabled = _feature(data, "away_status_v1")
 			markers_enabled = _feature(data, "party_markers_v1")
 			ping_enabled = _feature(data, "party_ping_v1")
+			_refresh_ping_button()
 			banner_enabled = _feature(data, "party_banner_v1")
 			loot_enabled = _feature(data, "loot_rules_v1")
 			ignore_enabled = _feature(data, "friends_ignore_v1")
@@ -2366,6 +2375,7 @@ func _receive(data: Dictionary) -> void:
 			party_leader_id = str(data.get("leader", ""))
 			party_member_count = party_members.size()
 			_refresh_social_status()
+			_refresh_ping_button()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var member_names: Array[String] = []
 				for member in _rows(data.get("members")):
