@@ -37,6 +37,10 @@ func _run()->void:
 	check(g.player.level==1 and g.quest_info()[0]=="The Stopped Wheel","fresh campaign objective")
 	check(Guide.goal(g.flags,L.GATE).is_empty(),"no premature handoff")
 	# Prior campaign completion fixture only. Actual city travel and testimony UI below.
+	g.flags.talked=true
+	g.flags.kills=4
+	g.flags.rain_bell=true
+	g.flags.sluices=["south","north"]
 	g.flags.done=true
 	g.flags.warden=true
 	g.flags.chorus=true
@@ -49,7 +53,6 @@ func _run()->void:
 	g.interact()
 	await process_frame
 	check(L.holds(g.player.global_position),"real gate interaction")
-	print("GUIDANCE_DEBUG pos=",g.player.global_position," quests=",g.flags.quests," testimonies=",g.flags.get("testimonies")," goal=",Guide.goal(g.flags,Guide.npc_at("guide"))," npc_guide=",Guide.npc_at("guide")," started=",g.started," preview=",g.underroot_charter_preview())
 	for id in ["guide","crown","archive"]:
 		var at:=Guide.npc_at(id)
 		# In-city local objectives outrank the tracker (Wave 50 order), so
