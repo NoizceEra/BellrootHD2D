@@ -6353,3 +6353,55 @@ ERROR. Multi ~82% held merged-not-live (oracle fix, no
 % move; Render Dec 18 build, schemas 012-015 + two-browser
 still owed). Audit-ranked next MP: two-browser
 post-[deploy]; schemas 012-015 prod.
+## Assets claim 2026-12-22 (ember/foundry-convocation-proving-b24-20261222)
+Foundry b24: cloudgrove_convocation (Hall of the Five
+Orders, academy_orders) + cloudgrove_proving (Astral
+Proving Grounds, astral_proving), documented next slice
+after b23 celestial/gardens (#772). Thinnest tier:
+4 PLAN GLBs each (thin PLAN south pair + PLAN2
+side-wall pair, no b11-b23 6-prop keeper kit).
+Willowmere six Hermes lane untouched; story/MP/QA/
+placement files untouched.
+12 NEW lean props, 6 keeper props each, distinct from
+convocation furnish (scrollracks + scriptorium north,
+order banners mid-room) and proving furnish (floor
+sigil, arch, beacons, reliquary) and thin pairs
+(festival sash stand, guild banner stand, council perch
+arc, tie-free banner post / moonphase dial, orrery,
+spectroscope, lens shelf). Inner-flank columns x +-2.6
+only (convocation z -1.5/-0.6/2.15 nudged from b23 rows
+to clear order banners at z 0.2; proving z
+-1.35/0.0/2.15), wall/north/south gaps free for
+placement lane.
+Files: tools/build_convocation_proving_interiors_b24.py, art/models/
+convocation_proving_interiors_b24/ (12 GLBs+MANIFEST),
+scripts/convocation_proving_b24_interior_props.gd, one
+hook line in scripts/interiors.gd after b23 hook,
+tools/convocation_proving_b24_placement_smoke.gd,
+tools/convocation_proving_b24_rooms_shot.gd, docs/
+CONVOCATION_PROVING_INTERIORS_B24_KIT.md, ledger
+(automated counts), coordination. Blank labels
+only, weather fixed, no weather bells, 2.5D
+dressing, streamed with room, no new lights.
+
+## Assets b24 result 2026-12-22 (ember/foundry-convocation-proving-b24-20261222)
+Assets b24 result: 12 props built+placed, 6 each in
+cloudgrove_convocation (blank order roster lectern,
+five-seat order perch blank seat tags, blank motion
+tablet shelf, order sash press, speaking perch, blank
+charter scroll cabinet) and cloudgrove_proving (blank
+trial slate stand, sigil ring stand, star-lane marker
+posts blank lane tags, blank score tablet shelf, trial
+start bell stand, candidate perch rail), inner columns
+x +-2.6 (convocation z -1.5/-0.6/2.15 nudged from b23
+rows to clear order banners x +-3.2 z 0.2; proving z
+-1.35/0.0/2.15). Wall/north/south gaps left free for
+placement lane.
+Avg 19.8KB/370 tris. Placement smoke 444/0, selftest
+731 PASS/0 failures/0 SCRIPT ERROR. Ledger kit
+1289->1301, total 1899->1911, smoke 712->713, avg
+maxima 37248->37087B/735->731 tris. Next:
+forbidden_library + eternal_palace pair (next
+Cloudgrove art-kit pair at 4 PLAN GLBs; remainder
+grandmaster/royal/festival/skyroot/citadel) /
+population audit; willowmere six Hermes lane.

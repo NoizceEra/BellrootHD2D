@@ -1,0 +1,259 @@
+{
+  "kit": "convocation_proving_interiors_b24",
+  "generator": "tools/build_convocation_proving_interiors_b24.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "convocation_roster_lectern",
+      "tris": 236,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.521,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 12816,
+      "description": "Blank order roster lectern (convocation)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "convocation_five_seat_perch",
+      "tris": 352,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 19720,
+      "description": "Five-seat order perch, blank seat tags (convocation)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "convocation_motion_tablet_shelf",
+      "tris": 280,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 14532,
+      "description": "Blank motion tablet shelf (convocation)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "convocation_sash_press",
+      "tris": 320,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.85,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 16800,
+      "description": "Order sash press (convocation)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "convocation_speaking_perch",
+      "tris": 288,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.982,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 15812,
+      "description": "Speaking perch, blank speaking-order tag (convocation)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "convocation_charter_scroll_cabinet",
+      "tris": 672,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 36976,
+      "description": "Blank charter scroll cabinet (convocation)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "proving_trial_slate_stand",
+      "tris": 356,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 20180,
+      "description": "Blank trial slate stand (proving)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "proving_sigil_ring_stand",
+      "tris": 400,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 21764,
+      "description": "Sigil ring stand (proving)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "proving_star_lane_markers",
+      "tris": 276,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.73,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 15300,
+      "description": "Star-lane marker posts, blank lane tags (proving)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "proving_score_tablet_shelf",
+      "tris": 652,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 30560,
+      "description": "Blank score tablet shelf (proving)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "proving_start_bell_stand",
+      "tris": 240,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 13120,
+      "description": "Trial start bell stand, blank trial tag (proving)",
+      "kit": "convocation_proving_interiors_b24"
+    },
+    {
+      "id": "proving_candidate_perch_rail",
+      "tris": 368,
+      "meshes": 1,
+      "materials": [
+        "ConvocationProvingB24Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 20420,
+      "description": "Candidate perch rail, blank candidate tags (proving)",
+      "kit": "convocation_proving_interiors_b24"
+    }
+  ]
+}

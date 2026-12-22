@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 37248,
-    "kit_avg_tris_max": 735,
-    "kit_glb_count_min": 1289,
-    "smoke_file_count_min": 712,
-    "total_glb_count_min": 1899
+    "kit_avg_bytes_max": 37087,
+    "kit_avg_tris_max": 731,
+    "kit_glb_count_min": 1301,
+    "smoke_file_count_min": 713,
+    "total_glb_count_min": 1911
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1592,6 +1592,13 @@
       "date": "2026-12-22",
       "improved": "Placement civic join: lebellia_civic_interiors code dressing joined per material (post 18->3, embassy 9->7, hall/foundry/market 8->3/3/3, freight 6->3, garden/survey 4->2 meshes/room), visibility_range_end 58 added; smoke floor 710->711.",
       "metrics": "711 smoke files, join smoke 140/0, capital_civic 263/0, selftest 731/0"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "Assets convocation/proving interiors b24: 12 keeper props built+placed, 6 each in cloudgrove_convocation (blank order roster lectern, five-seat order perch, blank motion tablet shelf, order sash press, speaking perch, blank charter scroll cabinet) and cloudgrove_proving (blank trial slate stand, sigil ring stand, star-lane marker posts, blank score tablet shelf, trial start bell stand, candidate perch rail); thinnest tier 4 PLAN GLBs each, inner-flank only x +-2.6 (convocation z -1.5/-0.6/2.15 nudged from b23 rows to clear order banners at z 0.2, proving z -1.35/0.0/2.15), wall/north/south gaps left free; avg 19.8KB/370 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 444/0, selftest 731/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "Cloudgrove art-kit remainder at 4 PLAN GLBs (grandmaster/eternal/forbidden/royal/festival/skyroot/citadel), willowmere six Hermes lane",
+      "metrics": "kit GLBs 1289->1301, total 1899->1911, smoke files 712->713, kit avg maxima 37248->37087B / 735->731 tris",
+      "wave": "ember/foundry-convocation-proving-b24-20261222"
     }
   ],
   "main_at_seed": "cba07ca",
