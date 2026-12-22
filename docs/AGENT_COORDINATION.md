@@ -4497,3 +4497,19 @@ Perf/QA 72 -> 76 (ren08/ren10 -4 known-red removed, #694
 basis); Overall ~90. Next QA: orchard/roots/fogwood draw
 ceilings breached (#688, never raise), canopy/roots split
 draw-offset.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b24-20261221)
+Thin-room batch 24, interiors alternate (queued by b23 #696):
+PLAN2 second pass on the last 11 rooms without one
+(lebellia_observatory/posthouse, perch, zephyr, guild,
+cloudgrove academy/laboratory/scriptorium/eternal_palace/
+royal_aerie/grandmaster) +2 second-instance area props each
+(22, no new bytes) via PLAN2 in thin_room_interior_props.gd
+(PLAN2 62->73 rooms, completing the second pass). Props join
+into the room surface (#654) so no net draw rise; entry/
+counter/rest/chest/inspect/gather spots, doors and camera
+line clear. Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd,
+tools/thin_rooms_b24_shot.gd, coordination.
+Assets b14 (smithy/throne) / story / QA / MP untouched.
+2.5D unchanged.
