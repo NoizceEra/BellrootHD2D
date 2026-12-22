@@ -1437,7 +1437,11 @@ func _player_menu_state(peer_id_: String, peer_name: String) -> Dictionary:
 	# Wave 85: Kick / Make Leader rows only for the leader looking at
 	# a party member (never self); the server re-checks leadership.
 	var party_leader := peer_id != "" and party_leader_id == peer_id and peer_id_ != "" and peer_id_ != peer_id and party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == peer_id_)
-	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != "", "party_leader": party_leader}
+	# Wave 87: Duel row only on a duel_v1 server for a nearby peer
+	# (roster rows for elsewhere/away members get no row — a duel
+	# there could only fail on range).
+	var duel_row := duel_enabled and peer_id_ != "" and peer_id_ != peer_id and peers.has(peer_id_)
+	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != "", "party_leader": party_leader, "duel": duel_row}
 
 ## Wave 85: roster Leave Party button; same packet as /leave.
 func leave_party() -> void:
@@ -1532,6 +1536,16 @@ func _on_player_action(action: String, player_name: String) -> void:
 				chat_ui.show_notice("Party member not found")
 			else:
 				_send({"type":"party_promote" if action == "promote" else "party_kick","target_id":target_id})
+		"duel":
+			# Wave 87: menu row mirrors /duel Name, addressed by the
+			# exact picked id so duplicate names cannot redirect the
+			# challenge; server re-checks range/cooldown/mute/block.
+			if not duel_enabled:
+				chat_ui.show_notice("Friendly duels need a newer shared-world server — try again after it updates")
+			elif target_id.is_empty() or target_id == peer_id:
+				chat_ui.show_notice("Nearby player not found or name ambiguous — duels need someone close by")
+			else:
+				_send({"type":"duel","action":"challenge","target_id":target_id})
 		"inspect":
 			if not inspect_enabled:
 				chat_ui.show_notice("Player profiles need a newer shared-world server — try again after it updates")
@@ -1613,12 +1627,20 @@ func _refresh_ready_buttons(from_name: String = "") -> void:
 
 ## Accept / Decline buttons mirror /duel accept + /duel decline
 ## exactly; the bar only shows while a challenge is pending on a
-## duel server. Chained off the ready refresh so clear/welcome hide
-## it with no extra call sites; answering also refreshes directly
-## because it consumes the pending challenge.
+## duel server. Wave 87: while a duel runs the same bar relabels to
+## Tap! / Leave (/duel tap + /duel leave). Chained off the ready
+## refresh so clear/welcome hide it with no extra call sites;
+## answering also refreshes directly because it consumes the
+## pending challenge.
 func _refresh_duel_buttons(from_name: String = "") -> void:
-	if chat_ui != null and is_instance_valid(chat_ui):
-		chat_ui.set_duel_visible(duel_enabled and not pending_duel_challenge.is_empty(), from_name)
+	if chat_ui == null or not is_instance_valid(chat_ui):
+		return
+	if duel_enabled and not pending_duel_challenge.is_empty():
+		chat_ui.set_duel_visible(true, from_name)
+	elif duel_enabled and not duel_opponent_name.is_empty():
+		chat_ui.set_duel_visible(true, duel_opponent_name, true)
+	else:
+		chat_ui.set_duel_visible(false)
 
 func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
@@ -1643,6 +1665,7 @@ func _attach_chat() -> void:
 	chat_ui.ping_chosen.connect(func(kind: String): _submit_chat("nearby", "/ping " + kind))
 	chat_ui.ready_chosen.connect(func(ready: bool): _submit_chat("nearby", "/ready" if ready else "/notready"))
 	chat_ui.duel_chosen.connect(func(accepted: bool): _submit_chat("nearby", "/duel accept" if accepted else "/duel decline"))
+	chat_ui.duel_running_chosen.connect(func(tap: bool): _submit_chat("nearby", "/duel tap" if tap else "/duel leave"))
 	chat_ui.mail_requested.connect(func():
 		if mail_enabled:
 			_send({"type":"mail_list"})
@@ -2588,16 +2611,17 @@ func _receive(data: Dictionary) -> void:
 		"duel_started":
 			pending_duel_challenge = ""
 			pending_duel_expires_at = 0.0
-			_refresh_duel_buttons()
 			duel_opponent_name = str(data.get("opponent", "Adventurer"))
+			_refresh_duel_buttons()
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.show_notice("Tap-spar with %s begins — first to %d gentle taps. Stay close and /duel tap!" % [duel_opponent_name, int(data.get("target_taps", 3))])
+				chat_ui.show_notice("Tap-spar with %s begins — first to %d gentle taps. Stay close and tap Tap! (or /duel tap)!" % [duel_opponent_name, int(data.get("target_taps", 3))])
 		"duel_tap":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("%s lands a gentle tap — you %d, %s %d (first to %d)" % [str(data.get("name", "Adventurer")), int(data.get("your_taps", 0)), str(data.get("opponent", "Adventurer")), int(data.get("opponent_taps", 0)), int(data.get("target_taps", 3))])
 		"duel_ended":
 			var duel_opponent := duel_opponent_name
 			duel_opponent_name = ""
+			_refresh_duel_buttons()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var duel_winner_value: Variant = data.get("winner", null)
 				var duel_winner := "" if duel_winner_value == null else str(duel_winner_value)
