@@ -1038,5 +1038,33 @@ func _init() -> void:
 	check(StaticBatch.multimesh_cells(mm_light_host, "MmLight", mm_box,
 			mm_light) == 1, "prim-light multimesh stays whole")
 
+	# QA 2026-12-22 Lite draws vs 200 locks: Lite-only cluster/
+	# absorb widening, low-piece 32 m clamp in both clamps, and
+	# region_stream aligned to main (46, not the old flat 48).
+	var sb_src := FileAccess.get_file_as_string(
+		"res://scripts/static_batch.gd")
+	check(sb_src.contains(
+		"var cluster_radius := 20.0 if lite else ARRAYMESH_CLUSTER_RADIUS"),
+		"Lite shadow cluster 20 m, desktop 10 m")
+	check(sb_src.contains(
+		"var absorb_union := 28.0 if lite else ABSORB_MAX_UNION_DIAG")
+		and sb_src.contains(
+		"var absorb_growth := 10.0 if lite else ABSORB_MAX_GROWTH"),
+		"Lite absorb caps 28/10, desktop 22/6")
+	var clamp_src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	check(clamp_src.contains("end.y <= 2.0")
+		and clamp_src.contains(
+		"cap = 32.0 - g.visibility_range_end_margin"),
+		"main Lite low-piece clamp 32 m at top <= 2 m")
+	var region_src := FileAccess.get_file_as_string(
+		"res://scripts/region_stream.gd")
+	check(region_src.contains("var cap:float=46.0-n.visibility_range_end_margin")
+		and region_src.contains("cap=32.0-n.visibility_range_end_margin")
+		and region_src.contains(
+		"cap=42.0-minf(float(n.get_meta(\"join_spread\")),12.0)"),
+		"region Lite clamp aligned 46/low32/joined-spread")
+	check(not region_src.contains("48.0-n.visibility_range_end_margin"),
+		"region Lite flat 48 cap retired")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

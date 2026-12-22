@@ -636,6 +636,13 @@ func _lite_clamp() -> void:
 			# pieces stop drawing past the 48 m cap. Margin is
 			# hysteresis, not fade: shrink it to 4 for these cells
 			# so pop-in is 38-spread; end-margin is effective range.
+			# QA 2026-12-22 Lite draws vs 200: low unjoined pieces
+			# (world top <= 2 m) cap at 32 m — the fixed camera
+			# shows ground ~22 m north, so low dressing past 32 m
+			# is off-screen; tall backdrop keeps the 46 m cap
+			# (flat 40 ate orchard backdrop, A/B-rejected).
+			if not g.has_meta("join_spread") and (g.global_transform * g.get_aabb()).end.y <= 2.0:
+				cap = 32.0 - g.visibility_range_end_margin
 			if g.has_meta("join_spread"):
 				g.visibility_range_end_margin = 4.0
 				cap = 42.0 - minf(float(g.get_meta("join_spread")), 12.0)

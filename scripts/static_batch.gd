@@ -941,8 +941,15 @@ static func join_kit_landmarks(parent: Node, first := 0,
 	var landmark_cell := LANDMARK_CELL
 	# QA 2026-12-21 Lite draw diet: Lite shadow-on clusters widen
 	# 10 -> 14 m (no Lite shadow pass to pull into splits; fewer
-	# cluster cells intersect the frustum).
-	var cluster_radius := 14.0 if lite else ARRAYMESH_CLUSTER_RADIUS
+	# cluster cells intersect the frustum). QA 2026-12-22 Lite
+	# draws vs 200: cluster 14 -> 20 and absorb caps 22/6 ->
+	# 28/10 on Lite only (draws bind, prims have headroom;
+	# paired --shot --lite orchard/roots/fogwood draws
+	# -2/-1/-2 from cluster, absorb prims paid back by the
+	# low-piece clamp in main/region_stream).
+	var cluster_radius := 20.0 if lite else ARRAYMESH_CLUSTER_RADIUS
+	var absorb_union := 28.0 if lite else ABSORB_MAX_UNION_DIAG
+	var absorb_growth := 10.0 if lite else ABSORB_MAX_GROWTH
 	var groups := {}
 	var shadow_groups := {}
 	var prints := {}
@@ -1319,8 +1326,8 @@ static func join_kit_landmarks(parent: Node, first := 0,
 					var union: AABB = (cell_info.aabb as AABB).merge(piece_aabb)
 					var growth := union.size.length() \
 						- (cell_info.aabb as AABB).size.length()
-					if union.size.length() <= ABSORB_MAX_UNION_DIAG \
-							and growth <= ABSORB_MAX_GROWTH:
+					if union.size.length() <= absorb_union \
+							and growth <= absorb_growth:
 						absorb_candidates.append([growth, pid, ci, piece_aabb])
 	absorb_candidates.sort_custom(
 		func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
@@ -1333,8 +1340,8 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		var union: AABB = (cell_info.aabb as AABB).merge(cand[3])
 		var growth := union.size.length() \
 			- (cell_info.aabb as AABB).size.length()
-		if union.size.length() > ABSORB_MAX_UNION_DIAG \
-				or growth > ABSORB_MAX_GROWTH:
+		if union.size.length() > absorb_union \
+				or growth > absorb_growth:
 			continue
 		absorbed_pids[pid] = true
 		cell_info.aabb = union
