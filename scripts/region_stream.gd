@@ -204,18 +204,23 @@ func _apply_lite(group:Node3D)->void:
 	# Lite ranges (joined 40 cells, fauna 32) and pre-stamped
 	# labels/sprites ahead of LabelCull/SpriteCull (Lite 40+4).
 	# No join follows here; builder joins already ran authored.
-	if Lite.on():
-		for n in group.find_children("*","GeometryInstance3D",true,false):
-			if n is Label3D or n is Sprite3D or n is AnimatedSprite3D:
-				continue
-			if n.get_aabb().size.length()<40.0:
-				var cap:float=46.0-n.visibility_range_end_margin
-				if not n.has_meta("join_spread") and (n.global_transform*n.get_aabb()).end.y<=2.0:
-					cap=32.0-n.visibility_range_end_margin
-				if n.has_meta("join_spread"):
-					n.visibility_range_end_margin=4.0
-					cap=42.0-minf(float(n.get_meta("join_spread")),12.0)
-				n.visibility_range_end=cap if n.visibility_range_end==0.0 else minf(n.visibility_range_end,cap)
+	# QA 2026-12-22: desktop branch mirrors main._lite_clamp
+	# desktop caps (unjoined 54, low 36, joined 54-spread).
+	var lite:=Lite.on()
+	var unjoined_cap:float=46.0 if lite else 54.0
+	var low_cap:float=32.0 if lite else 36.0
+	var joined_cap:float=42.0 if lite else 54.0
+	for n in group.find_children("*","GeometryInstance3D",true,false):
+		if n is Label3D or n is Sprite3D or n is AnimatedSprite3D:
+			continue
+		if n.get_aabb().size.length()<40.0:
+			var cap:float=unjoined_cap-n.visibility_range_end_margin
+			if not n.has_meta("join_spread") and (n.global_transform*n.get_aabb()).end.y<=2.0:
+				cap=low_cap-n.visibility_range_end_margin
+			if n.has_meta("join_spread"):
+				n.visibility_range_end_margin=4.0
+				cap=joined_cap-minf(float(n.get_meta("join_spread")),12.0)
+			n.visibility_range_end=cap if n.visibility_range_end==0.0 else minf(n.visibility_range_end,cap)
 func _discard(id:String)->void:
 	var entry:Dictionary=live[id]
 	for lamp in entry.lamps:

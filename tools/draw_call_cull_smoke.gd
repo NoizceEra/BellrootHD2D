@@ -1054,15 +1054,27 @@ func _init() -> void:
 	var clamp_src := FileAccess.get_file_as_string("res://scripts/main.gd")
 	check(clamp_src.contains("end.y <= 2.0")
 		and clamp_src.contains(
-		"cap = 32.0 - g.visibility_range_end_margin"),
-		"main Lite low-piece clamp 32 m at top <= 2 m")
+		"cap = low_cap - g.visibility_range_end_margin")
+		and clamp_src.contains(
+		"var low_cap := 32.0 if lite else 36.0"),
+		"main low-piece clamp Lite 32 / desktop 36 m at top <= 2 m")
+	# QA 2026-12-22 desktop draw drift locks: desktop clamp caps
+	# (unjoined 54, joined 54-spread) in both clamps, join_spread
+	# stamped on desktop too.
+	check(clamp_src.contains("var unjoined_cap := 46.0 if lite else 54.0")
+		and clamp_src.contains(
+		"var joined_cap := 42.0 if lite else 54.0"),
+		"main clamp caps Lite 46/42-spread, desktop 54/54-spread")
+	check(sb_src.contains(
+		"cell_node.set_meta(\"join_spread\", spread)"),
+		"join_spread stamped both profiles")
 	var region_src := FileAccess.get_file_as_string(
 		"res://scripts/region_stream.gd")
-	check(region_src.contains("var cap:float=46.0-n.visibility_range_end_margin")
-		and region_src.contains("cap=32.0-n.visibility_range_end_margin")
+	check(region_src.contains("var unjoined_cap:float=46.0 if lite else 54.0")
+		and region_src.contains("var low_cap:float=32.0 if lite else 36.0")
 		and region_src.contains(
-		"cap=42.0-minf(float(n.get_meta(\"join_spread\")),12.0)"),
-		"region Lite clamp aligned 46/low32/joined-spread")
+		"cap=joined_cap-minf(float(n.get_meta(\"join_spread\")),12.0)"),
+		"region clamp aligned Lite 46/low32, desktop 54/low36")
 	check(not region_src.contains("48.0-n.visibility_range_end_margin"),
 		"region Lite flat 48 cap retired")
 

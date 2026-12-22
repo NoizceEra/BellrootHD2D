@@ -1277,8 +1277,9 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		cell_node.position = centre
 		cell_node.set_meta("kit_landmark_cell", members)
 		cell_node.set_meta("arraymesh_cell", members)
-		if lite:
-			cell_node.set_meta("join_spread", spread)
+		# QA 2026-12-22: stamp on desktop too — the desktop
+		# clamp spread-compensates joined cells like Lite.
+		cell_node.set_meta("join_spread", spread)
 		parent.add_child(cell_node)
 		baked_cells.append({"node": cell_node, "centre": centre,
 			"aabb": Transform3D(Basis.IDENTITY, centre) * mesh.get_aabb(),

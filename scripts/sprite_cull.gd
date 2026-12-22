@@ -37,6 +37,16 @@ extends RefCounted
 ## 28+4 (LabelCull likewise); effective 32 m covers the max
 ## zoom-out visible corner (~31.6 m radial, #715). Desktop
 ## unchanged.
+## QA 2026-12-22 desktop draw drift: all four desktop spots
+## over ceiling (orchard 373/352, roots 328/311, fogwood
+## 297/284, village 297/287; prims ~flat). Root cause is
+## feature cost (wave59 nearby enemy nameplates +12 at
+## orchard, wave64 minimap north marker +2), not a cull
+## regression; ceilings never raised, so cut at source:
+## authored sprite ranges now clamp on desktop too, to the
+## un-authored 48+2 cap (authored 58+6 drew off-screen past
+## the ~38 m ground edge, same argument as the Dec 21
+## un-authored cut). LabelCull landmark/authored likewise.
 
 const Lite := preload("res://scripts/lite.gd")
 
@@ -68,12 +78,12 @@ static func sweep(root: Node, lite_override: int = -1) -> Dictionary:
 			exempt += 1
 			continue
 		if sprite.visibility_range_end > 0.0:
-			if lite and (sprite.visibility_range_end > LITE_RANGE
-					or sprite.visibility_range_end_margin > LITE_MARGIN):
+			if sprite.visibility_range_end > range_end \
+					or sprite.visibility_range_end_margin > margin:
 				sprite.visibility_range_end = minf(
-					sprite.visibility_range_end, LITE_RANGE)
+					sprite.visibility_range_end, range_end)
 				sprite.visibility_range_end_margin = minf(
-					sprite.visibility_range_end_margin, LITE_MARGIN)
+					sprite.visibility_range_end_margin, margin)
 				clamped += 1
 			continue
 		sprite.visibility_range_end = range_end

@@ -5772,3 +5772,38 @@ Next story slice: wave 76 open-sky fifty-fourth
 twenty-seventh (234->243, third visits to
 nineteenth-ask doors, chain-gated on each giver's
 twenty-sixth from wave 74), journal/chain 1498->1516.
+## QA claim 2026-12-22 (ember/qa-orchard-desktop-draw-20261222)
+Desktop orchard draw drift (queued #749: orchard desktop
+366 draws vs 352 ceiling, prims 226093; Lite inert-proven
+there). Census orchard desktop at HEAD cd9c2c31, cut draws
+at source in desktop path toward/under 352, tighten
+ceiling to actual, never raise; Lite ceilings from #749
+must hold. Files: scenery/static_batch/world_stream/main
+clamp as profile dictates, tools/draw_* smokes, ledger,
+coordination. Story w75 #748, wave71 #750, assets,
+placement, MP untouched. 2.5D unchanged.
+QA result: desktop draw ceilings CLEARED all four spots,
+never raised. Canonical paired --shot --no-warmup
+1280x720 at cd9c2c31 baseline: orchard 366/226093,
+roots 321/236963, fogwood 290/99694, village
+289/232173 vs ceilings 352/311/284/287. Root cause is
+feature cost, not cull regression: wave59 nearby enemy
+nameplates (+12 orchard, 6 foes x outline+fill) + wave64
+minimap north marker (+2). Cut at source: desktop gets
+the height-gated clamp shape Lite proved, looser caps
+(unjoined 54, low top<=2m 36, joined 54-spread, margin
+4) in main._lite_clamp + region_stream._apply_lite;
+join_spread stamped both profiles; authored sprite/label
+ranges clamp desktop 48+2, landmark labels stamp 48+2.
+After: orchard 336/152445, roots 292/168342, fogwood
+278/85716, village 257/224885 — ceilings tightened to
+actuals. Lite identical to #749 (249/238/227/213, prims
+exact). Orchard/fogwood A/B shots visually identical
+(prim drop is off-screen patches); nameplate outline and
+minimap marker kept. Lesson: --shot without
+BELLROOT_QA_SAVE_ROOT/--no-warmup measures under the
+warmup card (+7 draws orchard) — canonical numbers need
+warmup off. Perf/QA 80 held (ceilings cleared, no
+denominator delta). Next QA: Lite draws vs 200
+(grove-patch widen / canvas-HUD term); desktop clamp
+headroom if drift recurs (unjoined 54->50).
