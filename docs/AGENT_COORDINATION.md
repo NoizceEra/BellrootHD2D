@@ -5328,3 +5328,22 @@ docs/OLDROOT_MOONREED_INTERIORS_B18_KIT.md, ledger
 / placement / QA / MP untouched. Blank labels only,
 weather fixed, no weather bells, 2.5D dressing,
 streamed with room, no new lights.
+Assets b18 result: 12 props built+placed, 6 each in
+oldroot_shrine (twin-root bell arch, departure/reunion
+token board one taken, mist offering bowls, pilgrim
+staff rack, pebblebeak nest shelf, wayside ledger
+stand two blank accounts; inner flanks -2.7,-1.9/
+2.7,-1.75/-2.7,1.7, west gap -5.3,0.2, east gap
+5.35,1.55, north gap 1.75,-3.9) and moonreed_hut
+(tide-door sample frame mark kept high, two-dates
+weaving bench, wickthread dye crocks, moonreed tie
+bundle stand, siltwhisk reed perch, crescent reed
+screen; inner flanks +-2.45,-1.9/-2.7,1.7, SE pocket
+2.1,1.55, west gap -5.3,-2.2, north gap 0,-3.9).
+Avg 20.6KB/396 tris, max 28.3KB/536 tris. Placement
+smoke 558/0, selftest 704 PASS/0 failures/
+0 SCRIPT ERROR. Ledger kit 1217->1229, total
+1827->1839, smoke 697->698, avg maxima
+38298->38125B/756->752 tris. Next: hinterland two
+(shellsong_vault/tideglass_lodge; willowmere six is
+Hermes lane).

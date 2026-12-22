@@ -1,0 +1,259 @@
+{
+  "kit": "oldroot_moonreed_interiors_b18",
+  "generator": "tools/build_oldroot_moonreed_interiors_b18.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "oldroot_twin_root_bell_arch",
+      "tris": 416,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.86,
+        2.031,
+        1.016
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 22576,
+      "description": "Twin carved roots beneath a still bell (oldroot_shrine)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "oldroot_departure_reunion_tokens",
+      "tris": 420,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.68,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 19576,
+      "description": "Departure/reunion token board, one taken (oldroot_shrine)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "oldroot_mist_offering_bowls",
+      "tris": 496,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.783,
+        1.074
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.015,
+        -0.39
+      ],
+      "bytes": 25824,
+      "description": "Mist offering bowls on stone ledges (oldroot_shrine)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "oldroot_pilgrim_staff_rack",
+      "tris": 536,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.982,
+        0.989
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 28344,
+      "description": "Pilgrim staff rack (oldroot_shrine)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "oldroot_pebblebeak_nest_shelf",
+      "tris": 320,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.882,
+        1.009
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 17608,
+      "description": "Pebblebeak nest shelf (oldroot_shrine)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "oldroot_wayside_ledger_stand",
+      "tris": 244,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.683,
+        1.009
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 13028,
+      "description": "Wayside ledger stand, two blank accounts (oldroot_shrine)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "moonreed_tide_door_sample_frame",
+      "tris": 368,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.86,
+        2.031,
+        1.009
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 19180,
+      "description": "Woven tide-door sample, mark kept high (moonreed_hut)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "moonreed_two_dates_weaving_bench",
+      "tris": 252,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.118,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 13208,
+      "description": "Two-dates weaving bench (moonreed_hut)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "moonreed_wickthread_dye_crocks",
+      "tris": 512,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.832,
+        1.014
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.33
+      ],
+      "bytes": 26044,
+      "description": "Wickthread dye crocks and skeins (moonreed_hut)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "moonreed_tie_bundle_stand",
+      "tris": 480,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.783,
+        0.999
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 24284,
+      "description": "Moonreed tie bundle stand (moonreed_hut)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "moonreed_siltwhisk_reed_perch",
+      "tris": 336,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.934,
+        0.981
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 17224,
+      "description": "Siltwhisk reed perch (moonreed_hut)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    },
+    {
+      "id": "moonreed_crescent_reed_screen",
+      "tris": 378,
+      "meshes": 1,
+      "materials": [
+        "OldrootMoonreedB18Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.982,
+        1.049
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.386
+      ],
+      "bytes": 20436,
+      "description": "Crescent reed screen (moonreed_hut)",
+      "kit": "oldroot_moonreed_interiors_b18"
+    }
+  ]
+}
