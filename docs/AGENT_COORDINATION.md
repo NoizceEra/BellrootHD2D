@@ -4031,3 +4031,35 @@ Next story slice: wave 67 open-sky forty-fifth
 twenty-second (Items quests 278->286, chain-gated on
 each giver's twenty-first from wave 65),
 journal/chain 1381->1390.
+(village still 369719 vs 350k budget).
+
+## Placement claim 2026-12-21 (ember/placement-cg-tie-free-join-20261221)
+Perf slice (queued by vigil/fen join #671; placement b20
+PLAN2 Cloudgrove five in flight on thin_room files, untouched):
+cg_tie (4 prims) + cg_free (12 prims) in cloudgrove._story are
+grouped+invisible range-0/shadow-on, excluded from streamed
+join. Join in place under named holders (vigil precedent),
+apply() group toggle preserved, 58+6 cull, shadow off,
+draws -13 when an ending shows. Files: scripts/cloudgrove.gd,
+streamed_join/pseries locks as needed, new cg join smoke,
+shot, ledger if smoke floor moves, coordination. Assets b14
+smithy/throne, story w66, MP player-menu, placement b20
+untouched. 2.5D unchanged.
+Placement result: cg_tie/cg_free in-place join landed.
+CgTie 4 prims -> 1 mesh, CgFree 12 prims -> 2 meshes under
+named holders (group member apply() toggles), 58+6 range,
+shadow off, tris preserved 192/288, JOIN_EXCLUDE belt-and-
+braces; tether 14.0->13.9 m (AABB diag 14.006 vetoed the
+join cap; ends buried/free either way). Census cloudgrove
+meshes 834->821, range-0 109->93, ceilings tightened
+measured+5 [826,98]. Runtime --sky draws tie 317/free 318
+(chosen ending only: tie -3, free -10; census -13 is not
+runtime). Lite: free meshes diag >40 stay 58+6 (2 draws,
+landmark preserved), tie clamps 42+6. Smokes cg_join 22/0,
+streamed_join 62/0, pseries region+save PASS, selftest
+662/0/0 SCRIPT ERROR, ratchet holds, smoke floor ->680 (=actual).
+Known-red pre-existing: draw_call_census world_stream guard
+needle stale since #678 (absent on main; QA owns). Inside
+83/83, Placed 100%. Next placement: PLAN2 grouping after
+b20 (remaining PLAN rooms) alternate interiors; perf queue
+empty audited — next perf audit after b20.

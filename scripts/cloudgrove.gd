@@ -629,22 +629,44 @@ static func _rim(world: Node) -> void:
 	world.add_child(node)
 
 ## Both endings are built hidden; apply() shows the chosen one.
+## Perf (placement 2026-12-21): the 16 ending prims sat grouped+
+## invisible range-0/shadow-on, so the streamed join never touched
+## them. Each ending now builds under a named holder (the group
+## member apply() toggles) and joins in place by material —
+## tie 4 -> 1, free 12 -> 2, 58+6 cull, shadow off, draws -13
+## when an ending shows; prims/positions/materials identical.
+## The tether is 13.9 m: at 14.0 its AABB diagonal (14.006) sat
+## just over the join's authored-piece cap and vetoed the holder;
+## both ends stay buried in the knot / free in cloud either way.
 static func _story(world: Node, gold: Material, white: Material) -> void:
+	var batch = load("res://scripts/static_batch.gd")
 	var braid: Material = world._glow(Color("c89838"), 0.2)
+	var first := world.get_child_count()
 	for side in [-5.4, 5.4]:      # re-tied: golden tethers run down toward the trunk
-		var rope: MeshInstance3D = world._cyl(CENTRE + Vector3(side, -5.6, 23.6), 0.14, 0.14, 14.0, braid, 8)
+		var rope: MeshInstance3D = world._cyl(CENTRE + Vector3(side, -5.6, 23.6), 0.14, 0.14, 13.9, braid, 8)
 		rope.rotation_degrees.x = -32.0
-		var knot: MeshInstance3D = world._cyl(CENTRE + Vector3(side, 0.35, 19.7), 0.14, 0.2, 0.8, braid, 8)
-		for n in [rope, knot]:
-			n.add_to_group("cg_tie")
-			n.visible = false
+		world._cyl(CENTRE + Vector3(side, 0.35, 19.7), 0.14, 0.2, 0.8, braid, 8)
+	_hold(world, first, "CgTie", "cg_tie", batch)
 	var violet: Material = world._glow(Color("b88cff"), 0.8)
+	first = world.get_child_count()
 	for p in [Vector2(-12.5, 2.0), Vector2(12.5, 2.0), Vector2(-9.5, -21.5), Vector2(9.5, -21.5), Vector2(-5.5, 11.0), Vector2(4.2, 11.0)]:      # free: tall sails
-		var mast: MeshInstance3D = world._cyl(CENTRE + Vector3(p.x, 2.0, p.y), 0.09, 0.12, 4.0, white, 6)
-		var sail: MeshInstance3D = world._box(CENTRE + Vector3(p.x + 0.7, 3.0, p.y), Vector3(1.3, 1.7, 0.06), violet)
-		for n in [mast, sail]:
-			n.add_to_group("cg_free")
-			n.visible = false
+		world._cyl(CENTRE + Vector3(p.x, 2.0, p.y), 0.09, 0.12, 4.0, white, 6)
+		world._box(CENTRE + Vector3(p.x + 0.7, 3.0, p.y), Vector3(1.3, 1.7, 0.06), violet)
+	_hold(world, first, "CgFree", "cg_free", batch)
+
+## Gather the prims built since `first` under a named, grouped,
+## hidden holder and join them in place (vigil precedent).
+static func _hold(world: Node, first: int, holder_name: String,
+		group: String, batch: Variant) -> void:
+	var nodes := world.get_children().slice(first)
+	var holder := Node3D.new()
+	holder.name = holder_name
+	world.add_child(holder)
+	for child in nodes:
+		child.reparent(holder, true)
+	batch.join_toggle_holder(holder)
+	holder.add_to_group(group)
+	holder.visible = false
 
 ## Edge rectangles share openings exactly. Merge contiguous 1-unit edge cells
 ## into long colliders, then batch both parts of the ornamental rails.
