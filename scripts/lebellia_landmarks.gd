@@ -160,6 +160,9 @@ static func roof(w:Node,b:Dictionary,mat:Material,stone:Material,gold:Material)-
 
 ## A tapered curved tube, faceted to match the storybook style. Mesh nodes are batched by path.
 static func tube(parent:Node3D,points:Array[Vector3],radii:Array[float],mat:Material,sides:int=7)->MeshInstance3D:
+	var n:=P.mesh(parent,tube_mesh(points,radii,sides),Vector3.ZERO,mat);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n
+static func tube_mesh(points:Array[Vector3],radii:Array[float],sides:int=7)->Mesh:
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in points.size()-1:
 		var dir:Vector3=(points[i+1]-points[i]).normalized()
@@ -173,9 +176,8 @@ static func tube(parent:Node3D,points:Array[Vector3],radii:Array[float],mat:Mate
 			var p2:=points[i+1]+da*radii[i+1];var p3:=points[i+1]+db*radii[i+1]
 			for p in [p0,p2,p1,p1,p2,p3]:st.add_vertex(p)
 	st.generate_normals()
-	var n:=P.mesh(parent,st.commit(),Vector3.ZERO,mat);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return n
-## Baked single-surface branch mesh; preserve eight existing names and footprints.
+	return st.commit()
+## Baked single-surface branch mesh; eight radial copies join in greenery().
 static func canopy_mesh(lite:bool)->Mesh:
 	var path:="res://art/heartroot_canopy/heartroot_branch"+("_lite" if lite else "")+".glb"
 	if not ResourceLoader.exists(path,"PackedScene"):return null
@@ -198,25 +200,35 @@ static func greenery(w:Node,layout:Dictionary,lite:bool)->void:
 	var canopy_material:=ShaderMaterial.new()
 	canopy_material.shader=Model.SHADER
 	# Eight elevated branch-roots and eight ground-inlaid radial tendrils.
-	# Same number of meshes; detail is baked into the single surface.
+	# Perf (placement 2026-12-21): the 94 living-root meshes (8 high
+	# roots + 8 inlays + 78 facade vines) sat range-0/shadow-off with
+	# city-wide AABBs, so joining by material into 3 single-surface
+	# meshes loses no culling and saves 91 draws whenever Lebellia
+	# streams (~52 in Lite). Prims/positions/materials identical;
+	# counts ride root meta (high_root_count/inlay_count/vine_count).
+	var high_st:=SurfaceTool.new()
+	var inlay_st:=SurfaceTool.new()
+	var vine_st:=SurfaceTool.new()
 	for i in 8:
 		var a:float=TAU*float(i)/8+.36
 		var d:=Vector3(cos(a),0,sin(a))
 		var cross:=Vector3(-d.z,0,d.x)
 		var pts:Array[Vector3]=[d*2+Vector3.UP*13.5,d*6+Vector3.UP*13.2,d*13+cross*2+Vector3.UP*12.5,d*22+cross*3+Vector3.UP*12.0,d*31+cross*6+Vector3.UP*12.5]
 		var rr:Array[float]=[1.3,1.05,.67,.40,.10]
-		var n:MeshInstance3D
 		if canopy!=null:
-			n=P.mesh(root,canopy,Vector3.ZERO,canopy_material)
-			n.rotation.y=-a
-			n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			n.set_meta("authored_canopy",true)
-		else:n=tube(root,pts,rr,bark)
-		n.name="HighRoot_"+str(i)
+			high_st.append_from(canopy,0,Transform3D(Basis(Vector3.UP,-a),Vector3.ZERO))
+		else:high_st.append_from(tube_mesh(pts,rr),0,Transform3D.IDENTITY)
 		# ground roots outside the central reserved footprint are recessed below walk surface
 		var ground:Array[Vector3]=[d*5+Vector3(0,.04,0),d*10+cross*.5+Vector3(0,-.12,0),d*17+cross*1.6+Vector3(0,-.10,0),d*25+cross*3.2+Vector3(0,-.04,0),d*32+cross*3+Vector3(0,.01,0)]
 		var gr:Array[float]=[.25,.19,.16,.09,.03]
-		n=tube(root,ground,gr,bark);n.name="RootInlay_"+str(i)
+		inlay_st.append_from(tube_mesh(ground,gr),0,Transform3D.IDENTITY)
+	var high:=P.mesh(root,high_st.commit(),Vector3.ZERO,canopy_material if canopy!=null else bark)
+	high.name="HighRoots";high.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if canopy!=null:high.set_meta("authored_canopy",true)
+	var inlays:=P.mesh(root,inlay_st.commit(),Vector3.ZERO,bark)
+	inlays.name="RootInlays";inlays.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.set_meta("high_root_count",8)
+	root.set_meta("inlay_count",8)
 	var leaf_groups:Dictionary={}
 	var vine_count:=0
 	var building_index:=0
@@ -233,13 +245,16 @@ static func greenery(w:Node,layout:Dictionary,lite:bool)->void:
 				var f:float=float(j)/6
 				pts.append(Vector3(sx+sin(j*1.2)*.19,.3+f*(h-.3),z+depth*.5+.16))
 				radii.append(lerpf(.09,.035,f))
-			var n:=tube(root,pts,radii,vine,5);n.name="FacadeVine_"+str(vine_count)
+			vine_st.append_from(tube_mesh(pts,radii,5),0,Transform3D.IDENTITY)
 			vine_count+=1
 			for j in range(1,7,2 if lite else 1):
 				var at:Vector3=pts[j]+Vector3(.17 if j%2==0 else -.17,0,.06)
 				var key:=Vector2i(floori(x/24.0),floori(z/24.0))
 				if not leaf_groups.has(key):leaf_groups[key]=[]
 				leaf_groups[key].append(Transform3D(Basis(Vector3.BACK,.55 if j%2==0 else -.55),at))
+	if vine_count>0:
+		var vines:=P.mesh(root,vine_st.commit(),Vector3.ZERO,vine)
+		vines.name="FacadeVines";vines.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var leaf_mesh:=BoxMesh.new();leaf_mesh.size=Vector3(.32,.18,.075)
 	var count:=0
 	for key in leaf_groups:
