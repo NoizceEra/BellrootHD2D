@@ -76,6 +76,10 @@ var sun_base := 1.0
 var light_scale := 1.0
 const D_DOOR := Vector3(5.2, 0, 4.2)
 const CAM_OFFSET := Vector3(0, 9.5, 17.0)
+## Wave 61 camera zoom: live scale eases toward options.cam_zoom (wheel/
+## pinch/+-, range in scripts/camera_feel.gd, zoom-in biased so culling
+## tuned for the fixed camera still holds at max zoom-out).
+var cam_zoom := 1.0
 
 var warmup: Node = null
 func _ready() -> void:
@@ -1048,8 +1052,11 @@ func _follow(weight: float) -> void:
 		room_stream.update(player.position)
 		world_stream.update(player.position,true)
 	var target := player.position + Vector3(0, 0.8, -0.6)
-	camera.position = camera.position.lerp(target + CAM_OFFSET, weight)
-	camera.look_at(camera.position - CAM_OFFSET)
+	var zoom_target := preload("res://scripts/camera_feel.gd").clamp_zoom(float(game.options.get("cam_zoom", 1.0))) if game != null else 1.0
+	cam_zoom = zoom_target if weight >= 0.999 else lerpf(cam_zoom, zoom_target, weight)
+	var offset := CAM_OFFSET * cam_zoom
+	camera.position = camera.position.lerp(target + offset, weight)
+	camera.look_at(camera.position - offset)
 	var dist := camera.position.distance_to(player.position + Vector3(0, 0.8, 0))
 	cam_attr.dof_blur_far_distance = dist + 3.5
 	cam_attr.dof_blur_far_transition = 5.0
