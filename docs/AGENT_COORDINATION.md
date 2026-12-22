@@ -5580,3 +5580,18 @@ Perf/QA 80 held (ceilings cleared, budget gap
 remains, no denominator delta). Next QA: desktop
 orchard draw drift 366 vs 352; Lite grove-patch
 widen / canvas-HUD draw term toward 200.
+
+## Placement claim 2026-12-22 (ember/placement-thin-rooms-b28-20261222)
+Thin-room batch 28, interiors alternate (QA #749 took the
+perf slice): PLAN3 next tier = Lebellia civic six at 10
+PLAN-dict GLBs each (audit: 13 rooms at 10; civic six is
+the b21 grouping), +2 second-instance area props each
+(12, no new bytes) in thin_room_interior_props.gd
+(PLAN3 18->24 rooms, 36->48 props). Inner north flanks
++-2.45,-1.9 only, clear of record stand, side furniture,
+b2/b3/b5 pairs, thin PLAN/PLAN2 pairs, host, entry and
+spots; props join into room surface, no net draw rise.
+Files: scripts/thin_room_interior_props.gd, tools/
+thin_room_interior_placement_smoke.gd, tools/
+thin_rooms_b28_shot.gd, coordination. Assets/story/QA/MP
+untouched; willowmere six Hermes lane. 2.5D unchanged.
