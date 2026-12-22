@@ -5308,6 +5308,31 @@ Next story slice: wave 75 open-sky fifty-third
 twenty-sixth (Items quests 310->318, chain-gated on
 each giver's twenty-fifth from wave 73),
 journal/chain 1489->1498.
+
+## QA claim 2026-12-22 (ember/qa-capital-compact-20261222)
+capital_compact profile variant of capital_expansion
+smoke (queued #725: vine/leaf counts profile-dependent).
+Run smoke under --lite --qa-mobile-capital, repair
+profile-dependent expectations to exact compact values
+(derive from layout, no weakening), prove desktop/Lite
+unchanged. Files: tools/capital_expansion_smoke.gd,
+coordination, ledger floor only if actual moves.
+Assets b18 / story w75 / placement b27 / MP untouched.
+2.5D unchanged, no ceiling raised.
+QA result: capital_compact variant CLEARED, smoke-only,
+no gameplay change. Reproduced 509/2 under
+--lite --qa-mobile-capital at 4c2f405b (vine/leaf
+expectations branched only on Lite; compact skips even
+buildings -> vine 20/leaf 60 vs Lite 39/117). Smoke now
+derives profile-exact counts from layout (full 78/468,
+Lite 39/117, compact 20/60), locks compact=>Lite and
+viewport scale 1.0/0.7/0.55 so a wrong-profile run
+cannot pass, prints compact=. Matrix all 513/0
+(511+2 new checks), 0 SCRIPT ERROR; selftest 704/0.
+Perf/QA 80 held (known-red cleared, no denominator
+delta). Next QA: Lite draws vs 200 budget (orchard
+254/roots 242/fogwood 229/village 227 at #720,
+re-measure at HEAD, census first).
 ## Assets claim 2026-12-22 (ember/foundry-interiors-b18-20261222)
 Foundry b18: oldroot_shrine (Oldroot Wayside Shrine,
 Burdock wayside keeper, 8 PLAN GLBs) + moonreed_hut
