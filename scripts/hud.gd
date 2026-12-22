@@ -682,6 +682,8 @@ func _build_right() -> void:
 	minimap = Minimap.new()
 	minimap.game = game
 	minimap.size = Vector2(174, 174)
+	# Wave 81: start at the saved zoom step (apply_options re-syncs on load).
+	minimap.span = Minimap.clamp_span(float(game.options.get("minimap_span", 36.0)))
 	lens.add_child(minimap)
 	_overlay(dial, "ring_map", Rect2(0, 0, 190, 190))
 	# Click/tap the minimap for the world map, like every MMORPG player tries.
@@ -694,8 +696,29 @@ func _build_right() -> void:
 	for part in [dial, minimap]:
 		part.mouse_filter = Control.MOUSE_FILTER_STOP
 		part.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		part.tooltip_text = "World map (M)"
+		part.tooltip_text = "World map (M) - wheel or [ ] zooms the minimap"
 		part.gui_input.connect(open_map)
+	# Wave 81: +/− zoom buttons on the dial corners, so touch players
+	# can zoom the minimap too. Children of dial (lens clips its own),
+	# FOCUS_NONE so a tap never steals keyboard focus or opens the map.
+	for zoom_btn in [["-", -1, Vector2(2, 154)], ["+", 1, Vector2(154, 154)]]:
+		var zb := Button.new()
+		zb.text = zoom_btn[0]
+		zb.position = zoom_btn[2]
+		zb.custom_minimum_size = Vector2(34, 34)
+		zb.size = Vector2(34, 34)
+		zb.focus_mode = Control.FOCUS_NONE
+		zb.tooltip_text = "Zoom minimap in" if zoom_btn[1] > 0 else "Zoom minimap out"
+		zb.add_theme_font_override("font", body_font)
+		zb.add_theme_font_size_override("font_size", 20)
+		zb.add_theme_stylebox_override("normal", _frame("button", 8))
+		zb.add_theme_stylebox_override("hover", _frame("button_hover", 8))
+		zb.add_theme_stylebox_override("pressed", _frame("button_pressed", 8))
+		var zoom_dir: int = zoom_btn[1]
+		zb.pressed.connect(func():
+			game.sfx.play("ui")
+			game.zoom_minimap(zoom_dir))
+		dial.add_child(zb)
 	v.add_child(dial)
 	var plaque := _panel(10, "bloom_hud")
 	plaque.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -896,7 +919,7 @@ func _build_overlays() -> void:
 	var help_row := HBoxContainer.new()
 	help_row.add_theme_constant_override("separation", 28)
 	help_panel.add_child(help_row)
-	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who, /emotes (or the Emote button beside Chat), /away note, /back — type /help in chat for every command\nParty    /leave, /readycheck, /ready, /ping help\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who, /emotes (or the Emote button beside Chat), /away note, /back — type /help in chat for every command\nParty    /leave, /readycheck, /ready, /ping help\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
 	help_pad.visible = false
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
