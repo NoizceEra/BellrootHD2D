@@ -4674,3 +4674,18 @@ Checklist:
 Next retro: Story recount (last provisional row, journal
 1444) or verify Lite prim diet + b14 landing; MP
 live-verify/schemas 012-015/two-browser still owed.
+## Placement claim 2026-12-21 (ember/placement-capital-roots-join-20261221)
+Perf alternate (queued by b24 #703; audit-ranked): join
+CapitalLivingRoots in place — 94 range-0/shadow-off meshes
+(78 FacadeVine tubes + 8 RootInlay + 8 HighRoot canopy,
+5128 prims) into 3 single-surface meshes by material in
+scripts/lebellia_landmarks.gd greenery(). Already range-0
+city-wide, so no culling loss, pure draw saving (-91
+desktop, ~-52 Lite); prims/positions/materials identical,
+leaf MultiMesh batches untouched, meta counts kept on root.
+Files: scripts/lebellia_landmarks.gd,
+tools/capital_expansion_smoke.gd,
+tools/heartroot_canopy_smoke.gd, new shot, coordination.
+Assets b14 / story w72 / QA Lite-prim / MP untouched;
+static_batch/scenery/world_stream/ledger untouched.
+2.5D unchanged.
