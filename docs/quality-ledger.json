@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 38444,
-    "kit_avg_tris_max": 759,
-    "kit_glb_count_min": 1205,
-    "smoke_file_count_min": 695,
-    "total_glb_count_min": 1815
+    "kit_avg_bytes_max": 38298,
+    "kit_avg_tris_max": 756,
+    "kit_glb_count_min": 1217,
+    "smoke_file_count_min": 696,
+    "total_glb_count_min": 1827
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1524,6 +1524,13 @@
       "lowest_dimension": "Lite draws vs 200 budget (QA lane); 8-tier remainder hinterland six/willowmere six (willowmere Hermes lane)",
       "metrics": "kit GLBs 1193->1205, total 1803->1815, smoke files 692->694 (incl. #721), kit avg maxima 38591->38444B / 762->759 tris",
       "wave": "ember/foundry-interiors-b16-20261222"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "Assets bramble/clover interiors b17: 12 keeper-trade props built+placed, 6 each in bramble_cabin (fallen branch rack, wickthread spool bench, seed pouch cabinet blank tags, keeper cloak stand, acorn lantern stand, promise scroll shelf) and clover_pavilion (thirteenth season calendar blank centre, seed vault drawers blank labels, clover pollinator perch, watering can stand, bark label drying rack, seedling shade frame); avg 23.6KB/436 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 552/0, selftest 704/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "Lite draws vs 200 budget (QA lane); 8-tier remainder hinterland four (oldroot_shrine/moonreed_hut/shellsong_vault/tideglass_lodge)/willowmere six (willowmere Hermes lane)",
+      "metrics": "kit GLBs 1205->1217, total 1815->1827, smoke files 695->696 (incl. #729), kit avg maxima 38444->38298B / 759->756 tris",
+      "wave": "ember/foundry-interiors-b17-20261222"
     }
   ],
   "main_at_seed": "cba07ca",

@@ -5196,3 +5196,21 @@ counts only), coordination. Story wave73 PR #729 /
 placement / QA / MP untouched. Blank labels only,
 weather fixed, no weather bells, 2.5D dressing, streamed
 with room, no new lights.
+Assets b17 result: 12 props built+placed, 6 each in
+bramble_cabin (fallen branch rack, wickthread spool
+bench, seed pouch cabinet blank tags one pouch out,
+keeper cloak stand, acorn lantern stand, promise scroll
+shelf; inner flanks -2.7,-1.9/2.7,-2.4/-2.7,1.7, west
+gap -5.3,-1.35, east gap 5.3,1.6, north gap 0.35,-3.9)
+and clover_pavilion (thirteenth season calendar blank
+centre, seed vault drawers blank labels, clover
+pollinator perch, watering can stand, bark label drying
+rack, seedling shade frame; inner flanks +-2.7,-1.9/
+-2.7,1.7, SE pocket 2.1,1.55, east gap 5.3,1.3, north
+gap 0,-3.9). Avg 23.6KB/436 tris, max 32.8KB/612 tris.
+Placement smoke 552/0, selftest 704 PASS/0 failures/
+0 SCRIPT ERROR. Ledger kit 1205->1217, total
+1815->1827, smoke 695->696 (incl. #729), avg maxima
+38444->38298B/759->756 tris. Next: hinterland four
+(oldroot_shrine/moonreed_hut/shellsong_vault/
+tideglass_lodge; willowmere six is Hermes lane).
