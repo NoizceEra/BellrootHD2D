@@ -583,7 +583,17 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    // report (presence gates non-home messages), so whisper refuses
    // generically like offline -- mail is the async route home.
    // Dungeon-locked peers stay reachable (party coordination).
-   if(!whisperTarget||!canReceive(whisperTarget)||whisperTarget.homePhase||peer.homePhase){send(ws,{type:"error",code:"whisper_unavailable"});return true}
+   // Presence opt-out mirrors duel/trade/party/meet invites: hidden
+   // peers are absent from /who, inspect and LFG, so a delivered
+   // whisper (echo carries target_name) would be an online oracle
+   // for anyone holding their peer id, and a hidden sender would
+   // disclose themselves into a line they cannot be replied on.
+   // Either direction hidden refuses generically like offline,
+   // before cooldown/dedupe -- except same-party, whose roster and
+   // party chat already share presence. Mail is the async route.
+   const sameParty=!!(whisperTarget&&peer.partyId&&whisperTarget.partyId===peer.partyId);
+   if(!whisperTarget||!canReceive(whisperTarget)||whisperTarget.homePhase||peer.homePhase||
+      (!sameParty&&(whisperTarget.showPresence===false||peer.showPresence===false))){send(ws,{type:"error",code:"whisper_unavailable"});return true}
   }
   const now=clock();
   // Identical repeat in the same channel inside the dedupe window is
