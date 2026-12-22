@@ -18,7 +18,8 @@ extends SceneTree
 ## (aerie_commons/hanging_gardens/skyroot_archive/convocation/
 ## forbidden_library/proving), batch 13 last Cloudgrove
 ## art-kit three (eternal_palace/royal_aerie/grandmaster),
-## batch 28 PLAN3 Lebellia civic six (inner north flanks,
+## batch 29 PLAN3 observatory/posthouse + six lodges
+## (inner north flanks, +16; PLAN3 32/64), batch 28 PLAN3 Lebellia civic six (inner north flanks,
 ## +12; PLAN3 24/48), batch 27 PLAN3 hinterland four + reeve/sunleaf
 ## (oldroot/moonreed/shellsong/tideglass wall gaps, reeve
 ## NE/west, sunleaf south flanks, +12; PLAN3 18/36),
@@ -108,7 +109,7 @@ func _initialize() -> void:
 				check(Vector2(row[2], row[3]).distance_to(Vector2(first[2], first[3])) > 1.6,
 					"%s in %s clear of plan prop %s" % [row[1], room, first[1]])
 	check(total2 == 146, "146 second-pass props (%d)" % total2)
-	check(Props.PLAN3.size() == 24, "plan3 covers 24 third-pass rooms (%d)" % Props.PLAN3.size())
+	check(Props.PLAN3.size() == 32, "plan3 covers 32 third-pass rooms (%d)" % Props.PLAN3.size())
 	var total3 := 0
 	for room in Props.PLAN3:
 		check(Rooms.LIST.has(room), room + " plan3 is a real room")
@@ -124,7 +125,7 @@ func _initialize() -> void:
 		check(Vector2(Props.PLAN3[room][0][2], Props.PLAN3[room][0][3]).distance_to(
 			Vector2(Props.PLAN3[room][1][2], Props.PLAN3[room][1][3])) > 1.6,
 			room + " plan3 pair apart")
-	check(total3 == 48, "48 third-pass props (%d)" % total3)
+	check(total3 == 64, "64 third-pass props (%d)" % total3)
 	# Bark rooms return early in Interiors._room, before the shared
 	# prop builds: lock the thin build inside that branch or the
 	# nine bark rooms' props silently never spawn (batch 9 gap).
@@ -208,6 +209,8 @@ func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
 		"moonreed_hut": [Vector2(-5.15, 0.3), Vector2(5.05, 0.5), Vector2(-3.25, 3.55), Vector2(3.25, 3.55), Vector2(-3.9, -1.8), Vector2(3.9, -1.8), Vector2(-3.55, 2.65), Vector2(3, 2.15)],
 		"shellsong_vault": [Vector2(-2.7, -3.6), Vector2(5.05, 2.9), Vector2(-3.25, 3.55), Vector2(3.25, 3.55), Vector2(3, -3), Vector2(-4.5, 1.2), Vector2(-3.55, 2.65), Vector2(0, -2.1)],
 		"tideglass_lodge": [Vector2(-5.15, 0.9), Vector2(5.05, 0.2), Vector2(-3.25, 3.55), Vector2(3.25, 3.55), Vector2(-3.55, 2.65), Vector2(3, 2.15), Vector2(-4.6, -3.0), Vector2(2.8, -1.2)],
+		"lebellia_observatory": [Vector2(-5.15, -3.3), Vector2(5.15, -3.3), Vector2(-5.15, -0.6), Vector2(5.15, -0.6), Vector2(-3.0, 3.7), Vector2(3.0, 3.7)],
+		"lebellia_posthouse": [Vector2(-5.15, -2.95), Vector2(5.15, -2.95), Vector2(-5.15, -0.6), Vector2(5.15, -0.6), Vector2(-3.0, 3.7), Vector2(3.0, 3.7)],
 		"lebellia_court": [Vector2(-5.1, 3.15), Vector2(5.1, 1.7), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-3.6, -2.8), Vector2(3.6, -2.8), Vector2(-3.6, -0.9), Vector2(3.6, -0.9), Vector2(-5.15, -3.3), Vector2(5.15, -3.3)],
 		"lebellia_exchangehall": [Vector2(-5.1, 3.15), Vector2(5.1, 3.15), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-3.7, -1.9), Vector2(3.7, -1.9), Vector2(-4.5, 0.1), Vector2(4.5, 0.1), Vector2(-5.15, -3.3), Vector2(5.15, -3.3)],
 		"lebellia_foundry": [Vector2(-5.1, 3.15), Vector2(5.1, 1.7), Vector2(-3.0, 3.7), Vector2(3.0, 3.7), Vector2(-3.7, -2.8), Vector2(3.7, -1.8), Vector2(-5.15, -3.3), Vector2(5.15, -3.3)],

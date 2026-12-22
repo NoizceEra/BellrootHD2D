@@ -5974,3 +5974,18 @@ thin_room_interior_placement_smoke.gd (PLAN3 24->32
 rooms, 48->64 props), shot tool, coordination. Assets
 b22 aerie/windwright, QA lite200, story w76 untouched.
 2.5D unchanged.
+Placement result: thin batch 29 PLAN3 observatory/
+posthouse + six lodges, +16 second-instance props
+(observatory lens turntable/eclipse crank, posthouse
+mail sacks/chorling lamp perch, marsh herb-drying/
+sedge nursery, amber sail frame/driftglass sorter,
+glass preserve shelf/dipper stand, ember herb rack/
+weighing scale, star skydew still/sky chart easel,
+root ribbon rack/offering shelf) inner north flanks
++-2.45,-1.9; PLAN3 32 rooms/64 props, no new bytes,
+shadow-off, streamed with room. Smoke thin_room
+11235/0, selftest 726 PASS/0 failures/0 SCRIPT ERROR,
+shot thin_rooms_b29_shot (8 rooms labelled). Inside
+83/83 held, Placed 100 held. Next placement: perf
+alternate (lebellia_civic_interiors join, b28 audit)
+or PLAN3 next tier audit.
