@@ -1,4 +1,18 @@
 extends RefCounted
+## Batch 29 (2026-12-22) extends PLAN3 to the observatory/
+## posthouse + six lodges tier (queued by bark join #756):
+## observatory lens-polishing turntable + eclipse shutter
+## crank, posthouse mail sacks + chorling lamp perch,
+## marsh herb drying + sedge nursery racks, amber sail
+## pattern frame + driftglass sorter, glass preserve shelf
+## + rain-barrel dipper stand, ember herb rack + tonic
+## weighing scale, star skydew still + sky chart easel,
+## root journey ribbon rack + offering shelf, inner north
+## flanks only (+-2.45,-1.9) clear of rest/chest/inspect/
+## counter/entry spots, lodge bed/counter/host, civic
+## record stand/furniture and the PLAN/PLAN2 + lodge
+## b1/b2/b3 + civic b6 pairs. PLAN3 32 rooms, 64 props,
+## no new bytes; joins into room surface.
 ## Batch 28 (2026-12-22) extends PLAN3 to the Lebellia civic
 ## six (10 PLAN-dict GLBs each, next thinnest tier): court
 ## petition desk + public notice board, exchange toll desk +
@@ -1014,6 +1028,37 @@ const PLAN3 := {
 	"lebellia_freighthall": [
 		["cloudgrove_interiors_b2", "netmender_rope_spool_rack", -2.45, -1.9, 0.0, 0.6, Vector3(1.5, 1, 0.8)],
 		["cloudgrove_interiors_b2", "reeve_pigeonhole_cabinet", 2.45, -1.9, 0.0, 0.55, Vector3(1.55, 1, 0.65)],
+	],	"lebellia_observatory": [
+		["cloudgrove_interiors_b9", "starweft_lens_polishing_turntable", -2.45, -1.9, 0.0, 0.6, Vector3(1.15, 1, 0.8)],
+		["cloudgrove_interiors_b9", "starweft_eclipse_shutter_crank_stand", 2.45, -1.9, 0.0, 0.6, Vector3(1.2, 1, 0.75)],
+	],
+	"lebellia_posthouse": [
+		["lebellia_post", "mail_sack_cluster", -2.45, -1.9, 0.0, 0.5, Vector3(1.3, 1, 1.3)],
+		["lebellia_post", "chorling_tunnel_lamp_perch", 2.45, -1.9, 0.0, 0.55, Vector3(1.15, 1, 1.15)],
+	],
+	"lodge_marsh": [
+		["willowmere_interiors_b2", "heron_marsh_herb_drying_rack", -2.45, -1.9, 0.0, 0.6, Vector3(1.3, 1, 0.8)],
+		["willowmere_interiors_b2", "sedge_sprout_nursery_rack", 2.45, -1.9, 0.0, 0.6, Vector3(1.3, 1, 0.8)],
+	],
+	"lodge_amber": [
+		["hinterland_interiors_b2", "aether_sail_pattern_frame", -2.45, -1.9, 0.0, 0.6, Vector3(1.15, 1, 0.75)],
+		["hinterland_interiors_b2", "nimbus_driftglass_sorter", 2.45, -1.9, 0.0, 0.6, Vector3(1.15, 1, 0.9)],
+	],
+	"lodge_glass": [
+		["chimecross_interiors_b2", "store_lily_jam_preserve_shelf", -2.45, -1.9, 0.0, 0.6, Vector3(1.3, 1, 0.75)],
+		["chimecross_interiors_b3", "brew_rain_barrel_dipper_stand", 2.45, -1.9, 0.0, 0.65, Vector3(1.15, 1, 0.55)],
+	],
+	"lodge_ember": [
+		["chimecross_interiors", "hanging_herb_rack", -2.45, -1.9, 0.0, 0.55, Vector3(1.3, 1, 0.55)],
+		["chimecross_interiors_b2", "store_bramble_weighing_scale", 2.45, -1.9, 0.0, 0.6, Vector3(1.25, 1, 0.6)],
+	],
+	"lodge_star": [
+		["hinterland_interiors_b2", "starweft_skydew_still", -2.45, -1.9, 0.0, 0.6, Vector3(1.15, 1, 0.9)],
+		["cloudgrove_interiors_b3", "skyhall_sky_chart_easel", 2.45, -1.9, 0.0, 0.6, Vector3(1.1, 1, 0.85)],
+	],
+	"lodge_root": [
+		["hinterland_interiors_b3", "tideglass_journey_ribbon_rack", -2.45, -1.9, 0.0, 0.6, Vector3(1.3, 1, 0.8)],
+		["hinterland_interiors", "oldroot_offering_shelf", 2.45, -1.9, 0.0, 0.6, Vector3(1.25, 1, 0.85)],
 	],
 }
 

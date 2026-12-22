@@ -5957,3 +5957,35 @@ unchanged. Perf/QA 80 held (budget met, no denominator
 delta). Next QA: village Lite margin 1 — HUD slot/
 corner chrome batch (dock ~45 runs, corner 19) or
 village 3D; desktop headroom 135+ under 400.
+
+## Placement claim 2026-12-22 (ember/placement-plan3-observatory-posthouse-lodges-20261222)
+Interiors alternate after bark ecology join #756, queued
+there: PLAN3 observatory/posthouse/lodges tier. Thin
+batch 29: lebellia_observatory, lebellia_posthouse and
+the six lodges (marsh/amber/glass/ember/star/root) each
++2 second-instance area props on the inner north flanks
+(+-2.45,-1.9, b28 civic pattern), clear of rest/chest/
+inspect/counter/entry spots, lodge bed/counter/host,
+civic record stand/furniture, PLAN/PLAN2 pairs, lodge
+b1/b2/b3 and civic b6 kits. No new bytes; joins into
+room surface, shadow-off, colliders as PLAN rows. Files:
+scripts/thin_room_interior_props.gd, tools/
+thin_room_interior_placement_smoke.gd (PLAN3 24->32
+rooms, 48->64 props), shot tool, coordination. Assets
+b22 aerie/windwright, QA lite200, story w76 untouched.
+2.5D unchanged.
+Placement result: thin batch 29 PLAN3 observatory/
+posthouse + six lodges, +16 second-instance props
+(observatory lens turntable/eclipse crank, posthouse
+mail sacks/chorling lamp perch, marsh herb-drying/
+sedge nursery, amber sail frame/driftglass sorter,
+glass preserve shelf/dipper stand, ember herb rack/
+weighing scale, star skydew still/sky chart easel,
+root ribbon rack/offering shelf) inner north flanks
++-2.45,-1.9; PLAN3 32 rooms/64 props, no new bytes,
+shadow-off, streamed with room. Smoke thin_room
+11235/0, selftest 726 PASS/0 failures/0 SCRIPT ERROR,
+shot thin_rooms_b29_shot (8 rooms labelled). Inside
+83/83 held, Placed 100 held. Next placement: perf
+alternate (lebellia_civic_interiors join, b28 audit)
+or PLAN3 next tier audit.
