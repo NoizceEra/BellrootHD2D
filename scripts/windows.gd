@@ -1282,14 +1282,20 @@ func _shop() -> void:
 		var it: Dictionary = Items.ITEMS[id]
 		var r := _row(body, 10)
 		_slot(r, id, Items.count(game.flags, id), func(): pass)
-		var col_w := 330.0 if tab == 0 else 250.0
+		var col_w := 250.0
 		var c := _col(r, col_w, 1)
 		_text(c, it.name, 16, Items.RARITY[it.rarity])
 		_text(c, Items.describe(id), 13, Color("c8c0e0"), col_w)
 		var price:=LivingWorld.price(game.flags,merchant,id)
 		_coins(r, price if tab == 0 else Items.sell_price(id))
 		if tab == 0:
-			_button(r, "Buy", func(): game.town.buy(id,npc), 90.0, game.flags.coins >= price)
+			_button(r, "Buy", func(): game.town.buy(id,npc), 64.0, game.flags.coins >= price)
+			# Wave 67: bulk-buy consumables/materials (never gear — five
+			# identical swords is a misclick, not a plan). Label shows the
+			# real count: up to 5, fewer when Chimes run short.
+			var bulk := mini(5, game.flags.coins / maxi(1, price))
+			if bulk > 1 and it.get("kind", "") != "gear":
+				_button(r, "x%d" % bulk, func(): game.town.buy(id, npc, bulk), 84.0)
 		else:
 			var held := Items.count(game.flags, id)
 			_button(r, "Sell", func(): game.town.sell(id), 64.0)
