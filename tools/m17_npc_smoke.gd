@@ -49,7 +49,9 @@ func _run() -> void:
     if not game.town.finish("shore_charts") or Items.count(game.flags,"mist") != before - 5 or game.town.finish("shore_charts"):
         fail("material payment or repeat reward")
         return
-    if game.town.quest_of("neri") != "":
+    # Follow-on errands from this giver are intentional; only the
+    # finished commission itself must never be reoffered.
+    if game.town.quest_of("neri") == "shore_charts":
         fail("finished commission reoffered")
         return
     print("GLASS_NPC_PASS: staged Neri/Venn dialogue, single paid chart-preservation quest")
