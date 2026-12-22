@@ -4339,3 +4339,14 @@ Next story slice: wave 70 open-sky forty-eighth
 (+3 plains / +3 windgrass, 423->432) + hinterland
 twenty-fourth (207->216, chain-gated on each giver's
 twenty-third from wave 68), journal/chain 1417->1435.
+## QA claim 2026-12-21 (ember/qa-cg-village-split-20261221)
+Cloudgrove village prim split (queued by #692): village/
+cgvillage view 288 draws / 369,719 prims vs 350k budget;
+Cloudgrove cells join via cloudgrove_batch/region_stream,
+not landmark grid. Apply prim-heavy cell half-split there
+(or equivalent cull tightening), paired --shot census,
+tighten ceilings to actuals, never raise. Files:
+cloudgrove batch/region_stream/static_batch as profile
+dictates, tools/draw_call_census.py, draw/qa smokes,
+ledger if ceilings move, coordination. Assets/story/
+placement/MP claims untouched. 2.5D unchanged.
