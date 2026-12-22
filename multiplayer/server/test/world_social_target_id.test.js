@@ -2,9 +2,11 @@
 // Social target_id (social_target_id_v1): block/unblock/mute/unmute may
 // carry the picked online peer's session id; the controller resolves the
 // exact account server-side so duplicate display names cannot redirect
-// the action. Handle remains the offline path; a supplied-but-stale
-// target_id refuses instead of falling back to the handle, and a
-// client-supplied target_account is never trusted.
+// the action. Handle remains the offline path; a supplied target_id
+// never falls back to the handle, and a client-supplied target_account
+// is never trusted. Moderation (mute/block) acks uniformly resolved or
+// not (no presence oracle); solicitation (friend/guild invite) refuses
+// hidden/home/filtered exactly like offline.
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const {newDb,DataType}=require("pg-mem"),fs=require("node:fs"),path=require("node:path");
 const {createWorldRepository}=require("../world_repository");
@@ -59,7 +61,7 @@ test("block by target_id hits the picked account, not the handle's",async()=>{
  }finally{await r.close()}
 });
 
-test("stale, self and guest target_id refuse with no handle fallback",async()=>{
+test("stale, self and guest block target_id ack uniformly, no handle fallback",async()=>{
  const {repository:r,social:s,accounts:a}=await fixture();
  try{
   const moss=peer("peer-moss",a.Moss,"Moss"),fern=peer("peer-fern",a.Fern,"Fern");
@@ -68,7 +70,7 @@ test("stale, self and guest target_id refuse with no handle fallback",async()=>{
   for(const target_id of ["peer-gone","peer-moss","peer-guest"]){
    h.advance(1000);
    await h.controller.handle("ws-moss",moss,{type:"social_action",action:"block",handle:"Fern",target_id});
-   assert.equal(h.errors("ws-moss").at(-1),"social_target_unavailable",target_id);
+   assert.deepEqual(h.errors("ws-moss"),[],"uniform success for "+target_id);
    assert.deepEqual((await s.state(a.Moss)).blocks,[],"no handle fallback for "+target_id);
   }
   // Client-supplied target_account is stripped, never trusted.
@@ -153,5 +155,38 @@ test("friend_meet by target_id rendezvous the exact friend account",async()=>{
   // Repository guard: self/unknown account refuses generically.
   await assert.rejects(s.canMeetAccount(a.Moss,a.Moss),/social_target_unavailable/);
   await assert.rejects(s.canMeetAccount(a.Moss,"00000000-0000-4000-8000-000000000000"),/social_target_unavailable/);
+ }finally{await r.close()}
+});
+
+test("hidden/home target: mute+block land, friend/guild invite refuse like offline",async()=>{
+ const {repository:r,social:s,accounts:a}=await fixture();
+ try{
+  const moss=peer("peer-moss",a.Moss,"Moss"),fern=peer("peer-fern",a.Fern,"Fern");
+  fern.showPresence=false;
+  const h=harness(r,[["ws-moss",moss],["ws-fern",fern]]);
+  await s.mutate(a.Moss,"guild_create",{name:"Fernwatch"});
+  // Solicitation by picked id: hidden refuses, nothing delivered.
+  for(const action of ["friend_request","guild_invite"]){
+   h.advance(1000);
+   await h.controller.handle("ws-moss",moss,{type:"social_action",action,handle:"Fern",target_id:"peer-fern"});
+   assert.equal(h.errors("ws-moss").at(-1),"social_target_unavailable",action+" hidden");
+  }
+  assert.deepEqual((await s.state(a.Fern)).friends,[]);
+  assert.equal((await s.state(a.Fern)).invites.length,0);
+  // Moderation by picked id still lands on the hidden target, with a
+  // generic notice that names no handle.
+  h.advance(1000);
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"mute",target_id:"peer-fern"});
+  assert.deepEqual((await s.state(a.Moss)).mutes,["Fern"],"hidden mute lands");
+  const notice=h.sent.filter(e=>e.ws==="ws-moss"&&e.m.type==="social_notice").at(-1).m.notice;
+  assert(!notice.includes("Fern"),"target_id notice names no handle: "+notice);
+  h.advance(1000);
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"block",target_id:"peer-fern"});
+  assert.deepEqual((await s.state(a.Moss)).blocks,["Fern"],"hidden block lands");
+  // Unresolved mute session-mutes by id with the same generic success.
+  h.advance(1000);
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"mute",target_id:"peer-gone"});
+  assert.equal(moss.muted.has("peer-gone"),true,"phantom session mute");
+  assert.deepEqual(h.errors("ws-moss").length,2,"only the two solicitation refusals errored");
  }finally{await r.close()}
 });

@@ -90,7 +90,7 @@ test("chat_mute resolves cross-instance: mute, filter, unmute",()=>{
  f.socialA.handle(f.aWs,f.alice,{type:"chat",channel:"world",text:"heard again"});
  assert.equal(chatsTo(f.sent,f.bWs).length,1);
 });
-test("chat_mute cross-instance: guest target session-mutes; self/same-account/unknown refused",()=>{
+test("chat_mute cross-instance: guest session-mutes; self/same-account/unknown ack uniformly",()=>{
  const sent=[],send=(ws,message)=>sent.push({ws,message});
  const near=(l,r,rad)=>Math.hypot(l.x-r.x,l.z-r.z)<=rad;
  const everyone=new Map(),worldHistory=[];
@@ -107,11 +107,20 @@ test("chat_mute cross-instance: guest target session-mutes; self/same-account/un
  socialB.handle(bobWs,bob,{type:"chat_mute",target_id:"g",muted:true});
  assert.deepEqual(sent.at(-1).message,{type:"chat_mute_ack",id:"g",muted:true});
  assert.ok(bob.muted.has("g")&&bob.mutedAccounts.size===0); // session only
+ // Uniform ack: same-account, self and unknown/offline are
+ // indistinguishable from a landed mute (no presence oracle), and
+ // none of them touches the durable account set.
  now+=600;
  socialB.handle(bobWs,bob,{type:"chat_mute",target_id:"b2",muted:true});
- assert.equal(sent.at(-1).message.code,"invalid_target"); // same account
+ assert.deepEqual(sent.at(-1).message,{type:"chat_mute_ack",id:"b2",muted:true});
+ now+=600;
  socialB.handle(bobWs,bob,{type:"chat_mute",target_id:"b",muted:true});
- assert.equal(sent.at(-1).message.code,"invalid_target"); // self
+ assert.deepEqual(sent.at(-1).message,{type:"chat_mute_ack",id:"b",muted:true});
+ now+=600;
  socialB.handle(bobWs,bob,{type:"chat_mute",target_id:"nope",muted:true});
- assert.equal(sent.at(-1).message.code,"invalid_target"); // unknown/offline
+ assert.deepEqual(sent.at(-1).message,{type:"chat_mute_ack",id:"nope",muted:true});
+ assert.equal(bob.mutedAccounts.size,0);
+ // Malformed shape is the only invalid_target left.
+ socialB.handle(bobWs,bob,{type:"chat_mute",target_id:42,muted:true});
+ assert.equal(sent.at(-1).message.code,"invalid_target");
 });

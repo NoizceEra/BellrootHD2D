@@ -26,14 +26,39 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  // picked online peer's session id; the account behind it is resolved
  // here, server-side, so a duplicate display name (guest sharing an
  // account holder's handle) can never redirect the action. A supplied
- // target_id that no longer resolves refuses generically instead of
- // falling back to the handle, which could hit the wrong account.
+ // target_id never falls back to the handle, which could hit the
+ // wrong account. Moderation ack oracle (queued by #753): peer ids
+ // are a stable HMAC, so success-vs-social_target_unavailable was an
+ // online test, hidden players included. The split mirrors whisper:
+ // moderation (mute/block) must land on hidden targets but its ack
+ // must not confirm presence — unresolved ids get the same generic
+ // success and apply session-only/nothing; solicitation (friend/
+ // guild invite) treats hidden/home/filtered exactly like offline.
  // Returns null when no target_id was supplied (handle path).
- function resolveTargetAccount(p,msg){
-  if(typeof msg.target_id!=="string"||!msg.target_id)return null;
+ function findTargetPeer(p,msg){
+  if(typeof msg.target_id!=="string"||!msg.target_id)return undefined;
   for(const other of everyone.values())
-   if(other!==p&&other.joined&&other.id===msg.target_id&&other.accountId&&other.accountId!==p.accountId)return other.accountId;
-  throw Error("social_target_unavailable");
+   if(other!==p&&other.joined&&other.id===msg.target_id&&other.accountId&&other.accountId!==p.accountId)return other;
+  return null;
+ }
+ function resolveTargetAccount(p,msg){
+  const other=findTargetPeer(p,msg);
+  if(other===undefined)return null;
+  if(!other)throw Error("social_target_unavailable");
+  return other.accountId;
+ }
+ // Solicitation gate: a friend/guild invite by picked peer id only
+ // resolves a peer the caller could legitimately see — presence
+ // shown, not home, character selected, no mute/block/hidden either
+ // direction (meetFiltered). Hidden/home/offline/fabricated/guest
+ // all refuse identically and no invite is delivered; the handle
+ // path stays the async route to offline/hidden players.
+ function resolveSolicitationAccount(p,msg){
+  const other=findTargetPeer(p,msg);
+  if(other===undefined)return null;
+  if(!other||other.homePhase||!other.characterId||meetFiltered(p,other))
+   throw Error("social_target_unavailable");
+  return other.accountId;
  }
  async function snapshot(ws,p){
   const account=p.accountId,character=p.characterId,epoch=p.selectionEpoch||0;
@@ -229,16 +254,35 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     // so they share the 500ms toggle stamp (alternating /mute and
     // /ignore must not double the write rate), and a repeat ignore
     // of someone already ignored this session writes nothing.
-    const targetAccount=resolveTargetAccount(p,msg);
+    // By picked peer id the ack is uniform (see findTargetPeer): a
+    // resolved target mutes durably, an unresolved one session-mutes
+    // by id, and the notice never names a handle the caller did not
+    // supply. The handle path keeps its named notice — the caller
+    // already holds that handle.
+    const targetPeer=findTargetPeer(p,msg);
+    const targetAccount=targetPeer?targetPeer.accountId:null;
+    if(!p.muted)p.muted=new Set();
     const known=targetAccount?p.ignoreHandles.get(targetAccount)
+     :targetPeer!==undefined?(p.muted.has(msg.target_id)?"that player":null)
      :[...p.ignoreHandles.values()].find(h=>typeof msg.handle==="string"&&h.toLowerCase()===msg.handle.toLowerCase());
     if(action==="mute"&&known){
      await snapshot(ws,p);
      send(ws,{type:"social_notice",notice:"Ignoring "+known+" — their chat, whispers, letters and presence are hidden from you."});
      return true;
     }
+    if(action==="mute"&&targetPeer===null&&p.muted.size>=100)throw Error("social_mute_limit");
     if(clock()-(p.lastMuteAt??-Infinity)<500)throw Error("social_cooldown");
     p.lastMuteAt=clock();
+    if(targetPeer===null){
+     // Unresolved picked id: session mute/unmute by id only, same
+     // generic success as a resolved target. No handle fallback.
+     if(action==="mute")p.muted.add(msg.target_id);else p.muted.delete(msg.target_id);
+     await snapshot(ws,p);
+     send(ws,{type:"social_notice",notice:action==="mute"
+      ?"Ignoring that player — their chat, whispers, letters and presence are hidden from you."
+      :"No longer ignoring that player."});
+     return true;
+    }
     const result=targetAccount&&typeof social.setMuteByAccount==="function"
      ?await social.setMuteByAccount(p.accountId,targetAccount,action==="mute")
      :await social.setMuteByHandle(p.accountId,msg.handle,action==="mute");
@@ -253,9 +297,10 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
      if(entry)p.muted.delete(entry[1].id);
     }
     await snapshot(ws,p);
+    const shown=targetPeer!==undefined?"that player":result.handle;
     send(ws,{type:"social_notice",notice:action==="mute"
-     ?"Ignoring "+result.handle+" — their chat, whispers, letters and presence are hidden from you."
-     :"No longer ignoring "+result.handle+"."});
+     ?"Ignoring "+shown+" — their chat, whispers, letters and presence are hidden from you."
+     :"No longer ignoring "+shown+"."});
     return true;
    }
    if(action==="friend_note"){
@@ -272,8 +317,22 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
    // target_account is controller-only: strip any client-supplied
    // value, then set it solely from a resolved online peer id.
    const data={...msg};delete data.target_account;
-   if(["block","unblock","friend_request","guild_invite"].includes(action)){
-    const targetAccount=resolveTargetAccount(p,msg);
+   if(action==="block"||action==="unblock"){
+    // Moderation: uniform generic success for a picked peer id,
+    // resolved or not (see findTargetPeer); an unresolved id blocks
+    // nothing and never falls back to the handle. Residual: the
+    // snapshot blocks list (and the block-limit error at cap) still
+    // distinguishes a landed block — phase 2, like mute snapshots.
+    const targetPeer=findTargetPeer(p,msg);
+    if(targetPeer===null){
+     await snapshot(ws,p);
+     send(ws,{type:"social_notice",notice:"Social records updated."});
+     return true;
+    }
+    if(targetPeer)data.target_account=targetPeer.accountId;
+   }
+   if(action==="friend_request"||action==="guild_invite"){
+    const targetAccount=resolveSolicitationAccount(p,msg);
     if(targetAccount)data.target_account=targetAccount;
    }
    const result=await social.mutate(p.accountId,action,data);

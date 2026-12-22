@@ -69,7 +69,8 @@ test("dedupe and rate cap are identity-keyed and survive reconnect",()=>{
  f.everyone.set({},{id:"g",name:"G",joined:true,x:0,z:0,accountId:"acct-g",inst:f.bob.inst});
  report(wb2,bob2,"g","spam");
  assert.equal(f.store.reports.length,REPORT_MAX);
- assert.equal(f.seen.at(-1).msg.code,"report_rate_limited");
+ assert.deepEqual(f.seen.at(-1).msg,{type:"chat_report_ack",target_id:"g"},
+  "over-cap ack identical to filed");
  // After the window, Bob may report again (dedupe has expired too).
  f.advance(REPORT_WINDOW_MS+1);
  report(wb2,bob2,"a","spam");
@@ -77,21 +78,24 @@ test("dedupe and rate cap are identity-keyed and survive reconnect",()=>{
  assert.deepEqual(f.seen.at(-1).msg,{type:"chat_report_ack",target_id:"a"});
 });
 
-test("invalid reports are generic: self, same-account alt, unknown, bad reason",()=>{
+test("uniform ack: self, same-account alt, unknown ack and file nothing; bad shape invalid",()=>{
  const f=fixture();
  const alt={...f.bob,id:"b-alt"},walt={};f.everyone.set(walt,alt);
- for(const [ws,peer,msg]of[
-  [f.wb,f.bob,{type:"chat_report",target_id:"b",reason:"spam"}],
-  [f.wb,f.bob,{type:"chat_report",target_id:"b-alt",reason:"spam"}],
-  [f.wb,f.bob,{type:"chat_report",target_id:"nobody",reason:"spam"}],
-  [f.wb,f.bob,{type:"chat_report",target_id:"a",reason:"rudeness"}],
-  [f.wb,f.bob,{type:"chat_report",target_id:42,reason:"spam"}],
+ // Self, alt and unknown ids ack exactly like a filed report (no
+ // presence oracle) but store nothing and spend no rate budget.
+ for(const target_id of["b","b-alt","nobody"]){
+  f.socialChime.handle(f.wb,f.bob,{type:"chat_report",target_id,reason:"spam"});
+  assert.deepEqual(f.seen.at(-1).msg,{type:"chat_report_ack",target_id});
+ }
+ // Shape-only refusals remain: bad reason, malformed id with no handle.
+ for(const msg of[
+  {type:"chat_report",target_id:"a",reason:"rudeness"},
+  {type:"chat_report",target_id:42,reason:"spam"},
  ]){
-  f.socialChime.handle(ws,peer,msg);
+  f.socialChime.handle(f.wb,f.bob,msg);
   assert.equal(f.seen.at(-1).msg.code,"invalid_report");
  }
  assert.equal(f.store.reports.length,0);
- // Invalid attempts spend no rate budget.
  f.socialChime.handle(f.wb,f.bob,{type:"chat_report",target_id:"a",reason:"spam"});
  assert.equal(f.store.reports.length,1);
 });
@@ -134,13 +138,13 @@ test("context lines are age-bounded and invisible targets are generic-invalid",(
  assert.deepEqual(f.store.reports[0].recent_lines.map(l=>l.text),["fresh line"],
   "stale world lines are not attached as evidence");
  // A target the presence layer considers not receivable (underroot-
- // exclusive / pre-character) is indistinguishable from offline.
+ // exclusive / pre-character) acks like everyone else, files nothing.
  const seen=[];
  const social=createWorldSocial({send:(ws,msg)=>seen.push(msg),peers:new Map([[f.wb,f.bob]]),
   near:()=>true,clock:f.now,everyone:f.everyone,worldHistory:f.history,
   reportStore:createReportStore(),canReceive:p=>p.id!=="a"});
  social.handle(f.wb,f.bob,{type:"chat_report",target_id:"a",reason:"spam"});
- assert.equal(seen.at(-1).code,"invalid_report");
+ assert.deepEqual(seen.at(-1),{type:"chat_report_ack",target_id:"a"});
 });
 
 test("eviction is fair: prolific source loses its oldest before lone reporters",()=>{
