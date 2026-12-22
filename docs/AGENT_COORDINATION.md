@@ -5807,3 +5807,30 @@ warmup off. Perf/QA 80 held (ceilings cleared, no
 denominator delta). Next QA: Lite draws vs 200
 (grove-patch widen / canvas-HUD term); desktop clamp
 headroom if drift recurs (unjoined 54->50).
+
+## Placement claim 2026-12-22 (ember/placement-bark-ecology-join-20261222)
+Perf alternate queued by b28 (#751): bark_room_ecology
+join. Static back-wall clusters + resource patches are
+one MeshInstance3D per cylinder (wood room 28 meshes,
+sky/fen 20; lite 18/14). Join same-material parts via
+SurfaceTool append_from (lebellia_landmarks precedent):
+clusters base 1 + light 1, animated motes stay separate
+(4 std / 2 lite), each harvest patch base 1 + light 1 so
+per-patch hide still works. Result 10 meshes/room std,
+8 lite; transforms/colours/emission identical, no
+colliders, no new lights, spots untouched. Files:
+scripts/bark_room_ecology.gd, tools/bark_ecology_smoke.gd
+(count locks), shot tool, coordination. Assets b21
+lapis/sage, QA #755, story w76 untouched. 2.5D unchanged.
+Placement result: bark ecology joined per material via
+SurfaceTool (clusters base+light, per-patch base+light,
+animated motes separate): wood 28->10 meshes/room,
+sky/fen 20->10, lite 18/14->8; transforms, colours,
+emission, harvest-hide, labels identical, no colliders
+or lights added (C04.8 draw cut, 9 rooms). Smoke
+bark_ecology 603/0 with joined-count + shadow-off locks
+per room/lite, selftest 721 PASS/0 failures/0 SCRIPT
+ERROR, shot bark_ecology_join_shot (seedroot_burrow/
+starweft_crypt/shellsong_grotto). Inside 83/83 held.
+Next placement: PLAN3 observatory/posthouse/lodges
+tier or lebellia_civic_interiors join (b28 audit).

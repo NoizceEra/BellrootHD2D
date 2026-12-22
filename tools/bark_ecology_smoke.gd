@@ -91,6 +91,9 @@ func run()->void:
 			var eco:=E.attach(world,id,c,lite)
 			check(eco.resource_meshes.size()==2,"two resource patches")
 			check(eco.anchors.size()==(2 if lite else 4),"bounded ambient motion")
+			# Joined static ecology: cluster base+light, animated motes, per-patch base+light.
+			check(eco.find_children("*","MeshInstance3D",true,false).size()==(8 if lite else 10),"joined mesh count "+id)
+			for n in eco.find_children("*","MeshInstance3D",true,false):check(n.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"shadow off "+id)
 			check(eco.find_children("*","CollisionObject3D",true,false).is_empty(),"no collision")
 			eco.tick(14400,false,game.flags)
 			for j in eco.anchors.size():check(eco.anchors[j].position.distance_to(eco.origins[j])<.1,"long elapsed movement bound")
