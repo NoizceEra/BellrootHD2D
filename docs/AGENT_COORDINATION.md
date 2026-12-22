@@ -6773,3 +6773,23 @@ GRANDMASTER_AERIE_INTERIORS_B26_KIT.md, ledger
 (automated counts), coordination. Blank labels only,
 weather fixed, no weather bells, 2.5D dressing,
 streamed with room, no new lights.
+
+## Assets b26 result 2026-12-22 (ember/foundry-grandmaster-aerie-b26-20261222)
+Assets b26 result: 12 props built+placed, 6 each in
+cloudgrove_grandmaster (blank trial rubric stand,
+examination perch, blank art-form rack, blank star
+chart table, wind-trial kite rack, candidate robe
+stand) and cloudgrove_royal_aerie (ceremony perch,
+feather mantle stand, blank commends register desk,
+sky lantern stand, egg cradle nest, blank windscript
+banner rack), inner columns x +-2.6 (grandmaster
+z -0.85/0.2/1.9; royal z -0.75/0.2/1.9, first row
+nudged clear of PLAN3 perch ring at z -1.9). Wall/
+north/south gaps left free for placement lane. Avg
+19.2KB/352 tris. Placement smoke 504/0, selftest
+731 PASS/0 failures/0 SCRIPT ERROR. Ledger kit
+1313->1325, total 1923->1935, smoke 716->717, avg
+maxima 36926->36766B/728->724 tris.
+Next: festival + skyroot pair (Cloudgrove art-kit
+remainder; then citadel) / population audit;
+willowmere six Hermes lane.
