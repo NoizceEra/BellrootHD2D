@@ -4089,13 +4089,13 @@ twenty-first from wave 65), journal/chain 1381->1390.
 Coin ceilings consciously raised in-PR: errand
 issuance +4,905 (open-sky 541-549) -> 381,773 incl.
 start; Items.QUESTS +3,120 -> 72,180. Smoke floor
-ratcheted to 680 (actual). Smokes wave67 1130/0,
+ratcheted to 681 (actual after rebase onto #683). Smokes wave67 1130/0,
 chain 63034/0 errands=1390 residents=97, journal
 15352/0, regressions wave27/30/33-66 green, selftest
 664 PASS failures 0, 0 SCRIPT ERROR.
 Next story slice: wave 68 open-sky forty-sixth
-(+0 plains wrapping to next ring offset / +0 windgrass
-— verify offsets from forty-fifth doors, 405->414) +
+(+1 plains / +1 windgrass, offsets wrap past own
+door, 405->414) +
 hinterland twenty-third (198->207, chain-gated on
 each giver's twenty-second from wave 66),
 journal/chain 1390->1408.
