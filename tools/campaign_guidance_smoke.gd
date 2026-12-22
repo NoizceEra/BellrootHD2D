@@ -1,6 +1,9 @@
 extends SceneTree
 ## Run with the proof-run QA gates or the charter preview stays shut and
-## guidance checks cascade-fail (Wave 50's misleading 15/23):
+## guidance checks cascade-fail (Wave 50's misleading 15/23). Wave 54:
+## the fixture seeds lebellia_intro_seen — the capital arrival film
+## otherwise opens on the gate frame and input-locks every testimony
+## interact (the real 15/23 cause; film covered by capital_civic_smoke).
 ## BELLROOT_QA_SAVE_ROOT=$(mktemp -d) godot --headless --path . \
 ##   --script res://tools/campaign_guidance_smoke.gd -- \
 ##   --qa-underroot-charter --qa-underroot-routes --qa-great-plains
@@ -38,6 +41,7 @@ func _run()->void:
 	check(Guide.goal(g.flags,L.GATE).is_empty(),"no premature handoff")
 	# Prior campaign completion fixture only. Actual city travel and testimony UI below.
 	g.flags.talked=true
+	g.flags["lebellia_intro_seen"]=true
 	g.flags.kills=4
 	g.flags.rain_bell=true
 	g.flags.sluices=["south","north"]
