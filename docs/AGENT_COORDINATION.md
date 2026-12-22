@@ -15,34 +15,35 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-22)
-- Main through #723 8409434d as of 2026-12-22 00:46 MST retro
-  (audit window #711-#723 since retro #712)
+- Main through #737 e1fcf03c as of 2026-12-22 02:46 MST retro
+  (audit window #724-#737 since retro #727; #737 landed
+  mid-retro)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN3 12/24 (#723;
-  PLAN/PLAN2 complete), colour 0, smoke files 693 (floor
-  692->693=actual this retro; #721 landed unratcheted), kit
-  1193 GLBs avg maxima 38591B/762 tris, total GLBs 1803
-  (b14 landed piggybacked in #722, b15 #722). Journal 1462
-  (story wave72 #714). Selftest 701/0 (#714/#718/#722).
-  Perf: Lite prim ceilings CLEARED #716 + Lite draw ceilings
-  CLEARED #720, never raised, tightened to actuals (Lite
-  orchard 254/59582, roots 242/68141, fogwood 229/43416).
-  capital_expansion known-red CLEARED #725 (511/0; was 8
-  pre-existing failures #713, repair queued #720). Board (QA denominator #580, canonical):
-  Overall ~91/120 (mean of 5 rows excl. Multi), Assets ~102,
-  Placed 100, Story ~72 provisional (recount still owed;
-  journal 1462), Inside 100, Perf/QA 80 held (#720, no
-  denominator delta claimed). Multi ~82% est merged-not-live
-  basis #718 (target_id exact addressing; Render Dec 18/
-  schemas 012-015 + two-browser owed = known-red, MP owns).
+  PLAN/PLAN2 complete), colour 0, smoke files 698 (floor
+  693->698=actual, lanes self-ratcheted every PR, no lag),
+  kit 1229 GLBs avg maxima 38125B/752 tris, total GLBs 1839
+  (b16 #724, b17 #732, b18 #737). Journal 1489 (story
+  wave74 #735). Selftest 704/0 (#729/#732/#735/#737).
+  Perf: hinterland district join fen 72->15 meshes (#731);
+  east-island seam known-red CLEARED #734 (seam cells never
+  carve, general lock); capital_expansion CLEARED #725.
+  No known-red at HEAD except MP live gap. Board (QA
+  denominator #580, canonical): Overall ~91/120 (mean of
+  5 rows excl. Multi), Assets ~102, Placed 100, Story ~72
+  provisional (recount still owed; journal 1489), Inside
+  100, Perf/QA 80 held (reds cleared, no denominator
+  delta claimed). Multi ~82% est merged-not-live basis
+  #733 (blocked-peer payout gate; Render Dec 18/schemas
+  012-015 + two-browser owed = known-red, MP owns).
   Lane boards quoting Overall 94/Assets 113/Story 86/Perf
   89/Multi 92 are UNBASED — do not quote; this snapshot is
-  canonical. Open claims: none visible at audit (20 stale
-  drafts <=#44 are not claims); next slices queued in lane
-  results (story wave73, QA capital repair, assets 8-tier).
-  20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
+  canonical. Open claims: none (20 stale drafts <=#44 are
+  not claims); next queued: story wave75, assets
+  shellsong/tideglass, QA Lite draws vs 200/capital_compact,
+  MP whisper home-phase (design call) or live-verify.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -5332,3 +5333,115 @@ Perf/QA 80 held (known-red cleared, no denominator
 delta). Next QA: Lite draws vs 200 budget (orchard
 254/roots 242/fogwood 229/village 227 at #720,
 re-measure at HEAD, census first).
+## Assets claim 2026-12-22 (ember/foundry-interiors-b18-20261222)
+Foundry b18: oldroot_shrine (Oldroot Wayside Shrine,
+Burdock wayside keeper, 8 PLAN GLBs) + moonreed_hut
+(Moonreed Reedweaver's Hut, Nerin reedweaver, 8 PLAN
+GLBs), next two of the hinterland four queued by b17
+#732 (shellsong_vault/tideglass_lodge after; willowmere
+six is Hermes lane per AGENTS.md, untouched). 12 NEW
+lean props, 6 keeper-trade props each, area-specific
+(twin-root bell/departure-reunion tokens/mist bowls vs
+tide-door sample/two-dates weaving/moonreed ties).
+Files: tools/build_oldroot_moonreed_interiors_b18.py,
+art/models/oldroot_moonreed_interiors_b18/ (12 GLBs+
+MANIFEST), scripts/oldroot_moonreed_b18_interior_
+props.gd, one hook line in scripts/interiors.gd after
+b17 hook, tools/oldroot_moonreed_b18_placement_
+smoke.gd, tools/oldroot_moonreed_b18_rooms_shot.gd,
+docs/OLDROOT_MOONREED_INTERIORS_B18_KIT.md, ledger
+(automated counts only), coordination. Wave66 PR #736
+/ placement / QA / MP untouched. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing,
+streamed with room, no new lights.
+Assets b18 result: 12 props built+placed, 6 each in
+oldroot_shrine (twin-root bell arch, departure/reunion
+token board one taken, mist offering bowls, pilgrim
+staff rack, pebblebeak nest shelf, wayside ledger
+stand two blank accounts; inner flanks -2.7,-1.9/
+2.7,-1.75/-2.7,1.7, west gap -5.3,0.2, east gap
+5.35,1.55, north gap 1.75,-3.9) and moonreed_hut
+(tide-door sample frame mark kept high, two-dates
+weaving bench, wickthread dye crocks, moonreed tie
+bundle stand, siltwhisk reed perch, crescent reed
+screen; inner flanks +-2.45,-1.9/-2.7,1.7, SE pocket
+2.1,1.55, west gap -5.3,-2.2, north gap 0,-3.9).
+Avg 20.6KB/396 tris, max 28.3KB/536 tris. Placement
+smoke 558/0, selftest 704 PASS/0 failures/
+0 SCRIPT ERROR. Ledger kit 1217->1229, total
+1827->1839, smoke 697->698, avg maxima
+38298->38125B/756->752 tris. Next: hinterland two
+(shellsong_vault/tideglass_lodge; willowmere six is
+Hermes lane).
+
+## Retro claim/result 2026-12-22 02:46 MST (ember/retro-20261222-0246)
+Audit window #724-#737 since retro #727 (13 lane merges,
+0 duplicates, 0 closed-unmerged, 0 direct-to-main, 0
+blocked/timeout, 0 flakes named). Known-reds cleared 2
+(capital_expansion #725, east-island seam #734, neither
+ceiling raised nor assert weakened). Smoke floor
+693->698=actual, lanes self-ratcheted same-PR all window
+(checklist 35 worked). Kit 1193->1229 avg maxima
+38591B/762->38125B/752, total 1803->1839 (b16-b18).
+Journal 1462->1489 (wave73/74). Server 529->538/0/2skip
+(#728/#733). Selftest 704/0. Board held Overall ~91
+(102/100/72prov/100/80), Multi ~82 held basis #733
+merged-not-live. Files: coordination snapshot/checklist
+only; ledger already =actual, no ratchet change needed.
+Checklist:
+37. Coordination splice fragments: keep-both tail merges
+    orphaned a b15 ledger fragment after MP #728 entry
+    (lesson 27/66 recurred). After resolving coordination,
+    read the junction lines around your insertion and grep
+    your header count==1; no orphan fragments either side.
+38. Presence, not just coords, gates payouts: dungeon-
+    locked/home-phase peers froze at gate coords inside
+    22u and leeched shared EXP/loot (#728 audit -> #733).
+    Every proximity payout checks anchor + recipient +
+    presence state; audit sibling paths same PR.
+39. Audit-next-item queues clear fast: #728 audit #2 ->
+    #733, #731 known-red -> #734, #720 queue -> #725, all
+    same/next window once owner named in discovering PR.
+    Keep naming owner + next slice in every result entry.
+40. Wave PRs without coordination entries are audit-blind:
+    #726/#730/#736 merged with no claim/result entry (3/13),
+    so flakes/blocked/next-slice are invisible to retro.
+    Every merged PR leaves a coordination entry or a PR
+    body with tests + next slice; retro counts missing.
+41. Core-wave journal arithmetic: wave73 queued journal
+    1479, corrected 1471 — core/keepers asks live in
+    Items.QUESTS outside journal ledger (waves 67/69/71/73).
+    Core wave journal delta = open-sky asks only; state
+    Items delta separately in claim.
+Next retro: Story recount (last provisional row, journal
+1489); MP live-verify/schemas 012-015/two-browser owed;
+QA Lite draws vs 200.
+## MP claim 2026-12-22 (ember/multiplayer-dungeon-presence-20261222)
+Dungeon-locked peers are overworld ghosts: frozen gate coords stay
+in AOI/presence (home-phase peers are hidden, dungeon peers are
+not), so passersby see them, they receive overworld join/move
+traffic mid-run, and nearby chat/emote/inspect/duel-challenge reach
+them by frozen distance. Fix: presentInOverworld predicate in
+syncAOI/occupants + hide on dungeon enter + re-sync on exit +
+duel/nearby/emote/inspect defense-in-depth. Files:
+multiplayer/server/world_presence.js, world_dungeons.js,
+world_social.js, world_duel.js, new test, coordination.
+Assets/story/placement/QA untouched. 2.5D unchanged.
+MP result: dungeon-locked presence hide landed. presentInOverworld
+(activeWorld + not dungeon-locked) gates occupants/syncAOI/move/batch
+traffic; hideForDungeon clears visible sets both ways on enter
+(membership kept), dungeons onExit re-syncs AOI on leave/expire/
+complete so stationary returnees reappear. Defense-in-depth via
+inOverworld predicate: nearby chat + emote audience/target, inspect
+(non-party), duel challenge/accept. Party/world/whisper unchanged.
+Tests: new world_dungeon_presence socket test 1/1 (hide both ways,
+welcome excludes locked, nearby blocked/party reaches, inspect+duel
+refused, exit restores); server suite 536 pass/3 fail/2 skip where
+all 3 fails are ERR_SQLITE_ERROR disk-full from /tmp at 100% (another
+lane worktree) — that file rerun with workspace TMPDIR 5/5, so
+539/0/2 effective; selftest 704 PASS failures 0 (SCRIPT ERRORs in
+fresh-worktree run are stale-import mesh_of artifacts, JS-only diff).
+Multi ~82% held merged-not-live (anti-ghost fix, no % move; Render
+Dec 18 build, schemas 012-015 + two-browser still owed). Next MP:
+whisper home-phase parity (needs design call) or live-verify
+post-[deploy].
