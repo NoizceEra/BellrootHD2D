@@ -4810,3 +4810,17 @@ tools/thin_room_interior_placement_smoke.gd,
 tools/thin_rooms_b25_shot.gd, coordination.
 Assets b14 (smithy/throne) / story / QA / MP untouched.
 2.5D unchanged.
+Thin-room batch 25 landed (Ember placement 2026-12-21):
+PLAN3 third pass opens on the six thinnest rooms (bark
+caverns, 4 GLBs each; audit-ranked) +2 second-instance
+area props each (12, no new bytes), PLAN3 6 rooms/12
+props, Inside 83/83. South corners seedroot/starweft
+crypt/shellsong grotto, north flanks bramble archive/
+wickbun/starpip; props join into the room surface, no
+net draw rise, spots/cache/foes/exits/camera clear.
+Smoke also locks bark side exits + trader point.
+Smoke thin_room 9309/0, selftest 701 PASS/0 failures/
+0 SCRIPT ERROR. Next placement: perf alternate
+(hinterland district range-62 join) or PLAN3 bark
+remainder (starweft_orrery/shellsong_cistern/
+inknewt_nest) + rootways.
