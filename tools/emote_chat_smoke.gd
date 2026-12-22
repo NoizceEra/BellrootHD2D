@@ -38,11 +38,12 @@ func _run() -> void:
 	world._submit_chat("nearby", "/wave Alice")
 	world.peer_names.erase("a2")
 	_check(world.chat_ui.lines.filter(func(l): return l.contains("Emote not sent")).size() == 3, "bad targets noticed")
-	# Non-emote slash text still falls through to chat (no emote notice).
+	# Unknown slash text is refused locally (never broadcast, no emote).
 	before = world.chat_ui.lines.size()
 	world._submit_chat("nearby", "/")
 	world._submit_chat("nearby", "/shout hello")
-	_check(world.chat_ui.lines.size() == before, "unknown slash commands are not emotes")
+	_check(world.chat_ui.lines.size() == before + 2, "unknown slash commands noticed locally")
+	_check(world.chat_ui.lines.filter(func(l): return l.contains("Unknown command")).size() == 2, "unknown command wording")
 	# Incoming emotes render; targeted ones name the target.
 	world._receive({"type": "emote", "emote": "wave", "id": "a", "name": "Alice", "text": "waves"})
 	_check(world.chat_ui.lines.any(func(l): return l == "[emote] Alice: waves"), "incoming emote rendered")
@@ -54,5 +55,23 @@ func _run() -> void:
 	_check(world.chat_ui.lines.any(func(l): return l.contains("not nearby enough for an emote")), "target refusal notice")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("try /emotes")), "invalid emote notice")
 	_check(not world.chat_ui.lines.any(func(l): return l.contains("emote_target_unavailable") or l.contains("invalid_emote")), "no raw emote codes shown")
+	# Emote buttons (wave 78): touch players get the same eight emotes
+	# without typing. Bar starts hidden, toggle opens it, a tap sends
+	# silently through the slash path and closes the bar.
+	var ui = world.chat_ui
+	_check(not ui.emote_bar.visible, "emote bar starts hidden")
+	_check(ui.emote_buttons.size() == 8, "eight emote buttons")
+	_check(ui.EMOTE_WORDS == world.EMOTE_COMMANDS, "button words match emote commands")
+	_check(ui.emote_buttons[0].text == "Wave" and ui.emote_buttons[7].text == "Thank", "emote button labels")
+	ui.emote_button.pressed.emit()
+	_check(ui.emote_bar.visible, "Emote toggle opens bar")
+	before = ui.lines.size()
+	ui.emote_buttons[0].pressed.emit()
+	_check(not ui.emote_bar.visible, "picking an emote closes bar")
+	_check(ui.lines.size() == before, "emote button sends without notice")
+	ui.emote_button.pressed.emit()
+	ui.emote_button.pressed.emit()
+	_check(not ui.emote_bar.visible, "Emote toggle closes bar")
+	_check(ui.lines.any(func(l): return l.contains("tap Emote beside Chat")), "/emotes mentions the button")
 	print("EMOTE_CHAT_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

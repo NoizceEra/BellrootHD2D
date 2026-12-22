@@ -73,6 +73,7 @@ jobs:
           run_case campaign-guidance campaign_guidance_smoke.gd $QA
           run_case party-roster party_roster_smoke.gd
           run_case chat-dock chat_dock_smoke.gd
+          run_case emote-chat emote_chat_smoke.gd
           run_case inventory-nav inventory_nav_smoke.gd
           run_case death-plaque death_plaque_smoke.gd
           run_case travel-stability travel_stability_smoke.gd

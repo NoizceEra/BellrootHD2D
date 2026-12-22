@@ -24,6 +24,10 @@ signal invite_responded(accepted: bool)
 ## rule is need/greed; each tap is exactly one /roll need|greed|pass,
 ## so touch players are not locked out of rolling. No new packet.
 signal loot_roll_chosen(choice: String)
+## Emote buttons (wave 78): the eight proximity emotes were slash-only,
+## so touch players could not wave/bow/thank anyone. Each tap is exactly
+## one /wave-style command through the world layer. No new packet.
+signal emote_chosen(emote: String)
 
 var root: Control
 var panel: PanelContainer
@@ -52,6 +56,12 @@ var player_menu_state := {} # {muted, blocked, social} from the world layer, lab
 var invite_popup: PanelContainer
 var invite_label: Label
 var loot_roll_bar: PanelContainer
+var emote_button: Button
+var emote_bar: PanelContainer
+var emote_buttons: Array[Button] = []
+# Keep in sync with world_presence EMOTE_COMMANDS + server allowlist;
+# emote_chat_smoke pins the two client lists together.
+const EMOTE_WORDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
 const FILTER_CHANNELS := ["all", "world", "nearby", "party", "guild", "whisper"]
 # Bottom-left dock geometry (anchors 0,1): panel sits above the screen
 # edge, clear of the centred hotbar dock and bottom-right menu corner.
@@ -105,6 +115,24 @@ func _ready() -> void:
 		show_panel()
 		mail_requested.emit())
 	root.add_child(mail_badge)
+
+	# Emote toggle beside Chat (wave 78): reachable while the dock is
+	# collapsed on touch, like the loot bar. Opens the emote bar above.
+	emote_button = Button.new()
+	emote_button.text = "Emote"
+	emote_button.tooltip_text = "Wave, bow, cheer and more — nearby players see it"
+	emote_button.add_theme_font_size_override("font_size", 11)
+	emote_button.anchor_left = 0.0
+	emote_button.anchor_right = 0.0
+	emote_button.anchor_top = 1.0
+	emote_button.anchor_bottom = 1.0
+	emote_button.offset_left = DOCK_LEFT + 148.0
+	emote_button.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 28.0
+	emote_button.offset_right = DOCK_LEFT + 212.0
+	emote_button.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 4.0
+	emote_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
+	emote_button.pressed.connect(func(): emote_bar.visible = not emote_bar.visible)
+	root.add_child(emote_button)
 
 	panel = PanelContainer.new()
 	panel.anchor_left = 0.0
@@ -186,6 +214,7 @@ func _ready() -> void:
 	_build_player_menu()
 	_build_invite_popup()
 	_build_loot_roll_bar()
+	_build_emote_bar()
 
 const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Follow", "follow"], ["Add Friend", "friend"], ["Guild Invite", "guild_invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
 # Same reason vocabulary as /report and the server's chat_report gate.
@@ -345,6 +374,36 @@ func _build_loot_roll_bar() -> void:
 func set_loot_roll_visible(on: bool) -> void:
 	if loot_roll_bar != null:
 		loot_roll_bar.visible = on
+
+## Emote bar above the loot bar (wave 78), hidden until the Emote
+## toggle is tapped; picking one closes it so it never covers play.
+func _build_emote_bar() -> void:
+	emote_bar = PanelContainer.new()
+	emote_bar.anchor_left = 0.0
+	emote_bar.anchor_right = 0.0
+	emote_bar.anchor_top = 1.0
+	emote_bar.anchor_bottom = 1.0
+	emote_bar.offset_left = DOCK_LEFT
+	emote_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 188.0
+	emote_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
+	emote_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 84.0
+	emote_bar.visible = false
+	root.add_child(emote_bar)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	emote_bar.add_child(grid)
+	for word in EMOTE_WORDS:
+		var b := Button.new()
+		b.text = word.capitalize()
+		b.tooltip_text = "%s nearby players (same as /%s)" % [word.capitalize(), word]
+		b.custom_minimum_size = Vector2(84, 44)
+		b.focus_mode = Control.FOCUS_NONE
+		var emote: String = word
+		b.pressed.connect(func():
+			emote_bar.visible = false
+			emote_chosen.emit(emote))
+		grid.add_child(b)
+		emote_buttons.append(b)
 
 func show_party_invite(from_name: String) -> void:
 	invite_label.text = "%s invited you to a party." % from_name
