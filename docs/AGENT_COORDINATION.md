@@ -6172,3 +6172,15 @@ not-live (presence parity, no % move; Render Dec 18
 build, schemas 012-015 + two-browser still owed).
 Audit-ranked next MP: snapshot moderation residual;
 two-browser post-[deploy]; schemas 012-015 prod.
+## Story claim 2026-12-22 (ember/story-wave77-opensky55-core27-20261222)
+Wave 77: open-sky fifty-fifth asks (+1 plains wrap /
++2 windgrass, 486->495, none repeats fifty-fourth door,
+targets once) + core/keepers twenty-seventh asks (Items
+quests 318->326, chain-gated on each giver's twenty-sixth
+from wave 75), journal/chain 1516->1525 (core asks live
+in Items.QUESTS outside the journal ledger). Files:
+scripts/ch5_open_sky_neighbours.gd, scripts/items.gd,
+scripts/journal_waymarks.gd, scripts/tests.gd,
+chain/journal/prior-wave smokes, new wave77 smoke,
+quality ledger floor. PR #764 loot-roll files avoided.
+2.5D unchanged, canon only, no mystery answered.
