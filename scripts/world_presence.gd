@@ -2949,6 +2949,24 @@ func _apply_party_markers(rows: Array) -> void:
 		if is_instance_valid(actor) and actor.has_method("set_party_marker"):
 			actor.set_party_marker(str(party_markers.get(str(id), "")))
 
+# Wave 65 player-eye: the click/tap-a-player menu existed since wave 27 but
+# nothing told a new player about it when another player first appeared
+# (only buried in Help). Once ever, name the first peer and the gesture.
+func _maybe_first_peer_hint(peer_name: String) -> void:
+	if game == null or not is_instance_valid(game) or chat_ui == null:
+		return
+	if bool(game.flags.get("peer_click_hint_seen", false)):
+		return
+	game.flags["peer_click_hint_seen"] = true
+	game.save_game()
+	var verb := "Click"
+	if game.hud != null and game.hud.touch != null and game.hud.touch.active:
+		verb = "Tap"
+	var line := "%s %s (or their nameplate) to invite, whisper, inspect or trade." % [verb, peer_name]
+	chat_ui.show_notice(line)
+	if game.hud != null:
+		game.hud.toast(line)
+
 func _presence(player_data: Dictionary) -> void:
 	var id: String = str(player_data.get("id",""))
 	if id.is_empty() or id == peer_id:
@@ -2961,6 +2979,7 @@ func _presence(player_data: Dictionary) -> void:
 		actor.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(actor)
 		peers[id] = actor
+		_maybe_first_peer_hint(str(player_data.get("name", "Adventurer")))
 		if actor.has_method("set_party_marker"):
 			actor.set_party_marker(str(party_markers.get(id, "")))
 		var plate_title := str(player_data.get("title", ""))
