@@ -1247,7 +1247,7 @@ func _submit_chat(channel: String, message: String) -> void:
 			_send({"type":"lfg","action":"set","note":rest})
 		return
 	if message == "/emotes":
-		chat_ui.show_notice("Emotes (nearby players see them): /wave, /bow, /cheer, /clap, /laugh, /dance, /sit, /thank — add a name to aim one, e.g. /wave Fern")
+		chat_ui.show_notice("Emotes (nearby players see them): /wave, /bow, /cheer, /clap, /laugh, /dance, /sit, /thank — or tap Emote beside Chat. Add a name to aim one, e.g. /wave Fern")
 		return
 	var emote_parts: Array = message.trim_prefix("/").split(" ", false) if message.begins_with("/") else []
 	var emote_word: String = str(emote_parts[0]).to_lower() if not emote_parts.is_empty() else ""
@@ -1586,6 +1586,7 @@ func _attach_chat() -> void:
 	chat_ui.player_action.connect(_on_player_action)
 	chat_ui.invite_responded.connect(_on_invite_responded)
 	chat_ui.loot_roll_chosen.connect(func(choice: String): _submit_chat("nearby", "/roll " + choice))
+	chat_ui.emote_chosen.connect(func(emote: String): _submit_chat("nearby", "/" + emote))
 	chat_ui.mail_requested.connect(func():
 		if mail_enabled:
 			_send({"type":"mail_list"})
