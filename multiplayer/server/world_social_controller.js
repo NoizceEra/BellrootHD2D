@@ -21,6 +21,20 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  const mailPresence=createMailPresence({send,everyone,clock,directory:social||null,reportStore});
  const online=id=>[...everyone].find(([ws,p])=>p.joined&&!p.homePhase&&p.characterId&&p.accountId===id);
  const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;
+ // Exact social targeting: block/unblock/mute/unmute, friend and
+ // guild invites and friend_meet may carry the
+ // picked online peer's session id; the account behind it is resolved
+ // here, server-side, so a duplicate display name (guest sharing an
+ // account holder's handle) can never redirect the action. A supplied
+ // target_id that no longer resolves refuses generically instead of
+ // falling back to the handle, which could hit the wrong account.
+ // Returns null when no target_id was supplied (handle path).
+ function resolveTargetAccount(p,msg){
+  if(typeof msg.target_id!=="string"||!msg.target_id)return null;
+  for(const other of everyone.values())
+   if(other!==p&&other.joined&&other.id===msg.target_id&&other.accountId&&other.accountId!==p.accountId)return other.accountId;
+  throw Error("social_target_unavailable");
+ }
  async function snapshot(ws,p){
   const account=p.accountId,character=p.characterId,epoch=p.selectionEpoch||0;
   const state=await social.state(account);
@@ -152,7 +166,13 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     await social.homeAction(p.accountId,p.characterId,action,msg);await snapshot(ws,p);return true;
    }
    if(action==="friend_meet"){
-    const id=await social.canMeet(p.accountId,msg.handle),entry=online(id);
+    // Picked-peer target_id resolves the exact friend account (a guest
+    // sharing their display name cannot redirect the rendezvous);
+    // stale target_id refuses, handle stays the friends-panel path.
+    const meetAccount=resolveTargetAccount(p,msg);
+    const id=meetAccount&&typeof social.canMeetAccount==="function"
+     ?await social.canMeetAccount(p.accountId,meetAccount)
+     :await social.canMeet(p.accountId,msg.handle),entry=online(id);
     if(!entry||!entry[1].socialEnabled||entry[1].inst.dungeons.locked(entry[1])||p.inst.dungeons.locked(p)||meetFiltered(p,entry[1]))throw Error("social_target_unavailable");
     // Consent is an ephemeral, expiring invitation, not a teleport.
     for(const [key,r]of rendezvous)if(r.expires<=clock())rendezvous.delete(key);
@@ -185,8 +205,13 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     rendezvous.delete(msg.invite_id);
     const src=online(r.source);
     if(!src||src[1].inst.dungeons.locked(src[1])||p.inst.dungeons.locked(p)||meetFiltered(src[1],p))throw Error("social_target_unavailable");
-    await social.canMeet(r.source,p.name);
-    await social.canMeet(p.accountId,src[1].name);
+    if(typeof social.canMeetAccount==="function"){
+     await social.canMeetAccount(r.source,p.accountId);
+     await social.canMeetAccount(p.accountId,r.source);
+    }else{
+     await social.canMeet(r.source,p.name);
+     await social.canMeet(p.accountId,src[1].name);
+    }
     for(const [key,t]of travel)if(t.expires<=clock())travel.delete(key);
     if(travel.size>=200)throw Error("social_busy");
     const ticket=randomUUID();travel.set(ticket,{source:r.source,target:p.accountId,expires:clock()+120000});
@@ -204,7 +229,9 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     // so they share the 500ms toggle stamp (alternating /mute and
     // /ignore must not double the write rate), and a repeat ignore
     // of someone already ignored this session writes nothing.
-    const known=[...p.ignoreHandles.values()].find(h=>typeof msg.handle==="string"&&h.toLowerCase()===msg.handle.toLowerCase());
+    const targetAccount=resolveTargetAccount(p,msg);
+    const known=targetAccount?p.ignoreHandles.get(targetAccount)
+     :[...p.ignoreHandles.values()].find(h=>typeof msg.handle==="string"&&h.toLowerCase()===msg.handle.toLowerCase());
     if(action==="mute"&&known){
      await snapshot(ws,p);
      send(ws,{type:"social_notice",notice:"Ignoring "+known+" — their chat, whispers, letters and presence are hidden from you."});
@@ -212,7 +239,9 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     }
     if(clock()-(p.lastMuteAt??-Infinity)<500)throw Error("social_cooldown");
     p.lastMuteAt=clock();
-    const result=await social.setMuteByHandle(p.accountId,msg.handle,action==="mute");
+    const result=targetAccount&&typeof social.setMuteByAccount==="function"
+     ?await social.setMuteByAccount(p.accountId,targetAccount,action==="mute")
+     :await social.setMuteByHandle(p.accountId,msg.handle,action==="mute");
     if(!p.mutedAccounts)p.mutedAccounts=new Set();
     if(!p.muted)p.muted=new Set();
     const entry=online(result.account_id);
@@ -240,7 +269,14 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
      :"Note for "+result.handle+" cleared."});
     return true;
    }
-   const result=await social.mutate(p.accountId,action,msg);
+   // target_account is controller-only: strip any client-supplied
+   // value, then set it solely from a resolved online peer id.
+   const data={...msg};delete data.target_account;
+   if(["block","unblock","friend_request","guild_invite"].includes(action)){
+    const targetAccount=resolveTargetAccount(p,msg);
+    if(targetAccount)data.target_account=targetAccount;
+   }
+   const result=await social.mutate(p.accountId,action,data);
    if(onMutate)onMutate(p,action);
    await snapshot(ws,p);
    if(action==="guild_motd"&&result){
@@ -264,7 +300,10 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
   const t=travel.get(ticket);
   if(!t||t.source!==account||t.expires<=clock())return null;
   const target=online(t.target);if(!target||target[1].inst.map!==map||target[1].inst.dungeons.locked(target[1]))return null;
-  try{await social.canMeet(account,target[1].name)}catch{return null}
+  try{
+   if(typeof social.canMeetAccount==="function")await social.canMeetAccount(account,t.target);
+   else await social.canMeet(account,target[1].name);
+  }catch{return null}
   if(online(t.target)?.[1]!==target[1])return null;
   travel.delete(ticket);return target[1].inst.key;
  }

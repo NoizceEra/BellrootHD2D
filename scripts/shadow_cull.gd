@@ -25,7 +25,7 @@ extends RefCounted
 ## setup, region/room stream after their merge + cull sweeps) records
 ## each static caster's authored cast mode; update(player_pos),
 ## throttled to 1 m of player movement, restores the authored mode
-## inside RANGE and switches it off beyond. Live global_position is
+## inside the trapezoid and switches it off beyond. Live global_position is
 ## read each sweep, so a piece that moves is judged where it stands.
 ## Scripted nodes/ancestors (actors, rigs, movers with behaviour),
 ## sprites/labels (their own profiles), shadow-off pieces and
@@ -103,9 +103,27 @@ extends RefCounted
 ## margin under the 400 budget — so three it is; the set is
 ## re-picked on the 1 m move gate as the player walks the green.
 
+## QA 2026-12-21 draw ceilings (orchard/roots/fogwood desktop
+## ceilings breached, never raise): static casters move from the
+## radial 24 m profile to the camera-trapezoid gate below, and
+## actor sprites 24 -> 20 m (unit.gd). Paired --shot at 93ad76d8:
+## orchard 367 -> 352 draws / 228245 -> 225751 prims, roots
+## 317 -> 311 / 244735 -> 236737, fogwood 293 -> 284 /
+## 106032 -> 99600, village 288 -> 287; screenshot mean-abs
+## diffs 0.88-2.09, inside animation noise. Lite inert.
+
 const Lite := preload("res://scripts/lite.gd")
 
-const RANGE := 24.0
+# Caster trapezoid, rel player (QA 2026-12-21 draw ceilings):
+# radial RANGE kept east/west/south casters whose shadows fall
+# off-screen while the visible ground runs ~21 m north. Keep
+# casters whose origin sits in the camera ground trapezoid
+# grown by shadow reach (sun pitch 34 deg: shadow ~1.5x height
+# toward the north-east), cull the rest.
+const CASTER_Z_NORTH := -26.0
+const CASTER_Z_SOUTH := 10.0
+const CASTER_HALF_WIDTH := 16.0
+const CASTER_TAPER := 0.41
 const MOVE_GATE := 1.0
 # Lamp-shadow trapezoid, rel player: z north/south bounds and
 # half-width = LAMP_HALF_WIDTH - LAMP_TAPER * rel_z.
@@ -231,6 +249,14 @@ static func lamp_shadow_wanted(rel: Vector3) -> bool:
 	return absf(rel.x) <= LAMP_HALF_WIDTH - LAMP_TAPER * rel.z
 
 
+## True while a static caster's shadow can land on visible
+## ground (trapezoid above). Pure, for smokes.
+static func caster_shadow_wanted(rel: Vector3) -> bool:
+	if rel.z < CASTER_Z_NORTH or rel.z > CASTER_Z_SOUTH:
+		return false
+	return absf(rel.x) <= CASTER_HALF_WIDTH - CASTER_TAPER * rel.z
+
+
 ## Force the next update() to sweep regardless of the move gate
 ## (teleports, stream builds, smokes).
 func invalidate() -> void:
@@ -252,10 +278,9 @@ func update(player_pos: Vector3) -> int:
 			dead.append(id)
 			continue
 		var gi := node as GeometryInstance3D
-		var dist := Vector2(gi.global_position.x - player_pos.x,
-				gi.global_position.z - player_pos.z).length()
 		var want: GeometryInstance3D.ShadowCastingSetting = _entries[id][1] \
-				if dist <= RANGE else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if caster_shadow_wanted(gi.global_position - player_pos) \
+				else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if gi.cast_shadow != want:
 			gi.cast_shadow = want
 			changed += 1

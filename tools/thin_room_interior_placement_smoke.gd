@@ -18,6 +18,10 @@ extends SceneTree
 ## (aerie_commons/hanging_gardens/skyroot_archive/convocation/
 ## forbidden_library/proving), batch 13 last Cloudgrove
 ## art-kit three (eternal_palace/royal_aerie/grandmaster),
+## batch 25 third pass (PLAN3) on the bark six
+## (seedroot_burrow/starweft_crypt/shellsong_grotto south
+## corners, bramble_archive/wickbun_nest/starpip_nest north
+## flanks, +12; PLAN3 6/12),
 ## batch 24 second pass on the last 11 rooms
 ## (lebellia_observatory/posthouse, perch, zephyr, guild,
 ## cloudgrove academy/laboratory/scriptorium/eternal_palace/
@@ -97,6 +101,23 @@ func _initialize() -> void:
 				check(Vector2(row[2], row[3]).distance_to(Vector2(first[2], first[3])) > 1.6,
 					"%s in %s clear of plan prop %s" % [row[1], room, first[1]])
 	check(total2 == 146, "146 second-pass props (%d)" % total2)
+	check(Props.PLAN3.size() == 6, "plan3 covers 6 third-pass rooms (%d)" % Props.PLAN3.size())
+	var total3 := 0
+	for room in Props.PLAN3:
+		check(Rooms.LIST.has(room), room + " plan3 is a real room")
+		check(Props.PLAN.has(room), room + " plan3 room already in plan")
+		check(Props.PLAN2.has(room), room + " plan3 room already in plan2")
+		check(Props.PLAN3[room].size() == 2, room + " plan3 gains exactly 2 props")
+		for row in Props.PLAN3[room]:
+			total3 += 1
+			_check_row(room, row, sizes)
+			for earlier in Props.PLAN[room] + Props.PLAN2[room]:
+				check(Vector2(row[2], row[3]).distance_to(Vector2(earlier[2], earlier[3])) > 1.6,
+					"%s in %s clear of earlier prop %s" % [row[1], room, earlier[1]])
+		check(Vector2(Props.PLAN3[room][0][2], Props.PLAN3[room][0][3]).distance_to(
+			Vector2(Props.PLAN3[room][1][2], Props.PLAN3[room][1][3])) > 1.6,
+			room + " plan3 pair apart")
+	check(total3 == 12, "12 third-pass props (%d)" % total3)
 	# Bark rooms return early in Interiors._room, before the shared
 	# prop builds: lock the thin build inside that branch or the
 	# nine bark rooms' props silently never spawn (batch 9 gap).
@@ -212,7 +233,7 @@ func _check_row(room: String, row: Array, sizes: Dictionary) -> void:
 		"cloudgrove_royal_aerie": [Vector2(-3.8, -2.3), Vector2(3.8, -2.3), Vector2(-4.8, 1.5), Vector2(4.8, 1.5), Vector2(-3.3, -4.2), Vector2(0, -4.2), Vector2(3.3, -4.2), Vector2(0, -2.8)],
 		"cloudgrove_grandmaster": [Vector2(0, -0.1), Vector2(0, -3.7), Vector2(-4.6, -2.9), Vector2(4.6, -2.9), Vector2(-4.6, 1.7), Vector2(4.6, 1.7), Vector2(3, -3.2), Vector2(-4.9, -3.8), Vector2(-1.1, -3.8), Vector2(3, -1.95), Vector2(0, -0.8)],
 	}
-	var bark_fixed := [Vector2(0, -3.0), Vector2(-1.85, 1.0), Vector2(1.85, 1.0), Vector2(-3.7, 2.8), Vector2(3.7, 2.8), Vector2(-2.6, -1.6), Vector2(2.6, -1.6), Vector2(-4.4, -3.75), Vector2(4.4, -3.75), Vector2(-1.47, -3.75), Vector2(1.47, -3.75)]
+	var bark_fixed := [Vector2(0, -3.0), Vector2(-1.85, 1.0), Vector2(1.85, 1.0), Vector2(-3.7, 2.8), Vector2(3.7, 2.8), Vector2(-2.6, -1.6), Vector2(2.6, -1.6), Vector2(-4.4, -3.75), Vector2(4.4, -3.75), Vector2(-1.47, -3.75), Vector2(1.47, -3.75), Vector2(-4.65, 0), Vector2(4.65, 0), Vector2(3.3, -1.35)]
 	if room in ["seedroot_burrow", "starweft_crypt", "shellsong_grotto"]:
 		bark_fixed.append_array([Vector2(-4.65, 0), Vector2(4.65, 0), Vector2(-4.75, -3.3), Vector2(4.75, -3.3), Vector2(-4.75, -0.3), Vector2(4.75, -0.3), Vector2(-4.75, 2.1), Vector2(4.75, 2.1)])
 	elif room in ["bramble_archive", "starweft_orrery", "shellsong_cistern"]:
@@ -242,6 +263,8 @@ func _check_build(room: String) -> void:
 	rows.append_array(Props.PLAN[room])
 	if Props.PLAN2.has(room):
 		rows.append_array(Props.PLAN2[room])
+	if Props.PLAN3.has(room):
+		rows.append_array(Props.PLAN3[room])
 	for row in rows:
 		var node := world.get_node_or_null("ThinRoomInterior_" + row[1]) as Node3D
 		check(node != null, "%s built in %s" % [row[1], room])

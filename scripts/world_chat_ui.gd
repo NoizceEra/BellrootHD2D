@@ -10,9 +10,14 @@ extends CanvasLayer
 signal submitted(channel: String, message: String)
 signal mail_requested
 ## Click/tap a player or nameplate -> context menu (owner 2026-12-20).
-## Actions: invite / whisper / inspect / trade. The world layer resolves
-## the name to a peer id and sends existing party/whisper/inspect/trade
-## packets; this UI sends nothing itself.
+## Actions: invite / whisper / inspect / trade / commission /
+## report:<reason> (Report... opens a reason picker in this panel) /
+## mute / unmute / block / unblock (Mute / Block... opens a safety
+## picker; Block asks for an in-place confirm first, like the
+## friends panel's double-press, since it deletes friendship).
+## The world layer resolves the name to a peer id and sends existing
+## party/whisper/inspect/trade/chat_report packets; this UI sends
+## nothing itself.
 signal player_action(action: String, player_name: String)
 signal invite_responded(accepted: bool)
 
@@ -36,6 +41,10 @@ var filter_count: Label
 var chat_filter := "all"
 var player_menu: PanelContainer
 var player_menu_name := ""
+var player_menu_box: VBoxContainer
+var player_menu_title: Label
+var player_menu_mode := "main" # main | report | safety | block_confirm (pickers)
+var player_menu_state := {} # {muted, blocked, social} from the world layer, labels only
 var invite_popup: PanelContainer
 var invite_label: Label
 const FILTER_CHANNELS := ["all", "world", "nearby", "party", "guild", "whisper"]
@@ -172,23 +181,59 @@ func _ready() -> void:
 	_build_player_menu()
 	_build_invite_popup()
 
+const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Add Friend", "friend"], ["Guild Invite", "guild_invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
+# Same reason vocabulary as /report and the server's chat_report gate.
+const PLAYER_MENU_REPORT := [["Report: Spam", "report:spam"], ["Report: Harassment", "report:harassment"], ["Report: Abuse", "report:abuse"], ["Report: Other", "report:other"], ["Back", "back"]]
+
 func _build_player_menu() -> void:
 	player_menu = PanelContainer.new()
 	player_menu.visible = false
 	root.add_child(player_menu)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	player_menu.add_child(v)
-	var title := Label.new()
-	title.name = "Title"
-	v.add_child(title)
-	for entry in [["Invite to Party", "invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Close", "close"]]:
+	player_menu_box = VBoxContainer.new()
+	player_menu_box.add_theme_constant_override("separation", 4)
+	player_menu.add_child(player_menu_box)
+	player_menu_title = Label.new()
+	player_menu_title.name = "Title"
+	player_menu_box.add_child(player_menu_title)
+	_fill_player_menu("main")
+
+## Swap the menu buttons between the main actions and the report
+## reason picker, in place, so touch targets stay big and the panel
+## never moves under the player's finger.
+func _fill_player_menu(mode: String) -> void:
+	player_menu_mode = mode
+	for child in player_menu_box.get_children():
+		if child != player_menu_title:
+			player_menu_box.remove_child(child)
+			child.queue_free()
+	player_menu_title.text = ("Report %s" % player_menu_name) if mode == "report" else (("Mute / Block %s" % player_menu_name) if mode in ["safety", "block_confirm"] else player_menu_name)
+	for entry in _player_menu_entries(mode):
 		var b := Button.new()
 		b.text = entry[0]
 		b.custom_minimum_size = Vector2(190, 40)
 		var action: String = entry[1]
 		b.pressed.connect(func(): _on_player_action(action))
-		v.add_child(b)
+		player_menu_box.add_child(b)
+
+## Picker rows. Safety labels come from player_menu_state (world layer
+## cache: chat_mute_ack + social_state mutes/blocks); the UI itself
+## tracks nothing. Block rows only exist for account (social) play —
+## guests get the session mute, which is all the server offers them.
+func _player_menu_entries(mode: String) -> Array:
+	if mode == "report":
+		return PLAYER_MENU_REPORT
+	if mode == "block_confirm":
+		return [["Confirm Block", "block"], ["Back", "safety"]]
+	if mode == "safety":
+		var rows := [["Unmute" if player_menu_state.get("muted", false) else "Mute", "unmute" if player_menu_state.get("muted", false) else "mute"]]
+		if player_menu_state.get("social", false):
+			rows.append(["Unblock" if player_menu_state.get("blocked", false) else "Block...", "unblock" if player_menu_state.get("blocked", false) else "block_confirm"])
+		rows.append(["Back", "back"])
+		return rows
+	# Add Friend is account play only, like Block; guests never see it.
+	if player_menu_state.get("social", false):
+		return PLAYER_MENU_MAIN
+	return PLAYER_MENU_MAIN.filter(func(row: Array) -> bool: return row[1] not in ["friend", "guild_invite"])
 
 func _build_invite_popup() -> void:
 	invite_popup = PanelContainer.new()
@@ -223,16 +268,36 @@ func _build_invite_popup() -> void:
 
 ## Mouse click or touch tap on a player/nameplate opens this menu at
 ## the pointer, clamped on screen. Big buttons for touch.
-func show_player_menu(player_name: String, at: Vector2) -> void:
+func show_player_menu(player_name: String, at: Vector2, state: Dictionary = {}) -> void:
 	player_menu_name = player_name
-	(player_menu.get_child(0).get_child(0) as Label).text = player_name
+	player_menu_state = state
+	_fill_player_menu("main")
 	var view := root.get_viewport_rect().size
-	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 260.0)))
+	# Main menu is up to 10 buttons + title (~465px); clamp on screen.
+	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 465.0)))
 	player_menu.visible = true
 
 func _on_player_action(action: String) -> void:
+	if player_menu_name.is_empty():
+		player_menu.visible = false
+		return
+	# Report... / Mute-Block... / Back only swap the picker in place;
+	# nothing is sent until a final button is picked. Block... first
+	# swaps to its confirm rows (action "block" only emits from there).
+	if action == "report":
+		_fill_player_menu("report")
+		return
+	if action == "safety":
+		_fill_player_menu("safety")
+		return
+	if action == "block_confirm":
+		_fill_player_menu("block_confirm")
+		return
+	if action == "back":
+		_fill_player_menu("main")
+		return
 	player_menu.visible = false
-	if action == "close" or player_menu_name.is_empty():
+	if action == "close":
 		return
 	if action == "whisper":
 		prefill("/w %s " % player_menu_name)

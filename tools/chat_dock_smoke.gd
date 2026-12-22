@@ -39,6 +39,65 @@ func _run() -> void:
 	ui.show_player_menu("Fern", Vector2(100, 100))
 	ui._on_player_action("whisper")
 	_check(ui.entry.text == "/w Fern ", "whisper prefills bottom-left chat")
+	# Player-menu report: Report... swaps in a reason picker without
+	# emitting; Back returns; a reason pick emits report:<reason> once.
+	var menu_labels := func() -> Array:
+		var labels: Array = []
+		for child in ui.player_menu_box.get_children():
+			if child is Button:
+				labels.append(child.text)
+		return labels
+	actions.clear()
+	ui.show_player_menu("Fern", Vector2(100, 100))
+	_check("Report..." in menu_labels.call(), "player menu has Report entry")
+	ui._on_player_action("report")
+	_check(ui.player_menu.visible and actions.is_empty(), "Report opens picker, sends nothing yet")
+	_check(ui.player_menu_title.text == "Report Fern", "picker title names the player")
+	for label in ["Report: Spam", "Report: Harassment", "Report: Abuse", "Report: Other", "Back"]:
+		_check(label in menu_labels.call(), "picker has " + label)
+	ui._on_player_action("back")
+	_check(ui.player_menu.visible and "Invite to Party" in menu_labels.call(), "Back returns to main menu")
+	ui._on_player_action("report")
+	ui._on_player_action("report:harassment")
+	_check(actions == [["report:harassment", "Fern"]], "reason pick emits report:harassment")
+	_check(not ui.player_menu.visible, "menu closes after reason pick")
+	ui.show_player_menu("Moss", Vector2(100, 100))
+	_check(ui.player_menu_mode == "main" and "Report..." in menu_labels.call(), "reopening menu resets to main actions")
+	# Player-menu safety: Mute / Block... swaps in a picker without
+	# emitting; labels flip with world-layer state; Block needs the
+	# in-place confirm; guests (no social) get no Block row.
+	actions.clear()
+	ui.show_player_menu("Fern", Vector2(100, 100), {"muted": false, "blocked": false, "social": true})
+	_check("Mute / Block..." in menu_labels.call(), "player menu has Mute / Block entry")
+	ui._on_player_action("safety")
+	_check(ui.player_menu.visible and actions.is_empty(), "safety picker opens, sends nothing yet")
+	_check(ui.player_menu_title.text == "Mute / Block Fern", "safety title names the player")
+	for label in ["Mute", "Block...", "Back"]:
+		_check(label in menu_labels.call(), "safety picker has " + label)
+	ui._on_player_action("block_confirm")
+	_check(ui.player_menu.visible and actions.is_empty() and "Confirm Block" in menu_labels.call(), "Block asks for in-place confirm, sends nothing yet")
+	ui._on_player_action("safety")
+	_check("Mute" in menu_labels.call(), "confirm Back returns to safety picker")
+	ui._on_player_action("mute")
+	_check(actions == [["mute", "Fern"]], "mute pick emits mute")
+	_check(not ui.player_menu.visible, "menu closes after mute pick")
+	ui.show_player_menu("Fern", Vector2(100, 100), {"muted": true, "blocked": true, "social": true})
+	ui._on_player_action("safety")
+	_check("Unmute" in menu_labels.call() and "Unblock" in menu_labels.call(), "labels flip to Unmute/Unblock when already set")
+	ui._on_player_action("unblock")
+	_check(actions == [["mute", "Fern"], ["unblock", "Fern"]], "unblock pick emits unblock without confirm")
+	# Add Friend row is account-play only, like Block; pick emits friend.
+	actions.clear()
+	ui.show_player_menu("Fern", Vector2(100, 100), {"muted": false, "blocked": false, "social": true})
+	_check("Add Friend" in menu_labels.call() and "Guild Invite" in menu_labels.call(), "account menu has Add Friend + Guild Invite entries")
+	ui._on_player_action("friend")
+	_check(actions == [["friend", "Fern"]], "friend pick emits friend")
+	ui.show_player_menu("Fern", Vector2(100, 100), {"muted": false, "blocked": false, "social": false})
+	_check(not ("Add Friend" in menu_labels.call()) and not ("Guild Invite" in menu_labels.call()), "guest menu has no Add Friend / Guild Invite rows")
+	ui._on_player_action("safety")
+	_check("Mute" in menu_labels.call() and not ("Block..." in menu_labels.call()), "guest menu has Mute but no Block row")
+	ui._on_player_action("back")
+	_check(ui.player_menu.visible and "Invite to Party" in menu_labels.call(), "safety Back returns to main menu")
 	var answers: Array = []
 	ui.invite_responded.connect(func(ok: bool): answers.append(ok))
 	ui.show_party_invite("Moss")
@@ -50,6 +109,17 @@ func _run() -> void:
 	_check(presence.contains("chat_ui.player_action.connect(_on_player_action)"), "player menu actions connected")
 	_check(presence.contains("chat_ui.invite_responded.connect(_on_invite_responded)"), "invite popup answers connected")
 	_check(presence.contains("chat_ui.show_party_invite("), "invite arrival shows popup, not chat text")
+	_check(presence.contains('action.begins_with("report:")'), "player-menu report handled in presence")
+	_check(presence.contains("_send(_report_packet(player_name, report_reason, target_id))"), "menu report sends /report packet by picked id + handle")
+	_check(presence.contains('{"type":"chat_mute","target_id":target_id,"muted":want_muted}'), "menu mute falls back to chat_mute by picked id")
+	_check(presence.contains('{"type":"social_action","action":"mute" if want_muted else "unmute","handle":player_name}'), "menu mute ignores by handle in account play")
+	_check(presence.contains('mute_packet["target_id"] = target_id'), "menu mute carries picked peer id for exact account resolution")
+	_check(presence.contains('{"type":"social_action","action":action,"handle":player_name}'), "menu block/unblock sends social_action by handle")
+	_check(presence.contains('block_packet["target_id"] = target_id'), "menu block carries picked peer id for exact account resolution")
+	_check(presence.contains("target_id.is_empty() and _name_ambiguous(player_name)"), "ambiguous block refuses only without a live peer id")
+	_check(presence.contains('{"type":"social_action","action":"friend_request","handle":player_name}'), "menu Add Friend sends friend_request by handle")
+	_check(presence.contains('friend_packet["target_id"] = target_id'), "menu Add Friend carries picked peer id for exact account resolution")
+	_check(presence.contains('guild_packet["target_id"] = target_id'), "menu Guild Invite carries picked peer id for exact account resolution")
 	_check(not presence.contains("Type /accept or /decline"), "no type-to-accept instruction left")
 	# Wave 28 queue #2: HUD log merges into the dock, Enter opens chat,
 	# touch starts collapsed, unread shows on the toggle.

@@ -1131,9 +1131,17 @@ static func join_kit_landmarks(parent: Node, first := 0,
 			cluster_index += 1
 	# Prim-heavy landmark cell split (see SPLIT_* above): re-key
 	# heavy 16 m shadow-off groups into 8 m subcells before baking.
+	# QA 2026-12-21 Lite prim diet: Lite skips the split. Subcells
+	# carry smaller join_spread, so _lite_clamp's 42-spread cap
+	# lets far subcells draw that the whole cell's spread held
+	# back (orchard Lite 69521 vs 63249 ceiling, roots 78773 vs
+	# 72805, fogwood 45407 vs 45319 at c816fefd); singleton
+	# halves also escape to the generic clamp. Desktop keeps
+	# the split (frustum-exact, prims bind there); Lite binds
+	# range, and the unsplit cell is what its ceilings measured.
 	var split_pids := {}
 	var heavy: Array = []
-	for key in groups:
+	for key in groups if not lite else []:
 		var group: Dictionary = groups[key]
 		if group.get("cell_size", 0.0) != landmark_cell \
 				or group.pieces.size() < 2:

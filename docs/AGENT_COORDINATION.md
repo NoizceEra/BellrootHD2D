@@ -15,33 +15,35 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #699 as of 2026-12-21 20:46 MST retro
-  (audit window #689-#697; #696/#699/wave55 landed mid-retro)
+- Main through #710 c816fefd as of 2026-12-21 22:46 MST retro
+  (audit window #700-#710 since retro #701)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  62/124 (#696), colour 0, smoke files 685 (floor 685=actual,
-  lanes self-ratcheted), kit 1169 GLBs avg maxima 38921B/769
-  tris, total GLBs 1779. Room props joined 578/83 surfaces
-  (#654, draws -(props-1) in occupied room). Journal 1435
-  (story wave70 #699; wave69 direct-to-main 2852c7e3).
-  Perf: village desktop 288 draws/232039 prims (under 350k,
-  #694 district MultiMesh split), Lite village 227/160049
-  (under 180k); orchard 367/228245 (#692). Desktop draw
-  ceilings still BREACHED orchard 367 vs 365, roots/fogwood
-  as #688 = known-red, QA owns, never raise. ren08/ren10
-  (#671) recheck CLAIMED (ember/qa-ren08-ren10-recheck
-  worktree), result owed. Guidance known-red CLEARED #697.
-  Board (QA denominator #580): Overall ~89/120 (mean of 5
-  rows excl. Multi), Assets ~102, Placed 100, Story ~72
-  provisional (recount still owed; journal 1435), Inside 100,
-  Perf/QA 72 (recount #694 strict, was 64). Multi ~80% est
-  merged-not-live basis #670 (#690 party roster merged;
-  [deploy] tag != live-verified; Render/schemas 012-015 +
-  two-browser owed = known-red, MP owns).
-  Open claims: assets b14, MP player-menu,
-  QA ren08/ren10 recheck.
+  73/146 COMPLETE (#703), colour 0, smoke files 687 (floor
+  687=actual, lanes self-ratcheted), kit 1169 GLBs avg maxima
+  38921B/769 tris, total GLBs 1779 (b14 unmerged). Journal
+  1444 (story wave71 #705). Selftest 668/0 (#705/#709).
+  Perf: desktop draw ceilings CLEARED never raised (#708
+  trapezoid caster gate: orchard 352/365, roots 311/312,
+  fogwood 284/289, village 287 draws/231967 prims).
+  ren08/ren10 CLEARED #702. NEW known-red QA owns: Lite prim
+  ceilings breached at HEAD pre-#708 (orchard 69185 vs 63249,
+  roots 78553 vs 72805), claim ember/qa-lite-prim-diet pushed.
+  Board (QA denominator #580, canonical): Overall ~91/120
+  (mean of 5 rows excl. Multi), Assets ~102, Placed 100,
+  Story ~72 provisional (recount still owed; journal 1444),
+  Inside 100, Perf/QA 80 (#708; 72->76 step unrecorded, see
+  checklist 31). Multi ~81% est merged-not-live basis #709
+  (player-menu report #707 + mute/block #709; [deploy] tag
+  != live-verified; Render Dec 18/schemas 012-015 +
+  two-browser owed = known-red, MP owns). Lane boards quoting
+  Overall 94/Assets 113/Story 86/Perf 89/Multi 92 are
+  UNBASED — do not quote; this snapshot is canonical.
+  Open claims (branches, no PR yet): assets b14 (ahead 6/
+  behind 4, watch 90-min rule), story wave72, placement
+  capital-roots join, MP social target_id, QA Lite prim diet.
   20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
@@ -4586,3 +4588,296 @@ Next story slice: wave 72 open-sky fiftieth
 twenty-fifth (216->225, chain-gated on each giver's
 twenty-fourth from wave 70), journal/chain
 1444->1462.
+## MP claim 2026-12-21 (ember/multiplayer-player-menu-report-20261221)
+Player-menu report entry (queued by offline report-by-handle
+#670 result): click/tap menu has Invite/Whisper/Inspect/Trade/
+Commission but no Report; reporting needs typing /report Name
+reason. Add Report... opening a reason picker (Spam/Harassment/
+Abuse/Other + Back) in the same menu panel; picking a reason
+sends the existing chat_report packet addressed by picked peer
+id with handle riding along (offline fallback intact). Files:
+scripts/world_chat_ui.gd, scripts/world_presence.gd,
+tools/chat_dock_smoke.gd, coordination. Assets/story/placement/
+QA untouched; no server change.
+MP result: player-menu report entry landed. Click/tap menu gains
+Report... opening an in-place reason picker (Spam/Harassment/
+Abuse/Other + Back, same vocabulary as /report + server gate);
+nothing sends until a reason is picked, Back/reopen reset to main
+actions, menu clamp raised for the 7th button. Reason pick sends
+the existing chat_report packet addressed by picked peer id
+(duplicate-name safe) with handle riding along, so a target who
+logs off mid-menu still hits the offline-report fallback; invalid
+reason strings from the UI layer are dropped client-side, server
+gate unchanged. No server change. Chat dock smoke 53/0 (14 new
+checks), server report suites 28/0, selftest 662/0/0 SCRIPT ERROR
+(isolated HOME; shared-HOME run had 2 save/load fails from lane
+contention). Multi ~81% merged-not-live (no deploy; Render Dec 18
+build, schemas 012-015 + two-browser still owed). Next: two-browser
+post-deploy; player-menu mute/ignore entries (same picker pattern).
+
+## QA claim 2026-12-21 (ember/qa-draw-ceilings-20261221)
+Orchard/roots/fogwood desktop draw ceilings breached
+(queued by #702, retro #701; never raise): profile at HEAD
+93ad76d8 with draw_spot_census + paired --shot, cut draws
+at source (canopy/roots split draw-offset candidate),
+tighten ceilings to actuals. Files: scenery/static_batch/
+world_stream as profile dictates, tools/draw_* smokes,
+ledger, coordination. Story w71 / wave57 frame-cost /
+assets b14 untouched. 2.5D unchanged.
+QA result: desktop draw ceilings CLEARED, never raised.
+Static casters radial 24 m -> camera-trapezoid gate
+(z -26..+10, half-width 16-0.41z), actor sprite shadow
+24 -> 20 m, un-authored desktop sprites 58+6 -> 48+2.
+Paired --shot at 93ad76d8: orchard 367/228245 ->
+352/225751 (ceiling 365), roots 317/244735 -> 311/236737
+(312), fogwood 293/106032 -> 284/99600 (289), village
+288 -> 287/231967; ceilings tightened to actuals.
+Screenshot diffs 0.88-2.09 mean-abs, animation noise.
+Lite inert; Lite prim ceilings orchard 69185/63249 and
+roots 78553/72805 already breached at HEAD (verified
+identical without slice) = next QA, never raise.
+Perf/QA 76 -> 80 (draw-ceiling known-red cleared).
+Next QA: Lite prim diet orchard/roots; canopy/roots
+split draw-offset.
+
+## MP claim 2026-12-21 (ember/multiplayer-player-menu-mute-ignore-20261221)
+Player-menu mute/ignore entries (queued by #707 result): click/tap
+menu has Report... picker but mute/block still need typed /mute or
+/block commands. Add Mute/Block (and Unmute/Unblock where client
+state allows) entries sending the existing packets addressed by
+picked peer id with handle riding along, mirroring #707. Files:
+scripts/world_chat_ui.gd, scripts/world_presence.gd,
+tools/chat_dock_smoke.gd, coordination; server only if audit shows
+peer-id addressing missing. Assets/story/placement/QA untouched.
+2.5D unchanged.
+MP result: player-menu Mute / Block... safety picker landed
+(queued by #707). One entry (mute and ignore write the same
+durable row, so separate toggles would contradict): picker shows
+Mute/Unmute from a new client cache (chat_mute_ack peer ids +
+social_state mutes/blocks handles, social_get once at welcome —
+never on menu open, 600ms cooldown), Block.../Unblock for account
+play with in-place Confirm Block (mirrors friends-panel
+double-press; block deletes friendship), guests get Mute only.
+Mute path: ignore-by-handle in account play (durable, survives
+target leaving), chat_mute by picked peer id for guests and
+ambiguous duplicate names; block/unblock refuse ambiguous names
+(handle-addressed server-side could hit the wrong account) and
+point at /friends. social_notice now also lands in chat (menu
+clicks happen there; panel was hidden). Also regenerated
+cloudgrove_collision.json (1 line, stale since #694; MP did same
+#687) clearing the server suite's only red. Chat dock smoke 71/0
+(+18), server 523 pass / 1 pre-existing red -> green after regen
+(2 skip), selftest 668 PASS / 0 failures / 0 SCRIPT ERROR.
+Client-only otherwise; no server packet change. Multi ~81%
+merged-not-live (no deploy; Render Dec 18 build, schemas 012-015
++ two-browser still owed). Next: two-browser post-deploy;
+server target_id for social block/ignore (duplicate-name exactness).
+
+## Retro claim 2026-12-21 22:46 MST (ember/retro-20261221-2246)
+Audit window #700-#710 since retro #701 (10 merges incl.
+#700 squash add86321 subject missing PR#): duplicates 0,
+direct-to-main 0, blocked 0, flakes 1 shared-HOME (#707,
+isolated clean). Files: coordination snapshot/checklist only;
+smoke floor already 687=actual, no ledger change. Open claims
+b14/wave72/capital-roots/MP target_id/QA Lite-diet untouched.
+Retro result: snapshot refreshed to #710 c816fefd; PLAN2
+73/73 complete (#703), ren08/ren10 cleared (#702), desktop
+draw ceilings cleared never raised (#708), journal 1444
+(#705), Multi ~81 basis #709. Board canonical Overall ~91
+(Assets 102/Placed 100/Story ~72 prov/Inside 100/Perf-QA 80);
+unbased lane board 94/113/86/89/92 retired, not a regression.
+Checklist:
+31. % moves cite denominator delta in the coordination result
+    (Perf 72->76 unrecorded before #708 76->80; lane board
+    drifted to 94/113/86/89/92 vs snapshot basis). No basis =
+    label unbased, never quote as board.
+32. Clearing a ceiling: measure sibling ceilings same run
+    (desktop draw cleared #708 while Lite prim orchard/roots
+    already breached at HEAD). Breach found = snapshot
+    known-red + owner + claim immediately, never raise.
+33. Derived-export regen applies to district/scenery splits,
+    not just joins (cloudgrove_collision stale since #694,
+    cleared #709; also #687). Any static_batch/district/
+    scenery change regens collision + authoritative check
+    same PR and says so in the PR body.
+Next retro: Story recount (last provisional row, journal
+1444) or verify Lite prim diet + b14 landing; MP
+live-verify/schemas 012-015/two-browser still owed.
+## Placement claim 2026-12-21 (ember/placement-capital-roots-join-20261221)
+Perf alternate (queued by b24 #703; audit-ranked): join
+CapitalLivingRoots in place — 94 range-0/shadow-off meshes
+(78 FacadeVine tubes + 8 RootInlay + 8 HighRoot canopy,
+5128 prims) into 3 single-surface meshes by material in
+scripts/lebellia_landmarks.gd greenery(). Already range-0
+city-wide, so no culling loss, pure draw saving (-91
+desktop, ~-52 Lite); prims/positions/materials identical,
+leaf MultiMesh batches untouched, meta counts kept on root.
+Files: scripts/lebellia_landmarks.gd,
+tools/capital_expansion_smoke.gd,
+tools/heartroot_canopy_smoke.gd, new shot, coordination.
+Assets b14 / story w72 / QA Lite-prim / MP untouched;
+static_batch/scenery/world_stream/ledger untouched.
+2.5D unchanged.
+CapitalLivingRoots join landed (Ember placement 2026-12-21):
+94 range-0/shadow-off meshes (78 FacadeVine + 8 RootInlay +
+8 HighRoot canopy, 5128 prims) joined by material into 3
+single-surface meshes (FacadeVines/RootInlays/HighRoots) in
+lebellia_landmarks.greenery(); tube_mesh() split out, tube()
+kept for crownland/outskirts/ring/outer-recipe callers.
+Draws -91 desktop / ~-52 Lite whenever Lebellia streams, no
+culling loss (already range-0 city-wide), prims/positions/
+materials identical, leaf MultiMesh batches untouched, counts
+on root meta. Heartroot smoke 26/0; capital_expansion 503
+pass + 8 failures IDENTICAL on unmodified main (94 meshes,
+geometry archive/embassy + resident read-only x6 = pre-existing
+known-red, owner QA/capital), zero new; selftest 668 PASS /
+0 failures / 0 SCRIPT ERROR. Next placement: interiors
+alternate (PLAN3/population audit) or hinterland district
+range-62 join (fen 72/cloudgrove 36, streamed-gated);
+shader-material kit-prop join (1514 meshes) is the big one
+but touches static_batch/region_stream — coordinate with QA.
+## MP claim 2026-12-21 (ember/multiplayer-social-target-id-20261221)
+Server target_id for social block/ignore (queued by #709 result):
+social_action block/unblock/mute/unmute accept an online peer
+target_id resolved server-side to that exact account; handle stays
+the offline/friends-panel path, and a supplied-but-unresolvable
+target_id refuses instead of falling back to a possibly-duplicate
+handle. Client picker sends target_id so ambiguous duplicate names
+no longer refuse block. Files: world_social_controller.js,
+world_social_repository.js, new server test, world_presence.gd,
+chat_dock_smoke, coordination. Assets/story/placement/QA untouched.
+2.5D unchanged.
+MP result: social target_id landed (queued by #709). social_action
+block/unblock/mute/unmute accept the picked online peer's target_id;
+controller resolves the exact account server-side (duplicate display
+names cannot redirect), supplied-but-stale/self/guest target_id
+refuses generically with no handle fallback, client-supplied
+target_account is stripped (controller-only), repository revalidates
+the account. Handle stays the offline/friends-panel path. Picker now
+sends target_id for block/unblock (ambiguous names no longer refuse
+when a live peer is picked) and account mute. New
+world_social_target_id.test.js (3 tests). Server 527 pass / 0 fail /
+2 skip, chat dock smoke 73/0, selftest 668 PASS / 0 failures /
+0 SCRIPT ERROR. Multi ~81% merged-not-live (no deploy; Render Dec 18
+build, schemas 012-015 + two-browser still owed). Next: two-browser
+post-deploy; friend_request/meet target_id exactness audit.
+## Story claim 2026-12-21 (ember/story-wave72-opensky50-hinterland25-20261221)
+Wave 72: open-sky fiftieth asks (+2 plains / +1
+windgrass offsets, 441->450, none repeats forty-ninth
+door, targets once) + hinterland twenty-fifth asks
+(216->225, chain-gated on each giver's twenty-fourth
+from wave 70), journal/chain 1444->1462.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave72 smoke, quality ledger floor.
+Assets/QA/MP/placement untouched; no other story claim
+open. 2.5D unchanged, canon only, no mystery answered.
+Story wave 72 result: open-sky fiftieth 441->450
+(+2 plains / +1 windgrass, none repeats forty-ninth
+door, targets once) + hinterland twenty-fifth
+(216->225, third visits to seventeenth-ask doors,
+chain-gated on each giver's twenty-fourth from wave
+70), journal/chain 1444->1462.
+Coin ceiling consciously raised in-PR: errand issuance
++8,118 (open-sky 586-594 = 5,310; hinterland
+308-316 = 2,808) -> 415,694 incl. start. Smoke floor
+ratcheted to 688 (actual). Smokes wave72 1869/0,
+chain 66267/0 errands=1462 residents=97, journal
+16144/0, regressions wave27/33-71 all 0, selftest
+701 PASS failures 0, 0 SCRIPT ERROR.
+Next story slice: wave 73 open-sky fifty-first
+(+3 plains / +2 windgrass, 450->459) + core/keepers
+twenty-fifth (Items quests 302->310, chain-gated on
+each giver's twenty-fourth from wave 71),
+journal/chain 1462->1479.
+
+## QA claim 2026-12-21 (ember/qa-lite-prim-diet-20261221)
+Lite prim ceilings breached at HEAD (queued by #708,
+never raise): orchard Lite 69185 vs 63249, roots Lite
+78553 vs 72805. Profile Lite orchard/roots at HEAD
+277ed343 (census + paired --shot --lite), cut prims at
+source in Lite path only, tighten ceilings to actuals.
+Files: scenery/static_batch/world_stream/main _lite_clamp
+as profile dictates, tools/draw_* smokes, ledger,
+coordination. Wave59 #710 (enemy/frame_cost) untouched.
+2.5D unchanged.
+QA result: Lite prim ceilings CLEARED, never raised.
+Root cause: #692 prim-heavy half-split shrinks subcell
+join_spread, so _lite_clamp 42-spread cap lets far
+subcells draw past the whole cell's range (+5.9k/+5.7k
+= the breach). Lite skips the split in
+join_kit_landmarks (desktop keeps it, frustum-exact);
+flora Lite keep 35% -> 30% (both flora paths) for the
+remaining ~300. Paired Lite --shot basis c816fefd,
+re-verified identical on 9660e6b7: orchard 265/69521
+-> 264/62137 (ceil 63249 -> 62137), roots 250/78773
+-> 249/71118 (72805 -> 71118), fogwood 237/45407 ->
+237/44496 (45319 -> 44496), village 227/160049
+unchanged. Backdrop intact in shots; 2.5D unchanged.
+Lite DRAW ceilings still breached 264/254, 249/242,
+237/233 (nameplate-era drift, +9/+6/+4 since lite-draw
+drift entry) = known-red, QA owns next slice.
+Smokes draw_call_cull 495/0 (Lite no-split lock),
+qa_lite 24/0 + 26/0 lite, census/ratchet hold.
+Perf/QA 80 held (prim known-red cleared, draw
+known-red remains). Next QA: Lite draw diet.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b25-20261221)
+Thin-room batch 25, interiors alternate (queued by capital
+roots #713): PLAN3 third pass opens on the six thinnest
+rooms (bark caverns, 4 GLBs each, audit-ranked) —
+seedroot_burrow/starweft_crypt/shellsong_grotto south
+corners, bramble_archive/wickbun_nest/starpip_nest north
+flanks, +2 second-instance area props each (12, no new
+bytes) via new PLAN3 in thin_room_interior_props.gd
+(PLAN3 0->6 rooms). Props join into the room surface
+(#654), no net draw rise; entry/rest/inspect/chest/
+gather spots, cache, foes, exits and camera line clear.
+Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd,
+tools/thin_rooms_b25_shot.gd, coordination.
+Assets b14 (smithy/throne) / story / QA / MP untouched.
+2.5D unchanged.
+Thin-room batch 25 landed (Ember placement 2026-12-21):
+PLAN3 third pass opens on the six thinnest rooms (bark
+caverns, 4 GLBs each; audit-ranked) +2 second-instance
+area props each (12, no new bytes), PLAN3 6 rooms/12
+props, Inside 83/83. South corners seedroot/starweft
+crypt/shellsong grotto, north flanks bramble archive/
+wickbun/starpip; props join into the room surface, no
+net draw rise, spots/cache/foes/exits/camera clear.
+Smoke also locks bark side exits + trader point.
+Smoke thin_room 9309/0, selftest 701 PASS/0 failures/
+0 SCRIPT ERROR. Next placement: perf alternate
+(hinterland district range-62 join) or PLAN3 bark
+remainder (starweft_orrery/shellsong_cistern/
+inknewt_nest) + rootways.
+
+## MP claim 2026-12-21 (ember/multiplayer-social-invite-target-id-20261221)
+Social invite exact addressing (queued by target_id result):
+extend target_id from block/mute to friend_request, guild_invite
+and friend_meet — picked online peer resolved server-side to the
+exact account, supplied-but-stale target_id refuses with no handle
+fallback, client target_account stripped. Player menu gains
+Add Friend sending target_id. Handle stays the typed/offline path;
+all anti-grief filters (block, decline rests, meet filter) stay.
+Files: world_social_controller.js, world_social_repository.js,
+world_social_target_id.test.js, world_chat_ui.gd,
+world_presence.gd, chat_dock_smoke, coordination.
+Assets/story/placement/QA untouched. 2.5D unchanged.
+MP result: social invite target_id landed (queued by target_id
+result). friend_request, guild_invite and friend_meet accept the
+picked online peer's target_id, resolved server-side to the exact
+account; stale/self/guest target_id refuses generically with no
+handle fallback, client target_account stripped, repository
+revalidates. canMeetAccount shares accepted-friend/presence/block
+gates; meet accept + travel redeem now check the known account
+pair exactly instead of by display name. Player menu gains
+Add Friend + Guild Invite (account play only) sending target_id; handle stays
+the typed/friends-panel path; block/decline-rest/meet filters
+unchanged. Server 529 pass / 0 fail / 2 skip (+2 tests), chat
+dock smoke 79/0, selftest 701 PASS / 0 failures / 0 SCRIPT ERROR.
+Multi ~82% merged-not-live (no deploy; Render Dec 18 build,
+schemas 012-015 + two-browser still owed). Next: two-browser
+post-deploy; mail_send target exactness audit.
