@@ -243,6 +243,9 @@ const ITEMS := {
 const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted", "haste": "faster recharge", "cost": "cheaper skills", "speed": "move speed", "crit": "critical chance"}
 
 ## [station, result, count, {ingredients}, coin fee]
+## Cauldron consumable fees are the bench fee: a named recurring Chime sink
+## for restocking, set so brewing to sell never profits (tests.gd asserts it)
+## while brewing stays cheaper than buying outright.
 const RECIPES := [
 	["forge", "w_lebellia_staff", 1, {"w_staff1": 1, "lapis_drumskin": 3, "mist": 3}, 350],
 	["forge", "w_lebellia_sword", 1, {"w_sword1": 1, "amber_reedglass": 3, "spark": 3}, 350],
@@ -297,27 +300,27 @@ const RECIPES := [
 	["forge","chimecross_bellflower_cap",1,{"pealpetal": 2,"feather": 1},8],
 	["forge","chimecross_petalshawl",1,{"pealpetal": 2,"bark": 1},10],
 	["forge","chimecross_rootstep_shoes",1,{"bark": 2,"pith": 1},8],
-	["cauldron", "budbell_tea", 1, {"pealpetal": 2}, 3],
+	["cauldron", "budbell_tea", 1, {"pealpetal": 2}, 10],
 	["forge", "millfelt_wrap", 1, {"sifted_down": 1}, 3],
 	["forge", "rainwick_wrap", 1, {"wickthread": 3, "bark": 1}, 28],
 	["forge", "whisper_bell", 1, {"echo_knot": 3, "mist": 2}, 55],
-	["cauldron", "kilnwake", 1, {"kiln_pepper": 2, "pith": 1}, 12],
+	["cauldron", "kilnwake", 1, {"kiln_pepper": 2, "pith": 1}, 16],
 	["forge", "starweft_treads", 1, {"star_silk": 3, "feather": 3, "shard": 2}, 320],
 	["forge", "hushbloom_mantle", 1, {"hush_pollen": 3, "mist": 3, "shard": 3}, 460],
-	["cauldron", "lantern_broth", 1, {"lantern_amber": 2, "mist": 1}, 9],
+	["cauldron", "lantern_broth", 1, {"lantern_amber": 2, "mist": 1}, 16],
 	["forge", "rimeglass_loop", 1, {"rime_quill": 3, "shard": 2}, 145],
 	["forge", "gale_thread", 1, {"kite_membrane": 3, "feather": 2}, 90],
-	["cauldron", "potion_red", 2, {"pith": 2}, 0],
-	["cauldron", "potion_blue", 2, {"mist": 2}, 0],
-	["cauldron", "tonic", 1, {"spark": 2, "feather": 1}, 10],
-	["cauldron", "stew", 1, {"pith": 1, "bark": 1, "feather": 1}, 5],
+	["cauldron", "potion_red", 2, {"pith": 2}, 14],
+	["cauldron", "potion_blue", 2, {"mist": 2}, 14],
+	["cauldron", "tonic", 1, {"spark": 2, "feather": 1}, 18],
+	["cauldron", "stew", 1, {"pith": 1, "bark": 1, "feather": 1}, 14],
 	["cauldron", "ember_resin", 2, {"pith": 2, "feather": 1}, 4],
 	["cauldron", "mire_salts", 2, {"mist": 2, "bark": 1}, 3],
 	["cauldron", "stormglass", 2, {"spark": 2, "shard": 1}, 8],
-	["cauldron", "ember_salve", 2, {"ember_resin": 2, "pith": 2}, 6],
-	["cauldron", "windwake_draught", 2, {"mire_salts": 2, "feather": 2}, 6],
-	["cauldron", "rootguard_decoction", 1, {"mire_salts": 1, "bark": 3}, 10],
-	["cauldron", "stormsong_reserve", 1, {"stormglass": 1, "spark": 2, "feather": 1}, 12],
+	["cauldron", "ember_salve", 2, {"ember_resin": 2, "pith": 2}, 16],
+	["cauldron", "windwake_draught", 2, {"mire_salts": 2, "feather": 2}, 16],
+	["cauldron", "rootguard_decoction", 1, {"mire_salts": 1, "bark": 3}, 18],
+	["cauldron", "stormsong_reserve", 1, {"stormglass": 1, "spark": 2, "feather": 1}, 24],
 	["forge", "w_emberreed", 1, {"w_staff0": 1, "ember_resin": 2, "pith": 3}, 100],
 	["forge", "a_marshguard", 1, {"a_medium0": 1, "mire_salts": 2, "bark": 3}, 100],
 	["forge", "charm_stormglass", 1, {"charm_0": 1, "stormglass": 2, "spark": 3}, 120],
