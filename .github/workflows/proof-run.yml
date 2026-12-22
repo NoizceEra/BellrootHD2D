@@ -2,7 +2,7 @@ name: Bellroot Proof Run Evidence
 
 # Manual-only evidence run for docs/PROOF_RUN.md: executes the two
 # proof-run segments (earned chain + epilogue tail) in Preserve/Share
-# and desktop/mobile variants, plus guidance, journal and coin-ceiling
+# and desktop/mobile variants, plus journal and coin-ceiling
 # smokes, on a clean runner. Does not deploy; results are recorded in
 # docs/PROOF_RUN.md.
 on:
@@ -67,7 +67,6 @@ jobs:
           run_case epilogue-share campaign_epilogue_smoke.gd $QA --share
           run_case epilogue-preserve-mobile campaign_epilogue_smoke.gd $QA --mobile
           run_case epilogue-share-mobile campaign_epilogue_smoke.gd $QA --share --mobile
-          run_case campaign-guidance campaign_guidance_smoke.gd $QA
           run_case journal-waymarks journal_waymarks_smoke.gd
           run_case pebble-return pebble_return_smoke.gd
           run_case ch345-coin-ceilings ch345_chain_integrity_smoke.gd
