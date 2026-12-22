@@ -1,4 +1,13 @@
 extends RefCounted
+## Batch 26 (2026-12-22) extends PLAN3 to the bark remainder
+## + rootways (queued by b25 #717): starweft_orrery wind-vane
+## bench + camp log stand, shellsong_cistern tablet shelf +
+## moonreed loom, inknewt_nest quiet nook + travel cushion on
+## the north flanks; bramble/sky/fen rootways gain south-corner
+## pairs (petal planters + root candle, spoolfin perch +
+## coppercoil pack, journey ribbon rack + highwater post)
+## clear of root exits/entry. PLAN3 12 rooms, 24 props,
+## no new bytes; props join into room surface, no draw rise.
 ## Batch 25 (2026-12-21) opens the PLAN3 third pass on the
 ## six thinnest rooms (bark caverns, 4 GLBs each): seedroot
 ## waystone perch shelf + root candle stand, starweft crypt
@@ -914,6 +923,30 @@ const PLAN3 := {
 	"starpip_nest": [
 		["hinterland_interiors_b2", "starweft_star_chart_desk", -2.95, -3.85, 0.0, 0.65, Vector3(1.25, 1, 0.95)],
 		["hinterland_interiors_b2", "aether_spoolfin_perch", 2.95, -3.85, 0.0, 0.6, Vector3(1.0, 1, 0.8)],
+	],
+	"starweft_orrery": [
+		["hinterland_interiors_b2", "aether_wind_vane_bench", -2.95, -3.85, 0.0, 0.6, Vector3(1.2, 1, 0.9)],
+		["hinterland_interiors_b2", "nimbus_camp_log_stand", 2.95, -3.85, 0.0, 0.6, Vector3(1.2, 1, 0.9)],
+	],
+	"shellsong_cistern": [
+		["hinterland_interiors", "shellsong_tablet_shelf", -2.95, -3.85, 0.0, 0.55, Vector3(1.2, 1, 1.0)],
+		["hinterland_interiors", "moonreed_loom_frame", 2.95, -3.85, 0.0, 0.55, Vector3(1.45, 1, 0.75)],
+	],
+	"inknewt_nest": [
+		["chorling_habitats", "hushcap_quiet_nook", -2.95, -3.85, 0.0, 0.55, Vector3(1.1, 1, 1.25)],
+		["chorling_habitats", "chorling_travel_cushion", 2.95, -3.85, 0.0, 0.6, Vector3(1.25, 1, 1.0)],
+	],
+	"bramble_rootway": [
+		["hinterland_interiors", "clover_petal_planters", -5.2, 3.85, 0.0, 0.55, Vector3(1.4, 1, 0.75)],
+		["hinterland_interiors_b3", "oldroot_root_candle_stand", 5.2, 3.85, 0.0, 0.55, Vector3(1.05, 1, 0.8)],
+	],
+	"sky_rootway": [
+		["hinterland_interiors_b2", "aether_spoolfin_perch", -5.2, 3.85, 0.0, 0.55, Vector3(1.0, 1, 0.75)],
+		["hinterland_interiors_b2", "nimbus_coppercoil_pack", 5.2, 3.85, 0.0, 0.55, Vector3(1.1, 1, 0.75)],
+	],
+	"fen_rootway": [
+		["hinterland_interiors_b3", "tideglass_journey_ribbon_rack", -5.2, 3.85, 0.0, 0.55, Vector3(1.2, 1, 0.75)],
+		["hinterland_interiors_b3", "moonreed_highwater_mark_post", 5.2, 3.85, 0.0, 0.55, Vector3(1.2, 1, 0.75)],
 	],
 }
 

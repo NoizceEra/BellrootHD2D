@@ -4917,3 +4917,29 @@ claimed). Next QA: capital_expansion smoke repair
 read-only x6 first-talk testimony flag since #374;
 geometry archive/embassy x2 joined away since #615,
 stamp piece_count meta), then Lite draws vs 200.
+
+## Placement claim 2026-12-22 (ember/placement-thin-rooms-b26-20261222)
+Thin-room batch 26, interiors alternate (queued by b25 #717):
+PLAN3 extends to bark remainder + rootways — starweft_orrery/
+shellsong_cistern/inknewt_nest north flanks, bramble/sky/fen
+rootways south corners, +2 second-instance area props each
+(12, no new bytes) in thin_room_interior_props.gd (PLAN3
+6->12 rooms, 12->24 props). Props join into the room surface
+(#654), no net draw rise; entry/rest/inspect/chest/gather
+spots, root exits, cache, foes, trader and camera line clear
+(audit cross-checked). Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd,
+tools/thin_rooms_b26_shot.gd, coordination. Assets b15 /
+story / QA / MP untouched. 2.5D unchanged.
+Thin-room batch 26 landed (Ember placement 2026-12-22):
+PLAN3 bark remainder + rootways +12 second-instance area
+props (no new bytes), PLAN3 12 rooms/24 props, Inside 83/83.
+Orrery wind-vane bench + camp log, cistern tablet shelf +
+moonreed loom, inknewt quiet nook + travel cushion (north
+flanks); rootway south corners petal planters/root candle,
+spoolfin perch/coppercoil pack, journey ribbon/highwater
+post. Props join into room surface, no net draw rise,
+spots/exits/cache/foes/trader/camera clear. Smoke thin_room
+9739/0, selftest 0 failures. Next placement: perf alternate
+(hinterland district range-62 join, fen 72/cloudgrove 36,
+streamed-gated) or PLAN3 next tier.
