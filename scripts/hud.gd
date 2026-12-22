@@ -64,6 +64,9 @@ var loot_rule_box: VBoxContainer
 var loot_rule_label: Label
 var loot_rule_btns: Array = []
 var loot_next_btn: Button
+var roster_banner_label: Label
+var banner_btn_row: HBoxContainer
+var banner_clear_btn: Button
 var quest_title: Label
 var quest_text: Label
 var zone_label: Label
@@ -645,6 +648,12 @@ func _build_frames() -> void:
 	rv.add_theme_constant_override("separation", 1)
 	roster_panel.add_child(rv)
 	_label(rv, "Party", 12, GOLD)
+	# Wave 92: the leader's pinned banner goal stays readable here;
+	# it syncs silently to joiners and used to scroll away in chat.
+	roster_banner_label = _label(rv, "", 12, CREAM)
+	roster_banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	roster_banner_label.custom_minimum_size = Vector2(206, 0)
+	roster_banner_label.visible = false
 	# Wave 73: rows are buttons — click/tap a member for the same
 	# menu as clicking their frog (whisper, inspect, follow...).
 	for i in 7:
@@ -704,6 +713,31 @@ func _build_frames() -> void:
 	loot_rule_box.add_child(loot_next_btn)
 	loot_rule_box.visible = false
 	rv.add_child(loot_rule_box)
+	# Wave 92: pinning/clearing the banner was leader slash-only
+	# (/banner goal, /banner clear). Set opens chat prefilled so the
+	# leader just types the goal; Clear takes it down in one tap.
+	banner_btn_row = HBoxContainer.new()
+	banner_btn_row.add_theme_constant_override("separation", 2)
+	var banner_set_btn := Button.new()
+	banner_set_btn.text = "Set Banner"
+	banner_set_btn.tooltip_text = "Pin the party goal under the party list (same as /banner goal)"
+	banner_set_btn.focus_mode = Control.FOCUS_NONE
+	banner_set_btn.custom_minimum_size = Vector2(0, 34)
+	banner_set_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	banner_set_btn.add_theme_font_size_override("font_size", 12)
+	banner_set_btn.pressed.connect(_on_banner_set_pressed)
+	banner_btn_row.add_child(banner_set_btn)
+	banner_clear_btn = Button.new()
+	banner_clear_btn.text = "Clear Banner"
+	banner_clear_btn.tooltip_text = "Take the pinned party goal down (same as /banner clear)"
+	banner_clear_btn.focus_mode = Control.FOCUS_NONE
+	banner_clear_btn.custom_minimum_size = Vector2(0, 34)
+	banner_clear_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	banner_clear_btn.add_theme_font_size_override("font_size", 12)
+	banner_clear_btn.pressed.connect(_on_banner_clear_pressed)
+	banner_btn_row.add_child(banner_clear_btn)
+	banner_btn_row.visible = false
+	rv.add_child(banner_btn_row)
 	# Wave 85: leaving was slash-only (/leave), so a touch player
 	# could not leave a party without typing. The button rides the
 	# roster panel, so it shows exactly while the party list does.
@@ -747,6 +781,19 @@ func _on_loot_rule_pressed(choice: String) -> void:
 	var presence: Variant = game.get("shared_presence")
 	if is_instance_valid(presence) and presence.has_method("set_loot_rule"):
 		presence.set_loot_rule(choice)
+
+## Wave 92: Set Banner opens chat prefilled "/banner <current>" so
+## the leader types the goal and sends; Clear Banner takes the
+## exact /banner clear slash path. Server re-checks leadership.
+func _on_banner_set_pressed() -> void:
+	var presence: Variant = game.get("shared_presence")
+	if is_instance_valid(presence) and presence.has_method("open_banner_entry"):
+		presence.open_banner_entry()
+
+func _on_banner_clear_pressed() -> void:
+	var presence: Variant = game.get("shared_presence")
+	if is_instance_valid(presence) and presence.has_method("clear_banner"):
+		presence.clear_banner()
 
 ## Wave 85: Leave Party tap sends the same packet as /leave; the
 ## server's party_left notice confirms and the roster panel hides.
@@ -1131,7 +1178,7 @@ func _build_overlays() -> void:
 	var help_row := HBoxContainer.new()
 	help_row.add_theme_constant_override("separation", 28)
 	help_panel.add_child(help_row)
-	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, duel, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who (or the Who button in chat), /emotes (or the Emote button beside Chat), /away note, /back (or the Away button beside Chat) — type /help in chat for every command\nParty    Leave Party button under the party list (or /leave); leader clicks a member to Kick or Make Leader or Mark them with a bell/leaf/star tag (or /kick Name, /promote Name, /mark Name bell); leader taps Ready Check under the party list (or /readycheck; tap Ready / Not Ready when asked), leader sets Loot sharing Free / Round / Need-Greed under the party list (or /loot round; Next Pick passes a round-robin pick), /ping help (or the Ping button beside Chat)\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, duel, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who (or the Who button in chat), /emotes (or the Emote button beside Chat), /away note, /back (or the Away button beside Chat) — type /help in chat for every command\nParty    Leave Party button under the party list (or /leave); leader clicks a member to Kick or Make Leader or Mark them with a bell/leaf/star tag (or /kick Name, /promote Name, /mark Name bell); leader taps Ready Check under the party list (or /readycheck; tap Ready / Not Ready when asked), leader sets Loot sharing Free / Round / Need-Greed under the party list (or /loot round; Next Pick passes a round-robin pick), leader pins the party goal with Set Banner under the party list (or /banner goal; Clear Banner takes it down), /ping help (or the Ping button beside Chat)\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
 	help_pad.visible = false
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
@@ -2220,6 +2267,17 @@ func refresh(delta: float) -> void:
 		var peers: Dictionary = presence.get("peers") if presence.get("peers") is Dictionary else {}
 		rows = PartyRoster.rows(presence.get("party_members"), str(presence.get("peer_id")), str(presence.get("party_leader_id")), peers.keys())
 	roster_panel.visible = not rows.is_empty()
+	# Wave 92: banner label for every member (silent sync included);
+	# Set/Clear buttons leader-only on a party_banner_v1 server.
+	var banner_text := ""
+	if roster_panel.visible and is_instance_valid(presence):
+		banner_text = PartyRoster.banner_line(str(presence.get("party_banner")), str(presence.get("party_banner_by")))
+	roster_banner_label.text = banner_text
+	roster_banner_label.visible = banner_text != ""
+	var banner_leader: bool = roster_panel.visible and is_instance_valid(presence) and str(presence.get("peer_id")) != "" and str(presence.get("peer_id")) == str(presence.get("party_leader_id")) and bool(presence.get("banner_enabled"))
+	banner_btn_row.visible = banner_leader
+	if banner_leader:
+		banner_clear_btn.disabled = banner_text == ""
 	# Wave 86: only the leader can start a ready check, and only
 	# when the server speaks ready_check_v1.
 	ready_check_btn.visible = roster_panel.visible and is_instance_valid(presence) and str(presence.get("peer_id")) != "" and str(presence.get("peer_id")) == str(presence.get("party_leader_id")) and bool(presence.get("ready_check_enabled"))
