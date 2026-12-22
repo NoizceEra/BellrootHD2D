@@ -3746,6 +3746,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_map()
 		elif k == KEY_H:
 			hud.toggle_help()
+		elif k == KEY_Z and event.alt_pressed and not chat_typing():
+			hud.toggle_hud()
 		elif (k == KEY_X or k == KEY_NUMLOCK) and not input_locked() and not chat_typing():
 			player.toggle_auto_run()
 		elif started and (k == KEY_EQUAL or k == KEY_KP_ADD):

@@ -48,6 +48,7 @@ var bellstrike := FontVariation.new()
 var game: Node
 var root := Control.new()
 var hud_root := Control.new()
+var hud_hidden := false
 var portrait: TextureRect
 var me_name: Label
 var hp_bar: Dictionary
@@ -894,7 +895,7 @@ func _build_overlays() -> void:
 	var help_row := HBoxContainer.new()
 	help_row.add_theme_constant_override("separation", 28)
 	help_panel.add_child(help_row)
-	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who, /emotes, /away note, /back — type /help in chat for every command\nParty    /leave, /readycheck, /ready, /ping help\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who, /emotes, /away note, /back — type /help in chat for every command\nParty    /leave, /readycheck, /ready, /ping help\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
 	help_pad.visible = false
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
@@ -1669,7 +1670,7 @@ func close_menus() -> void:
 	skill_panel.visible = false
 	windows.close()
 	set_paused(false)
-	hud_root.visible = true
+	hud_root.visible = not hud_hidden
 
 ## First-steps hint: controls are otherwise only inside the H help panel a
 ## new player must already know to open. Shown in the prompt panel only when
@@ -1809,6 +1810,23 @@ func toggle_help() -> void:
 	help_panel.visible = not help_panel.visible
 	_show_map(false)
 
+## Screenshot mode (wave 76): Alt+Z hides every gameplay surface so the
+## world can be looked at / captured clean. hud_root carries frames,
+## minimap, hotbar, windows and dialog; help is reparented to root and
+## touch is re-asserted in refresh(), so both are gated explicitly.
+## The chat dock is its own CanvasLayer (world_chat_ui, layer 20), so
+## it is flipped through shared presence. Session-only, no save change;
+## window/dialog state persists invisibly and Esc still closes it.
+func toggle_hud() -> void:
+	hud_hidden = not hud_hidden
+	hud_root.visible = not hud_hidden
+	if hud_hidden:
+		help_panel.visible = false
+		touch.visible = false
+	var presence: Node = game.shared_presence
+	if is_instance_valid(presence) and is_instance_valid(presence.chat_ui):
+		presence.chat_ui.visible = not hud_hidden
+
 func _sync_sound_label() -> void:
 	if title_sound_button != null:
 		title_sound_button.text = "Sound: Off" if float(game.options.volume) <= 0.0 else "Sound: On"
@@ -1910,7 +1928,7 @@ func refresh(delta: float) -> void:
 	# both while inactive (zero visual change, HUD is the Lite
 	# draw-budget term).
 	vignette.visible = vignette_strength > 0.001
-	touch.visible = touch.active and game.started and not (blocking() or windows.visible or bigmap.visible or help_panel.visible)
+	touch.visible = touch.active and game.started and not hud_hidden and not (blocking() or windows.visible or bigmap.visible or help_panel.visible)
 	if not game.started:
 		return
 	dimmer.visible = windows.visible or skill_panel.visible or bigmap.visible or help_panel.visible
