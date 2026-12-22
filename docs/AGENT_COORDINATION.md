@@ -5175,3 +5175,24 @@ known-red, QA/cloudgrove-walkable owns. Heritage smoke
 placement: interiors alternate PLAN3 next tier, or
 shader-material kit-prop join (1514 meshes, touches
 static_batch/region_stream — coordinate with QA).
+## Assets claim 2026-12-22 (ember/foundry-interiors-b17-20261222)
+Foundry b17: bramble_cabin (Bramblebrook Keeper's Cabin,
+Alder woodland keeper, 8 PLAN GLBs) + clover_pavilion
+(Cloverbell Seed Pavilion, Pippa seed gardener, 8 PLAN
+GLBs), first two of the hinterland six 8-tier queue
+queued by b16 #724 (audit: each of the six holds 2+2
+bespoke + thin PLAN 2 + PLAN2 2 = 8; willowmere six is
+Hermes lane per AGENTS.md, untouched). 12 NEW lean
+props, 6 keeper-trade props each, area-specific (fallen
+branches/wickthread/promise vs thirteenth season/seed
+vault/shade frame). Files: tools/build_bramble_clover_
+interiors_b17.py, art/models/bramble_clover_interiors_
+b17/ (12 GLBs+MANIFEST), scripts/bramble_clover_b17_
+interior_props.gd, one hook line in scripts/interiors.gd
+after b16 hook, tools/bramble_clover_b17_placement_
+smoke.gd, tools/bramble_clover_b17_rooms_shot.gd, docs/
+BRAMBLE_CLOVER_INTERIORS_B17_KIT.md, ledger (automated
+counts only), coordination. Story wave73 PR #729 /
+placement / QA / MP untouched. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing, streamed
+with room, no new lights.
