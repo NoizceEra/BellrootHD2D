@@ -4732,3 +4732,33 @@ world_social_target_id.test.js (3 tests). Server 527 pass / 0 fail /
 0 SCRIPT ERROR. Multi ~81% merged-not-live (no deploy; Render Dec 18
 build, schemas 012-015 + two-browser still owed). Next: two-browser
 post-deploy; friend_request/meet target_id exactness audit.
+## Story claim 2026-12-21 (ember/story-wave72-opensky50-hinterland25-20261221)
+Wave 72: open-sky fiftieth asks (+2 plains / +1
+windgrass offsets, 441->450, none repeats forty-ninth
+door, targets once) + hinterland twenty-fifth asks
+(216->225, chain-gated on each giver's twenty-fourth
+from wave 70), journal/chain 1444->1462.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave72 smoke, quality ledger floor.
+Assets/QA/MP/placement untouched; no other story claim
+open. 2.5D unchanged, canon only, no mystery answered.
+Story wave 72 result: open-sky fiftieth 441->450
+(+2 plains / +1 windgrass, none repeats forty-ninth
+door, targets once) + hinterland twenty-fifth
+(216->225, third visits to seventeenth-ask doors,
+chain-gated on each giver's twenty-fourth from wave
+70), journal/chain 1444->1462.
+Coin ceiling consciously raised in-PR: errand issuance
++8,118 (open-sky 586-594 = 5,310; hinterland
+308-316 = 2,808) -> 415,694 incl. start. Smoke floor
+ratcheted to 688 (actual). Smokes wave72 1869/0,
+chain 66267/0 errands=1462 residents=97, journal
+16144/0, regressions wave27/33-71 all 0, selftest
+701 PASS failures 0, 0 SCRIPT ERROR.
+Next story slice: wave 73 open-sky fifty-first
+(+3 plains / +2 windgrass, 450->459) + core/keepers
+twenty-fifth (Items quests 302->310, chain-gated on
+each giver's twenty-fourth from wave 71),
+journal/chain 1462->1479.
