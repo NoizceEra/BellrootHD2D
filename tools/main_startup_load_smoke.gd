@@ -59,8 +59,8 @@ const PHASE2_EAGER := [
 	"res://scripts/lebellia_ring.gd",
 	"res://art/vfx/weather/god-rays/god-rays.png",
 ]
-const MAX_CLOSURE := 385
-const MAX_CLOSURE_GD := 345
+const MAX_CLOSURE := 370 # actual 362 (2026-12-22 lazy room-kit load)
+const MAX_CLOSURE_GD := 331 # actual 323
 const MAX_CLOSURE_GLB := 24
 const MAX_CLOSURE_PNG := 3
 const MAX_CLOSURE_TTF := 5

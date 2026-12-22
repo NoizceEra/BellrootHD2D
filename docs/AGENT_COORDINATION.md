@@ -6702,3 +6702,23 @@ at source. Files: tools/run_smokes.py,
 tools/smoke_matrix_audit.py, tools/qa_batches/,
 unit tests, coordination. Wave83 #787 untouched.
 2.5D unchanged (QA tooling only).
+QA result: orphan burn-down batch 1 landed. tools/qa_batches/
+core_qa.txt (25 core QA/perf orphans, exit-contract first) +
+run_smokes --batch + smoke_matrix_audit batch ratchet
+(BATCH_MIN=25, counted separately from CI; COVERED_MIN
+58->60 actual). Batch found 4 real reds, fixed at source:
+(1) main_startup_load closure 408/369 over ceiling -- 47
+room-kit hooks in interiors.gd preload()->load() lazy
+(closure 362/323, ceilings tightened 385->370/345->331;
+22 placement hook asserts updated, collider labels now
+print want/got in 42 placement smokes); (2) qa_lite
+desktop branch stale vs Dec22 54/36 clamp (updated,
+range histogram printed; desktop 25/0, lite 26/0);
+(3) hero census 85->84 tracked; (4) layers smoke skips
+9 export-excluded crest alias .imports (untracked local
+sidecars false-failed warm worktrees). Batch 25/25 pass
+after fixes (first run 14/16, expanded 23/25), placement
+b22 432/0 + b25 456/0 after warm import, unit 8+8,
+selftest 0 failures/0 SCRIPT ERROR. Orphans 656, batch-
+covered 25, unbatched 631. Next QA: batch 2 family
+(wave/story or placement smokes) / PR-audit automation.

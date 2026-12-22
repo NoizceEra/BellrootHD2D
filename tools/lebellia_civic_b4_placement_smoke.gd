@@ -141,7 +141,7 @@ func _check_build(room: String) -> void:
 	check(world.get_child_count() == Props.PLAN[room].size(),
 		"%s builds exactly its props" % room)
 	check(world.colliders.size() == want_colliders,
-		"%s collider count %d" % [room, want_colliders])
+		"%s collider count want %d got %d" % [room, want_colliders, world.colliders.size()])
 	world.queue_free()
 
 func _overlaps(at: Vector2, half: Vector2, other: Vector2, other_half: Vector2) -> bool:

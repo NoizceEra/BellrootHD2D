@@ -1,0 +1,31 @@
+# Core QA/perf orphan batch 1 (2026-12-22, #780 burn-down).
+# Lane/nightly batch, NOT CI: workflow token lacks workflow
+# scope. Run: python3 tools/run_smokes.py --batch tools/qa_batches/core_qa.txt
+# Exit-contract first (retro checklist 57), then startup/draw/
+# cull/lite/stream/save/budget guards. smoke_matrix_audit.py
+# ratchets this count (BATCH_MIN) and rejects CI-covered dupes.
+smoke_exit_contract_smoke
+main_startup_load_smoke
+draw_call_cull_smoke
+opt_visibility_cull_smoke
+cloudgrove_batch_cull_smoke
+label3d_range_cull_smoke
+shadow_range_cull_smoke
+sprite_range_cull_smoke
+qa_lite_environment_smoke
+lebellia_lite_atlas_smoke
+pseries_stream_budget_smoke
+save_corrupt_fallback_smoke
+save_continue_recovery_depth_smoke
+web_stable_save_smoke
+capital_pixel_texture_budget_smoke
+combat_vfx_texture_budget_smoke
+creature_sheet_texture_budget_smoke
+enemy_texture_budget_smoke
+hero_texture_budget_smoke
+layers_texture_budget_smoke
+painted_plate_texture_budget_smoke
+species_underroot_texture_budget_smoke
+weather_texture_budget_smoke
+arrival_lazy_load_smoke
+post_m35_performance_smoke
