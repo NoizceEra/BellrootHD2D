@@ -15,35 +15,39 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-22)
-- Main through #737 e1fcf03c as of 2026-12-22 02:46 MST retro
-  (audit window #724-#737 since retro #727; #737 landed
-  mid-retro)
+- Main through #753 e4502cca as of 2026-12-22 04:46 MST retro
+  (audit window #738-#753 since retro #739; open #748/#750)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
-  Placement 100%, interiors 83/83, thin PLAN3 12/24 (#723;
-  PLAN/PLAN2 complete), colour 0, smoke files 698 (floor
-  693->698=actual, lanes self-ratcheted every PR, no lag),
-  kit 1229 GLBs avg maxima 38125B/752 tris, total GLBs 1839
-  (b16 #724, b17 #732, b18 #737). Journal 1489 (story
-  wave74 #735). Selftest 704/0 (#729/#732/#735/#737).
-  Perf: hinterland district join fen 72->15 meshes (#731);
-  east-island seam known-red CLEARED #734 (seam cells never
-  carve, general lock); capital_expansion CLEARED #725.
-  No known-red at HEAD except MP live gap. Board (QA
-  denominator #580, canonical): Overall ~91/120 (mean of
-  5 rows excl. Multi), Assets ~102, Placed 100, Story ~72
-  provisional (recount still owed; journal 1489), Inside
-  100, Perf/QA 80 held (reds cleared, no denominator
-  delta claimed). Multi ~82% est merged-not-live basis
-  #733 (blocked-peer payout gate; Render Dec 18/schemas
-  012-015 + two-browser owed = known-red, MP owns).
-  Lane boards quoting Overall 94/Assets 113/Story 86/Perf
-  89/Multi 92 are UNBASED — do not quote; this snapshot is
-  canonical. Open claims: none (20 stale drafts <=#44 are
-  not claims); next queued: story wave75, assets
-  shellsong/tideglass, QA Lite draws vs 200/capital_compact,
-  MP whisper home-phase (design call) or live-verify.
+  Placement 100%, interiors 83/83, thin PLAN3 24/24 rooms
+  48 props complete (#744 b27, #751 b28; PLAN/PLAN2 complete),
+  colour 0, smoke files 704 (floor 698->704=actual, but wave
+  PRs #738/#741/#745/#747 added smokes without ledger bump;
+  Ember catch-up #743/#749/#752 -- checklist 42). Kit 1253
+  GLBs avg maxima 37749B/745 tris, total GLBs 1863
+  (b19 #743, b20 #752). Journal 1489 held (wave75 #748 open
+  CONFLICTING, needs rebase + floor 704->705 on merge).
+  Selftest 719/0 (#751/#752/#753). Server 543/0/2skip (#753).
+  Perf: Lite draws cut, ceilings tightened never raised
+  (#749 orchard 249/roots 238/fogwood 227/village 213, still
+  over 200 budget gaps 49/38/27/13); capital_compact matrix
+  513/0 x3 profiles (#742). Known-reds at HEAD: desktop
+  orchard draws 366 vs 352 ceiling (pre-existing drift #749,
+  QA owns, never raise) + MP live gap. Board (QA denominator
+  #580, canonical): Overall ~91/120 (mean of 5 rows excl.
+  Multi), Assets ~102, Placed 100, Story ~72 provisional
+  (recount still owed; journal 1489), Inside 100, Perf/QA 80
+  held (no denominator delta claimed). Multi ~82% est
+  merged-not-live basis #753 (presence/oracle chain
+  #740/#746/#753; Render Dec 18/schemas 012-015 + two-browser
+  owed = known-red, MP owns). Lane boards quoting Overall
+  94/Assets 113/Story 86/Perf 89/Multi 92 are UNBASED -- do
+  not quote; this snapshot is canonical. Open claims: #748
+  story wave75 CONFLICTING, #750 wave71 map pin (20 stale
+  drafts <=#44 are not claims); next queued: story recount,
+  QA desktop orchard ceiling + Lite vs 200, MP chat_mute/
+  chat_report ack oracle (HIGH, #753) or live-verify.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -5610,6 +5614,126 @@ posthouse + lodges five at 10, bellkeeper 11. Next
 placement: perf alternate (bark_room_ecology join
 28->10/room or lebellia_civic_interiors join, audit
 2026-12-22), then PLAN3 observatory/posthouse/lodges.
+## Assets claim 2026-12-22 (ember/foundry-interiors-b20-20261222)
+Foundry b20: perch (The Perch Inn, Cirro innkeeper) +
+zephyr (Zephyr Observatory, Aster sky cartographer),
+Cloudgrove owl rooms with no b10-b19 6-prop kit yet
+(willowmere six is Hermes lane, untouched; story
+wave75 in flight, story files untouched). 12 NEW lean
+props, 6 keeper-trade props each, area-specific
+(floorboard bed roll/chorling eaves lamp/wing-drying
+rail vs blank-year lamp/drift pin board/unrecorded-
+wind jars), distinct from b1/b5/b6 + thin PLAN/PLAN2
++ code furniture. Inner-flank pattern only, leaving
+wall/north/south gaps free for placement lane. Files:
+tools/build_perch_zephyr_interiors_b20.py,
+art/models/perch_zephyr_interiors_b20/ (12 GLBs+
+MANIFEST), scripts/perch_zephyr_b20_interior_props.gd,
+one hook line in scripts/interiors.gd after b19 hook,
+tools/perch_zephyr_b20_placement_smoke.gd,
+tools/perch_zephyr_b20_rooms_shot.gd,
+docs/PERCH_ZEPHYR_INTERIORS_B20_KIT.md, ledger
+(automated counts), coordination. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing,
+streamed with room, no new lights.
+Assets b20 result: 12 props built+placed, 6 each in
+perch (floorboard bed roll stand pillow each,
+chorling eaves lamp shelf blank bill tags, guest
+feather register stand, wind-dried pantry shelf,
+wayfinder map tube stand, wing-drying towel rail;
+inner columns x -2.7 z -1.6/0.1/1.9, x 2.7
+z -1.75/0.25, SE pocket 3.7,2.3) and zephyr
+(blank-year lamp stand, drift route pin board,
+unrecorded-wind jar shelf blank tags, star sighting
+log stand, lens cloth drying rack, drift compass
+calibration bench; inner x -2.7 z -1.6/0.1,
+-2.4,1.35, east 2.7,0.1, north pocket 1.9,-2.0,
+SE pocket 2.1,1.55). Inner-flank only; wall/north/
+south gaps left free for placement lane. Avg
+18.3KB/346 tris. Placement smoke 558/0, selftest
+719 PASS/0 failures/0 SCRIPT ERROR. Ledger kit
+1241->1253, total 1851->1863, smoke 703->704, avg
+maxima 37937->37749B/749->745 tris. Next: audit
+next thinnest tier beyond willowmere six (Hermes
+lane) / population audit.
+## MP claim 2026-12-22 (ember/multiplayer-whisper-presence-20261222)
+ShowPresence whisper oracle (queued by #746): hidden peers are
+omitted from /who, inspect, LFG and every invite surface, but a
+whisper to a showPresence=false target still delivers + echoes
+with target_name, confirming they are online to anyone holding
+their peer id; a hidden sender likewise discloses themselves and
+then cannot be replied to. Fix mirrors duel/trade/party/meet:
+either direction hidden refuses generically whisper_unavailable
+before cooldown/dedupe, same-party exception (roster/party chat
+already share presence), mail stays the async route. Files:
+multiplayer/server/world_social.js, test/world_whisper.test.js
+(+ away test if it pins delivery), coordination. Assets/story/
+placement/QA untouched. 2.5D unchanged.
+MP result: whisper presence oracle closed. Either direction
+showPresence=false (outside same party) refuses generically
+whisper_unavailable before cooldown/dedupe, indistinguishable
+from offline/home; no delivery, echo, away notice or report
+context. Same-party exempt (roster/party chat already share
+presence; party roster online:true regardless). Hidden sender
+protected from self-disclosure into an unreplyable line, mirroring
+duel/trade/party/meet/commission invites. Tests: world_whisper
++1 (hidden target/sender, cooldown+dedupe unspent, same-party
+lands, leaving party restores refusal), server suite 543 pass/
+0 fail/2 skip, selftest 719 PASS/0 failures/0 SCRIPT ERROR.
+Multi ~82% held merged-not-live (oracle fix, no % move; Render
+Dec 18 build, schemas 012-015 + two-browser still owed).
+Audit-ranked next MP (subagent, origin/main d12e23c6): HIGH
+chat_mute/chat_report target_id ack oracle relocates the same
+leak (ack vs invalid_target/invalid_report, stable HMAC peer
+ids, cooldown-free no-op) + social controller resolveTargetAccount
+gating mute/block/friend/guild-invite -- uniform ack design,
+moderation function preserved; MEDIUM hidden sender world/guild
+broadcast unwarned (suppress/warn like guild events vs document
+self-disclosure); LOW-MED emote target ignores hidden+mute/block.
+
+## Retro 2026-12-22 04:46 MST (ember/retro-20261222-0446)
+Audit #738-#753 since retro #739 (main e4502cca #753):
+13 lane merges, duplicates 0, closed-unmerged 0,
+direct-to-main 0, blocked/timeout 0, flakes 1 infra
+(#740 /tmp disk-full false reds, rerun clean). Smoke
+floor 698->704=actual; kit 1229->1253 avg maxima
+38125B/752->37749B/745, total 1839->1863. PLAN3
+complete 24/24. Journal 1489 held (#748 open
+conflicting). Server 538->543/0/2skip, selftest
+704->719/0. Board held Overall ~91 (102/100/72prov/
+100/80), Multi ~82 held basis #753 merged-not-live.
+Checklist:
+42. Prose checklist failed wave lane 4/4: #738/#741/
+    #745/#747 each added *_smoke.gd with no ledger
+    floor bump and no coordination entry (checklist
+    35/40 recurred; #750 open repeats both). Ember
+    catch-up (#743/#749/#752) hid the lag. QA queued:
+    automated PR audit flagging smoke-without-ledger/
+    coordination; until then retro counts wave misses
+    every window and snapshot names them.
+43. Profile-branching smokes run full matrix:
+    capital_compact 509/2 (#742) branched only on
+    Lite but compact skips more (vine 20/leaf 60 vs
+    39/117). Any Lite/compact branch asserts
+    profile-exact counts x all profiles same PR.
+44. /tmp disk-full = false red: #740 server 536/3
+    ERR_SQLITE_ERROR, /tmp 100% from another lane
+    worktree, workspace TMPDIR rerun 5/5. Check df
+    + workspace TMPDIR/HOME before suites; name
+    infra flakes, never fold into green or red.
+45. Audit-next chaining works: #740->#746->#753
+    presence/oracle queue, each result ranked next
+    (HIGH chat_mute/chat_report ack oracle). Keep
+    ranked queue in result entry (extends 39).
+46. Ceiling drift is known-red even when sibling
+    ceilings tighten: desktop orchard 366 vs 352
+    (#749, QA owns, never raise); Lite over 200
+    budget != ceiling breach (ceilings=actuals).
+    Ledger history entry owed when manual ceilings
+    change (#749 changed 8, no history entry).
+Next retro: Story recount (journal 1489, last
+provisional row; #748 rebase first); MP live-verify/
+schemas 012-015/two-browser owed; QA orchard ceiling.
 
 ## QA claim 2026-12-22 (ember/qa-orchard-desktop-draw-20261222)
 Desktop orchard draw drift (queued #749: orchard desktop
@@ -5621,3 +5745,28 @@ must hold. Files: scenery/static_batch/world_stream/main
 clamp as profile dictates, tools/draw_* smokes, ledger,
 coordination. Story w75 #748, wave71 #750, assets,
 placement, MP untouched. 2.5D unchanged.
+QA result: desktop draw ceilings CLEARED all four spots,
+never raised. Canonical paired --shot --no-warmup
+1280x720 at cd9c2c31 baseline: orchard 366/226093,
+roots 321/236963, fogwood 290/99694, village
+289/232173 vs ceilings 352/311/284/287. Root cause is
+feature cost, not cull regression: wave59 nearby enemy
+nameplates (+12 orchard, 6 foes x outline+fill) + wave64
+minimap north marker (+2). Cut at source: desktop gets
+the height-gated clamp shape Lite proved, looser caps
+(unjoined 54, low top<=2m 36, joined 54-spread, margin
+4) in main._lite_clamp + region_stream._apply_lite;
+join_spread stamped both profiles; authored sprite/label
+ranges clamp desktop 48+2, landmark labels stamp 48+2.
+After: orchard 336/152445, roots 292/168342, fogwood
+278/85716, village 257/224885 — ceilings tightened to
+actuals. Lite identical to #749 (249/238/227/213, prims
+exact). Orchard/fogwood A/B shots visually identical
+(prim drop is off-screen patches); nameplate outline and
+minimap marker kept. Lesson: --shot without
+BELLROOT_QA_SAVE_ROOT/--no-warmup measures under the
+warmup card (+7 draws orchard) — canonical numbers need
+warmup off. Perf/QA 80 held (ceilings cleared, no
+denominator delta). Next QA: Lite draws vs 200
+(grove-patch widen / canvas-HUD term); desktop clamp
+headroom if drift recurs (unjoined 54->50).

@@ -69,3 +69,30 @@ test("whisper shares the chat cooldown and dedupes per recipient",()=>{
  s.social.handle(s.a,s.alice,{type:"chat",channel:"whisper",target_id:"b",text:"see https://example.com"});
  assert.equal(s.errors(s.a).at(-1),"invalid_chat");
 });
+test("hidden presence refuses generically either direction; same party exempt",()=>{
+ const s=setup();
+ // Hidden target: indistinguishable from offline, nothing delivered
+ // or echoed, and neither cooldown nor dedupe is spent.
+ s.bob.showPresence=false;
+ s.social.handle(s.a,s.alice,{type:"chat",channel:"whisper",target_id:"b",text:"are you on?"});
+ assert.deepEqual(s.errors(s.a),["whisper_unavailable"]);
+ assert.equal(s.whispers(s.b).length,0,"hidden target received whisper");
+ assert.equal(s.whispers(s.a).length,0,"no echo confirming the target");
+ s.bob.showPresence=true;
+ s.social.handle(s.a,s.alice,{type:"chat",channel:"whisper",target_id:"b",text:"are you on?"});
+ assert.equal(s.whispers(s.b,"are you on?").length,1,"refusal spent no cooldown/dedupe");
+ // Hidden sender: no self-disclosure into an unreplyable line.
+ s.advance(2000);s.alice.showPresence=false;
+ s.social.handle(s.a,s.alice,{type:"chat",channel:"whisper",target_id:"b",text:"secret hello"});
+ assert.equal(s.errors(s.a).at(-1),"whisper_unavailable");
+ assert.equal(s.whispers(s.b,"secret hello").length,0,"hidden sender disclosed");
+ // Same party already shares presence via roster/party chat.
+ s.alice.partyId="p1";s.bob.partyId="p1";s.bob.showPresence=false;
+ s.social.handle(s.a,s.alice,{type:"chat",channel:"whisper",target_id:"b",text:"party line"});
+ assert.equal(s.whispers(s.b,"party line").length,1,"same-party whisper lands");
+ // Leaving the party restores the generic refusal.
+ s.advance(2000);s.bob.partyId=null;
+ s.social.handle(s.a,s.alice,{type:"chat",channel:"whisper",target_id:"b",text:"still there?"});
+ assert.equal(s.errors(s.a).at(-1),"whisper_unavailable");
+ assert.equal(s.whispers(s.b,"still there?").length,0);
+});
