@@ -41,10 +41,11 @@ func run()->void:
 	check(roots!=null,"root scene")
 	if roots!=null:
 		check(roots.find_children("*","CollisionObject3D",true,false).is_empty(),"cosmetic roots")
-		for i in 8:
-			var n:MeshInstance3D=roots.get_node_or_null("HighRoot_"+str(i))
-			check(n!=null and n.get_aabb().position.y>=5.0,"overhead clearance "+str(i))
-			check(roots.has_node("RootInlay_"+str(i)),"root inlay")
+		var n:MeshInstance3D=roots.get_node_or_null("HighRoots")
+		check(n!=null and n.get_aabb().position.y>=5.0,"joined overhead clearance")
+		check(roots.has_node("RootInlays") and roots.has_node("FacadeVines"),"joined inlays and vines")
+		check(int(roots.get_meta("high_root_count"))==8 and int(roots.get_meta("inlay_count"))==8,"eight roots and inlays")
+		check(roots.find_children("*","MeshInstance3D",true,false).size()==3,"living roots joined to 3 meshes")
 		check(int(roots.get_meta("vine_count"))==(39 if Lite.on() else 78),"vine count across all 39 facades")
 		check(int(roots.get_meta("leaf_instances"))==(117 if Lite.on() else 468),"batched leaf count")
 		check(roots.find_children("*","MultiMeshInstance3D",true,false).size()<=36,"spatial batch budget")

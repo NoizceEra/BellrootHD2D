@@ -4674,3 +4674,36 @@ Checklist:
 Next retro: Story recount (last provisional row, journal
 1444) or verify Lite prim diet + b14 landing; MP
 live-verify/schemas 012-015/two-browser still owed.
+## Placement claim 2026-12-21 (ember/placement-capital-roots-join-20261221)
+Perf alternate (queued by b24 #703; audit-ranked): join
+CapitalLivingRoots in place — 94 range-0/shadow-off meshes
+(78 FacadeVine tubes + 8 RootInlay + 8 HighRoot canopy,
+5128 prims) into 3 single-surface meshes by material in
+scripts/lebellia_landmarks.gd greenery(). Already range-0
+city-wide, so no culling loss, pure draw saving (-91
+desktop, ~-52 Lite); prims/positions/materials identical,
+leaf MultiMesh batches untouched, meta counts kept on root.
+Files: scripts/lebellia_landmarks.gd,
+tools/capital_expansion_smoke.gd,
+tools/heartroot_canopy_smoke.gd, new shot, coordination.
+Assets b14 / story w72 / QA Lite-prim / MP untouched;
+static_batch/scenery/world_stream/ledger untouched.
+2.5D unchanged.
+CapitalLivingRoots join landed (Ember placement 2026-12-21):
+94 range-0/shadow-off meshes (78 FacadeVine + 8 RootInlay +
+8 HighRoot canopy, 5128 prims) joined by material into 3
+single-surface meshes (FacadeVines/RootInlays/HighRoots) in
+lebellia_landmarks.greenery(); tube_mesh() split out, tube()
+kept for crownland/outskirts/ring/outer-recipe callers.
+Draws -91 desktop / ~-52 Lite whenever Lebellia streams, no
+culling loss (already range-0 city-wide), prims/positions/
+materials identical, leaf MultiMesh batches untouched, counts
+on root meta. Heartroot smoke 26/0; capital_expansion 503
+pass + 8 failures IDENTICAL on unmodified main (94 meshes,
+geometry archive/embassy + resident read-only x6 = pre-existing
+known-red, owner QA/capital), zero new; selftest 668 PASS /
+0 failures / 0 SCRIPT ERROR. Next placement: interiors
+alternate (PLAN3/population audit) or hinterland district
+range-62 join (fen 72/cloudgrove 36, streamed-gated);
+shader-material kit-prop join (1514 meshes) is the big one
+but touches static_batch/region_stream — coordinate with QA.
