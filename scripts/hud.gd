@@ -122,6 +122,25 @@ var turn_card: ColorRect
 var coin_label: Label
 var level_label: Label
 var quick_slots: Array = []
+var dock_chrome_back: Control
+var dock_chrome_front: Control
+var corner_chrome: Control
+var corner_buttons: Array = []
+var dock_separator: VSeparator
+
+## QA 2026-12-22: dock/corner chrome batch. Canvas primitives do
+## not batch in Compatibility (#760): 9 slot frames + 9 keycap
+## chips + 7 corner button frames were ~25 separate canvas runs
+## and village Lite sat at 199/200. One custom-drawn Control per
+## painter layer queues that flat/textured chrome as triangle
+## arrays (minimap pattern); nodes stay for input/focus/tooltip/
+## icons/text with their styleboxes emptied.
+class Chrome:
+	extends Control
+	var hud: Node
+	var kind := ""
+	func _draw() -> void:
+		hud._draw_chrome(self, kind)
 var points_label: Label
 var weather_title: Label
 var weather_tip: Label
@@ -769,7 +788,7 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	p.custom_minimum_size = Vector2(px, px)
 	p.size_flags_vertical = Control.SIZE_SHRINK_END
 	p.focus_mode = Control.FOCUS_ALL
-	p.add_theme_stylebox_override("panel", PixelUI.slot("ready"))
+	p.add_theme_stylebox_override("panel", StyleBoxEmpty.new()) # frame batched in dock chrome
 	var ring := Panel.new()
 	ring.name = "PixelRing"
 	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -792,14 +811,19 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	p.add_child(shade)
 	var chip := PanelContainer.new()
 	chip.name = "KeyCap"
-	chip.add_theme_stylebox_override("panel", PixelUI.keycap())
+	var chip_box := StyleBoxEmpty.new()
+	chip_box.set_content_margin_all(2.0) # PixelUI.keycap() margin
+	chip.add_theme_stylebox_override("panel", chip_box) # chip batched in dock chrome
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chip.position = Vector2(4, 3)
 	p.add_child(chip)
 	var cap := _heading(chip, key, 14, Color("ffe08a"))
+	cap.z_index = 1 # above the batched keycap fill
 	var number := _label(p, "", 13, Color("cfe0ff"))
+	number.z_index = 1
 	number.position = Vector2(px - 28, px - 22)
 	var cool := _label(p, "", 22)
+	cool.z_index = 1
 	cool.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cool.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cool.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -809,8 +833,101 @@ func _action_slot(key: String, px: float) -> Dictionary:
 	cool.add_theme_constant_override("shadow_offset_y", 2)
 	return {"panel": p, "icon": ic, "shade": shade, "cool": cool, "number": number, "style": "", "px": px, "cap": cap, "key": key, "ring": ring}
 
+func _chrome(kind: String) -> Control:
+	var c := Chrome.new()
+	c.hud = self
+	c.kind = kind
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+## Queue one axis-aligned quad (two triangles) into a batch.
+func _quad(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array, r: Rect2, c: Color) -> void:
+	var base := pts.size()
+	pts.append_array(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]))
+	for i in 4:
+		cols.append(c)
+	idx.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+
+## PixelUI.frame() as quads: offset shadow, border, fill inset.
+func _frame_quads(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array, r: Rect2, fill: Color, edge: Color, border: float) -> void:
+	_quad(pts, cols, idx, Rect2(r.position + Vector2(3, 3), r.size), Color(0.08, 0.05, 0.03, 0.55))
+	_quad(pts, cols, idx, r, edge)
+	_quad(pts, cols, idx, r.grow(-border), fill)
+
+func _flush_chrome(chrome: Control, pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(chrome.get_canvas_item(), idx, pts, cols)
+
+func _draw_chrome(chrome: Control, kind: String) -> void:
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	if kind == "corner":
+		if not is_instance_valid(corner_box) or not corner_box.visible:
+			return
+		# Seven button nine-patches (texture margin 20, _frame) as
+		# ONE UV triangle array; hover/pressed/focus stay on the
+		# Button nodes above this layer.
+		var tex := _art("button")
+		if tex == null:
+			return
+		var uvs := PackedVector2Array()
+		var ts := tex.get_size()
+		for b in corner_buttons:
+			if not is_instance_valid(b) or not b.is_visible_in_tree():
+				continue
+			var r: Rect2 = b.get_global_rect()
+			var mx := minf(20.0, r.size.x * 0.5)
+			var my := minf(20.0, r.size.y * 0.5)
+			var dx := [r.position.x, r.position.x + mx, r.end.x - mx, r.end.x]
+			var dy := [r.position.y, r.position.y + my, r.end.y - my, r.end.y]
+			# canvas_item UVs are normalized 0-1, not pixels:
+			# pixel UVs sampled the transparent border and the
+			# corner frames vanished (caught in village shot).
+			var sx := [0.0, 20.0 / ts.x, 1.0 - 20.0 / ts.x, 1.0]
+			var sy := [0.0, 20.0 / ts.y, 1.0 - 20.0 / ts.y, 1.0]
+			for j in 3:
+				for i in 3:
+					var base := pts.size()
+					pts.append_array(PackedVector2Array([Vector2(dx[i], dy[j]), Vector2(dx[i + 1], dy[j]), Vector2(dx[i + 1], dy[j + 1]), Vector2(dx[i], dy[j + 1])]))
+					uvs.append_array(PackedVector2Array([Vector2(sx[i], sy[j]), Vector2(sx[i + 1], sy[j]), Vector2(sx[i + 1], sy[j + 1]), Vector2(sx[i], sy[j + 1])]))
+					for k in 4:
+						cols.append(Color.WHITE)
+					idx.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+		if not idx.is_empty():
+			RenderingServer.canvas_item_add_triangle_array(chrome.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+		return
+	# Dock layers draw in dock-local coords (chrome fills the dock).
+	# Chrome is a PanelContainer child fitted to the dock content
+	# rect (inset by stylebox margin), so origin is its own rect.
+	var origin: Vector2 = chrome.get_global_rect().position
+	var all_slots: Array = slots + quick_slots
+	if kind == "dock_back":
+		for s in all_slots:
+			if not is_instance_valid(s.panel):
+				continue
+			var r := Rect2(s.panel.get_global_rect().position - origin, s.panel.size)
+			var poor: bool = s.style == "poor"
+			_frame_quads(pts, cols, idx, r, PixelUI.SLOT_FILL_POOR if poor else PixelUI.SLOT_FILL, PixelUI.TIMBER.darkened(0.2) if poor else PixelUI.TIMBER, 3.0)
+		if is_instance_valid(dock_separator):
+			var sr := Rect2(dock_separator.get_global_rect().position - origin, dock_separator.size)
+			_quad(pts, cols, idx, Rect2(Vector2(sr.get_center().x - 0.5, sr.position.y + 4.0), Vector2(1.0, maxf(0.0, sr.size.y - 8.0))), Color(1, 1, 1, 0.25))
+	else: # dock_front: keycap chips over icons/shades, under cap text
+		for s in all_slots:
+			if not is_instance_valid(s.panel):
+				continue
+			var chip: Control = s.panel.get_node_or_null("KeyCap")
+			if chip == null:
+				continue
+			var r := Rect2(chip.get_global_rect().position - origin, chip.size)
+			_frame_quads(pts, cols, idx, r, Color("1f2a1e"), PixelUI.MOSS_LIGHT, 2.0)
+	_flush_chrome(chrome, pts, cols, idx)
+
+
 func _build_bottom() -> void:
 	dock = _panel(12, "bloom_belt")
+	dock_chrome_back = _chrome("dock_back")
+	dock.add_child(dock_chrome_back)
 	var dv := VBoxContainer.new()
 	dv.add_theme_constant_override("separation", 5)
 	dock.add_child(dv)
@@ -821,6 +938,8 @@ func _build_bottom() -> void:
 	hotbar.add_theme_constant_override("separation", 5)
 	row.add_child(hotbar)
 	var gap := VSeparator.new()
+	dock_separator = gap
+	gap.add_theme_stylebox_override("separator", StyleBoxEmpty.new()) # line batched in dock chrome
 	gap.add_theme_constant_override("separation", 10)
 	row.add_child(gap)
 	for i in 3:
@@ -834,6 +953,8 @@ func _build_bottom() -> void:
 		row.add_child(s.panel)
 		quick_slots.append(s)
 	xp_bar = _bar(dv, "gold", 420, 15, 10)
+	dock_chrome_front = _chrome("dock_front")
+	dock.add_child(dock_chrome_front)
 	_pin(dock, 0.5, 1.0, Vector2(0, -4))
 
 	var corner := VBoxContainer.new()
@@ -856,10 +977,18 @@ func _build_bottom() -> void:
 	# Two roomy columns: each label fits on one line, with its hotkey after a dot and the full name on hover.
 	for entry in [["Bag · I", "Inventory (I)", func(): open_menu("bag")], ["Hero", "Hero sheet", func(): open_menu("hero")], ["Skills · K", "Skills (K)", func(): open_menu("skills")], ["Journal · J", "Journal (J)", func(): open_menu("journal")], ["Map · M", "World map (M)", func(): open_menu("map")], ["Menu", "Pause menu (Esc)", func(): set_paused(true)], ["Help · H", "Controls (H)", func(): toggle_help()]]:
 		var b := _button(menu, entry[0], entry[2], 98.0)
+		var btn_box := StyleBoxEmpty.new()
+		btn_box.set_content_margin_all(8.0) # match hover/pressed frame margin
+		b.add_theme_stylebox_override("normal", btn_box) # frame batched in corner chrome
+		corner_buttons.append(b)
 		b.custom_minimum_size.y = 38
 		b.add_theme_font_size_override("font_size", 14)
 		b.tooltip_text = entry[1]
 	_pin(corner, 1.0, 1.0, Vector2(-8, -6))
+	corner_chrome = _chrome("corner")
+	corner_chrome.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud_root.add_child(corner_chrome)
+	hud_root.move_child(corner_chrome, corner.get_index()) # tree order: buttons above chrome, dimmer above both
 
 	log_label = _label(null, "", 13, Color("e4dcf4"))
 	_pin(log_label, 0.0, 1.0, Vector2(14, -12))
@@ -2100,9 +2229,7 @@ func refresh(delta: float) -> void:
 		s.shade.size = Vector2(s.px - 8.0, (s.px - 8.0) * clampf(left / a.cd, 0.0, 1.0))
 		s.shade.visible = left > 0.05
 		var state: String = "ready" if p.mana >= a.cost else "poor"
-		if s.style != state:
-			s.style = state
-			s.panel.add_theme_stylebox_override("panel", PixelUI.slot(state))
+		s.style = state # dock chrome reads this per redraw
 	for i in 3:
 		var ids: Array = [["potion_red", "stew"], ["potion_blue", "stew"], ["tonic"]][i]
 		var have := 0
@@ -2188,6 +2315,10 @@ func refresh(delta: float) -> void:
 		zone = z
 		zone_label.text = z
 		_label_ink(zone_label, REGION_ACCENTS.get(z, CREAM))
+	if is_instance_valid(dock_chrome_back):
+		dock_chrome_back.queue_redraw()
+		dock_chrome_front.queue_redraw()
+		corner_chrome.queue_redraw()
 	map_refresh_time -= delta
 	if map_refresh_time <= 0.0:
 		map_refresh_time = .10

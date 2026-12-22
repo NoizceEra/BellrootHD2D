@@ -25,7 +25,7 @@
     {
       "date": "2026-12-18",
       "improved": "Batch-pack 3: 7 kits/84 GLBs -41.0%; kit landmarks cast_shadow OFF (draw-call weakest dimension); colour smoke extended to packed eastern_waystation/cloudgrove_interiors",
-      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) \u2014 shadow-pass skip landed, re-measure next wave",
+      "lowest_dimension": "draw calls (Fogwood 1042 vs 400 budget) — shadow-pass skip landed, re-measure next wave",
       "metrics": "437 kit GLBs/38 kits, 0 colour failures, 28.5 MB kits avg 66.9KB/1016 tris, 991 total GLBs",
       "wave": "opt/batch-pack-3"
     },
@@ -246,7 +246,7 @@
     },
     {
       "date": "2026-12-18",
-      "improved": "Retro audit #205-#237: duplicates 0 since claim checklist (was 4); push-economy rule (Vercel preview quota #231), SCRIPT-ERROR gate rule (#234), append-only count asserts, merged!=live board rule, denominator-dip rule; snapshot refreshed to #240 and made retro-owned. No automated limit tightened: all metrics sit exactly at limits (smoke 415, kit avg 49223B/972 tris) \u2014 next lean kit pulls averages down.",
+      "improved": "Retro audit #205-#237: duplicates 0 since claim checklist (was 4); push-economy rule (Vercel preview quota #231), SCRIPT-ERROR gate rule (#234), append-only count asserts, merged!=live board rule, denominator-dip rule; snapshot refreshed to #240 and made retro-owned. No automated limit tightened: all metrics sit exactly at limits (smoke 415, kit avg 49223B/972 tris) — next lean kit pulls averages down.",
       "lowest_dimension": "draw calls (Fogwood 1042 seed value, runtime re-measure still owed after #227 census), then systems ~70%/120% est. (no denominator yet), then placement 533/557 (96%)",
       "metrics": "557 kit GLBs avg 49223B/972 tris, 0 colour failures, 1111 total GLBs, 415 smoke files, placement 533/557 (96%), interiors 83/83, Multi ~62% est. merged-not-live",
       "wave": "ember/retro-20261218-2046"
@@ -456,14 +456,14 @@
     },
     {
       "date": "2026-12-19",
-      "improved": "Story: frontier testimony wiring \u2014 the 12 oral histories from #296 are hearable in play (9 hinterland residents after their request completes, 3 Great Plains frontier neighbours on talk), recorded into existing flags.testimonies/journal; no save-format change. New smoke frontier_testimony_wiring 107/0; smoke floor ->453 (actual).",
+      "improved": "Story: frontier testimony wiring — the 12 oral histories from #296 are hearable in play (9 hinterland residents after their request completes, 3 Great Plains frontier neighbours on talk), recorded into existing flags.testimonies/journal; no save-format change. New smoke frontier_testimony_wiring 107/0; smoke floor ->453 (actual).",
       "lowest_dimension": "draw calls (roots/orchard), then systems est. (no denominator), then placement 100%",
       "metrics": "453 smoke files, frontier testimonies hearable 12/12",
       "wave": "ember/story-frontier-testimony-wiring-20261219"
     },
     {
       "date": "2026-12-19",
-      "improved": "Draw calls (weakest): Label3D sign/plate family range-culls 58m+6m \u2014 game._label3d building/dungeon/bell signs, town NPC name/mark labels, cloudgrove landmark signs, gatherable + sky-secret labels, and a StaticBatch.cull_unmerged label pass for unnamed direct-child signs (named/no-depth-test labels keep authored range). Orchard spot census far-unculled Label3D 82 -> 1 surfaces; census visibility floor 95 -> 103 with named guards; draw_call_cull_smoke extended (290 checks). Note: slice A orchard kit lands separately and may raise kit counts \u2014 coordinator re-runs ratchet after merge.",
+      "improved": "Draw calls (weakest): Label3D sign/plate family range-culls 58m+6m — game._label3d building/dungeon/bell signs, town NPC name/mark labels, cloudgrove landmark signs, gatherable + sky-secret labels, and a StaticBatch.cull_unmerged label pass for unnamed direct-child signs (named/no-depth-test labels keep authored range). Orchard spot census far-unculled Label3D 82 -> 1 surfaces; census visibility floor 95 -> 103 with named guards; draw_call_cull_smoke extended (290 checks). Note: slice A orchard kit lands separately and may raise kit counts — coordinator re-runs ratchet after merge.",
       "lowest_dimension": "draw calls (orchard/roots hotspots vs 400 desktop budget), then systems, then placement coverage 100%",
       "metrics": "689 kit GLBs avg 44.8KB/908 tris, 0 colour failures, 1246 total GLBs, 453 smoke files, census visibility 103/shadow-off 117, ratchet holds",
       "wave": "foundry/drawcall-ratchet-0200"
@@ -526,14 +526,14 @@
     },
     {
       "date": "2026-12-19",
-      "improved": "MMORPG/social: proximity emotes (/wave /bow /cheer /clap /laugh /dance /sit /thank, optional nearby target) \u2014 server allowlist with server-authored verbs, 22u delivery, mute/block silent filter, shared chat cooldown+dedupe, never in history, emotes_v1 feature. Node emote 5/5, emote smoke 10/0, whisper 18/0, party_invite 31/0, m32_social_ui PASS, check-only clean. No protocol/save break (additive msg/event types).",
+      "improved": "MMORPG/social: proximity emotes (/wave /bow /cheer /clap /laugh /dance /sit /thank, optional nearby target) — server allowlist with server-authored verbs, 22u delivery, mute/block silent filter, shared chat cooldown+dedupe, never in history, emotes_v1 feature. Node emote 5/5, emote smoke 10/0, whisper 18/0, party_invite 31/0, m32_social_ui PASS, check-only clean. No protocol/save break (additive msg/event types).",
       "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then MMORPG/shared ~27%/120%, placement 100%",
       "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 465 smoke files, ratchet holds",
       "wave": "mp/social-proximity-wave5"
     },
     {
       "date": "2026-12-19",
-      "improved": "MMORPG/social: offline mail + guild presence (mail_v1/guild_presence_v1) \u2014 letters to offline known handles in a bounded in-memory store (20/inbox, 280 chars, 14-day expiry, mute/block silent, shared cooldown+dedupe, unread notice on login, /mail list|read|delete|send, never in chat history); guild roster online/offline+last-seen in social_state and /guild roster, login/logout broadcast to online guildmates only, show_presence opt-out honoured. Read-only repository directory queries, no schema/save/protocol break. Node mail 8/8, social set 48/48, mail_presence smoke 37/0, whisper 18/0, emote 10/0, check-only clean.",
+      "improved": "MMORPG/social: offline mail + guild presence (mail_v1/guild_presence_v1) — letters to offline known handles in a bounded in-memory store (20/inbox, 280 chars, 14-day expiry, mute/block silent, shared cooldown+dedupe, unread notice on login, /mail list|read|delete|send, never in chat history); guild roster online/offline+last-seen in social_state and /guild roster, login/logout broadcast to online guildmates only, show_presence opt-out honoured. Read-only repository directory queries, no schema/save/protocol break. Node mail 8/8, social set 48/48, mail_presence smoke 37/0, whisper 18/0, emote 10/0, check-only clean.",
       "lowest_dimension": "draw calls (roots 1045/orchard 814 vs 400 desktop budget), then MMORPG/shared ~28%/120%, placement 100%",
       "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 466 smoke files, ratchet holds",
       "wave": "mp/offline-mail-guild-presence"
@@ -547,7 +547,7 @@
     },
     {
       "date": "2026-12-19",
-      "improved": "MMORPG/social: durable offline mail (mail_v1 follow-up) \u2014 schema 013 social_mail (RLS/restricted-role hardened like 012) + repository store probed like durable mutes; letters survive restart when applied, bounded in-memory fallback unchanged when not, both stores merge on read so pre-schema letters stay deliverable. All #334 semantics preserved (20/inbox enforced in insert transaction, 280 chars, 14-day expiry pruned from table, mute/block silent, cooldown/dedupe, unread notice, never chat history, account ids server-only); store failure after probe errors instead of false ack. No protocol/save-format break. Node durable-mail 5/5 (restart-simulation, cap, expiry, filtered, fallback, merge), mail+social+migration+chat 27/27.",
+      "improved": "MMORPG/social: durable offline mail (mail_v1 follow-up) — schema 013 social_mail (RLS/restricted-role hardened like 012) + repository store probed like durable mutes; letters survive restart when applied, bounded in-memory fallback unchanged when not, both stores merge on read so pre-schema letters stay deliverable. All #334 semantics preserved (20/inbox enforced in insert transaction, 280 chars, 14-day expiry pruned from table, mute/block silent, cooldown/dedupe, unread notice, never chat history, account ids server-only); store failure after probe errors instead of false ack. No protocol/save-format break. Node durable-mail 5/5 (restart-simulation, cap, expiry, filtered, fallback, merge), mail+social+migration+chat 27/27.",
       "lowest_dimension": "draw calls (roots/orchard hotspots vs 400 desktop budget), then MMORPG/shared, then systems",
       "metrics": "701 kit GLBs avg 44.7KB/907 tris, 0 colour failures, 1258 total GLBs, 468 smoke files, ratchet holds",
       "wave": "mp/durable-mail (general wave 7 slice B)"
@@ -680,7 +680,7 @@
     },
     {
       "date": "2026-12-19",
-      "improved": "MP guild MOTD (wave 14 slice B): guild_motd_v1 \u2014 owner/officer set/clear (<=160 chars, sanitized, no links), member read in social_state/guild tab, /motd + login notice + online broadcast, mute/block of setter hides silently; schema 014 motd columns with in-memory degrade until applied. Node world_guild_motd 4/4 + social regressions 29/29; guild_motd_smoke 14/0, mail_presence 56/0, lfg_panel 24/0, friends_ignore 31/0, m32 PASS, check-only clean x3.",
+      "improved": "MP guild MOTD (wave 14 slice B): guild_motd_v1 — owner/officer set/clear (<=160 chars, sanitized, no links), member read in social_state/guild tab, /motd + login notice + online broadcast, mute/block of setter hides silently; schema 014 motd columns with in-memory degrade until applied. Node world_guild_motd 4/4 + social regressions 29/29; guild_motd_smoke 14/0, mail_presence 56/0, lfg_panel 24/0, friends_ignore 31/0, m32 PASS, check-only clean x3.",
       "lowest_dimension": "draw calls (orchard 799/roots 1034 vs 400 desktop budget, opt lane), then texture memory, then systems",
       "metrics": "ratchet holds, 749 kit avg 44.0KB/894 tris, 1306 GLBs, colour 0, 500 smoke files combined (floor ->500)",
       "wave": "mp/guild-motd-0515 (general wave 14 slice B)"
@@ -750,7 +750,7 @@
     },
     {
       "date": "2026-12-19",
-      "improved": "MMORPG party loot rules (loot_rules_v1, wave 18): effective leader sets free-for-all/round-robin/need-greed sharing agreement (/loot free|round|needgreed, bare /loot still gear ledger), round-robin turn pointer advanced by holder/leader and on leave/disconnect, need/greed server rolls 1-100 (/roll need|greed|pass); agreement layer only \u2014 server payouts/items/economy untouched, in-memory, no schema/save change; mute/block-of-setter silence, cooldowns/dedupe, names+rule+roll only. Node loot 6/6, party/social regressions 44/44, full suite 420 pass/1 pre-existing cloudgrove fail/2 skipped, loot smoke 20/0, markers 15/0 + ready 16/0 regressions, check-only clean.",
+      "improved": "MMORPG party loot rules (loot_rules_v1, wave 18): effective leader sets free-for-all/round-robin/need-greed sharing agreement (/loot free|round|needgreed, bare /loot still gear ledger), round-robin turn pointer advanced by holder/leader and on leave/disconnect, need/greed server rolls 1-100 (/roll need|greed|pass); agreement layer only — server payouts/items/economy untouched, in-memory, no schema/save change; mute/block-of-setter silence, cooldowns/dedupe, names+rule+roll only. Node loot 6/6, party/social regressions 44/44, full suite 420 pass/1 pre-existing cloudgrove fail/2 skipped, loot smoke 20/0, markers 15/0 + ready 16/0 regressions, check-only clean.",
       "lowest_dimension": "draw calls (opt lane), then MMORPG/shared ~52%/120%",
       "metrics": "ratchet holds post-rebase over #386/#387/#388/#391, smoke files 515 (floor 514->515)",
       "wave": "mp/party-loot-rules-w18"
@@ -785,7 +785,7 @@
     },
     {
       "date": "2026-12-19",
-      "improved": "Ember-cover 07:15: emissive atlas collapse (#405) lantern_string 5->2 surfaces, blossom/gold/snow tree 4->2, stall 9 mats->2; in-frustum surfaces orchard 171->161 (shadow casters 80->70), roots 170->168, fogwood 86->85, prims identical; emissive_atlas_collapse_smoke 53/0, selftest 0 re-verified by coordinator. Frontier testimony smoke repaired (#400) 107/9 stale -> 134/0, tools-only, no bug. vertex_color_material_smoke 327/28 identical on clean main (stale import cache/new kits) \u2014 pre-existing, not this wave.",
+      "improved": "Ember-cover 07:15: emissive atlas collapse (#405) lantern_string 5->2 surfaces, blossom/gold/snow tree 4->2, stall 9 mats->2; in-frustum surfaces orchard 171->161 (shadow casters 80->70), roots 170->168, fogwood 86->85, prims identical; emissive_atlas_collapse_smoke 53/0, selftest 0 re-verified by coordinator. Frontier testimony smoke repaired (#400) 107/9 stale -> 134/0, tools-only, no bug. vertex_color_material_smoke 327/28 identical on clean main (stale import cache/new kits) — pre-existing, not this wave.",
       "lowest_dimension": "draw calls (orchard/roots shot draws vs 400 budget), then texture memory",
       "metrics": "797 kit GLBs, 0 colour failures, avg 43.3KB/881 tris, 1354 total GLBs, 525 smoke files (floor 522->525)",
       "wave": "ember-cover 07:15 placement+qa (#405/#400)"
@@ -1009,7 +1009,7 @@
     },
     {
       "date": "2026-12-19",
-      "improved": "Placement: every unculled MultiMesh batch range-culled (7->0 of 19 sites; Chimecross walls 288 shadow-casting instances recentred+78m cull, civic 27 batches, cloudgrove life/rim/rails, VillageTufts 2600) with pipeline smoke lock scanning all creation sites (cull smoke 1686/0, draw 410/0, selftest 0). MP: social/LFG/mail/party payload hardening \u2014 wrong-typed packet fields threw 11 SCRIPT ERRORs and aborted panel render hiding unblock/unignore controls; normalized at apply boundaries, client-only zero packets/schema/save (new smoke 26/0, 8 regression smokes green, coordinator selftest 0).",
+      "improved": "Placement: every unculled MultiMesh batch range-culled (7->0 of 19 sites; Chimecross walls 288 shadow-casting instances recentred+78m cull, civic 27 batches, cloudgrove life/rim/rails, VillageTufts 2600) with pipeline smoke lock scanning all creation sites (cull smoke 1686/0, draw 410/0, selftest 0). MP: social/LFG/mail/party payload hardening — wrong-typed packet fields threw 11 SCRIPT ERRORs and aborted panel render hiding unblock/unignore controls; normalized at apply boundaries, client-only zero packets/schema/save (new smoke 26/0, 8 regression smokes green, coordinator selftest 0).",
       "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt lane), then texture memory, then systems/MP",
       "metrics": "941 kit GLBs avg 41.6KB/847 tris, 1498 total GLBs, colour 0, placement 100%, smoke files 583 (floor 582->583), overall ~98%/120% held",
       "wave": "ember-cover 12:15 placement+mp (#476+#475)"
@@ -1023,7 +1023,7 @@
     },
     {
       "date": "2026-12-19",
-      "improved": "Opt 12:45: shipped creature sheets Basis Universal \u2014 23 sheets (underroot creatures 10, hinterland chorlings 9, deep foes 4) resident ~109.7->~27.4 MiB, ctex 0.98MB vs 1.25MB PNG, lit MAE 0.51-5.03/255 alpha mask 0.000%; new creature_sheet budget smoke 42/0, vertex extended willowmere_b6+weeping_b7 506/0, draw 410/0. Field/renaissance/heritage wardrobe audited and NOT converted: web-excluded, optional packs ship raw PNG loaded via load_png_from_buffer, import mode would not change web resident.",
+      "improved": "Opt 12:45: shipped creature sheets Basis Universal — 23 sheets (underroot creatures 10, hinterland chorlings 9, deep foes 4) resident ~109.7->~27.4 MiB, ctex 0.98MB vs 1.25MB PNG, lit MAE 0.51-5.03/255 alpha mask 0.000%; new creature_sheet budget smoke 42/0, vertex extended willowmere_b6+weeping_b7 506/0, draw 410/0. Field/renaissance/heritage wardrobe audited and NOT converted: web-excluded, optional packs ship raw PNG loaded via load_png_from_buffer, import mode would not change web resident.",
       "lowest_dimension": "draw calls (orchard/roots vs 400 budget, opt/placement lanes), then texture memory (arrivals painted, species review sheets), then systems",
       "metrics": "941 kit GLBs avg 41.6KB/847 tris, 1498 total GLBs, colour 0, placement 100%, smoke files 586 (floor 583->586), overall ~98%/120% held",
       "wave": "opt/wave-1245 colour+optimization"
@@ -1058,14 +1058,14 @@
     },
     {
       "date": "2026-12-19",
-      "improved": "Wave 35 opt slice: flower/shroom emissive roughness atlas \u2014 petal 0.7/eye 0.5 and cap 0.5/spot 0.4 pairs collapse via linear red-channel roughness_texture on the constant-UV atlas, all 9 flora meshes 3->2 surfaces, in-frustum orchard 149->143 roots 153->146, resident 2050->1977/2010->1941, frustum prims identical, runtime draws 783->752/1097->1049 (animated variance), emissive smoke 53->163/0, vertex 510/0, draw 432/0, colour 0.",
+      "improved": "Wave 35 opt slice: flower/shroom emissive roughness atlas — petal 0.7/eye 0.5 and cap 0.5/spot 0.4 pairs collapse via linear red-channel roughness_texture on the constant-UV atlas, all 9 flora meshes 3->2 surfaces, in-frustum orchard 149->143 roots 153->146, resident 2050->1977/2010->1941, frustum prims identical, runtime draws 783->752/1097->1049 (animated variance), emissive smoke 53->163/0, vertex 510/0, draw 432/0, colour 0.",
       "lowest_dimension": "draw calls (orchard ~752/roots ~1049 vs 400 budget; range-62 settlement families + ArrayMesh shadow casters next), then texture memory, then systems",
       "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 598, journal 867, overall ~98%/120% held",
       "wave": "wave 35 opt (flower roughness atlas)"
     },
     {
       "date": "2026-12-19",
-      "improved": "Wave 36 opt slice: range-62 settlement families joined via range-preserving opt-in (movers meta-marked first) \u2014 hamlet meshes 63->45/region, ward props 180->84, festival 17-22->9-11, domiciles per material; GLB-replaced families (daily/commons/domestic/quiet) audited no-gain. Census resident village 1927->1866 orchard 1977->1914 roots 1941->1880, in-frustum village 247->244 orchard 143->141 roots 146, frustum prims identical, draw smoke 432->504/0, opt_visibility 1320/0.",
+      "improved": "Wave 36 opt slice: range-62 settlement families joined via range-preserving opt-in (movers meta-marked first) — hamlet meshes 63->45/region, ward props 180->84, festival 17-22->9-11, domiciles per material; GLB-replaced families (daily/commons/domestic/quiet) audited no-gain. Census resident village 1927->1866 orchard 1977->1914 roots 1941->1880, in-frustum village 247->244 orchard 143->141 roots 146, frustum prims identical, draw smoke 432->504/0, opt_visibility 1320/0.",
       "lowest_dimension": "draw calls (orchard ~752/roots ~1049 vs 400 budget; ArrayMesh shadow casters next), then texture memory, then systems",
       "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 599, journal 896, overall ~98%/120% held",
       "wave": "wave 36 opt (range-62 settlement join)"
@@ -1093,7 +1093,7 @@
     },
     {
       "date": "2026-12-20",
-      "improved": "Wave 40 slice B draw calls: unified body+glow surface (StaticBatch.unify_body_glow) \u2014 two-surface body/emissive meshes from earlier collapses (flora/grove MultiMesh patches, lantern strings, merged props) become one surface via a leading body atlas texel (albedo white/emission black/body roughness) + per-vertex body albedo; fingerprint-guarded refusals, content-cached materials, see_through duplicates before fade. Emission operator Add->Multiply on atlas/unified materials (Add summed white x peak over texels, blowing glow white; body texel would inherit it) \u2014 authored emission now exact, channel spread orchard 81.7->84.0 roots 61.2->62.0. Census resident surfaces orchard 1914->1729 roots 1880->1700 village 1866->1697 fogwood 1877->1695; in-frustum 141->117 / 146->128 / 244->216 / 84->70; shadow casters <50m 319->250 / 212->167 / 280->219 / 223->167; frustum prims ~identical. Runtime --shot draws orchard 687->627, roots 864->808 same-build. Guards emissive_atlas 173/0, vertex_color 509/0, draw_call_cull 444/0, opt_visibility 1320/0, colour audit 0, ratchet holds. No save change, no smoke floor bump (coordinator ledger).",
+      "improved": "Wave 40 slice B draw calls: unified body+glow surface (StaticBatch.unify_body_glow) — two-surface body/emissive meshes from earlier collapses (flora/grove MultiMesh patches, lantern strings, merged props) become one surface via a leading body atlas texel (albedo white/emission black/body roughness) + per-vertex body albedo; fingerprint-guarded refusals, content-cached materials, see_through duplicates before fade. Emission operator Add->Multiply on atlas/unified materials (Add summed white x peak over texels, blowing glow white; body texel would inherit it) — authored emission now exact, channel spread orchard 81.7->84.0 roots 61.2->62.0. Census resident surfaces orchard 1914->1729 roots 1880->1700 village 1866->1697 fogwood 1877->1695; in-frustum 141->117 / 146->128 / 244->216 / 84->70; shadow casters <50m 319->250 / 212->167 / 280->219 / 223->167; frustum prims ~identical. Runtime --shot draws orchard 687->627, roots 864->808 same-build. Guards emissive_atlas 173/0, vertex_color 509/0, draw_call_cull 444/0, opt_visibility 1320/0, colour audit 0, ratchet holds. No save change, no smoke floor bump (coordinator ledger).",
       "lowest_dimension": "draw calls (orchard ~627/roots ~808 runtime vs 400 budget after wave 40 unify), then texture memory, then systems",
       "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1522 total GLBs, colour 0, placement 100%, smoke files 606, in-frustum surfaces orchard 117 roots 128, shadow casters <50m orchard 250 roots 167, runtime draws orchard 627 roots 808",
       "wave": "wave 40 slice B (unified body+glow surface)"
@@ -1115,7 +1115,7 @@
     {
       "date": "2026-12-20",
       "wave": "wave 42 slice B (actor sprite/label draws)",
-      "improved": "Actor billboard family: SpriteCull sweep ranges un-authored Sprite3D/AnimatedSprite3D 58+6 (40+4 Lite) from main + region_stream like LabelCull \u2014 ~27 resident un-ranged sprites (8 wild Chorlings desktop, ambient Citizen/Worker/festival/domestic actors) -> 0 (transient pixelfx only); chorlings on 24 m enemy shadow profile (casters 24-50m 5/3/5 -> 0 per orchard/roots/village spot, shadow casters <50m orchard 250->245 roots 167->164); empty enemy plates/town quest marks hidden (in-frustum surfaces orchard 117->107 roots 126->121, prims identical, in-frustum actor counts unchanged). Runtime --shot draws FLAT orchard 624 roots 805 village 281 (empty Label3D submits no draw; far chorling casters outside shadow frustum at spots) \u2014 win is far/map-wide actor draws + CPU culling, ceilings not tightened. Guards sprite_range_cull 14/0, label3d_range_cull 17/0, draw_call_cull 444/0, chorling_abilities 742/0, selftest 0, census floors locked at measured post-#43 (visibility 103->131, shadow-off 129->132). Known-red pre-existing: town_daily_life 2 clearance failures on clean main. No [deploy].",
+      "improved": "Actor billboard family: SpriteCull sweep ranges un-authored Sprite3D/AnimatedSprite3D 58+6 (40+4 Lite) from main + region_stream like LabelCull — ~27 resident un-ranged sprites (8 wild Chorlings desktop, ambient Citizen/Worker/festival/domestic actors) -> 0 (transient pixelfx only); chorlings on 24 m enemy shadow profile (casters 24-50m 5/3/5 -> 0 per orchard/roots/village spot, shadow casters <50m orchard 250->245 roots 167->164); empty enemy plates/town quest marks hidden (in-frustum surfaces orchard 117->107 roots 126->121, prims identical, in-frustum actor counts unchanged). Runtime --shot draws FLAT orchard 624 roots 805 village 281 (empty Label3D submits no draw; far chorling casters outside shadow frustum at spots) — win is far/map-wide actor draws + CPU culling, ceilings not tightened. Guards sprite_range_cull 14/0, label3d_range_cull 17/0, draw_call_cull 444/0, chorling_abilities 742/0, selftest 0, census floors locked at measured post-#43 (visibility 103->131, shadow-off 129->132). Known-red pre-existing: town_daily_life 2 clearance failures on clean main. No [deploy].",
       "lowest_dimension": "draw calls (orchard 624/roots 805 runtime vs 400 budget; world-root sprite shadow 24-50m + MultiMesh patches/tall shadow cells next), then texture memory/systems",
       "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 623 (post-#43/#528 rebase), in-frustum surfaces orchard 107 roots 121, shadow casters <50m orchard 245 roots 164, runtime draws orchard 624 roots 805 village 281"
     },
@@ -1136,7 +1136,7 @@
     {
       "date": "2026-12-20",
       "wave": "wave 44 slice B (world-root sprite shadow 24-50m)",
-      "improved": "World-root sprites were the last family casting into both sun splits at 24-50 m: chimecross_ecosystem willow_resident sprites kept authored cast_shadow=ON (all willow/lebellia/civic/ecosystem residents share the class) and Elder Wren cast double-sided at any range \u2014 2 orchard / 5 roots census casters. Residents + villager now use the 24 m actor shadow profile (applied before the residents' 25 m animation early-return; cast starts OFF at placement, alpha-discard silhouette like setup_sprite actors). Census shadow casters <50m orchard 246->244 roots 164->159, in-frustum surfaces flat 107/119, frustum prims identical, resident surfaces flat. Runtime --shot draws orchard 624->626 (animated variance, prims flat) roots 803->422 prims 650706->441110 \u2014 the far casters at 35-42 m were inflating the PSSM split bounds so village geometry behind the roots spot redrew into the shadow pass; verified clean-main 803 vs patched 422/423 reproducibly, screenshots saturated (mean abs diff orchard 1.4 roots 1.9 festival 1.0, saturation flat). Manual roots ceiling tightened 820->460. Guards sprite_range_cull 21/0 (synthetic resident profile + 0 world-root casters 24-50m locked at both census spots), draw_call_cull 444/0, vertex 509/0, emissive 173/0, label3d 17/0, check-only clean, selftest 0, colour 0, ratchet holds. Known-red pre-existing identical on clean main: opt_visibility_cull 3 multimesh-site failures. No save-format change, no mystery, no [deploy].",
+      "improved": "World-root sprites were the last family casting into both sun splits at 24-50 m: chimecross_ecosystem willow_resident sprites kept authored cast_shadow=ON (all willow/lebellia/civic/ecosystem residents share the class) and Elder Wren cast double-sided at any range — 2 orchard / 5 roots census casters. Residents + villager now use the 24 m actor shadow profile (applied before the residents' 25 m animation early-return; cast starts OFF at placement, alpha-discard silhouette like setup_sprite actors). Census shadow casters <50m orchard 246->244 roots 164->159, in-frustum surfaces flat 107/119, frustum prims identical, resident surfaces flat. Runtime --shot draws orchard 624->626 (animated variance, prims flat) roots 803->422 prims 650706->441110 — the far casters at 35-42 m were inflating the PSSM split bounds so village geometry behind the roots spot redrew into the shadow pass; verified clean-main 803 vs patched 422/423 reproducibly, screenshots saturated (mean abs diff orchard 1.4 roots 1.9 festival 1.0, saturation flat). Manual roots ceiling tightened 820->460. Guards sprite_range_cull 21/0 (synthetic resident profile + 0 world-root casters 24-50m locked at both census spots), draw_call_cull 444/0, vertex 509/0, emissive 173/0, label3d 17/0, check-only clean, selftest 0, colour 0, ratchet holds. Known-red pre-existing identical on clean main: opt_visibility_cull 3 multimesh-site failures. No save-format change, no mystery, no [deploy].",
       "lowest_dimension": "draw calls (orchard ~626/roots ~422 runtime vs 400 budget; MultiMesh patches/tall shadow cells next), then texture memory/systems",
       "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, smoke files 625, in-frustum surfaces orchard 107 roots 119, shadow casters <50m orchard 244 roots 159, runtime draws orchard 626 roots 422"
     },
@@ -1164,7 +1164,7 @@
     {
       "date": "2026-12-20",
       "wave": "wave 46 slice B (village lamp-shadow trapezoid gate)",
-      "improved": "Near-caster surface audit: in-frustum 107 surfaces at orchard but 504 runtime draws; frozen-frame A/B found the six village shadow-casting omnis (only shadow omnis in game, native-only, 6m discs, 42-58m light fade) redraw near-lamp caster surfaces into both paraboloid halves regardless of disc visibility \u2014 all six off orchard 500->357 draws prims 412942->401524, roots 398->300 prims identical, village all-off 1203->457 (lamps near there, must stay). Radial gates cannot separate (two nearest orchard lamps alone cost ~143), so ShadowCull now gates lamp shadows on the fixed camera ground trapezoid (rel z -25..+10, half-width 13.5-0.41*rel_z; disc materially on screen keeps shadow, light itself untouched, web/Lite authored-off never registered). Runtime --shot 1280x720 orchard draws 504->365 prims 413564->402154, roots 409->312 prims identical 428834 \u2014 both under 400 budget; saturation flat 85.4/64.0, diff within animation noise. Manual ceilings orchard 540->400 roots 440->350. Guards shadow_range_cull 15->32/0 (trapezoid semantics, 0 lamp shadows orchard/roots, 6/6 village), draw_call_cull 444/0, sprite 21/0, vertex 509/0, emissive 173/0, label3d 17/0, census holds, check-only clean, colour 0, ratchet holds. Known-red pre-existing: opt_visibility_cull 3 multimesh-site failures. Caveat: lamp shadow can pop at trapezoid edge where disc sliver is on screen (daylight-subtle, diff noise-level); village spot itself ~1203 draws with lamps on is next long pole. No save-format change, no mystery, no [deploy].",
+      "improved": "Near-caster surface audit: in-frustum 107 surfaces at orchard but 504 runtime draws; frozen-frame A/B found the six village shadow-casting omnis (only shadow omnis in game, native-only, 6m discs, 42-58m light fade) redraw near-lamp caster surfaces into both paraboloid halves regardless of disc visibility — all six off orchard 500->357 draws prims 412942->401524, roots 398->300 prims identical, village all-off 1203->457 (lamps near there, must stay). Radial gates cannot separate (two nearest orchard lamps alone cost ~143), so ShadowCull now gates lamp shadows on the fixed camera ground trapezoid (rel z -25..+10, half-width 13.5-0.41*rel_z; disc materially on screen keeps shadow, light itself untouched, web/Lite authored-off never registered). Runtime --shot 1280x720 orchard draws 504->365 prims 413564->402154, roots 409->312 prims identical 428834 — both under 400 budget; saturation flat 85.4/64.0, diff within animation noise. Manual ceilings orchard 540->400 roots 440->350. Guards shadow_range_cull 15->32/0 (trapezoid semantics, 0 lamp shadows orchard/roots, 6/6 village), draw_call_cull 444/0, sprite 21/0, vertex 509/0, emissive 173/0, label3d 17/0, census holds, check-only clean, colour 0, ratchet holds. Known-red pre-existing: opt_visibility_cull 3 multimesh-site failures. Caveat: lamp shadow can pop at trapezoid edge where disc sliver is on screen (daylight-subtle, diff noise-level); village spot itself ~1203 draws with lamps on is next long pole. No save-format change, no mystery, no [deploy].",
       "lowest_dimension": "draw calls (village ~1203 runtime with near lamp shadows vs 400 budget; orchard 365/roots 312 now under budget), then texture memory/systems",
       "metrics": "965 kit GLBs avg 41.3KB/841 tris, 1575 total, colour 0, placement 100%, runtime draws orchard 365 roots 312, orchard prims 402154 roots prims 428834, shadow registry 483 casters + 6 lamps"
     },
@@ -1422,7 +1422,7 @@
     },
     {
       "date": "2026-12-21",
-      "improved": "QA village-shadow round 3: Lite range cap 52->48 m (main _lite_clamp joined 42-spread, region_stream, world_stream patches 42-spread; cap 44 A/B ate orchard north backdrop, 48 kept it). Lite runtime --shot draws/prims: village 231/251987->223/248853, orchard 266/91763->260/71859, roots 249/100593->244/86539, fogwood 240/68499->230/53605; ceilings tightened to actual(+306 prims). Desktop village steady prims 377419 unchanged by lamp budget 3->2 and sun orthogonal A/B (shadow cache; spike frames only) \u2014 desktop budget still open via joined-cell/grove diet.",
+      "improved": "QA village-shadow round 3: Lite range cap 52->48 m (main _lite_clamp joined 42-spread, region_stream, world_stream patches 42-spread; cap 44 A/B ate orchard north backdrop, 48 kept it). Lite runtime --shot draws/prims: village 231/251987->223/248853, orchard 266/91763->260/71859, roots 249/100593->244/86539, fogwood 240/68499->230/53605; ceilings tightened to actual(+306 prims). Desktop village steady prims 377419 unchanged by lamp budget 3->2 and sun orthogonal A/B (shadow cache; spike frames only) — desktop budget still open via joined-cell/grove diet.",
       "lowest_dimension": "village prims over budget both modes (QA lane); Lite draws 223-260 vs 200 budget; board Overall ~88/120 basis #596",
       "metrics": "Lite cap 48m; village Lite 223 draws/248853 prims; desktop village 285/377419",
       "wave": "qa/village-shadow-lite-cap48"
@@ -1606,6 +1606,13 @@
       "lowest_dimension": "Cloudgrove art-kit remainder at 4 PLAN GLBs (grandmaster/royal/festival/skyroot/citadel), willowmere six Hermes lane",
       "metrics": "kit GLBs 1301->1313, total 1911->1923, smoke files 713->714, kit avg maxima 37087->36926B / 731->728 tris",
       "wave": "ember/foundry-library-palace-b25-20261222"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "QA HUD chrome batch (queued #760 village Lite margin 1): dock slot frames (9) + keycap chips (9) + separator + corner button nine-patches (7) paint as triangle arrays on 3 Chrome layers (dock_back/dock_front/corner, minimap pattern); nodes keep input/focus/tooltip/icons/text, styleboxes emptied, poor/ready read per redraw. Paired --shot --no-warmup 1280x720 gl_compatibility at #782+patch (minimap zoom +4 draws incl.): Lite village 199->173, orchard 181->155, roots 185->159, fogwood 172->146; desktop 236->210/265->239/237->211/216->190. All 16 draw/prim ceilings tightened to actuals, never raised. Village Lite margin now 27 under 200. Corner UVs must be normalized 0-1 (pixel UVs sampled transparent border, frames vanished in first shot; fixed + smoke-locked). Smokes draw_call_cull 514/0, pixel_ui 17/0.",
+      "lowest_dimension": "Smoke-matrix orphans 655/713 lane-only (#780); village Lite margin closed",
+      "metrics": "Lite draws village 173/orchard 155/roots 159/fogwood 146; desktop 210/239/211/190",
+      "wave": "ember/qa-hud-chrome-batch-20261222"
     }
   ],
   "main_at_seed": "cba07ca",
@@ -1615,26 +1622,26 @@
     "dashboard_story_pct_min": 79,
     "dashboard_systems_pct_min": 60,
     "dialogue_pct_min": 82,
-    "fogwood_draw_calls_max": 216,
-    "fogwood_lite_draw_calls_max": 172,
-    "fogwood_lite_prims_max": 42126,
-    "fogwood_prims_max": 76530,
+    "fogwood_draw_calls_max": 190,
+    "fogwood_lite_draw_calls_max": 146,
+    "fogwood_lite_prims_max": 41958,
+    "fogwood_prims_max": 76362,
     "interior_coverage_pct_min": 100,
-    "orchard_draw_calls_max": 265,
-    "orchard_lite_draw_calls_max": 181,
-    "orchard_lite_prims_max": 48102,
-    "orchard_prims_max": 145395,
+    "orchard_draw_calls_max": 239,
+    "orchard_lite_draw_calls_max": 155,
+    "orchard_lite_prims_max": 47934,
+    "orchard_prims_max": 145227,
     "placement_coverage_pct_min": 100,
     "png_count_max": 2652,
-    "roots_draw_calls_max": 237,
-    "roots_lite_draw_calls_max": 185,
-    "roots_lite_prims_max": 65405,
-    "roots_prims_max": 162782,
+    "roots_draw_calls_max": 211,
+    "roots_lite_draw_calls_max": 159,
+    "roots_lite_prims_max": 65237,
+    "roots_prims_max": 162614,
     "scenes_pct_min": 79,
-    "village_draw_calls_max": 236,
-    "village_lite_draw_calls_max": 199,
-    "village_lite_prims_max": 153191,
-    "village_prims_max": 217997,
+    "village_draw_calls_max": 210,
+    "village_lite_draw_calls_max": 173,
+    "village_lite_prims_max": 153023,
+    "village_prims_max": 217829,
     "village_spike_draw_calls_max": 400
   },
   "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR. RETIRED Dec 21 retro: manual dashboard_*_pct_min/scenes_pct_min/dialogue_pct_min are Dec-18 seed floors (QA denominator #580 adopted; board in AGENT_COORDINATION snapshot) - no tool reads them, never quote (story seed 79 > re-based ~72). png_count_max undefined subset, do not gate on it.",

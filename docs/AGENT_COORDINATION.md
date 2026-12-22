@@ -6622,3 +6622,17 @@ tighten ceilings to actuals, never raise; desktop
 ceilings #755/#760 must hold. Files: scripts/hud.gd,
 tools/draw_* smokes, ledger, coordination. Wave74
 #761 (target-of-target) untouched. 2.5D unchanged.
+QA result: HUD chrome batch landed. Dock slot frames
++ keycap chips + separator + 7 corner nine-patches
+paint as triangle arrays on 3 Chrome layers; nodes
+keep input/focus/icons/text. Paired --shot at
+#782+patch (zoom +4 incl.): Lite village 199->173
+(margin 27), orchard 181->155, roots 185->159,
+fogwood 172->146; desktop -26 all spots. All 16 ceilings
+tightened to actuals. Corner UVs normalized 0-1
+(pixel UVs = invisible frames, caught in shot,
+smoke-locked). Smokes draw_call_cull 514/0,
+pixel_ui 17/0, selftest 0 failures.
+Perf/QA 80 held (margin closed, no denominator
+delta). Next QA: smoke-matrix orphan burn-down
+(#780, exit-contract first) / PR-audit automation.

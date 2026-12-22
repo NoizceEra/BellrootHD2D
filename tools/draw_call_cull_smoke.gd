@@ -1101,5 +1101,29 @@ func _init() -> void:
 		"join_kit_landmarks(group,0,true,58.0,6.0,Lite.on())"),
 		"streamed join Lite parameters")
 
+	# QA 2026-12-22 HUD chrome batch locks: slot frames, keycap
+	# chips and corner button frames paint as triangle arrays on
+	# Chrome layers; per-node styleboxes stay empty so the ~25
+	# canvas runs cannot creep back (village Lite was 199/200).
+	check(hud_src.contains("class Chrome:") and hud_src.contains('hud._draw_chrome(self, kind)'),
+		"HUD chrome layers custom-drawn")
+	check(hud_src.contains('_chrome("dock_back")') and hud_src.contains('_chrome("dock_front")')
+		and hud_src.contains('_chrome("corner")'),
+		"dock back/front + corner chrome layers built")
+	check(hud_src.count("frame batched in dock chrome") == 1
+		and hud_src.count("chip batched in dock chrome") == 1
+		and hud_src.count("frame batched in corner chrome") == 1,
+		"slot/chip/button styleboxes emptied for batching")
+	check(hud_src.contains("canvas_item_add_triangle_array(chrome.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())"),
+		"corner buttons one UV triangle array")
+	check(hud_src.contains("20.0 / ts.x") and hud_src.contains("20.0 / ts.y"),
+		"corner chrome UVs normalized 0-1, not pixels")
+	check(hud_src.contains("var origin: Vector2 = chrome.get_global_rect().position"),
+		"dock chrome origin is chrome rect, not dock (margin inset)")
+	check(not hud_src.contains("b.z_index = 1"),
+		"corner buttons tree-order above chrome, no z poke over dimmer")
+	check(not hud_src.contains('PixelUI.slot(state)'),
+		"poor/ready state read by chrome, no stylebox swap")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
