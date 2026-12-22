@@ -155,7 +155,7 @@ var last_save_notice_msec := -300000
 var last_save_fail_notice_msec := -300000
 const DEFAULT_UI_SKIN := "storybook"
 
-var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive", "reduced_motion": false, "readable_text": false, "ui_sounds": true, "music_volume": 1.0, "ambience_volume": 1.0, "sfx_volume": 1.0, "touch_hand": "right", "touch_size": "normal", "touch_opacity": "full", "cam_zoom": 1.0}
+var options := {"volume": 0.7, "music": true, "shake": true, "numbers": true, "touch": "auto", "ui": 1.0, "ui_skin": DEFAULT_UI_SKIN, "compact_hud": false, "hud_profile": "adaptive", "reduced_motion": false, "readable_text": false, "ui_sounds": true, "music_volume": 1.0, "ambience_volume": 1.0, "sfx_volume": 1.0, "touch_hand": "right", "touch_size": "normal", "touch_opacity": "full", "cam_zoom": 1.0, "minimap_span": 36.0}
 
 func setup(w: Node3D, p: Node3D) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -3381,6 +3381,8 @@ func load_game() -> bool:
 	options.ui = clampf(float(options.get("ui", 1.0)), 0.25, 4.0)
 	# Same guard for camera zoom: a corrupt save must not strand the camera.
 	options.cam_zoom = preload("res://scripts/camera_feel.gd").clamp_zoom(float(options.get("cam_zoom", 1.0)))
+	# Same guard for minimap zoom: snap any stored span to a real step.
+	options.minimap_span = preload("res://scripts/minimap.gd").clamp_span(float(options.get("minimap_span", 36.0)))
 	# Sound preferences belong to the player, not to the checkpoint being loaded.
 	AudioSettings.read_into(options)
 	apply_options()
@@ -3549,6 +3551,11 @@ func set_audio_option(key: String, value: Variant) -> void:
 	AudioSettings.write(options)
 
 func apply_options() -> void:
+	# Wave 81: a loaded minimap span applies even though the HUD built
+	# the minimap before the save was read (guarded: hud may not exist yet).
+	if hud != null and hud.minimap != null:
+		hud.minimap.span = preload("res://scripts/minimap.gd").clamp_span(float(options.get("minimap_span", 36.0)))
+		hud.minimap.queue_redraw()
 	sfx.set_volume(options.volume)
 	for pair in [["Music", "music_volume"], ["Ambience", "ambience_volume"], ["SFX", "sfx_volume"]]:
 		sfx.set_bus_volume(pair[0], float(options.get(pair[1], 1.0)))
@@ -3758,6 +3765,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			zoom_camera(1)
 		elif started and (k == KEY_MINUS or k == KEY_KP_SUBTRACT):
 			zoom_camera(-1)
+		elif started and k == KEY_BRACKETRIGHT and not chat_typing():
+			zoom_minimap(1) # wave 81: ] zooms the minimap in, [ out
+		elif started and k == KEY_BRACKETLEFT and not chat_typing():
+			zoom_minimap(-1)
 		elif input_locked() and not (k==KEY_E and hud.dialog_panel.visible):
 			return
 		elif k == KEY_R:
@@ -3828,6 +3839,18 @@ func zoom_camera(dir: int, pinch_factor := 0.0) -> void:
 	const CameraFeel = preload("res://scripts/camera_feel.gd")
 	var current := float(options.get("cam_zoom", 1.0))
 	options.cam_zoom = CameraFeel.magnify_zoom(current, pinch_factor) if dir == 0 else CameraFeel.step_zoom(current, dir)
+
+## Wave 81: minimap zoom (wheel over it, [ ], or its +/− buttons).
+## Stepped 18/36/72 span, persists in options like cam_zoom; the
+## minimap redraws on its poll, queue_redraw just makes it instant.
+func zoom_minimap(dir: int) -> void:
+	if input_locked():
+		return
+	const MinimapZoom = preload("res://scripts/minimap.gd")
+	options.minimap_span = MinimapZoom.step_span(float(options.get("minimap_span", 36.0)), dir)
+	if hud != null and hud.minimap != null:
+		hud.minimap.span = float(options.minimap_span)
+		hud.minimap.queue_redraw()
 
 func pick_target(at: Vector2) -> void:
 	var cam := get_viewport().get_camera_3d()
