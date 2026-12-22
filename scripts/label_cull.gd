@@ -56,6 +56,10 @@ const LITE_MARGIN := 4.0
 const PLATE_RANGE := 40.0
 const PLATE_MARGIN := 4.0
 
+## Wave 79: Alt+V nameplate toggle. Session-only, default shown;
+## per-frame plate writers AND this flag so hidden plates stay hidden.
+static var plates_shown := true
+
 
 ## lite_override: -1 = Lite.on(), 0 = force desktop, 1 = force Lite
 ## (smokes exercise both branches in one process).

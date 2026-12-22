@@ -138,7 +138,7 @@ func _physics_process(delta: float) -> void:
 func _update_name(nearby: bool) -> void:
 	var selected: bool = game.target == self
 	plate.text = "%s  Lv%d" % [title, level] if selected else ("|".repeat(ceili(hp / max_hp * 12.0)) if nearby and hp < max_hp else "")
-	plate.visible = not plate.text.is_empty() # wave 42: no empty-plate draw
+	plate.visible = LabelCull.plates_shown and not plate.text.is_empty() # wave 42: no empty-plate draw
 	plate.modulate = Color("ffe5a6") if selected else Color("ff7966")
 
 func _update_visual() -> void:

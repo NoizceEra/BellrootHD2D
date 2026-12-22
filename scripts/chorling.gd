@@ -5,6 +5,7 @@ const Data := preload("res://scripts/data.gd")
 const Enemy := preload("res://scripts/enemy.gd")
 const Profiles := preload("res://scripts/chorling_profiles.gd")
 const Lite := preload("res://scripts/lite.gd")
+const LabelCull := preload("res://scripts/label_cull.gd")
 
 var game: Node
 var id := "drizzlet"
@@ -38,6 +39,7 @@ func _ready() -> void:
 	plate.text = Data.CHORLINGS[id].name
 	plate.modulate = Data.CHORLINGS[id].color
 	plate.position.y = 1.25
+	plate.add_to_group("nameplate") # wave 79: Alt+V sweep
 	add_child(plate)
 	position = Data.CHORLINGS[id].spot
 
@@ -101,7 +103,7 @@ func _process(delta: float) -> void:
 	var awakened:bool=game.shared_presence.shared_chorling_awakened(id) if shared else Profiles.LivingWorld.evolved(game.flags,id)
 	sprite.scale=Vector3.ONE*(1.12 if awakened else 1.0)
 	sprite.modulate=Data.CHORLINGS[id].get("tint",Color.WHITE).lerp(Profiles.LivingWorld.awakening_color(id),.38 if awakened else 0.0)
-	plate.visible=not following()
+	plate.visible=LabelCull.plates_shown and not following()
 
 func assist()->bool:
 	if not following() or not game.player.alive or act_cd>0.0:
