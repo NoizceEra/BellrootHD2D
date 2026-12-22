@@ -2,7 +2,29 @@ extends Control
 ## North-up minimap. `span` is how many world units fit across.
 
 var game: Node
-var span := 36.0
+## Wave 81: minimap zoom. Three stepped spans (close / classic / wide);
+## smaller span = zoomed in. Persisted as options.minimap_span by
+## game.gd, mirroring the Wave 61 camera zoom. The big chart (whole)
+## ignores span, so zoom only ever changes the small minimap.
+const SPANS := [18.0, 36.0, 72.0]
+const SPAN_DEFAULT := 36.0
+var span := SPAN_DEFAULT
+
+## Any stored/input value -> a usable stepped span. NaN/garbage reads
+## as the classic 36 (a corrupt save must never blank the minimap).
+static func clamp_span(value: float) -> float:
+	if is_nan(value) or is_inf(value):
+		return SPAN_DEFAULT
+	var best: float = SPANS[0]
+	for step in SPANS:
+		if absf(value - step) < absf(value - best):
+			best = step
+	return best
+
+## dir > 0 zooms in (span shrinks), dir < 0 zooms out; ends clamp.
+static func step_span(current: float, dir: int) -> float:
+	var at := SPANS.find(clamp_span(current))
+	return SPANS[clampi(at - dir, 0, SPANS.size() - 1)]
 var whole := false
 var atlas_filter := "all"
 var local_atlas := false
@@ -119,11 +141,19 @@ func _from_map(pos: Vector2) -> Vector3:
 ## Click/tap the big chart to drop your pin; click the pin again or
 ## right-click anywhere on the chart to clear it. The small minimap
 ## keeps its click-to-open-the-map job and never sets pins.
+## Wave 81: wheel over the small minimap zooms it (accept_event so the
+## wheel never falls through to camera zoom in game._unhandled_input).
 func _gui_input(event: InputEvent) -> void:
-	if not whole or not event is InputEventMouseButton:
+	if not event is InputEventMouseButton:
 		return
 	var click := event as InputEventMouseButton
 	if not click.pressed:
+		return
+	if not whole:
+		if click.button_index == MOUSE_BUTTON_WHEEL_UP or click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			if game != null and game.has_method("zoom_minimap"):
+				game.zoom_minimap(1 if click.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+			accept_event()
 		return
 	var pin: Variant = game.get("map_pin")
 	var has_pin: bool = pin is Vector3 and (pin as Vector3).x != INF
@@ -183,7 +213,7 @@ func _area(r: Rect2, c: Color) -> void:
 	# QA 2026-12-22 Lite draws vs 200: the canvas HUD is the dominant
 	# term (orchard Lite 249 total, 53 with HUD hidden; minimap alone
 	# 64). Most _area calls are off-chart (83 interiors, river, arenas
-	# on a 36-unit span) and issued empty draw_rect commands; skip
+	# on an 18-72-unit span) and issued empty draw_rect commands; skip
 	# empty intersections before they reach the canvas.
 	var seen := Rect2(a, b - a).intersection(Rect2(Vector2.ZERO, size))
 	if seen.has_area():

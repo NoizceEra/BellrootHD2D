@@ -15,39 +15,43 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-22)
-- Main through #773 aca79668 as of 2026-12-22 08:46 MST retro
-  (audit window since retro #766: #767-#770,#772,#773;
-  open #771 scout-wave78 emote bar)
+- Main through #782 3a98e143 as of 2026-12-22 10:46 MST retro
+  (audit window since retro #775: #771,#776-#783, 9 merges;
+  open #774 story-wave78)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
-  as-of PR + main SHA; PR number != merge order).
-  Placement 100%, interiors 83/83, thin PLAN3 32/64
-  (#762 b29; PLAN/PLAN2 complete), colour 0, smoke files
-  712 (floor 708->712=actual, ratchet holds verified retro;
-  Ember lanes self-ratcheted #770/#772/#773, scout #767/#769
-  reused auto_run_smoke +8 ea, no new file, floor intact).
-  Kit 1289 GLBs avg maxima 37248B/735 tris, total 1899
-  (b23 #772). Journal 1525 (#770). Selftest 731/0
-  (#768/#770/#772/#773). Server 550/0/2skip (#768).
+  as-of PR + main SHA; PR number != merge order, #782 after #783).
+  Placement 100%, interiors 83/83, thin PLAN3 37/74
+  (#783 b30; PLAN/PLAN2 complete), colour 0, smoke files
+  714 (floor 714=actual, ratchet holds verified retro;
+  b24 #778/b25 #781 self-ratcheted same PR).
+  Kit 1313 GLBs avg maxima 36926B/728 tris, total 1923
+  (b25 #781). Journal 1525 held (#774 in flight).
+  Selftest 731/0 lane-reported (#776-#783; docs-only retro,
+  lock busy story lane). Server 552/0/2skip (#779).
+  Smoke matrix: 58/714 CI-covered (8.1%), COVERED_MIN=58
+  floor (#780), 656 lane-only orphans; CI wiring BLOCKED
+  workflow-scope token, audit lane-run only.
   Perf: Lite UNDER 200 all spots #760 (village margin 1
-  watch); civic join #773 code dressing 4-18->2-7
-  meshes/room. Known-reds: MP live gap only (Render
-  Dec 18/schemas 012-015/two-browser, MP owns) + village
-  Lite margin-1 watch (QA) + sinkless coin ceiling
-  449,318 watch (#770 raise, scout #769/#771 flag).
+  watch). Known-reds: MP live gap only (Render Dec 18/
+  schemas 012-015/two-browser, MP owns) + village Lite
+  margin-1 watch (QA) + sinkless coin ceiling 449,318
+  watch. Flake: #783 first run 1 UNNAMED failure, rerun
+  731/0 (unnamed = unknown, checklist 59).
   Board (QA denominator #580, canonical): Overall
   ~91/120 (mean of 5 rows excl. Multi), Assets ~102,
   Placed 100, Story ~72 provisional (recount owed;
   journal 1525), Inside 100, Perf/QA 80 held. Multi
-  ~82% est merged-not-live basis #768 (presence parity
-  closed; snapshot residual phase-2 queued). Lane boards
-  quoting Overall 94/Assets 113/Story 86/Perf 89/
-  Multi 92 are UNBASED -- do not quote; this snapshot
-  is canonical. Open claims: #771 scout-wave78 emote
-  bar (20 stale drafts <=#44 are not claims); next
-  queued: story recount, QA PR-audit automation +
-  smoke-matrix coverage audit + village Lite margin,
-  MP snapshot residual or live-verify.
+  ~82% est merged-not-live basis #779 (held #776/#779,
+  no % move). Lane boards quoting Overall 94/Assets
+  113/Story 86/Perf 89/Multi 92 are UNBASED -- do not
+  quote; this snapshot is canonical. Open claims: #774
+  story-wave78 (20 stale drafts <=#44 are not claims);
+  next queued: story recount, QA PR-audit automation +
+  orphan burn-down (smoke_exit_contract first) +
+  village Lite margin, MP broadcast recipient filter /
+  live-verify. Scout waves #771/#777/#782: no
+  coordination entry 3/3, Wave 80 numbering gap unnamed.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -6459,6 +6463,27 @@ token: add to m1-m25-certification.yml after the save-contract
 tests a step running test_smoke_matrix_audit + the audit.
 Until then the audit is lane-run like quality_ratchet.
 
+## Placement claim 2026-12-22 (ember/placement-thin-rooms-b30-20261222)
+Thin-room batch 30 PLAN3: five unclaimed Cloudgrove art-kit
+rooms at 4 GLBs (forgotten_citadel/grandmaster/royal_aerie/
+skyroot_archive/wind_festival; library+palace are assets b25
+#781, untouched) +2 second-instance area props each, inner
+north flanks, no new bytes. Files: thin_room_interior_props,
+thin smoke counts, b30 shot, coordination, ledger.
+Placement result: batch 30 PLAN3 five rooms +10 props
+(citadel rope-bridge anchor/sky lantern, grandmaster
+lecture bell/marginalia lamp, royal_aerie perch ring/
+Chorling perch, skyroot bound-volume cradle/
+correspondence cabinet, wind_festival kite pole/market
+awning), inner north flanks, no new bytes, joins into
+room surface (no draw rise). Smoke thin_room 11556/0,
+selftest 731/0 (rerun; first run 1 unnamed flaky
+failure), shot thin_rooms_b30. PLAN3 37/74, Inside
+83/83, Placed 100 held. Next placement: bark_cavern_art
+join (32-36 prims/room, 3 materials -> ~3-4, audit
+2026-12-22) alternating PLAN3 next tier (bark nine at
+6 GLBs already PLAN3; 10-GLB tier lapis/sage/aerie/
+celestial/convocation/gardens/proving/windwright).
 ## Assets claim 2026-12-22 (ember/foundry-library-palace-b25-20261222)
 Foundry b25: cloudgrove_forbidden_library (Forbidden
 Library, eternal_library) + cloudgrove_eternal_palace
@@ -6553,3 +6578,36 @@ Next story slice: wave 79 open-sky fifty-seventh
 twenty-eighth (Items quests 326->334, chain-gated on
 each giver's twenty-seventh from wave 77),
 journal/chain 1543->1552.
+
+## Retro 2026-12-22 10:46 MST (main 3a98e143 #782, since #775)
+Metrics: 9 merges/2h (#771,#776-#783; #774 open story-wave78);
+duplicates 0; direct-to-main 0; blocked 1 (CI workflow-scope
+#780); flakes 1 unnamed (#783 rerun clean); known-reds new 0;
+smoke floor 712->714 (=actual, ratchet+matrix audit verified
+retro); kit 1289->1313 avg maxima 37248B/735->36926B/728
+total 1899->1923; PLAN3 32/64->37/74; journal 1525 held;
+server 550->552/0/2skip; selftest 731/0 lane-reported;
+Multi ~82 held basis #779 merged-not-live; board held
+Overall ~91 (102/100/72prov/100/80).
+Checklist:
+57. Orphan floor != orphan burn-down: COVERED_MIN=58 held
+    (#780) while orphans 655->656 as b25 smoke landed
+    lane-only (#781) -> new smoke PR names CI-wired or
+    orphan +1; QA burns families down, raises floor per
+    wire-in (smoke_exit_contract_smoke first).
+58. Check token scope before planning workflow edits:
+    #780 CI wiring rejected, push token lacks workflow
+    scope -> audit is lane-run, never claim CI coverage
+    beyond matrix count; scoped-token step stays queued
+    in #780 entry for whoever holds one.
+59. Unnamed flake = unknown, not flake: #783 first run
+    "1 unnamed flaky failure", rerun 731/0 -> name the
+    failing smoke in PR/coordination before rerun verdict
+    (checklist 45); 2nd fail same name = known-red.
+60. Scout coordination gap now 3/3 this window
+    (#771/#777/#782, Ember 6/6) + Wave 80 gap unnamed
+    -> automated PR audit (QA) remains only fix; scout
+    numbering gaps named in next scout PR body.
+Next retro: Story recount (journal 1525, last provisional
+row); MP live-verify/schemas 012-015/two-browser; QA
+PR-audit + orphan burn-down.
