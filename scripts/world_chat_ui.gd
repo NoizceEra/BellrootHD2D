@@ -48,6 +48,11 @@ signal ready_chosen(ready: bool)
 ## tap is exactly one /duel command through the world layer, which
 ## consumes the challenge and hides the bar. No new packet.
 signal duel_chosen(accepted: bool)
+## Duel running buttons (wave 87): once a tap-spar started, tapping and
+## leaving were still slash-only (/duel tap, /duel leave) — a touch
+## player had to type every tap. Same bar, relabelled Tap! / Leave
+## while a duel runs; each tap is one /duel command. No new packet.
+signal duel_running_chosen(tap: bool)
 
 var root: Control
 var panel: PanelContainer
@@ -88,6 +93,7 @@ var ready_buttons: Array[Button] = []
 var duel_bar: PanelContainer
 var duel_label: Label
 var duel_buttons: Array[Button] = []
+var duel_running := false # bar shows Tap! / Leave instead of Accept / Decline
 # Keep in sync with world_presence EMOTE_COMMANDS + server allowlist;
 # emote_chat_smoke pins the two client lists together.
 const EMOTE_WORDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
@@ -336,6 +342,12 @@ func _player_menu_entries(mode: String) -> Array:
 		var at := main_rows.find_custom(func(row: Array) -> bool: return row[1] == "safety")
 		main_rows.insert(at, ["Make Leader", "promote"])
 		main_rows.insert(at, ["Kick from Party", "kick"])
+	# Wave 87: challenging was slash-only (/duel Name) even though
+	# answering got buttons in Wave 84. Row only when the world layer
+	# says duel_v1 is on and this player is actually nearby.
+	if player_menu_state.get("duel", false):
+		var duel_at := main_rows.find_custom(func(row: Array) -> bool: return row[1] == "safety")
+		main_rows.insert(duel_at, ["Duel (tap-spar)", "duel"])
 	return main_rows
 
 func _build_invite_popup() -> void:
@@ -376,9 +388,9 @@ func show_player_menu(player_name: String, at: Vector2, state: Dictionary = {}) 
 	player_menu_state = state
 	_fill_player_menu("main")
 	var view := root.get_viewport_rect().size
-	# Main menu is up to 13 buttons + title (~593px with the leader
-	# rows); clamp on screen.
-	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 593.0)))
+	# Main menu is up to 14 buttons + title (~637px with the leader
+	# and duel rows); clamp on screen.
+	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 637.0)))
 	player_menu.visible = true
 
 func _on_player_action(action: String) -> void:
@@ -579,15 +591,25 @@ func _build_duel_bar() -> void:
 		b.custom_minimum_size = Vector2(84, 44)
 		b.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
 		var answer: bool = entry[1]
-		b.pressed.connect(func(): duel_chosen.emit(answer))
+		b.pressed.connect(func():
+			if duel_running:
+				duel_running_chosen.emit(answer)
+			else:
+				duel_chosen.emit(answer))
 		row.add_child(b)
 		duel_buttons.append(b)
 
-func set_duel_visible(on: bool, from_name: String = "") -> void:
+func set_duel_visible(on: bool, from_name: String = "", running: bool = false) -> void:
+	duel_running = running
 	if duel_bar != null:
 		duel_bar.visible = on
+	if duel_buttons.size() == 2:
+		duel_buttons[0].text = "Tap!" if running else "Accept"
+		duel_buttons[1].text = "Leave" if running else "Decline"
+		duel_buttons[0].tooltip_text = "Land a gentle tap (same as /duel tap)" if running else "Answer the duel challenge (same as /duel accept)"
+		duel_buttons[1].tooltip_text = "Stop the tap-spar (same as /duel leave)" if running else "Answer the duel challenge (same as /duel decline)"
 	if on and duel_label != null and not from_name.is_empty():
-		duel_label.text = "%s challenges you to a tap-spar?" % from_name
+		duel_label.text = ("Tap-spar with %s — first to 3!" % from_name) if running else ("%s challenges you to a tap-spar?" % from_name)
 
 func show_party_invite(from_name: String) -> void:
 	invite_label.text = "%s invited you to a party." % from_name
