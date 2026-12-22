@@ -70,3 +70,48 @@ test("without injected shared history, instances stay isolated (legacy wiring)",
  assert.equal(chatsTo(sent,bWs).length,0);
  assert.equal(chatsTo(sent,aWs).length,1);
 });
+test("chat_mute resolves cross-instance: mute, filter, unmute",()=>{
+ const f=fixture();
+ // Bob (instance B) mutes Alice (instance A) — previously invalid_target.
+ f.socialB.handle(f.bWs,f.bob,{type:"chat_mute",target_id:"a",muted:true});
+ assert.deepEqual(f.sent.at(-1).message,{type:"chat_mute_ack",id:"a",muted:true});
+ assert.ok(f.bob.muted.has("a")&&f.bob.mutedAccounts.has("acct-a"));
+ // Repeat mute is a free no-op ack (no cooldown spent).
+ f.socialB.handle(f.bWs,f.bob,{type:"chat_mute",target_id:"a",muted:true});
+ assert.deepEqual(f.sent.at(-1).message,{type:"chat_mute_ack",id:"a",muted:true});
+ f.socialA.handle(f.aWs,f.alice,{type:"chat",channel:"world",text:"cross-map line"});
+ assert.equal(chatsTo(f.sent,f.bWs).length,0); // muted across instances
+ assert.equal(chatsTo(f.sent,f.aWs).length,1); // sender echo unaffected
+ f.advance(600); // past mute cooldown
+ f.socialB.handle(f.bWs,f.bob,{type:"chat_mute",target_id:"a",muted:false});
+ assert.deepEqual(f.sent.at(-1).message,{type:"chat_mute_ack",id:"a",muted:false});
+ assert.ok(!f.bob.muted.has("a")&&!f.bob.mutedAccounts.has("acct-a"));
+ f.advance(2000);
+ f.socialA.handle(f.aWs,f.alice,{type:"chat",channel:"world",text:"heard again"});
+ assert.equal(chatsTo(f.sent,f.bWs).length,1);
+});
+test("chat_mute cross-instance: guest target session-mutes; self/same-account/unknown refused",()=>{
+ const sent=[],send=(ws,message)=>sent.push({ws,message});
+ const near=(l,r,rad)=>Math.hypot(l.x-r.x,l.z-r.z)<=rad;
+ const everyone=new Map(),worldHistory=[];
+ let now=200000;
+ const mk=peers=>createWorldSocial({send,peers,near,clock:()=>now,everyone,worldHistory});
+ const guestWs={},altWs={},bobWs={};
+ const guest={id:"g",name:"Guest",joined:true,x:0,z:0}; // no accountId
+ const alt={id:"b2",name:"BobAlt",joined:true,x:0,z:0,accountId:"acct-b"};
+ const bob={id:"b",name:"Bob",joined:true,x:0,z:0,accountId:"acct-b"};
+ const peersA=new Map([[guestWs,guest],[altWs,alt]]);
+ const peersB=new Map([[bobWs,bob]]);
+ for(const [ws,p] of [...peersA,...peersB])everyone.set(ws,p);
+ const socialB=mk(peersB);
+ socialB.handle(bobWs,bob,{type:"chat_mute",target_id:"g",muted:true});
+ assert.deepEqual(sent.at(-1).message,{type:"chat_mute_ack",id:"g",muted:true});
+ assert.ok(bob.muted.has("g")&&bob.mutedAccounts.size===0); // session only
+ now+=600;
+ socialB.handle(bobWs,bob,{type:"chat_mute",target_id:"b2",muted:true});
+ assert.equal(sent.at(-1).message.code,"invalid_target"); // same account
+ socialB.handle(bobWs,bob,{type:"chat_mute",target_id:"b",muted:true});
+ assert.equal(sent.at(-1).message.code,"invalid_target"); // self
+ socialB.handle(bobWs,bob,{type:"chat_mute",target_id:"nope",muted:true});
+ assert.equal(sent.at(-1).message.code,"invalid_target"); // unknown/offline
+});

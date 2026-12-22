@@ -523,7 +523,10 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     // Resolve the mute target's account before the session handler runs so
     // the mute can also persist account-keyed (schema 012; best-effort
     // until applied, session mute applies either way).
-    const muteTarget=msg.type==="chat_mute"?[...peer.inst.peers.values()].find(q=>q.joined&&q.id===msg.target_id):null;
+    // Server-wide, matching world_social findPeer: a cross-map mute
+    // must persist account-keyed + sync the ignore list exactly like
+    // a same-instance one, not silently session-only.
+    const muteTarget=msg.type==="chat_mute"?[...everyone.values()].find(q=>q.joined&&activeWorld(q)&&q.id===msg.target_id&&!(q.accountId&&peer.accountId&&q.accountId===peer.accountId)):null;
     const muteState=()=>[Boolean(peer.muted?.has(msg.target_id)),
      Boolean(muteTarget?.accountId&&peer.mutedAccounts?.has(muteTarget.accountId))];
     const muteWas=msg.type==="chat_mute"?muteState():null;

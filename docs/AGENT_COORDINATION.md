@@ -5052,3 +5052,17 @@ session mute works, offline stays invalid_target (/ignore handle
 path unchanged). Files: multiplayer/server/world_social.js,
 world_presence.js, test/world_chat_global.test.js, coordination.
 Assets/story/placement/QA untouched. 2.5D unchanged.
+MP result: cross-instance chat_mute landed. chat_mute target now
+resolves server-wide (world_social findPeer over everyone +
+canReceive, mirroring report/whisper) and presence persistence
+lookup likewise, so /mute of a world-chat offender on another
+map/instance session-mutes, persists account-keyed (schema 012)
+and syncs the ignore list; same-account second session refused
+invalid_target like self; guest target session-only; offline
+stays invalid_target (/ignore handle path unchanged). Tests:
+world_chat_global +2 (cross-instance mute/filter/unmute, guest +
+self/same-account/unknown), server suite 531 pass/0 fail/2 skip,
+selftest 702/0. Next MP: dungeon-locked party members still
+collect overworld shared payouts at gate coords (audit #2:
+awardDefeat/exploration sharing lack locked check) or whisper
+home-phase parity (needs design call).
