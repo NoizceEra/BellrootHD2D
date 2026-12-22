@@ -32,6 +32,11 @@ function createBossBridge({clock=Date.now,peers,send,onReward=async()=>{},enable
   }finally{reconciling=false}
  }
  const eligible=p=>p?.joined&&p.accountId&&p.characterId&&p.mode==="input_v1"&&p.regionalCombat&&p.livingWorld&&loadoutFor(p).ready;
+ // Present = actually standing in the overworld. A dungeon-locked or
+ // home-phase peer's frozen coords sit at the gate/entry, so they must
+ // not fight, anchor or earn here; recorded-claim reconcile stays on
+ // eligible() alone (an earned obligation is location-independent).
+ const present=p=>eligible(p)&&!p.homePhase&&!p.inst?.dungeons?.locked?.(p);
  function sendBoss(ws,packet){send(ws,{...packet,type:"living_"+packet.type,enemy_id:B.ID})}
  function hide(){
   for(const [ws,p] of nearby)if(peers.get(ws)===p)sendBoss(ws,{type:"encounter_state",id:B.ID,name:"Mossbound Colossus",art:"golem",x:B.HOME.x,z:B.HOME.z,hp:0,max_hp:B.HP,active:false,revision:0});
@@ -61,7 +66,7 @@ function createBossBridge({clock=Date.now,peers,send,onReward=async()=>{},enable
      const targets=[];
      for(const [ws,p]of nearby){
       const c=contributions.get(p.id),s=snap.get(ws);
-      if(!eligible(p)||!c||c.accountId!==p.accountId||c.characterId!==p.characterId||!(c.damage>=20||c.support>=20))continue;
+      if(!present(p)||!c||c.accountId!==p.accountId||c.characterId!==p.characterId||!(c.damage>=20||c.support>=20))continue;
       if(!defeatEligible(c,s.x,s.z,defeat))continue;
       targets.push({ws,p,accountId:p.accountId,characterId:p.characterId});
      }
@@ -75,8 +80,8 @@ function createBossBridge({clock=Date.now,peers,send,onReward=async()=>{},enable
  }
  function refresh(){
   if(!encounter)return;
-  for(const [ws,p]of nearby)if(peers.get(ws)!==p||!eligible(p)){nearby.delete(ws);encounter.onDisconnect(p)}
-  for(const [ws,p]of peers)if(eligible(p)&&!nearby.has(ws)){nearby.set(ws,p);encounter.onJoin(ws)}
+  for(const [ws,p]of nearby)if(peers.get(ws)!==p||!present(p)){nearby.delete(ws);encounter.onDisconnect(p)}
+  for(const [ws,p]of peers)if(present(p)&&!nearby.has(ws)){nearby.set(ws,p);encounter.onJoin(ws)}
  }
  function info(){
   if(!enabled)return null;
@@ -85,12 +90,12 @@ function createBossBridge({clock=Date.now,peers,send,onReward=async()=>{},enable
    arena:B.HOME,end_ms:w.end_ms,next_ms:w.next_ms,server_authoritative:true};
  }
  function update(){if(!enabled)return;void reconcile().catch(()=>{});const fight=ensure();if(!fight)return;refresh();if(defeated!==eventId)fight.update()}
- function onJoin(ws,p){if(!enabled||!eligible(p))return;ensure();refresh();void reconcile(true).catch(()=>{})}
+ function onJoin(ws,p){if(!enabled||!present(p))return;ensure();refresh();void reconcile(true).catch(()=>{})}
  function remove(p){if(!encounter)return;for(const [ws,actor]of nearby)if(actor===p){nearby.delete(ws);encounter.onDisconnect(p)}}
  function handle(ws,p,msg){
   if(!enabled||!msg||msg.target_id!==B.ID)return false;
   const fail=code=>{send(ws,{type:"error",code});return true};
-  if(!eligible(p)||peers.get(ws)!==p)return fail("boss_character_required");
+  if(!present(p)||peers.get(ws)!==p)return fail("boss_character_required");
   const types={living_strike:"encounter_strike",living_skill:"encounter_skill",living_support:"encounter_support"};
   if(!types[msg.type])return fail("boss_request");
   const allowed=msg.type==="living_skill"?["type","target_id","slot"]:msg.type==="living_support"?["type","target_id","action"]:["type","target_id"];
