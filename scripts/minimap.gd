@@ -25,6 +25,18 @@ static func clamp_span(value: float) -> float:
 static func step_span(current: float, dir: int) -> float:
 	var at := SPANS.find(clamp_span(current))
 	return SPANS[clampi(at - dir, 0, SPANS.size() - 1)]
+
+## Wave 94: quest tracker bearing. North is -Z, east is +X (same
+## convention as the north marker / _to_map), so the tracker can say
+## "120 paces NE" even on chart branches with no gold quest ring.
+## Under 2 paces the objective is at your feet: "right here", never
+## a meaningless "0 paces away" with a spinning bearing.
+static func compass(from: Vector3, to: Vector3) -> String:
+	var d := Vector2(to.x - from.x, to.z - from.z)
+	if d.length() < 2.0:
+		return "right here"
+	var sector := int(round(atan2(d.x, -d.y) / (PI / 4.0))) & 7
+	return "%d paces %s" % [int(d.length()), ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][sector]]
 var whole := false
 var atlas_filter := "all"
 var local_atlas := false
