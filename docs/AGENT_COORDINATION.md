@@ -4276,8 +4276,8 @@ doors, chain-gated on each giver's twenty-second from
 wave 66), journal/chain 1390->1408. Coin ceiling
 consciously raised in-PR: errand issuance +7,632
 (open-sky 550-558 = 4,986; hinterland 290-298 = 2,646)
--> 389,405 incl. start. Smoke floor ratcheted to 682
-(actual). Smokes wave68 1815/0, chain 63837/0
+-> 389,405 incl. start. Smoke floor ratcheted to 683
+(actual after rebase onto #690). Smokes wave68 1815/0, chain 63837/0
 errands=1408 residents=97, journal 15550/0.
 Next story slice: wave 69 open-sky forty-seventh
 (+2 plains / +2 windgrass, 414->423) + core/keepers
