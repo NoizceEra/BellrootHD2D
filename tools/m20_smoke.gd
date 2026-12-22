@@ -64,7 +64,9 @@ func _run() -> void:
     if not game.town.finish("quiet_ledger") or Items.count(game.flags,"mist") != before-5:
         fail("real payment")
         return
-    if game.town.finish("quiet_ledger") or game.town.quest_of("nima") != "":
+    # Follow-on errands from this giver are intentional; only the
+    # finished commission itself must never be reoffered.
+    if game.town.finish("quiet_ledger") or game.town.quest_of("nima") == "quiet_ledger":
         fail("repeated commission reward")
         return
     print("M20_PASS: three staged clues, two voices, one-time material commission, JSON persistence")
