@@ -28,6 +28,12 @@ signal loot_roll_chosen(choice: String)
 ## so touch players could not wave/bow/thank anyone. Each tap is exactly
 ## one /wave-style command through the world layer. No new packet.
 signal emote_chosen(emote: String)
+## Party ping buttons (wave 82): the six preset party signals were
+## slash-only (/ping help), so touch players could not call for help
+## mid-fight. Each tap is exactly one /ping command through the world
+## layer; the toggle only shows in a party on a ping-capable server.
+## No new packet.
+signal ping_chosen(kind: String)
 
 var root: Control
 var panel: PanelContainer
@@ -59,9 +65,15 @@ var loot_roll_bar: PanelContainer
 var emote_button: Button
 var emote_bar: PanelContainer
 var emote_buttons: Array[Button] = []
+var ping_button: Button
+var ping_bar: PanelContainer
+var ping_buttons: Array[Button] = []
 # Keep in sync with world_presence EMOTE_COMMANDS + server allowlist;
 # emote_chat_smoke pins the two client lists together.
 const EMOTE_WORDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
+# Keep in sync with world_presence PARTY_PING_KINDS + server allowlist;
+# party_ping_smoke pins the two client lists together.
+const PING_WORDS := ["here", "help", "look", "ready", "wait", "go"]
 const FILTER_CHANNELS := ["all", "world", "nearby", "party", "guild", "whisper"]
 # Bottom-left dock geometry (anchors 0,1): panel sits above the screen
 # edge, clear of the centred hotbar dock and bottom-right menu corner.
@@ -131,8 +143,31 @@ func _ready() -> void:
 	emote_button.offset_right = DOCK_LEFT + 212.0
 	emote_button.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 4.0
 	emote_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
-	emote_button.pressed.connect(func(): emote_bar.visible = not emote_bar.visible)
+	emote_button.pressed.connect(func():
+		ping_bar.visible = false
+		emote_bar.visible = not emote_bar.visible)
 	root.add_child(emote_button)
+
+	# Ping toggle beside Emote (wave 82): hidden until the world layer
+	# says we are in a party on a ping-capable server (set_ping_visible).
+	ping_button = Button.new()
+	ping_button.text = "Ping"
+	ping_button.tooltip_text = "Signal your party — here, help, look, ready, wait, go"
+	ping_button.add_theme_font_size_override("font_size", 11)
+	ping_button.anchor_left = 0.0
+	ping_button.anchor_right = 0.0
+	ping_button.anchor_top = 1.0
+	ping_button.anchor_bottom = 1.0
+	ping_button.offset_left = DOCK_LEFT + 216.0
+	ping_button.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 28.0
+	ping_button.offset_right = DOCK_LEFT + 280.0
+	ping_button.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 4.0
+	ping_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
+	ping_button.visible = false
+	ping_button.pressed.connect(func():
+		emote_bar.visible = false
+		ping_bar.visible = not ping_bar.visible)
+	root.add_child(ping_button)
 
 	panel = PanelContainer.new()
 	panel.anchor_left = 0.0
@@ -215,6 +250,7 @@ func _ready() -> void:
 	_build_invite_popup()
 	_build_loot_roll_bar()
 	_build_emote_bar()
+	_build_ping_bar()
 
 const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Follow", "follow"], ["Add Friend", "friend"], ["Guild Invite", "guild_invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
 # Same reason vocabulary as /report and the server's chat_report gate.
@@ -404,6 +440,43 @@ func _build_emote_bar() -> void:
 			emote_chosen.emit(emote))
 		grid.add_child(b)
 		emote_buttons.append(b)
+
+## Ping bar in the emote bar's slot (wave 82); the two bars are
+## mutually exclusive so they never stack over play. Picking a signal
+## closes it, like emotes.
+func _build_ping_bar() -> void:
+	ping_bar = PanelContainer.new()
+	ping_bar.anchor_left = 0.0
+	ping_bar.anchor_right = 0.0
+	ping_bar.anchor_top = 1.0
+	ping_bar.anchor_bottom = 1.0
+	ping_bar.offset_left = DOCK_LEFT
+	ping_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 188.0
+	ping_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
+	ping_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 84.0
+	ping_bar.visible = false
+	root.add_child(ping_bar)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	ping_bar.add_child(grid)
+	for word in PING_WORDS:
+		var b := Button.new()
+		b.text = word.capitalize()
+		b.tooltip_text = "Ping your party: %s (same as /ping %s)" % [word, word]
+		b.custom_minimum_size = Vector2(84, 44)
+		b.focus_mode = Control.FOCUS_NONE
+		var kind: String = word
+		b.pressed.connect(func():
+			ping_bar.visible = false
+			ping_chosen.emit(kind))
+		grid.add_child(b)
+		ping_buttons.append(b)
+
+func set_ping_visible(on: bool) -> void:
+	if ping_button != null:
+		ping_button.visible = on
+	if not on and ping_bar != null:
+		ping_bar.visible = false
 
 func show_party_invite(from_name: String) -> void:
 	invite_label.text = "%s invited you to a party." % from_name
