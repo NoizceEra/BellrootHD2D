@@ -2,9 +2,9 @@ name: Bellroot Proof Run Evidence
 
 # Manual-only evidence run for docs/PROOF_RUN.md: executes the two
 # proof-run segments (earned chain + epilogue tail) in Preserve/Share
-# and desktop/mobile variants, plus the journal and coin-ceiling
-# smokes, on a clean runner. Does not deploy and does not claim the
-# seeded seam is closed; results are recorded in docs/PROOF_RUN.md.
+# and desktop/mobile variants, plus journal and coin-ceiling
+# smokes, on a clean runner. Does not deploy; results are recorded in
+# docs/PROOF_RUN.md.
 on:
   workflow_dispatch:
 

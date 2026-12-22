@@ -1,4 +1,9 @@
 extends SceneTree
+## Run with the proof-run QA gates or the charter preview stays shut and
+## guidance checks cascade-fail (Wave 50's misleading 15/23):
+## BELLROOT_QA_SAVE_ROOT=$(mktemp -d) godot --headless --path . \
+##   --script res://tools/campaign_guidance_smoke.gd -- \
+##   --qa-underroot-charter --qa-underroot-routes --qa-great-plains
 const Main=preload("res://main.tscn")
 const Guide=preload("res://scripts/underroot/campaign_guidance.gd")
 const L=preload("res://scripts/lebellia.gd")
@@ -14,19 +19,28 @@ func check(ok:bool,label:String)->void:
 func _initialize()->void:call_deferred("_run")
 func _run()->void:
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
-	if not DirAccess.dir_exists_absolute(scratch):quit(2);return
+	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):quit(2);return
+	for arg in ["--qa-underroot-charter","--qa-underroot-routes","--qa-great-plains"]:
+		if arg not in OS.get_cmdline_user_args():
+			push_error("campaign_guidance_smoke needs proof-run QA args, missing "+arg)
+			quit(2);return
 	var main:=Main.instantiate()
 	root.add_child(main)
 	await process_frame
 	var g:Node=main.game
 	g.save_path=scratch.path_join("underroot-wave03.json")
 	g.new_game("bow")
+	g.started=true
 	g.hud.close_menus()
 	if g.world.arrival.locked():g.world.arrival.finish()
 	g.world.arrival.story_available=false
 	check(g.player.level==1 and g.quest_info()[0]=="The Stopped Wheel","fresh campaign objective")
 	check(Guide.goal(g.flags,L.GATE).is_empty(),"no premature handoff")
 	# Prior campaign completion fixture only. Actual city travel and testimony UI below.
+	g.flags.talked=true
+	g.flags.kills=4
+	g.flags.rain_bell=true
+	g.flags.sluices=["south","north"]
 	g.flags.done=true
 	g.flags.warden=true
 	g.flags.chorus=true
@@ -41,19 +55,21 @@ func _run()->void:
 	check(L.holds(g.player.global_position),"real gate interaction")
 	for id in ["guide","crown","archive"]:
 		var at:=Guide.npc_at(id)
-		check(g.quest_info()[2]==at,"next testimony "+id)
-		# Position at authored service, no claims of walked city navigation.
+		# In-city local objectives outrank the tracker (Wave 50 order), so
+		# assert the guidance goal itself, not quest_info, inside Lebellia.
+		check(Guide.goal(g.flags,at)[2]==at,"next testimony "+id)
+		# Earned-chain visit pattern: close menus, hide dialog, move, interact.
+		g.hud.close_menus()
+		g.hud.dialog_panel.hide()
 		g.dungeon._move(at)
-		await process_frame
 		g.interact()
-		await process_frame
 		check(g.hud.windows.mode=="lebellia" and L.Story.VOICES[id] in g.flags.testimonies,"real testimony "+id)
 		g.hud.close_menus()
-	check(g.quest_info()[2]==Guide.npc_at("watch"),"charter handoff")
+	check(Guide.goal(g.flags,Guide.npc_at("watch"))[2]==Guide.npc_at("watch"),"charter handoff")
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
 	g.dungeon._move(Guide.npc_at("watch"))
-	await process_frame
 	g.interact()
-	await process_frame
 	var button:Button=null
 	for b in g.hud.windows.find_children("*","Button",true,false):
 		if b.text=="Accept survey charter":button=b;break
@@ -64,7 +80,7 @@ func _run()->void:
 	check(g.save_game() and g.load_game(),"reload charter")
 	check(g.quest_info()[2]==L.GATE,"reload route back to city")
 	g.dungeon._move(Guide.npc_at("watch"))
-	check(g.quest_info()[2]==Guide.npc_at("watch"),"resume guidance")
+	check(Guide.goal(g.flags,g.player.global_position)[2]==Guide.npc_at("watch"),"resume guidance")
 	# Completion-state contract: legitimate ordered records, not a playthrough.
 	g.flags.underroot_unaa={"schema":1,"records":["boot","accord_ledger","memorial_register","annex_index"]}
 	g.flags.underroot_act={"schema":1,"stage":4,"choice":"share"}

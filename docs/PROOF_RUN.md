@@ -164,3 +164,28 @@ provisional and lists answered questions as open (owner answers recorded
 in `docs/DECISIONS.md`, 2026-12-20). It is claimed by open draft PRs
 #15–#18 and #36, so this wave does not edit it; whoever lands one of
 those should truth it up against DECISIONS.md.
+
+## Execution record — 2026-12-21 (Wave 53): seam closed
+
+The earned chain now runs past the charter in the same fresh-character
+session: Underroot expedition (six beats), repair key, UNAA-XII boot and
+four records, vault listen/relay/custodian, the Preserve/Share choice
+button, real Great Plains and Windgrass gates, epilogue pages I-V and
+credits, forged-save rejection and completed-state reload. No seeded
+story flags; save-fault rollback is checked at boot, choice and finale;
+bag/Chimes/XP are asserted unchanged across the seam. Runs 50956284923,
+50957740309, 50959161324 and 50960531052: earned Preserve and Share
+**231 checks, 0 failures each**; epilogue 59/0 x4; journal, pebble and
+ch345 green. Plain reading: one fresh character reaches credits in both
+branches — the proof run has passed, with the listed assists (teleports,
+lethal-damage kills, arrival skipped) still not proving walking
+navigation, combat pacing or economy pacing.
+
+`campaign_guidance_smoke` remains a known-red outside the matrix
+(23 checks, 15 failures): guidance `goal()` itself is correct (verified
+by debug print, run 50959161324), but `interact()` at the guide steward
+is preempted before the Lebellia testimony records, cascading the rest.
+Wave 53 added its QA-args fail-fast guard, `started=true`, the earned
+visit pattern and fuller prior-campaign seeding; identifying the exact
+preemptor in `game.interact()`'s chain is the next guidance slice. Do
+not delete its checks to make it pass.
