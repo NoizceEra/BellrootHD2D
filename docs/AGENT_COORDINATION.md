@@ -4152,3 +4152,15 @@ draw rise. Files: scripts/thin_room_interior_props.gd,
 tools/thin_room_interior_placement_smoke.gd, rooms shot,
 coordination. Assets b13 netmender/reedwatch, story wave66,
 QA/MP untouched.
+Thin-room batch 20 landed (Ember placement 2026-12-21,
+recovery run): PLAN2 second pass on Cloudgrove art-kit five
+(hanging_gardens/skyroot_archive/convocation/
+forbidden_library/proving), +2 second-instance area props
+each (10, no new bytes), PLAN2 36->41 rooms / 72->82 props.
+Side-wall mid segments; skyroot east + both forbidden
+props shifted north of PLAN slate/archive shelves. Props
+join into room surface (#654), no net draw rise, spots/
+entry/camera clear, Inside 83/83. Smoke thin_room 6386/0,
+selftest 662/0/0 SCRIPT ERROR (known-red verified green
+after rebase onto #684). Next placement: perf slice or
+PLAN2 next grouping per queue.
