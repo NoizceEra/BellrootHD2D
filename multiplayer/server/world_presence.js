@@ -95,9 +95,12 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  // Dungeon-locked peers are inside the run, not standing at their frozen
  // gate coords: like home-phase peers they leave overworld presence/AOI
  // (party/world/whisper chat still reach them; nearby/emote/inspect/duel
- // do not). p.inst is the peer's own instance, so cross-instance inspect
- // resolves the target's lock correctly.
- function inOverworld(p){return !p.inst?.dungeons?.locked(p)}
+ // do not). Home-inside peers also leave inst.peers (hideForHome), but
+ // the async "entering" window still sits in the instance at the door
+ // coords, so homePhase belongs in this predicate too. p.inst is the
+ // peer's own instance, so cross-instance inspect resolves the target's
+ // lock correctly.
+ function inOverworld(p){return !p.homePhase&&!p.inst?.dungeons?.locked(p)}
  function presentInOverworld(p){return activeWorld(p)&&inOverworld(p)}
  function summary(p,viewer=p){return {id:p.id,name:p.name,title:titleLabel(p),away:awayState(p).away,class_id:p.classId,x:p.x,z:p.z,look:appearanceFor(p.look,viewer.fieldWardrobe),...(viewer.companionVisual?{companion:companionLook(p.companion)}:{})}}
  function near(a,b,radius=AOI_RADIUS){return Math.hypot(a.x-b.x,a.z-b.z)<=radius}

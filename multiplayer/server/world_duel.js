@@ -65,7 +65,7 @@ function createWorldDuel({peers,send,near,canReceive=null,inOverworld=()=>true,c
   for(const [key,until]of [...pairCooldowns])if(until<=now)pairCooldowns.delete(key);
   for(const [duelId,duel]of [...duels]){
    const a=peerById(duel.players[0]),b=peerById(duel.players[1]);
-   if(!a||!b){endDuel(duelId,"left");continue}
+   if(!a||!b||a.p.homePhase||b.p.homePhase){endDuel(duelId,"left");continue}
    if(!near(a.p,b.p,CHALLENGE_RANGE)){endDuel(duelId,"distance");continue}
    if(duel.endsAt<=now){
     const [x,y]=duel.players;
@@ -81,7 +81,7 @@ function createWorldDuel({peers,send,near,canReceive=null,inOverworld=()=>true,c
   // One generic refusal for self / unknown / far / busy / muted / blocked /
   // hidden-presence / not-yet-in-world: probing reveals nothing, and the
   // target is never notified of a refused challenge.
-  if(!target||target.p.id===p.id||!inOverworld(p)||!inOverworld(target.p)||(canReceive&&(!canReceive(p)||!canReceive(target.p)))||
+  if(!target||target.p.id===p.id||p.homePhase||target.p.homePhase||!inOverworld(p)||!inOverworld(target.p)||(canReceive&&(!canReceive(p)||!canReceive(target.p)))||
      filtered(p,target.p)||!near(p,target.p,CHALLENGE_RANGE)||busy(p.id)||busy(target.p.id)){
    unavailable(ws);return;
   }
@@ -108,7 +108,7 @@ function createWorldDuel({peers,send,near,canReceive=null,inOverworld=()=>true,c
   // Re-validate at accept time: either side may have moved away, muted,
   // hidden presence, or started another duel since the challenge. The
   // challenger hears only that it did not start, never why.
-  if(!source||!inOverworld(p)||!inOverworld(source.p)||(canReceive&&(!canReceive(p)||!canReceive(source.p)))||
+  if(!source||p.homePhase||source.p.homePhase||!inOverworld(p)||!inOverworld(source.p)||(canReceive&&(!canReceive(p)||!canReceive(source.p)))||
      filtered(source.p,p)||!near(source.p,p,CHALLENGE_RANGE)||duelOf(p.id)||duelOf(source.p.id)){
    unavailable(ws);
    if(source)send(source.ws,{type:"duel_ended",reason:"unavailable",opponent:p.name,

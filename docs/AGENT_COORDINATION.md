@@ -5530,3 +5530,17 @@ Fix: exclude homePhase from nearby/emote/duel like dungeon-locked
 multiplayer/server/world_social.js, world_duel.js (or presence
 predicate), new/extended test, coordination. Assets/story/
 placement/QA untouched. 2.5D unchanged.
+MP result: home-phase parity landed. Audit: whisper was the lone
+channel delivering into the cottage (world/guild skip homePhase,
+party drops on hideForHome) where the recipient cannot reply, mute
+or report -- now whisper refuses generically (whisper_unavailable,
+no cooldown spent, mail is the async route home); dungeon-locked
+whisper pinned unchanged. Spatial defense-in-depth for the async
+"entering" window at door coords: nearby/emote audience+target and
+duel challenge/accept/tick exclude homePhase, presence inOverworld
+predicate now includes homePhase. Tests: new world_home_phase_parity
+3/3, server suite 542 pass/0 fail/2 skip, selftest 708 PASS/0
+failures/0 SCRIPT ERROR. Multi ~82% held merged-not-live (parity
+fix, no % move; Render Dec 18 build, schemas 012-015 + two-browser
+still owed). Next MP: showPresence whisper oracle design call
+(silent-swallow vs friend exception) or live-verify post-[deploy].
