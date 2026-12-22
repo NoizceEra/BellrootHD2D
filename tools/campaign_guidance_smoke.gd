@@ -30,6 +30,7 @@ func _run()->void:
 	var g:Node=main.game
 	g.save_path=scratch.path_join("underroot-wave03.json")
 	g.new_game("bow")
+	g.started=true
 	g.hud.close_menus()
 	if g.world.arrival.locked():g.world.arrival.finish()
 	g.world.arrival.story_available=false
