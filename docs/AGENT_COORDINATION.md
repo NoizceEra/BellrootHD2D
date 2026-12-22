@@ -6138,3 +6138,15 @@ Next retro: Story recount (journal 1516, last
 provisional row); MP live-verify/schemas 012-015/
 two-browser; QA PR-audit automation + village
 Lite margin.
+
+
+## MP claim 2026-12-22 (ember/multiplayer-hidden-broadcast-emote-20261222)
+Presence parity, queued by #758: targeted emote is the last
+peer-targeted handler without the hidden/mute/block gate (echo +
+bystanders get target_id/target_name for a hidden or blocking
+target — the #753 oracle shape, publicly naming them), and a
+hidden-presence sender speaking in world/guild broadcast gets no
+warning that the line + history disclose their name server-wide.
+Files: multiplayer/server/world_social.js + social controller
+(guild warn) + tests, coordination. Assets/story/placement/QA
+untouched. 2.5D unchanged.
