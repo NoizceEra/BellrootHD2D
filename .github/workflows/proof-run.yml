@@ -76,6 +76,8 @@ jobs:
           run_case inventory-nav inventory_nav_smoke.gd
           run_case death-plaque death_plaque_smoke.gd
           run_case travel-stability travel_stability_smoke.gd
+          run_case frame-cost frame_cost_smoke.gd
+          run_case stream-hotpath campaign_stream_hotpath_smoke.gd
           {
             echo "## Proof-run evidence ($GITHUB_SHA)"
             echo ""
