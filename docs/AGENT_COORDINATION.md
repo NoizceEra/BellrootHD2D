@@ -6184,3 +6184,30 @@ scripts/journal_waymarks.gd, scripts/tests.gd,
 chain/journal/prior-wave smokes, new wave77 smoke,
 quality ledger floor. PR #764 loot-roll files avoided.
 2.5D unchanged, canon only, no mystery answered.
+Story wave 77 result: open-sky fifty-fifth 486->495
+(+1 plains wrap / +2 windgrass, none repeats
+fifty-fourth door, targets once) + core/keepers
+twenty-seventh (Items quests 318->326, chain-gated on
+each giver's twenty-sixth from wave 75), journal/chain
+1516->1525 (17 new asks; core delta in Items only).
+Coin ceilings consciously raised in-PR (chain header):
+errand issuance +5,715 (open-sky 631-639) -> 449,318
+incl. start; Items.QUESTS +3,520 -> 88,980; one-time
+asks, materials consumed, no repeatable faucet. Smoke
+floor ratcheted to actual 710. Smokes wave77 1220/0,
+chain 69109/0 errands=1525 residents=97, journal
+16837/0, regressions wave27/30/33-76 all 0, selftest
+731 PASS failures 0, 0 SCRIPT ERROR (after full
+--import; pre-import chain run showed class-resolution
+SCRIPT ERRORs, clean on rerun). Rebased onto #764/#767/
+#768, coordination conflict resolved main+claim.
+Caveats: prior-wave current-total assertions updated
+legitimately (journal 1516->1525, open-sky rows
+486->495, Items quests 318->326, core givers 26->27
+asks); wave76 again-talk now opens the fifty-fifth.
+No deploy tag.
+Next story slice: wave 78 open-sky fifty-sixth
+(+2 plains / +3 windgrass, 495->504) + hinterland
+twenty-eighth (243->252, third visits to
+twentieth-ask doors, chain-gated on each giver's
+twenty-seventh from wave 76), journal/chain 1525->1543.
