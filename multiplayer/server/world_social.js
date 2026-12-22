@@ -549,7 +549,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    if(msg.target_id!==undefined){
     if(typeof msg.target_id!=="string"||msg.target_id===peer.id){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
     for(const other of peers.values())if(other.joined&&other.id===msg.target_id){target=other;break}
-    if(!target||!canReceive(target)||!inOverworld(target)||!inOverworld(peer)||!near(peer,target,22)){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
+    if(!target||!canReceive(target)||target.homePhase||peer.homePhase||!inOverworld(target)||!inOverworld(peer)||!near(peer,target,22)){send(ws,{type:"error",code:"emote_target_unavailable"});return true}
    }
    const now=clock();
    const dedupeChannel="emote:"+msg.emote+(target?":"+target.id:"");
@@ -560,7 +560,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    const event={type:"emote",emote:msg.emote,id:peer.id,name:peer.name,text:verb,at:now};
    if(target){event.target_id=target.id;event.target_name=target.name}
    for(const [otherWs,other]of peers){
-    if(other!==peer&&(!canReceive(other)||!inOverworld(other)||!inOverworld(peer)||filtered(other,peer)||!near(peer,other,22)))continue;
+    if(other!==peer&&(!canReceive(other)||other.homePhase||peer.homePhase||!inOverworld(other)||!inOverworld(peer)||filtered(other,peer)||!near(peer,other,22)))continue;
     send(otherWs,event);
    }
    return true;
@@ -578,7 +578,12 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   if(channel==="whisper"){
    if(typeof msg.target_id!=="string"||msg.target_id===peer.id){send(ws,{type:"error",code:"whisper_unavailable"});return true}
    for(const [otherWs,other]of world)if(other.joined&&other.id===msg.target_id){whisperWs=otherWs;whisperTarget=other;break}
-   if(!whisperTarget||!canReceive(whisperTarget)){send(ws,{type:"error",code:"whisper_unavailable"});return true}
+   // Home is do-not-disturb: world/guild chat already skip homePhase
+   // peers, and inside a cottage the recipient cannot reply, mute or
+   // report (presence gates non-home messages), so whisper refuses
+   // generically like offline -- mail is the async route home.
+   // Dungeon-locked peers stay reachable (party coordination).
+   if(!whisperTarget||!canReceive(whisperTarget)||whisperTarget.homePhase||peer.homePhase){send(ws,{type:"error",code:"whisper_unavailable"});return true}
   }
   const now=clock();
   // Identical repeat in the same channel inside the dedupe window is
@@ -629,7 +634,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   for(const [otherWs,other]of channel==="world"?world:peers){
    if(!canReceive(other) || filtered(other,peer))continue;
    if(channel==="world"&&other.homePhase)continue;
-   if(channel==="nearby"&&(other!==peer&&(!inOverworld(other)||!inOverworld(peer))||!near(peer,other,22)))continue;
+   if(channel==="nearby"&&(other!==peer&&(other.homePhase||peer.homePhase||!inOverworld(other)||!inOverworld(peer))||!near(peer,other,22)))continue;
    if(channel==="party"&&other.partyId!==peer.partyId)continue;
    send(otherWs,event);
    if(other!==peer)audience.push(reportIdentity(other));
