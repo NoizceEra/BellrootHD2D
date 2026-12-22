@@ -921,5 +921,62 @@ func _init() -> void:
 	check("particles.visibility_range_end_margin=6.0" in eco_src,
 		"settlement motes cull margin at source")
 
+	# Prim-heavy landmark cell split (QA 2026-12-21): a 16 m
+	# shadow-off cell over SPLIT_CELL_PRIMS halves along its longer
+	# member-spread axis; a prim-light cell stays whole.
+	check(StaticBatch.SPLIT_CELL_PRIMS == 6000,
+		"split threshold pinned 6000 prims")
+	check(StaticBatch.SPLIT_MAX_EXTRA_CELLS == 32,
+		"split extra-cell cap pinned 32")
+	var heavy_host := Node3D.new()
+	get_root().add_child(heavy_host)
+	var heavy_sphere := SphereMesh.new()
+	heavy_sphere.radial_segments = 128
+	heavy_sphere.rings = 64
+	heavy_sphere.material = mat
+	var heavy_mesh := ArrayMesh.new()
+	heavy_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,
+		heavy_sphere.get_mesh_arrays())
+	heavy_mesh.surface_set_material(0, mat)
+	for at: Vector3 in [Vector3(1, 0, 8), Vector3(2, 0, 8),
+			Vector3(13, 0, 8), Vector3(14, 0, 8)]:
+		var piece := MeshInstance3D.new()
+		piece.mesh = heavy_mesh
+		piece.position = at
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.visibility_range_end = 58.0
+		piece.visibility_range_end_margin = 6.0
+		heavy_host.add_child(piece)
+	StaticBatch.join_kit_landmarks(heavy_host)
+	var heavy_cells := heavy_host.find_children("*", "MeshInstance3D",
+		true, false)
+	check(heavy_cells.size() == 2,
+		"prim-heavy 16 m cell halves, got %d cells" % heavy_cells.size())
+	for cell_node: Node in heavy_cells:
+		var cell := cell_node as MeshInstance3D
+		check(cell.visibility_range_end == 58.0,
+			"split cell keeps 58 m range")
+		check(cell.get_aabb().size.x < 8.0,
+			"split cell AABB narrower than half cell, got %s" \
+				% cell.get_aabb().size.x)
+	var light_host := Node3D.new()
+	get_root().add_child(light_host)
+	var light_mesh := ArrayMesh.new()
+	var light_box := BoxMesh.new()
+	light_box.material = mat
+	light_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,
+		light_box.get_mesh_arrays())
+	light_mesh.surface_set_material(0, mat)
+	for at: Vector3 in [Vector3(1, 0, 8), Vector3(14, 0, 8)]:
+		var piece := MeshInstance3D.new()
+		piece.mesh = light_mesh
+		piece.position = at
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.visibility_range_end = 58.0
+		piece.visibility_range_end_margin = 6.0
+		light_host.add_child(piece)
+	StaticBatch.join_kit_landmarks(light_host)
+	check(light_host.find_children("*", "MeshInstance3D", true,
+		false).size() == 1, "prim-light 16 m cell stays whole")
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
