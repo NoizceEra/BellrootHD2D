@@ -28,7 +28,7 @@ func _initialize() -> void:
 	_check(hud.contains("Shift    run (solo"), "help qualifies Shift run as solo")
 	_check(not hud.contains("Shift    run\\n"), "no bare Shift run line in help")
 	_check(hud.contains("type /help in chat for every command"), "help surfaces shared-world slash commands")
-	_check(hud.contains("Party    /leave, /readycheck, /ready, /ping help"), "help surfaces party commands")
+	_check(hud.contains("Party    /leave, /readycheck (tap Ready / Not Ready when asked), /ping help"), "help surfaces party commands + ready buttons")
 	_check(gamepad.contains("push fully to run, solo"), "gamepad help qualifies run as solo")
 	_check(readme.contains("Shift run (solo"), "README qualifies Shift run as solo")
 	_check(readme.contains("push to the rim to run, solo"), "README qualifies touch rim-run as solo")

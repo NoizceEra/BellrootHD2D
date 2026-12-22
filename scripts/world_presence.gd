@@ -1573,6 +1573,15 @@ func _refresh_loot_buttons() -> void:
 func _refresh_ping_button() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_ping_visible(ping_enabled and party_member_count > 1)
+	_refresh_ready_buttons()
+
+## Ready / Not Ready buttons mirror /ready + /notready exactly; the
+## bar only shows while a check is pending on a ready-check server.
+## Routed through the loot/ping refresh chain so leave/kick/clear
+## hide it with no extra call sites.
+func _refresh_ready_buttons(from_name: String = "") -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_ready_visible(ready_check_enabled and not pending_ready_check.is_empty(), from_name)
 
 func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
@@ -1595,6 +1604,7 @@ func _attach_chat() -> void:
 	chat_ui.loot_roll_chosen.connect(func(choice: String): _submit_chat("nearby", "/roll " + choice))
 	chat_ui.emote_chosen.connect(func(emote: String): _submit_chat("nearby", "/" + emote))
 	chat_ui.ping_chosen.connect(func(kind: String): _submit_chat("nearby", "/ping " + kind))
+	chat_ui.ready_chosen.connect(func(ready: bool): _submit_chat("nearby", "/ready" if ready else "/notready"))
 	chat_ui.mail_requested.connect(func():
 		if mail_enabled:
 			_send({"type":"mail_list"})
@@ -2506,9 +2516,11 @@ func _receive(data: Dictionary) -> void:
 					parts.append("not ready: " + ", ".join(not_ready_names))
 				if not waiting_names.is_empty():
 					parts.append("waiting on: " + ", ".join(waiting_names))
-				chat_ui.show_notice("Ready check from %s — %s. Answer /ready or /notready." % [str(data.get("name", "the party leader")), "; ".join(parts)])
+				chat_ui.show_notice("Ready check from %s — %s. Tap Ready or Not Ready, or answer /ready or /notready." % [str(data.get("name", "the party leader")), "; ".join(parts)])
+			_refresh_ready_buttons(str(data.get("name", "")))
 		"party_ready_result":
 			pending_ready_check = ""
+			_refresh_ready_buttons()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if bool(data.get("all_ready", false)):
 					chat_ui.show_notice("Ready check: everyone is ready (%d/%d) — go!" % [int(data.get("ready_count", 0)), int(data.get("total", 0))])
