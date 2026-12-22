@@ -6691,3 +6691,14 @@ no % move; Render Dec 18 build, schemas 012-015 + two-browser
 still owed). Audit-ranked next MP: dungeon invite anti-grief
 (open cooldown, decline rest, accept dedupe); guild
 MOTD/event-post announce throttle.
+
+## QA claim 2026-12-22 (ember/qa-orphan-batch-20261222)
+Smoke-matrix orphan burn-down batch 1 (#780/#786 queue,
+exit-contract first): checked-in QA batch manifest +
+run_smokes --batch + audit batch-coverage ratchet
+(separate from CI COVERED_MIN; workflow scope still
+blocked, no fake CI claim). Run batch green, fix reds
+at source. Files: tools/run_smokes.py,
+tools/smoke_matrix_audit.py, tools/qa_batches/,
+unit tests, coordination. Wave83 #787 untouched.
+2.5D unchanged (QA tooling only).
