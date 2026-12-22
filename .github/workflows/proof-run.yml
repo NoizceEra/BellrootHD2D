@@ -81,6 +81,7 @@ jobs:
           run_case camera-zoom camera_zoom_smoke.gd
           run_case shift-run-mp-hint shift_run_mp_hint_smoke.gd
           run_case shop-sell-stack shop_sell_stack_smoke.gd
+          run_case shop-buy-stack shop_buy_stack_smoke.gd
           run_case party-minimap party_minimap_smoke.gd
           {
             echo "## Proof-run evidence ($GITHUB_SHA)"

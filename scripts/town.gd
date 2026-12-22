@@ -527,22 +527,27 @@ func drop_gear(tier := 1) -> String:
 
 # ---------- shops, crafting, items ----------
 
-func buy(id: String,merchant: String="") -> bool:
+func buy(id: String,merchant: String="",amount: int = 1) -> bool:
 	if not Items.ITEMS.has(id):return false
 	if merchant!="" and (not Items.NPCS.has(merchant) or not Items.NPCS[merchant].has("shop") or not id in Items.SHOPS[Items.NPCS[merchant].shop] or game.player.global_position.distance_to(npc_position(merchant))>4.0):return false
 	var local_merchant:=merchant if merchant!="" and game.living_service_allowed(merchant) else ""
 	var price: int = LivingWorld.price(game.flags,local_merchant,id)
 	if game.flags.coins < price:
 		return game._deny("Not enough Chimes")
+	# Wave 67: buy a small stack in one tap/save (sell-all mirror, W63);
+	# clamp to affordable so a stale window can never overspend. Same
+	# unit price — a bulk discount would erode the sell+1 price floor.
+	var n := clampi(amount, 1, maxi(1, game.flags.coins / maxi(1, price)))
+	var total := price * n
 	var before:Dictionary=game.flags.bag.duplicate(true)
-	game.flags.coins -= price
-	Items.add(game.flags, id, 1)
+	game.flags.coins -= total
+	Items.add(game.flags, id, n)
 	if not game.save_game():
 		game.flags.bag=before
-		game.flags.coins+=price
+		game.flags.coins+=total
 		return game._deny("Purchase save failed; Chimes returned")
 	game.sfx.play("ui_confirm")
-	game.say("Bought %s for %d Chimes" % [Items.ITEMS[id].name, price])
+	game.say("Bought %s x%d for %d Chimes" % [Items.ITEMS[id].name, n, total] if n > 1 else "Bought %s for %d Chimes" % [Items.ITEMS[id].name, total])
 	return true
 
 func sell(id: String, amount: int = 1) -> bool:

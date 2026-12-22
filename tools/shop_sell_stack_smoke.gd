@@ -28,7 +28,7 @@ func _initialize() -> void:
 	_check(windows.contains('_button(r, "Sell", func(): game.town.sell(id), 64.0)'), "single Sell button kept")
 	_check(windows.contains('if held > 1:'), "All button only on real stacks")
 	_check(windows.contains('_button(r, "All x%d" % held, func(): game.town.sell(id, held), 84.0)'), "All xN button sells the stack")
-	_check(windows.contains("var col_w := 330.0 if tab == 0 else 250.0"), "sell rows narrow the text column so both buttons fit")
+	_check(windows.contains("var col_w := 250.0"), "shop rows narrow the text column so both buttons fit (W67 buy xN)")
 	_check(items.contains("sell_price"), "sell price source present")
 	_check(not town.contains("sell_price(id) * n *"), "no price multiplier drift")
 	_check(tests.contains('town.sell("potion_red", 99)'), "runtime clamp assert in tests.gd")
