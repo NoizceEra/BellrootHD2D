@@ -38,11 +38,12 @@ func _run() -> void:
 	world._submit_chat("nearby", "/wave Alice")
 	world.peer_names.erase("a2")
 	_check(world.chat_ui.lines.filter(func(l): return l.contains("Emote not sent")).size() == 3, "bad targets noticed")
-	# Non-emote slash text still falls through to chat (no emote notice).
+	# Unknown slash text is refused locally (never broadcast, no emote).
 	before = world.chat_ui.lines.size()
 	world._submit_chat("nearby", "/")
 	world._submit_chat("nearby", "/shout hello")
-	_check(world.chat_ui.lines.size() == before, "unknown slash commands are not emotes")
+	_check(world.chat_ui.lines.size() == before + 2, "unknown slash commands noticed locally")
+	_check(world.chat_ui.lines.filter(func(l): return l.contains("Unknown command")).size() == 2, "unknown command wording")
 	# Incoming emotes render; targeted ones name the target.
 	world._receive({"type": "emote", "emote": "wave", "id": "a", "name": "Alice", "text": "waves"})
 	_check(world.chat_ui.lines.any(func(l): return l == "[emote] Alice: waves"), "incoming emote rendered")
