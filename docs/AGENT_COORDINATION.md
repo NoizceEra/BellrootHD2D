@@ -6226,8 +6226,9 @@ pair, dispatch desk, benches) and thin pairs
 (sky lantern post, rope spool rack, rope crates,
 tether winch / nursery tray, dew funnel rack,
 hanging planter, cloud moss). Inner-flank columns
-x +-2.6 z -1.5/0.0/2.05 only, wall/north/south
-gaps free for placement lane.
+x +-2.6 z -1.35/0.0/2.15 only (nudged from b22
+rows for gardens planters/benches), wall/north/
+south gaps free for placement lane.
 Files: tools/build_celestial_gardens_interiors_b23.py, art/models/
 celestial_gardens_interiors_b23/ (12 GLBs+MANIFEST),
 scripts/celestial_gardens_b23_interior_props.gd, one
@@ -6238,3 +6239,24 @@ CELESTIAL_GARDENS_INTERIORS_B23_KIT.md, ledger
 (automated counts), coordination. Blank labels
 only, weather fixed, no weather bells, 2.5D
 dressing, streamed with room, no new lights.
+
+## Assets b23 result 2026-12-22 (ember/foundry-celestial-gardens-b23-20261222)
+Assets b23 result: 12 props built+placed, 6 each in
+cloudgrove_celestial_harbor (blank star chart table,
+mooring cleat stand blank berth tags, signal lantern
+rack, blank cargo manifest shelf, keeper perch stand,
+docking fender stand) and cloudgrove_hanging_gardens
+(blank seed packet cabinet, vine training frame,
+watering can stand, harvest basket shelf, pruning
+tool board, compost-tea barrel), inner columns x +-2.6
+z -1.35/0.0/2.15 both rooms (nudged from b22 rows to
+clear gardens north planters and benches z 1.4).
+Wall/north/south gaps left free for placement lane.
+Avg 21.6KB/411 tris. Placement smoke 432/0, selftest
+731 PASS/0 failures/0 SCRIPT ERROR (on #770 main;
+full --import needed first after rebase, stale cache
+gave null-GLB SCRIPT ERRORs). Ledger kit 1277->1289,
+total 1887->1899, smoke 710->711, avg maxima
+37395->37248B/738->735 tris. Next: convocation +
+proving pair (next Cloudgrove art-kit pair at 4 PLAN
+GLBs) / population audit; willowmere six Hermes lane.
