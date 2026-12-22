@@ -53,6 +53,14 @@ func _run() -> void:
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Bob rolls Need: 73")), "roll line")
 	world._receive({"type": "party_loot_roll", "id": "c", "name": "Cara", "choice": "pass", "roll": 0})
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Cara passes on loot")), "pass line")
+	# Wave 75: Need/Greed/Pass buttons show only under need/greed, and a
+	# tap takes the exact slash-command path (silent send offline).
+	_check(world.chat_ui.loot_roll_bar.visible, "loot buttons show under need/greed")
+	var before_tap: int = world.chat_ui.lines.size()
+	world.chat_ui.loot_roll_chosen.emit("need")
+	_check(world.chat_ui.lines.size() == before_tap, "Need tap sends like /roll need")
+	world._receive({"type": "party_loot_rule", "rule": "free_for_all", "by_name": "Alice", "turn": null, "announce": false})
+	_check(not world.chat_ui.loot_roll_bar.visible, "loot buttons hide when rule changes")
 	# Leaving resets to the default agreement.
 	world._receive({"type": "party_left"})
 	_check(world.party_loot_rule == "free_for_all" and world.party_loot_turn_name.is_empty(), "leave resets loot state")
