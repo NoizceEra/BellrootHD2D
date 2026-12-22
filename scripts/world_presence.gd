@@ -1450,6 +1450,19 @@ func _on_player_action(action: String, player_name: String) -> void:
 			_send(_report_packet(player_name, report_reason, target_id))
 		return
 	match action:
+		"friend":
+			# Picked peer id addresses the exact account server-side,
+			# so duplicate display names cannot redirect the request;
+			# handle alone (peer just left, name unambiguous) works.
+			if not social_enabled:
+				chat_ui.show_notice("Adding friends needs a verified account")
+			elif target_id.is_empty() and _name_ambiguous(player_name):
+				chat_ui.show_notice("That name is shared by more than one player — add them from the friends panel (/friends) so the right account is picked")
+			else:
+				var friend_packet := {"type":"social_action","action":"friend_request","handle":player_name}
+				if not target_id.is_empty():
+					friend_packet["target_id"] = target_id
+				_send(friend_packet)
 		"invite":
 			if target_id.is_empty():
 				chat_ui.show_notice("Nearby player not found or name ambiguous")

@@ -97,3 +97,61 @@ test("mute/unmute by target_id ignore the exact account",async()=>{
   await assert.rejects(s.setMuteByAccount(a.Moss,"00000000-0000-4000-8000-000000000000",true),/social_target_unavailable/);
  }finally{await r.close()}
 });
+
+test("friend_request and guild_invite by target_id hit the picked account",async()=>{
+ const {repository:r,social:s,accounts:a}=await fixture();
+ try{
+  const moss=peer("peer-moss",a.Moss,"Moss"),fern=peer("peer-fern",a.Fern,"Fern"),reed=peer("peer-reed",a.Reed,"Reed");
+  const h=harness(r,[["ws-moss",moss],["ws-fern",fern],["ws-reed",reed]]);
+  // Handle says Fern, picked peer is Reed: request lands on Reed only.
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"friend_request",handle:"Fern",target_id:"peer-reed"});
+  assert.deepEqual(h.errors("ws-moss"),[]);
+  assert.deepEqual((await s.state(a.Reed)).friends.map(f=>[f.handle,f.status]),[["Moss","incoming"]]);
+  assert.deepEqual((await s.state(a.Fern)).friends,[]);
+  // Stale target_id refuses, no handle fallback; client target_account stripped.
+  h.advance(1000);
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"friend_request",handle:"Fern",target_id:"peer-gone"});
+  assert.equal(h.errors("ws-moss").at(-1),"social_target_unavailable");
+  h.advance(1000);
+  await h.controller.handle("ws-fern",fern,{type:"social_action",action:"friend_request",handle:"Moss",target_account:a.Reed});
+  assert.deepEqual((await s.state(a.Reed)).friends.map(f=>f.handle),["Moss"],"stripped target_account never redirects");
+  // Guild invite by target_id likewise; handle path untouched for Fern.
+  await s.mutate(a.Moss,"guild_create",{name:"Reedwatch"});
+  h.advance(1000);
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"guild_invite",handle:"Fern",target_id:"peer-reed"});
+  assert.deepEqual(h.errors("ws-moss").length,1);
+  assert.equal((await s.state(a.Reed)).invites.length,1);
+  assert.equal((await s.state(a.Fern)).invites.length,0);
+  h.advance(1000);
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"guild_invite",handle:"Fern",target_id:"peer-gone"});
+  assert.equal(h.errors("ws-moss").at(-1),"social_target_unavailable");
+  assert.equal((await s.state(a.Fern)).invites.length,0,"no handle fallback");
+ }finally{await r.close()}
+});
+
+test("friend_meet by target_id rendezvous the exact friend account",async()=>{
+ const {repository:r,social:s,accounts:a}=await fixture();
+ try{
+  const moss=peer("peer-moss",a.Moss,"Moss"),fern=peer("peer-fern",a.Fern,"Fern"),reed=peer("peer-reed",a.Reed,"Reed");
+  const h=harness(r,[["ws-moss",moss],["ws-fern",fern],["ws-reed",reed]]);
+  // Moss is friends with Reed only; handle says Fern, picked peer Reed.
+  await s.mutate(a.Moss,"friend_request",{handle:"Reed"});
+  await s.mutate(a.Reed,"friend_accept",{handle:"Moss"});
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"friend_meet",handle:"Fern",target_id:"peer-reed"});
+  assert.deepEqual(h.errors("ws-moss"),[]);
+  const invite=h.sent.find(e=>e.m.type==="social_meet_invite");
+  assert.equal(invite.ws,"ws-reed","invite delivered to picked account");
+  // Non-friend picked peer refuses even with a friend's handle.
+  h.advance(1000);
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"friend_meet",handle:"Reed",target_id:"peer-fern"});
+  assert.equal(h.errors("ws-moss").at(-1),"social_target_unavailable");
+  // Stale target_id refuses, no handle fallback.
+  h.advance(1000);
+  await h.controller.handle("ws-moss",moss,{type:"social_action",action:"friend_meet",handle:"Reed",target_id:"peer-gone"});
+  assert.equal(h.errors("ws-moss").at(-1),"social_target_unavailable");
+  assert.equal(h.sent.filter(e=>e.m.type==="social_meet_invite").length,1);
+  // Repository guard: self/unknown account refuses generically.
+  await assert.rejects(s.canMeetAccount(a.Moss,a.Moss),/social_target_unavailable/);
+  await assert.rejects(s.canMeetAccount(a.Moss,"00000000-0000-4000-8000-000000000000"),/social_target_unavailable/);
+ }finally{await r.close()}
+});
