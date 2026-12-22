@@ -48,6 +48,14 @@ signal away_chosen
 ## is exactly one /who through the world layer; the button only shows
 ## on a who_v1 server. No new packet.
 signal who_chosen
+## Title picker (wave 93): /title list was scrolling chat text and
+## wearing/clearing was slash-only typing. The Title button in the
+## filter row asks the world layer for the list (exactly one /title);
+## the server reply fills the picker panel, earned rows are tappable
+## (tap = /title <id>), unearned rows show what they ask, and Clear
+## Title = /title clear. Only shows on a titles_v1 server. No new packet.
+signal title_list_requested
+signal title_chosen(title_id: String)
 ## Ready-check answer buttons (wave 83): answering was slash-only
 ## (/ready, /notready), so a touch player asked "ready?" could not
 ## answer without typing. Event-driven bar, shown only while a check
@@ -86,6 +94,11 @@ var entries: Array[Dictionary] = []
 var filter_tabs: OptionButton
 var filter_count: Label
 var who_button: Button
+var title_button: Button
+var title_panel: PanelContainer
+var title_box: VBoxContainer
+var title_heading: Label
+var title_buttons: Array[Button] = []
 var chat_filter := "all"
 var player_menu: PanelContainer
 var player_menu_name := ""
@@ -295,6 +308,20 @@ func _ready() -> void:
 	who_button.visible = false
 	who_button.pressed.connect(func(): who_chosen.emit())
 	filter_row.add_child(who_button)
+	# Title button (wave 93): hidden until the world layer says the
+	# server speaks titles_v1 (set_title_visible).
+	title_button = Button.new()
+	title_button.text = "Title"
+	title_button.tooltip_text = "Pick the title under your name (same as /title)"
+	title_button.add_theme_font_size_override("font_size", 11)
+	title_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
+	title_button.visible = false
+	title_button.pressed.connect(func():
+		if title_panel.visible:
+			title_panel.visible = false
+		else:
+			title_list_requested.emit())
+	filter_row.add_child(title_button)
 
 	var tools := HBoxContainer.new()
 	v.add_child(tools)
@@ -326,6 +353,7 @@ func _ready() -> void:
 	_build_ping_bar()
 	_build_ready_bar()
 	_build_duel_bar()
+	_build_title_panel()
 
 const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Follow", "follow"], ["Add Friend", "friend"], ["Guild Invite", "guild_invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
 # Same reason vocabulary as /report and the server's chat_report gate.
@@ -595,6 +623,84 @@ func set_away_visible(on: bool, is_away: bool) -> void:
 func set_who_visible(on: bool) -> void:
 	if who_button != null:
 		who_button.visible = on
+
+func set_title_visible(on: bool) -> void:
+	if title_button != null:
+		title_button.visible = on
+	if not on and title_panel != null:
+		title_panel.visible = false
+
+## Title picker panel above the dock (wave 93), in the emote bar's
+## slot so it never covers the log. Rows are rebuilt from each
+## server list reply; picking an earned title or Clear closes it.
+func _build_title_panel() -> void:
+	title_panel = PanelContainer.new()
+	title_panel.anchor_left = 0.0
+	title_panel.anchor_right = 0.0
+	title_panel.anchor_top = 1.0
+	title_panel.anchor_bottom = 1.0
+	title_panel.offset_left = DOCK_LEFT
+	title_panel.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 268.0
+	title_panel.offset_right = DOCK_LEFT + DOCK_WIDTH
+	title_panel.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 32.0
+	title_panel.visible = false
+	root.add_child(title_panel)
+	var scroll := ScrollContainer.new()
+	title_panel.add_child(scroll)
+	title_box = VBoxContainer.new()
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_box.add_theme_constant_override("separation", 4)
+	scroll.add_child(title_box)
+	title_heading = Label.new()
+	title_heading.text = "Your title"
+	title_box.add_child(title_heading)
+
+func show_title_picker(titles: Array, selected: String, worn: String) -> void:
+	if title_panel == null:
+		return
+	for b in title_buttons:
+		b.queue_free()
+	title_buttons.clear()
+	title_heading.text = "Your title: " + (worn if not worn.is_empty() else "none")
+	for entry in titles:
+		if not (entry is Dictionary):
+			continue
+		var tid := str(entry.get("id", ""))
+		var earned := bool(entry.get("earned", false))
+		var row := Button.new()
+		row.text = ("\u25cf " if earned else "\u25cb ") + str(entry.get("label", "")) + " \u2014 " + str(entry.get("requirement", ""))
+		if tid == selected and not selected.is_empty():
+			row.text += " (wearing)"
+		row.tooltip_text = "Wear this title" if earned else "Not earned yet"
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.custom_minimum_size = Vector2(0, 34)
+		row.focus_mode = Control.FOCUS_NONE
+		row.disabled = not earned or tid == selected
+		if earned and tid != selected:
+			row.pressed.connect(func():
+				title_panel.visible = false
+				title_chosen.emit(tid))
+		title_box.add_child(row)
+		title_buttons.append(row)
+	var clear_btn := Button.new()
+	clear_btn.text = "Clear Title"
+	clear_btn.tooltip_text = "Wear no title (same as /title clear)"
+	clear_btn.custom_minimum_size = Vector2(0, 34)
+	clear_btn.focus_mode = Control.FOCUS_NONE
+	clear_btn.disabled = selected.is_empty()
+	clear_btn.pressed.connect(func():
+		title_panel.visible = false
+		title_chosen.emit("clear"))
+	title_box.add_child(clear_btn)
+	title_buttons.append(clear_btn)
+	var close_btn := Button.new()
+	close_btn.text = "Close"
+	close_btn.custom_minimum_size = Vector2(0, 34)
+	close_btn.focus_mode = Control.FOCUS_NONE
+	close_btn.pressed.connect(func(): title_panel.visible = false)
+	title_box.add_child(close_btn)
+	title_buttons.append(close_btn)
+	title_panel.visible = true
 
 ## Ready / Not Ready bar above the emote/ping slot (wave 83), so it
 ## never overlaps the loot bar or an open emote/ping bar and stays
