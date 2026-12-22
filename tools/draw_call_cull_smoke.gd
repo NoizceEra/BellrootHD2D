@@ -443,7 +443,7 @@ func _init() -> void:
 	# exists, so near actors keep the double-sided cast (sole
 	# grounding); beyond 24 m they skip the shadow pass, and large
 	# (boss/guardian scale >= 2) actors cast to the full 36 m sun range.
-	check(Unit.SHADOW_RANGE == 24.0, "actor shadow range pinned 24 m")
+	check(Unit.SHADOW_RANGE == 20.0, "actor shadow range pinned 20 m")
 	check(Unit.SHADOW_RANGE_LARGE == 36.0, "large actor shadow range = sun max 36 m")
 	var actor := Sprite3D.new()
 	Unit.setup_sprite(actor, null)
@@ -452,9 +452,12 @@ func _init() -> void:
 	Unit.apply_shadow_profile(actor, 10.0 * 10.0)
 	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
 		"near actor (10 m) keeps casting")
-	Unit.apply_shadow_profile(actor, 24.0 * 24.0)
+	Unit.apply_shadow_profile(actor, 20.0 * 20.0)
 	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
-		"actor at exactly 24 m keeps casting")
+		"actor at exactly 20 m keeps casting")
+	Unit.apply_shadow_profile(actor, 22.0 * 22.0)
+	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"actor at 22 m skips shadow pass (QA draw ceilings)")
 	Unit.apply_shadow_profile(actor, 30.0 * 30.0)
 	check(actor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 		"far actor (30 m, sleeping-enemy band) skips shadow pass")

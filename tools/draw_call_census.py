@@ -200,7 +200,7 @@ GUARDS = {
     # Enemy/NPC sprite shadow profile (draw ratchet 2026-12-19):
     # billboard actors are the sole grounding (no blob), so near cast
     # stays double-sided; beyond 24 m they skip both sun shadow splits.
-    "scripts/unit.gd": ["const SHADOW_RANGE := 24.0",
+    "scripts/unit.gd": ["const SHADOW_RANGE := 20.0",
                         "static func apply_shadow_profile"],
     "scripts/town.gd": ["Unit.apply_shadow_profile(actor, actor_dist_sq)",
                         # Label cull (below) merged: duplicate key
@@ -229,7 +229,7 @@ GUARDS = {
     # Actor billboards (wave 42 slice B): un-authored Sprite3D ranged
     # 58+6 (40+4 Lite) by sweep from main + region_stream, chorlings
     # on the 24 m shadow profile, empty plates/marks hidden.
-    "scripts/sprite_cull.gd": ["const RANGE := 58.0",
+    "scripts/sprite_cull.gd": ["const RANGE := 48.0",
                                "sprite.visibility_range_end = range_end"],
     "scripts/chorling.gd": ["Enemy.apply_shadow_profile(sprite, global_position.distance_squared_to(game.player.global_position))"],
 }

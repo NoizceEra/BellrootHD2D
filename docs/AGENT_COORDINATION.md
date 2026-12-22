@@ -4593,3 +4593,18 @@ tighten ceilings to actuals. Files: scenery/static_batch/
 world_stream as profile dictates, tools/draw_* smokes,
 ledger, coordination. Story w71 / wave57 frame-cost /
 assets b14 untouched. 2.5D unchanged.
+QA result: desktop draw ceilings CLEARED, never raised.
+Static casters radial 24 m -> camera-trapezoid gate
+(z -26..+10, half-width 16-0.41z), actor sprite shadow
+24 -> 20 m, un-authored desktop sprites 58+6 -> 48+2.
+Paired --shot at 93ad76d8: orchard 367/228245 ->
+352/225751 (ceiling 365), roots 317/244735 -> 311/236737
+(312), fogwood 293/106032 -> 284/99600 (289), village
+288 -> 287/231967; ceilings tightened to actuals.
+Screenshot diffs 0.88-2.09 mean-abs, animation noise.
+Lite inert; Lite prim ceilings orchard 69185/63249 and
+roots 78553/72805 already breached at HEAD (verified
+identical without slice) = next QA, never raise.
+Perf/QA 76 -> 80 (draw-ceiling known-red cleared).
+Next QA: Lite prim diet orchard/roots; canopy/roots
+split draw-offset.

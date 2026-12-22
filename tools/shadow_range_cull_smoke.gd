@@ -99,6 +99,18 @@ func _run() -> void:
 	check(cull.size() == 1, "freed caster pruned, got %d" % cull.size())
 	host.queue_free()
 
+	# Caster trapezoid gate (QA 2026-12-21 draw ceilings).
+	check(ShadowCull.caster_shadow_wanted(Vector3(0, 0, -24)),
+		"north caster at 24 m keeps shadow")
+	check(not ShadowCull.caster_shadow_wanted(Vector3(0, 0, -28)),
+		"caster past north bound culled")
+	check(not ShadowCull.caster_shadow_wanted(Vector3(20, 0, 0)),
+		"east caster outside half-width culled")
+	check(ShadowCull.caster_shadow_wanted(Vector3(20, 0, -20)),
+		"north-east caster inside tapered width keeps shadow")
+	check(not ShadowCull.caster_shadow_wanted(Vector3(0, 0, 12)),
+		"south caster behind camera culled")
+
 	# Lamp trapezoid gate (wave 46): synthetic semantics.
 	check(ShadowCull.lamp_shadow_wanted(Vector3(0, 2.3, 0)),
 			"lamp at player keeps shadow")
@@ -274,17 +286,15 @@ func _run() -> void:
 			var gi := node as GeometryInstance3D
 			if not gi.is_visible_in_tree() or gi.has_meta("keep_shadow"):
 				continue
-			var dist := Vector2(gi.global_position.x - spot.x,
-					gi.global_position.z - spot.z).length()
 			if gi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
-				if dist > ShadowCull.RANGE:
+				if not ShadowCull.caster_shadow_wanted(gi.global_position - spot):
 					far_casters += 1
 					print("  far caster ", gi.get_class(), " ", gi.name, " pos=", gi.global_position,
 							" parent=", gi.get_parent().name, " meta=", gi.get_meta_list())
 				else:
 					near_casters += 1
 		check(far_casters == 0,
-				"no static caster origin>24 m at %s, got %d" % [spot, far_casters])
+				"no static caster outside trapezoid at %s, got %d" % [spot, far_casters])
 		check(near_casters >= 20,
 				"near static casters still cast at %s, got %d" % [spot, near_casters])
 		var lamps_on := 0
