@@ -6830,3 +6830,44 @@ hinterland twenty-ninth (252->261, third visits to
 twenty-first-ask doors, chain-gated on each giver's
 twenty-eighth from wave 78), journal/chain
 1552->1570.
+
+
+## Story claim 2026-12-22 (ember/story-wave80-opensky58-hinterland29-20261222)
+Wave 80 (stacked on wave 79 PR #791): open-sky
+fifty-eighth asks (+1 plains wrap / +1 windgrass wrap,
+513->522, none repeats fifty-seventh door, targets
+once) + hinterland twenty-ninth (252->261, third visits
+to twenty-first-ask doors, chain-gated on each giver's
+twenty-eighth from wave 78), journal/chain 1552->1570.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave80 smoke, quality ledger floor. 2.5D
+unchanged, canon only, no mystery answered.
+Story wave 80 result: open-sky fifty-eighth 513->522
+(+1 plains wrap / +1 windgrass wrap, none repeats
+fifty-seventh door, targets once) + hinterland
+twenty-ninth (252->261, third visits to twenty-first-ask
+doors, chain-gated on each giver's twenty-eighth from
+wave 78), journal/chain 1552->1570 (18 new asks). Coin
+ceilings consciously raised in-PR (chain header):
+errand issuance +9,090 (open-sky 658-666 = 5,958;
+hinterland 344-352 = 3,132) -> 473,132 incl. start;
+per-errand cap 660 -> 666 (today's max); one-time asks,
+materials consumed, no repeatable faucet. Smoke floor
+ratcheted to actual 718. Smokes wave80 1977/0, chain
+71073/0 errands=1570 residents=97, journal 17332/0,
+regressions wave27/30/33-79 all 0, selftest 733 PASS
+failures 0, 0 SCRIPT ERROR (after warm import).
+Caveats: stacked on wave 79 PR #791, not merged; parent
+lands #791 first, then retarget/rebase. Prior-wave
+current-total assertions updated legitimately (journal
+1552->1570, open-sky rows 513->522, hinterland rows
+252->261); wave79 again-talk now opens the fifty-eighth;
+wave78 hinterland exactly-once now expects twenty-ninth
+offered. No deploy tag.
+Next story slice: wave 81 open-sky fifty-ninth
+(+2 plains / +2 windgrass, 522->531) + core/keepers
+twenty-ninth (Items quests 334->342, chain-gated on
+each giver's twenty-eighth from wave 79), journal/chain
+1570->1579.
