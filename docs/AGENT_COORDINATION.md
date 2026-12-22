@@ -5269,3 +5269,41 @@ cloudgrove_expansion PASS, celestial 131/0, cg_tie_free
 cleared, no assert weakened, no ceiling raised. Next QA:
 capital_compact profile variant (#725 queue) or Lite
 draws vs 200 (#720 queue).
+## Story claim 2026-12-22 (ember/story-wave74-opensky52-hinterland26-20261222)
+Wave 74: open-sky fifty-second asks (+1 plains wrapping
+past own door / +3 windgrass, 459->468, none repeats
+fifty-first door, targets once) + hinterland twenty-sixth
+asks (225->234, third visits to eighteenth-ask doors,
+chain-gated on each giver's twenty-fifth from wave 72),
+journal/chain 1471->1489. Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave74 smoke, quality ledger floor.
+Assets/QA/MP/placement untouched; no other story claim
+open. 2.5D unchanged, canon only, no mystery answered.
+Story wave 74 result: open-sky fifty-second 459->468
+(+1 plains wrapping past own door / +3 windgrass, none
+repeats fifty-first door, targets once) + hinterland
+twenty-sixth (225->234, third visits to eighteenth-ask
+doors, chain-gated on each giver's twenty-fifth from
+wave 72), journal/chain 1471->1489 (18 new asks).
+Coin ceiling consciously raised in-PR (chain header):
+errand issuance +8,361 (open-sky 604-612=5,472;
+hinterland 317-325=2,889) -> 429,446 incl. start;
+one-time asks, materials consumed, no repeatable
+faucet. Smoke floor ratcheted to actual. Smokes
+wave74 1896/0, chain 67482/0 errands=1489
+residents=97, journal 16441/0, regressions
+wave27/30/33-73 all 0, selftest 704 PASS failures 0,
+0 SCRIPT ERROR. Caveats: prior-wave current-total
+assertions updated legitimately (journal 1471->1489,
+open-sky rows 459->468, hinterland rows 225->234);
+wave73 again-talk now opens the fifty-second, wave72
+hinterland exactly-once now checks twenty-sixth
+offered. No deploy tag.
+Next story slice: wave 75 open-sky fifty-third
+(+2 plains / +4 windgrass, 468->477) + core/keepers
+twenty-sixth (Items quests 310->318, chain-gated on
+each giver's twenty-fifth from wave 73),
+journal/chain 1489->1498.
