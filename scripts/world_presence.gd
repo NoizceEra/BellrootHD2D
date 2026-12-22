@@ -1444,6 +1444,16 @@ func leave_party() -> void:
 	if party_member_count > 0:
 		_send({"type":"party_leave"})
 
+## Wave 86: roster Ready Check button (leader only in the HUD);
+## same packet and gating as /readycheck — the server re-checks
+## leadership and refuses with a friendly notice.
+func start_ready_check() -> void:
+	if not ready_check_enabled:
+		if chat_ui != null and is_instance_valid(chat_ui):
+			chat_ui.show_notice("Ready checks need a newer shared-world server — try again after it updates")
+	elif party_member_count > 1:
+		_send({"type":"party_ready_check","action":"start"})
+
 ## Wave 73: clicking a party roster row opens the same menu, addressed
 ## by the exact member id (works for elsewhere/away rows too; Follow
 ## itself refuses unless they are nearby).
