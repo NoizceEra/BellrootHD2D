@@ -1694,3 +1694,81 @@ static func _join(parent: Node, pieces: Array) -> void:
 	for piece: MeshInstance3D in pieces:
 		parent.remove_child(piece)
 		piece.queue_free()
+
+## District MultiMesh cell split (QA 2026-12-21): backdrop patches
+## (CloudRim 275k prims, canopy lobes/vines, IslandRoots) baked every
+## instance into ONE MultiMesh whose AABB spans the district, so any
+## frustum touch drew every prim — village runtime 369,719 prims vs
+## 42,623 census frustum prims, CloudRim alone 275,280. Heavy patches
+## now half-split by instance-origin median along the longer XZ axis
+## until each cell is under MM_SPLIT_PRIMS (depth-capped), each cell
+## recentred with an exact custom_aabb (union of transformed mesh
+## AABBs) and the house 58 m/spread range cull; instance world
+## transforms are identical, so the picture is unchanged and far
+## cells stop paying prims. Light patches keep one recentred node.
+## Returns nodes created.
+const MM_SPLIT_PRIMS := 160000
+const MM_SPLIT_DEPTH := 4
+
+static func multimesh_cells(parent: Node, node_name: String, mesh: Mesh,
+		transforms: Array, material_override: Material = null) -> int:
+	if transforms.is_empty() or mesh == null:
+		return 0
+	var per_instance := 0
+	for s in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(s)
+		var idx: Variant = arrays[Mesh.ARRAY_INDEX]
+		var verts: Variant = arrays[Mesh.ARRAY_VERTEX]
+		per_instance += (idx.size() / 3) if idx != null and idx.size() > 0 else (verts.size() / 3 if verts != null else 0)
+	var cells: Array = []
+	_mm_split(transforms, per_instance, 0, cells)
+	var mesh_aabb := mesh.get_aabb()
+	var made := 0
+	for list in cells:
+		var centre := Vector3.ZERO
+		for t in list:
+			centre += (t as Transform3D).origin
+		centre /= float(list.size())
+		var spread := 0.0
+		var bounds := AABB()
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = mesh
+		many.instance_count = list.size()
+		for i in list.size():
+			var t: Transform3D = list[i]
+			spread = maxf(spread, Vector2(t.origin.x - centre.x, t.origin.z - centre.z).length())
+			t.origin -= centre
+			many.set_instance_transform(i, t)
+			var inst_aabb := t * mesh_aabb
+			bounds = inst_aabb if i == 0 else bounds.merge(inst_aabb)
+		var node := MultiMeshInstance3D.new()
+		node.name = node_name if made == 0 else node_name + "_" + str(made + 1)
+		node.position = centre
+		node.multimesh = many
+		node.custom_aabb = bounds
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if material_override != null:
+			node.material_override = material_override
+		node.visibility_range_end = 58.0 + ceilf(spread)
+		node.visibility_range_end_margin = 6.0
+		parent.add_child(node)
+		made += 1
+	return made
+
+static func _mm_split(list: Array, per_instance: int, depth: int, out: Array) -> void:
+	if per_instance * list.size() <= MM_SPLIT_PRIMS or depth >= MM_SPLIT_DEPTH or list.size() < 16:
+		out.append(list)
+		return
+	var lo := (list[0] as Transform3D).origin
+	var hi := lo
+	for t in list:
+		lo = lo.min((t as Transform3D).origin)
+		hi = hi.max((t as Transform3D).origin)
+	var axis := 0 if hi.x - lo.x >= hi.z - lo.z else 2
+	var sorted := list.duplicate()
+	sorted.sort_custom(func(a: Transform3D, b: Transform3D) -> bool:
+			return a.origin[axis] < b.origin[axis])
+	var half := sorted.size() / 2
+	_mm_split(sorted.slice(0, half), per_instance, depth + 1, out)
+	_mm_split(sorted.slice(half), per_instance, depth + 1, out)

@@ -1509,8 +1509,8 @@
     "scenes_pct_min": 79,
     "village_draw_calls_max": 289,
     "village_lite_draw_calls_max": 227,
-    "village_lite_prims_max": 245249,
-    "village_prims_max": 369719,
+    "village_lite_prims_max": 160049,
+    "village_prims_max": 232039,
     "village_spike_draw_calls_max": 400
   },
   "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR. RETIRED Dec 21 retro: manual dashboard_*_pct_min/scenes_pct_min/dialogue_pct_min are Dec-18 seed floors (QA denominator #580 adopted; board in AGENT_COORDINATION snapshot) - no tool reads them, never quote (story seed 79 > re-based ~72). png_count_max undefined subset, do not gate on it.",

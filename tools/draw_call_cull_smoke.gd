@@ -978,5 +978,39 @@ func _init() -> void:
 	StaticBatch.join_kit_landmarks(light_host)
 	check(light_host.find_children("*", "MeshInstance3D", true,
 		false).size() == 1, "prim-light 16 m cell stays whole")
+	# District MultiMesh median split (QA 2026-12-21): a backdrop patch
+	# over MM_SPLIT_PRIMS halves by origin median into culled cells with
+	# exact custom_aabb; instances preserved, prim-light patch stays one.
+	check(StaticBatch.MM_SPLIT_PRIMS == 160000,
+		"multimesh split threshold pinned 160000 prims")
+	var mm_host := Node3D.new()
+	get_root().add_child(mm_host)
+	var mm_box := BoxMesh.new()
+	mm_box.material = mat
+	var mm_heavy: Array = []
+	for i in 64000:
+		mm_heavy.append(Transform3D(Basis.IDENTITY,
+				Vector3(float(i) * 0.025, 0, float(i % 40))))
+	var mm_made := StaticBatch.multimesh_cells(mm_host, "MmHeavy", mm_box, mm_heavy)
+	check(mm_made >= 4, "heavy multimesh splits, got %d cells" % mm_made)
+	var mm_total := 0
+	for node in mm_host.get_children():
+		var cell := node as MultiMeshInstance3D
+		mm_total += cell.multimesh.instance_count
+		check(cell.custom_aabb.size.length() > 0.0,
+			"split cell stamps custom_aabb")
+		check(cell.visibility_range_end >= 58.0,
+			"split cell range-culls, got %.1f" % cell.visibility_range_end)
+		check(cell.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"split cell shadow off")
+	check(mm_total == 64000, "split preserves instances, got %d" % mm_total)
+	var mm_light_host := Node3D.new()
+	get_root().add_child(mm_light_host)
+	var mm_light: Array = []
+	for i in 100:
+		mm_light.append(Transform3D(Basis.IDENTITY, Vector3(float(i), 0, 0)))
+	check(StaticBatch.multimesh_cells(mm_light_host, "MmLight", mm_box,
+			mm_light) == 1, "prim-light multimesh stays whole")
+
 	print("draw_call_cull_smoke: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
