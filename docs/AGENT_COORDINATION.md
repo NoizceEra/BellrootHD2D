@@ -5158,3 +5158,20 @@ tools/hinterlands_smoke.gd (join lock + budget tighten),
 shot tool, coordination. Assets b17 (bramble/clover) /
 story / QA / MP untouched; willowmere_fen.gd untouched
 (Hermes lane). 2.5D unchanged.
+Placement result: hinterland district join landed.
+Cluster primitives join per patch via join_kit_landmarks
+(named_scenic, exact 62/40 range, margin 0 — margin 6
+would silently join nothing): desktop direct meshes
+fen 72->15, cloudgrove 36->20, chimecross 54->24;
+Lite 36->10 / 18->10 / 27->18. Prims identical
+(1152/2168/3196 desktop), positions/materials baked,
+heritage centrepiece (meta holder) + label untouched,
+streamed with region. Smoke hinterlands 3453 passed
+with join lock (mesh caps, range/margin/shadow exact,
+heritage/label kept); 5 "east island approach" failures
+identical on unmodified main (3126/5) = pre-existing
+known-red, QA/cloudgrove-walkable owns. Heritage smoke
+152/0, selftest 0 failures / 0 SCRIPT ERROR. Next
+placement: interiors alternate PLAN3 next tier, or
+shader-material kit-prop join (1514 meshes, touches
+static_batch/region_stream — coordinate with QA).

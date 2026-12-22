@@ -32,9 +32,30 @@ func _initialize()->void:
 			var host:=Node3D.new()
 			var group:=S.districts(host,id,off,lite)
 			check(group.get_child_count()==3,"three decorated districts")
+			# District join ratchet (placement 2026-12-22): cluster
+			# primitives join per material/cell at exact range;
+			# desktop direct meshes fen 72->15, cloudgrove
+			# 36->20, chimecross 54->24 (heritage nested, kept
+			# unjoined below), prims identical.
+			var mesh_cap:={"chimecross":24,"cloudgrove":20,"willowmere":15}
+			if lite:mesh_cap={"chimecross":18,"cloudgrove":10,"willowmere":10}
+			var total_meshes:=0
 			for patch in group.get_children():
-				check(patch.get_child_count()<=29,"prop budget")
+				check(patch.get_child_count()<=14,"prop budget")
 				check(patch.find_children("*","CollisionObject3D",true,false).is_empty(),"scenery no collision")
+				check(patch.find_children("*","Label3D",true,false).size()==1,"district label kept")
+				for m in patch.get_children():
+					if m is MeshInstance3D:
+						total_meshes+=1
+						check(m.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"district shadow off")
+						check(is_equal_approx(m.visibility_range_end,40.0 if lite else 62.0),"district range exact")
+						check(is_equal_approx(m.visibility_range_end_margin,0.0),"district margin exact")
+				if id!="willowmere":
+					var heritage:=0
+					for n in patch.get_children():
+						if n.has_meta("hinterland_environment_id"):heritage+=1
+					check(heritage==1,"heritage centrepiece kept unjoined")
+			check(total_meshes<=mesh_cap[id],"district meshes joined")
 			host.free()
 	# Two alternative connections in each realm, sampled across their width.
 	for z in [-17,-10,8,17]:
