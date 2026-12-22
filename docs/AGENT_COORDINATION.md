@@ -15,35 +15,39 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-22)
-- Main through #737 e1fcf03c as of 2026-12-22 02:46 MST retro
-  (audit window #724-#737 since retro #727; #737 landed
-  mid-retro)
+- Main through #753 e4502cca as of 2026-12-22 04:46 MST retro
+  (audit window #738-#753 since retro #739; open #748/#750)
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
-  Placement 100%, interiors 83/83, thin PLAN3 12/24 (#723;
-  PLAN/PLAN2 complete), colour 0, smoke files 698 (floor
-  693->698=actual, lanes self-ratcheted every PR, no lag),
-  kit 1229 GLBs avg maxima 38125B/752 tris, total GLBs 1839
-  (b16 #724, b17 #732, b18 #737). Journal 1489 (story
-  wave74 #735). Selftest 704/0 (#729/#732/#735/#737).
-  Perf: hinterland district join fen 72->15 meshes (#731);
-  east-island seam known-red CLEARED #734 (seam cells never
-  carve, general lock); capital_expansion CLEARED #725.
-  No known-red at HEAD except MP live gap. Board (QA
-  denominator #580, canonical): Overall ~91/120 (mean of
-  5 rows excl. Multi), Assets ~102, Placed 100, Story ~72
-  provisional (recount still owed; journal 1489), Inside
-  100, Perf/QA 80 held (reds cleared, no denominator
-  delta claimed). Multi ~82% est merged-not-live basis
-  #733 (blocked-peer payout gate; Render Dec 18/schemas
-  012-015 + two-browser owed = known-red, MP owns).
-  Lane boards quoting Overall 94/Assets 113/Story 86/Perf
-  89/Multi 92 are UNBASED — do not quote; this snapshot is
-  canonical. Open claims: none (20 stale drafts <=#44 are
-  not claims); next queued: story wave75, assets
-  shellsong/tideglass, QA Lite draws vs 200/capital_compact,
-  MP whisper home-phase (design call) or live-verify.
+  Placement 100%, interiors 83/83, thin PLAN3 24/24 rooms
+  48 props complete (#744 b27, #751 b28; PLAN/PLAN2 complete),
+  colour 0, smoke files 704 (floor 698->704=actual, but wave
+  PRs #738/#741/#745/#747 added smokes without ledger bump;
+  Ember catch-up #743/#749/#752 -- checklist 42). Kit 1253
+  GLBs avg maxima 37749B/745 tris, total GLBs 1863
+  (b19 #743, b20 #752). Journal 1489 held (wave75 #748 open
+  CONFLICTING, needs rebase + floor 704->705 on merge).
+  Selftest 719/0 (#751/#752/#753). Server 543/0/2skip (#753).
+  Perf: Lite draws cut, ceilings tightened never raised
+  (#749 orchard 249/roots 238/fogwood 227/village 213, still
+  over 200 budget gaps 49/38/27/13); capital_compact matrix
+  513/0 x3 profiles (#742). Known-reds at HEAD: desktop
+  orchard draws 366 vs 352 ceiling (pre-existing drift #749,
+  QA owns, never raise) + MP live gap. Board (QA denominator
+  #580, canonical): Overall ~91/120 (mean of 5 rows excl.
+  Multi), Assets ~102, Placed 100, Story ~72 provisional
+  (recount still owed; journal 1489), Inside 100, Perf/QA 80
+  held (no denominator delta claimed). Multi ~82% est
+  merged-not-live basis #753 (presence/oracle chain
+  #740/#746/#753; Render Dec 18/schemas 012-015 + two-browser
+  owed = known-red, MP owns). Lane boards quoting Overall
+  94/Assets 113/Story 86/Perf 89/Multi 92 are UNBASED -- do
+  not quote; this snapshot is canonical. Open claims: #748
+  story wave75 CONFLICTING, #750 wave71 map pin (20 stale
+  drafts <=#44 are not claims); next queued: story recount,
+  QA desktop orchard ceiling + Lite vs 200, MP chat_mute/
+  chat_report ack oracle (HIGH, #753) or live-verify.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -5686,3 +5690,47 @@ gating mute/block/friend/guild-invite -- uniform ack design,
 moderation function preserved; MEDIUM hidden sender world/guild
 broadcast unwarned (suppress/warn like guild events vs document
 self-disclosure); LOW-MED emote target ignores hidden+mute/block.
+
+## Retro 2026-12-22 04:46 MST (ember/retro-20261222-0446)
+Audit #738-#753 since retro #739 (main e4502cca #753):
+13 lane merges, duplicates 0, closed-unmerged 0,
+direct-to-main 0, blocked/timeout 0, flakes 1 infra
+(#740 /tmp disk-full false reds, rerun clean). Smoke
+floor 698->704=actual; kit 1229->1253 avg maxima
+38125B/752->37749B/745, total 1839->1863. PLAN3
+complete 24/24. Journal 1489 held (#748 open
+conflicting). Server 538->543/0/2skip, selftest
+704->719/0. Board held Overall ~91 (102/100/72prov/
+100/80), Multi ~82 held basis #753 merged-not-live.
+Checklist:
+42. Prose checklist failed wave lane 4/4: #738/#741/
+    #745/#747 each added *_smoke.gd with no ledger
+    floor bump and no coordination entry (checklist
+    35/40 recurred; #750 open repeats both). Ember
+    catch-up (#743/#749/#752) hid the lag. QA queued:
+    automated PR audit flagging smoke-without-ledger/
+    coordination; until then retro counts wave misses
+    every window and snapshot names them.
+43. Profile-branching smokes run full matrix:
+    capital_compact 509/2 (#742) branched only on
+    Lite but compact skips more (vine 20/leaf 60 vs
+    39/117). Any Lite/compact branch asserts
+    profile-exact counts x all profiles same PR.
+44. /tmp disk-full = false red: #740 server 536/3
+    ERR_SQLITE_ERROR, /tmp 100% from another lane
+    worktree, workspace TMPDIR rerun 5/5. Check df
+    + workspace TMPDIR/HOME before suites; name
+    infra flakes, never fold into green or red.
+45. Audit-next chaining works: #740->#746->#753
+    presence/oracle queue, each result ranked next
+    (HIGH chat_mute/chat_report ack oracle). Keep
+    ranked queue in result entry (extends 39).
+46. Ceiling drift is known-red even when sibling
+    ceilings tighten: desktop orchard 366 vs 352
+    (#749, QA owns, never raise); Lite over 200
+    budget != ceiling breach (ceilings=actuals).
+    Ledger history entry owed when manual ceilings
+    change (#749 changed 8, no history entry).
+Next retro: Story recount (journal 1489, last
+provisional row; #748 rebase first); MP live-verify/
+schemas 012-015/two-browser owed; QA orchard ceiling.
