@@ -382,8 +382,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1498,
-		"journal total 1498 (1489 -> 1498), got %d" % totals.total)
+	check(totals.total == 1516,
+		"journal total 1516 (1498 -> 1516), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	for row in Waymarks.entries({}):
@@ -391,8 +391,8 @@ func _init() -> void:
 			os_rows += 1
 		if row.family == "hinterland":
 			hl_rows += 1
-	check(os_rows == 477, "journal open-sky rows 477, got %d" % os_rows)
-	check(hl_rows == 234, "journal hinterland rows 234, got %d" % hl_rows)
+	check(os_rows == 486, "journal open-sky rows 486, got %d" % os_rows)
+	check(hl_rows == 243, "journal hinterland rows 243, got %d" % hl_rows)
 
 	check(OpenSky.fortieth_state({}, "no_such_quest") == "",
 		"open-sky fortieth unknown quest empty")

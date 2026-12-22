@@ -4,7 +4,7 @@
     "kit_avg_bytes_max": 37567,
     "kit_avg_tris_max": 741,
     "kit_glb_count_min": 1265,
-    "smoke_file_count_min": 707,
+    "smoke_file_count_min": 708,
     "total_glb_count_min": 1875
   },
   "budgets": {
@@ -1566,8 +1566,7 @@
       "lowest_dimension": "Lite draws vs 200 budget (QA lane); Cloudgrove art-kit remainder at 4 PLAN GLBs (convocation/proving/grandmaster/eternal/forbidden/aerie/exchange/harbor/gardens/royal/festival/skyroot/citadel), willowmere six Hermes lane",
       "metrics": "kit GLBs 1253->1265, total 1863->1875, smoke files 705->706, kit avg maxima 37749->37567B / 745->741 tris",
       "wave": "ember/foundry-lapis-sage-b21-20261222"
-    }
-,
+    },
     {
       "date": "2026-12-22",
       "improved": "QA Lite draws under the 200 budget at all four spots (was 249/238/227/213): census found the canvas HUD is the dominant term, not 3D (orchard Lite 249 total, 53 with HUD hidden, minimap alone 64 of which 24 two-circle dots = 48; canvas primitives do not batch in Compatibility). Minimap dots/areas/painted trees+peaks queue as triangles, flush as one canvas triangle array per painter-order segment; inactive banner/vignette/cooldown shade+label hidden instead of alpha/zero-size drawn (-7 village); grove patches widen 24x25 -> 48x25 on Lite; streamed regions join with Lite parameters; low-piece clamp height gate 2 -> 3 m. Rejected A/B: cluster 20->26/absorb 34/14 (fogwood +2, village flat). Desktop also drops 336/292/278/257 -> 265/237/216/236. Ceilings tightened to actuals, never raised; paired --shot --no-warmup 1280x720 at d72cd22f, 0 SCRIPT ERROR.",
