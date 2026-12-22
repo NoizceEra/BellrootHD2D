@@ -307,6 +307,17 @@ func _draw_chorling_marker() -> void:
 		draw_string_outline(font, label_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 4, Color("2a1c10"))
 		draw_string(font, label_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color("fff2cc"))
 
+## North is always up on this chart (world -Z); label it so a new player
+## can orient. The big chart is a labelled travel map, so it skips the mark.
+func _draw_north_marker() -> void:
+	if whole:
+		return
+	var px := 14
+	var w := font.get_string_size("N", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var at := Vector2(size.x / 2.0 - w / 2.0, 16.0)
+	draw_string_outline(font, at, "N", HORIZONTAL_ALIGNMENT_LEFT, -1, px, 4, Color("2a1c10"))
+	draw_string(font, at, "N", HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color("fff2cc"))
+
 func _draw() -> void:
 	var ring=load("res://scripts/lebellia_ring.gd")
 	var rid:String=ring.at(game.player.global_position)
@@ -323,6 +334,7 @@ func _draw() -> void:
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		_draw_party_dots()
 		_draw_chorling_marker()
+		_draw_north_marker()
 		return
 	var outer=load("res://scripts/lebellia_outskirts.gd")
 	var oid:String=outer.at(game.player.global_position)
@@ -339,6 +351,7 @@ func _draw() -> void:
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		_draw_party_dots()
 		_draw_chorling_marker()
+		_draw_north_marker()
 		return
 	var routes=preload("res://scripts/underroot/routes.gd")
 	var ur_id:=routes.at(game.player.global_position)
@@ -346,6 +359,7 @@ func _draw() -> void:
 		_underroot_map(ur_id)
 		_draw_party_dots()
 		_draw_chorling_marker()
+		_draw_north_marker()
 		return
 	if Lebellia.holds(game.player.global_position):
 		draw_rect(Rect2(Vector2.ZERO,size),Color("304d42"))
@@ -363,12 +377,14 @@ func _draw() -> void:
 		_dot(game.player.global_position,Color.WHITE,4.5)
 		_draw_party_dots()
 		_draw_chorling_marker()
+		_draw_north_marker()
 		return
 	var local_id:=_realm_id()
 	if local_id!="" and (whole or local_id!="chimecross" or RealmAtlas.H.home_holds(game.player.global_position)):
 		_realm_map(local_id)
 		_draw_party_dots()
 		_draw_chorling_marker()
+		_draw_north_marker()
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("2e5064") if whole else Color("0d0b16"))
 	_painted()
@@ -428,3 +444,4 @@ func _draw() -> void:
 			_curved(z[0], _to_map(Vector3(z[1], 0, z[2])), px)
 	_draw_party_dots()
 	_draw_chorling_marker()
+	_draw_north_marker()
