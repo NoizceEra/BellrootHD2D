@@ -6491,3 +6491,24 @@ LIBRARY_PALACE_INTERIORS_B25_KIT.md, ledger
 (automated counts), coordination. Blank labels only,
 weather fixed, no weather bells, 2.5D dressing,
 streamed with room, no new lights.
+
+## Assets b25 result 2026-12-22 (ember/foundry-library-palace-b25-20261222)
+Assets b25 result: 12 props built+placed, 6 each in
+cloudgrove_forbidden_library (chained blank folio
+cradle, seal chain stand, blank index card cabinet,
+reading perch, lens polishing bench, redacted scroll
+shelf) and cloudgrove_eternal_palace (blank final
+accord lectern, scholar perch throne, guardian
+brazier stand, blank relic tablet shelf, star crown
+stand, accord seal press), inner columns x +-2.6
+(library z -1.45/1.45/2.55 nudged from b24 rows to
+clear archive stacks at z 0.1; palace z
+-1.35/0.0/2.15). Wall/north/south gaps left free for
+placement lane. Avg 19.5KB/362 tris. Placement smoke
+456/0, selftest 731 PASS/0 failures/0 SCRIPT ERROR.
+Ledger kit 1301->1313, total 1911->1923, smoke
+713->714, avg maxima 37087->36926B/731->728 tris.
+Next: grandmaster + royal_aerie pair (next Cloudgrove
+art-kit pair at 4 PLAN GLBs; remainder
+festival/skyroot/citadel) / population audit;
+willowmere six Hermes lane.
