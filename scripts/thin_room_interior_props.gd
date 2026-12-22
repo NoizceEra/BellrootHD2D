@@ -203,6 +203,19 @@ extends RefCounted
 ## perch ring west + correspondence cabinet east (bench gap).
 ## Furnish, PLAN pairs, spots and entry corridor clear; props
 ## join into the room surface (#654), no net draw rise.
+## Batch 20 (2026-12-21) second pass for the next Cloudgrove
+## art-kit five (hanging_gardens/skyroot_archive/convocation/
+## forbidden_library/proving; same south-flank PLAN + north
+## furnish layout, so side-wall mids again, with skyroot east
+## and both forbidden-library props shifted north of the
+## PLAN slate / archive shelves): Hanging Gardens a hanging
+## planter west + cloud moss tuft east, Skyroot Archive a
+## scholar perch stand west + driftglass shard cabinet east,
+## Hall of the Five Orders a council perch arc west + order
+## banner post east, Forbidden Library a windscript drying
+## rack west + feather quill cabinet east, Astral Proving
+## Grounds a prism spectroscope bench west + prism lens
+## shelf east. Furnish, PLAN pairs, spots and entry clear.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -647,6 +660,26 @@ const PLAN2 := {
 	"cloudgrove_aerie_commons": [
 		["cloudgrove_interiors_b2", "guild_meeting_perch_ring", -5.0, -0.9, PI / 2.0, 0.5, Vector3(1.55, 1, 1.4)],
 		["cloudgrove_academy_interiors_b4", "academy_correspondence_cabinet", 5.15, -0.9, -PI / 2.0, 0.75, Vector3(1.0, 1, 1.6)],
+	],
+	"cloudgrove_hanging_gardens": [
+		["cloudgrove_wave2", "hanging_planter", -5.15, -0.2, PI / 2.0, 0.9, Vector3(0.4, 1, 0.9)],
+		["cloudgrove_wave2", "cloud_moss_tuft", 5.15, -0.2, -PI / 2.0, 0.9, Vector3(0.7, 1, 0.85)],
+	],
+	"cloudgrove_skyroot_archive": [
+		["cloudgrove_academy_interiors_b4", "academy_scholar_perch_stand", -5.15, -0.2, PI / 2.0, 0.75, Vector3(0.95, 1, 1.6)],
+		["cloudgrove_interiors_b3", "driftglass_shard_cabinet", 5.15, -1.7, -PI / 2.0, 0.7, Vector3(0.95, 1, 1.55)],
+	],
+	"cloudgrove_convocation": [
+		["cloudgrove_interiors_b3", "skyhall_council_perch_arc", -5.15, -0.2, PI / 2.0, 0.7, Vector3(0.95, 1, 1.7)],
+		["cloudgrove_story", "tie_free_banner_post", 5.15, -0.2, -PI / 2.0, 0.75, Vector3(1.2, 1, 1.6)],
+	],
+	"cloudgrove_forbidden_library": [
+		["cloudgrove_academy_interiors_b4", "script_windscript_drying_rack", -5.15, -1.7, PI / 2.0, 0.75, Vector3(0.95, 1, 1.6)],
+		["cloudgrove_academy_interiors_b4", "script_feather_quill_cabinet", 5.15, -1.7, -PI / 2.0, 0.75, Vector3(1.0, 1, 1.65)],
+	],
+	"cloudgrove_proving": [
+		["cloudgrove_interiors_b5", "starweft_prism_spectroscope_bench", -5.15, -0.6, PI / 2.0, 0.75, Vector3(1.05, 1, 1.6)],
+		["cloudgrove_academy_interiors_b4", "lab_prism_lens_shelf", 5.15, -0.6, -PI / 2.0, 0.75, Vector3(0.95, 1, 1.65)],
 	],
 }
 
