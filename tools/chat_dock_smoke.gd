@@ -106,8 +106,10 @@ func _run() -> void:
 	_check(presence.contains("_send(_report_packet(player_name, report_reason, target_id))"), "menu report sends /report packet by picked id + handle")
 	_check(presence.contains('{"type":"chat_mute","target_id":target_id,"muted":want_muted}'), "menu mute falls back to chat_mute by picked id")
 	_check(presence.contains('{"type":"social_action","action":"mute" if want_muted else "unmute","handle":player_name}'), "menu mute ignores by handle in account play")
+	_check(presence.contains('mute_packet["target_id"] = target_id'), "menu mute carries picked peer id for exact account resolution")
 	_check(presence.contains('{"type":"social_action","action":action,"handle":player_name}'), "menu block/unblock sends social_action by handle")
-	_check(presence.contains("_name_ambiguous(player_name)"), "handle-addressed menu actions refuse ambiguous duplicate names")
+	_check(presence.contains('block_packet["target_id"] = target_id'), "menu block carries picked peer id for exact account resolution")
+	_check(presence.contains("target_id.is_empty() and _name_ambiguous(player_name)"), "ambiguous block refuses only without a live peer id")
 	_check(not presence.contains("Type /accept or /decline"), "no type-to-accept instruction left")
 	# Wave 28 queue #2: HUD log merges into the dock, Enter opens chat,
 	# touch starts collapsed, unread shows on the toggle.

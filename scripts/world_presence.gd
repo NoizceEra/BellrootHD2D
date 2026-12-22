@@ -1479,21 +1479,30 @@ func _on_player_action(action: String, player_name: String) -> void:
 			# names mute by picked peer id so the exact peer is hit.
 			var want_muted := action == "mute"
 			if ignore_enabled and not _name_ambiguous(player_name):
-				_send({"type":"social_action","action":"mute" if want_muted else "unmute","handle":player_name})
+				# Picked peer id rides along so the server resolves the
+				# exact account; handle alone covers a just-left peer.
+				var mute_packet := {"type":"social_action","action":"mute" if want_muted else "unmute","handle":player_name}
+				if not target_id.is_empty():
+					mute_packet["target_id"] = target_id
+				_send(mute_packet)
 			elif target_id.is_empty():
 				chat_ui.show_notice("Nearby player not found or name ambiguous")
 			else:
 				_send({"type":"chat_mute","target_id":target_id,"muted":want_muted})
 		"block", "unblock":
-			# Handle-addressed server-side with no peer-id field, so an
-			# ambiguous duplicate name could hit the wrong account:
-			# refuse here and point at the friends panel instead.
+			# The picked peer id addresses the exact account server-side,
+			# so duplicate display names no longer refuse; handle alone
+			# (peer just left, name unambiguous) still works. Ambiguous
+			# with no live peer id refuses toward the friends panel.
 			if not social_enabled:
 				chat_ui.show_notice("Blocking needs a verified account — Mute still works nearby")
-			elif _name_ambiguous(player_name):
+			elif target_id.is_empty() and _name_ambiguous(player_name):
 				chat_ui.show_notice("That name is shared by more than one player — block from the friends panel (/friends) so the right account is picked")
 			else:
-				_send({"type":"social_action","action":action,"handle":player_name})
+				var block_packet := {"type":"social_action","action":action,"handle":player_name}
+				if not target_id.is_empty():
+					block_packet["target_id"] = target_id
+				_send(block_packet)
 		_:
 			pass # whisper: chat entry already prefilled "/w Name "
 

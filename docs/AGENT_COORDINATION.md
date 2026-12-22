@@ -4707,3 +4707,28 @@ alternate (PLAN3/population audit) or hinterland district
 range-62 join (fen 72/cloudgrove 36, streamed-gated);
 shader-material kit-prop join (1514 meshes) is the big one
 but touches static_batch/region_stream — coordinate with QA.
+## MP claim 2026-12-21 (ember/multiplayer-social-target-id-20261221)
+Server target_id for social block/ignore (queued by #709 result):
+social_action block/unblock/mute/unmute accept an online peer
+target_id resolved server-side to that exact account; handle stays
+the offline/friends-panel path, and a supplied-but-unresolvable
+target_id refuses instead of falling back to a possibly-duplicate
+handle. Client picker sends target_id so ambiguous duplicate names
+no longer refuse block. Files: world_social_controller.js,
+world_social_repository.js, new server test, world_presence.gd,
+chat_dock_smoke, coordination. Assets/story/placement/QA untouched.
+2.5D unchanged.
+MP result: social target_id landed (queued by #709). social_action
+block/unblock/mute/unmute accept the picked online peer's target_id;
+controller resolves the exact account server-side (duplicate display
+names cannot redirect), supplied-but-stale/self/guest target_id
+refuses generically with no handle fallback, client-supplied
+target_account is stripped (controller-only), repository revalidates
+the account. Handle stays the offline/friends-panel path. Picker now
+sends target_id for block/unblock (ambiguous names no longer refuse
+when a live peer is picked) and account mute. New
+world_social_target_id.test.js (3 tests). Server 527 pass / 0 fail /
+2 skip, chat dock smoke 73/0, selftest 668 PASS / 0 failures /
+0 SCRIPT ERROR. Multi ~81% merged-not-live (no deploy; Render Dec 18
+build, schemas 012-015 + two-browser still owed). Next: two-browser
+post-deploy; friend_request/meet target_id exactness audit.

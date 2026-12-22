@@ -193,7 +193,16 @@ function createSocialRepository(pool,tx,clock=Date.now){
     await c.query("INSERT INTO social_preferences(account_id,show_presence) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET show_presence=EXCLUDED.show_presence",[actor,data.enabled]);return;
    }
    if(["friend_request","friend_accept","friend_remove","block","unblock"].includes(action)){
-    const other=await target(c,data.handle,actor),pair=[actor,other].sort();
+    // Block/unblock may carry a controller-resolved target_account
+    // (from an online peer id, exact under duplicate display names).
+    // Only the controller sets it; client packets never reach mutate
+    // with it intact. It must still name a real character account.
+    let other;
+    if((action==="block"||action==="unblock")&&typeof data.target_account==="string"){
+     if(data.target_account===actor||!await one(c,"SELECT account_id FROM player_characters WHERE account_id=$1 LIMIT 1",[data.target_account]))fail("social_target_unavailable");
+     other=data.target_account;
+    }else other=await target(c,data.handle,actor);
+    const pair=[actor,other].sort();
     if(action==="block"){
      if(await count(c,"SELECT count(*) AS total FROM social_blocks WHERE blocker=$1",[actor])>=MAX_BLOCKS)fail("social_block_limit");
      await c.query("INSERT INTO social_blocks(blocker,blocked) VALUES($1,$2) ON CONFLICT DO NOTHING",[actor,other]);
@@ -354,6 +363,13 @@ function createSocialRepository(pool,tx,clock=Date.now){
  // applied yet and the caller keeps the ignore for this session only.
  async function setMuteByHandle(actor,handle,muted){
   const other=await target(pool,handle,actor);
+  const persisted=await setMute(actor,other,muted!==false);
+  return {account_id:other,handle:await handleFor(pool,other),persisted};
+ }
+ // Ignore/unignore by controller-resolved account (online peer id):
+ // exact when a guest shares the account holder's display name.
+ async function setMuteByAccount(actor,other,muted){
+  if(typeof other!=="string"||other===actor||!await one(pool,"SELECT account_id FROM player_characters WHERE account_id=$1 LIMIT 1",[other]))fail("social_target_unavailable");
   const persisted=await setMute(actor,other,muted!==false);
   return {account_id:other,handle:await handleFor(pool,other),persisted};
  }
@@ -681,6 +697,6 @@ function createSocialRepository(pool,tx,clock=Date.now){
   if(!gone)return null;
   return count(pool,"SELECT count(*) AS total FROM social_mail WHERE recipient=$1",[account]);
  }
- return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete,motdReady,guildMotd,guildEvents,notesReady,setFriendNote,friendNotes};
+ return {ready,state,mutate,canMeet,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,setMuteByAccount,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete,motdReady,guildMotd,guildEvents,notesReady,setFriendNote,friendNotes};
 }
 module.exports={createSocialRepository,festivalWindow,DECLINE_COOLDOWN_MS};
