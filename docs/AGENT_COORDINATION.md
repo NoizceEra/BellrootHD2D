@@ -6260,3 +6260,31 @@ total 1887->1899, smoke 710->711, avg maxima
 37395->37248B/738->735 tris. Next: convocation +
 proving pair (next Cloudgrove art-kit pair at 4 PLAN
 GLBs) / population audit; willowmere six Hermes lane.
+
+## Placement claim 2026-12-22 (ember/placement-civic-join-20261222)
+Perf alternate queued by b29 (#762): lebellia_civic_interiors
+code dressing joins per material (SurfaceTool, bark #756
+pattern). Eight civic rooms: code box/cyl meshes post 18,
+embassy 9, hall/foundry/market 8, freight 6, garden/
+survey 4 -> 2-3 joined meshes/room (embassy five banner
+tints stay separate materials). GLB record/furniture props,
+colliders, label/host sprite, spots untouched; shadow-off
+kept; streamed with room. Files: scripts/
+lebellia_civic_interiors.gd, new civic join smoke + shot,
+coordination. Assets b23 celestial/gardens, story, MP, QA
+untouched. 2.5D unchanged: same authored dressing, fewer
+draws.
+Placement result: civic code dressing joined per material
+in all eight rooms (posthouse 18->3, embassy 9->7 with
+five banner tints separate, court/foundry/exchange
+8->2/3/3, freight 6->3, conservatory/observatory 4->2),
+shadow-off kept, visibility_range_end 58 added (code
+pieces were unculled); GLB record/furniture, colliders,
+labels/host, spots untouched. Smoke lebellia_civic_join
+140/0 (exact joined counts, colliders, footprint),
+capital_civic 263/0, selftest 731 PASS/0 failures/0
+SCRIPT ERROR, shot lebellia_civic_join_shot (posthouse/
+embassy/court/foundry labelled). Smoke floor 710->711.
+Inside 83/83 held, Placed 100 held. Next placement:
+PLAN3 next tier audit or GLB record/furniture join
+(shared shader, audit 2026-12-22).
