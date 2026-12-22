@@ -68,7 +68,7 @@ func _run() -> void:
 	_check(rows[2].disabled and rows[2].text.contains("Rootkeeper"), "unearned row disabled with requirement")
 	_check(not rows[3].disabled and rows[3].text == "Clear Title", "clear row tappable while wearing")
 	rows[0].pressed.emit()
-	_check(not world.chat_ui.title_panel.visible, "picking a title closes the picker")
+	_check(world.chat_ui.title_panel.visible, "picking keeps picker open (cooldown retry / reply refresh)")
 	world.titles_enabled = false
 	world._refresh_title_button()
 	_check(not world.chat_ui.title_button.visible, "title button hides without titles_v1")
