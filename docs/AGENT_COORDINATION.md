@@ -6074,9 +6074,10 @@ gauge cradle blank dial), inner columns x +-2.6
 z -1.5/0.0/2.05 both rooms (nudged from b21 rows to
 clear civic benches z 0.8/1.3). Wall/north/south
 gaps left free for placement lane. Avg 19.3KB/368
-tris. Placement smoke 432/0, selftest 726 PASS/0
-failures/0 SCRIPT ERROR (post-merge with #760/#762/
-#763). Ledger kit 1265->1277, total 1875->1887,
+tris. Placement smoke 432/0, selftest 729 PASS/0
+failures/0 SCRIPT ERROR (post-merge with #760-#763;
+one flaky 'manual input cancels follow' FAIL on
+first post-#761 run, green on re-run). Ledger kit 1265->1277, total 1875->1887,
 smoke 708->709, avg maxima 37567->37395B/741->738
 tris. Next: celestial_harbor + hanging_gardens pair
 (next Cloudgrove art-kit pair at 4 PLAN GLBs) /
