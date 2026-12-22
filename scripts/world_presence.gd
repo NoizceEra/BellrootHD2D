@@ -1688,6 +1688,14 @@ func _refresh_away_button() -> void:
 func _refresh_who_button() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_who_visible(who_enabled)
+	_refresh_title_button()
+
+## Title button mirrors /title exactly; it only shows on a titles_v1
+## server, since the server refuses it otherwise. Chained off the who
+## refresh so welcome/clear/attach update it with no extra call sites.
+func _refresh_title_button() -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_title_visible(titles_enabled)
 
 ## Ready / Not Ready buttons mirror /ready + /notready exactly; the
 ## bar only shows while a check is pending on a ready-check server.
@@ -1738,6 +1746,8 @@ func _attach_chat() -> void:
 	chat_ui.ping_chosen.connect(func(kind: String): _submit_chat("nearby", "/ping " + kind))
 	chat_ui.away_chosen.connect(func(): _submit_chat("nearby", "/back" if self_away else "/away"))
 	chat_ui.who_chosen.connect(func(): _submit_chat("nearby", "/who"))
+	chat_ui.title_list_requested.connect(func(): _submit_chat("nearby", "/title"))
+	chat_ui.title_chosen.connect(func(title_id: String): _submit_chat("nearby", "/title " + title_id))
 	chat_ui.ready_chosen.connect(func(ready: bool): _submit_chat("nearby", "/ready" if ready else "/notready"))
 	chat_ui.duel_chosen.connect(func(accepted: bool): _submit_chat("nearby", "/duel accept" if accepted else "/duel decline"))
 	chat_ui.duel_running_chosen.connect(func(tap: bool): _submit_chat("nearby", "/duel tap" if tap else "/duel leave"))
@@ -2906,7 +2916,8 @@ func _receive(data: Dictionary) -> void:
 						if str(entry.get("id", "")) == str(data.get("selected", "")):
 							row += " (wearing)"
 						chat_ui.show_notice(row)
-				chat_ui.show_notice("Wear one with /title bell friend, or /title clear")
+				chat_ui.show_notice("Wear one with /title bell friend, the Title button in chat, or /title clear")
+				chat_ui.show_title_picker(data.get("titles", []), str(data.get("selected", "")), worn)
 		"title_event":
 			var title_id := str(data.get("id", ""))
 			var title_text := str(data.get("title", ""))
