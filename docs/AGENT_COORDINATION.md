@@ -6722,3 +6722,16 @@ b22 432/0 + b25 456/0 after warm import, unit 8+8,
 selftest 0 failures/0 SCRIPT ERROR. Orphans 656, batch-
 covered 25, unbatched 631. Next QA: batch 2 family
 (wave/story or placement smokes) / PR-audit automation.
+
+
+## Story claim 2026-12-22 (ember/story-wave79-opensky57-core28-20261222)
+Wave 79: open-sky fifty-seventh asks (+3 plains /
++4 windgrass, 504->513, none repeats fifty-sixth door,
+targets once) + core/keepers twenty-eighth (Items
+quests 326->334, chain-gated on each giver's
+twenty-seventh from wave 77), journal/chain
+1543->1552. Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/journal_waymarks.gd,
+scripts/tests.gd, chain/journal/prior-wave smokes, new
+wave79 smoke, quality ledger floor. 2.5D unchanged,
+canon only, no mystery answered.
