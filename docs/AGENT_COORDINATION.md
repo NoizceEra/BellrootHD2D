@@ -4824,3 +4824,16 @@ Smoke thin_room 9309/0, selftest 701 PASS/0 failures/
 (hinterland district range-62 join) or PLAN3 bark
 remainder (starweft_orrery/shellsong_cistern/
 inknewt_nest) + rootways.
+
+## MP claim 2026-12-21 (ember/multiplayer-social-invite-target-id-20261221)
+Social invite exact addressing (queued by target_id result):
+extend target_id from block/mute to friend_request, guild_invite
+and friend_meet — picked online peer resolved server-side to the
+exact account, supplied-but-stale target_id refuses with no handle
+fallback, client target_account stripped. Player menu gains
+Add Friend sending target_id. Handle stays the typed/offline path;
+all anti-grief filters (block, decline rests, meet filter) stay.
+Files: world_social_controller.js, world_social_repository.js,
+world_social_target_id.test.js, world_chat_ui.gd,
+world_presence.gd, chat_dock_smoke, coordination.
+Assets/story/placement/QA untouched. 2.5D unchanged.
