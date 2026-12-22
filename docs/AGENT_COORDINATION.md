@@ -4284,3 +4284,30 @@ Next story slice: wave 69 open-sky forty-seventh
 twenty-third (Items quests 286->294, chain-gated on
 each giver's twenty-second from wave 67),
 journal/chain 1408->1417.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b22-20261221)
+Thin-room batch 22, interiors alternate (queued by b21 #688):
+PLAN2 second pass on Chimecross store/brewery/mill +
+rootways bramble/sky/fen (6 rooms) +2 second-instance area
+props each (12, no new bytes) via PLAN2 in
+thin_room_interior_props.gd (PLAN2 47->53 rooms). Free
+side-wall segments only; spots/entry/camera clear, props
+join into the room surface (#654) so no net draw rise.
+Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b14 smithy/throne, story wave68
+(#691), QA/MP untouched. 2.5D unchanged.
+Thin-room batch 22 landed (Ember placement 2026-12-21):
+PLAN2 second pass on Chimecross store/brewery/mill +
+bramble/sky/fen rootways, +2 second-instance area props
+each (12, no new bytes), PLAN2 47->53 rooms / 94->106
+props. Frog rooms saturated by b2/b3/wardrobe layers, so
+slim gaps: store north trade scale + west ribbon rack,
+brewery SW crocks + east-south rain gauge, mill west
+sieve rack + centre-west hopper; rootways side-wall
+pairs clear of root columns/exit signs. Props join into
+room surface (#654), no net draw rise, spots/entry/
+camera clear, Inside 83/83. Smoke thin_room 7118/0,
+selftest 664/0/0 SCRIPT ERROR (re-verified pre-rebase
+onto #691; rebase coordination-only). Next placement:
+PLAN2 bark nine or perf slice alternate.

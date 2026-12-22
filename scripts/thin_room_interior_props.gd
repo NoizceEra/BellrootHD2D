@@ -232,6 +232,26 @@ extends RefCounted
 ## Civic code furniture, b2/b3/b5 pairs, PLAN pairs, host,
 ## record stand, spots and entry corridor clear; props join
 ## into the room surface (#654), no net draw rise.
+## Batch 22 (2026-12-21) second pass for the Chimecross
+## store/brewery/mill + the three rootways (bramble/sky/fen;
+## frog rooms already carry chimecross/b2/b3/wardrobe layers
+## and PLAN pairs, so only slim gaps remain): Bramble's
+## Storeroom a marsh trade scale in the north gap between
+## counter shelves and weighing scale + a ribbon spool rack
+## in the west-wall gap, Puddle's Brewhouse a second ferment
+## crocks cluster south-west of the kettle tap + a rain
+## gauge stand on the free east-south wall, the Mill House
+## a grain sieve rack on the west wall north of the cape
+## stand + a second oat hopper chute west of the entry
+## corridor. Rootways take side-wall pairs clear of the
+## root columns (x +-4.5) and exit signs: Seedroot Underway
+## a keeper tool wall east + offering shelf west, Suspended
+## Root Gallery a kite silk rack west + driftglass sorter
+## east, Tidebound Root Cellar a host tea shelf east +
+## woven mat rack west. Code furniture, b2/b3/wardrobe
+## pairs, PLAN pairs, NPC discs, spots, root exits and
+## entry corridor clear; props join into the room surface
+## (#654), no net draw rise.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -720,6 +740,30 @@ const PLAN2 := {
 	"lebellia_freighthall": [
 		["lebellia_post", "mail_sack_cluster", -5.25, -0.6, PI / 2.0, 0.5, Vector3(1.3, 1, 1.3)],
 		["lebellia_post", "twelve_wards_signpost", 5.25, -0.6, -PI / 2.0, 0.55, Vector3(1.25, 1, 1.25)],
+	],
+	"store": [
+		["willowmere_interiors", "marsh_trade_scale", 0.55, -3.9, 0.0, 0.6, Vector3(1.45, 1, 0.7)],
+		["chimecross_interiors_b3", "store_bramble_ribbon_spool_rack", -5.2, -0.65, PI / 2.0, 0.55, Vector3(0.55, 1, 0.75)],
+	],
+	"brewery": [
+		["chimecross_interiors_b2", "brew_lily_ferment_crocks", -2.15, 2.45, 0.0, 0.6, Vector3(1.25, 1, 0.9)],
+		["chimecross_interiors_b3", "inn_rain_gauge_stand", 5.55, 3.35, -PI / 2.0, 0.55, Vector3(0.45, 1, 0.95)],
+	],
+	"mill": [
+		["chimecross_interiors_b2", "mill_grain_sieve_rack", -5.25, -2.5, PI / 2.0, 0.7, Vector3(0.9, 1, 1.45)],
+		["chimecross_interiors_b2", "mill_oat_hopper_chute", -2.2, 1.95, 0.0, 0.55, Vector3(1.2, 1, 1.0)],
+	],
+	"bramble_rootway": [
+		["hinterland_interiors", "bramble_keeper_tool_wall", 5.25, -1.3, -PI / 2.0, 0.6, Vector3(0.8, 1, 1.55)],
+		["hinterland_interiors", "oldroot_offering_shelf", -5.3, 1.05, PI / 2.0, 0.65, Vector3(0.9, 1, 1.35)],
+	],
+	"sky_rootway": [
+		["hinterland_interiors_b2", "aether_kite_silk_rack", -5.25, -1.3, PI / 2.0, 0.75, Vector3(0.95, 1, 1.4)],
+		["hinterland_interiors_b2", "nimbus_driftglass_sorter", 5.3, 1.05, -PI / 2.0, 0.65, Vector3(0.9, 1, 1.25)],
+	],
+	"fen_rootway": [
+		["hinterland_interiors", "tideglass_host_tea_shelf", 5.25, -1.3, -PI / 2.0, 0.65, Vector3(0.85, 1, 1.6)],
+		["hinterland_interiors_b3", "moonreed_woven_mat_rack", -5.3, 1.05, PI / 2.0, 0.65, Vector3(0.85, 1, 1.35)],
 	],
 }
 

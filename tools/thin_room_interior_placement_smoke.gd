@@ -18,7 +18,9 @@ extends SceneTree
 ## (aerie_commons/hanging_gardens/skyroot_archive/convocation/
 ## forbidden_library/proving), batch 13 last Cloudgrove
 ## art-kit three (eternal_palace/royal_aerie/grandmaster),
-## batch 21 second pass on the Lebellia civic six
+## batch 22 second pass on Chimecross store/brewery/mill +
+## bramble/sky/fen rootways (+12), batch 21 second pass on
+## the Lebellia civic six
 ## (court/exchangehall/foundry/conservatory/embassyhall/
 ## freighthall, +12), batch 14 second pass (PLAN2) on the 5-GLB tier six
 ## (smithy/throne/netmender/cloudbell/forgotten_citadel/
@@ -74,7 +76,7 @@ func _initialize() -> void:
 			_check_row(room, row, sizes)
 		_check_build(room)
 	check(total == 146, "146 second-instance props (%d)" % total)
-	check(Props.PLAN2.size() == 47, "plan2 covers 47 second-pass rooms (%d)" % Props.PLAN2.size())
+	check(Props.PLAN2.size() == 53, "plan2 covers 53 second-pass rooms (%d)" % Props.PLAN2.size())
 	var total2 := 0
 	for room in Props.PLAN2:
 		check(Rooms.LIST.has(room), room + " plan2 is a real room")
@@ -86,7 +88,7 @@ func _initialize() -> void:
 			for first in Props.PLAN[room]:
 				check(Vector2(row[2], row[3]).distance_to(Vector2(first[2], first[3])) > 1.6,
 					"%s in %s clear of plan prop %s" % [row[1], room, first[1]])
-	check(total2 == 94, "94 second-pass props (%d)" % total2)
+	check(total2 == 106, "106 second-pass props (%d)" % total2)
 	# Bark rooms return early in Interiors._room, before the shared
 	# prop builds: lock the thin build inside that branch or the
 	# nine bark rooms' props silently never spawn (batch 9 gap).
