@@ -55,5 +55,22 @@ func _run() -> void:
 		world._receive({"type": "error", "code": code})
 		_check(not world.chat_ui.lines.any(func(l): return l.contains(code)), "no raw %s shown" % code)
 	_check(world.chat_ui.lines.any(func(l): return l.contains("not earned that title yet")), "title_not_earned notice")
+	# Wave 93 picker: Title button gated on titles_v1, list reply fills
+	# tappable earned rows + disabled unearned/wearing rows, Clear row.
+	world._refresh_title_button()
+	_check(world.chat_ui.title_button.visible, "title button shows on titles_v1")
+	_check(world.chat_ui.title_panel.visible, "picker opens on list reply")
+	_check(world.chat_ui.title_heading.text.contains("Bell Friend"), "picker heading names worn title")
+	var rows: Array = world.chat_ui.title_buttons
+	_check(rows.size() == 5, "picker rows: 3 titles + clear + close")
+	_check(not rows[0].disabled and rows[0].text.contains("Sprout"), "earned row tappable")
+	_check(rows[1].disabled and rows[1].text.contains("(wearing)"), "wearing row marked, not re-tappable")
+	_check(rows[2].disabled and rows[2].text.contains("Rootkeeper"), "unearned row disabled with requirement")
+	_check(not rows[3].disabled and rows[3].text == "Clear Title", "clear row tappable while wearing")
+	rows[0].pressed.emit()
+	_check(not world.chat_ui.title_panel.visible, "picking a title closes the picker")
+	world.titles_enabled = false
+	world._refresh_title_button()
+	_check(not world.chat_ui.title_button.visible, "title button hides without titles_v1")
 	print("TITLES_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
