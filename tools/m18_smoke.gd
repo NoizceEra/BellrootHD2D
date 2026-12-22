@@ -64,7 +64,9 @@ func _run() -> void:
     if not game.town.finish("kiln_safety") or Items.count(game.flags,"pith") != before-5:
         fail("real payment")
         return
-    if game.town.finish("kiln_safety") or game.town.quest_of("cinder") != "":
+    # Follow-on errands from this giver are intentional; only the
+    # finished commission itself must never be reoffered.
+    if game.town.finish("kiln_safety") or game.town.quest_of("cinder") == "kiln_safety":
         fail("repeated commission reward")
         return
     print("M18_PASS: three staged clues, two voices, one-time material commission, JSON persistence")
