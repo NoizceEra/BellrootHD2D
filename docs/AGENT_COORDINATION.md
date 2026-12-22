@@ -5734,7 +5734,44 @@ Checklist:
 Next retro: Story recount (journal 1489, last
 provisional row; #748 rebase first); MP live-verify/
 schemas 012-015/two-browser owed; QA orchard ceiling.
-
+## Story claim 2026-12-22 (ember/story-wave75-opensky53-core26-20261222)
+Wave 75: open-sky fifty-third asks (+2 plains / +4
+windgrass, 468->477, none repeats fifty-second door,
+targets once) + core/keepers twenty-sixth asks (Items
+quests 310->318, chain-gated on each giver's twenty-fifth
+from wave 73), journal/chain 1489->1498 (core asks live
+in Items.QUESTS outside the journal ledger). Files:
+scripts/ch5_open_sky_neighbours.gd, scripts/items.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave75 smoke, quality ledger floor.
+Assets/QA/MP/placement untouched; PR #741 vendor buyback
+files avoided except any required smoke-floor line in
+scripts/tests.gd. 2.5D unchanged, canon only, no
+mystery answered.
+Story wave 75 result: open-sky fifty-third 468->477
+(+2 plains / +4 windgrass, none repeats fifty-second
+door, targets once) + core/keepers twenty-sixth (Items
+quests 310->318, chain-gated on each giver's
+twenty-fifth from wave 73), journal/chain 1489->1498
+(17 new asks; core delta in Items only, checklist 41).
+Coin ceilings consciously raised in-PR (chain header):
+errand issuance +5,553 (open-sky 613-621) -> 434,999
+incl. start; Items.QUESTS +3,440 -> 85,460; one-time
+asks, materials consumed, no repeatable faucet. Smoke
+floor ratcheted to actual. Smokes wave75 1202/0, chain
+67894/0 errands=1498 residents=97, journal 16540/0,
+regressions wave27/30/33-74 all 0, selftest 707 PASS
+failures 0, 0 SCRIPT ERROR (after full --import; copied
+warm cache gave scenery mesh SCRIPT ERRORs). Caveats:
+prior-wave current-total assertions updated legitimately
+(journal 1489->1498, open-sky rows 468->477, Items
+quests 310->318, core givers 25->26 asks); wave74
+again-talk now opens the fifty-third. No deploy tag.
+Next story slice: wave 76 open-sky fifty-fourth
+(+3 plains / +1 windgrass, 477->486) + hinterland
+twenty-seventh (234->243, third visits to
+nineteenth-ask doors, chain-gated on each giver's
+twenty-sixth from wave 74), journal/chain 1498->1516.
 ## QA claim 2026-12-22 (ember/qa-orchard-desktop-draw-20261222)
 Desktop orchard draw drift (queued #749: orchard desktop
 366 draws vs 352 ceiling, prims 226093; Lite inert-proven
