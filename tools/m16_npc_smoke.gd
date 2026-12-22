@@ -52,7 +52,9 @@ func _run() -> void:
     if not game.town.finish("seed_notes") or Items.count(game.flags,"bark") != before - 5 or game.town.finish("seed_notes"):
         fail("commission material/repeat reward incorrect")
         return
-    if game.town.quest_of("ilex") != "":
+    # Follow-on errands from this giver are intentional; only the
+    # finished commission itself must never be reoffered.
+    if game.town.quest_of("ilex") == "seed_notes":
         fail("finished commission reoffered")
         return
     print("AMBER_NPC_PASS: staged NPC reveal, conflicting voices, finite paid field commission")
