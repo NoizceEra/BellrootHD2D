@@ -6,6 +6,15 @@ const Skills=preload("res://scripts/skills.gd")
 const Store=preload("res://scripts/save_store.gd")
 const Finale=preload("res://scripts/m24_finale.gd")
 const Guide=preload("res://scripts/underroot/campaign_guidance.gd")
+const R=preload("res://scripts/underroot/routes.gd")
+const Deep=preload("res://scripts/underroot/deep_catalog.gd")
+const U=preload("res://scripts/underroot/unaa.gd")
+const H=preload("res://scripts/underroot/hushbell.gd")
+const Act=preload("res://scripts/underroot/next_act.gd")
+const P=preload("res://scripts/underroot/great_plains_story.gd")
+const W=preload("res://scripts/underroot/windgrass_story.gd")
+const Comp=preload("res://scripts/underroot/campaign_completion.gd")
+const Epi=preload("res://scripts/underroot/campaign_epilogue.gd")
 var g:Node
 var checks:=0
 var failures:=0
@@ -68,6 +77,23 @@ func check_rewards_saved(label:String)->void:
 		bag_ok=bag_ok and int(saved.flags.bag.get(id,0))==int(g.flags.bag[id])
 	check(bag_ok,label+" saved loot")
 	check(saved.flags.warden==g.flags.warden and saved.flags.bells_restored==g.flags.bells_restored,label+" saved story flags")
+
+func go(target:String)->void:
+	var source:=R.at(g.player.global_position)
+	g.player.global_position=R.arrival(source,target)
+	check(g.underroot_route(target),"travel "+target)
+	await physics_frame
+	await physics_frame
+	check(R.next_at(g.player.global_position)==source,"reciprocal "+target)
+	check(g.world.region_stream.current==target and g.world.region_stream.live.has(target),"stream "+target)
+func usite(region:String,site:String)->void:
+	g.player.global_position=R.CENTERS[region]+Deep.SITES[region][site].at
+	check(g.underroot_interact(),"interact "+site)
+	g.hud.close_menus()
+func has_text(value:String)->bool:
+	for label in g.hud.windows.find_children("*","Label",true,false):
+		if label.text.contains(value):return true
+	return false
 func _run()->void:
 	var folder:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):quit(2);return
@@ -150,6 +176,137 @@ func _run()->void:
 	visit(Guide.npc_at("watch"))
 	check(press("Accept survey charter") and g.underroot_route_allowed(),"charter earned through prior campaign")
 	check(g.save_game() and g.load_game() and g.underroot_route_allowed() and g.flags.chorus,"earned campaign state reload")
+	# Wave 53: close the seeded seam — same fresh character, no seeded flags,
+	# through the Underroot expedition, UNAA records, vault choice, Great
+	# Plains, Windgrass, epilogue and credits (docs/PROOF_RUN.md).
+	var chosen:="share" if "--share" in OS.get_cmdline_user_args() else "preserve"
+	check(g.flags.quests.get(Finale.LAST)=={"n":1,"done":true},"lantern quest exact shape")
+	check(g.flags.testimonies==["lebellia_charter","lebellia_council","lebellia_records"],"testimonies exact array")
+	check(not g.flags.has("underroot_unaa") and not g.flags.has("underroot_act"),"seam state not seeded")
+	var bag0:Dictionary=g.flags.bag.duplicate(true)
+	var coins0:int=g.flags.coins
+	var xp0:int=g.player.xp
+	g.dungeon._move(Guide.npc_at("watch"))
+	await physics_frame
+	await physics_frame
+	check(g.underroot_route(R.IDS[0]),"enter Underroot landing")
+	await physics_frame
+	await go("underroot_refuge")
+	await go("underroot_lumenwater")
+	await go("underroot_archive")
+	usite("underroot_archive","machine")
+	check(not g.unaa_awake(),"early activation denied")
+	await go("underroot_accord")
+	usite("underroot_accord","marl")
+	usite("underroot_accord","rook")
+	await go("underroot_hushbell")
+	await go("underroot_refuge")
+	await go("underroot_lumenwater")
+	usite("underroot_lumenwater","spring")
+	await go("underroot_archive")
+	usite("underroot_archive","salvage")
+	await go("underroot_accord")
+	usite("underroot_accord","forge")
+	await go("underroot_archive")
+	usite("underroot_archive","machine")
+	await go("underroot_accord")
+	usite("underroot_accord","marl")
+	check(g.deep_progress.done.size()==6,"expedition six beats earned")
+	usite("underroot_accord","rook")
+	check(g.deep_progress.bag.get("repair_key",0)==1,"repair key earned")
+	await go("underroot_archive")
+	check(g.save_game(),"pre-boot checkpoint")
+	check(DirAccess.make_dir_absolute(g.save_path+".tmp")==OK,"inject boot save fault")
+	g.player.global_position=R.CENTERS.underroot_archive+Deep.SITES.underroot_archive.machine.at
+	check(not g.unaa_interact_machine() and not g.unaa_awake(),"boot rollback on save fault")
+	check(DirAccess.remove_absolute(g.save_path+".tmp")==OK,"remove boot fault")
+	usite("underroot_archive","machine")
+	check(g.unaa_awake() and g.flags.underroot_unaa.records==["boot"],"UNAA booted for real")
+	check(not g.deep_progress.bag.has("repair_key"),"repair key consumed")
+	await go("underroot_annex")
+	usite("underroot_annex","index")
+	check("annex_index" in g.flags.underroot_unaa.records,"annex record earned")
+	await go("underroot_archive")
+	await go("underroot_accord")
+	usite("underroot_accord","rook")
+	check("accord_ledger" in g.flags.underroot_unaa.records,"accord record earned")
+	await go("underroot_hushbell")
+	g.player.global_position=R.CENTERS.underroot_hushbell+H.KEEPERS.keeper.at
+	check(g.underroot_interact(),"keeper interaction")
+	g.hud.close_menus()
+	check(g.flags.underroot_unaa.records.size()==4 and U.valid(g.flags.underroot_unaa),"four records earned, valid archive")
+	check(Store.read(g.save_path).flags.underroot_unaa.records.size()==4,"records committed to save")
+	await go("underroot_accord")
+	await go("underroot_archive")
+	await go("underroot_annex")
+	await go(Act.REGION)
+	check(g.vault_stage()==0 and g.vault_ready(),"vault ready at stage zero")
+	for step in ["listen","relay","custodian"]:
+		g.player.global_position=R.CENTERS[Act.REGION]+Act.SITES[step]
+		check(g.underroot_interact(),"vault "+step+" interaction")
+		if step!="custodian":g.hud.close_menus()
+	check(g.vault_stage()==3,"custodian reached")
+	check(g.hud.windows.mode=="unaa_preserve","choice window opens")
+	check(DirAccess.make_dir_absolute(g.save_path+".tmp")==OK,"inject choice save fault")
+	check(not g.vault_advance(chosen) and g.vault_stage()==3,"choice rollback on save fault")
+	check(DirAccess.remove_absolute(g.save_path+".tmp")==OK,"remove choice fault")
+	check(press("Share a second copy" if chosen=="share" else "Preserve with UNAA-XII"),"choice button pressed")
+	check(g.vault_stage()==4 and g.flags.underroot_act.choice==chosen,"choice persisted "+chosen)
+	check(P.eligible(g.flags),"Great Plains eligible")
+	g.dungeon._move(P.VAULT_EXIT)
+	await physics_frame
+	check(g.plains_travel(true),"real vault exit gate to Great Plains")
+	for id in P.ORDER:
+		g.hud.close_menus()
+		g.hud.dialog_panel.hide()
+		g.dungeon._move(P.CENTER+P.SITES[id])
+		await physics_frame
+		g.interact()
+		await process_frame
+		check(not Comp.complete(g.flags) and Epi.pages(g.flags).is_empty(),"no early ending "+id)
+	check(g.flags[P.KEY].records==P.ORDER,"Outer Watch complete")
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
+	g.dungeon._move(W.FRONTIER_EXIT)
+	await physics_frame
+	check(g.windgrass_travel(true),"real Windgrass gate")
+	for id in ["courier","owl_watch"]:
+		g.hud.close_menus()
+		g.hud.dialog_panel.hide()
+		g.dungeon._move(W.CENTER+W.SITES[id])
+		await physics_frame
+		g.interact()
+		await process_frame
+		check(not Comp.complete(g.flags) and Epi.pages(g.flags).is_empty(),"no early ending "+id)
+	g.hud.close_menus()
+	g.hud.dialog_panel.hide()
+	g.dungeon._move(W.CENTER+W.SITES.waystation)
+	await physics_frame
+	await process_frame
+	check(g.save_game(),"pre-finale checkpoint")
+	check(DirAccess.make_dir_absolute(g.save_path+".tmp")==OK,"inject finale save fault")
+	g.interact()
+	check(not Comp.complete(g.flags) and g.hud.windows.mode!="campaign_epilogue","failed final save does not unlock ending")
+	check(DirAccess.remove_absolute(g.save_path+".tmp")==OK,"remove finale fault")
+	g.interact()
+	await process_frame
+	await process_frame
+	check(Comp.complete(g.flags),"campaign complete, fresh character to credits")
+	check(Comp.complete(Store.read(g.save_path).flags),"completion committed before presentation")
+	check(g.hud.windows.visible and g.hud.windows.mode=="campaign_epilogue","epilogue opens")
+	check(has_text("THE WORLD TREE SAGA") and has_text("Campaign complete"),"title and completion visible")
+	check(has_text("second copy" if chosen=="share" else "entrusted"),"choice-aware reflection")
+	check(has_text("Credits") and has_text("Godot Engine"),"credits visible")
+	for title in ["I \u2022 The first bell","II \u2022 The inner roads","III \u2022 The charter","IV \u2022 The roads that remember","V \u2022 The open sky"]:
+		check(has_text(title),"chapter reflection "+title)
+	check(g.flags.bag==bag0 and g.flags.coins==coins0 and g.player.xp==xp0,"no reward mutation across seam")
+	check(press("Continue exploring"),"continue exploring button")
+	await process_frame
+	check(not g.hud.windows.visible,"continue dismisses epilogue")
+	var forged:Dictionary=g.flags.duplicate(true)
+	forged.erase("underroot_act")
+	check(Epi.pages(forged).is_empty(),"forged save without act denied")
+	check(g.save_game() and g.load_game() and Comp.complete(g.flags),"completed state reloads")
 	main.process_mode=Node.PROCESS_MODE_DISABLED
 	g.sfx.music_on=false
 	g.sfx.set_process(false)
@@ -159,5 +316,5 @@ func _run()->void:
 	await create_timer(.25).timeout
 	main.queue_free()
 	await process_frame
-	print("EARNED_CHAPTER_CHAIN %d checks, %d failures" % [checks,failures])
+	print("EARNED_CHAPTER_CHAIN choice=%s %d checks, %d failures" % [chosen,checks,failures])
 	quit(0 if failures==0 else 1)
