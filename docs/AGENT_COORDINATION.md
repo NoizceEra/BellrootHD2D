@@ -5896,3 +5896,28 @@ for hidden/offline/fabricated ids). Files:
 multiplayer/server/world_social.js + social controller +
 tests, coordination. Assets/story/placement/QA untouched.
 2.5D unchanged.
+MP result: moderation ack oracle closed. chat_mute acks
+identically for visible/hidden/home/offline/fabricated/
+self/alt ids (session mute records any id, same 100 cap +
+500ms toggle cooldown parity; account/durable mute only
+when resolved to another account; filtered() exempts
+same-account so shadow entries never suppress own echo).
+chat_report acks identically filed/duplicate/over-cap
+(silently unfiled)/offline/fabricated/self/alt; handle
+path acks before its directory lookup (timing), lookup
+spacing ack-and-drops, well-formed target_id never falls
+back to handle. Controller split: mute/block by picked
+id uniform generic success (resolved lands incl. hidden,
+unresolved session-only/nothing, notice names no handle);
+friend/guild invite by picked id gated visible+not-home+
+character+unfiltered, hidden refuses like offline, no
+invite delivered; handle path stays async route. Residual
+phase-2: snapshot mutes/blocks list + block-limit error
+still distinguish a landed moderation action. Tests: new
+world_moderation_ack matrix + hidden-target controller
+case; server 546 pass/0 fail/2 skip, selftest 721 PASS/
+0 failures/0 SCRIPT ERROR. Multi ~82% held merged-not-
+live (oracle fix, no % move; Render Dec 18 build,
+schemas 012-015 + two-browser still owed). Audit-ranked
+next MP: hidden sender world/guild broadcast warn;
+emote target hidden+mute/block gate; snapshot residual.
