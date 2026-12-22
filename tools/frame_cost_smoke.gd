@@ -5,13 +5,14 @@ extends SceneTree
 ## the real main scene headless, warms up, then samples wall time per
 ## process frame. Headless rendering is a dummy driver: this measures
 ## script/scene CPU cost, NOT GPU or device frame time. Asserts are
-## sanity-only (frames advance, average under a generous ceiling) so CI
-## noise cannot flake it; the printed line is the calibration baseline
-## future ratchets tighten against.
+## ratchet ceilings (Wave 59: avg 50ms / p95 100ms vs sample avg 7.44 /
+## p95 20.69, run 50972260523) so CPU regressions trip it while CI
+## noise cannot; tighten further as samples accumulate.
 const Main = preload("res://main.tscn")
 const WARMUP_FRAMES := 30
 const SAMPLE_FRAMES := 120
-const AVG_CEILING_MS := 250.0
+const AVG_CEILING_MS := 50.0
+const P95_CEILING_MS := 100.0
 var checks := 0
 var failures := 0
 func _check(ok: bool, message: String) -> void:
@@ -55,7 +56,8 @@ func _run() -> void:
 	var p95: float = samples[int(float(samples.size()) * 0.95) - 1]
 	var worst: float = samples[samples.size() - 1]
 	_check(avg > 0.0, "average frame cost is measurable")
-	_check(avg < AVG_CEILING_MS, "average CPU frame cost under generous ceiling (got %.2f ms)" % avg)
+	_check(avg < AVG_CEILING_MS, "average CPU frame cost under ratchet ceiling (got %.2f ms)" % avg)
+	_check(p95 < P95_CEILING_MS, "p95 CPU frame cost under ratchet ceiling (got %.2f ms)" % p95)
 	print("FRAME_COST: avg_ms=%.2f p95_ms=%.2f max_ms=%.2f frames=%d nodes=%d draw_calls=%d prims=%d (headless CPU only, not GPU/device)" % [
 		avg, p95, worst, SAMPLE_FRAMES,
 		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
