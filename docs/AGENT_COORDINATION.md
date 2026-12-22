@@ -5504,3 +5504,18 @@ Files: scripts/thin_room_interior_props.gd, tools/
 thin_room_interior_placement_smoke.gd, tools/
 thin_rooms_b27_shot.gd, coordination. Assets/story/QA/MP
 untouched; willowmere six Hermes lane. 2.5D unchanged.
+Placement b27 result: PLAN3 12->18 rooms, 24->36 props
+(+12 second-instance, no new bytes, joined into room
+surface, no net draw rise): oldroot candle stand +
+song stones (south flank), moonreed mat rack (west
+-0.95) + rain cape stand, shellsong listening shells
++ drawing easel, tideglass ribbon rack + hammock
+frame, reeve mail sacks + feather post box, sunleaf
+scarf carousel + boot display. Audit vs assets b18
+(#737)/b19 (#743) moved 2 coords off b18 west-wall
+props (song stones, mat rack); smoke fixed-prop
+check caught a third candidate. Smoke thin_room
+10125/0, selftest 705 PASS/0 failures/0 SCRIPT
+ERROR, shot thin_rooms_b27_shot. Inside 83/83 held.
+Next placement: perf slice (C04.7/C04.8) alternate,
+then PLAN3 next tier.

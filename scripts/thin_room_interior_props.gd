@@ -1,4 +1,13 @@
 extends RefCounted
+## Batch 27 (2026-12-22) extends PLAN3 to the thinnest
+## remaining tier (8-9 PLAN-dict GLBs): hinterland four
+## (oldroot root candle + song stones, moonreed mat rack +
+## rain cape stand, shellsong listening shells + drawing
+## easel, tideglass journey ribbons + guest hammock) plus
+## reeve mail sacks + feather post box and sunleaf scarf
+## carousel + boot display, wall/north/south gaps only so
+## the assets inner-flank pattern stays free. PLAN3 18
+## rooms, 36 props, no new bytes; joins into room surface.
 ## Batch 26 (2026-12-22) extends PLAN3 to the bark remainder
 ## + rootways (queued by b25 #717): starweft_orrery wind-vane
 ## bench + camp log stand, shellsong_cistern tablet shelf +
@@ -947,6 +956,30 @@ const PLAN3 := {
 	"fen_rootway": [
 		["hinterland_interiors_b3", "tideglass_journey_ribbon_rack", -5.2, 3.85, 0.0, 0.55, Vector3(1.2, 1, 0.75)],
 		["hinterland_interiors_b3", "moonreed_highwater_mark_post", 5.2, 3.85, 0.0, 0.55, Vector3(1.2, 1, 0.75)],
+	],
+	"oldroot_shrine": [
+		["hinterland_interiors_b3", "oldroot_root_candle_stand", 3.7, -3.85, 0.0, 0.6, Vector3(1.1, 1, 0.85)],
+		["chorling_habitats", "chorling_song_stones", -2.45, 3.85, 0.0, 0.55, Vector3(1.15, 1, 1.2)],
+	],
+	"moonreed_hut": [
+		["hinterland_interiors_b3", "moonreed_woven_mat_rack", -5.15, -0.95, PI / 2.0, 0.6, Vector3(0.8, 1, 1.3)],
+		["wardrobe", "rain_cape_stand", 5.15, -1.7, -PI / 2.0, 0.6, Vector3(1.15, 1, 1.15)],
+	],
+	"shellsong_vault": [
+		["hinterland_interiors", "shellsong_listening_shells", 3.55, -3.85, 0.0, 0.55, Vector3(1.2, 1, 0.9)],
+		["hinterland_interiors_b3", "shellsong_undated_drawing_easel", -5.15, 1.1, PI / 2.0, 0.6, Vector3(0.75, 1, 1.1)],
+	],
+	"tideglass_lodge": [
+		["hinterland_interiors_b3", "tideglass_journey_ribbon_rack", -5.15, -1.6, PI / 2.0, 0.6, Vector3(0.8, 1, 1.3)],
+		["hinterland_interiors_b3", "tideglass_guest_hammock_frame", 5.15, -1.35, -PI / 2.0, 0.55, Vector3(0.75, 1, 1.15)],
+	],
+	"reeve": [
+		["lebellia_post", "mail_sack_cluster", 5.15, -3.5, 0.0, 0.55, Vector3(1.4, 1, 1.4)],
+		["cloudgrove_story", "feather_post_box", -5.15, -2.2, PI / 2.0, 0.6, Vector3(0.95, 1, 1.2)],
+	],
+	"sunleaf_tailor": [
+		["wardrobe", "scarf_carousel", -2.2, 3.85, 0.0, 0.6, Vector3(1.1, 1, 1.1)],
+		["wardrobe", "boot_pair_display", 2.2, 3.85, 0.0, 0.6, Vector3(1.15, 1, 1.15)],
 	],
 }
 
