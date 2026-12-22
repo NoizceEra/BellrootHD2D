@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 37937,
-    "kit_avg_tris_max": 749,
-    "kit_glb_count_min": 1241,
-    "smoke_file_count_min": 703,
-    "total_glb_count_min": 1851
+    "kit_avg_bytes_max": 37749,
+    "kit_avg_tris_max": 745,
+    "kit_glb_count_min": 1253,
+    "smoke_file_count_min": 704,
+    "total_glb_count_min": 1863
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1545,6 +1545,13 @@
       "lowest_dimension": "Lite draws vs 200 budget (QA lane); 8-tier remainder willowmere six (Hermes lane)",
       "metrics": "kit GLBs 1229->1241, total 1839->1851, smoke files 698->700, kit avg maxima 38125->37937B / 752->749 tris",
       "wave": "ember/foundry-interiors-b19-20261222"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "Assets perch/zephyr interiors b20: 12 keeper-trade props built+placed, 6 each in perch (floorboard bed roll stand, chorling eaves lamp shelf blank bill tags, guest feather register stand, wind-dried pantry shelf, wayfinder map tube stand, wing-drying towel rail) and zephyr (blank-year lamp stand, drift route pin board, unrecorded-wind jar shelf blank tags, star sighting log stand, lens cloth drying rack, drift compass calibration bench); inner-flank only, wall/north/south gaps left free; avg 18.3KB/346 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 558/0, selftest 719/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "Lite draws vs 200 budget (QA lane); 8-tier remainder willowmere six (Hermes lane)",
+      "metrics": "kit GLBs 1241->1253, total 1851->1863, smoke files 703->704, kit avg maxima 37937->37749B / 749->745 tris",
+      "wave": "ember/foundry-interiors-b20-20261222"
     }
   ],
   "main_at_seed": "cba07ca",

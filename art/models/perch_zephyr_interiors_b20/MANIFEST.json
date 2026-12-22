@@ -1,0 +1,259 @@
+{
+  "kit": "perch_zephyr_interiors_b20",
+  "generator": "tools/build_perch_zephyr_interiors_b20.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "perch_floorboard_bed_roll_stand",
+      "tris": 448,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.743,
+        1.114
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.015,
+        -0.41
+      ],
+      "bytes": 23252,
+      "description": "Floorboard bed roll stand, pillow each (perch)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "perch_chorling_eaves_lamp_shelf",
+      "tris": 356,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.044
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.34
+      ],
+      "bytes": 18624,
+      "description": "Chorling eaves lamp shelf, blank bill tags (perch)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "perch_guest_feather_register_stand",
+      "tris": 312,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.683,
+        1.009
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 16844,
+      "description": "Guest feather register stand, blank pages (perch)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "perch_wind_dried_pantry_shelf",
+      "tris": 504,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 24552,
+      "description": "Wind-dried pantry shelf (perch)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "perch_wayfinder_map_tube_stand",
+      "tris": 332,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.783,
+        1.001
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 18836,
+      "description": "Wayfinder map tube stand, blank charts (perch)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "perch_wing_drying_towel_rail",
+      "tris": 312,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.633,
+        1.006
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.33
+      ],
+      "bytes": 16552,
+      "description": "Wing-drying towel rail (perch)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "zephyr_blank_year_lamp_stand",
+      "tris": 268,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.982,
+        1.001
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 15408,
+      "description": "Blank-year chart with lamp beside it (zephyr)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "zephyr_drift_route_pin_board",
+      "tris": 312,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 17752,
+      "description": "Drift route pin board, first recorded drift (zephyr)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "zephyr_unrecorded_wind_jar_shelf",
+      "tris": 464,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.832,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 21796,
+      "description": "Unrecorded-wind jar shelf, blank tags (zephyr)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "zephyr_star_sighting_log_stand",
+      "tris": 340,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.683,
+        1.009
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 18884,
+      "description": "Star sighting log stand, blank pages (zephyr)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "zephyr_lens_cloth_drying_rack",
+      "tris": 228,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.584,
+        1.006
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.016,
+        -0.33
+      ],
+      "bytes": 11728,
+      "description": "Lens cloth drying rack (zephyr)",
+      "kit": "perch_zephyr_interiors_b20"
+    },
+    {
+      "id": "zephyr_drift_compass_calibration_bench",
+      "tris": 280,
+      "meshes": 1,
+      "materials": [
+        "PerchZephyrB20Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.362,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 15024,
+      "description": "Drift compass calibration bench (zephyr)",
+      "kit": "perch_zephyr_interiors_b20"
+    }
+  ]
+}

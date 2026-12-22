@@ -5610,3 +5610,45 @@ posthouse + lodges five at 10, bellkeeper 11. Next
 placement: perf alternate (bark_room_ecology join
 28->10/room or lebellia_civic_interiors join, audit
 2026-12-22), then PLAN3 observatory/posthouse/lodges.
+## Assets claim 2026-12-22 (ember/foundry-interiors-b20-20261222)
+Foundry b20: perch (The Perch Inn, Cirro innkeeper) +
+zephyr (Zephyr Observatory, Aster sky cartographer),
+Cloudgrove owl rooms with no b10-b19 6-prop kit yet
+(willowmere six is Hermes lane, untouched; story
+wave75 in flight, story files untouched). 12 NEW lean
+props, 6 keeper-trade props each, area-specific
+(floorboard bed roll/chorling eaves lamp/wing-drying
+rail vs blank-year lamp/drift pin board/unrecorded-
+wind jars), distinct from b1/b5/b6 + thin PLAN/PLAN2
++ code furniture. Inner-flank pattern only, leaving
+wall/north/south gaps free for placement lane. Files:
+tools/build_perch_zephyr_interiors_b20.py,
+art/models/perch_zephyr_interiors_b20/ (12 GLBs+
+MANIFEST), scripts/perch_zephyr_b20_interior_props.gd,
+one hook line in scripts/interiors.gd after b19 hook,
+tools/perch_zephyr_b20_placement_smoke.gd,
+tools/perch_zephyr_b20_rooms_shot.gd,
+docs/PERCH_ZEPHYR_INTERIORS_B20_KIT.md, ledger
+(automated counts), coordination. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing,
+streamed with room, no new lights.
+Assets b20 result: 12 props built+placed, 6 each in
+perch (floorboard bed roll stand pillow each,
+chorling eaves lamp shelf blank bill tags, guest
+feather register stand, wind-dried pantry shelf,
+wayfinder map tube stand, wing-drying towel rail;
+inner columns x -2.7 z -1.6/0.1/1.9, x 2.7
+z -1.75/0.25, SE pocket 3.7,2.3) and zephyr
+(blank-year lamp stand, drift route pin board,
+unrecorded-wind jar shelf blank tags, star sighting
+log stand, lens cloth drying rack, drift compass
+calibration bench; inner x -2.7 z -1.6/0.1,
+-2.4,1.35, east 2.7,0.1, north pocket 1.9,-2.0,
+SE pocket 2.1,1.55). Inner-flank only; wall/north/
+south gaps left free for placement lane. Avg
+18.3KB/346 tris. Placement smoke 558/0, selftest
+719 PASS/0 failures/0 SCRIPT ERROR. Ledger kit
+1241->1253, total 1851->1863, smoke 703->704, avg
+maxima 37937->37749B/749->745 tris. Next: audit
+next thinnest tier beyond willowmere six (Hermes
+lane) / population audit.
