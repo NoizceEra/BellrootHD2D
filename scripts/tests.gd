@@ -1913,6 +1913,24 @@ func run() -> void:
 	check(world.get_tree().paused and game.input_locked(), "pause stops the game")
 	game.hud.set_paused(false)
 
+	# Wave 69 unstuck: hop back to safe ground, solo and out of combat only
+	for e in game.enemies:
+		e.target = null
+	var coins_before_unstuck: int = game.flags.coins
+	game.last_safe_ground = Vector3(0.6, 0, 1.8)
+	p.global_position = Vector3(6.6, 0, 1.8)
+	check(game.unstuck() == "" and p.global_position == Vector3(0.6, 0, 1.8), "unstuck returns the frog to safe ground")
+	check(game.flags.coins == coins_before_unstuck, "unstuck never touches Chimes")
+	p.global_position = Vector3(6.6, 0, 1.8)
+	check(game.unstuck() != "" and p.global_position == Vector3(6.6, 0, 1.8), "unstuck cooldown refuses a second hop")
+	game._unstuck_at_msec = -100000
+	game.dungeon.floor_no = 1
+	check(game.unstuck() != "" and p.global_position == Vector3(6.6, 0, 1.8), "unstuck refuses inside a dungeon")
+	game.dungeon.floor_no = 0
+	game.last_safe_ground = Vector3(100.6, 0, 1.8)
+	check(game.unstuck() != "" and p.global_position == Vector3(6.6, 0, 1.8), "unstuck cannot stand in for a ferry")
+	game.last_safe_ground = Vector3(0.6, 0, 1.8)
+
 	# live fight: enemy attacks, allies help, knockout and respawn
 	# (backlog #52: the ally is a species companion now, not a frog)
 	for a in game.allies:
