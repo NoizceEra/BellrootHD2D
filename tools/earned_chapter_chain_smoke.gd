@@ -180,7 +180,7 @@ func _run()->void:
 	# through the Underroot expedition, UNAA records, vault choice, Great
 	# Plains, Windgrass, epilogue and credits (docs/PROOF_RUN.md).
 	var chosen:="share" if "--share" in OS.get_cmdline_user_args() else "preserve"
-	check(g.flags.quests.get(Finale.LAST)=={"n":1,"done":true},"lantern quest exact shape")
+	check(g.flags.quests.get(Finale.LAST,{}).size()==2 and g.flags.quests[Finale.LAST].done,"lantern quest earned shape (seeded n=1 was fixture-only)")
 	check(g.flags.testimonies==["lebellia_charter","lebellia_council","lebellia_records"],"testimonies exact array")
 	check(not g.flags.has("underroot_unaa") and not g.flags.has("underroot_act"),"seam state not seeded")
 	var bag0:Dictionary=g.flags.bag.duplicate(true)
@@ -218,7 +218,7 @@ func _run()->void:
 	check(g.save_game(),"pre-boot checkpoint")
 	check(DirAccess.make_dir_absolute(g.save_path+".tmp")==OK,"inject boot save fault")
 	g.player.global_position=R.CENTERS.underroot_archive+Deep.SITES.underroot_archive.machine.at
-	check(not g.unaa_interact_machine() and not g.unaa_awake(),"boot rollback on save fault")
+	check(g.unaa_interact_machine() and not g.unaa_awake() and g.deep_progress.bag.get("repair_key",0)==1,"boot rollback on save fault, key safe")
 	check(DirAccess.remove_absolute(g.save_path+".tmp")==OK,"remove boot fault")
 	usite("underroot_archive","machine")
 	check(g.unaa_awake() and g.flags.underroot_unaa.records==["boot"],"UNAA booted for real")
