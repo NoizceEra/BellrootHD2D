@@ -73,6 +73,7 @@ var system_sink: Callable
 var target_panel: PanelContainer
 var target_name: Label
 var target_info: Label
+var target_of: Label
 var target_bar: Dictionary
 var slots: Array = []
 var hotbar: HBoxContainer
@@ -644,6 +645,8 @@ func _build_frames() -> void:
 	target_bar = _bar(tv, "enemy", 340, 20)
 	target_info = _label(tv, "", 13)
 	target_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	target_of = _label(tv, "", 13)
+	target_of.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pin(target_panel, 0.5, 0.0, Vector2(0, 8))
 
 ## Wave 73: roster row click/tap opens the player menu for that exact
@@ -1879,6 +1882,18 @@ var side_now: Array = []
 var prompt_now := ""
 var prompt_held := false
 
+## Wave 74: target-of-target. A foe's victim is the player or a recruited
+## companion (game.frogs()); naming it tells a new player whether to dodge,
+## heal themselves, or pull the foe off a companion.
+func target_of_line(foe: Node) -> String:
+	var victim: Node = foe.get("target")
+	if victim == null or not is_instance_valid(victim) or not victim.get("alive"):
+		return "Not hunting anyone yet"
+	if victim == game.player:
+		return "Hunting you"
+	var victim_name := str(victim.get("title"))
+	return "Hunting %s" % (victim_name if victim_name != "" else "your companion")
+
 func refresh(delta: float) -> void:
 	var view := root.get_viewport_rect().size
 	# Title/character selection work in portrait; ask for landscape only during gameplay.
@@ -2011,6 +2026,8 @@ func refresh(delta: float) -> void:
 			info += "    [%s]" % VitalsLine.status_line(t.statuses, 0.0)
 		target_info.text = info
 		_label_ink(target_info, Data.COLORS.get(t.weak, Color.WHITE))
+		target_of.text = target_of_line(t)
+		_label_ink(target_of, Color("ff8a7a") if target_of.text == "Hunting you" else CREAM)
 	# QA 2026-12-22: empty cooldown labels / zero-height shades stay
 	# visible=false while ready (canvas draws are the Lite term).
 	for i in slots.size():

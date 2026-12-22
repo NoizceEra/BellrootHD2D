@@ -6033,6 +6033,57 @@ Next story slice: wave 77 open-sky fifty-fifth
 486->495) + core/keepers twenty-seventh (Items quests
 318->326, chain-gated on each giver's twenty-sixth
 from wave 75), journal/chain 1516->1525.
+## Assets claim 2026-12-22 (ember/foundry-aerie-windwright-b22-20261222)
+Foundry b22: cloudgrove_aerie_commons (Aerie
+Commons, communal sky-owl gathering/perch commons)
++ cloudgrove_windwright_exchange (Windwright
+Exchange, windwrights' trade/bridge crews),
+Cloudgrove civic pair, documented next slice after
+b21 lapis/sage (#757). Thinnest tier: 4 PLAN GLBs
+each (thin PLAN south pair + PLAN2 side-wall pair,
+no b11-b21 6-prop keeper kit). Willowmere six
+Hermes lane untouched; observatory/posthouse/lodges
+left for placement PLAN3; story/MP files untouched.
+12 NEW lean props, 6 keeper-trade props each,
+distinct from civic furnish (dispatch desk, benches
+/ stalls) and thin pairs (feather post box, scholar
+perch, meeting perch ring, correspondence cabinet /
+route board, kite silk stock, pigeonhole cabinet,
+kite spar sorting rack). Inner-flank columns
+x +-2.6 z -1.5/0.0/2.05 only (rows nudged from
+b21 so footprints clear civic benches z 0.8/1.3),
+wall/north/south gaps free for placement lane.
+Files: tools/build_aerie_windwright_interiors_b22.py, art/models/
+aerie_windwright_interiors_b22/ (12 GLBs+MANIFEST),
+scripts/aerie_windwright_b22_interior_props.gd, one
+hook line in scripts/interiors.gd after b21 hook,
+tools/aerie_windwright_b22_placement_smoke.gd,
+tools/aerie_windwright_b22_rooms_shot.gd, docs/
+AERIE_WINDWRIGHT_INTERIORS_B22_KIT.md, ledger
+(automated counts), coordination. Blank labels
+only, weather fixed, no weather bells, 2.5D
+dressing, streamed with room, no new lights.
+Assets b22 result: 12 props built+placed, 6 each in
+cloudgrove_aerie_commons (shared perch roster stand
+blank tags, communal kettle/tea stand, message kite
+drop basket, guest perch cushion shelf, commons
+notice easel blank notices, lost-feather return
+tray) and cloudgrove_windwright_exchange (sailcloth
+bolt stand blank tags, wind-vane calibration bench
+blank marks, rigging knot sample board, bridge crew
+tool stand, blank charter scroll shelf, brass wind
+gauge cradle blank dial), inner columns x +-2.6
+z -1.5/0.0/2.05 both rooms (nudged from b21 rows to
+clear civic benches z 0.8/1.3). Wall/north/south
+gaps left free for placement lane. Avg 19.3KB/368
+tris. Placement smoke 432/0, selftest 729 PASS/0
+failures/0 SCRIPT ERROR (post-merge with #760-#763;
+one flaky 'manual input cancels follow' FAIL on
+first post-#761 run, green on re-run). Ledger kit 1265->1277, total 1875->1887,
+smoke 708->709, avg maxima 37567->37395B/741->738
+tris. Next: celestial_harbor + hanging_gardens pair
+(next Cloudgrove art-kit pair at 4 PLAN GLBs) /
+population audit; willowmere six Hermes lane.
 
 ## Retro 2026-12-22 06:46 MST (ember/retro-20261222-0646)
 Audit since retro #754 (main 0f19b6a8 #763): 9 PR
