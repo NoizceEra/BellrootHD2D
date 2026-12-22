@@ -49,6 +49,7 @@ func _run()->void:
 	g.interact()
 	await process_frame
 	check(L.holds(g.player.global_position),"real gate interaction")
+	print("GUIDANCE_DEBUG pos=",g.player.global_position," quests=",g.flags.quests," testimonies=",g.flags.get("testimonies")," goal=",Guide.goal(g.flags,Guide.npc_at("guide"))," npc_guide=",Guide.npc_at("guide")," started=",g.started," preview=",g.underroot_charter_preview())
 	for id in ["guide","crown","archive"]:
 		var at:=Guide.npc_at(id)
 		# In-city local objectives outrank the tracker (Wave 50 order), so
