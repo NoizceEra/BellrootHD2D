@@ -157,14 +157,14 @@ func _finish_cloud()->void:
 ## grouped/invisible subtrees are untouched. Holders whose visibility
 ## toggles after build are excluded by name — joining would bake their
 ## pieces into the group and break the toggle (LanternVigil festival,
-## LebelliaFestival seasons, FenGather_ markers); cg_tie/cg_free pieces
-## are grouped+invisible at build, already excluded. Census (std,
+## LebelliaFestival seasons, FenGather_ markers, CgTie/CgFree ending
+## holders joined in place in cloudgrove._story). Census (std,
 ## MeshInstance3D surfaces): registry regions 5050->4521 (-529);
 ## lebellia 1377->1272, cloudgrove 880->834, willowmere 482->460,
 ## fen 760->743, outskirts/ring 1119->822, dungeons -46 total,
 ## exterior 86->70/76->56, windgrass 213->116, frontier 245->140;
 ## range-0 surfaces fall in every region. No new bytes/prims/tris.
-const JOIN_EXCLUDE:=["LanternVigil","LebelliaFestival","FenGather_","OpenSkyNeighbours"]
+const JOIN_EXCLUDE:=["LanternVigil","LebelliaFestival","FenGather_","OpenSkyNeighbours","CgTie","CgFree"]
 func _join_streamed(group:Node3D)->void:
 	var tagged:Array=[]
 	var stack:Array=group.get_children()

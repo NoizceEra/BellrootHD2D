@@ -35,7 +35,7 @@ func run() -> void:
 	root.add_child(w)
 	await process_frame
 	w.game.choose_class("bellstaff"); w.game.ensure_gear()
-	var ceilings := {"lebellia": [1277, 311], "cloudgrove": [839, 119],
+	var ceilings := {"lebellia": [1277, 311], "cloudgrove": [826, 98],
 		"willowmere": [459, 33], "willowmere_fen": [748, 38],
 		"lebellia_silkterrace": [100, 13], "crown_southwest": [72, 14],
 		"dungeon:sunken": [46, 11]}
@@ -61,7 +61,10 @@ func run() -> void:
 		if id == "cloudgrove":
 			for side in ["cg_tie", "cg_free"]:
 				var pieces := get_nodes_in_group(side)
-				check(pieces.size() >= 2, side + " pieces intact: %d" % pieces.size())
+				check(pieces.size() == 1, side + " holder intact: %d" % pieces.size())
+				var want := 1 if side == "cg_tie" else 2
+				check(pieces[0].find_children("*", "MeshInstance3D", true, false).size() == want,
+					side + " prims joined in place under holder")
 			preload("res://scripts/cloudgrove.gd").apply(w, "tie")
 			for n in get_nodes_in_group("cg_tie"):
 				check(n.visible, "cg_tie shown after apply")

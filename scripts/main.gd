@@ -732,30 +732,49 @@ func _tufts() -> void:
 				continue
 			spots.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), at))
 			placed += 1
-		# Draw-call ratchet (placement 2026-12-19): 2600 tufts sat at the
-		# origin with no range cull and drew from anywhere. Recentring on
-		# the patch centroid + 58 m/spread cull (patch convention) keeps
-		# every tuft's world transform identical (rng order untouched).
-		var centre := Vector3.ZERO
+		# QA 2026-12-21 tuft bands: one 29x43 m MultiMesh with no
+		# custom_aabb was the last empty-AABB patch (census 20800 prims
+		# point-tested at its centroid, drawn whole from anywhere in
+		# range). The fixed camera (offset +17 z, fov 30) never shows
+		# ground south of ~player z+9, so split into three z bands
+		# (z<0 / 0..11 / >11), each recentred on its centroid with an
+		# exact custom_aabb and plain 58 m range from the AABB near
+		# edge (world_stream patch convention, #678). Every tuft's
+		# world transform is identical (rng order untouched); bands
+		# behind/below the frustum now cull instead of drawing.
+		var bands: Array = [[], [], []]
 		for t in spots:
-			centre += t.origin
-		centre /= maxf(1.0, float(spots.size()))
-		var spread := 0.0
-		for i in spots.size():
-			spread = maxf(spread, Vector2(spots[i].origin.x - centre.x, spots[i].origin.z - centre.z).length())
-			var t := spots[i]
-			t.origin -= centre
-			mm.set_instance_transform(i, t)
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "VillageTufts"
-		mmi.position = centre
-		mmi.set_meta("placed_instances", placed)  # headless RS keeps no multimesh buffer to read back
-		mmi.multimesh = mm
-		mmi.material_override = set_[1]
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = 58.0 + ceilf(spread)
-		mmi.visibility_range_end_margin = 6.0
-		add_child(mmi)
+			bands[0 if t.origin.z < 0.0 else (1 if t.origin.z < 11.0 else 2)].append(t)
+		var band_names := ["VillageTufts", "VillageTuftsMid", "VillageTuftsSouth"]
+		for b in bands.size():
+			var band_spots: Array = bands[b]
+			if band_spots.is_empty():
+				continue
+			var centre := Vector3.ZERO
+			for t in band_spots:
+				centre += t.origin
+			centre /= float(band_spots.size())
+			var band_mm := MultiMesh.new()
+			band_mm.transform_format = MultiMesh.TRANSFORM_3D
+			band_mm.mesh = set_[0]
+			band_mm.instance_count = band_spots.size()
+			var local_aabb := AABB()
+			for i in band_spots.size():
+				var t: Transform3D = band_spots[i]
+				t.origin -= centre
+				band_mm.set_instance_transform(i, t)
+				local_aabb = local_aabb.merge(t * blade.get_aabb()) if i > 0 else t * blade.get_aabb()
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = band_names[b]
+			mmi.position = centre
+			mmi.set_meta("placed_instances", band_spots.size())  # headless RS keeps no multimesh buffer to read back
+			mmi.multimesh = band_mm
+			mmi.material_override = set_[1]
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.custom_aabb = local_aabb
+			mmi.visibility_range_end = 58.0
+			mmi.visibility_range_end_margin = 6.0
+			add_child(mmi)
 
 func _house(pos: Vector3, w: float, d: float, h: float, wall: Material, roof: Material) -> void:
 	_box(pos + Vector3(0, 0.25, 0), Vector3(w + 0.15, 0.5, d + 0.15), mats.stone)

@@ -18,6 +18,9 @@ const SPOTS := {
 	"--fogwood": Vector3(30, 0, -34), "--village": Vector3(0.6, 0, 2.2),
 	"--rime": Vector3(-6, 0, -35), "--storm": Vector3(88, 0, 2),
 	"--reedmarsh": Vector3(140, 0, -25), "--amber": Vector3(140, 0, 25),
+	# Shot --village is the Cloudgrove village view (CENTRE+(-27,-3)),
+	# NOT the Chimecross spawn above; census it under its own name.
+	"--cgvillage": Vector3(3, 0, -173),
 }
 
 func _initialize() -> void:

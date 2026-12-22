@@ -150,6 +150,9 @@ GUARDS = {
     "scripts/enemy.gd": [
         "sprite.visibility_range_end = 40.0 if Lite.on() else 58.0",
         "plate.visibility_range_end = 30.0 if Lite.on() else 40.0",
+        # Shadow profile (below): merged here — a second dict key
+        # silently shadowed these needles (QA 2026-12-21).
+        "apply_shadow_profile(sprite, player_dist_sq, sprite_scale >= 2.0)",
     ],
     # Region vista scenic models (QA Fogwood profile): joined GLBs
     # cull + skip shadows instead of 36 raw multi-node instances.
@@ -164,11 +167,15 @@ GUARDS = {
     "scripts/lebellia_environment.gd": ["visibility_range_end=58.0"],
     "scripts/underroot/story_kit_props.gd": ["visibility_range_end"],
     "scripts/cloudgrove_story_props.gd": ["visibility_range_end"],
-    # World-stream flora/grove patches (draw ratchet 2026-12-19): loaded
-    # patches cull at 58 m + spread instead of drawing until the 82 m
-    # unload radius on desktop.
+    # World-stream flora/grove patches (draw ratchet 2026-12-19; #678):
+    # desktop patches stamp exact custom_aabb and cull at 58 m from the
+    # AABB near edge instead of drawing until the 82 m unload radius.
+    # All three needles: plain 58.0 is only correct while the
+    # custom_aabb stamp stays.
     "scripts/world_stream.gd": ["UNLOAD_RADIUS := 82.0", "LOAD_RADIUS := 58.0",
-                                "node.visibility_range_end=58.0+spread"],
+                                "node.custom_aabb=local_aabb",
+                                "node.visibility_range_end=58.0",
+                                "node.visibility_range_end_margin=6.0"],
     "scripts/region_stream.gd": ["minf(n.visibility_range_end,cap)", "SpriteCull.sweep(group)"],
     "scripts/lebellia_landmarks.gd": ["batch.visibility_range_end=75.0"],
     # Small-life clusters (opt 2026-12-18 21:45): local 12 m AABB batches.
@@ -195,8 +202,10 @@ GUARDS = {
     # stays double-sided; beyond 24 m they skip both sun shadow splits.
     "scripts/unit.gd": ["const SHADOW_RANGE := 24.0",
                         "static func apply_shadow_profile"],
-    "scripts/enemy.gd": ["apply_shadow_profile(sprite, player_dist_sq, sprite_scale >= 2.0)"],
-    "scripts/town.gd": ["Unit.apply_shadow_profile(actor, actor_dist_sq)"],
+    "scripts/town.gd": ["Unit.apply_shadow_profile(actor, actor_dist_sq)",
+                        # Label cull (below) merged: duplicate key
+                        # shadowed this needle (QA 2026-12-21).
+                        "l.visibility_range_end = 58.0"],
     # Settlement attach families (placement 2026-12-18): wrapper-built
     # meshes cull 62 m standard / 40 m Lite; roots never StaticBatch-merge.
     "scripts/town_daily_life.gd": ["n.visibility_range_end=40.0 if lite_mode else 62.0"],
@@ -212,7 +221,6 @@ GUARDS = {
     # Label3D signs/plates (foundry 2026-12-19 02:00): helpers that
     # spawn map-wide sign/name labels must range-cull them.
     "scripts/game.gd": ["l.visibility_range_end = 58.0"],
-    "scripts/town.gd": ["l.visibility_range_end = 58.0"],
     "scripts/cloudgrove.gd": ["sign.visibility_range_end = 58.0"],
     # Particle emitters never cast (opt wave 37): motes/weather/fx
     # kept the default cast_shadow and redrew per PSSM split.

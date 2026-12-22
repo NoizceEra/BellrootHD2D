@@ -10,6 +10,7 @@ const Windows := preload("res://scripts/windows.gd")
 const Touch := preload("res://scripts/touch.gd")
 const DeathPlaque := preload("res://scripts/death_plaque.gd")
 const VitalsLine := preload("res://scripts/vitals_line.gd")
+const PartyRoster := preload("res://scripts/party_roster.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 const PixelUI := preload("res://scripts/pixel_ui.gd")
 ## id, label, key
@@ -54,6 +55,8 @@ var mp_bar: Dictionary
 var xp_bar: Dictionary
 var me_status: Label
 var party_frames: Array = []
+var roster_panel: PanelContainer
+var roster_rows: Array = []
 var quest_title: Label
 var quest_text: Label
 var zone_label: Label
@@ -605,6 +608,18 @@ func _build_frames() -> void:
 		var n := _label(pv, "", 13)
 		party_frames.append({"panel": p, "face": face, "name": n, "hp": _bar(pv, "green", 160, 14, 10)})
 		left.add_child(p)
+	# MP party roster (Wave 52): who is in my party, who leads, who is
+	# away — presence only, the server never sends ally HP. Hidden solo.
+	roster_panel = _panel(9)
+	roster_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var rv := VBoxContainer.new()
+	rv.add_theme_constant_override("separation", 1)
+	roster_panel.add_child(rv)
+	_label(rv, "Party", 12, GOLD)
+	for i in 7:
+		roster_rows.append(_label(rv, "", 13))
+	roster_panel.visible = false
+	left.add_child(roster_panel)
 	_pin(left, 0.0, 0.0, Vector2(10, 8))
 	left_box = left
 	target_panel = _panel(12, "bloom_hud")
@@ -1849,8 +1864,28 @@ func refresh(delta: float) -> void:
 		if i < party.size():
 			var a: Node = party[i]
 			f.face.texture = Hero.portrait(a.class_id)
-			f.name.text = "%s  Lv%d  -  %s" % [a.title, a.level, Data.companion_def(a.class_id).role]
+			var ally_state: String = PartyRoster.ally_state(a.hp, a.max_hp, a.alive)
+			f.name.text = "%s  Lv%d  -  %s%s" % [a.title, a.level, Data.companion_def(a.class_id).role, "  — low" if ally_state == "low" else ""]
+			_label_ink(f.name, Color("ff7a5c") if ally_state == "low" else (Color("9a8f8f") if ally_state == "down" else Color.WHITE))
 			_set_bar(f.hp, a.hp if a.alive else 0.0, a.max_hp, ("%d" % ceili(a.hp)) if a.alive else "DOWN")
+	var presence: Variant = game.get("shared_presence")
+	var rows: Array = []
+	if is_instance_valid(presence):
+		var peers: Dictionary = presence.get("peers") if presence.get("peers") is Dictionary else {}
+		rows = PartyRoster.rows(presence.get("party_members"), str(presence.get("peer_id")), str(presence.get("party_leader_id")), peers.keys())
+	roster_panel.visible = not rows.is_empty()
+	for i in roster_rows.size():
+		var row_label: Label = roster_rows[i]
+		if rows.size() > roster_rows.size() and i == roster_rows.size() - 1:
+			row_label.visible = true
+			row_label.text = "+%d more in party" % (rows.size() - i)
+			_label_ink(row_label, CREAM)
+		elif i < rows.size():
+			row_label.visible = true
+			row_label.text = rows[i].text
+			_label_ink(row_label, GOLD if rows[i].tone == "leader" else (Color("8a8a8a") if rows[i].tone == "away" else CREAM))
+		else:
+			row_label.visible = false
 	# Quest and prompt text walk long story chains: poll them like the minimap.
 	# A zero delta is an explicit redraw and always polls.
 	text_wait -= delta

@@ -15,34 +15,34 @@ early; merge on green (selftest 0 failures); delete merged branches.
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
 ## Shared state (retro snapshot, refreshed 2026-12-21)
-- Main through #675 (6fcefa54) as of 2026-12-21 16:46 MST retro
+- Main through #688 (42283a66) as of 2026-12-21 18:46 MST retro
   (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
   merging lane may refresh ONLY this block. Quote numbers with
   as-of PR + main SHA; PR number != merge order).
   Placement 100%, interiors 83/83, thin PLAN 73/146 + PLAN2
-  36/72 (#661), colour 0, smoke files 678 (floor 678=actual,
+  47/94 (#688), colour 0, smoke files 681 (floor 681=actual,
   lanes self-ratcheted), kit 1169 GLBs avg maxima 38921B/769
   tris, total GLBs 1779. Room props joined 578/83 surfaces
   (#654, draws -(props-1) in occupied room).
-  Perf: Lite label/sprite cap 32+4 (#673) roots 243, orchard
-  255, fogwood 233, village 227 Lite draws; village prims
-  still over (Lite 249049 vs 180k, desktop 377623 vs 350k,
-  QA joined-cell diet open). #657 ceilings were pre-rebase
-  actuals — phantom drift, see checklist 21. ren08 900s
+  Perf: village desktop 288 draws/369719 prims (still over
+  350k budget, QA joined-cell diet claim open); Lite village
+  227/245249, orchard 254/63249, roots 242/72805, fogwood
+  233/45319 (#685). Desktop draw ceilings BREACHED at HEAD
+  orchard 366/365, roots 316/312, fogwood 293/289 (#678/#685
+  improved, never raised) = known-red, QA owns. ren08 900s
   timeout + ren10 pre-existing fails (#671) = known-red,
-  QA owns recheck (checklist 23).
+  QA owns recheck (checklist 23), still unrechecked.
   Board (QA denominator #580, basis as-of #596, no row
   re-based since): Overall ~88/120 (mean of 5 rows excl.
   Multi), Assets ~102, Placed 100, Story ~72 provisional
-  (recount owed; wave65 #663 journal 1354->1363), Inside 100,
-  Perf/QA 64. Multi ~80% est merged-not-live as-of #670
-  (server 524/0/2skip; basis #664 sentinel parity + #670
-  offline report; Render Dec 18 build, schemas 012-015 +
-  two-browser owed = known-red, MP owns).
-  Open claims (worktrees, no PR yet): assets b13 landed
-  #675, next smithy/throne; placement b20, story wave66,
-  QA village prim diet, MP player-menu report. 20 open PRs
-  are stale drafts <=#44 (Dec 6-17) — not claims.
+  (recount owed; wave67 #684 journal 1381->1390), Inside 100,
+  Perf/QA 64 (recount owed). Multi ~80% est merged-not-live
+  as-of #670 (server 524/0/2skip; #687 [deploy] was collision
+  export regen only, no % move; Render Dec 18 build, schemas
+  012-015 + two-browser owed = known-red, MP owns).
+  Open claims (branches, no PR yet): assets b14 smithy/throne,
+  story wave68, QA joined-cell diet, MP player-menu report.
+  20 open PRs are stale drafts <=#44 (Dec 6-17) — not claims.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -757,6 +757,25 @@ now a checklist, not advice. Before building any slice:
     godot.lock) — three Godot runs "serialized" against
     different locks. Canonical = /tmp/bellroot-godot.lock;
     grep your command before running.
+25. Geometry slices regenerate derived exports same PR:
+    cg_tie/cg_free join (#683) moved Cloudgrove geometry
+    without regenerating the collision export ->
+    authoritative-server red on main until #687. Any slice
+    joining/moving geometry in an exported region runs the
+    export regen + authoritative check before merge
+    (kin to derived-export rule, lesson 42).
+26. Direct-to-main is counted, not absorbed: two no-PR
+    commits landed this window (a086e997, 11d4a6b2, studio
+    waves 49/50) despite the branch->PR rule — no claim, no
+    audit trail. Ember lanes never; retro reports the count
+    each window so it cannot silently become normal. (Its
+    commit message did name the pre-existing red — keep
+    that part.)
+27. Keep-both coordination merges duplicate fragments:
+    wave66/67 entries carry duplicated lines from conflict
+    resolution; additions-only diff does not catch it.
+    After resolving, grep your claim header (count == 1)
+    and eyeball for duplicated adjacent lines pre-push.
 Godot gates: warm .godot cache, untracked *.import sidecars copied
 from main checkout, AND a headless --import pass in fresh
 worktrees (cache+sidecars alone: 108 instantiate-null SCRIPT
@@ -4060,3 +4079,264 @@ Next story slice: wave 67 open-sky forty-fifth
 twenty-second (Items quests 278->286, chain-gated on
 each giver's twenty-first from wave 65),
 journal/chain 1381->1390.
+(village still 369719 vs 350k budget).
+
+## Placement claim 2026-12-21 (ember/placement-cg-tie-free-join-20261221)
+Perf slice (queued by vigil/fen join #671; placement b20
+PLAN2 Cloudgrove five in flight on thin_room files, untouched):
+cg_tie (4 prims) + cg_free (12 prims) in cloudgrove._story are
+grouped+invisible range-0/shadow-on, excluded from streamed
+join. Join in place under named holders (vigil precedent),
+apply() group toggle preserved, 58+6 cull, shadow off,
+draws -13 when an ending shows. Files: scripts/cloudgrove.gd,
+streamed_join/pseries locks as needed, new cg join smoke,
+shot, ledger if smoke floor moves, coordination. Assets b14
+smithy/throne, story w66, MP player-menu, placement b20
+untouched. 2.5D unchanged.
+Placement result: cg_tie/cg_free in-place join landed.
+CgTie 4 prims -> 1 mesh, CgFree 12 prims -> 2 meshes under
+named holders (group member apply() toggles), 58+6 range,
+shadow off, tris preserved 192/288, JOIN_EXCLUDE belt-and-
+braces; tether 14.0->13.9 m (AABB diag 14.006 vetoed the
+join cap; ends buried/free either way). Census cloudgrove
+meshes 834->821, range-0 109->93, ceilings tightened
+measured+5 [826,98]. Runtime --sky draws tie 317/free 318
+(chosen ending only: tie -3, free -10; census -13 is not
+runtime). Lite: free meshes diag >40 stay 58+6 (2 draws,
+landmark preserved), tie clamps 42+6. Smokes cg_join 22/0,
+streamed_join 62/0, pseries region+save PASS, selftest
+662/0/0 SCRIPT ERROR, ratchet holds, smoke floor ->680 (=actual).
+Known-red pre-existing: draw_call_census world_stream guard
+needle stale since #678 (absent on main; QA owns). Inside
+83/83, Placed 100%. Next placement: PLAN2 grouping after
+b20 (remaining PLAN rooms) alternate interiors; perf queue
+empty audited — next perf audit after b20.
+each giver's twenty-first from wave 65),
+journal/chain 1381->1390.
+
+## Story claim 2026-12-21 (ember/story-wave67-opensky45-core22-20261221)
+Wave 67: open-sky forty-fifth asks (+3 plains / +4 windgrass
+home-side offsets, 396->405, none repeats forty-fourth door,
+targets once) + core/keepers twenty-second asks (Items
+quests 278->286, chain-gated on each giver's twenty-first
+from wave 65), journal/chain 1381->1390. Files:
+scripts/ch5_open_sky_neighbours.gd, scripts/core_keepers.gd
+(or wave65 core file), scripts/journal_waymarks.gd,
+scripts/tests.gd, chain/journal/prior-wave smokes, new
+wave67 smoke. Assets/QA/MP/placement untouched; no other
+story claim open.
+(or wave65 core file), scripts/journal_waymarks.gd,
+scripts/tests.gd, chain/journal/prior-wave smokes, new
+wave67 smoke. Assets/QA/MP/placement untouched; no other
+story claim open.
+Story wave 67 result: open-sky forty-fifth 396->405
+(+3 plains / +4 windgrass, none repeats forty-fourth
+door, targets once) + core/keepers twenty-second
+(Items quests 278->286, chain-gated on each giver's
+twenty-first from wave 65), journal/chain 1381->1390.
+Coin ceilings consciously raised in-PR: errand
+issuance +4,905 (open-sky 541-549) -> 381,773 incl.
+start; Items.QUESTS +3,120 -> 72,180. Smoke floor
+ratcheted to 681 (actual after rebase onto #683). Smokes wave67 1130/0,
+chain 63034/0 errands=1390 residents=97, journal
+15352/0, regressions wave27/30/33-66 green, selftest
+664 PASS failures 0, 0 SCRIPT ERROR.
+Next story slice: wave 68 open-sky forty-sixth
+(+1 plains / +1 windgrass, offsets wrap past own
+door, 405->414) +
+hinterland twenty-third (198->207, chain-gated on
+each giver's twenty-second from wave 66),
+journal/chain 1390->1408.
+
+## QA claim 2026-12-21 (ember/qa-village-tufts-band-20261221)
+Queued by QA village prim diet #678: VillageTufts z-band split +
+custom_aabb (20800 prims, last empty-AABB MultiMesh; village draws
+288/289 ceiling headroom) or joined-cell member diet (369719 vs
+350k budget). Profile first at HEAD, paired --shot A/B village +
+orchard/roots/fogwood guards, cut prims without draw-ceiling
+breach, tighten ceilings to actual, never raise. Files:
+scenery/world_stream/static_batch as profile dictates, draw/qa
+smokes, ledger if ceilings move, coordination. Assets b14/story
+w67/placement b20+cg-join/MP player-menu claims untouched.
+2.5D unchanged.
+QA result: VillageTufts split into three z bands (z<0 / 0..11 /
+>11; 1414/527/659 instances), each recentred with exact
+custom_aabb + plain 58 m range from AABB near edge (#678 patch
+convention); world transforms/rng identical, census empty-AABB
+MultiMesh 1/20800 -> 0. Runtime --shot at c5d50320 (#684)+slice:
+village desktop unchanged 288/369719 (south band AABB is fully
+below the bottom frustum plane at the spot, min corner +1.87,
+yet runtime total identical -- cull margin/second pass, not
+chased; no regression), orchard 366/242967 -> 366/233479
+(-9488 = mid+south culled), roots 316/263802 -> 316/248274
+(-15528 = north+mid culled), fogwood 293/106032 unchanged.
+Lite: village 227/245249, orchard 254/63249, roots 242/72805,
+fogwood 233/45319. Prim ceilings tightened to actuals
+(orchard 233479, roots 248274, village_lite 245249,
+orchard_lite 63249, roots_lite 72805, fogwood_lite 45319;
+lite draws orchard 254, roots 242); desktop draw ceilings
+orchard/roots/fogwood already breached at HEAD, not raised.
+Smokes qa_lite_environment 24/0 + 26/0 Lite (band totals/
+custom_aabb/range locked), draw_call_cull 456/0,
+opt_visibility_cull 1392/0, selftest 664 PASS failures 0,
+0 SCRIPT ERROR. Screenshot village mean-abs-diff 0.68
+(animation noise), 2.5D unchanged. Next QA: joined-cell member
+diet (village 369719 vs 350k budget) / village south-band
+runtime cull anomaly / Perf-QA recount.
+
+
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b20-20261221)
+Thin-room batch 20, interiors alternate (queued by vigil/fen
+join #671): PLAN2 second pass on Cloudgrove art-kit five
+(cloudgrove_hanging_gardens/skyroot_archive/convocation/
+forbidden_library/proving) +2 second-instance area props
+each (10, no new bytes) via PLAN2 in
+thin_room_interior_props.gd (PLAN2 36->41 rooms). PLAN pairs
+hug south entry flanks, IN furnish north band + benches, so
+PLAN2 takes free side-wall mid segments; spots/entry/camera
+clear, props join into the room surface (#654) so no net
+draw rise. Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b13 netmender/reedwatch, story wave66,
+QA/MP untouched.
+Thin-room batch 20 landed (Ember placement 2026-12-21,
+recovery run): PLAN2 second pass on Cloudgrove art-kit five
+(hanging_gardens/skyroot_archive/convocation/
+forbidden_library/proving), +2 second-instance area props
+each (10, no new bytes), PLAN2 36->41 rooms / 72->82 props.
+Side-wall mid segments; skyroot east + both forbidden
+props shifted north of PLAN slate/archive shelves. Props
+join into room surface (#654), no net draw rise, spots/
+entry/camera clear, Inside 83/83. Smoke thin_room 6386/0,
+selftest 662/0/0 SCRIPT ERROR (known-red verified green
+after rebase onto #684). Next placement: perf slice or
+PLAN2 next grouping per queue.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b21-20261221)
+Thin-room batch 21, interiors alternate (queued by b20 #686):
+PLAN2 second pass on Lebellia civic six (lebellia_court/
+exchangehall/foundry/conservatory/embassyhall/freighthall)
++2 second-instance area props each (12, no new bytes) via
+PLAN2 in thin_room_interior_props.gd (PLAN2 41->47 rooms).
+PLAN pairs hold north flanks, civic b2 SW/east, b3 south
+entry flanks, so PLAN2 takes free side-wall segments;
+spots/entry/camera clear, props join into the room surface
+(#654) so no net draw rise. Files:
+scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b14 smithy/throne, story/QA/MP
+untouched. 2.5D unchanged.
+Thin-room batch 21 landed (Ember placement 2026-12-21):
+PLAN2 second pass on Lebellia civic six (court/exchangehall/
+foundry/conservatory/embassyhall/freighthall), +2
+second-instance area props each (12, no new bytes), PLAN2
+41->47 rooms / 82->94 props. Side-wall mid segments;
+conservatory pair shifted south (z 0.75) clear of garden
+furniture colliders, freight pair x+-5.25 clear of barrels.
+Props join into room surface (#654), no net draw rise,
+spots/entry/camera clear, Inside 83/83. Smoke thin_room
+6804/0, selftest 664/0/0 SCRIPT ERROR. Next placement:
+PLAN2 next grouping (Chimecross store/brewery/mill +
+rootways, or bark nine) alternate perf slice.
+
+## Retro 2026-12-21 18:46 MST (main 42283a66 #688, since #675)
+13 merges/2h (incl. retro #676, 2 direct-to-main no-PR);
+duplicates 0; blocked 0 new; flakes 0 named; red-on-main 1
+(authoritative-server collision export #683->#687, cleared);
+smoke floor 678->681 (=actual, lane-ratcheted); kit 1169
+avg maxima 38921B/769 held, total 1779; PLAN2 36/72->47/94;
+journal 1363->1390; village prims 369719 (over 350k);
+desktop draw ceilings breached orchard/roots/fogwood =
+known-red QA (snapshot); Multi ~80 held basis #670.
+Checklist 25-27 added: same-PR collision-export regen,
+direct-to-main counted each retro, coordination duplicate-
+fragment check. Board held Overall ~88 basis #596.
+Next: Perf/QA or Story recount (one per retro, both owed);
+MP live-verify/schemas 012-015/two-browser; ren08/ren10.
+
+## QA claim 2026-12-21 (ember/qa-joined-cell-diet-20261221)
+Queued by QA #685: joined-cell member diet (village desktop
+369719 prims vs 350k budget) + known-red draw_call_census
+world_stream guard needle stale since #678 (QA owns).
+Profile first at HEAD, paired --shot A/B village +
+orchard/roots/fogwood guards, cut prims without draw-ceiling
+breach, tighten ceilings to actual, never raise. Files:
+scenery/world_stream/static_batch as profile dictates,
+tools/draw_call_census.py, draw/qa smokes, ledger if
+ceilings move, coordination. Assets b14/story w68/placement
+b21/MP player-menu claims untouched. 2.5D unchanged.
+QA result: prim-heavy landmark cells (>6000 prims) half-split
+along longer member-spread axis in join_kit_landmarks
+(+32 extra-cell cap/join, singleton halves absorb-excluded;
+quadrant split rejected +4/+2 draws, 9000 threshold flat).
+Runtime --shot paired at 42283a66: orchard 366/233479 ->
+367/228245 (-5234 prims, +1 draw), roots 316/248274 ->
+317/244735 (-3539, +1), fogwood 293/106032 flat, village
+(--village = Cloudgrove view, not Chimecross spawn; census
+gains --cgvillage spot) 288/369719 flat — Cloudgrove cells
+join via cloudgrove_batch/region_stream, not landmark grid,
+so village 350k budget still open there. Draw ceilings
+orchard/roots pre-breached, not raised (+1 disclosed);
+prim ceilings tightened to actuals. Screenshot diffs
+orchard 1.05/roots 2.26/cgvillage 0.44 (animation noise),
+2.5D unchanged. Known-red census needle repaired
+(world_stream custom_aabb+58+margin needles, #678) +
+duplicate enemy/town dict keys merged (3 dead guards
+live again): census + selftest exit 0. Smoke
+draw_call_cull 464/0 (split lock). Next QA: Cloudgrove
+batch cell split for village prims / Perf-QA recount.
+
+## Story claim 2026-12-21 (ember/story-wave68-opensky46-hinterland23-20261221)
+Wave 68: open-sky forty-sixth asks (+1 plains / +1 windgrass
+offsets, wrap past own door, 405->414, none repeats
+forty-fifth door, targets once) + hinterland twenty-third
+asks (198->207, chain-gated on each giver's twenty-second
+from wave 66), journal/chain 1390->1408. Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave68 smoke.
+Assets/QA/MP/placement untouched; no other story claim open.
+Story wave 68 result: open-sky forty-sixth 405->414
+(+1 plains / +1 windgrass wrapping past own door, none
+repeats forty-fifth door, targets once) + hinterland
+twenty-third (198->207, third visits to fifteenth-ask
+doors, chain-gated on each giver's twenty-second from
+wave 66), journal/chain 1390->1408. Coin ceiling
+consciously raised in-PR: errand issuance +7,632
+(open-sky 550-558 = 4,986; hinterland 290-298 = 2,646)
+-> 389,405 incl. start. Smoke floor ratcheted to 683
+(actual after rebase onto #690). Smokes wave68 1815/0, chain 63837/0
+errands=1408 residents=97, journal 15550/0.
+Next story slice: wave 69 open-sky forty-seventh
+(+2 plains / +2 windgrass, 414->423) + core/keepers
+twenty-third (Items quests 286->294, chain-gated on
+each giver's twenty-second from wave 67),
+journal/chain 1408->1417.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b22-20261221)
+Thin-room batch 22, interiors alternate (queued by b21 #688):
+PLAN2 second pass on Chimecross store/brewery/mill +
+rootways bramble/sky/fen (6 rooms) +2 second-instance area
+props each (12, no new bytes) via PLAN2 in
+thin_room_interior_props.gd (PLAN2 47->53 rooms). Free
+side-wall segments only; spots/entry/camera clear, props
+join into the room surface (#654) so no net draw rise.
+Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b14 smithy/throne, story wave68
+(#691), QA/MP untouched. 2.5D unchanged.
+Thin-room batch 22 landed (Ember placement 2026-12-21):
+PLAN2 second pass on Chimecross store/brewery/mill +
+bramble/sky/fen rootways, +2 second-instance area props
+each (12, no new bytes), PLAN2 47->53 rooms / 94->106
+props. Frog rooms saturated by b2/b3/wardrobe layers, so
+slim gaps: store north trade scale + west ribbon rack,
+brewery SW crocks + east-south rain gauge, mill west
+sieve rack + centre-west hopper; rootways side-wall
+pairs clear of root columns/exit signs. Props join into
+room surface (#654), no net draw rise, spots/entry/
+camera clear, Inside 83/83. Smoke thin_room 7118/0,
+selftest 664/0/0 SCRIPT ERROR (re-verified pre-rebase
+onto #691; rebase coordination-only). Next placement:
+PLAN2 bark nine or perf slice alternate.

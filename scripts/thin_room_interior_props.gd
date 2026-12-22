@@ -203,6 +203,55 @@ extends RefCounted
 ## perch ring west + correspondence cabinet east (bench gap).
 ## Furnish, PLAN pairs, spots and entry corridor clear; props
 ## join into the room surface (#654), no net draw rise.
+## Batch 20 (2026-12-21) second pass for the next Cloudgrove
+## art-kit five (hanging_gardens/skyroot_archive/convocation/
+## forbidden_library/proving; same south-flank PLAN + north
+## furnish layout, so side-wall mids again, with skyroot east
+## and both forbidden-library props shifted north of the
+## PLAN slate / archive shelves): Hanging Gardens a hanging
+## planter west + cloud moss tuft east, Skyroot Archive a
+## scholar perch stand west + driftglass shard cabinet east,
+## Hall of the Five Orders a council perch arc west + order
+## banner post east, Forbidden Library a windscript drying
+## rack west + feather quill cabinet east, Astral Proving
+## Grounds a prism spectroscope bench west + prism lens
+## shelf east. Furnish, PLAN pairs, spots and entry clear.
+## Batch 21 (2026-12-21) second pass for the Lebellia civic six
+## (court/exchangehall/foundry/conservatory/embassyhall/
+## freighthall; PLAN north flanks, civic b2 south side walls,
+## b3 south entry flanks and b5 north side walls taken, so
+## both new props take the free side-wall mid segments):
+## Hall of the Crown a hearing-room lantern stand west +
+## council-door Chorling perch east, Saffron Exchange a marsh
+## trade scale west + lily-jam preserve shelf east, Glassbell
+## Foundry a keeper tool wall west + waterwheel gear bench
+## east, Petalglass Conservatory a lily lantern stand west +
+## reed basket stack east, House of Many Banners a festival
+## sash stand west + scarf carousel east, Golden Freight Hall
+## a mail sack cluster west + twelve-wards signpost east.
+## Civic code furniture, b2/b3/b5 pairs, PLAN pairs, host,
+## record stand, spots and entry corridor clear; props join
+## into the room surface (#654), no net draw rise.
+## Batch 22 (2026-12-21) second pass for the Chimecross
+## store/brewery/mill + the three rootways (bramble/sky/fen;
+## frog rooms already carry chimecross/b2/b3/wardrobe layers
+## and PLAN pairs, so only slim gaps remain): Bramble's
+## Storeroom a marsh trade scale in the north gap between
+## counter shelves and weighing scale + a ribbon spool rack
+## in the west-wall gap, Puddle's Brewhouse a second ferment
+## crocks cluster south-west of the kettle tap + a rain
+## gauge stand on the free east-south wall, the Mill House
+## a grain sieve rack on the west wall north of the cape
+## stand + a second oat hopper chute west of the entry
+## corridor. Rootways take side-wall pairs clear of the
+## root columns (x +-4.5) and exit signs: Seedroot Underway
+## a keeper tool wall east + offering shelf west, Suspended
+## Root Gallery a kite silk rack west + driftglass sorter
+## east, Tidebound Root Cellar a host tea shelf east +
+## woven mat rack west. Code furniture, b2/b3/wardrobe
+## pairs, PLAN pairs, NPC discs, spots, root exits and
+## entry corridor clear; props join into the room surface
+## (#654), no net draw rise.
 const Scenery := preload("res://scripts/scenery.gd")
 
 ## room -> rows of [kit, kind, local_x, local_z, yaw, scale,
@@ -647,6 +696,74 @@ const PLAN2 := {
 	"cloudgrove_aerie_commons": [
 		["cloudgrove_interiors_b2", "guild_meeting_perch_ring", -5.0, -0.9, PI / 2.0, 0.5, Vector3(1.55, 1, 1.4)],
 		["cloudgrove_academy_interiors_b4", "academy_correspondence_cabinet", 5.15, -0.9, -PI / 2.0, 0.75, Vector3(1.0, 1, 1.6)],
+	],
+	"cloudgrove_hanging_gardens": [
+		["cloudgrove_wave2", "hanging_planter", -5.15, -0.2, PI / 2.0, 0.9, Vector3(0.4, 1, 0.9)],
+		["cloudgrove_wave2", "cloud_moss_tuft", 5.15, -0.2, -PI / 2.0, 0.9, Vector3(0.7, 1, 0.85)],
+	],
+	"cloudgrove_skyroot_archive": [
+		["cloudgrove_academy_interiors_b4", "academy_scholar_perch_stand", -5.15, -0.2, PI / 2.0, 0.75, Vector3(0.95, 1, 1.6)],
+		["cloudgrove_interiors_b3", "driftglass_shard_cabinet", 5.15, -1.7, -PI / 2.0, 0.7, Vector3(0.95, 1, 1.55)],
+	],
+	"cloudgrove_convocation": [
+		["cloudgrove_interiors_b3", "skyhall_council_perch_arc", -5.15, -0.2, PI / 2.0, 0.7, Vector3(0.95, 1, 1.7)],
+		["cloudgrove_story", "tie_free_banner_post", 5.15, -0.2, -PI / 2.0, 0.75, Vector3(1.2, 1, 1.6)],
+	],
+	"cloudgrove_forbidden_library": [
+		["cloudgrove_academy_interiors_b4", "script_windscript_drying_rack", -5.15, -1.7, PI / 2.0, 0.75, Vector3(0.95, 1, 1.6)],
+		["cloudgrove_academy_interiors_b4", "script_feather_quill_cabinet", 5.15, -1.7, -PI / 2.0, 0.75, Vector3(1.0, 1, 1.65)],
+	],
+	"cloudgrove_proving": [
+		["cloudgrove_interiors_b5", "starweft_prism_spectroscope_bench", -5.15, -0.6, PI / 2.0, 0.75, Vector3(1.05, 1, 1.6)],
+		["cloudgrove_academy_interiors_b4", "lab_prism_lens_shelf", 5.15, -0.6, -PI / 2.0, 0.75, Vector3(0.95, 1, 1.65)],
+	],
+	"lebellia_court": [
+		["lebellia_charter", "hearing_room_lantern_stand", -5.15, -0.6, PI / 2.0, 0.75, Vector3(1.15, 1, 1.15)],
+		["lebellia_charter", "chorling_perch_council_door", 5.15, -0.6, -PI / 2.0, 0.7, Vector3(1.05, 1, 1.4)],
+	],
+	"lebellia_exchangehall": [
+		["willowmere_interiors", "marsh_trade_scale", -5.15, -0.6, PI / 2.0, 0.7, Vector3(0.8, 1, 1.7)],
+		["chimecross_interiors_b2", "store_lily_jam_preserve_shelf", 5.15, -0.6, -PI / 2.0, 0.7, Vector3(0.9, 1, 1.5)],
+	],
+	"lebellia_foundry": [
+		["hinterland_interiors", "bramble_keeper_tool_wall", -5.15, -0.6, PI / 2.0, 0.65, Vector3(0.85, 1, 1.7)],
+		["chimecross_interiors_b2", "mill_waterwheel_gear_bench", 5.15, -0.6, -PI / 2.0, 0.75, Vector3(1.05, 1, 1.5)],
+	],
+	"lebellia_conservatory": [
+		["willowmere_interiors", "lily_lantern_stand", -5.15, 0.75, PI / 2.0, 0.75, Vector3(0.85, 1, 1.25)],
+		["willowmere_interiors", "reed_basket_stack", 5.15, 0.75, -PI / 2.0, 0.7, Vector3(0.95, 1, 1.5)],
+	],
+	"lebellia_embassyhall": [
+		["wardrobe", "festival_sash_stand", -5.15, -0.6, PI / 2.0, 0.65, Vector3(1.25, 1, 1.25)],
+		["wardrobe", "scarf_carousel", 5.15, -0.6, -PI / 2.0, 0.65, Vector3(1.2, 1, 1.2)],
+	],
+	"lebellia_freighthall": [
+		["lebellia_post", "mail_sack_cluster", -5.25, -0.6, PI / 2.0, 0.5, Vector3(1.3, 1, 1.3)],
+		["lebellia_post", "twelve_wards_signpost", 5.25, -0.6, -PI / 2.0, 0.55, Vector3(1.25, 1, 1.25)],
+	],
+	"store": [
+		["willowmere_interiors", "marsh_trade_scale", 0.55, -3.9, 0.0, 0.6, Vector3(1.45, 1, 0.7)],
+		["chimecross_interiors_b3", "store_bramble_ribbon_spool_rack", -5.2, -0.65, PI / 2.0, 0.55, Vector3(0.55, 1, 0.75)],
+	],
+	"brewery": [
+		["chimecross_interiors_b2", "brew_lily_ferment_crocks", -2.15, 2.45, 0.0, 0.6, Vector3(1.25, 1, 0.9)],
+		["chimecross_interiors_b3", "inn_rain_gauge_stand", 5.55, 3.35, -PI / 2.0, 0.55, Vector3(0.45, 1, 0.95)],
+	],
+	"mill": [
+		["chimecross_interiors_b2", "mill_grain_sieve_rack", -5.25, -2.5, PI / 2.0, 0.7, Vector3(0.9, 1, 1.45)],
+		["chimecross_interiors_b2", "mill_oat_hopper_chute", -2.2, 1.95, 0.0, 0.55, Vector3(1.2, 1, 1.0)],
+	],
+	"bramble_rootway": [
+		["hinterland_interiors", "bramble_keeper_tool_wall", 5.25, -1.3, -PI / 2.0, 0.6, Vector3(0.8, 1, 1.55)],
+		["hinterland_interiors", "oldroot_offering_shelf", -5.3, 1.05, PI / 2.0, 0.65, Vector3(0.9, 1, 1.35)],
+	],
+	"sky_rootway": [
+		["hinterland_interiors_b2", "aether_kite_silk_rack", -5.25, -1.3, PI / 2.0, 0.75, Vector3(0.95, 1, 1.4)],
+		["hinterland_interiors_b2", "nimbus_driftglass_sorter", 5.3, 1.05, -PI / 2.0, 0.65, Vector3(0.9, 1, 1.25)],
+	],
+	"fen_rootway": [
+		["hinterland_interiors", "tideglass_host_tea_shelf", 5.25, -1.3, -PI / 2.0, 0.65, Vector3(0.85, 1, 1.6)],
+		["hinterland_interiors_b3", "moonreed_woven_mat_rack", -5.3, 1.05, PI / 2.0, 0.65, Vector3(0.85, 1, 1.35)],
 	],
 }
 

@@ -142,6 +142,21 @@ carries this one failure. Next slices, in order: fix the capital
 handoff guidance target, then extend the earned chain past the
 charter to close the seam.
 
+## Execution record — 2026-12-21 (Wave 50)
+
+Capital handoff fixed: in `quest_info()`'s complete stage the Pebble
+side-bridge objective outranked campaign guidance, so after the
+crossing the tracker pointed at the mill pond instead of the capital
+gate. Order is now local region objectives, then campaign guidance
+(capital gate / testimonies / charter), then Pebble (still surfaces
+when charter preview is off; pond/gate prompts unchanged). Proof-run
+50939393750 all green: earned chain Preserve + Share 100 checks,
+0 failures each; epilogue 59/0 x4; journal 15,253/0; pebble-return
+32/0 (new matrix case); ch345 62,622/0 (1,381 errands). The seeded
+`campaign_guidance_smoke` fixture fails 15/23 pre-existing and is not
+in the matrix; fixing it is a separate slice. Next: extend the earned
+chain past the charter to close the seam.
+
 ## Known stale neighbour (not touched here)
 
 `docs/NARRATIVE_GDD.md` still frames the four ages and Great Tree name as

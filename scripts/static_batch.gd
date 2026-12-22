@@ -915,6 +915,19 @@ const ARRAYMESH_CLUSTER_RADIUS := 10.0  # shadow-on proximity cluster
 # 631/633/628) despite fewer resident surfaces.
 const ABSORB_MAX_UNION_DIAG := 22.0
 const ABSORB_MAX_GROWTH := 6.0
+# Prim-heavy landmark cell split (QA 2026-12-21, village 369719 vs
+# 350k budget): a 16 m shadow-off cell draws every member whenever
+# its AABB intersects the fixed-camera frustum, including members
+# a full cell south/east/west of the visible ground. Cells over
+# the prim threshold split in half along the cell's longer
+# member-spread axis (exact frustum
+# culling, no visual change); prim-light cells stay 16 m so draw
+# count only grows where prims bind. Extra resident cells are
+# capped per join call, heaviest cells first. Singleton subcells
+# stay unjoined (own exact culling) and are absorb-excluded so
+# absorb cannot bake them back into a fat cell.
+const SPLIT_CELL_PRIMS := 6000
+const SPLIT_MAX_EXTRA_CELLS := 32
 
 static func join_kit_landmarks(parent: Node, first := 0,
 		named_scenic := false, range_end := 58.0,
@@ -1116,6 +1129,74 @@ static func join_kit_landmarks(parent: Node, first := 0,
 					group.entries.append(entry)
 			groups[[key, cluster_index]] = group
 			cluster_index += 1
+	# Prim-heavy landmark cell split (see SPLIT_* above): re-key
+	# heavy 16 m shadow-off groups into 8 m subcells before baking.
+	var split_pids := {}
+	var heavy: Array = []
+	for key in groups:
+		var group: Dictionary = groups[key]
+		if group.get("cell_size", 0.0) != landmark_cell \
+				or group.pieces.size() < 2:
+			continue
+		var prims := 0
+		for entry: Array in group.entries:
+			prims += ((entry[3] as Array)[Mesh.ARRAY_VERTEX] \
+					as PackedVector3Array).size() / 3
+		if prims > SPLIT_CELL_PRIMS:
+			heavy.append([prims, key])
+	heavy.sort_custom(func(a: Array, b: Array) -> bool:
+		return int(a[0]) > int(b[0]))
+	var extra_cells := 0
+	for item: Array in heavy:
+		var key: Variant = item[1]
+		var group: Dictionary = groups[key]
+		var lo := Vector2.INF
+		var hi := -Vector2.INF
+		for entry: Array in group.entries:
+			var at: Vector3 = (entry[2] as Transform3D).origin
+			lo = lo.min(Vector2(at.x, at.z))
+			hi = hi.max(Vector2(at.x, at.z))
+		var split_x := hi.x - lo.x >= hi.y - lo.y
+		var mid := (lo.x + hi.x) * 0.5 if split_x \
+			else (lo.y + hi.y) * 0.5
+		var subs := {}
+		for entry: Array in group.entries:
+			var at: Vector3 = (entry[2] as Transform3D).origin
+			var sub := Vector2i(1 if (at.x if split_x else at.z) \
+					>= mid else 0, 0)
+			if not subs.has(sub):
+				subs[sub] = {"centre": Vector3.ZERO,
+					"cell": sub, "cell_size": CELL,
+					"material": group.material,
+					"print_key": group.print_key,
+					"cast_shadow": group.cast_shadow,
+					"entries": [], "pieces": {}}
+			subs[sub].entries.append(entry)
+			subs[sub].pieces[(entry[0] as MeshInstance3D) \
+					.get_instance_id()] = entry[0]
+		for sub: Vector2i in subs:
+			var sum := Vector3.ZERO
+			var seen := {}
+			for entry: Array in subs[sub].entries:
+				var pid: int = (entry[0] as MeshInstance3D) \
+						.get_instance_id()
+				if seen.has(pid):
+					continue
+				seen[pid] = true
+				sum += (entry[2] as Transform3D).origin
+			var centroid := sum / seen.size()
+			centroid.y = 0.0
+			subs[sub].centre = centroid
+		if subs.size() < 2 \
+				or extra_cells + subs.size() - 1 > SPLIT_MAX_EXTRA_CELLS:
+			continue
+		extra_cells += subs.size() - 1
+		groups.erase(key)
+		for sub: Vector2i in subs:
+			groups[[key, sub]] = subs[sub]
+			if subs[sub].pieces.size() < 2:
+				for pid: int in subs[sub].pieces:
+					split_pids[pid] = true
 	# Split-remainder: every multi-piece group bakes; per piece, record
 	# which surface indices were baked so the rest can stay behind as a
 	# remainder mesh instead of blocking (and cascading) the join.
@@ -1203,7 +1284,8 @@ static func join_kit_landmarks(parent: Node, first := 0,
 		if lite:
 			break  # absorb saves draws, costs prims; Lite binds prims
 		var pid := piece.get_instance_id()
-		if baked.has(pid) or piece_entries[pid].size() != 1 \
+		if baked.has(pid) or split_pids.has(pid) \
+				or piece_entries[pid].size() != 1 \
 				or piece.cast_shadow \
 					!= GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			continue

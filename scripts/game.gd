@@ -2621,8 +2621,6 @@ func quest_info() -> Array:
 						return ["A Crossing That Holds", "Gather Rootbark %d/4 from Root Wardens; elder variants guarantee two." % Items.count(f,"bark"), Vector3(34,0,15)]
 					return ["A Crossing That Holds", "Bring four Rootbark to Mina and brace the lantern crossing.", Items.NPCS["lantern-keeper"].at]
 				"complete":
-					var pebble_objective:Array=preload("res://scripts/pebble_return.gd").objective(f)
-					if not pebble_objective.is_empty() and preload("res://scripts/pebble_return.gd").stage(f)!="returned":return pebble_objective
 					if Willowmere.holds(player.global_position):
 						var arrival_objective:Array=preload("res://scripts/willowmere_arrival.gd").objective(f)
 						if not arrival_objective.is_empty():return arrival_objective
@@ -2662,6 +2660,8 @@ func quest_info() -> Array:
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
+					var pebble_objective:Array=preload("res://scripts/pebble_return.gd").objective(f)
+					if not pebble_objective.is_empty() and preload("res://scripts/pebble_return.gd").stage(f)!="returned":return pebble_objective
 					return ["Chimecross Holds", "The crossing is safer. Other roads, witnesses and unanswered questions remain.", Items.NPCS["lantern-keeper"].at]
 		return ["Chimecross Rings Again", "Explore freely", villager.position]
 	if f.warden:
