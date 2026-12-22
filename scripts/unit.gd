@@ -54,9 +54,12 @@ func pose_held() -> bool:
 ## keep their double-sided cast; beyond SHADOW_RANGE the silhouette is
 ## unreadable yet still redraws into both sun shadow splits (36 m max,
 ## scripts/main.gd). Large actors (boss/guardian scale) cast to the full
-## sun range. Callers pass squared distance to the player each tick;
+## sun range. QA 2026-12-21 draw ceilings: 24 -> 20 m (visible
+## ground ends ~21 m north; paired --shot orchard/roots/fogwood
+## draws down, screenshot diff inside animation noise).
+## Callers pass squared distance to the player each tick;
 ## assignment only on change, so steady state costs one compare.
-const SHADOW_RANGE := 24.0
+const SHADOW_RANGE := 20.0
 const SHADOW_RANGE_LARGE := 36.0
 
 static func apply_shadow_profile(s: Sprite3D, dist_sq: float, large := false) -> void:

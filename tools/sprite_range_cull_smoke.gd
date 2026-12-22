@@ -7,7 +7,7 @@ extends SceneTree
 ## nameplates / town quest marks submitting draws for no glyphs
 ## (9/4 empty plates in-frustum at orchard/roots).
 ## After: SpriteCull.sweep (main after game setup + region_stream on
-## streamed builds) ranges un-authored sprites 58+6 (32+4 Lite)
+## streamed builds) ranges un-authored sprites 48+2 (32+4 Lite)
 ## and, QA 2026-12-21, clamps authored 58+6 sprites to 32+4 on
 ## Lite (gardener/merchant/resident/murmur drew to 64 m); synthetic
 ## probes force both branches, census follows Lite.on(),
@@ -80,9 +80,9 @@ func _run() -> void:
 	check(authored.visibility_range_end == 9.0 and authored.visibility_range_end_margin == 1.5,
 		"authored range untouched")
 	check(exempt.visibility_range_end == 0.0, "keep_far_sprite exemption untouched")
-	check(plain.visibility_range_end == 58.0
-		and plain.visibility_range_end_margin == 6.0,
-		"desktop plain sprite ranges 58+6")
+	check(plain.visibility_range_end == 48.0
+		and plain.visibility_range_end_margin == 2.0,
+		"desktop plain sprite ranges 48+2 (QA draw ceilings)")
 	check(authored_far.visibility_range_end == 58.0,
 		"desktop authored 58+6 untouched")
 	var again: Dictionary = SpriteCull.sweep(host, 0)
@@ -93,8 +93,8 @@ func _run() -> void:
 	check(int(lite_result.clamped) == 4,
 		"lite sweep clamps 4 sprites, got %s" % lite_result.clamped)
 	check(plain.visibility_range_end == 32.0
-		and plain.visibility_range_end_margin == 4.0,
-		"lite plain sprite clamps 32+4")
+		and plain.visibility_range_end_margin == 2.0,
+		"lite plain sprite clamps 32+2 (desktop margin tighter)")
 	check(authored_far.visibility_range_end == 32.0
 		and authored_far.visibility_range_end_margin == 4.0,
 		"lite authored 58+6 clamps 32+4")
@@ -127,14 +127,14 @@ func _run() -> void:
 	resident._process(0.016)
 	check(resident.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
 		"resident at 10 m casts double-sided, got %d" % resident.cast_shadow)
-	fake_player.global_position = Vector3(24, 0, 0)
+	fake_player.global_position = Vector3(20, 0, 0)
 	resident._process(0.016)
 	check(resident.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED,
-		"resident at exactly 24 m keeps casting")
-	fake_player.global_position = Vector3(24.5, 0, 0)
+		"resident at exactly 20 m keeps casting")
+	fake_player.global_position = Vector3(20.5, 0, 0)
 	resident._process(0.016)
 	check(resident.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
-		"resident past 24 m stops casting")
+		"resident past 20 m stops casting")
 	resident.queue_free()
 	fake_player.queue_free()
 

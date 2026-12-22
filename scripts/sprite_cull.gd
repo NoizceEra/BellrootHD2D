@@ -23,6 +23,10 @@ extends RefCounted
 ## comment promises for labels/sprites. On Lite, authored ranges
 ## clamp to 40+4 via minf; tight authored ranges and
 ## keep_far_sprite are untouched, desktop behaviour is unchanged.
+## QA 2026-12-21 draw ceilings: desktop cap 58+6 -> 48+2.
+## Ground ends ~38 m from the camera; un-authored sprites at
+## 50-64 m (chimecross_ecosystem pair at the roots spot) drew
+## off-screen. Roots draws 314 -> 311, other spots flat.
 ## QA 2026-12-21 Lite draw drift: Lite cap 40+4 -> 32+4, same
 ## camera-geometry argument as LabelCull (ground ~22 m north,
 ## ~18 m half-width; a sprite past 32+4 m is off-screen or a few
@@ -32,8 +36,8 @@ extends RefCounted
 
 const Lite := preload("res://scripts/lite.gd")
 
-const RANGE := 58.0
-const MARGIN := 6.0
+const RANGE := 48.0
+const MARGIN := 2.0
 const LITE_RANGE := 32.0
 const LITE_MARGIN := 4.0
 
