@@ -1,4 +1,14 @@
 extends RefCounted
+## Batch 28 (2026-12-22) extends PLAN3 to the Lebellia civic
+## six (10 PLAN-dict GLBs each, next thinnest tier): court
+## petition desk + public notice board, exchange toll desk +
+## seed cabinet, foundry shard cabinet + mist pump bench,
+## conservatory herb press + seed journal desk, embassy
+## feather ledger desk + route board, freight rope spool
+## rack + pigeonhole cabinet, inner north flanks only
+## (+-2.45,-1.9) clear of record stand/side furniture and
+## the b2/b3/b5 + PLAN/PLAN2 pairs. PLAN3 24 rooms, 48
+## props, no new bytes; joins into room surface.
 ## Batch 27 (2026-12-22) extends PLAN3 to the thinnest
 ## remaining tier (8-9 PLAN-dict GLBs): hinterland four
 ## (oldroot root candle + song stones, moonreed mat rack +
@@ -980,6 +990,30 @@ const PLAN3 := {
 	"sunleaf_tailor": [
 		["wardrobe", "scarf_carousel", -2.2, 3.85, 0.0, 0.6, Vector3(1.1, 1, 1.1)],
 		["wardrobe", "boot_pair_display", 2.2, 3.85, 0.0, 0.6, Vector3(1.15, 1, 1.15)],
+	],
+	"lebellia_court": [
+		["lebellia_charter", "petition_desk", -2.45, -1.9, 0.0, 0.6, Vector3(1.45, 1, 1.05)],
+		["lebellia_charter", "public_notice_board", 2.45, -1.9, 0.0, 0.6, Vector3(1.45, 1, 0.7)],
+	],
+	"lebellia_exchangehall": [
+		["cloudgrove_interiors_b2", "reeve_skyway_toll_desk", -2.45, -1.9, 0.0, 0.6, Vector3(1.45, 1, 0.95)],
+		["willowmere_interiors", "sedge_seed_cabinet", 2.45, -1.9, 0.0, 0.55, Vector3(1.6, 1, 0.55)],
+	],
+	"lebellia_foundry": [
+		["cloudgrove_interiors_b3", "driftglass_shard_cabinet", -2.45, -1.9, 0.0, 0.6, Vector3(1.3, 1, 0.8)],
+		["cloudgrove_interiors_b3", "dewdrift_mist_pump_bench", 2.45, -1.9, 0.0, 0.6, Vector3(1.2, 1, 0.95)],
+	],
+	"lebellia_conservatory": [
+		["cloudgrove_interiors_b3", "silverwind_herb_press_table", -2.45, -1.9, 0.0, 0.6, Vector3(1.25, 1, 0.95)],
+		["cloudgrove_interiors_b3", "silverwind_seed_journal_desk", 2.45, -1.9, 0.0, 0.6, Vector3(1.2, 1, 1.0)],
+	],
+	"lebellia_embassyhall": [
+		["cloudgrove_interiors_b2", "guild_feather_ledger_desk", -2.45, -1.9, 0.0, 0.6, Vector3(1.4, 1, 0.95)],
+		["cloudgrove_interiors_b2", "reeve_route_board", 2.45, -1.9, 0.0, 0.55, Vector3(1.65, 1, 0.55)],
+	],
+	"lebellia_freighthall": [
+		["cloudgrove_interiors_b2", "netmender_rope_spool_rack", -2.45, -1.9, 0.0, 0.6, Vector3(1.5, 1, 0.8)],
+		["cloudgrove_interiors_b2", "reeve_pigeonhole_cabinet", 2.45, -1.9, 0.0, 0.55, Vector3(1.55, 1, 0.65)],
 	],
 }
 
