@@ -4937,3 +4937,20 @@ static_batch/ledger — ledger overlap: only automated
 counts (+12/+12/+1 smoke), rebase carefully. MP wave
 62 (#719) / story / placement untouched. Blank labels
 only, weather fixed, no weather bells, 2.5D dressing.
+Assets b15 result: 12 props built+placed, 6 each in
+silverwind_herbarium (basket pulley rail, seed-drift
+sorting tray, wind-seed capture net, grafting wax
+bench, rain-mist mister stand, specimen tag drying
+rack; inner flanks +-2.7,-1.9/+-2.7,1.7, side gaps
+-5.3,-1.15/5.3,1.3 between greenhouse beds) and
+kitefen (spar bending jig, bridle tension board, tail
+ribbon sorting rail, sail patch mending frame,
+wind-current sketch easel blank, spool winder bench;
+inner flanks +-2.45,-1.9/+-2.7,1.7, side gaps
++-5.3,-1.6). Avg 23.1KB/439 tris, max 39.0KB/804 tris.
+Placement smoke 510/0, selftest 701 PASS/0 failures/
+0 SCRIPT ERROR. Ledger kit 1181->1193, total
+1791->1803, smoke 690->692 (incl. #719), avg maxima
+38748->38591B/765->762 tris. Next: 8-tier remainder
+lebellia_hearth/lodge_marsh/hinterland six/
+willowmere six.

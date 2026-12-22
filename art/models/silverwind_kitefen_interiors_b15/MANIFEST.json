@@ -1,0 +1,259 @@
+{
+  "kit": "silverwind_kitefen_interiors_b15",
+  "generator": "tools/build_silverwind_kitefen_interiors_b15.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "silverwind_basket_pulley_rail",
+      "tris": 804,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.935,
+        2.031,
+        1.024
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 38956,
+      "description": "Suspended basket pulley rail (silverwind_herbarium)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "silverwind_seed_drift_sorting_tray",
+      "tris": 416,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.301,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 24764,
+      "description": "Seed-drift sorting tray table (silverwind_herbarium)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "silverwind_wind_seed_capture_net",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.982,
+        1.337
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.637
+      ],
+      "bytes": 22464,
+      "description": "Wind-seed capture net frame (silverwind_herbarium)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "silverwind_grafting_wax_bench",
+      "tris": 334,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.87,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 17656,
+      "description": "Grafting wax bench (silverwind_herbarium)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "silverwind_rain_mist_mister_stand",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        1.008
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 21708,
+      "description": "Rain-mist mister stand (silverwind_herbarium)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "silverwind_specimen_tag_drying_rack",
+      "tris": 544,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.015,
+        0.984
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 30208,
+      "description": "Specimen tag drying rack (silverwind_herbarium)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "kitefen_spar_bending_jig",
+      "tris": 352,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.843,
+        1.346,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 17396,
+      "description": "Spar bending jig (kitefen)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "kitefen_bridle_tension_board",
+      "tris": 318,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.982,
+        1.024
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 16516,
+      "description": "Bridle line tension board (kitefen)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "kitefen_tail_ribbon_sorting_rail",
+      "tris": 472,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.982,
+        1.044
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 26172,
+      "description": "Tail ribbon sorting rail (kitefen)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "kitefen_sail_patch_mending_frame",
+      "tris": 360,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.982,
+        1.044
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 18656,
+      "description": "Sail patch mending frame (kitefen)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "kitefen_wind_current_sketch_easel",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        0.976
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 16720,
+      "description": "Wind-current sketch easel, blank (kitefen)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    },
+    {
+      "id": "kitefen_spool_winder_bench",
+      "tris": 536,
+      "meshes": 1,
+      "materials": [
+        "SilverwindKitefenB15Vertex"
+      ],
+      "size_m": [
+        1.355,
+        1.783,
+        1.043
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.34
+      ],
+      "bytes": 25704,
+      "description": "Spool winder bench (kitefen)",
+      "kit": "silverwind_kitefen_interiors_b15"
+    }
+  ]
+}
