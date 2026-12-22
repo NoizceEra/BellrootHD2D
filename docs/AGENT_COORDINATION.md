@@ -6211,3 +6211,17 @@ Next story slice: wave 78 open-sky fifty-sixth
 twenty-eighth (243->252, third visits to
 twentieth-ask doors, chain-gated on each giver's
 twenty-seventh from wave 76), journal/chain 1525->1543.
+
+## Placement claim 2026-12-22 (ember/placement-civic-join-20261222)
+Perf alternate queued by b29 (#762): lebellia_civic_interiors
+code dressing joins per material (SurfaceTool, bark #756
+pattern). Eight civic rooms: code box/cyl meshes post 18,
+embassy 9, hall/foundry/market 8, freight 6, garden/
+survey 4 -> 2-3 joined meshes/room (embassy five banner
+tints stay separate materials). GLB record/furniture props,
+colliders, label/host sprite, spots untouched; shadow-off
+kept; streamed with room. Files: scripts/
+lebellia_civic_interiors.gd, new civic join smoke + shot,
+coordination. Assets b23 celestial/gardens, story, MP, QA
+untouched. 2.5D unchanged: same authored dressing, fewer
+draws.
