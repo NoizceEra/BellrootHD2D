@@ -1282,15 +1282,19 @@ func _shop() -> void:
 		var it: Dictionary = Items.ITEMS[id]
 		var r := _row(body, 10)
 		_slot(r, id, Items.count(game.flags, id), func(): pass)
-		var c := _col(r, 330.0, 1)
+		var col_w := 330.0 if tab == 0 else 250.0
+		var c := _col(r, col_w, 1)
 		_text(c, it.name, 16, Items.RARITY[it.rarity])
-		_text(c, Items.describe(id), 13, Color("c8c0e0"), 330.0)
+		_text(c, Items.describe(id), 13, Color("c8c0e0"), col_w)
 		var price:=LivingWorld.price(game.flags,merchant,id)
 		_coins(r, price if tab == 0 else Items.sell_price(id))
 		if tab == 0:
 			_button(r, "Buy", func(): game.town.buy(id,npc), 90.0, game.flags.coins >= price)
 		else:
-			_button(r, "Sell", func(): game.town.sell(id), 90.0)
+			var held := Items.count(game.flags, id)
+			_button(r, "Sell", func(): game.town.sell(id), 64.0)
+			if held > 1:
+				_button(r, "All x%d" % held, func(): game.town.sell(id, held), 84.0)
 	info = _text(body, "", 13, Color("c8c0e0"), 560.0)
 
 func _craft() -> void:
