@@ -3,10 +3,18 @@ extends SceneTree
 ## geometry fixtures; full-world and physical browser journeys are separate.
 const Stream=preload("res://scripts/region_stream.gd")
 const Rooms=preload("res://scripts/room_stream.gd")
+class ShadowCullStub:
+ var registered:Array=[]
+ func register(group:Node3D)->void:registered.append(group)
+ func invalidate()->void:pass
 class World extends Node3D:
  var lamps:Array=[]
  var game:Node
  var room_stream:=Rooms.new()
+ # region_stream._finish_cloud registers the committed root with the
+ # world's shadow cull; without this stub the finish path errors inside
+ # the awaited coroutine, quit() never runs, and headless CI hangs.
+ var shadow_cull:=ShadowCullStub.new()
 var failures:=0
 var checks:=0
 var stages:Array[int]=[]
@@ -54,6 +62,7 @@ func run()->void:
  check(stream.live.has("cloudgrove") and stream.prep_root==null,"prepared root committed exactly once")
  check(stream.live["cloudgrove"].root.get_child_count()==3,"staged nodes owned by destination")
  check(stream.live["cloudgrove"].root.visible,"destination visible after completion")
+ check(w.shadow_cull.registered.has(stream.live["cloudgrove"].root),"destination registered with shadow cull")
  check(await stream.prepare_cloud() and stages.size()==3,"repeat preparation reuses destination")
  stream.update(Vector3.ZERO)
  check(stream.current=="willowmere" and stream.live.has("cloudgrove"),"ordinary polling cannot interrupt staged travel")
