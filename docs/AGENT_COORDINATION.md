@@ -5041,3 +5041,28 @@ Checklist:
 Next retro: Story recount (last provisional row, journal
 1462) or capital_expansion repair verify; MP live-verify/
 schemas 012-015/two-browser still owed.
+## MP claim 2026-12-22 (ember/multiplayer-cross-instance-mute-20261222)
+Cross-instance chat_mute parity (audit): world chat is server-wide
+but chat_mute resolves target instance-locally (world_social
+findPeer over peers; presence persistence lookup likewise), so a
+world-chat offender on another map/instance is unmutable via
+/mute — report/whisper already resolve server-wide. Fix both
+lookups to the shared everyone map + same-account guard; guest
+session mute works, offline stays invalid_target (/ignore handle
+path unchanged). Files: multiplayer/server/world_social.js,
+world_presence.js, test/world_chat_global.test.js, coordination.
+Assets/story/placement/QA untouched. 2.5D unchanged.
+MP result: cross-instance chat_mute landed. chat_mute target now
+resolves server-wide (world_social findPeer over everyone +
+canReceive, mirroring report/whisper) and presence persistence
+lookup likewise, so /mute of a world-chat offender on another
+map/instance session-mutes, persists account-keyed (schema 012)
+and syncs the ignore list; same-account second session refused
+invalid_target like self; guest target session-only; offline
+stays invalid_target (/ignore handle path unchanged). Tests:
+world_chat_global +2 (cross-instance mute/filter/unmute, guest +
+self/same-account/unknown), server suite 531 pass/0 fail/2 skip,
+selftest 702/0. Next MP: dungeon-locked party members still
+collect overworld shared payouts at gate coords (audit #2:
+awardDefeat/exploration sharing lack locked check) or whisper
+home-phase parity (needs design call).

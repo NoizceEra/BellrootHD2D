@@ -204,7 +204,11 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
  const history=worldHistory||[];
  const store=reportStore||createReportStore();
  const context=contextStore||createChatContextStore();
- function findPeer(id){return [...peers.values()].find(p=>p.joined&&p.id===id)||null}
+ // Mute target resolves server-wide like report/whisper: world chat
+ // spans maps/instances, so its offenders must be mutable from any
+ // map, not just the sender's instance. Hidden/home phase does not
+ // shield the target; ack goes only to the muter.
+ function findPeer(id){return [...world.values()].find(p=>p.joined&&canReceive(p)&&p.id===id)||null}
  // Recipient-side filter: true when `other` must not receive from `sender`.
  function filtered(other,sender){
   if(other.muted?.has(sender.id))return true;
@@ -405,7 +409,10 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    return true;
   }
   if(msg.type==="chat_mute"){
-   const target=typeof msg.target_id==="string"&&msg.target_id!==peer.id?findPeer(msg.target_id):null;
+   const found=typeof msg.target_id==="string"&&msg.target_id!==peer.id?findPeer(msg.target_id):null;
+   // A second session of your own account is self, not a mute target
+   // (mirrors report): muting it would suppress your own echo.
+   const target=found&&!(found.accountId&&peer.accountId&&found.accountId===peer.accountId)?found:null;
    if(!target){
     send(ws,{type:"error",code:"invalid_target"});return true;
    }
