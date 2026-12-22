@@ -7,7 +7,7 @@ extends Node
 const DEADZONE := 0.25
 const SLOT_GLYPHS := ["X", "Y", "RB", "RT", "LT+X", "LT+Y"]
 const QUICK_GLYPHS := ["◀", "▲", "▶"]
-const HELP := "CONTROLLER\nLeft stick    move (push fully to run)\nA    talk, gather, confirm\nB    dodge / back\nX Y RB RT    abilities 1-4\nLT + X / Y    abilities 5-6\nLB    select target\nD-pad left, up, right    potions\nD-pad down    swap Chorling\nPress right stick    command Chorling\nView    bag (LB/RB flip pages)\nStart    pause"
+const HELP := "CONTROLLER\nLeft stick    move (push fully to run, solo)\nA    talk, gather, confirm\nB    dodge / back\nX Y RB RT    abilities 1-4\nLT + X / Y    abilities 5-6\nLB    select target\nD-pad left, up, right    potions\nD-pad down    swap Chorling\nPress right stick    command Chorling\nView    bag (LB/RB flip pages)\nStart    pause"
 const STICK_ACTIONS := {
 	"pad_left": [JOY_AXIS_LEFT_X, -1.0], "pad_right": [JOY_AXIS_LEFT_X, 1.0],
 	"pad_up": [JOY_AXIS_LEFT_Y, -1.0], "pad_down": [JOY_AXIS_LEFT_Y, 1.0],
