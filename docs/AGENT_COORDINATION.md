@@ -6636,3 +6636,17 @@ pixel_ui 17/0, selftest 0 failures.
 Perf/QA 80 held (margin closed, no denominator
 delta). Next QA: smoke-matrix orphan burn-down
 (#780, exit-contract first) / PR-audit automation.
+
+## Placement claim 2026-12-22 (ember/placement-bark-cavern-join-20261222)
+Perf alternate queued in b30 result: bark_cavern_art
+join. Nine bark rooms' code dressing (floor/walls/
+pillars/archive/sanctuary/trader/entrances/cache/
+inlays, 32-36 prims/room, 3 palette materials +
+entrance stone/glow) joins per material like civic
+#773 / ecology #756; colliders, labels, trader host,
+habitat, ecology, thin PLAN3 untouched. Files:
+scripts/bark_cavern_art.gd, new bark cavern join
+smoke + shot, bark_caverns smoke child-count assert
+if join lowers it, ledger floor, coordination.
+Assets b25, QA HUD, story w78, MP untouched.
+2.5D unchanged: same authored dressing, fewer draws.
