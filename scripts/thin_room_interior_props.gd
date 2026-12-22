@@ -1,4 +1,14 @@
 extends RefCounted
+## Batch 25 (2026-12-21) opens the PLAN3 third pass on the
+## six thinnest rooms (bark caverns, 4 GLBs each): seedroot
+## waystone perch shelf + root candle stand, starweft crypt
+## upside-down map board + driftglass sorter, shellsong
+## grotto undated drawing easel + woven mat rack in the
+## south corners past the PLAN south pair; bramble archive
+## seed sorting table + trail marker rack, wickbun song
+## stones + offering shelf, starpip star chart desk +
+## spoolfin perch on the north flanks (PLAN2 took their
+## side walls). PLAN3 6 rooms, 12 props, no new bytes.
 ## Batch 24 (2026-12-21) completes the PLAN2 second pass on
 ## the last 11 rooms: Observatory constellation slate + map
 ## tubes and Posthouse senderless rack + feather post box on
@@ -880,12 +890,41 @@ const PLAN2 := {
 	],
 }
 
+const PLAN3 := {
+	"seedroot_burrow": [
+		["hinterland_interiors_b3", "oldroot_waystone_perch_shelf", -5.2, 3.85, 0.0, 0.6, Vector3(1.3, 1, 0.8)],
+		["hinterland_interiors_b3", "oldroot_root_candle_stand", 5.2, 3.85, 0.0, 0.6, Vector3(1.1, 1, 0.85)],
+	],
+	"starweft_crypt": [
+		["hinterland_interiors_b2", "nimbus_upside_down_map_board", -5.2, 3.85, 0.0, 0.6, Vector3(1.15, 1, 0.7)],
+		["hinterland_interiors_b2", "nimbus_driftglass_sorter", 5.2, 3.85, 0.0, 0.6, Vector3(1.15, 1, 0.85)],
+	],
+	"shellsong_grotto": [
+		["hinterland_interiors_b3", "shellsong_undated_drawing_easel", -5.2, 3.85, 0.0, 0.6, Vector3(1.1, 1, 0.75)],
+		["hinterland_interiors_b3", "moonreed_woven_mat_rack", 5.2, 3.85, 0.0, 0.6, Vector3(1.3, 1, 0.75)],
+	],
+	"bramble_archive": [
+		["hinterland_interiors", "clover_seed_sorting_table", -2.95, -3.85, 0.0, 0.6, Vector3(1.35, 1, 0.95)],
+		["hinterland_interiors_b3", "bramble_trail_marker_rack", 2.95, -3.85, 0.0, 0.6, Vector3(1.3, 1, 0.75)],
+	],
+	"wickbun_nest": [
+		["chorling_habitats", "chorling_song_stones", -2.95, -3.85, 0.0, 0.55, Vector3(1.2, 1, 1.15)],
+		["hinterland_interiors", "oldroot_offering_shelf", 2.95, -3.85, 0.0, 0.6, Vector3(1.25, 1, 0.85)],
+	],
+	"starpip_nest": [
+		["hinterland_interiors_b2", "starweft_star_chart_desk", -2.95, -3.85, 0.0, 0.65, Vector3(1.25, 1, 0.95)],
+		["hinterland_interiors_b2", "aether_spoolfin_perch", 2.95, -3.85, 0.0, 0.6, Vector3(1.0, 1, 0.8)],
+	],
+}
+
 static func build(world: Node, id: String, c: Vector3) -> void:
 	var rows: Array = []
 	if PLAN.has(id):
 		rows.append_array(PLAN[id])
 	if PLAN2.has(id):
 		rows.append_array(PLAN2[id])
+	if PLAN3.has(id):
+		rows.append_array(PLAN3[id])
 	for row in rows:
 		var path := "res://art/models/%s/%s.glb" % [row[0], row[1]]
 		if not ResourceLoader.exists(path, "PackedScene"):

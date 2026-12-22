@@ -4793,3 +4793,34 @@ Smokes draw_call_cull 495/0 (Lite no-split lock),
 qa_lite 24/0 + 26/0 lite, census/ratchet hold.
 Perf/QA 80 held (prim known-red cleared, draw
 known-red remains). Next QA: Lite draw diet.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b25-20261221)
+Thin-room batch 25, interiors alternate (queued by capital
+roots #713): PLAN3 third pass opens on the six thinnest
+rooms (bark caverns, 4 GLBs each, audit-ranked) —
+seedroot_burrow/starweft_crypt/shellsong_grotto south
+corners, bramble_archive/wickbun_nest/starpip_nest north
+flanks, +2 second-instance area props each (12, no new
+bytes) via new PLAN3 in thin_room_interior_props.gd
+(PLAN3 0->6 rooms). Props join into the room surface
+(#654), no net draw rise; entry/rest/inspect/chest/
+gather spots, cache, foes, exits and camera line clear.
+Files: scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd,
+tools/thin_rooms_b25_shot.gd, coordination.
+Assets b14 (smithy/throne) / story / QA / MP untouched.
+2.5D unchanged.
+Thin-room batch 25 landed (Ember placement 2026-12-21):
+PLAN3 third pass opens on the six thinnest rooms (bark
+caverns, 4 GLBs each; audit-ranked) +2 second-instance
+area props each (12, no new bytes), PLAN3 6 rooms/12
+props, Inside 83/83. South corners seedroot/starweft
+crypt/shellsong grotto, north flanks bramble archive/
+wickbun/starpip; props join into the room surface, no
+net draw rise, spots/cache/foes/exits/camera clear.
+Smoke also locks bark side exits + trader point.
+Smoke thin_room 9309/0, selftest 701 PASS/0 failures/
+0 SCRIPT ERROR. Next placement: perf alternate
+(hinterland district range-62 join) or PLAN3 bark
+remainder (starweft_orrery/shellsong_cistern/
+inknewt_nest) + rootways.
