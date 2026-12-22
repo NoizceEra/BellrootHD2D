@@ -1476,6 +1476,27 @@ func set_loot_rule(choice: String) -> void:
 	elif party_member_count > 1:
 		_submit_chat("nearby", "/loot " + choice)
 
+## Wave 92: roster Set Banner button (leader only in the HUD);
+## opens chat prefilled with the current goal so the leader edits
+## and sends — the send takes the exact /banner slash path and the
+## server re-checks leadership.
+func open_banner_entry() -> void:
+	if chat_ui == null or not is_instance_valid(chat_ui):
+		return
+	if not banner_enabled:
+		chat_ui.show_notice("Party banners need a newer shared-world server — try again after it updates")
+	else:
+		chat_ui.prefill("/banner " + party_banner)
+
+## Wave 92: roster Clear Banner button; same command and gating
+## as /banner clear.
+func clear_banner() -> void:
+	if not banner_enabled:
+		if chat_ui != null and is_instance_valid(chat_ui):
+			chat_ui.show_notice("Party banners need a newer shared-world server — try again after it updates")
+	elif party_member_count > 1:
+		_submit_chat("nearby", "/banner clear")
+
 ## Wave 73: clicking a party roster row opens the same menu, addressed
 ## by the exact member id (works for elsewhere/away rows too; Follow
 ## itself refuses unless they are nearby).
