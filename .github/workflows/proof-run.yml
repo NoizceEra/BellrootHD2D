@@ -88,6 +88,7 @@ jobs:
           run_case auto-run auto_run_smoke.gd
           run_case party-loot party_loot_smoke.gd
           run_case party-banner party_banner_smoke.gd
+          run_case titles titles_smoke.gd
           run_case party-ping party_ping_smoke.gd
           run_case party-markers party_markers_smoke.gd
           run_case away-status away_status_smoke.gd
