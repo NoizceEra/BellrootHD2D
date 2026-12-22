@@ -90,8 +90,12 @@ func run() -> void:
 				check(pieces.size() == 2,
 					"gather prims stamped under " + str(g.name))
 				for piece in pieces:
-					check((piece as MeshInstance3D).visibility_range_end == 58.0,
-						"gather prim range 58 under " + str(g.name))
+					# QA 2026-12-22: low-piece height gate 2 -> 3 m, so
+					# gather prims clamp to desktop low cap 36 - margin
+					# 6 = 30 (was 58 when their tops cleared 2 m).
+					check((piece as MeshInstance3D).visibility_range_end == 30.0,
+						"gather prim range 30 under " + str(g.name)
+						+ " got " + str((piece as MeshInstance3D).visibility_range_end))
 		w.region_stream._discard(id)
 		await process_frame
 	# Gated builders (not in the native registry): same wrap ensure()
@@ -119,7 +123,7 @@ func run() -> void:
 		group.free()
 	# Margin 6.0 is load-bearing: -1 (grid cells) halves the win silently.
 	var src := FileAccess.get_file_as_string("res://scripts/region_stream.gd")
-	check("join_kit_landmarks(group,0,true,58.0,6.0)" in src, "streamed join margin lock")
+	check("join_kit_landmarks(group,0,true,58.0,6.0,Lite.on())" in src, "streamed join margin+lite lock")
 	check(src.count("_join_streamed(group)") >= 2, "join wired capital+ensure")
 	check("_join_streamed(prep_root)" in src, "join wired cloud finish")
 	print("streamed_join_smoke: %d checks, %d failures" % [checks, failures])

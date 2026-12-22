@@ -5921,3 +5921,39 @@ live (oracle fix, no % move; Render Dec 18 build,
 schemas 012-015 + two-browser still owed). Audit-ranked
 next MP: hidden sender world/guild broadcast warn;
 emote target hidden+mute/block gate; snapshot residual.
+
+## QA claim 2026-12-22 (ember/qa-lite200-grove-canvas-20261222)
+Lite draws vs 200, round 2 (queued #749/#755: orchard
+249 / roots 238 / fogwood 227 / village 213, gap
+49/38/27/13). Census Lite spots at HEAD d27b8b77
+(grove-patch + canvas-HUD terms first), cut draws at
+source in Lite path only toward 200, tighten ceilings
+to actuals, never raise; desktop ceilings from #755
+must hold. Files: scenery/static_batch/world_stream/
+main _lite_clamp/hud canvas as census dictates,
+tools/draw_* smokes, ledger, coordination. Story w76,
+foundry b21, MP moderation-ack, wave71 map-pin
+untouched. 2.5D unchanged.
+QA result: Lite UNDER 200 at all four spots. Census:
+canvas HUD is the dominant term, not 3D (orchard Lite
+249 total, 53 HUD hidden, minimap alone 64 of which 24
+two-circle dots = 48; canvas primitives do not batch in
+Compatibility, each draw_circle/rect is a draw call).
+Minimap dots/areas/painted trees+peaks queue as
+triangles, flush as one canvas triangle array per
+painter-order segment (flush before labels/quest arc/
+party/chorling/north); inactive banner/vignette/
+cooldown shade+label hidden not alpha/zero-size (-7
+village); grove patches wide 48x25 Lite; streamed join
+Lite parameters; low-piece height gate 2 -> 3 m.
+Rejected A/B cluster 26/absorb 34/14 (fogwood +2).
+Paired --shot --no-warmup 1280x720 at d72cd22f: Lite
+orchard 249->181/48102, roots 238->185/65405, fogwood
+227->172/42126, village 213->199/153191; desktop
+336/292/278/257 -> 265/237/216/236, prims down all.
+Ceilings tightened to actuals, never raised; smoke
+floor 706->707. Minimap/backdrop intact in shots, 2.5D
+unchanged. Perf/QA 80 held (budget met, no denominator
+delta). Next QA: village Lite margin 1 — HUD slot/
+corner chrome batch (dock ~45 runs, corner 19) or
+village 3D; desktop headroom 135+ under 400.

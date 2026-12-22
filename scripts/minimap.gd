@@ -23,6 +23,42 @@ const PEAKS := [Vector3(-20, -52, 3.4), Vector3(-14, -53, 2.6), Vector3(-7, -52,
 const BOUNDS := Rect2(-30, -58, 326, 116)
 const Lebellia:=preload("res://scripts/lebellia.gd")
 
+## QA 2026-12-22 Lite draws vs 200: canvas primitives do not batch
+## in the Compatibility renderer -- every draw_circle/draw_rect is
+## its own draw call, and the HUD is the dominant Lite term
+## (orchard Lite 249 total, 53 with HUD hidden, minimap alone 64,
+## of which 24 two-circle dots = 48). Queue dots/areas/painted
+## trees as triangles and flush as ONE canvas triangle array;
+## painter order inside the array matches queue order. Flush
+## before any immediate draw that must stay on top (labels, quest
+## arc, party/chorling/north marks).
+var _batch_points := PackedVector2Array()
+var _batch_colors := PackedColorArray()
+var _batch_indices := PackedInt32Array()
+
+func _batch_poly(pts: PackedVector2Array, c: Color) -> void:
+	var base := _batch_points.size()
+	for pt in pts:
+		_batch_points.append(pt)
+		_batch_colors.append(c)
+	for i in range(1, pts.size() - 1):
+		_batch_indices.append_array(PackedInt32Array([base, base + i, base + i + 1]))
+
+func _batch_disc(centre: Vector2, r: float, c: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 14:
+		var a := TAU * float(i) / 14.0
+		pts.append(centre + Vector2(cos(a), sin(a)) * r)
+	_batch_poly(pts, c)
+
+func _flush_batch() -> void:
+	if _batch_indices.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _batch_indices, _batch_points, _batch_colors)
+	_batch_points.clear()
+	_batch_colors.clear()
+	_batch_indices.clear()
+
 func _realm_id()->String:
 	var id:=RealmAtlas.realm(game.player.global_position)
 	if id=="chimecross" and not local_atlas and not RealmAtlas.H.home_holds(game.player.global_position):return ""
@@ -144,7 +180,14 @@ func _draw_map_pin() -> void:
 func _area(r: Rect2, c: Color) -> void:
 	var a := _to_map(Vector3(r.position.x, 0, r.position.y))
 	var b := _to_map(Vector3(r.end.x, 0, r.end.y))
-	draw_rect(Rect2(a, b - a).intersection(Rect2(Vector2.ZERO, size)), c)
+	# QA 2026-12-22 Lite draws vs 200: the canvas HUD is the dominant
+	# term (orchard Lite 249 total, 53 with HUD hidden; minimap alone
+	# 64). Most _area calls are off-chart (83 interiors, river, arenas
+	# on a 36-unit span) and issued empty draw_rect commands; skip
+	# empty intersections before they reach the canvas.
+	var seen := Rect2(a, b - a).intersection(Rect2(Vector2.ZERO, size))
+	if seen.has_area():
+		_batch_poly(PackedVector2Array([seen.position, Vector2(seen.end.x, seen.position.y), seen.end, Vector2(seen.position.x, seen.end.y)]), c)
 
 ## The painted land, clipped to the control, with a mark for every real tree and a few peaks.
 func _painted() -> void:
@@ -163,18 +206,18 @@ func _painted() -> void:
 		var m := _to_map(t[0])
 		if not seen.grow(-r).has_point(m):
 			continue
-		draw_line(m, m + Vector2(0, r), Color("3a2a1a"), 1.0)
-		draw_circle(m - Vector2(0, r * 0.3), r * 0.85, t[1])
-		draw_circle(m - Vector2(r * 0.25, r * 0.55), r * 0.4, (t[1] as Color).lightened(0.25))
+		_batch_poly(PackedVector2Array([m + Vector2(-0.5, 0), m + Vector2(0.5, 0), m + Vector2(0.5, r), m + Vector2(-0.5, r)]), Color("3a2a1a"))
+		_batch_disc(m - Vector2(0, r * 0.3), r * 0.85, t[1])
+		_batch_disc(m - Vector2(r * 0.25, r * 0.55), r * 0.4, (t[1] as Color).lightened(0.25))
 	for peak in PEAKS:
 		var m := _to_map(Vector3(peak.x, 0, peak.y))
 		var h: float = unit * peak.z
 		if not seen.grow(-h * 1.2).has_point(m):
 			continue
 		var top := m - Vector2(0, h)
-		draw_colored_polygon(PackedVector2Array([m + Vector2(-h, h * 0.4), top, m + Vector2(h, h * 0.4)]), Color("7a6650"))
-		draw_colored_polygon(PackedVector2Array([top, m + Vector2(h, h * 0.4), m + Vector2(h * 0.15, h * 0.4)]), Color("54432f"))
-		draw_colored_polygon(PackedVector2Array([top + Vector2(-h * 0.36, h * 0.5), top, top + Vector2(h * 0.36, h * 0.5)]), Color("f2efe4"))
+		_batch_poly(PackedVector2Array([m + Vector2(-h, h * 0.4), top, m + Vector2(h, h * 0.4)]), Color("7a6650"))
+		_batch_poly(PackedVector2Array([top, m + Vector2(h, h * 0.4), m + Vector2(h * 0.15, h * 0.4)]), Color("54432f"))
+		_batch_poly(PackedVector2Array([top + Vector2(-h * 0.36, h * 0.5), top, top + Vector2(h * 0.36, h * 0.5)]), Color("f2efe4"))
 
 ## A name bent along a gentle arc, one letter at a time.
 func _curved(text: String, centre: Vector2, size_px: int) -> void:
@@ -198,8 +241,8 @@ func _curved(text: String, centre: Vector2, size_px: int) -> void:
 func _dot(p: Vector3, c: Color, r: float) -> void:
 	var m := _to_map(p)
 	if Rect2(Vector2.ZERO, size).has_point(m):
-		draw_circle(m, r + 1.0, Color.BLACK)
-		draw_circle(m, r, c)
+		_batch_disc(m, r + 1.0, Color.BLACK)
+		_batch_disc(m, r, c)
 
 func _underroot_map(id:String)->void:
 	var r=preload("res://scripts/underroot/routes.gd")
@@ -250,6 +293,7 @@ func _underroot_map(id:String)->void:
 	var goal:Vector3=game.quest_info()[2]
 	var m:=_to_map(goal).clamp(Vector2(8,8),size-Vector2(8,8))
 	m=size/2.0+(m-size/2.0).limit_length(size.x*.40)
+	_flush_batch()
 	draw_arc(m,7.0,0,TAU,16,Color("#ffd84a"),2.0)
 	_dot(game.player.global_position,Color.WHITE,4.5)
 
@@ -284,6 +328,7 @@ func _realm_map(id:String)->void:
 			if whole:
 				# Skiff route is schematic; water gap is not traversable land.
 				draw_dashed_line(_to_map(Vector3(-100,0,-91.5)),_to_map(Vector3(-100,0,-121)),Color("d6c697"),2.0,5.0)
+	_flush_batch()
 	if whole:
 		var f:=RealmAtlas.fit(id,size)
 		var px:=clampi(int(size.x/82),9,13)
@@ -317,6 +362,7 @@ func _realm_map(id:String)->void:
 			_dot(Vector3(-100,0,-121),Color("c49cff"),4.0)
 		if id=="cloudgrove":_dot(Cloudgrove.landing(),Color("c49cff"),4.0)
 	_dot(game.player.global_position,Color.WHITE,4.5)
+	_flush_batch()
 	if whole:draw_rect(Rect2(Vector2.ZERO,size),Color("c89a3a"),false,3.0)
 
 ## Nearby party members as blue dots (leader ringed gold). Only members
@@ -426,6 +472,7 @@ func _draw() -> void:
 		if ring.DUNGEON_DOORS.has(rid):_dot(ring.DUNGEON_DOORS[rid],Color("b988e2"),4.0)
 		_dot(ring.citizen(rid),Color("b9eab2"),3.5)
 		_dot(game.player.global_position,Color.WHITE,4.5)
+		_flush_batch()
 		_draw_party_dots()
 		_draw_chorling_marker()
 		_draw_map_pin()
@@ -444,6 +491,7 @@ func _draw() -> void:
 		if oid!=outer.IDS[-1]:_dot(outer.gate(oid,1),Color("f5ce80"),4.0)
 		_dot(outer.citizen(oid),Color("b9eab2"),3.5)
 		_dot(game.player.global_position,Color.WHITE,4.5)
+		_flush_batch()
 		_draw_party_dots()
 		_draw_chorling_marker()
 		_draw_map_pin()
@@ -453,6 +501,7 @@ func _draw() -> void:
 	var ur_id:=routes.at(game.player.global_position)
 	if ur_id!="" and game.underroot_route_allowed():
 		_underroot_map(ur_id)
+		_flush_batch()
 		_draw_party_dots()
 		_draw_chorling_marker()
 		_draw_map_pin()
@@ -472,6 +521,7 @@ func _draw() -> void:
 		if shows("services"):
 			for n in Lebellia.layout().get("npcs",[]):_dot(Lebellia.at(float(n.x),float(n.z)),Color("ffe0a1"),3.0)
 		_dot(game.player.global_position,Color.WHITE,4.5)
+		_flush_batch()
 		_draw_party_dots()
 		_draw_chorling_marker()
 		_draw_map_pin()
@@ -480,6 +530,7 @@ func _draw() -> void:
 	var local_id:=_realm_id()
 	if local_id!="" and (whole or local_id!="chimecross" or RealmAtlas.H.home_holds(game.player.global_position)):
 		_realm_map(local_id)
+		_flush_batch()
 		_draw_party_dots()
 		_draw_chorling_marker()
 		_draw_map_pin()
@@ -524,8 +575,10 @@ func _draw() -> void:
 	var m := _to_map(goal).clamp(Vector2(8, 8), size - Vector2(8, 8))
 	if not whole:
 		m = size / 2.0 + (m - size / 2.0).limit_length(size.x * 0.40)
+	_flush_batch()
 	draw_arc(m, 7.0 + sin(Time.get_ticks_msec() / 200.0) * 2.0, 0, TAU, 16, Color("ffd84a"), 2.0)
 	_dot(game.player.global_position, Color.WHITE, 4.5)
+	_flush_batch()
 	if whole:
 		# Inked travel-chart border and corner marks; only the presentation changes.
 		draw_rect(Rect2(Vector2.ZERO, size), Color("c89a3a"), false, 3.0)
@@ -541,6 +594,7 @@ func _draw() -> void:
 		var px := clampi(int(size.x / 72.0), 9, 15)
 		for z in names:
 			_curved(z[0], _to_map(Vector3(z[1], 0, z[2])), px)
+	_flush_batch()
 	_draw_party_dots()
 	_draw_chorling_marker()
 	_draw_map_pin()
