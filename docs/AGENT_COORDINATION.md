@@ -5652,3 +5652,16 @@ south gaps left free for placement lane. Avg
 maxima 37937->37749B/749->745 tris. Next: audit
 next thinnest tier beyond willowmere six (Hermes
 lane) / population audit.
+## MP claim 2026-12-22 (ember/multiplayer-whisper-presence-20261222)
+ShowPresence whisper oracle (queued by #746): hidden peers are
+omitted from /who, inspect, LFG and every invite surface, but a
+whisper to a showPresence=false target still delivers + echoes
+with target_name, confirming they are online to anyone holding
+their peer id; a hidden sender likewise discloses themselves and
+then cannot be replied to. Fix mirrors duel/trade/party/meet:
+either direction hidden refuses generically whisper_unavailable
+before cooldown/dedupe, same-party exception (roster/party chat
+already share presence), mail stays the async route. Files:
+multiplayer/server/world_social.js, test/world_whisper.test.js
+(+ away test if it pins delivery), coordination. Assets/story/
+placement/QA untouched. 2.5D unchanged.
