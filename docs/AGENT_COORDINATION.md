@@ -4762,3 +4762,14 @@ Next story slice: wave 73 open-sky fifty-first
 twenty-fifth (Items quests 302->310, chain-gated on
 each giver's twenty-fourth from wave 71),
 journal/chain 1462->1479.
+
+## QA claim 2026-12-21 (ember/qa-lite-prim-diet-20261221)
+Lite prim ceilings breached at HEAD (queued by #708,
+never raise): orchard Lite 69185 vs 63249, roots Lite
+78553 vs 72805. Profile Lite orchard/roots at HEAD
+277ed343 (census + paired --shot --lite), cut prims at
+source in Lite path only, tighten ceilings to actuals.
+Files: scenery/static_batch/world_stream/main _lite_clamp
+as profile dictates, tools/draw_* smokes, ledger,
+coordination. Wave59 #710 (enemy/frame_cost) untouched.
+2.5D unchanged.
