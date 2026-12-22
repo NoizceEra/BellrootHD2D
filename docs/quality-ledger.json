@@ -4,7 +4,7 @@
     "kit_avg_bytes_max": 38748,
     "kit_avg_tris_max": 765,
     "kit_glb_count_min": 1181,
-    "smoke_file_count_min": 688,
+    "smoke_file_count_min": 690,
     "total_glb_count_min": 1791
   },
   "budgets": {
@@ -1504,6 +1504,14 @@
       "metrics": "kit GLBs 1169->1181, total 1779->1791, smoke files 678->679, kit avg maxima 38921->38748B / 769->765 tris",
       "wave": "ember/foundry-interiors-b14-20261221"
     }
+,
+    {
+      "date": "2026-12-21",
+      "wave": "ember/qa-lite-draw-diet-20261221",
+      "improved": "Lite DRAW ceilings CLEARED, never raised (queued by #716; nameplate-era drift from #710). Lite-only package: label/sprite Lite cap 32+4 -> 28+4 (effective 32 m covers max zoom-out corner), absorb re-enabled on Lite, flora/drift Lite patches 24x25 -> 48x25 with flora keep 30% -> 24% paying prims, shadow-on cluster radius Lite 10 -> 14 m, _lite_clamp unjoined cap 48 -> 46. Rejected by A/B: landmark cell 16 -> 24 m (draws flat, prims +12k), flora patch depth 25 -> 50 (no draw gain). Paired Lite --shot basis f163c1ee (exact #716 numbers reproduced): orchard 264/62137 -> 254/59582, roots 249/71118 -> 242/68141, fogwood 237/44496 -> 229/43416, village 227/160049 unchanged; ceilings tightened to actuals. Backdrop intact in A/B shots, desktop inert.",
+      "lowest_dimension": "Lite draws vs 200 budget; capital_expansion smoke known-red (stale expectations, QA queue)",
+      "metrics": "Lite orchard 254/59582 roots 242/68141 fogwood 229/43416 village 227/160049"
+    }
   ],
   "main_at_seed": "cba07ca",
   "manual": {
@@ -1513,19 +1521,19 @@
     "dashboard_systems_pct_min": 60,
     "dialogue_pct_min": 82,
     "fogwood_draw_calls_max": 284,
-    "fogwood_lite_draw_calls_max": 233,
-    "fogwood_lite_prims_max": 44496,
+    "fogwood_lite_draw_calls_max": 229,
+    "fogwood_lite_prims_max": 43416,
     "fogwood_prims_max": 99600,
     "interior_coverage_pct_min": 100,
     "orchard_draw_calls_max": 352,
     "orchard_lite_draw_calls_max": 254,
-    "orchard_lite_prims_max": 62137,
+    "orchard_lite_prims_max": 59582,
     "orchard_prims_max": 225751,
     "placement_coverage_pct_min": 100,
     "png_count_max": 2652,
     "roots_draw_calls_max": 311,
     "roots_lite_draw_calls_max": 242,
-    "roots_lite_prims_max": 71118,
+    "roots_lite_prims_max": 68141,
     "roots_prims_max": 236737,
     "scenes_pct_min": 79,
     "village_draw_calls_max": 287,

@@ -4881,3 +4881,39 @@ dock smoke 79/0, selftest 701 PASS / 0 failures / 0 SCRIPT ERROR.
 Multi ~82% merged-not-live (no deploy; Render Dec 18 build,
 schemas 012-015 + two-browser still owed). Next: two-browser
 post-deploy; mail_send target exactness audit.
+
+## QA claim 2026-12-21 (ember/qa-lite-draw-diet-20261221)
+Lite draw ceilings breached at HEAD (queued by #716,
+never raise): orchard Lite 264 vs 254, roots 249 vs
+242, fogwood 237 vs 233. Profile Lite spots at HEAD
+f163c1ee (census + paired --shot --lite), cut draws
+at source in Lite path only, tighten ceilings to
+actuals. Files: scenery/static_batch/world_stream/
+main _lite_clamp as profile dictates, tools/draw_*
+smokes, ledger, coordination. Assets b14 / story /
+placement / MP untouched. 2.5D unchanged.
+QA result: Lite DRAW ceilings CLEARED, never raised.
+Lite-only package: label/sprite Lite cap 32+4 -> 28+4
+(effective 32 m covers max zoom-out corner, #715),
+absorb re-enabled on Lite, flora/drift Lite patches
+24x25 -> 48x25 with flora keep 30% -> 24% paying
+prims, shadow-on cluster radius Lite 10 -> 14 m,
+_lite_clamp unjoined cap 48 -> 46. Rejected by A/B:
+landmark cell 16 -> 24 m (draws flat, prims +12k),
+flora patch depth 25 -> 50 (no draw gain). Paired
+Lite --shot basis f163c1ee (exact #716 numbers
+reproduced; --resolution + BELLROOT_QA_SAVE_ROOT are
+load-bearing for determinism): orchard 264/62137 ->
+254/59582, roots 249/71118 -> 242/68141, fogwood
+237/44496 -> 229/43416, village 227/160049 flat;
+ceilings tightened to actuals, smoke floor 688 ->
+689 (=actual). Backdrop intact in A/B shots, desktop
+inert, 2.5D unchanged. Smokes draw_call_cull 495/0,
+label3d 28/0 + 29/0 lite, sprite 30/0 + 31/0 lite,
+qa_lite 24/0 + 26/0 lite, ratchet holds. Perf/QA 80
+held (known-red cleared, no denominator delta
+claimed). Next QA: capital_expansion smoke repair
+(audit: all 8 failures stale expectations — resident
+read-only x6 first-talk testimony flag since #374;
+geometry archive/embassy x2 joined away since #615,
+stamp piece_count meta), then Lite draws vs 200.
