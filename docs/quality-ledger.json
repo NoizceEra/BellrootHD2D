@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 38591,
-    "kit_avg_tris_max": 762,
-    "kit_glb_count_min": 1193,
-    "smoke_file_count_min": 693,
-    "total_glb_count_min": 1803
+    "kit_avg_bytes_max": 38444,
+    "kit_avg_tris_max": 759,
+    "kit_glb_count_min": 1205,
+    "smoke_file_count_min": 694,
+    "total_glb_count_min": 1815
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1517,6 +1517,13 @@
       "lowest_dimension": "Lite draws vs 200 budget (QA lane); 8-tier remainder lebellia_hearth/lodge_marsh/hinterland six/willowmere six",
       "metrics": "kit GLBs 1181->1193, total 1791->1803, smoke files 690->692 (incl. #719), kit avg maxima 38748->38591B / 765->762 tris",
       "wave": "ember/foundry-interiors-b15-20261222"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "Assets hearth/marsh interiors b16: 12 keeper-trade props built+placed, 6 each in lebellia_hearth (lantern ladder stand, soup tureen warmer, boot warming rail, cider barrel cradle, mending basket stand, room key board cabinet blank tags) and lodge_marsh (plank float gauge blank marks, stew spice bench, footbridge brace rack with bark bundles, rain barrel dipper, cattail candle stand, tide chart easel blank); avg 23.8KB/472 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 582/0, selftest 701/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "Lite draws vs 200 budget (QA lane); 8-tier remainder hinterland six/willowmere six (willowmere Hermes lane)",
+      "metrics": "kit GLBs 1193->1205, total 1803->1815, smoke files 692->694 (incl. #721), kit avg maxima 38591->38444B / 762->759 tris",
+      "wave": "ember/foundry-interiors-b16-20261222"
     }
   ],
   "main_at_seed": "cba07ca",

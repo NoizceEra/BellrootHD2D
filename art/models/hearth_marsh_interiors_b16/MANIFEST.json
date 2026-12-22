@@ -1,0 +1,259 @@
+{
+  "kit": "hearth_marsh_interiors_b16",
+  "generator": "tools/build_hearth_marsh_interiors_b16.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "hearth_lantern_ladder_stand",
+      "tris": 380,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.86,
+        2.031,
+        1.024
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 19476,
+      "description": "Lantern ladder stand (lebellia_hearth)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "hearth_soup_tureen_warmer",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.8,
+        1.47,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 20688,
+      "description": "Soup tureen warmer bench (lebellia_hearth)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "hearth_boot_warming_rail",
+      "tris": 592,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.633,
+        1.016
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 30232,
+      "description": "Boot warming rail (lebellia_hearth)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "hearth_cider_barrel_cradle",
+      "tris": 524,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.426,
+        1.289,
+        0.971
+      ],
+      "aabb_min_godot": [
+        -0.638,
+        -0.022,
+        -0.47
+      ],
+      "bytes": 25464,
+      "description": "Cider barrel cradle (lebellia_hearth)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "hearth_mending_basket_stand",
+      "tris": 390,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.882,
+        1.005
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.333
+      ],
+      "bytes": 20900,
+      "description": "Mending basket stand (lebellia_hearth)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "hearth_key_board_cabinet",
+      "tris": 728,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        1.016
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 35648,
+      "description": "Room key board cabinet, blank tags (lebellia_hearth)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "marsh_plank_float_gauge",
+      "tris": 356,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.86,
+        2.031,
+        1.024
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 19168,
+      "description": "Plank float gauge board, blank marks (lodge_marsh)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "marsh_stew_spice_bench",
+      "tris": 460,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.82,
+        1.658,
+        1.247
+      ],
+      "aabb_min_godot": [
+        -0.9,
+        0.0,
+        -0.5
+      ],
+      "bytes": 22596,
+      "description": "Stew spice bench (lodge_marsh)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "marsh_footbridge_brace_rack",
+      "tris": 506,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.041
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.338
+      ],
+      "bytes": 25280,
+      "description": "Footbridge brace rack with bark bundles (lodge_marsh)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "marsh_rain_barrel_dipper",
+      "tris": 440,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.474,
+        1.296,
+        1.1
+      ],
+      "aabb_min_godot": [
+        -0.774,
+        -0.001,
+        -0.409
+      ],
+      "bytes": 21756,
+      "description": "Rain barrel with dipper (lodge_marsh)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "marsh_cattail_candle_stand",
+      "tris": 536,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 27540,
+      "description": "Cattail candle stand (lodge_marsh)",
+      "kit": "hearth_marsh_interiors_b16"
+    },
+    {
+      "id": "marsh_tide_chart_easel",
+      "tris": 344,
+      "meshes": 1,
+      "materials": [
+        "HearthMarshB16Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.584,
+        0.996
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.016,
+        -0.325
+      ],
+      "bytes": 17152,
+      "description": "Tide chart easel, blank (lodge_marsh)",
+      "kit": "hearth_marsh_interiors_b16"
+    }
+  ]
+}

@@ -1137,6 +1137,7 @@ static func _room(world: Node, id: String) -> void:
 	preload("res://scripts/netmender_reedwatch_b13_interior_props.gd").build(world,id,c)
 	preload("res://scripts/smithy_throne_b14_interior_props.gd").build(world,id,c)
 	preload("res://scripts/silverwind_kitefen_b15_interior_props.gd").build(world,id,c)
+	preload("res://scripts/hearth_marsh_b16_interior_props.gd").build(world,id,c)
 	preload("res://scripts/chimecross_b3_interior_props.gd").build(world,id,c)
 	preload("res://scripts/lodge_b2_interior_props.gd").build(world,id,c)
 	preload("res://scripts/lodge_b3_interior_props.gd").build(world,id,c)
