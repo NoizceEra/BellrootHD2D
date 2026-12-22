@@ -4164,3 +4164,18 @@ entry/camera clear, Inside 83/83. Smoke thin_room 6386/0,
 selftest 662/0/0 SCRIPT ERROR (known-red verified green
 after rebase onto #684). Next placement: perf slice or
 PLAN2 next grouping per queue.
+
+## Placement claim 2026-12-21 (ember/placement-thin-rooms-b21-20261221)
+Thin-room batch 21, interiors alternate (queued by b20 #686):
+PLAN2 second pass on Lebellia civic six (lebellia_court/
+exchangehall/foundry/conservatory/embassyhall/freighthall)
++2 second-instance area props each (12, no new bytes) via
+PLAN2 in thin_room_interior_props.gd (PLAN2 41->47 rooms).
+PLAN pairs hold north flanks, civic b2 SW/east, b3 south
+entry flanks, so PLAN2 takes free side-wall segments;
+spots/entry/camera clear, props join into the room surface
+(#654) so no net draw rise. Files:
+scripts/thin_room_interior_props.gd,
+tools/thin_room_interior_placement_smoke.gd, rooms shot,
+coordination. Assets b14 smithy/throne, story/QA/MP
+untouched. 2.5D unchanged.
