@@ -39,6 +39,30 @@ func _run() -> void:
 	ui.show_player_menu("Fern", Vector2(100, 100))
 	ui._on_player_action("whisper")
 	_check(ui.entry.text == "/w Fern ", "whisper prefills bottom-left chat")
+	# Player-menu report: Report... swaps in a reason picker without
+	# emitting; Back returns; a reason pick emits report:<reason> once.
+	var menu_labels := func() -> Array:
+		var labels: Array = []
+		for child in ui.player_menu_box.get_children():
+			if child is Button:
+				labels.append(child.text)
+		return labels
+	actions.clear()
+	ui.show_player_menu("Fern", Vector2(100, 100))
+	_check("Report..." in menu_labels.call(), "player menu has Report entry")
+	ui._on_player_action("report")
+	_check(ui.player_menu.visible and actions.is_empty(), "Report opens picker, sends nothing yet")
+	_check(ui.player_menu_title.text == "Report Fern", "picker title names the player")
+	for label in ["Report: Spam", "Report: Harassment", "Report: Abuse", "Report: Other", "Back"]:
+		_check(label in menu_labels.call(), "picker has " + label)
+	ui._on_player_action("back")
+	_check(ui.player_menu.visible and "Invite to Party" in menu_labels.call(), "Back returns to main menu")
+	ui._on_player_action("report")
+	ui._on_player_action("report:harassment")
+	_check(actions == [["report:harassment", "Fern"]], "reason pick emits report:harassment")
+	_check(not ui.player_menu.visible, "menu closes after reason pick")
+	ui.show_player_menu("Moss", Vector2(100, 100))
+	_check(ui.player_menu_mode == "main" and "Report..." in menu_labels.call(), "reopening menu resets to main actions")
 	var answers: Array = []
 	ui.invite_responded.connect(func(ok: bool): answers.append(ok))
 	ui.show_party_invite("Moss")
@@ -50,6 +74,8 @@ func _run() -> void:
 	_check(presence.contains("chat_ui.player_action.connect(_on_player_action)"), "player menu actions connected")
 	_check(presence.contains("chat_ui.invite_responded.connect(_on_invite_responded)"), "invite popup answers connected")
 	_check(presence.contains("chat_ui.show_party_invite("), "invite arrival shows popup, not chat text")
+	_check(presence.contains('action.begins_with("report:")'), "player-menu report handled in presence")
+	_check(presence.contains("_send(_report_packet(player_name, report_reason, target_id))"), "menu report sends /report packet by picked id + handle")
 	_check(not presence.contains("Type /accept or /decline"), "no type-to-accept instruction left")
 	# Wave 28 queue #2: HUD log merges into the dock, Enter opens chat,
 	# touch starts collapsed, unread shows on the toggle.
