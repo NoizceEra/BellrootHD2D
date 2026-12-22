@@ -141,6 +141,7 @@ var pause_menu: Control
 var rename_row: VBoxContainer
 var rename_entry: LineEdit
 var rename_hint: Label
+var unstuck_hint: Label
 var vignette: ColorRect
 var continue_button: Button
 var hurt := 0.0
@@ -865,7 +866,7 @@ func _build_overlays() -> void:
 	var help_row := HBoxContainer.new()
 	help_row.add_theme_constant_override("separation", 28)
 	help_panel.add_child(help_row)
-	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who, /emotes, /away note, /back — type /help in chat for every command\nParty    /leave, /readycheck, /ready, /ping help\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest\nH    controls (this panel)\nEsc    close / pause (rename your frog and save live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who, /emotes, /away note, /back — type /help in chat for every command\nParty    /leave, /readycheck, /ready, /ping help\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
 	help_pad.visible = false
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
@@ -1220,6 +1221,16 @@ func _build_pause() -> void:
 		var committed: bool = game.save_game(true)
 		set_paused(false)
 		toast("Game saved" if committed else "Save failed. Previous checkpoint retained."))
+	_button(pv, "I'm stuck — safe ground", func():
+		var reason: String = game.unstuck()
+		if reason == "":
+			unstuck_hint.text = ""
+			set_paused(false)
+			toast("Back on safe ground.")
+		else:
+			unstuck_hint.text = reason)
+	unstuck_hint = _label(pv, "", 14, Color("ffb3a0"))
+	unstuck_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_button(pv, "Rename your frog", func(): _toggle_rename())
 	rename_row = VBoxContainer.new()
 	rename_row.add_theme_constant_override("separation", 6)

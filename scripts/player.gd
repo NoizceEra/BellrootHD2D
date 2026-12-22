@@ -11,6 +11,10 @@ const SPEED := 4.0
 
 var forced_input := Vector2.ZERO
 var touch_input := Vector2.ZERO
+## Wave 70 auto-run: latched walk direction (X / NumLock / left-stick
+## click), session-only. Manual input, menus, death, dodge and interact
+## cancel it; chat typing does not, so you can talk while travelling.
+var auto_run := Vector2.ZERO
 var mana := 100.0
 var max_mana := 100.0
 var cooldowns := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
@@ -284,6 +288,7 @@ func dodge() -> void:
 	if is_instance_valid(game.shared_presence) and game.shared_presence.qa_expedition:return
 	if dodge_cd > 0.0 or not can_act():
 		return
+	auto_run = Vector2.ZERO
 	dodge_cd = 0.7 if talent("fleet") > 0 else 1.4
 	dodge_time = 0.25
 	var v := Vector3(velocity.x, 0, velocity.z)
@@ -291,6 +296,29 @@ func dodge() -> void:
 	game.sfx.play("dash")
 	game.combat.motion_cue(self,{"kind":"dash","visual_origin":class_id},global_position,"cast",.85,dodge_dir)
 	begin_combat_pose("dash",.25)
+
+## The direction the player's hands are asking for right now: keys, then
+## gamepad stick, then touch stick. Zero when hands are off.
+func manual_input() -> Vector2:
+	var x := float(_held(KEY_D, KEY_RIGHT)) - float(_held(KEY_A, KEY_LEFT))
+	var y := float(_held(KEY_S, KEY_DOWN)) - float(_held(KEY_W, KEY_UP))
+	var dir := Vector2(x, y)
+	if dir == Vector2.ZERO:
+		var stick := Gamepad.move()
+		dir = stick if stick != Vector2.ZERO else touch_input
+	return dir
+
+## Wave 70: latch the current hand direction (or facing, standing still)
+## and keep walking it hands-free. Pressing again stops.
+func toggle_auto_run() -> void:
+	if auto_run != Vector2.ZERO:
+		auto_run = Vector2.ZERO
+		return
+	var dir := manual_input()
+	if dir == Vector2.ZERO:
+		var f := facing_vector()
+		dir = Vector2(f.x, f.z)
+	auto_run = dir.normalized()
 
 func _physics_process(delta: float) -> void:
 	game.world.region_stream.update(global_position)
@@ -304,21 +332,26 @@ func _physics_process(delta: float) -> void:
 	second_wind_cd = maxf(0.0, second_wind_cd - delta)
 	tick_statuses(delta)
 	if not alive:
+		auto_run = Vector2.ZERO
 		return
 	mana = minf(max_mana, mana + 7.0 * (1.0 + 0.2 * talent("focus")) * delta)
 	if since_hurt > 5.0:
 		hp = minf(max_hp, hp + max_hp * 0.05 * delta)
 	var input := forced_input
-	var stick := Vector2.ZERO
-	if input == Vector2.ZERO and not game.input_locked() and not game.chat_typing():
-		var x := float(_held(KEY_D, KEY_RIGHT)) - float(_held(KEY_A, KEY_LEFT))
-		var y := float(_held(KEY_S, KEY_DOWN)) - float(_held(KEY_W, KEY_UP))
-		input = Vector2(x, y)
+	if input == Vector2.ZERO:
+		if game.input_locked():
+			# A menu/dialog opening stops the latch for good; it must not
+			# silently resume when the panel closes. (Pause/skill panels
+			# halt physics, so game._process clears it there too.)
+			auto_run = Vector2.ZERO
+		elif not game.chat_typing():
+			input = manual_input()
+			if input != Vector2.ZERO:
+				auto_run = Vector2.ZERO
 		if input == Vector2.ZERO:
-			stick = Gamepad.move()
-			input = stick if stick != Vector2.ZERO else touch_input
+			input = auto_run
 	input = input.limit_length(1.0)
-	var run := 1.55 if Input.is_physical_key_pressed(KEY_SHIFT) or touch_input.length() > 0.98 or stick.length() > 0.98 else 1.0
+	var run := 1.55 if (Input.is_physical_key_pressed(KEY_SHIFT) and not game.chat_typing()) or touch_input.length() > 0.98 or Gamepad.move().length() > 0.98 else 1.0
 	velocity = Vector3(input.x, 0, input.y) * SPEED * run * speed_mult() * (1.2 if talent("fleet") > 0 else 1.0) * game.chorling_speed() * (1.0 + bonus("speed"))
 	if not can_act():
 		velocity = Vector3.ZERO

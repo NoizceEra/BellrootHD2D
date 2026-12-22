@@ -121,6 +121,12 @@ var town: Node
 var guardians := {}
 var item_nodes := {}
 var waystones: Array = ["Chimecross"]
+## Session-only unstuck anchor (Wave 69): the last ground the frog
+## demonstrably walked to while safe. Never saved, never a travel verb:
+## the hop back is short, gated, and cannot stand in for a ferry.
+var last_safe_ground := HOME
+var _safe_sample := 0.0
+var _unstuck_at_msec := -100000
 var death_timer := 0.0
 var trauma := 0.0
 var gamepad: Node
@@ -2054,6 +2060,7 @@ func new_game(id: String, chosen_name: String = "") -> void:
 	player.charged = false
 	player.alive = true
 	player.global_position = HOME
+	last_safe_ground = HOME
 	for e in enemies:
 		e.reset()
 	for c in chorlings.values():
@@ -3173,12 +3180,56 @@ func _reslot() -> void:
 			a.slot = n
 			n += 1
 
+## Why unstuck cannot help right now, in plain words; "" when it can.
+func unstuck_blocker() -> String:
+	if not started or not is_instance_valid(player) or not player.alive:
+		return "Start your journey first."
+	if world.region_stream.capital_transition:
+		return "Wait for the crossing to finish."
+	if is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active() or shared_presence.qa_expedition):
+		return "In the shared world, ask a friend to nudge you free — unstuck is solo-only for now."
+	if online != null and (online.connected or online.connecting or online.reconnecting):
+		return "In the shared world, ask a friend to nudge you free — unstuck is solo-only for now."
+	if dungeon.inside():
+		return "Dungeons have their own way out — look for the stair."
+	if Interiors.at(player.global_position) != "":
+		return "Step outside first, then unstuck can help."
+	if in_combat():
+		return "Cannot unstuck while in combat."
+	if Time.get_ticks_msec() - _unstuck_at_msec < 10000:
+		return "Give it a moment before unstucking again."
+	if player.global_position.distance_to(last_safe_ground) > 40.0:
+		return "Safe ground is too far behind you now."
+	if player.global_position.distance_to(last_safe_ground) < 0.5:
+		return "You are already on safe ground."
+	return ""
+
+## Wave 69: a frog wedged on scenery had no way out but quit/reload,
+## and the save could restore the wedge. Hop back to the last ground
+## the frog walked to while safe — short, solo, out of combat, never
+## a ferry substitute (40 m cap, no heal, Chimes untouched).
+func unstuck() -> String:
+	var blocker := unstuck_blocker()
+	if blocker != "":
+		return blocker
+	var previous: Vector3 = player.global_position
+	dungeon._move(last_safe_ground)
+	if not save_game():
+		dungeon._move(previous)
+		return "Could not save; you are back where you were."
+	_unstuck_at_msec = Time.get_ticks_msec()
+	say("Back on safe ground.")
+	sfx.play("quest")
+	return ""
+
 func respawn_player() -> void:
+	player.auto_run = Vector2.ZERO
 	dungeon.leave(false)
 	player.alive = true
 	player.hp = player.max_hp
 	player.mana = player.max_mana
 	player.global_position = HOME
+	last_safe_ground = HOME
 	target = null
 	for e in enemies:
 		if e.alive:
@@ -3462,6 +3513,7 @@ func load_game() -> bool:
 	world.region_stream.update(saved_position)
 	world.room_stream.update(saved_position)
 	player.global_position = saved_position
+	last_safe_ground = saved_position
 	var joined := 0
 	for a in allies:
 		a.recruited = a.class_id in d.party and joined < Data.PARTY_SIZE
@@ -3552,6 +3604,10 @@ func _process(delta: float) -> void:
 		navigator.tick(world,navigator_zone() if navigator_enabled() else "",player.global_position,navigator_enabled(),delta,hud.access_motion)
 		if navigator.mode!="archive":unaa_sync()
 	if get_tree().paused:
+		# Physics is halted, so the auto-run latch cannot clear itself
+		# here; a pause/skill panel must not leave it running on resume.
+		if is_instance_valid(player):
+			player.auto_run = Vector2.ZERO
 		hud.refresh(delta)
 		return
 	if started and is_instance_valid(player) and underroot_region_allowed("underroot_refuge") and preload("res://scripts/underroot/routes.gd").at(player.global_position)=="underroot_refuge":
@@ -3593,6 +3649,14 @@ func _process(delta: float) -> void:
 	player.sprite.rotation.z = 0.0 if player.alive else PI / 2.0
 	sfx.set_festival(preload("res://scripts/regional_festivals.gd").music_key(self) if started else "")
 	if started and player.alive:
+		# Wave 69 unstuck anchor: record only ground the frog actually
+		# displaced to while safe, so a standstill wedge never overwrites
+		# safe ground with itself.
+		_safe_sample -= delta
+		if _safe_sample <= 0.0:
+			_safe_sample = 1.0
+			if not dungeon.inside() and Interiors.at(player.global_position) == "" and not in_combat() and not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())) and player.global_position.distance_to(last_safe_ground) >= 1.5:
+				last_safe_ground = player.global_position
 		var current_zone: String = zone_at(player.global_position)
 		if current_zone != last_discovery_zone:
 			last_discovery_zone = current_zone
@@ -3676,6 +3740,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_map()
 		elif k == KEY_H:
 			hud.toggle_help()
+		elif (k == KEY_X or k == KEY_NUMLOCK) and not input_locked() and not chat_typing():
+			player.toggle_auto_run()
 		elif started and (k == KEY_EQUAL or k == KEY_KP_ADD):
 			zoom_camera(1)
 		elif started and (k == KEY_MINUS or k == KEY_KP_SUBTRACT):
@@ -3689,6 +3755,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif k == KEY_G:
 			town.quick(2)
 		elif k == KEY_E:
+			player.auto_run = Vector2.ZERO
 			interact()
 		elif k == KEY_Q:
 			swap_chorling()
