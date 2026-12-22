@@ -4528,3 +4528,32 @@ Smoke thin_room 8657/0, selftest 666 PASS/0 failures/
 0 SCRIPT ERROR. Next placement: perf slice alternate
 (streamed-region kit-landmark join / Underroot prim join,
 audit-ranked) or PLAN3/population audit.
+## Story claim 2026-12-21 (ember/story-wave71-opensky49-core24-20261221)
+Wave 71: open-sky forty-ninth asks (+1 plains / +4
+windgrass offsets, 432->441, none repeats forty-eighth
+door, targets once) + core/keepers twenty-fourth asks
+(Items quests 294->302, chain-gated on each giver's
+twenty-third from wave 69), journal/chain 1435->1444.
+Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/journal_waymarks.gd,
+scripts/tests.gd if analogous, chain/journal/prior-wave
+smokes, new wave71 smoke, quality ledger floor.
+Assets/QA/MP/placement untouched; no other story claim
+open. 2.5D unchanged, canon only, no mystery answered.
+Story wave 71 result: open-sky forty-ninth 432->441
+(+1 plains / +4 windgrass, none repeats forty-eighth
+door, targets once) + core/keepers twenty-fourth
+(Items quests 294->302, chain-gated on each giver's
+twenty-third from wave 69), journal/chain 1435->1444.
+Coin ceilings consciously raised in-PR: errand issuance
++5,229 (open-sky 577-585) -> 407,576 incl. start;
+Items.QUESTS +3,280 -> 78,660. Smoke floor ratcheted
+to 686 (actual). Smokes wave71 1166/0, chain 65464/0
+errands=1444 residents=97, journal 15946/0, regressions
+wave27/30/33-70 all 0, selftest 668 PASS failures 0,
+0 SCRIPT ERROR.
+Next story slice: wave 72 open-sky fiftieth
+(+2 plains / +1 windgrass, 441->450) + hinterland
+twenty-fifth (216->225, chain-gated on each giver's
+twenty-fourth from wave 70), journal/chain
+1444->1462.
