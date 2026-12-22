@@ -109,6 +109,39 @@ credits in any variant.
   save missing `underroot_act` is rejected.
 - Any failure becomes a smoke check before the run is retried.
 
+## Execution record — 2026-12-21 (Wave 49)
+
+First real execution of the matrix above, via the manual-only
+`.github/workflows/proof-run.yml` on a clean runner (pinned Godot
+4.7.2, headless import, disposable save root per case). Run
+50933414761 on main `a086e997`; logs in the run's
+`bellroot-proof-run-*` artifact (21-day retention).
+
+| case | result |
+|---|---|
+| earned chain, Preserve | 100 checks, **1 failure** |
+| earned chain, Share | 100 checks, **1 failure** |
+| epilogue, Preserve / Share | 59 checks, 0 failures each |
+| epilogue, Preserve / Share, mobile | 59 checks, 0 failures each |
+| journal waymarks | 15,055 checks, 0 failures |
+| ch345 chain integrity | 61,819 checks, 0 failures (1,363 errands, 97 residents) |
+
+The one earned-chain failure is the same in both branches:
+`capital handoff` (`earned_chapter_chain_smoke.gd:145`) —
+`quest_info()[2]` is not the capital gate `L.GATE` right after the
+lantern-keeper crossing completes. Every later check still passes
+(capital entered, three testimonies, charter accepted, save/load
+reload), so the campaign path works; the guidance target handed to
+the player at that moment is wrong or stale. This is a known-red on
+main until fixed — do not delete the check to make it pass.
+
+Plain reading: the epilogue tail is proven in all four variants and
+the journal/coin ceilings execute green, but the proof run has
+**not** passed — the seam above is still open and the earned chain
+carries this one failure. Next slices, in order: fix the capital
+handoff guidance target, then extend the earned chain past the
+charter to close the seam.
+
 ## Known stale neighbour (not touched here)
 
 `docs/NARRATIVE_GDD.md` still frames the four ages and Great Tree name as
