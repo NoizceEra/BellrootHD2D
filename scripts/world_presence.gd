@@ -1441,7 +1441,11 @@ func _player_menu_state(peer_id_: String, peer_name: String) -> Dictionary:
 	# (roster rows for elsewhere/away members get no row — a duel
 	# there could only fail on range).
 	var duel_row := duel_enabled and peer_id_ != "" and peer_id_ != peer_id and peers.has(peer_id_)
-	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != "", "party_leader": party_leader, "duel": duel_row}
+	# Wave 89: Mark... row only for the leader on a party_markers_v1
+	# server looking at an online member (the server refuses away
+	# targets, so an away roster row gets no dead button).
+	var mark_row := party_leader and markers_enabled and party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == peer_id_ and _flag(m.get("online"), true))
+	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != "", "party_leader": party_leader, "duel": duel_row, "party_mark": mark_row, "marker": str(party_markers.get(peer_id_, ""))}
 
 ## Wave 85: roster Leave Party button; same packet as /leave.
 func leave_party() -> void:
@@ -1496,6 +1500,23 @@ func _on_player_action(action: String, player_name: String) -> void:
 		var report_reason := action.trim_prefix("report:")
 		if report_reason in ["spam", "harassment", "abuse", "other"]:
 			_send(_report_packet(player_name, report_reason, target_id))
+		return
+	if action.begins_with("mark:"):
+		# Wave 89: marker picker pick mirrors /mark Name bell, but
+		# addressed by the exact picked id so duplicate names cannot
+		# redirect the tag (the slash path refuses ambiguous names);
+		# server re-checks leadership/online/cooldown.
+		var mark_choice := action.trim_prefix("mark:")
+		if not markers_enabled:
+			chat_ui.show_notice("Party markers need a newer shared-world server — try again after it updates")
+		elif mark_choice != "clear" and mark_choice not in PARTY_MARKER_IDS:
+			chat_ui.show_notice("Markers are bell, leaf, star, moon, acorn, or feather — or clear")
+		elif target_id.is_empty() or target_id == peer_id or not party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == target_id):
+			chat_ui.show_notice("Party member not found")
+		elif mark_choice == "clear":
+			_send({"type":"party_marker","action":"clear","target_id":target_id})
+		else:
+			_send({"type":"party_marker","action":"set","target_id":target_id,"marker":mark_choice})
 		return
 	match action:
 		"follow":

@@ -76,7 +76,7 @@ var player_menu: PanelContainer
 var player_menu_name := ""
 var player_menu_box: VBoxContainer
 var player_menu_title: Label
-var player_menu_mode := "main" # main | report | safety | block_confirm (pickers)
+var player_menu_mode := "main" # main | report | safety | block_confirm | mark (pickers)
 var player_menu_state := {} # {muted, blocked, social} from the world layer, labels only
 var invite_popup: PanelContainer
 var invite_label: Label
@@ -305,7 +305,7 @@ func _fill_player_menu(mode: String) -> void:
 		if child != player_menu_title:
 			player_menu_box.remove_child(child)
 			child.queue_free()
-	player_menu_title.text = ("Report %s" % player_menu_name) if mode == "report" else (("Mute / Block %s" % player_menu_name) if mode in ["safety", "block_confirm"] else player_menu_name)
+	player_menu_title.text = ("Report %s" % player_menu_name) if mode == "report" else (("Mark %s" % player_menu_name) if mode == "mark" else (("Mute / Block %s" % player_menu_name) if mode in ["safety", "block_confirm"] else player_menu_name))
 	for entry in _player_menu_entries(mode):
 		var b := Button.new()
 		b.text = entry[0]
@@ -321,6 +321,16 @@ func _fill_player_menu(mode: String) -> void:
 func _player_menu_entries(mode: String) -> Array:
 	if mode == "report":
 		return PLAYER_MENU_REPORT
+	# Wave 89: marker picker rows; same marker vocabulary as /mark
+	# and the server. The current tag is labelled so re-picking it
+	# (which moves nothing) is an informed tap, not a guess.
+	if mode == "mark":
+		var mark_rows: Array = []
+		for marker_id in ["bell", "leaf", "star", "moon", "acorn", "feather"]:
+			mark_rows.append(["Mark %s%s" % [marker_id, " (current)" if str(player_menu_state.get("marker", "")) == marker_id else ""], "mark:" + marker_id])
+		mark_rows.append(["Clear Mark", "mark:clear"])
+		mark_rows.append(["Back", "back"])
+		return mark_rows
 	if mode == "block_confirm":
 		return [["Confirm Block", "block"], ["Back", "safety"]]
 	if mode == "safety":
@@ -348,6 +358,13 @@ func _player_menu_entries(mode: String) -> Array:
 	if player_menu_state.get("duel", false):
 		var duel_at := main_rows.find_custom(func(row: Array) -> bool: return row[1] == "safety")
 		main_rows.insert(duel_at, ["Duel (tap-spar)", "duel"])
+	# Wave 89: tagging a member was leader slash-only (/mark Name
+	# bell) even though loot/ready/duel got buttons. One row opens
+	# the marker picker in place; world layer gates it to the
+	# leader looking at an online party member.
+	if player_menu_state.get("party_mark", false):
+		var mark_at := main_rows.find_custom(func(row: Array) -> bool: return row[1] == "safety")
+		main_rows.insert(mark_at, ["Mark...", "mark"])
 	return main_rows
 
 func _build_invite_popup() -> void:
@@ -388,9 +405,9 @@ func show_player_menu(player_name: String, at: Vector2, state: Dictionary = {}) 
 	player_menu_state = state
 	_fill_player_menu("main")
 	var view := root.get_viewport_rect().size
-	# Main menu is up to 14 buttons + title (~637px with the leader
-	# and duel rows); clamp on screen.
-	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 637.0)))
+	# Main menu is up to 15 buttons + title (~681px with the leader,
+	# duel and mark rows); clamp on screen.
+	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 681.0)))
 	player_menu.visible = true
 
 func _on_player_action(action: String) -> void:
@@ -408,6 +425,9 @@ func _on_player_action(action: String) -> void:
 		return
 	if action == "block_confirm":
 		_fill_player_menu("block_confirm")
+		return
+	if action == "mark":
+		_fill_player_menu("mark")
 		return
 	if action == "back":
 		_fill_player_menu("main")
