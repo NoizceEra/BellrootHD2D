@@ -249,7 +249,7 @@ func _run()->void:
 	check("no rewards",g.flags.bag==before.bag and g.flags.gear==before.gear and g.flags.coins==before.coins and g.player.xp==xp)
 	g.hud.close_menus()
 	check("replay choice denied",not g.vault_advance("share"))
-	check("next act hook","The Roads That Remember" in g.quest_info()[1])
+	check("next act hook",("Great Plains" if g.plains_allowed() else "The Roads That Remember") in g.quest_info()[1]) # with the plains open, the road there is the next step
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="):
 			g.player.global_position=R.CENTERS[A.REGION]+Vector3(10,0,0)
