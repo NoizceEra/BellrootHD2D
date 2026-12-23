@@ -38,7 +38,7 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 **Side:** Reedlight for the Row (built; a town change), Lilychime's memory, Pell's bottle, Orra as companion, deep marsh and Three Reflections (gear), Sedgewater.
 
-**Enemies:** the town has none. Lilyglass Fen stays optional and keeps foes of level 12-15, above a fresh Chapter I player; it needs a warning sign or lower levels after hand play.
+**Enemies:** the town has none. Lilyglass Fen is optional and keeps foes of level 12-15. The full-run bot is already level 20 at the crossing, so they are below it; a person's arrival level is not measured and may be lower. Check in hand play before changing levels.
 
 ## II-B. Cloudgrove (owls)
 
