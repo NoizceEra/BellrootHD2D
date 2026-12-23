@@ -106,20 +106,37 @@ Effort is a rough estimate in focused work days. Prices are approximate; check c
 | Abuse protection | Sign-up and sign-in rate limits, name filtering, someone to read chat reports | 1-3 d | - |
 | Party system | Exists, with chat commands and a player menu (menu not tested here). Missing: surviving a server restart, shared story scenes if wanted (progress stays each player's own) | 3-5 d | - |
 
-## Next step if a hosted test is wanted (not done; needs the owner's yes)
+## Hosted test: approved, not yet set up (2026-12-23)
 
-On `bellroot-release-qa` (`https://bellroot-release-qa.onrender.com`):
+The owner approved putting this branch on `bellroot-release-qa`. Nothing was changed on Render:
 
-1. Point its branch from `qa/living-world-release-server-20261213` to `work/online-test-20261222`.
-2. Set `BELLROOT_PUBLIC_WORLD_ENABLED=true`, `BELLROOT_REQUIRE_ACCOUNT=1`,
-   `BELLROOT_ALLOWED_ORIGINS=<test page origin>`, `BELLROOT_OIDC_ISSUER`, `_AUDIENCE`, `_JWKS_URL`
-   (Supabase Auth), and `BELLROOT_DATABASE_URL`.
-3. Run `migrate_world.js` against a **test** database, never the `bellroot` Supabase project that
-   holds existing accounts. Creating a database is a new resource.
-4. Deploy once by hand (auto-deploy stays off).
-5. Host a test web page with the sign-in box. The local test server is not built for this, so it is
-   about 1-2 days of work plus somewhere to serve the files (a new free static site, or serving
-   them from the same service).
+- **The service's branch cannot be changed with the tools available.** It is still on
+  `qa/living-world-release-server-20261213` (commit `8c34d1f8`, 935 commits behind). Its shared
+  world is off (`/world` answers 503).
+- **A second free database is not possible.** Render allows one free Postgres per workspace, and
+  `bellroot-dev-world-db` is it. A guest-only test does not need a database.
+- Guest first: with `BELLROOT_REQUIRE_ACCOUNT` unset, two devices can meet and chat as guests with
+  no database and no sign-in service. Email accounts later need a sign-in service that is not the
+  production Supabase project.
 
-Its current environment variables were not read, so check them in the dashboard before step 2.
-The production site and `bellroot-coop-alpha` would not change.
+To do, in order:
+
+1. In the Render dashboard, set the service's branch to `work/online-test-20261222`.
+2. Set `BELLROOT_PUBLIC_WORLD_ENABLED=true` and `BELLROOT_ALLOWED_ORIGINS=<test page origin>`,
+   then deploy once (auto-deploy stays off).
+3. Publish a test page on a Render static site whose game is started with
+   `--world-url=wss://bellroot-release-qa.onrender.com/world`. `index.pck` is about 120 MB, over
+   GitHub's 100 MB file limit, so it must be split in the branch and rejoined by the build command,
+   or exported on Render. The branch must not create Vercel deployments.
+
+## Old database: `bellroot-dev-world-db` (checked 2026-12-23, not backed up)
+
+- Free Postgres 18, Oregon. Expires 2027-01-06; Render deletes it 14 days later. Free databases get
+  no Render backups.
+- No sign of use: its logs from 2026-12-16 show no connection by the application user, only
+  Render's own `postgres` checks. `bellroot-coop-alpha` uses Supabase, and `bellroot-release-qa`
+  logs no database. Other services' settings were not read. Its contents were not read.
+- Backup is blocked: the database's IP allowlist is empty, so nothing outside Render can connect.
+  To back it up: add this computer's address under the database's Networking settings, put the
+  external connection string in an environment variable (not in chat or git), and run a
+  PostgreSQL 18 `pg_dump` (WSL here has version 16, which cannot dump a version 18 server).
