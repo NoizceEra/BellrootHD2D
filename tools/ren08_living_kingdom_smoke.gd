@@ -117,7 +117,7 @@ func _run()->void:
 	move_and_use(game,Fen.GATE)
 	check(Fen.holds(game.player.global_position) and world.region_stream.current=="willowmere_fen","Fen skiff travel")
 	check(not world.region_stream.live.has("willowmere") and foes(game).size()==foe_total and game.enemies.size()==base_count+foe_total,"Streamed ecology residency")
-	check(game.zone_at(game.player.global_position)=="Willowmere" and game.shared_presence._map_id()=="","Local-only authority")
+	check(game.zone_at(game.player.global_position)=="Willowmere" and game.shared_presence._map_id()=="willowmere","Presence-only map, no Fen authority")
 	check("Willowmere" in Loot.habitats("rainwick",[]),"Unloaded bestiary habitat")
 	var group:Node3D=world.region_stream.live.willowmere_fen.root
 	var nodes:=group.get_child_count()

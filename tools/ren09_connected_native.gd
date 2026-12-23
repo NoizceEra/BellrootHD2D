@@ -47,7 +47,7 @@ func _run()->void:
 	game.dungeon._move(Fen.SHARED_DOCK)
 	var root_group:Node3D=world.region_stream.live.willowmere_fen.root
 	var local:Array=root_group.get_children().filter(func(e):return e.has_meta("fen_spawn"))
-	check(local.size()==5 and presence._map_id()=="","Solo Fen default")
+	check(local.size()==5 and presence._map_id()=="willowmere","Solo Fen default")
 	var coins:int=game.flags.coins
 	var xp:int=game.player.xp
 	game.interact()
