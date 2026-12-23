@@ -78,6 +78,9 @@
 const {randomUUID}=require("node:crypto");
 const {cleanText}=require("./safety_filter");
 const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
+// Walking to another map closes the connection too. Story chapters played away
+// from the shared maps take a while, so that seat is held much longer.
+const TRAVEL_GRACE_MS=3600000;
 const READY_TTL_MS=30000, READY_COOLDOWN_MS=10000;
 const MARKERS=["bell","leaf","star","moon","acorn","feather"], MARKER_COOLDOWN_MS=1000;
 const PING_KINDS=["here","help","look","ready","wait","go"], PING_COOLDOWN_MS=3000, PING_DEDUPE_MS=5000;
@@ -504,7 +507,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   if(ws)send(ws,{type:"party_left"});
   removeMember(party,p.id);
  }
- function onDisconnect(ws,p,{grace=true}={}){
+ function onDisconnect(ws,p,{grace=true,graceMs=PARTY_GRACE_MS}={}){
   purgeInvitesFor(p.id);
   const party=p.partyId?parties.get(p.partyId):null;
   // A seat is only worth holding when someone remains to return to; a solo
@@ -512,7 +515,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   if(!grace||!party||party.members.size<2||!party.members.has(p.id)){leave(ws,p);return}
   party.markers?.delete(p.id);
   if(party.loot?.rule==="round_robin"&&party.loot.turnId===p.id)advanceTurn(party,p.id);
-  party.offline.set(p.id,{name:p.name,characterId:p.characterId||null,expiresAt:clock()+PARTY_GRACE_MS});
+  party.offline.set(p.id,{name:p.name,characterId:p.characterId||null,expiresAt:clock()+graceMs});
   p.partyId=null;
   broadcastParty(party);
   if(party.readyCheck){party.readyCheck.required.delete(p.id);
@@ -528,6 +531,13 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
    if(seat)return {partyId:party.id,characterId:seat.characterId,expiresAt:seat.expiresAt};
   }
   return null;
+ }
+ // Ids sharing a party with this returner, so placement can put friends together.
+ function seatMates(id){
+  if(!id)return [];
+  tick();
+  for(const party of parties.values())if(party.offline.has(id))return [...party.members].filter(m=>m!==id&&!party.offline.has(m));
+  return [];
  }
  // Reclaim a held seat on (re)join with the same identity. Returns the seat
  // record (characterId the seat was held for) or null. Consumed exactly
@@ -562,6 +572,6 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
  }
  function memberPeers(peer){const party=peer?.partyId?parties.get(peer.partyId):null;
   return party&&party.members.has(peer.id)?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
- return {handle,onDisconnect,leave,restore,heldSeatFor,tick,partyCount:()=>parties.size,memberPeers};
+ return {handle,onDisconnect,leave,restore,heldSeatFor,seatMates,tick,partyCount:()=>parties.size,memberPeers};
 }
-module.exports={createWorldParties,MAX_MEMBERS,DECLINE_COOLDOWN_MS,PARTY_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS,LOOT_RULES,LOOT_COOLDOWN_MS,ROLL_COOLDOWN_MS,PING_KINDS,PING_COOLDOWN_MS,PING_DEDUPE_MS,BANNER_MAX,BANNER_COOLDOWN_MS};
+module.exports={createWorldParties,MAX_MEMBERS,DECLINE_COOLDOWN_MS,PARTY_GRACE_MS,TRAVEL_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS,LOOT_RULES,LOOT_COOLDOWN_MS,ROLL_COOLDOWN_MS,PING_KINDS,PING_COOLDOWN_MS,PING_DEDUPE_MS,BANNER_MAX,BANNER_COOLDOWN_MS};
