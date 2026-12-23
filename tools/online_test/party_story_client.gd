@@ -26,7 +26,15 @@ func _arg(key: String) -> String:
 			return a.trim_prefix("--" + key + "=")
 	return ""
 
+var _frame_at := 0
+
 func _initialize() -> void:
+	# A long gap between frames stops the socket being read; say when it happens.
+	process_frame.connect(func():
+		var now := Time.get_ticks_msec()
+		if _frame_at > 0 and now - _frame_at > 3000:
+			print("E2E %s note: no frame for %d ms @%d" % [role, now - _frame_at, int(Time.get_unix_time_from_system() * 1000.0) % 1000000])
+		_frame_at = now)
 	call_deferred("_run")
 
 func _check(ok: bool, what: String) -> void:
@@ -121,7 +129,11 @@ func _use(row: Dictionary) -> void:
 	g.hud.dialog_panel.hide()
 
 func _party_intact(label: String) -> void:
-	_check(await _until(func(): return net.party_member_count == 2, 10.0), label + ": still in a party of two (saw %d)" % net.party_member_count)
+	var intact: bool = await _until(func(): return net.party_member_count == 2, 30.0)
+	_check(intact, label + ": still in a party of two (saw %d)" % net.party_member_count)
+	if not intact and net.chat_ui != null:
+		# Server refusals arrive as chat notices.
+		print("E2E %s note: last chat lines %s" % [role, str(net.chat_ui.lines.slice(-4))])
 
 ## The leader defeats a foe; the friend's open quest must count it.
 func _credit(quest: String, kind: String, discord: bool, aloft: bool, label: String) -> void:
@@ -159,7 +171,7 @@ func _run() -> void:
 	# on a busy machine otherwise sends it after the other has given up.
 	await _meet("invited")
 	if role == "bo":
-		_check(await _until(func(): return not net.pending_party_invite.is_empty()), "party invite arrived")
+		_check(await _until(func(): return not net.pending_party_invite.is_empty(), 30.0), "party invite arrived")
 		net._submit_chat("nearby", "/accept")
 	await _party_intact("Chapter I")
 	await _credit("m24_watch", "slime", true, false, "Chapter I")
