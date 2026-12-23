@@ -357,3 +357,76 @@ Decisions only; none is built yet.
 - Chapter II-B stakes: the stuck skyway stops the post, so news from Willowmere never reaches the owls.
 - The hero's letter, read by Wren in the finale, is short first-person lines built from what the player did and who they helped.
 - Cosmetic echoes of choices: all four, namely epilogue cards, villager dialogue lines, small world details, and Wren's inn-mailbox gifts.
+
+## 2026-12-22 Phone layout fixes
+- Browsers report device pixels, so the compact HUD never turned on for phones. `Hud.layout_size` now divides by the screen scale; the picture book and the name row fit a portrait screen. Small desktop windows with display scaling also get the compact rule.
+- Startup stage timings are printed to the browser console on web. `tools/web_perf_probe.py` repeats the load measurements.
+- Owner: a stepped shader warm-up was tried and dropped; keep the existing loading bar.
+- Checked in desktop emulation only, not on a real phone.
+
+## 2026-12-22 Story questionnaire round 19 (owner)
+- Quillan is both the owl wayfinder and the owl companion (class: Starwright).
+- Rook (Tunneller) joins in Chapter III.
+- Draft kits in story/COMPANIONS.md approved for Quillan, Rook, Marl and Rowan. Numbers still go through the balance harness.
+- Development priority, in parallel: a clean full run from new save to credits; load speed and phones; Chapter II-III story content.
+
+## 2026-12-22 The story is the main path (owner)
+Owner's words: "Everything has to be sequential and unfolding, choices matter. We've taken all this time to write a beautiful story it has to be woven in and make sense as you explore the world tree and the outer realms, and great beyond." And: "Yes, require Willowmere before Cloudgrove too. Because the Turtles basically connect you to the Owls, where you get led to explore the inner workings of the tree and learn about Lebellia and the Rats, who then take you to Underroot with the Salamanders and so on."
+- Main chain: frogs, turtles, owls, rats, salamanders, foxes. Each people hands the hero to the next for a reason in the story.
+- Willowmere (II-A) before Cloudgrove (II-B) before Lebellia (III). Saves already past a point are never locked out. Optional content stays optional.
+- Choices must be visible later (round 18 echoes).
+
+## 2026-12-22 UNAA-XII (owner)
+Owner's words: "make sure you have UNAA-XII in Underroot. UNAA-XII is a big part of the story for things that come after."
+- Meeting UNAA-XII stays on the required path, and its record and the player's preserve-or-share choice carry forward.
+- It is a knowledge keeper and navigator, not a combat pet (round 11). It leads into later stories; the meaning of XII, its maker and whether there are others stay open.
+
+See [story/STORY_CHAIN.md](story/STORY_CHAIN.md) for what is built. New lines added under these decisions are PROPOSED.
+
+## 2026-12-22 Story questionnaire round 20 (owner)
+- Main quest: 8-10 hours for a first-time player, without side quests. No grind. See story/PACING.md.
+- Side quests reward all of: story and lore, gear and recipes, looks and home, visible town changes.
+- Willowmere is gated by the story only. The level 12 requirement is dropped; finishing Chapter I opens the turtle path. (Built.)
+- The five witness regions are optional side arcs with their own quest lines, paying off in the finale and epilogue. Never required.
+- Story voice: Mira narrates the chapter storybook pages only. No other new voice work; no audio generated yet.
+- The travelling treehouse is a side quest: a home earned through optional quests. Planned, not built.
+- Multiplayer and Outer Realms, the owner's words: "Multiplayer is open always. Outer Realms open after the game completes". The Outer Realms unlock for a player after finishing the story. (Not built as a gate.)
+
+Also the same day: "Reedlight shouldn't be required. Lebellia is required." and "there's gotta be like a main quest and optional side quests for people to do". Built: Reedlight is optional; Chapter III's beats are required in order before the survey charter; the journal and prompts tell main and side quests apart.
+
+## 2026-12-22 Web first load and phone layout (branch work/perf-20261222)
+- Warm-up (`scripts/warmup.gd`): the world is now hidden from the camera and revealed in place a few objects at a time under the loading card, so the browser gets frames between shader compiles and the card counts real progress. The earlier warm-up never appeared on web: the first frame compiled everything in one stall.
+- Measured on this machine (localhost, fresh browser profile, headless Chromium, Quadro P3200, 1280x720): longest freeze 139-146 s before, about 19 s after (the world build, before the card appears); playable at 141-149 s before, 124-164 s after. Timings swung widely because other builds were running. C04.3 is NOT met: first visit is still far over 30 s, and one long pause remains.
+- Trade-off: revealing in steps links more shader programs (172-192 against 155). On the Intel UHD 630 the game became playable later (206-215 s against 178 s), and so did phone-portrait emulation (140-150 s against 81-98 s). The gain is that the page shows progress instead of freezing; it is not a faster load there.
+- Shader compiling is about 100 s of it. In a shader-only experiment, halving the lights per object cut compile time roughly 30%, and unshaded materials far more. Both change the look, so neither was applied; owner's call.
+- Download is a second limit: about 166 MB uncompressed, about 132 MB gzipped (`index.pck` barely compresses). At 25 Mbps that alone is over 40 s.
+- Phones: the browser reports device pixels, so the compact HUD never turned on. `Hud.layout_size` divides by the screen scale; the picture book and the name row now fit a portrait screen. Small desktop windows with display scaling also get the compact rule now.
+- C04.2 (one sun shadow, no lamp shadows on web) is already in the code; this branch did not change it. Draw calls are unchanged (about 350 on the title screen, 435-500 in Chimecross).
+- C04.4 NOT met: on the Intel UHD 630 (emulated desktop, other work running) Chimecross ran at about 50-150 ms a frame standing and 150-300 ms walking, before and after alike.
+- Not tested: any real phone, iOS Safari, a real network, a visible browser window on the owner's hardware. `tools/web_perf_probe.py` repeats these measurements.
+- Owner, later the same day: do not keep the stepped warm-up; use the existing loading bar. warmup.gd, playtest.html and warmup_smoke.gd were restored to their previous versions. The phone layout fixes stay. The stepped warm-up entries above no longer describe the code, so the first-visit freeze is back to its earlier length.
+
+## 2026-12-22 Web download split (branch work/perf-20261222)
+- `tools/split_web_pack.py` (run by `tools/build_web.py`) moves later-region art out of `index.pck` into `packs/later-<sha256>.pck`, byte for byte. No art or look changes. The existing `packs/` system only carried weather and wardrobe extras, not chapter content.
+- The page fetches that pack once the game is running; `scripts/later_pack.gd` mounts it. Continue reads "Continue (unpacking...)" until it has arrived, because a save may stand in a later region. New Journey is not held. A failed fetch retries.
+- The build fails if the boot pack does not start headless on its own. A new later-region asset folder that is not in the script's list simply stays in the boot pack.
+- Boot download (wasm + pck, gzip): about 132 MB before, 94 MB after. At a throttled 25 Mbps on localhost: 45 s before, 32-34 s after. The later pack is a further 38 MB in the background.
+- This does not shorten the shader-compile freeze.
+- Remeasured 2026-12-23 (same source, Quadro P3200 desktop Chromium, localhost, fresh profile each run, order rotated): no gain in freeze or time to playable from either the split or lighting option A. The machine was not idle: a Blender render (started by another job) and, late in the series, other agents' Godot tests and a Chrome session ran throughout, and every build got slower as load rose.
+
+| Run group | unsplit ready / freeze (s) | split ready / freeze (s) | lights=4 ready / freeze (s) |
+|---|---|---|---|
+| 1 | 199 / 196 | 111 / 106 | 201 / 198 |
+| 2 | 243 / 235 | 194 / 190 | 224 / 210 |
+| 3 | 253 / 248 | 259 / 255 | 274 / 269 |
+| 4 | 299 / 295 | 374 / 369 | 319 / 314 |
+| median | 248 / 241 | 227 / 223 | 249 / 240 |
+
+- The spread within one build (111-374 s) is far larger than any difference between builds. All builds linked 155 programs.
+- Lighting proposal only, not applied: `rendering/limits/opengl/max_lights_per_object=4` looks nearly identical in Chimecross; adding `soft_shadow_filter_quality=1` slightly changes shadow edges. It has no measured load benefit.
+- The web page passed no `--` before its arguments, so `--optional-packs=` and `--lite` were ignored there. Fixed in the release candidate below.
+
+## 2026-12-23 Release candidate (branch release/candidate-20261223)
+- Contents: the download split above, and web fixes: `--` before launch arguments (so `--lite` and `--optional-packs` now reach the game), optional packs no longer gzip-decompressed twice in the browser, the Chimecross arrival tour kept now that arguments arrive, a missing-sheet load error on one post-road resident, and errors from duplicated VFX anchors.
+- Behaviour that changes on web: optional weather and wardrobe packs download and mount for the first time; `--lite` now applies for the Lite quality choice, low-memory machines and after an interrupted region travel (phones were already Lite in-game).
+- Tested: native full run from a new save to the end (bow, bot input) COMPLETE; selftest 0 failures; local web export in headless desktop and Android-like Chromium. Not tested: a real phone, iOS Safari, a real network, Vercel compression.

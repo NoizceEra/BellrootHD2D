@@ -329,6 +329,7 @@ func _run() -> void:
 		var desk: Dictionary = L.npc("watch")
 		g.dungeon._move(L.at(float(desk.x), float(desk.z)))
 		await physics_frame
+		g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 		check("eligible charter accepted", g.accept_underroot_charter())
 		if not expedition_mode:g.flags.underroot_unaa = {"schema": 1, "records": U.ORDER.duplicate()}
 		g.player.level = 24

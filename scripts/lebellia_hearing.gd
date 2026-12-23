@@ -59,6 +59,8 @@ static func evidence(flags: Dictionary) -> Array:
 	for key in ["witness_amber_fields_spoken", "witness_glasswater_spoken", "witness_emberdeep_spoken", "witness_starfall_spoken", "witness_silent_root_spoken"]:
 		if key in chests:
 			witnesses += 1
+	if "lebellia_side_nine_days_done" in chests:
+		lines.append("nine days at a shut gate, read at last in both counts, and a narrow way somebody took round")
 	if witnesses > 0:
 		lines.append("%d witness region%s where two honest records were kept side by side, neither underlined" % [witnesses, "" if witnesses == 1 else "s"])
 	return lines

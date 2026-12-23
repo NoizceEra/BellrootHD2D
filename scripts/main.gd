@@ -36,6 +36,7 @@ var region_stream := RegionStream.new()
 var shadow_cull := ShadowCull.new()
 const OptionalPacks:=preload("res://scripts/optional_packs.gd")
 var optional_packs:=OptionalPacks.new()
+var later_pack:Node=load("res://scripts/later_pack.gd").new()
 var scenery_builder := Scenery.new()
 var startup_stages: Dictionary={}
 var startup_at:=0
@@ -96,6 +97,8 @@ func _ready() -> void:
 	world_stream.setup(self)
 	room_stream.setup(self)
 	region_stream.setup(self)
+	later_pack.setup(OS.get_cmdline_args()+OS.get_cmdline_user_args())  # the web page passes no "--"
+	add_child(later_pack)
 	add_child(optional_packs)
 	optional_packs.setup_web()
 	optional_packs.ready_pack.connect(_optional_weather_ready)
@@ -116,6 +119,7 @@ func _ready() -> void:
 	startup_stages["village"]=Time.get_ticks_usec()-startup_at
 	preload("res://scripts/chimecross_walls.gd").build(self)
 	preload("res://scripts/chapter_one.gd").build(self)
+	preload("res://scripts/cloudgrove_post_road.gd").build(self)
 	_regions()
 	startup_stages["regions"]=Time.get_ticks_usec()-startup_at
 	RegionVistas.build(self, Lite.on())
@@ -204,11 +208,14 @@ func _ready() -> void:
 	shadow_cull.invalidate()
 	shadow_cull.update(player.position)
 	startup_stages["game_setup"]=Time.get_ticks_usec()-startup_at
+	if OS.has_feature("web"):
+		print("Startup stages (ms): ", JSON.stringify(startup_stages.keys().reduce(func(out, k): out[k] = startup_stages[k] / 1000; return out, {})))
 	arrival = Arrival.new()
 	add_child(arrival)
 	arrival.setup(self, game)
 	var Warm=preload("res://scripts/warmup.gd")
-	if Warm.wanted(OS.get_cmdline_user_args()):
+	# The browser already shows a loading bar (web/playtest.html); no second loading card there.
+	if not OS.has_feature("web") and Warm.wanted(OS.get_cmdline_user_args()):
 		warmup = Warm.new()
 		add_child(warmup)
 		warmup.start(self)

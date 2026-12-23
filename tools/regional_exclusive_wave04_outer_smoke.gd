@@ -83,6 +83,7 @@ func _run()->void:
 	var desk:=Lebellia.npc("watch")
 	game.dungeon._move(Lebellia.at(float(desk.x),float(desk.z)))
 	await physics_frame
+	game.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	check("accept actual charter at Watch Desk",game.accept_underroot_charter())
 	check("enter real Lower Survey Landing",game.underroot_route("underroot_landing"))
 	var chain := ["underroot_landing","underroot_refuge","underroot_hushbell","underroot_accord"]

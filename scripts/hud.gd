@@ -1331,6 +1331,7 @@ func _build_title() -> void:
 	continue_button = _button(menu, "Continue", func(): game.load_game(), 300.0)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.disabled = not game.has_save()
+	_hold_continue_for_later_pack()
 	# A returning player should see whose journey Continue resumes —
 	# name, level and place — before pressing it, not after.
 	var summary: Dictionary = game.save_summary()
@@ -1364,14 +1365,29 @@ func _build_title() -> void:
 	_build_replace_save(summary)
 	_build_pause()
 
+## A save may stand in a later region, whose art arrives after boot on the web.
+func _hold_continue_for_later_pack() -> void:
+	var pack: Node = game.world.get("later_pack") if game.world != null else null
+	if pack == null or pack.mounted or continue_button.disabled:
+		return
+	var button := continue_button
+	var label := button.text
+	button.disabled = true
+	button.text = "Continue (unpacking…)"
+	pack.arrived.connect(func() -> void:
+		if is_instance_valid(button):
+			button.text = label
+			button.disabled = false, CONNECT_ONE_SHOT)
+
 func _build_select() -> void:
 	var sv := _screen(0.86)
 	select_panel = sv.get_meta("screen")
 	_heading(sv, "Choose your calling", 36, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var subtitle := _label(sv, "A starting kit: weapon, armour and skills can all be changed later", 16, CREAM)
-	var name_row := HBoxContainer.new()
-	name_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	name_row.add_theme_constant_override("separation", 8)
+	var name_row := HFlowContainer.new()   # wraps on a narrow phone instead of widening the screen
+	name_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	name_row.add_theme_constant_override("h_separation", 8)
+	name_row.add_theme_constant_override("v_separation", 6)
 	sv.add_child(name_row)
 	var name_label := _label(name_row, "Your frog's name:", 16, CREAM)
 	name_entry = LineEdit.new()
@@ -1913,6 +1929,12 @@ func flip_menu(step: int) -> bool:
 ## Rearranges the screen for fingers or for mouse and keys.
 ## Match logical UI width to a real narrow screen, not always the 1280px desktop baseline.
 ## The 3D world and quest logic remain unchanged; desktop keeps its original scale.
+## Browsers report the canvas in device pixels (CSS size x devicePixelRatio), so a
+## 390x844 phone looks like a 1170x2532 window and never gets the phone layouts.
+## Layout thresholds are meant in CSS pixels.
+static func layout_size(device_size: Vector2i, pixel_ratio: float) -> Vector2i:
+	return Vector2i((Vector2(device_size) / maxf(pixel_ratio, 1.0)).round())
+
 static func _design_size(window_size: Vector2i) -> Vector2i:
 	if window_size.x <= 480:
 		return Vector2i(480, 720)
@@ -1924,6 +1946,8 @@ static func _design_size(window_size: Vector2i) -> Vector2i:
 
 func apply_layout() -> void:
 	var physical: Vector2i = DisplayServer.window_get_size()
+	if OS.has_feature("web"):
+		physical = layout_size(physical, DisplayServer.screen_get_scale())
 	var desired: Vector2i = _design_size(physical)
 	if get_window().content_scale_size != desired:
 		get_window().content_scale_size = desired
@@ -2318,7 +2342,8 @@ func refresh(delta: float) -> void:
 	if poll_text:
 		text_wait = TEXT_POLL
 		quest_now = game.quest_info()
-		side_now = game.town.active_quests().map(func(id): return "%s%s" % ["(done) " if game.town.can_finish(id) else "", game.town.objective(id)])
+		var main_ids: Array = preload("res://scripts/story_chain.gd").MAIN_QUESTS
+		side_now = game.town.active_quests().map(func(id): return "%s%s%s" % ["(done) " if game.town.can_finish(id) else "", "Main: " if id in main_ids else "", game.town.objective(id)])
 		game.town.poll_bring_ticks()
 	var q: Array = quest_now
 	quest_title.text = q[0]
@@ -2332,7 +2357,14 @@ func refresh(delta: float) -> void:
 		# Side quests were invisible unless HUD detail was "full"; a one-line
 		# hint keeps them findable (tracker click/tap opens the journal).
 		var ready := side.filter(func(line): return str(line).begins_with("(done) ")).size()
-		bag_label.text = "+%d side quest%s%s — %s for journal" % [side.size(), "" if side.size() == 1 else "s", " (%d ready)" % ready if ready > 0 else "", "tap" if touch.active else "click"]
+		var mains := side.filter(func(line): return str(line).contains("Main: ")).size()
+		var extra := side.size() - mains
+		var parts := PackedStringArray()
+		if mains > 0:
+			parts.append("%d main task%s" % [mains, "" if mains == 1 else "s"])
+		if extra > 0:
+			parts.append("+%d side quest%s" % [extra, "" if extra == 1 else "s"])
+		bag_label.text = "%s%s — %s for journal" % [", ".join(parts), " (%d ready)" % ready if ready > 0 else "", "tap" if touch.active else "click"]
 	# Keep essential navigation and interaction available; declutter secondary text.
 	hud_combat_poll -= delta
 	if hud_combat_poll <= 0.0:

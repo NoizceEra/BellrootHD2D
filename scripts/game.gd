@@ -397,6 +397,7 @@ func tower_open() -> bool:
 ## Gates, items, stream and waterwheel follow the story flags.
 func update_world() -> void:
 	ChapterOne.apply(world, flags)
+	preload("res://scripts/cloudgrove_post_road.gd").apply(self)
 	Cloudgrove.apply(world, flags.sky)
 	update_heritage()
 	for id in sky_secret_nodes:
@@ -572,10 +573,12 @@ func underroot_charter_preview()->bool:
 	return shared_presence._arg("world-url").is_empty() and shared_presence.endpoint.is_empty() and not shared_presence.connected and not shared_presence.connecting and not shared_presence.authed and not shared_presence.home_active()
 
 func underroot_charter_available()->bool:
-	return underroot_charter_preview() and started and player.alive and not in_combat() and not dungeon.inside() and Lebellia.nearby(player.global_position)=="watch" and preload("res://scripts/underroot/charter.gd").propose(flags,"accept").ok
+	return preload("res://scripts/story_chain.gd").underroot_open(flags) and underroot_charter_preview() and started and player.alive and not in_combat() and not dungeon.inside() and Lebellia.nearby(player.global_position)=="watch" and preload("res://scripts/underroot/charter.gd").propose(flags,"accept").ok
 
 func accept_underroot_charter()->bool:
-	if not underroot_charter_available():return _deny("Survey charter unavailable")
+	if not underroot_charter_available():
+		var chain:GDScript=load("res://scripts/story_chain.gd")
+		return _deny("Survey charter unavailable" if chain.underroot_open(flags) else chain.underroot_lock(flags))
 	var previous:=flags
 	var proposal:=preload("res://scripts/underroot/charter.gd").propose(flags,"accept")
 	flags=proposal.flags
@@ -1726,6 +1729,9 @@ func sky_ferry(up: bool) -> bool:
 	if in_combat():
 		return _deny("Cannot travel while in combat")
 	if up:
+		var chain:GDScript=load("res://scripts/story_chain.gd")
+		if not chain.cloudgrove_open(flags):
+			return _deny(chain.cloudgrove_lock(flags))
 		if player.level < Cloudgrove.LEVEL:
 			return _deny("Reach level %d first" % Cloudgrove.LEVEL)
 		if flags.coins < Cloudgrove.FEE:
@@ -2262,7 +2268,8 @@ func _become(r: Dictionary, fresh: bool) -> void:
 
 func arrival_enabled() -> bool:
 	var args := OS.get_cmdline_user_args()
-	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg): return arg in ["--lite", "--low-spec"]))
+	# The web page always passes its pack settings; they are launch config, not a QA preview.
+	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg:String): return arg in ["--lite", "--low-spec"] or arg.begins_with("--optional-packs=") or arg.begins_with("--later-pack=")))
 
 ## Typing in the shared chat dock: movement keys belong to the text
 ## entry, not the frog. Kept out of input_locked so mouse click-player
@@ -2633,6 +2640,8 @@ func quest_info() -> Array:
 						return ["A Crossing That Holds", "Gather Rootbark %d/4 from Root Wardens; elder variants guarantee two." % Items.count(f,"bark"), Vector3(34,0,15)]
 					return ["A Crossing That Holds", "Bring four Rootbark to Mina and brace the lantern crossing.", Items.NPCS["lantern-keeper"].at]
 				"complete":
+					var chain_objective:Array=preload("res://scripts/story_chain.gd").objective(self)
+					if not chain_objective.is_empty():return chain_objective
 					if Willowmere.holds(player.global_position):
 						var arrival_objective:Array=preload("res://scripts/willowmere_arrival.gd").objective(f)
 						if not arrival_objective.is_empty():return arrival_objective
@@ -2819,6 +2828,8 @@ func nearby_prompt() -> String:
 	if tansy_prompt!="":return tansy_prompt
 	var mina_prompt:String=preload("res://scripts/mina_resonance.gd").prompt(self)
 	if mina_prompt!="":return mina_prompt
+	var send_prompt:String=preload("res://scripts/story_chain.gd").prompt(self)
+	if send_prompt!="":return send_prompt
 	var arrival_prompt:String=preload("res://scripts/willowmere_arrival.gd").prompt(self)
 	if arrival_prompt!="":return arrival_prompt
 	var chorus_prompt:String=preload("res://scripts/willowmere_chorus.gd").prompt(self)
@@ -2849,6 +2860,8 @@ func nearby_prompt() -> String:
 	if rook_prompt!="":return rook_prompt
 	var northwatch_prompt:String=preload("res://scripts/lebellia_northwatch.gd").prompt(self)
 	if northwatch_prompt!="":return northwatch_prompt
+	var nine_days_prompt:String=preload("res://scripts/side_nine_days.gd").prompt(self)
+	if nine_days_prompt!="":return nine_days_prompt
 	var lift_prompt:String=preload("res://scripts/lebellia_underroot_lift.gd").prompt(self)
 	if lift_prompt!="":return lift_prompt
 	var marl_prompt:String=preload("res://scripts/rootside_marl_records.gd").prompt(self)
@@ -2946,7 +2959,7 @@ func nearby_prompt() -> String:
 			if current == null:
 				return "[E]  Walk with %s the %s (%s)" % [a.title, c.title, c.role]
 			return "[E]  Swap: %s walks, %s waits" % [a.title, current.title]
-	if villager.global_position.distance_to(player.global_position) < 2.2:
+	if villager.global_position.distance_to(player.global_position) < 2.2 and town.nearby() == "": # interact() opens a nearby resident first
 		return "[E]  Talk to Elder Wren"
 	if town.nearby() != "":
 		return town.prompt()
@@ -3058,6 +3071,7 @@ func interact() -> void:
 	if preload("res://scripts/picture_book.gd").interact(self):return
 	if preload("res://scripts/tansy_rain_return.gd").interact(self):return
 	if preload("res://scripts/mina_resonance.gd").interact(self):return
+	if preload("res://scripts/story_chain.gd").interact(self):return
 	if preload("res://scripts/willowmere_arrival.gd").interact(self):return
 	if preload("res://scripts/willowmere_chorus.gd").interact(self):return
 	if preload("res://scripts/cloudgrove_skyway.gd").interact(self):return
@@ -3074,6 +3088,7 @@ func interact() -> void:
 	if preload("res://scripts/lebellia_rook.gd").interact(self):return
 	if preload("res://scripts/lebellia_northwatch.gd").interact(self):return
 	if preload("res://scripts/lebellia_underroot_lift.gd").interact(self):return
+	if preload("res://scripts/side_nine_days.gd").interact(self):return
 	if preload("res://scripts/rootside_marl_records.gd").interact(self):return
 	if preload("res://scripts/underroot_hushbell.gd").interact(self):return
 	if preload("res://scripts/underroot_two_schools.gd").interact(self):return
@@ -3154,7 +3169,7 @@ func _talk_wren() -> void:
 	elif flags.warden and not flags.done:
 		if not _commit_wren_step("done",600):return
 		sfx.play("quest")
-		text = "Hear that? The wheel. You gave Chimecross its rain back. (+600 XP) Lebellia keeps a road for travelers like you; visit when you are ready."
+		text = "Hear that? The wheel. You gave Chimecross its rain back. (+600 XP) Past the wall, somebody is listening for news of it."
 	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus:
 		if not _commit_wren_step("chorus",1500):return
 		sfx.play("quest")
@@ -3164,6 +3179,10 @@ func _talk_wren() -> void:
 		return
 	elif flags.chorus:
 		text = "Listen to them. Rest, Bellkeeper, you have earned it. If you wish, take the wayfarer gate to Lebellia. Tell their archive what we repaired, not what we cannot yet explain."
+		if not preload("res://scripts/story_chain.gd").lebellia_open(flags):
+			text = "Listen to them. " + preload("res://scripts/story_chain.gd").wren_line(flags)
+		elif str(flags.sky) != "":
+			text += "\n\n" + ('"The owls tied their branch," Wren says. "Some knots are worth keeping."' if flags.sky == "tie" else '"The owls fly free now," Wren says. "Leave a lamp out. Free things like to visit."')
 		var echo := ChapterOne.echo(flags)
 		if echo != "":
 			text += "\n\n" + echo

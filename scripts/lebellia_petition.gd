@@ -43,6 +43,10 @@ static func prompt(game: Node) -> String:
 
 static func interact(game: Node) -> bool:
 	if not heard(game.flags) and _near(game, RADIUS):
+		var chain: GDScript = load("res://scripts/story_chain.gd")
+		if not chain.city_ready(game.flags, "petition"):
+			game.hud.show_dialog("Steward Talla", chain.city_wait(game.flags))
+			return true
 		if not _heard_story:
 			_heard_story = true
 			game.hud.show_dialog("Steward Talla", PETITION_LINE)
