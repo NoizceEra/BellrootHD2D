@@ -3,7 +3,7 @@ extends RefCounted
 ## come from other side quests: a frame from Cloudgrove, a hearth from the
 ## Underroot and shelves from any two witness regions. Once raised it gives a
 ## free rest and can be asked to travel between three clearings. State is
-## flags.chests string keys only. Names and lines are PROPOSED for owner review.
+## flags.chests string keys only. Names and lines approved by the owner 2026-12-23.
 const Tales := preload("res://scripts/side_tales.gd")
 const RAISED := "side_treehouse_raised"
 const SITE_PREFIX := "side_treehouse_site_"

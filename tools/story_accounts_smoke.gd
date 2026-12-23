@@ -65,7 +65,7 @@ func _run() -> void:
 	check(_use(record.choices[1].at), "file the blank")
 	check(Legwork.done(g.flags, "record") and Legwork.choice(g.flags, "record") == "blank", "blank remembered")
 	check(not _use(record.choices[0].at), "a choice is made once")
-	check(Chain.city_step(g.flags) == "tunnels", "the chapter moves on")
+	check(Chain.city_step(g.flags) == "tubes", "the chapter moves on")
 	check(g.save_game() and g.load_game() and Legwork.choice(g.flags, "record") == "blank", "choice persists")
 	check(Legwork.echo_line(g.flags, "voices", Legwork.ACTIVITIES.voices.spots[0]).contains("blank"), "echo below the Tree")
 	# A save already past the tunnels is never asked.

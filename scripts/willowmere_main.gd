@@ -4,7 +4,7 @@ extends RefCounted
 ## and the turtle count. Cozy: nothing fails, a wrong lantern just asks again.
 ## The old accounts of the Silence are never settled. State is flags.chests
 ## string keys only. Saves where the turtles already sent the hero on are
-## never asked. All names and lines here are PROPOSED for owner review.
+## never asked. Names and lines approved by the owner 2026-12-23.
 const Row := preload("res://scripts/willowmere_row.gd")
 const Garden := preload("res://scripts/willowmere_garden.gd")
 const C := Vector3(-100, 0, -75)

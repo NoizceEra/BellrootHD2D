@@ -3,8 +3,7 @@ extends RefCounted
 ## session: rewards are story, gear and supplies, looks, and town changes).
 ## Never required, never a fail state, and no account of the Silence or the
 ## Bell is settled. State is flags.chests string keys only:
-## side_<id>_<n> per step. Every name and line here is PROPOSED for owner
-## review.
+## side_<id>_<n> per step. Names and lines approved by the owner 2026-12-23.
 const Items := preload("res://scripts/items.gd")
 const RADIUS := 1.5
 const PREFIX := "side_"

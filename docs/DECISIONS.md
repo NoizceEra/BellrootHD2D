@@ -446,3 +446,8 @@ Also the same day: "Reedlight shouldn't be required. Lebellia is required." and 
 - Contents: the download split above, and web fixes: `--` before launch arguments (so `--lite` and `--optional-packs` now reach the game), optional packs no longer gzip-decompressed twice in the browser, the Chimecross arrival tour kept now that arguments arrive, a missing-sheet load error on one post-road resident, and errors from duplicated VFX anchors.
 - Behaviour that changes on web: optional weather and wardrobe packs download and mount for the first time; `--lite` now applies for the Lite quality choice, low-memory machines and after an interrupted region travel (phones were already Lite in-game).
 - Tested: native full run from a new save to the end (bow, bot input) COMPLETE; selftest 0 failures; local web export in headless desktop and Android-like Chromium. Not tested: a real phone, iOS Safari, a real network, Vercel compression.
+
+## 2026-12-23 Writing approved (owner)
+- The owner approved the PROPOSED writing then in staging, as is: the three witness cases, the activity puzzles and rhymes, and the new gear and keepsakes. Relayed by the coordinating session.
+- Markers were dropped from the in-game writing in staging (scripts and story/PACING.md). Design documents under docs/story and companion kit numbers keep their markers.
+- It does not cover writing added afterwards. New writing stays PROPOSED until the owner approves it.
