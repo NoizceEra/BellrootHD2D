@@ -22,6 +22,7 @@ const City := preload("res://scripts/lebellia.gd")
 const Petition := preload("res://scripts/lebellia_petition.gd")
 const Hearing := preload("res://scripts/lebellia_hearing.gd")
 const Ledger := preload("res://scripts/lebellia_ledger.gd")
+const Legwork := preload("res://scripts/chapter_legwork.gd")
 const RatPost := preload("res://scripts/lebellia_rat_post.gd")
 const Rook := preload("res://scripts/lebellia_rook.gd")
 const Northwatch := preload("res://scripts/lebellia_northwatch.gd")
@@ -121,7 +122,7 @@ static func beat_ready(flags: Dictionary, beat: String) -> bool:
 
 # ---- Chapter III, Lebellia ---------------------------------------------------------------------------------------
 
-const CITY_ORDER := ["testimonies", "petition", "hearing", "ledger", "letter", "tunnels", "rook", "northwatch", "lift"]
+const CITY_ORDER := ["testimonies", "petition", "counts", "hearing", "ledger", "letter", "tunnels", "rounds", "rook", "survey", "northwatch", "lift"]
 const STATE_KEYS := ["underroot_charter", "underroot_unaa", "underroot_act", "underroot_expedition", "underroot_roads", "underroot_plains", "underroot_windgrass"]
 
 ## Already below the Tree, or holding anything only earned on the way down.
@@ -136,7 +137,7 @@ static func city_step(flags: Dictionary) -> String:
 	if not Petition.heard(flags):
 		return "petition"
 	if Hearing.spoke(flags) == "":
-		return "hearing"
+		return "hearing" if Legwork.done(flags, "counts") else "counts"
 	if not Ledger.LEAF_READ in chests:
 		return "ledger"
 	if not Ledger.LETTER_READ in chests:
@@ -144,9 +145,9 @@ static func city_step(flags: Dictionary) -> String:
 	if not RatPost.done(flags):
 		return "tunnels"
 	if not Rook.done(flags):
-		return "rook"
+		return "rook" if Legwork.done(flags, "rounds") else "rounds"
 	if not Northwatch.done(flags):
-		return "northwatch"
+		return "northwatch" if Legwork.done(flags, "survey") else "survey"
 	return "" if Lift.done(flags) else "lift"
 
 static func underroot_open(flags: Dictionary) -> bool:
@@ -164,6 +165,8 @@ static func city_line(flags: Dictionary) -> String:
 			return "Hear the guide, the council and the archive in Lebellia."
 		"petition":
 			return "Steward Talla is waiting at the petition desk."
+		"counts", "rounds", "survey":
+			return Legwork.next_line(flags, city_step(flags))
 		"hearing":
 			return "The council hearing is called. Speak at either lectern."
 		"ledger":
@@ -203,6 +206,8 @@ static func _city_objective(game: Node) -> Array:
 					return [title, "Hear the %s testimony (%d/3 recorded)." % [str(row.role), City.Story.count(flags)], City.at(float(row.x), float(row.z))]
 		"petition":
 			return [title, city_line(flags), Petition.AT]
+		"counts", "rounds", "survey":
+			return [title, city_line(flags), Legwork.target(flags, step)]
 		"hearing":
 			return [title, city_line(flags), (Hearing.ONE_AT + Hearing.MANY_AT) * 0.5]
 		"ledger", "letter":

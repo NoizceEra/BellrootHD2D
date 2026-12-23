@@ -45,6 +45,12 @@ func _run() -> void:
 	await process_frame
 	check(T.journal_lines(g.flags).is_empty(), "nothing offered on a new game")
 	check(g.world.get_node_or_null("SideTales") != null, "marker root built")
+	var chart: Control = load("res://scripts/minimap.gd").new()
+	chart.game = g
+	check(chart.side_marks().is_empty(), "no side marks on a new game")
+	g.flags.quests["m24_lantern"] = {"n": 1, "done": true}
+	check(T.QUESTS[0].steps[0][0] in chart.side_marks(), "map marks the open side quest's next step")
+	g.flags.quests.erase("m24_lantern")
 	for q in T.QUESTS:
 		check(not T.unlocked(g.flags, q), q.id + " locked at start")
 		for item in q.reward:
@@ -119,5 +125,10 @@ func _run() -> void:
 	check(g.load_game(), "reload")
 	check(H.raised(g.flags) and H.site(g.flags) == 0, "treehouse survives reload")
 	check(T.done_count(g.flags) == T.QUESTS.size(), "progress survives reload")
+	var after: Control = load("res://scripts/minimap.gd").new()
+	after.game = g
+	check(after.side_marks().is_empty(), "finished quests and a raised treehouse leave no mark")
+	after.free()
+	chart.free()
 	print("side tales smoke: %d checks, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)
