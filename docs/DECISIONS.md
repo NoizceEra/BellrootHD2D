@@ -412,7 +412,7 @@ Also the same day: "Reedlight shouldn't be required. Lebellia is required." and 
 - The build fails if the boot pack does not start headless on its own. A new later-region asset folder that is not in the script's list simply stays in the boot pack.
 - Boot download (wasm + pck, gzip): about 132 MB before, 94 MB after. At a throttled 25 Mbps on localhost: 45 s before, 32-34 s after. The later pack is a further 38 MB in the background.
 - This does not shorten the shader-compile freeze.
-- Remeasured 2026-12-23 (same source, RTX 3060 desktop Chromium, localhost, fresh profile each run, order rotated): no gain in freeze or time to playable from either the split or lighting option A. The machine was not idle: a Blender render (started by another job) and, late in the series, other agents' Godot tests and a Chrome session ran throughout, and every build got slower as load rose.
+- Remeasured 2026-12-23 (same source, Quadro P3200 desktop Chromium, localhost, fresh profile each run, order rotated): no gain in freeze or time to playable from either the split or lighting option A. The machine was not idle: a Blender render (started by another job) and, late in the series, other agents' Godot tests and a Chrome session ran throughout, and every build got slower as load rose.
 
 | Run group | unsplit ready / freeze (s) | split ready / freeze (s) | lights=4 ready / freeze (s) |
 |---|---|---|---|
@@ -424,4 +424,9 @@ Also the same day: "Reedlight shouldn't be required. Lebellia is required." and 
 
 - The spread within one build (111-374 s) is far larger than any difference between builds. All builds linked 155 programs.
 - Lighting proposal only, not applied: `rendering/limits/opengl/max_lights_per_object=4` looks nearly identical in Chimecross; adding `soft_shadow_filter_quality=1` slightly changes shadow edges. It has no measured load benefit.
-- Found, not fixed: the web page passes no `--` before its arguments, so `OS.get_cmdline_user_args()` is empty on web and `--optional-packs=` and `--lite` are ignored there. `later_pack.gd` reads both argument lists.
+- The web page passed no `--` before its arguments, so `--optional-packs=` and `--lite` were ignored there. Fixed in the release candidate below.
+
+## 2026-12-23 Release candidate (branch release/candidate-20261223)
+- Contents: the download split above, and web fixes: `--` before launch arguments (so `--lite` and `--optional-packs` now reach the game), optional packs no longer gzip-decompressed twice in the browser, the Chimecross arrival tour kept now that arguments arrive, a missing-sheet load error on one post-road resident, and errors from duplicated VFX anchors.
+- Behaviour that changes on web: optional weather and wardrobe packs download and mount for the first time; `--lite` now applies for the Lite quality choice, low-memory machines and after an interrupted region travel (phones were already Lite in-game).
+- Tested: native full run from a new save to the end (bow, bot input) COMPLETE; selftest 0 failures; local web export in headless desktop and Android-like Chromium. Not tested: a real phone, iOS Safari, a real network, Vercel compression.
