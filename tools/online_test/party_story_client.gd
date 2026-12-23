@@ -63,6 +63,21 @@ func _go(map: String, at: Vector3, label: String) -> void:
 	await _meet("in_" + label)
 	await _sees(label)
 
+## A story map: the hero stays where they are (the server does not steer them),
+## and the friend sees them move.
+func _walks_together(spot: Vector3, label: String) -> void:
+	await _meet("still_" + label)
+	await create_timer(1.5).timeout
+	_check(g.player.global_position.distance_to(spot) < 2.0, label + ": the hero was left where the story put them (%s)" % g.player.global_position)
+	if role == "ada":
+		g.player.global_position = spot + Vector3(5, 0, 0)
+	await _meet("moved_" + label)
+	if role == "bo":
+		var there := spot + Vector3(5, 0, 0)
+		_check(await _until(func(): return net.peers.values().any(func(a): return Vector2(a.global_position.x - there.x, a.global_position.z - there.z).length() < 1.5), 8.0), label + ": the friend is seen to move")
+	await _meet("seen_" + label)
+	g.player.global_position = spot
+
 func _party_intact(label: String) -> void:
 	_check(await _until(func(): return net.party_member_count == 2, 10.0), label + ": still in a party of two (saw %d)" % net.party_member_count)
 
@@ -107,8 +122,10 @@ func _run() -> void:
 	await _party_intact("Chapter I")
 	await _credit("m24_watch", "slime", true, false, "Chapter I")
 
-	await _go("", Vector3(-100, 0, -75), "Chapter II-A Willowmere")
-	await create_timer(3.0).timeout
+	await _go("willowmere", Vector3(-100, 0, -75), "Chapter II-A Willowmere")
+	await _party_intact("Chapter II-A Willowmere")
+	await _walks_together(Vector3(-100, 0, -75), "Chapter II-A Willowmere")
+	await _credit("m24_watch", "slime", true, false, "Chapter II-A Willowmere")
 	await _go("chimecross", at.call("chimecross"), "back from Willowmere")
 	await _party_intact("back from Willowmere")
 

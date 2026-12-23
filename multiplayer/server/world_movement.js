@@ -95,7 +95,14 @@ function standable(cfg,x,z,radius=PLAYER_RADIUS){
 }
 if(!standable(MAPS.willowmere_fen,MAPS.willowmere_fen.spawn.x,MAPS.willowmere_fen.spawn.z))throw Error("Invalid Lilyglass Fen spawn");
 if(!standable(MAPS.reedmarsh,MAPS.reedmarsh.spawn.x,MAPS.reedmarsh.spawn.z))throw Error("Invalid Reedmarsh spawn");
-function mapConfig(map){return map==="lebellia"?LEBELLIA:Object.hasOwn(MAPS,map)?MAPS[map]:MAPS.chimecross}
+// Story maps: friends see each other, nothing else is server-run there. Doors,
+// lifts and gates move the hero inside them, so the client reports its position
+// and only the outer bounds are checked (no walk geometry, no speed limit).
+const story=(spawn,minX,maxX,minZ,maxZ)=>Object.freeze({spawn:Object.freeze(spawn),bounds:Object.freeze({minX,maxX,minZ,maxZ}),blockers:Object.freeze([])});
+const STORY_MAPS=Object.freeze({
+ willowmere:story({x:-100,z:-60},-220,-20,-240,-40),
+});
+function mapConfig(map){return map==="lebellia"?LEBELLIA:Object.hasOwn(STORY_MAPS,map)?STORY_MAPS[map]:Object.hasOwn(MAPS,map)?MAPS[map]:MAPS.chimecross}
 function advance(peer,elapsedMs,now,area){
  const cfg=Array.isArray(area)?{bounds:BOUNDS,blockers:area}:area||mapConfig(peer&&peer.map);
  if(!peer||peer.mode!=="input_v1"||!peer.joined)return false;
@@ -127,4 +134,4 @@ function advance(peer,elapsedMs,now,area){
  return x!==fromX||z!==fromZ;
 }
 module.exports={TICK_MS,SPEED,INPUT_TTL_MS,SPAWN,BOUNDS,PLAYER_RADIUS,WORLD_BLOCKERS,
- MAPS,mapConfig,standable,normalizeIntent,validBlocker,blocked,advance};
+ MAPS,STORY_MAPS,mapConfig,standable,normalizeIntent,validBlocker,blocked,advance};

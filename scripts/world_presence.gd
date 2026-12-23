@@ -600,6 +600,10 @@ var joined_map := ""
 var silverwind_support := -1
 var map_check := 1.0
 
+## Shared so friends can see each other, but nothing there is server-run: doors and
+## lifts move the hero, so the client reports its position instead of being steered.
+const STORY_MAPS := ["willowmere"]
+
 ## Each map is its own pool of players; the server shards a full map into instances.
 func _map_id() -> String:
 	if game == null or game.player == null:
@@ -608,7 +612,8 @@ func _map_id() -> String:
 	if preload("res://scripts/hinterland_data.gd").local_only(p) or load("res://scripts/lebellia_outskirts.gd").at(p)!="" or load("res://scripts/lebellia_ring.gd").at(p)!="":return ""
 	if preload("res://scripts/lebellia.gd").holds(p):return "lebellia"
 	if Fen.holds(p):
-		return "willowmere_fen" if fen_requested and Fen.phase(game.flags)==3 and not Fen.patrol(game.flags) else ""
+		return "willowmere_fen" if fen_requested and Fen.phase(game.flags)==3 and not Fen.patrol(game.flags) else "willowmere"
+	if preload("res://scripts/willowmere.gd").holds(p):return "willowmere"
 	if Cloudgrove.holds(p):
 		# Older backends end at Driftglass Quay. Enter the extension locally
 		# instead of repeatedly pulling players back over its bridge.
@@ -2331,8 +2336,10 @@ func _receive(data: Dictionary) -> void:
 				last_server_position = Vector2(saved_x, saved_z)
 				var here: Vector3 = game.player.global_position
 				var destination:=Vector3(saved_x,here.y,saved_z)
-				game.world.region_stream.update(destination)
-				game.player.global_position=destination
+				# On a story map the hero stays where the story put them.
+				if joined_map not in STORY_MAPS:
+					game.world.region_stream.update(destination)
+					game.player.global_position=destination
 			if fen_active():
 				Fen.set_shared(game,true)
 			_set_link("connected", _connection_detail())

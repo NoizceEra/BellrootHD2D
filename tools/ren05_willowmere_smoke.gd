@@ -46,7 +46,7 @@ func _run() -> void:
 		return
 	if not check(group.get_node_or_null("turtle_bracken")!=null and group.get_node_or_null("turtle_talla")!=null and group.get_node_or_null("owl_archivist")!=null,"Resident art missing"):
 		return
-	if not check(game.zone_at(game.player.global_position)=="Willowmere" and game.shared_presence._map_id()=="","Solo map classification"):
+	if not check(game.zone_at(game.player.global_position)=="Willowmere" and game.shared_presence._map_id()=="willowmere","Shared town classification"):
 		return
 	if not check("Willowmere" in game.flags.discovered_regions,"Region discovery"):
 		return
