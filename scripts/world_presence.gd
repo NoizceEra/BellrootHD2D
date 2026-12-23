@@ -2750,6 +2750,8 @@ func _receive(data: Dictionary) -> void:
 			if mail_unread > 0 and chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You have %d unread letter%s — /mail list to read" % [mail_unread, "" if mail_unread == 1 else "s"])
 		"mail_sent":
+			if social_ui != null and is_instance_valid(social_ui):
+				social_ui.apply_mail_sent(str(data.get("handle", "")))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Letter sent to " + str(data.get("handle", "Adventurer")))
 		"mail_list":
@@ -2766,7 +2768,7 @@ func _receive(data: Dictionary) -> void:
 				social_ui.apply_mail(data)
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if letters.is_empty():
-					chat_ui.show_notice("Your mailbox is empty. Send one with /mail send Name message")
+					chat_ui.show_notice("Your mailbox is empty. Send one from the Mail tab, or /mail send Name message")
 				else:
 					chat_ui.show_notice("Mailbox (%d) — /mail read N, /mail delete N:" % letters.size())
 					for i in letters.size():
@@ -3112,6 +3114,9 @@ func _receive(data: Dictionary) -> void:
 					chat_ui.show_notice(friendly)
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
+							social_ui.notice(friendly)
+					if code.begins_with("mail_") or code == "invalid_mail":
+						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "mail":
 							social_ui.notice(friendly)
 				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown", "duel_unavailable", "duel_cooldown", "duel_too_far", "duel_tap_cooldown", "inspect_unavailable", "inspect_cooldown", "party_marker_unavailable", "party_marker_cooldown", "party_loot_unavailable", "party_loot_cooldown", "party_roll_cooldown", "party_ping_unavailable", "party_ping_cooldown", "party_banner_unavailable", "party_banner_cooldown"]:
 					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check", "duel_unavailable": "That duel is not available right now", "duel_cooldown": "Give duels a breath — try again in a moment", "duel_too_far": "Too far for a gentle tap — step closer to your sparring partner", "duel_tap_cooldown": "Gentle taps need a breath between them", "inspect_unavailable": "That profile is not available right now — inspect someone nearby or in your party", "inspect_cooldown": "Give profiles a breath — try /inspect again in a moment", "party_marker_unavailable": "Only the party leader can tag online party members — try /mark Name bell, or /marks", "party_marker_cooldown": "Give markers a breath — try again in a moment", "party_loot_unavailable": "Only the party leader can set loot rules — /loot rules shows the current rule, /loot help explains, /loot next passes a round-robin pick", "party_loot_cooldown": "Give loot rules a breath — try again in a moment", "party_roll_cooldown": "Give rolls a breath — try again in a moment", "party_ping_unavailable": "Pings ring your party — join one with someone online, then /ping here (or help, look, ready, wait, go)", "party_ping_cooldown": "Give pings a breath — try again in a moment", "party_banner_unavailable": "Only the party leader can pin the banner — /banner shows the current goal, /banner help explains", "party_banner_cooldown": "Give the banner a breath — try again in a moment"}[code])

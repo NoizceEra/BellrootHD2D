@@ -6,6 +6,9 @@ extends SceneTree
 ## so it needs an explicit confirm press; Keep cancels. The opened
 ## letter body renders in-panel, the cached row flips to read, and
 ## malformed rows/packets (no id, wrong-typed fields) never abort.
+## Compose/Reply (mail_compose_v1): the persistent compose row and
+## Reply buttons emit the EXISTING mail_send packet the /mail send
+## slash command sends; the draft survives until the mail_sent ack.
 const SocialUI = preload("res://scripts/world_social_ui.gd")
 var checks := 0
 var failures := 0
@@ -90,5 +93,38 @@ func _run() -> void:
 	ui.apply_mail({"letters": []})
 	texts = _texts(ui.body, [])
 	_check(not texts.any(func(t): return t.contains("fen vault tonight")), "stale open letter cleared on refresh")
+	# Compose packet builder: existing mail_send op, guarded inputs.
+	_check(SocialUI.mail_send_packet(" Fern ", " tea at dusk ") == {"type": "mail_send", "handle": "Fern", "text": "tea at dusk"}, "compose packet shape")
+	_check(SocialUI.mail_send_packet("", "hi").is_empty(), "no recipient, no packet")
+	_check(SocialUI.mail_send_packet("Fern Smith", "hi").is_empty(), "spaced handle refused")
+	_check(SocialUI.mail_send_packet("Fern", "  ").is_empty(), "blank letter refused")
+	# Compose row shows even with an empty mailbox (write-first flow).
+	ui.apply_mail({"letters": []})
+	texts = _texts(ui.body, [])
+	_check(ui.mail_compose_row.visible, "compose row visible in Mail tab")
+	_check(texts.any(func(t): return t.contains("Write one above")), "empty mailbox points at compose row")
+	# Blank send sends nothing and explains itself.
+	var sent_before: int = sent.size()
+	ui.mail_to.text = ""
+	ui.mail_text.text = ""
+	ui.mail_send_button.pressed.emit()
+	_check(sent.size() == sent_before, "blank compose sends nothing")
+	_check(ui.status.text.contains("who it is to"), "blank compose shows hint")
+	# Send emits mail_send; draft kept until the ack.
+	ui.mail_to.text = "Fern"
+	ui.mail_text.text = "tea at dusk?"
+	ui.mail_send_button.pressed.emit()
+	_check(sent.size() == sent_before + 1 and sent[sent.size() - 1] == {"type": "mail_send", "handle": "Fern", "text": "tea at dusk?"}, "Send letter emits mail_send")
+	_check(ui.mail_text.text == "tea at dusk?", "draft kept until mail_sent ack")
+	ui.apply_mail_sent("Fern")
+	_check(ui.mail_text.text.is_empty(), "mail_sent ack clears draft")
+	_check(ui.status.text.contains("Letter sent to Fern"), "sent notice shown")
+	# Reply prefills the recipient and sends nothing by itself.
+	ui.apply_mail({"letters": [fern]})
+	sent_before = sent.size()
+	_check(_button(ui.body, "Reply") != null, "Reply button present")
+	_button(ui.body, "Reply").pressed.emit()
+	_check(ui.mail_to.text == "Fern", "Reply prefills recipient")
+	_check(sent.size() == sent_before, "Reply alone sends nothing")
 	print("MAIL_READ_DELETE_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
