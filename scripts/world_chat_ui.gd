@@ -329,6 +329,7 @@ func _ready() -> void:
 	channels.add_item("World", 0)
 	channels.add_item("Nearby", 1)
 	channels.add_item("Party", 2)
+	channels.add_item("Guild", 3)
 	# Proximity chat is the default voice (owner mandate 2026-12-18):
 	# talk to who is around you in Chimecross/Cloudgrove first.
 	channels.select(1)
@@ -852,7 +853,7 @@ func _send(value: String) -> void:
 		return
 	if message.length() > 180:
 		message = message.substr(0, 180)
-	var channel := "party" if channels.selected == 2 else ("nearby" if channels.selected == 1 else "world")
+	var channel: String = ["world", "nearby", "party", "guild"][clampi(channels.selected, 0, 3)]
 	submitted.emit(channel, message)
 	entry.text = ""
 	entry.grab_focus()
