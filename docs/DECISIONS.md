@@ -365,4 +365,5 @@ Decisions only; none is built yet.
 - Download is a second limit: about 166 MB uncompressed, about 132 MB gzipped (`index.pck` barely compresses). At 25 Mbps that alone is over 40 s.
 - Phones: the browser reports device pixels, so the compact HUD never turned on. `Hud.layout_size` divides by the screen scale; the picture book and the name row now fit a portrait screen. Small desktop windows with display scaling also get the compact rule now.
 - C04.2 (one sun shadow, no lamp shadows on web) is already in the code; this branch did not change it. Draw calls are unchanged (about 350 on the title screen, 435-500 in Chimecross).
+- C04.4 NOT met: on the Intel UHD 630 (emulated desktop, other work running) Chimecross ran at about 50-150 ms a frame standing and 150-300 ms walking, before and after alike.
 - Not tested: any real phone, iOS Safari, a real network, a visible browser window on the owner's hardware. `tools/web_perf_probe.py` repeats these measurements.
