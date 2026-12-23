@@ -36,6 +36,7 @@ var region_stream := RegionStream.new()
 var shadow_cull := ShadowCull.new()
 const OptionalPacks:=preload("res://scripts/optional_packs.gd")
 var optional_packs:=OptionalPacks.new()
+var later_pack:Node=load("res://scripts/later_pack.gd").new()
 var scenery_builder := Scenery.new()
 var startup_stages: Dictionary={}
 var startup_at:=0
@@ -96,6 +97,8 @@ func _ready() -> void:
 	world_stream.setup(self)
 	room_stream.setup(self)
 	region_stream.setup(self)
+	later_pack.setup(OS.get_cmdline_args()+OS.get_cmdline_user_args())  # the web page passes no "--"
+	add_child(later_pack)
 	add_child(optional_packs)
 	optional_packs.setup_web()
 	optional_packs.ready_pack.connect(_optional_weather_ready)

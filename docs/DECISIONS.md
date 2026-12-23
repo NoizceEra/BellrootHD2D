@@ -369,3 +369,13 @@ Decisions only; none is built yet.
 - C04.4 NOT met: on the Intel UHD 630 (emulated desktop, other work running) Chimecross ran at about 50-150 ms a frame standing and 150-300 ms walking, before and after alike.
 - Not tested: any real phone, iOS Safari, a real network, a visible browser window on the owner's hardware. `tools/web_perf_probe.py` repeats these measurements.
 - Owner, later the same day: do not keep the stepped warm-up; use the existing loading bar. warmup.gd, playtest.html and warmup_smoke.gd were restored to their previous versions. The phone layout fixes stay. The stepped warm-up entries above no longer describe the code, so the first-visit freeze is back to its earlier length.
+
+## 2026-12-22 Web download split (branch work/perf-20261222)
+- `tools/split_web_pack.py` (run by `tools/build_web.py`) moves later-region art out of `index.pck` into `packs/later-<sha256>.pck`, byte for byte. No art or look changes. The existing `packs/` system only carried weather and wardrobe extras, not chapter content.
+- The page fetches that pack once the game is running; `scripts/later_pack.gd` mounts it. Continue reads "Continue (unpacking...)" until it has arrived, because a save may stand in a later region. New Journey is not held. A failed fetch retries.
+- The build fails if the boot pack does not start headless on its own. A new later-region asset folder that is not in the script's list simply stays in the boot pack.
+- Boot download (wasm + pck, gzip): about 132 MB before, 94 MB after. At a throttled 25 Mbps on localhost: 45 s before, 32-34 s after. The later pack is a further 38 MB in the background.
+- This does not shorten the shader-compile freeze.
+- Freeze and time to playable: no gain. Both builds send the GPU byte-identical shader sources (310 shaders). On this busy machine unthrottled runs ranged 115-219 s unsplit and 187-267 s split; the split runs were slower in most pairs, which the shaders do not explain. Re-measure on an idle machine before claiming either way.
+- Lighting proposal only, not applied: `rendering/limits/opengl/max_lights_per_object=4` looks nearly identical in Chimecross; adding `soft_shadow_filter_quality=1` slightly changes shadow edges. Timing gains were inside the noise on this machine.
+- Found, not fixed: the web page passes no `--` before its arguments, so `OS.get_cmdline_user_args()` is empty on web and `--optional-packs=` and `--lite` are ignored there. `later_pack.gd` reads both argument lists.
