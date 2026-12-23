@@ -42,6 +42,7 @@ func _run()->void:
 	var desk:=L.npc("watch")
 	g.dungeon._move(L.at(float(desk.x),float(desk.z)))
 	await physics_frame
+	g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	check(g.accept_underroot_charter(),"eligible charter through normal startup")
 	check(g.underroot_route("underroot_landing"),"actual entry from normal profile")
 	check(g.shared_presence.endpoint.is_empty() and not g.shared_presence.connected,"no shared endpoint")

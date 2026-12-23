@@ -115,7 +115,7 @@ static func route_names(game:Node)->Array:
 	for id in game.WAYSTONES:
 		if id!="Chimecross" and id in game.waystones:names.append(id)
 	if game.player.level>=Cloud.LEVEL:names.append("Cloudgrove")
-	if game.player.level>=Willow.LEVEL:names.append("Willowmere")
+	if Willow.open(game.flags,game.player.level):names.append("Willowmere")
 	return names
 static func ferry_to_city(game:Node)->bool:
 	if game.town.nearby() not in ["hopper","gale"]:return false

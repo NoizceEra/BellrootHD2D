@@ -40,7 +40,7 @@ func _run()->void:
 	check(g.player.level==1 and g.quest_info()[0]=="The Stopped Wheel","fresh campaign objective")
 	check(Guide.goal(g.flags,L.GATE).is_empty(),"no premature handoff")
 	# Prior campaign completion fixture only. Actual city travel and testimony UI below.
-	g.flags.chests.append("lebellia_test_road_open") # Chapter II gates: story_chain_smoke
+	g.flags.chests.append("underroot_test_road_open") # Chapters II-III gates: story_chain_smoke
 	g.flags.talked=true
 	g.flags["lebellia_intro_seen"]=true
 	g.flags.kills=4
@@ -75,6 +75,7 @@ func _run()->void:
 	g.hud.dialog_panel.hide()
 	g.dungeon._move(Guide.npc_at("watch"))
 	g.interact()
+	g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	var button:Button=null
 	for b in g.hud.windows.find_children("*","Button",true,false):
 		if b.text=="Accept survey charter":button=b;break

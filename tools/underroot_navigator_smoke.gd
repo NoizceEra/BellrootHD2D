@@ -60,6 +60,7 @@ func _run()->void:
 	check("unknown coordinates",not Roads.location("unknown").is_finite())
 	check("wrong region denied",Roads.near("cloudgrove",Roads.location("waterway"))=="")
 	if R.enabled():
+		g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 		check("charter",g.accept_underroot_charter())
 		check("early invite denied",not g.navigator_command("follow"))
 		check("landing",g.underroot_route(R.IDS[0]))

@@ -2,9 +2,9 @@ extends RefCounted
 ## The main story in order (owner, 22 Dec 2026): frogs (Chimecross) ->
 ## turtles (Willowmere) -> owls (Cloudgrove) -> rats (Lebellia) ->
 ## salamanders (Underroot) -> foxes (Great Plains). This module owns the two
-## gates the game did not have (Cloudgrove and Lebellia), the objective that
-## leads between them, and the turtles' handoff to the owls. Underroot and
-## the Great Plains keep their own existing gates.
+## gates the game did not have (Cloudgrove, Lebellia and the survey charter
+## to Underroot), the objective that leads between them, and the turtles'
+## handoff to the owls. The Great Plains keep their own existing gate.
 ## Old saves: anyone who has already reached a region keeps it, judged only
 ## from data they already have. Nothing here adds a save field; progress is
 ## flags.chests string keys. See docs/story/STORY_CHAIN.md.
@@ -12,17 +12,24 @@ const M24 := preload("res://scripts/m24_finale.gd")
 const Pebble := preload("res://scripts/pebble_return.gd")
 const Arrival := preload("res://scripts/willowmere_arrival.gd")
 const Chorus := preload("res://scripts/willowmere_chorus.gd")
-const Row := preload("res://scripts/willowmere_row.gd")
 const Post := preload("res://scripts/cloudgrove_post_road.gd")
 const Skyway := preload("res://scripts/cloudgrove_skyway.gd")
 const Seal := preload("res://scripts/cloudgrove_seal_wayfinder.gd")
 const Items := preload("res://scripts/items.gd")
 const Cloud := preload("res://scripts/cloudgrove.gd")
+const City := preload("res://scripts/lebellia.gd")
+const Petition := preload("res://scripts/lebellia_petition.gd")
+const Hearing := preload("res://scripts/lebellia_hearing.gd")
+const Ledger := preload("res://scripts/lebellia_ledger.gd")
+const RatPost := preload("res://scripts/lebellia_rat_post.gd")
+const Rook := preload("res://scripts/lebellia_rook.gd")
+const Northwatch := preload("res://scripts/lebellia_northwatch.gd")
+const Lift := preload("res://scripts/lebellia_underroot_lift.gd")
 
 const SENT := "story_turtles_sent_to_owls"
+## Town tasks that are steps of the main quest; every other task is a side quest.
+const MAIN_QUESTS := ["m24_watch", "m24_lantern", "cg_watch", "cg_chimes", "cg_anchor"]
 const CHOIR_OLD := "willow_chorus_heard"
-const REED_DOOR := Vector3(-145, 0, -79.1)
-const HERON_DOOR := Vector3(-135, 0, -79.1)
 const SEND_LINE := "Bracken counts the bottles in the net, then counts them again. \"Seven letters gone up to the owls since the new moon,\" he says. \"Not one answer. We tell the owls everything, Bellkeeper, and they have gone quiet.\" He presses a green bottle stopper into your hand. \"You walk faster than a turtle. Take the seed-pod from Chimecross and ask them why.\""
 ## Chest-key prefixes that can only be earned in or beyond Lebellia.
 const CITY_PREFIXES := ["lebellia_", "underroot_", "plains_", "rootside_"]
@@ -60,15 +67,14 @@ static func past_cloudgrove(flags: Dictionary) -> bool:
 # ---- Chapter II-A, Willowmere ------------------------------------------------------------------------------------
 
 ## First unfinished core beat, or "" when the turtles have sent you on.
-## Lilychime, Orra as a companion and the deep marsh stay optional.
+## Reedlight for the Row, Lilychime, Orra as a companion and the deep marsh
+## stay optional.
 static func willow_step(flags: Dictionary) -> String:
 	var chests := _chests(flags)
 	if not Pebble.RETURNED in chests:
 		return "pebble"
 	if not Arrival.KETTLE in chests:
 		return "kettle"
-	if not Row.COMPLETE in chests:
-		return "row"
 	if not Arrival.TIDE in chests:
 		return "tide"
 	if not (Chorus.CHOIR in chests or CHOIR_OLD in chests):
@@ -103,6 +109,104 @@ static func beat_ready(flags: Dictionary, beat: String) -> bool:
 	var step := cloud_step(flags)
 	return step == "" or order.find(beat) <= order.find(step)
 
+# ---- Chapter III, Lebellia ---------------------------------------------------------------------------------------
+
+const CITY_ORDER := ["testimonies", "petition", "hearing", "ledger", "letter", "tunnels", "rook", "northwatch", "lift"]
+const STATE_KEYS := ["underroot_charter", "underroot_unaa", "underroot_act", "underroot_expedition", "underroot_roads", "underroot_plains", "underroot_windgrass"]
+
+## Already below the Tree, or holding anything only earned on the way down.
+static func past_underroot(flags: Dictionary) -> bool:
+	return STATE_KEYS.any(func(k): return flags.has(k)) or Lift.done(flags) \
+		or _any_prefix(flags, ["underroot_", "plains_", "rootside_"])
+
+static func city_step(flags: Dictionary) -> String:
+	var chests := _chests(flags)
+	if City.Story.count(flags) < City.Story.VOICES.size():
+		return "testimonies"
+	if not Petition.heard(flags):
+		return "petition"
+	if Hearing.spoke(flags) == "":
+		return "hearing"
+	if not Ledger.LEAF_READ in chests:
+		return "ledger"
+	if not Ledger.LETTER_READ in chests:
+		return "letter"
+	if not RatPost.done(flags):
+		return "tunnels"
+	if not Rook.done(flags):
+		return "rook"
+	if not Northwatch.done(flags):
+		return "northwatch"
+	return "" if Lift.done(flags) else "lift"
+
+static func underroot_open(flags: Dictionary) -> bool:
+	return past_underroot(flags) or (lebellia_open(flags) and city_step(flags) == "")
+
+static func city_ready(flags: Dictionary, beat: String) -> bool:
+	if past_underroot(flags):
+		return true
+	var step := city_step(flags)
+	return step == "" or CITY_ORDER.find(beat) <= CITY_ORDER.find(step)
+
+static func city_line(flags: Dictionary) -> String:
+	match city_step(flags):
+		"testimonies":
+			return "Hear the guide, the council and the archive in Lebellia."
+		"petition":
+			return "Steward Talla is waiting at the petition desk."
+		"hearing":
+			return "The council hearing is called. Speak at either lectern."
+		"ledger":
+			return "Archivist Luma has a gap in a ledger. Visit the Reading Hall."
+		"letter":
+			return "A letter from Wren is waiting with Luma."
+		"tunnels":
+			return "Post with no sender is piling up at the post-tunnel hatch."
+		"rook":
+			return "Someone is busy at Luma's disagreement shelves."
+		"northwatch":
+			return "Be at the Northwatch gate when the lower road opens."
+		"lift":
+			return "Ride the survey lift below Northwatch."
+	return ""
+
+## A beat asked for out of order: name what comes first.
+static func city_wait(flags: Dictionary) -> String:
+	return "Not yet. " + city_line(flags)
+
+static func underroot_lock(flags: Dictionary) -> String:
+	if not lebellia_open(flags):
+		return lebellia_lock(flags)
+	return "Scout Mica keeps the charter rolled. \"Finish your business upstairs first.\" " + city_line(flags)
+
+static func _city_objective(game: Node) -> Array:
+	var flags: Dictionary = game.flags
+	var title := "III - The Charter of Open Roads"
+	var step := city_step(flags)
+	if not City.holds(game.player.global_position):
+		return [title, city_line(flags) + " (Lebellia wayfarer gate, Chimecross.)", City.GATE]
+	match step:
+		"testimonies":
+			for id in ["guide", "crown", "archive"]:
+				if not City.Story.VOICES[id] in flags.get("testimonies", []):
+					var row: Dictionary = City.npc(id)
+					return [title, "Hear the %s testimony (%d/3 recorded)." % [str(row.role), City.Story.count(flags)], City.at(float(row.x), float(row.z))]
+		"petition":
+			return [title, city_line(flags), Petition.AT]
+		"hearing":
+			return [title, city_line(flags), (Hearing.ONE_AT + Hearing.MANY_AT) * 0.5]
+		"ledger", "letter":
+			return [title, city_line(flags), Ledger.AT]
+		"tunnels":
+			return [title, city_line(flags), RatPost.AT]
+		"rook":
+			return [title, city_line(flags), Rook.AT]
+		"northwatch":
+			return [title, city_line(flags), Northwatch.AT]
+		"lift":
+			return [title, city_line(flags), Lift.AT]
+	return []
+
 # ---- What to say -------------------------------------------------------------------------------------------------
 
 ## One short sentence naming the next thing on the main path, "" when the
@@ -118,8 +222,6 @@ static func next_line(flags: Dictionary) -> String:
 				return "A small turtle is lost by the mill pond. See Pebble home."
 			"kettle":
 				return "Take the Willowmere ferry and sit by the landing kettle."
-			"row":
-				return "Help light Lilygate Row in Willowmere."
 			"tide":
 				return "Ask Bracken in Willowmere about the tide-letters."
 			"choir":
@@ -157,7 +259,7 @@ static func lebellia_lock(flags: Dictionary) -> String:
 static func objective(game: Node) -> Array:
 	var flags: Dictionary = game.flags
 	if lebellia_open(flags):
-		return []
+		return [] if underroot_open(flags) else _city_objective(game)
 	var at: Vector3 = game.player.global_position
 	if not cloudgrove_open(flags):
 		var step := willow_step(flags)
@@ -167,20 +269,10 @@ static func objective(game: Node) -> Array:
 			return pebble # Pebble keeps its own title and line
 		var willow: GDScript = load("res://scripts/willowmere.gd")
 		if not willow.holds(at):
-			var line := next_line(flags)
-			if game.player.level < willow.LEVEL:
-				line += " (Willowmere opens at level %d.)" % willow.LEVEL
-			return [title, line, willow.FERRY]
+			return [title, next_line(flags), willow.FERRY]
 		match step:
 			"kettle":
 				return [title, next_line(flags), Arrival.KETTLE_AT]
-			"row":
-				match Row.phase(flags):
-					0:
-						return [title, "Ask at the Reedsmith Cottage on Lilygate Row.", REED_DOOR]
-					1:
-						return [title, "Bring 2 Rainwick Thread and 1 Lantern Amber to Heron House.", HERON_DOOR]
-				return [title, "Tell the Reedsmith Cottage that Heron House is ready.", REED_DOOR]
 			"tide", "send":
 				return [title, next_line(flags), Arrival.BOTTLE_AT]
 			"choir":

@@ -2318,7 +2318,8 @@ func refresh(delta: float) -> void:
 	if poll_text:
 		text_wait = TEXT_POLL
 		quest_now = game.quest_info()
-		side_now = game.town.active_quests().map(func(id): return "%s%s" % ["(done) " if game.town.can_finish(id) else "", game.town.objective(id)])
+		var main_ids: Array = preload("res://scripts/story_chain.gd").MAIN_QUESTS
+		side_now = game.town.active_quests().map(func(id): return "%s%s%s" % ["(done) " if game.town.can_finish(id) else "", "Main: " if id in main_ids else "", game.town.objective(id)])
 		game.town.poll_bring_ticks()
 	var q: Array = quest_now
 	quest_title.text = q[0]
@@ -2332,7 +2333,14 @@ func refresh(delta: float) -> void:
 		# Side quests were invisible unless HUD detail was "full"; a one-line
 		# hint keeps them findable (tracker click/tap opens the journal).
 		var ready := side.filter(func(line): return str(line).begins_with("(done) ")).size()
-		bag_label.text = "+%d side quest%s%s — %s for journal" % [side.size(), "" if side.size() == 1 else "s", " (%d ready)" % ready if ready > 0 else "", "tap" if touch.active else "click"]
+		var mains := side.filter(func(line): return str(line).contains("Main: ")).size()
+		var extra := side.size() - mains
+		var parts := PackedStringArray()
+		if mains > 0:
+			parts.append("%d main task%s" % [mains, "" if mains == 1 else "s"])
+		if extra > 0:
+			parts.append("+%d side quest%s" % [extra, "" if extra == 1 else "s"])
+		bag_label.text = "%s%s — %s for journal" % [", ".join(parts), " (%d ready)" % ready if ready > 0 else "", "tap" if touch.active else "click"]
 	# Keep essential navigation and interaction available; declutter secondary text.
 	hud_combat_poll -= delta
 	if hud_combat_poll <= 0.0:

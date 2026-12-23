@@ -35,6 +35,9 @@ static func pages(flags:Dictionary)->Dictionary:
 	# Forward hook (owner, 22 Dec 2026): UNAA-XII travels on. PROPOSED line;
 	# it repeats the boot record and settles nothing about XII.
 	closing+=" UNAA-XII keeps the route record open. \"My maps are incomplete,\" it says. \"Shall we make them less so?\""
+	var charter_card:="The witnesses of Lebellia entrusted you with the survey. Their words led you beneath the roots."
+	if "lebellia_side_nine_days_done" in chests:
+		charter_card+=" In Steward Talla's petition there is now one more page: somebody came round by the narrow way."
 	return {
 		"heading":"THE WORLD TREE SAGA",
 		"subtitle":"Beyond the last bell",
@@ -43,7 +46,7 @@ static func pages(flags:Dictionary)->Dictionary:
 		"journey":[
 			{"title":"I • The first bell","line":"From Wren and the silent wheel in Chimecross, you learned that even the smallest hands can help restore a home."},
 			{"title":"II • The inner roads","line":inner},
-			{"title":"III • The charter","line":"The witnesses of Lebellia entrusted you with the survey. Their words led you beneath the roots."},
+			{"title":"III • The charter","line":charter_card},
 			{"title":"IV • The roads that remember","line":"You recovered the Accord's records and awakened UNAA-XII. The memories you carried are a beginning, not every answer."},
 			{"title":"V • The open sky","line":sky}
 		],

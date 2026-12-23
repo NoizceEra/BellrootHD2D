@@ -52,6 +52,7 @@ func _run()->void:
 	oversized.resize(65)
 	check("bounded event count",P.replay({"schema":1,"events":oversized,"equipped":{}})==null)
 	if R.enabled():
+		g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 		check("charter",g.accept_underroot_charter())
 		check("persistence opt-in",g.underroot_persistence_enabled())
 		check("landing",g.underroot_route(R.IDS[0]))

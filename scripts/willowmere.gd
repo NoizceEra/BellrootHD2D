@@ -8,7 +8,19 @@ const Lite := preload("res://scripts/lite.gd")
 const NAME := "Willowmere"
 const CENTRE := Vector3(-100,0,-75)
 const FERRY := Vector3(-8,0,1.2)
-const LEVEL := 12
+## Story only (owner, 22 Dec 2026): finishing Chapter I opens the ferry. The
+## old level 12 route stays open so no earlier save loses the trip.
+const OLD_LEVEL := 12
+const M24 := preload("res://scripts/m24_finale.gd")
+
+static func open(flags: Dictionary, level: int) -> bool:
+	if level >= OLD_LEVEL or M24.complete(flags):
+		return true
+	var seen: Variant = flags.get("discovered_regions", [])
+	if seen is Array and NAME in seen:
+		return true
+	var chests: Variant = flags.get("chests", [])
+	return chests is Array and chests.any(func(key): return str(key).begins_with("willow_"))
 const FESTIVAL:=CENTRE+Vector3(4.6,0,11.0)
 const FESTIVAL_COST:Dictionary={"wickthread":2,"lantern_amber":1}
 const FESTIVAL_REWARD:=60
@@ -135,7 +147,7 @@ static func prompt(game: Node) -> String:
 			if p.distance_to(CENTRE+SITES[id].at)<1.8:
 				return "[E]  Read "+SITES[id].name
 	elif p.distance_to(FERRY)<1.55:
-		return "[E]  Willowmere ferry" if game.player.level>=LEVEL else "Willowmere ferry (level 12)"
+		return "[E]  Willowmere ferry" if open(game.flags,game.player.level) else "Willowmere ferry (after the lantern crossing)"
 	return ""
 static func interact(game: Node) -> bool:
 	if prompt(game)=="" or game.dungeon.inside():
@@ -147,8 +159,8 @@ static func interact(game: Node) -> bool:
 		return true
 	var p: Vector3=game.player.global_position
 	if not holds(p):
-		if game.player.level<LEVEL:
-			game._deny("Willowmere requires level 12")
+		if not open(game.flags,game.player.level):
+			game._deny("The ferry waits until the lantern crossing holds.")
 			return true
 		game.dungeon._move(landing())
 		game.discover_region(NAME)

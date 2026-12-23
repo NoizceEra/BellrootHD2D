@@ -376,3 +376,14 @@ Owner's words: "make sure you have UNAA-XII in Underroot. UNAA-XII is a big part
 - It is a knowledge keeper and navigator, not a combat pet (round 11). It leads into later stories; the meaning of XII, its maker and whether there are others stay open.
 
 See [story/STORY_CHAIN.md](story/STORY_CHAIN.md) for what is built. New lines added under these decisions are PROPOSED.
+
+## 2026-12-22 Story questionnaire round 20 (owner)
+- Main quest: 8-10 hours for a first-time player, without side quests. No grind. See story/PACING.md.
+- Side quests reward all of: story and lore, gear and recipes, looks and home, visible town changes.
+- Willowmere is gated by the story only. The level 12 requirement is dropped; finishing Chapter I opens the turtle path. (Built.)
+- The five witness regions are optional side arcs with their own quest lines, paying off in the finale and epilogue. Never required.
+- Story voice: Mira narrates the chapter storybook pages only. No other new voice work; no audio generated yet.
+- The travelling treehouse is a side quest: a home earned through optional quests. Planned, not built.
+- Multiplayer and Outer Realms, the owner's words: "Multiplayer is open always. Outer Realms open after the game completes". The Outer Realms unlock for a player after finishing the story. (Not built as a gate.)
+
+Also the same day: "Reedlight shouldn't be required. Lebellia is required." and "there's gotta be like a main quest and optional side quests for people to do". Built: Reedlight is optional; Chapter III's beats are required in order before the survey charter; the journal and prompts tell main and side quests apart.
