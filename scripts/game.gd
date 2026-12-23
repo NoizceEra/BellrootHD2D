@@ -2066,6 +2066,7 @@ func choose_class(id: String) -> void:
 
 func new_game(id: String, chosen_name: String = "") -> void:
 	plains_watch_clear()
+	preload("res://scripts/chapter_legwork.gd").clear(self)
 	preload("res://scripts/plains_bridge_defence.gd").clear(self)
 	preload("res://scripts/willowmere_main.gd").reset()
 	preload("res://scripts/side_tales.gd").refresh.call_deferred(self)
@@ -2583,7 +2584,8 @@ func _on_player_died(_p: Node) -> void:
 	target = null  # frame/ring drop now, not only at respawn (Wave 45)
 	sfx.play("die")
 	var at_bridge: bool = preload("res://scripts/plains_bridge_defence.gd").wake_point(self).is_finite()
-	hud.banner("Knocked out", "You will wake at the bridgehead — nothing lost" if at_bridge else "You will wake in Chimecross — nothing lost")
+	var at_field: bool = preload("res://scripts/chapter_legwork.gd").wake_point(self).is_finite()
+	hud.banner("Knocked out", "You will wake where you stood your ground — nothing lost" if at_field else "You will wake at the bridgehead — nothing lost" if at_bridge else "You will wake in Chimecross — nothing lost")
 
 func _item_pos(id: String) -> Vector3:
 	for it in ITEMS:
@@ -2608,8 +2610,8 @@ func quest_info() -> Array:
 		if wind.holds(player.global_position) and windgrass_allowed():
 			if preload("res://scripts/plains_bridge_defence.gd").required_now(flags):
 				var legwork=preload("res://scripts/chapter_legwork.gd")
-				var owed:="relay" if legwork.done(flags,"posts") else "posts"
-				if not legwork.done(flags,"relay"):return ["The Long Bridge",legwork.next_line(flags,owed),legwork.target(flags,owed)]
+				var owed:String=legwork.plains_owed(flags)
+				if owed in ["posts","relay"]:return ["The Long Bridge",legwork.next_line(flags,owed),legwork.target(flags,owed)]
 				return ["The Long Bridge","The far beacon is dark. Return to the Outer Watch and cross.",wind.ARRIVAL]
 			var waystation_objective:Array=preload("res://scripts/plains_waystation_lantern.gd").objective(flags)
 			if not waystation_objective.is_empty():return waystation_objective
@@ -2618,7 +2620,9 @@ func quest_info() -> Array:
 		if plains.holds(player.global_position):
 			if preload("res://scripts/plains_bridge_defence.gd").required_now(flags):
 				var legwork=preload("res://scripts/chapter_legwork.gd")
-				if not legwork.done(flags,"relay"):return ["The Long Bridge",legwork.next_line(flags,"relay" if legwork.done(flags,"posts") else "posts"),wind.FRONTIER_EXIT]
+				var owed:String=legwork.plains_owed(flags)
+				if owed in ["posts","relay"]:return ["The Long Bridge",legwork.next_line(flags,owed),wind.FRONTIER_EXIT]
+				if owed!="":return ["The Long Bridge",legwork.next_line(flags,owed),legwork.target(flags,owed)]
 				return preload("res://scripts/plains_bridge_defence.gd").objective(flags)
 			var court_objective:Array=preload("res://scripts/plains_court_proof.gd").objective(flags)
 			if not court_objective.is_empty():return court_objective
@@ -3305,6 +3309,8 @@ func unstuck() -> String:
 
 func respawn_player() -> void:
 	var wake: Vector3 = preload("res://scripts/plains_bridge_defence.gd").wake_point(self)
+	if not wake.is_finite():
+		wake = preload("res://scripts/chapter_legwork.gd").wake_point(self)
 	player.auto_run = Vector2.ZERO
 	player.stop_follow()
 	dungeon.leave(false)
@@ -3451,6 +3457,7 @@ func load_game() -> bool:
 	if not d is Dictionary:
 		return false
 	plains_watch_clear()
+	preload("res://scripts/chapter_legwork.gd").clear(self)
 	preload("res://scripts/plains_bridge_defence.gd").clear(self)
 	preload("res://scripts/willowmere_main.gd").reset()
 	preload("res://scripts/side_tales.gd").refresh.call_deferred(self)
