@@ -1,6 +1,6 @@
 extends "res://scripts/storybook.gd"
 ## Chapter 0: "The Garden Wall". The opening picture book, shown once before the calling screen. Always skippable.
-## Text matches docs/story/SCRIPT_PROLOGUE_CH1.md (PROPOSED copy). Art: art/prologue/ (papercraft renders).
+## Text matches docs/story/SCRIPT_PROLOGUE_CH1.md (copy approved by the owner 2026-12-23). Art: art/prologue/ (papercraft renders).
 const SEEN_PATH := "user://prologue_seen.flag"
 const PAGES: Array = [
 	{"title": "Once upon a time", "tint": Color("f3e3b0"),

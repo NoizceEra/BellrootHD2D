@@ -28,7 +28,7 @@ const WAVE_SPOTS := [Vector3(-10, 0, 5), Vector3(-9, 0, 10), Vector3(-13, 0, 9)]
 const WAKE := Vector3(1326, 0, 398)
 const LEVELS_UNDER := 2
 const LEVEL_MAX := 60
-## PROPOSED line.
+## Line approved by the owner 2026-12-23.
 const BEFORE_REPORT := "The automaton's lamp holds at amber. \"Western and eastern reports are in. One crossing is not. The long bridge's far beacon is dark, back at the Outer Watch. Please see it lit, then report.\""
 ## Great Plains CENTER (1300,0,400), east edge, local (38,0,-16):
 ## 14 m from the fox_keeper site (1328,0,394), 16 m north of the

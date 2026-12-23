@@ -8,7 +8,7 @@ extends RefCounted
 ## is about keeping roads open and coming home, and it ends on a light.
 const LETTER_READ := "inn_mailbox_wren_letter_1"
 ## Wren's second letter and gift, once the owls have been answered. What she
-## sends depends on the Cloudgrove choice (owner, round 18). PROPOSED lines.
+## sends depends on the Cloudgrove choice (owner, round 18). Lines approved by the owner 2026-12-23.
 const OWL_LETTER_READ := "inn_mailbox_wren_letter_cloudgrove"
 const OWL_LETTERS := {
 	"tie": ["stew", "A parcel, tied with garden twine. \"I hear the owls kept their knot. So I kept mine. Stew, two jars: eat one with somebody. The kettle is on. - Wren\""],

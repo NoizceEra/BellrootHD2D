@@ -7,7 +7,9 @@ extends RefCounted
 ## The three "accounts" (record, names, posts) ask three people who disagree
 ## and then let the player choose what gets written down. No choice is right;
 ## each is stored as <done key>_<choice> and echoed later.
-## All names and lines here are PROPOSED for owner review.
+## Names and lines approved by the owner 2026-12-23, except the activities added after that:
+## gauges, ropes, orchard, reeds, mere, feathers, skylamps, tubes, marks, grates
+## and horns (their titles, notes and lines) are PROPOSED for owner review.
 const RADIUS := 1.8
 const Markers := preload("res://scripts/field_markers.gd")
 

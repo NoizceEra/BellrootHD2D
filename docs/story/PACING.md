@@ -34,7 +34,7 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 **Main today (built):** Pebble home, landing kettle, tide-letters, dusk choir, Bracken's worry. Opens when Chapter I ends; no level needed. Reedlight is optional.
 
-**Main, built (lines PROPOSED; round 21):** (1) *Seven letters*: trace the unanswered letters along the quay and marsh to see where the post stopped. (2) *The tide crossing*: help ferry Pebble's clan across a flood by reading lantern signals. Then the dusk choir. (3) *Turtle count*: sit three waits, each an older account of the Silence, and choose which to write first; no account is settled. An estimate of 10-20 minutes for the three together, not timed with a person.
+**Main, built (lines approved 23 Dec; round 21):** (1) *Seven letters*: trace the unanswered letters along the quay and marsh to see where the post stopped. (2) *The tide crossing*: help ferry Pebble's clan across a flood by reading lantern signals. Then the dusk choir. (3) *Turtle count*: sit three waits, each an older account of the Silence, and choose which to write first; no account is settled. An estimate of 10-20 minutes for the three together, not timed with a person.
 
 **Side:** Reedlight for the Row (built; a town change), Lilychime's memory, Pell's bottle, Orra as companion, deep marsh and Three Reflections (gear), Sedgewater.
 
@@ -72,7 +72,7 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 **Side:** waystation, court proof, frontier asks.
 
-## Accounts with a choice (built 23 Dec; names and lines PROPOSED)
+## Accounts with a choice (built 23 Dec; writing approved 23 Dec)
 
 Three short investigations in the main quest. Three people remember one thing three ways; the player then chooses what gets written down. No choice is right, nothing is settled, and each is echoed in a later line and in the ending.
 
@@ -84,7 +84,7 @@ Three short investigations in the main quest. Three people remember one thing th
 
 Estimate, not timed with a person: 5-10 minutes each.
 
-## Side-quest rewards (built 23 Dec; PROPOSED)
+## Side-quest rewards (built 23 Dec; approved 23 Dec)
 
 - **Gear and recipes:** the Sluice-keeper's Song, The Warm Stone and The Kite Line each teach one forge recipe (an amulet, a ring, a charm).
 - **Home:** The Kite Line, the Sluice-keeper's Song, The Warm Stone and The Ribbon Without a Name each give a free keepsake for the Chimecross cottage.
@@ -112,11 +112,11 @@ Owner: "Multiplayer is open always. Outer Realms open after the game completes".
 
 1. The Nine Days (**built**). 2. Side-quest "!" colour and map marks. 3. Willowmere's two new main activities (largest gap). 4. Lebellia's evidence and tunnel tour. 5. Time three human playthroughs, then adjust.
 
-## Side quests built (round 21 session; all names and lines PROPOSED)
+## Side quests built (round 21 session; names and lines approved 23 Dec)
 
 `scripts/side_tales.gd`: one three-step quest each for Chimecross, Willowmere, Cloudgrove, Underroot, Great Plains and the five witness regions. Rewards are materials, tea and one charm, plus a small visible change. `scripts/treehouse.gd`: the travelling treehouse (frame from the Cloudgrove quest, hearth from the Underroot quest, shelves from two witness quests; free rest; three clearings). Lebellia keeps The Nine Days. All optional. Side quests and offered treehouse sites show a silver-green diamond on the minimap and map. Not yet done: finale/epilogue lines for the witness quests, decorated art instead of simple posts.
 
-## Chapter III to V legwork built (all names and lines PROPOSED)
+## Chapter III to V legwork built (names and lines approved 23 Dec)
 
 `scripts/chapter_legwork.gd`, all required, nothing timed or failable:
 
@@ -126,7 +126,7 @@ Owner: "Multiplayer is open always. Outer Realms open after the game completes".
 
 Older saves already past the following beat are never asked. Playing time added is not measured with real players.
 
-## Field activities built (slice 5; all names and lines PROPOSED)
+## Field activities built (slice 5; names and lines approved 23 Dec)
 
 `scripts/chapter_legwork.gd`, main quest, no timers, a knockout wakes you where you stood:
 

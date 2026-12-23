@@ -5,7 +5,7 @@ extends RefCounted
 ## together. Puffernote leads the Chorling moment; every other befriended
 ## Chorling has its own version, and with none a wild one turns up
 ## (CHORLINGS.md: no Chorling is ever required). A short optional
-## Puffernote bond scene follows. Lines are PROPOSED pending owner review.
+## Puffernote bond scene follows. Lines approved by the owner 2026-12-23.
 ## Nothing is gated, no reward, no mystery answered. State only in
 ## flags.chests string keys, so old saves load untouched. A save that saw
 ## the older one-line skyway beat keeps that key and can still play this.

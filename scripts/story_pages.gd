@@ -1,7 +1,7 @@
 extends RefCounted
 ## Picture-book interludes that carry the player between scenes and chapters. Each page is a papercraft diorama with a
 ## pop-up rise flipbook (art/chapter1/*_sheet.jpg) and a still (art/chapter1/*.jpg). Shown once, then remembered in flags.chests.
-## Copy is PROPOSED until the owner approves it; see docs/story/SCRIPT_PROLOGUE_CH1.md.
+## Copy approved by the owner 2026-12-23; see docs/story/SCRIPT_PROLOGUE_CH1.md.
 const Book := preload("res://scripts/storybook.gd")
 const CH1 := "CHAPTER I  ·  THE FIRST BELL"
 const STORIES := {
