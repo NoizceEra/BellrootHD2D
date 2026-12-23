@@ -12,9 +12,9 @@ const isolated = html.includes('const soloQA = true; // dedicated isolated build
 if (isolated) {
   assert.match(html, /const worldEndpoint = ''; \/\/ isolated preview: no shared-world transport/);
   assert.match(html, /const SB_URL = ''; \/\/ production authentication unavailable in isolated preview/);
-  assert.match(html, /const args = \[\]; \/\/ standard local game, no QA progression flags or world endpoint/);
+  assert.match(html, /const args = \['--world-url=off'\]; \/\/ the game's web default is the live server/);
   assert.match(html, /if \(soloQA\) return Promise\.resolve\(''\)/);
-  assert.doesNotMatch(html, /--world-url=|--world-name=/);
+  assert.doesNotMatch(html, /--world-url=(?!off)|--world-name=/);
 } else {
   assert.match(html, /--world-url=/);
   assert.match(html, /--world-name=/);

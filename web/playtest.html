@@ -423,7 +423,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
-      const args = []; // standard local game, no QA progression flags or world endpoint
+      const args = ['--world-url=off']; // the game's web default is the live server
       let lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
       try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
       const interruptedCapital = ["travel:lebellia:begin","travel:lebellia:stage","travel:lebellia:loaded"].includes(lastTravel);
@@ -438,7 +438,6 @@ window.addEventListener('DOMContentLoaded', () => {
       if(safeProfile) args.push('--lite');
       if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
       if (laterPack) args.push('--later-pack=' + laterPack.bytes);
-      if (soloQA) args.push('--world-url=off'); // solo build: never join the shared world
       // Godot gives the game only what follows "--"; without it --lite and --optional-packs were dropped.
       if (args.length) args.unshift('--');
       // Download/initialize the engine while authentication is in flight.
