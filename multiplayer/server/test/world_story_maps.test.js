@@ -16,7 +16,7 @@ function client(url){
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 
 // Shared story maps are presence only: see each other, nothing server-run.
-const STORY={willowmere:{x:-100,z:-75,far:{x:-100,z:-150}}};
+const STORY={willowmere:{x:-100,z:-75,far:{x:-100,z:-150}},underroot:{x:750,z:300,far:{x:950,z:400}}};
 
 for(const [map,at] of Object.entries(STORY))test("shared story map "+map+": friends see each other and doors may move them",async()=>{
  const before=process.env.BELLROOT_PUBLIC_WORLD_ENABLED;process.env.BELLROOT_PUBLIC_WORLD_ENABLED="true";

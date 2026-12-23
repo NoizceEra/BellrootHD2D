@@ -101,6 +101,7 @@ if(!standable(MAPS.reedmarsh,MAPS.reedmarsh.spawn.x,MAPS.reedmarsh.spawn.z))thro
 const story=(spawn,minX,maxX,minZ,maxZ)=>Object.freeze({spawn:Object.freeze(spawn),bounds:Object.freeze({minX,maxX,minZ,maxZ}),blockers:Object.freeze([])});
 const STORY_MAPS=Object.freeze({
  willowmere:story({x:-100,z:-60},-220,-20,-240,-40),
+ underroot:story({x:650,z:300},600,1200,270,430),
 });
 function mapConfig(map){return map==="lebellia"?LEBELLIA:Object.hasOwn(STORY_MAPS,map)?STORY_MAPS[map]:Object.hasOwn(MAPS,map)?MAPS[map]:MAPS.chimecross}
 function advance(peer,elapsedMs,now,area){
