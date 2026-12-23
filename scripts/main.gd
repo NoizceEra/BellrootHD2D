@@ -240,7 +240,7 @@ func _ready() -> void:
 		_screenshot(args[args.find("--shot") + 1])
 	if "--balance" in args:
 		game.save_path = "user://balance_save.json"
-		preload("res://scripts/balance.gd").run(game)
+		load("res://scripts/balance.gd").run(game)  # QA tool: keep it out of the boot closure
 		get_tree().quit()
 	if "--storybook-ui-test" in args:
 		var qa_dir := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
