@@ -715,7 +715,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   // preserve that exclusion. canReceive already drops unjoined,
   // underroot-exclusive and character-less peers.
   const audience=[];
-  for(const [otherWs,other]of channel==="world"?world:peers){
+  for(const [otherWs,other]of channel==="world"||channel==="party"?world:peers){
    if(!canReceive(other) || filtered(other,peer)||(other!==peer&&!sees(other,event)))continue;
    if(channel==="world"&&other.homePhase)continue;
    if(channel==="nearby"&&(other!==peer&&(other.homePhase||peer.homePhase||!inOverworld(other)||!inOverworld(peer))||!near(peer,other,22)))continue;

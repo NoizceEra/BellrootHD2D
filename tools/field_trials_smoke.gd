@@ -36,6 +36,8 @@ func _go(row: Dictionary) -> void:
 	for i in 6000:
 		await physics_frame
 		await process_frame
+		if i >= 3 and g.world.arrival.locked():
+			g.world.arrival.finish()  # as a player would press Skip; headless film time can outlast this loop
 		if i >= 3 and not g.input_locked():
 			break
 		g.hud.dialog_panel.hide()

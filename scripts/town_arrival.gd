@@ -23,7 +23,7 @@ const RETURN_BEAT := 2.05
 const GAME_LABEL_LAYER := 1 << 19
 const SHOTS := [
 	["The Village Bell", Vector3(-1.6, 1.05, -0.8), Vector3(4.2, 9.0, 15.6), 25.0],
-	["Bramble's Market", Vector3(-9.2, 1.0, 5.9), Vector3(0.9, 4.7, 8.3), 39.0],
+	["Bramble's Market", Vector3(-9.2, 1.0, 5.9), Vector3(10.0, 7.0, 1.0), 39.0],
 	["The Old Waterwheel", Vector3(6.25, 1.35, -5.4), Vector3(1.7, 4.9, 8.5), 39.0],
 ]
 const SKY_SHOTS := [
@@ -129,6 +129,8 @@ func _layout() -> void:
 	skip.position = view - skip.size - Vector2(28, 25)
 	caption.size = Vector2(view.x * 0.84, 60)
 	caption.position = Vector2(view.x * 0.08, view.y - 94)
+	if view.x < view.y:  # portrait: the title is wide enough to run under Skip, so sit above it
+		caption.position.y = skip.position.y - caption.size.y - 10.0
 	caption.add_theme_font_size_override("font_size", clampi(roundi(view.y * 0.061), 27, 45))
 
 func begin_play(fresh: bool, village_tours: bool = true) -> void:
