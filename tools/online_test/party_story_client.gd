@@ -194,6 +194,7 @@ func _run() -> void:
 		g.flags.quests[quest] = {"n": 5, "done": true}
 	await _activity("perches")
 	g.flags.chests.append("cloudgrove_owl_confession")
+	g.flags.chests.append(L.FEATHERS)
 	await _activity("roost")
 	await _party_intact("after the Cloudgrove activities")
 
@@ -204,7 +205,7 @@ func _run() -> void:
 	g.flags.quests["m24_supper"] = {"n": 3, "done": true}
 	g.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
 	g.flags.chests.append_array(["cloudgrove_seal_found", "cloudgrove_owl_wayfinder_ask", Petition.HEARD, L.COUNTS, Ledger.HEARING_ONE,
-		Ledger.LEAF_READ, Ledger.LETTER_READ, L.RECORD, "lebellia_rat_post_seal_found", L.ROUNDS, "lebellia_rook_met", L.SURVEY])
+		Ledger.LEAF_READ, Ledger.LETTER_READ, L.RECORD, "lebellia_rat_post_seal_found", L.ROUNDS, "lebellia_rook_met", L.SURVEY, L.TUBES, L.MARKS])
 	await _activity("bells")
 	await _activity("gatehold")
 	await _party_intact("after the Lebellia activities")
@@ -236,6 +237,7 @@ func _run() -> void:
 	await _activity("valves")
 	g.flags.chests.append(L.NAMES)
 	g.flags.underroot_act.stage = 2
+	g.flags.chests.append(L.GRATES)
 	await _activity("hushers")
 	await _party_intact("after the Underroot activities")
 
