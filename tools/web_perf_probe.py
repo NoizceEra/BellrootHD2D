@@ -114,6 +114,7 @@ def main():
     ap.add_argument("--walk", default="", help="keys held in turn for --walk-seconds each, after the clicks")
     ap.add_argument("--walk-seconds", type=float, default=6.0)
     ap.add_argument("--profile", type=Path, help="reuse a browser profile (repeat visit)")
+    ap.add_argument("--mbps", type=float, default=0, help="throttle downloads (serve compressed for realism)")
     args = ap.parse_args()
     if urlsplit(args.url).hostname not in ("127.0.0.1", "localhost"):
         ap.error("localhost only")
@@ -127,7 +128,12 @@ def main():
                                                        args=flags, **DEVICES[args.device])
         context.add_init_script(PROBE)
         page = context.pages[0] if context.pages else context.new_page()
-        page.set_default_timeout(300000)
+        page.set_default_timeout(600000)
+        if args.mbps:
+            cdp = context.new_cdp_session(page)
+            cdp.send("Network.enable")
+            cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 40,
+                     "downloadThroughput": args.mbps * 125000, "uploadThroughput": 1250000})
         log = []
         page.on("console", lambda m: log.append(f"{m.type}: {m.text}"))
         page.on("pageerror", lambda e: log.append(f"pageerror: {e}"))
@@ -138,7 +144,7 @@ def main():
         page.click("#play")
         start = page.evaluate("performance.now()")
         t_click = time.time()
-        page.wait_for_function("document.getElementById('status').hidden && !document.getElementById('canvas').hidden", timeout=300000, polling=100)
+        page.wait_for_function("document.getElementById('status').hidden && !document.getElementById('canvas').hidden", timeout=600000, polling=100)
         result["engine_started_s"] = round(time.time() - t_click, 2)
         card_seen, card_gone, capped = settle(page, start)
         result["warmup_card_seen"] = card_seen
@@ -166,6 +172,12 @@ def main():
             page.screenshot(path=str(args.out / f"walk{n}.png"))
         result["link_times_s"] = [round((t - start) / 1000, 1) for t in page.evaluate("__perf.links")]
         result["gl_blocked_s"] = {k: round(v / 1000, 2) for k, v in page.evaluate("__perf.gl_ms").items() if v > 50}
+        if "const laterPack = {" in page.content():   # it downloads after the game is up
+            page.wait_for_function("performance.getEntriesByType('resource').some(e=>e.name.includes('packs/later-'))", timeout=600000, polling=250)
+            time.sleep(3)
+        later = page.evaluate("performance.getEntriesByType('resource').filter(e=>e.name.includes('packs/later-')).map(e=>e.responseEnd)")
+        result["later_pack_arrived_s"] = round((later[0] - start) / 1000, 2) if later else None
+        result["downloads"] = page.evaluate("performance.getEntriesByType('resource').filter(e=>/[.](pck|wasm)$/.test(e.name)).map(e=>[e.name.split('/').pop().slice(0,12),e.encodedBodySize,Math.round(e.responseEnd)])")
         result["transfer_bytes"] = page.evaluate("performance.getEntriesByType('resource').reduce((n,e)=>n+e.encodedBodySize,0)")
         (args.out / "console.log").write_text("\n".join(log), encoding="utf-8")
         context.close()

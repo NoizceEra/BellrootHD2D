@@ -108,6 +108,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // Public world-presence endpoint. The server may still gate it until ready.
   const worldEndpoint = ''; // isolated preview: no shared-world transport
   const optionalPacks = null;
+  const laterPack = null;
   // Local M25 acceptance may boot the exact exported client without touching
   // public authentication or multiplayer. Never enable this on a public origin.
   const soloQA = true; // dedicated isolated build, not a query-switch on production
@@ -307,7 +308,7 @@ window.addEventListener('DOMContentLoaded', () => {
   try { priorDiagnostics = JSON.parse(localStorage.getItem(diagnosticKey) || "[]"); } catch {}
   window.bellrootPreviousDiagnostics = Array.isArray(priorDiagnostics) ? priorDiagnostics.slice(-32) : [];
   window.bellrootMark = event => {
-    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:(?:lebellia|cloudgrove):(begin|stage(?::[0-9]{1,3}\/[0-9]{1,3})?|loaded|saved|failed)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
+    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:(?:lebellia|cloudgrove):(begin|stage(?::[0-9]{1,3}\/[0-9]{1,3})?|loaded|saved|failed)|later-pack:(ready|retry)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
     if (event.startsWith("travel:lebellia:")) {
       try { localStorage.setItem("bellroot-capital-travel-stage", event.startsWith("travel:lebellia:stage:")?"travel:lebellia:stage":event); } catch {}
     }
@@ -436,6 +437,7 @@ window.addEventListener('DOMContentLoaded', () => {
       window.bellrootMark(safeProfile?"profile:lite":"profile:full");
       if(safeProfile) args.push('--lite');
       if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
+      if (laterPack) args.push('--later-pack=' + laterPack.bytes);
       // Download/initialize the engine while authentication is in flight.
       // The loading overlay remains until both have resolved.
       await Promise.all([signIn, engine.startGame({canvas, args, onProgress(current, total) {
@@ -453,9 +455,30 @@ window.addEventListener('DOMContentLoaded', () => {
       atlas?.hide();
       if (!graphicsLost) status.hidden = true;
       canvas.focus();
+      fetchLaterPack(engine);
     } catch (err) { fail(err); }
   };
   play.addEventListener('click', () => launch());
+  // Later-region art, fetched once the game is running (scripts/later_pack.gd mounts it).
+  async function fetchLaterPack(engine) {
+    if (!laterPack) return;
+    // Not while the first frames compile shaders: 30 drawn frames first.
+    for (let frame = 0; frame < 30; frame++) await new Promise(requestAnimationFrame);
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await fetch('packs/' + laterPack.file);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const buffer = await response.arrayBuffer();
+        if (buffer.byteLength !== laterPack.bytes) throw new Error('truncated');
+        engine.copyToFS('/tmp/bellroot-later.pck', buffer);
+        window.bellrootMark('later-pack:ready');
+        return;
+      } catch {
+        window.bellrootMark('later-pack:retry');
+        await new Promise(done => setTimeout(done, Math.min(30, 5 * attempt) * 1000));
+      }
+    }
+  }
 });
 </script>
 </body>
