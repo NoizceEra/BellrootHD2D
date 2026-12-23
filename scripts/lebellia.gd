@@ -115,10 +115,12 @@ static func route_names(game:Node)->Array:
 	for id in game.WAYSTONES:
 		if id!="Chimecross" and id in game.waystones:names.append(id)
 	if game.player.level>=Cloud.LEVEL:names.append("Cloudgrove")
-	if game.player.level>=Willow.LEVEL:names.append("Willowmere")
+	if Willow.open(game.flags,game.player.level):names.append("Willowmere")
 	return names
 static func ferry_to_city(game:Node)->bool:
 	if game.town.nearby() not in ["hopper","gale"]:return false
+	var chain:GDScript=load("res://scripts/story_chain.gd")
+	if not chain.lebellia_open(game.flags):return game._deny(chain.lebellia_lock(game.flags))
 	return move(game,ARRIVAL)
 static func travel(game:Node,id:String)->bool:
 	if nearby(game.player.global_position)!="gate" or not id in route_names(game):return false
@@ -134,6 +136,10 @@ static func interact(game:Node)->bool:
 		game._deny("Cannot use city services in combat")
 		return true
 	if id=="entry":
+		var chain:GDScript=load("res://scripts/story_chain.gd")
+		if not chain.lebellia_open(game.flags):
+			game.hud.show_dialog("The Wayfarer Gate",chain.lebellia_lock(game.flags))
+			return true
 		move(game,ARRIVAL)
 		return true
 	if id in Story.VOICES:Story.record(game,id)

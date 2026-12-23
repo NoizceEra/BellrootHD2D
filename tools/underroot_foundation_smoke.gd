@@ -61,6 +61,7 @@ func _run()->void:
 			check("default build denied "+id,not g.world.region_stream.live.has(id))
 		print("FOUNDATION_DEFAULT %d checks, %d failures" % [checks,failures])
 		await finish(main);return
+	g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	check("charter",g.accept_underroot_charter())
 	check("entry",g.underroot_route(R.IDS[0]))
 	await physics_frame

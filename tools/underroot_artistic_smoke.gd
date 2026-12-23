@@ -48,6 +48,7 @@ func _run()->void:
 		check("audio length "+key,w.data.size()==423360)
 	check("eight residents",Life.PEOPLE.size()==8)
 	if R.enabled():
+		g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 		check("charter",g.accept_underroot_charter())
 		check("landing",g.underroot_route(R.IDS[0]))
 		g.player.global_position=R.port(R.IDS[0],"east")

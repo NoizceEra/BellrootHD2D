@@ -168,12 +168,14 @@ func _run()->void:
 	visit(Items.NPCS["lantern-keeper"].at)
 	crossing_fault(Finale.LAST,false)
 	check(press("Complete quest") and Finale.complete(g.flags),"actual crossing completed")
+	g.flags.chests.append("underroot_test_road_open") # Chapters II-III are walked in story_chain_smoke
 	check(g.quest_info()[2]==L.GATE,"capital handoff")
 	visit(L.GATE)
 	check(L.holds(g.player.global_position),"capital entered")
 	for id in ["guide","crown","archive"]:visit(Guide.npc_at(id))
 	check(L.Story.count(g.flags)==3,"actual testimony interactions")
 	visit(Guide.npc_at("watch"))
+	g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	check(press("Accept survey charter") and g.underroot_route_allowed(),"charter earned through prior campaign")
 	check(g.save_game() and g.load_game() and g.underroot_route_allowed() and g.flags.chorus,"earned campaign state reload")
 	# Wave 53: close the seeded seam — same fresh character, no seeded flags,

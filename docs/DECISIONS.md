@@ -363,3 +363,33 @@ Decisions only; none is built yet.
 - Startup stage timings are printed to the browser console on web. `tools/web_perf_probe.py` repeats the load measurements.
 - Owner: a stepped shader warm-up was tried and dropped; keep the existing loading bar.
 - Checked in desktop emulation only, not on a real phone.
+
+## 2026-12-22 Story questionnaire round 19 (owner)
+- Quillan is both the owl wayfinder and the owl companion (class: Starwright).
+- Rook (Tunneller) joins in Chapter III.
+- Draft kits in story/COMPANIONS.md approved for Quillan, Rook, Marl and Rowan. Numbers still go through the balance harness.
+- Development priority, in parallel: a clean full run from new save to credits; load speed and phones; Chapter II-III story content.
+
+## 2026-12-22 The story is the main path (owner)
+Owner's words: "Everything has to be sequential and unfolding, choices matter. We've taken all this time to write a beautiful story it has to be woven in and make sense as you explore the world tree and the outer realms, and great beyond." And: "Yes, require Willowmere before Cloudgrove too. Because the Turtles basically connect you to the Owls, where you get led to explore the inner workings of the tree and learn about Lebellia and the Rats, who then take you to Underroot with the Salamanders and so on."
+- Main chain: frogs, turtles, owls, rats, salamanders, foxes. Each people hands the hero to the next for a reason in the story.
+- Willowmere (II-A) before Cloudgrove (II-B) before Lebellia (III). Saves already past a point are never locked out. Optional content stays optional.
+- Choices must be visible later (round 18 echoes).
+
+## 2026-12-22 UNAA-XII (owner)
+Owner's words: "make sure you have UNAA-XII in Underroot. UNAA-XII is a big part of the story for things that come after."
+- Meeting UNAA-XII stays on the required path, and its record and the player's preserve-or-share choice carry forward.
+- It is a knowledge keeper and navigator, not a combat pet (round 11). It leads into later stories; the meaning of XII, its maker and whether there are others stay open.
+
+See [story/STORY_CHAIN.md](story/STORY_CHAIN.md) for what is built. New lines added under these decisions are PROPOSED.
+
+## 2026-12-22 Story questionnaire round 20 (owner)
+- Main quest: 8-10 hours for a first-time player, without side quests. No grind. See story/PACING.md.
+- Side quests reward all of: story and lore, gear and recipes, looks and home, visible town changes.
+- Willowmere is gated by the story only. The level 12 requirement is dropped; finishing Chapter I opens the turtle path. (Built.)
+- The five witness regions are optional side arcs with their own quest lines, paying off in the finale and epilogue. Never required.
+- Story voice: Mira narrates the chapter storybook pages only. No other new voice work; no audio generated yet.
+- The travelling treehouse is a side quest: a home earned through optional quests. Planned, not built.
+- Multiplayer and Outer Realms, the owner's words: "Multiplayer is open always. Outer Realms open after the game completes". The Outer Realms unlock for a player after finishing the story. (Not built as a gate.)
+
+Also the same day: "Reedlight shouldn't be required. Lebellia is required." and "there's gotta be like a main quest and optional side quests for people to do". Built: Reedlight is optional; Chapter III's beats are required in order before the survey charter; the journal and prompts tell main and side quests apart.

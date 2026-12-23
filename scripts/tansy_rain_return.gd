@@ -18,6 +18,8 @@ const FORGE_AT := Vector3(-5.9, 0, 8.0)
 ## whole of Chimecross can stand in the rain at once.
 const GATHERING_AT := Vector3(0.5, 0, 5.5)
 const RADIUS := 2.3
+## The repeat line stays close to its spot so it never covers the Lebellia gate.
+const AGAIN_RADIUS := 1.1
 ## Mirrors Data.RAIN_BELL; kept local so this beat stays self-contained.
 const WOOD_COST := 3
 const SILVER_COST := 2
@@ -43,8 +45,8 @@ static func gathering_stage(flags: Dictionary) -> String:
 		return "gathering"
 	return "before"
 
-static func _near(game: Node, at: Vector3) -> bool:
-	return is_instance_valid(game.player) and game.player.global_position.distance_to(at) <= RADIUS
+static func _near(game: Node, at: Vector3, radius := RADIUS) -> bool:
+	return is_instance_valid(game.player) and game.player.global_position.distance_to(at) <= radius
 
 static func prompt(game: Node) -> String:
 	# One-time story moments only: before/after, Tansy's shop and the
@@ -58,7 +60,7 @@ static func prompt(game: Node) -> String:
 				return "[E]  Show Tansy the Rain Bell"
 	if gathering_stage(game.flags) == "gathering" and _near(game, GATHERING_AT):
 		return "[E]  Stand in the rain with everyone"
-	if gathering_stage(game.flags) == "again" and _near(game, GATHERING_AT):
+	if gathering_stage(game.flags) == "again" and _near(game, GATHERING_AT, AGAIN_RADIUS):
 		return "[E]  The village green"
 	return ""
 
@@ -112,7 +114,7 @@ static func interact(game: Node) -> bool:
 					game.hud.show_dialog("The Rain Returns", GATHERING_LINE)
 				return true
 		"again":
-			if _near(game, GATHERING_AT):
+			if _near(game, GATHERING_AT, AGAIN_RADIUS):
 				game.hud.show_dialog("The Village Green", GATHERING_AGAIN)
 				return true
 	return false
