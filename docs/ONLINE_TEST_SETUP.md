@@ -109,16 +109,17 @@ Effort is a rough estimate in focused work days. Prices are approximate; check c
 ## Hosted test: set up 2026-12-23 (guests only, no database)
 
 - Test page: https://bellroot-online-test.onrender.com (Render static site `bellroot-online-test`, srv-dclpq0uk1f9s738m1qpg, free, auto-deploy off, `robots.txt` blocks search engines).
-- Page source: orphan branch `test/online-web-20261223` (99d59d92), a copy of `build/web` without the teaser video and sitemap, with `index.pck` split into three parts that the Render build joins. `vercel.json` there turns Vercel deployments off; none were created.
-- Server: `bellroot-release-qa`, commit cf2b6db8, env `BELLROOT_PUBLIC_WORLD_ENABLED=true` and `BELLROOT_ALLOWED_ORIGINS=https://bellroot-online-test.onrender.com`; one deploy (dep-dclpq4bl550s73bis890).
-- Checked: `/health` reports cf2b6db8; another origin gets 403; two protocol guests saw each other and chatted; two real browsers loaded the page and each saw the other player.
-- Not in that deploy: the all-ages safety and party credit changes below. **Chat on the hosted server is unfiltered until it is redeployed**, so share the link only with people you know.
+- Page source: orphan branch `test/online-web-20261223` (c98b0393, built from 4faf6f19), a copy of `build/web` without the teaser video and sitemap, with `index.pck` split into three parts that the Render build joins. `vercel.json` there turns Vercel deployments off.
+- Server: `bellroot-release-qa`, commit 4faf6f19, env `BELLROOT_PUBLIC_WORLD_ENABLED=true`, `BELLROOT_ALLOWED_ORIGINS=https://bellroot-online-test.onrender.com`, `BELLROOT_SAFE_CHAT=1`.
+- Checked 2026-12-23: `/health` reports 4faf6f19; protocol guests got set phrases, typed chat only after opt-in, a masked rude word, party credit and a refused rude name; two real browsers used the Say button and then typed after `/freechat on`.
+- Typed chat stays behind `/freechat on` (agent pick, noted for the owner). It is not age verification.
 - The free server sleeps after 15 idle minutes; the first join then takes about a minute.
 - Turn it off: suspend the static site, or set `BELLROOT_PUBLIC_WORLD_ENABLED=false` on the server.
 
-## All-ages safety (built and tested locally, not deployed)
+## All-ages safety (on the test server, not in production)
 
 - `multiplayer/server/safety_filter.js`: masks rude words and refuses e-mail addresses and phone numbers in chat, mail, party banner and friend notes; refuses unclean player and guild names. The word list is short, English only and PROPOSED.
+- Release note: with `NODE_ENV=production`, a server update turns safe chat on, and web clients older than this change have no Say button.
 - Safe chat is on when `NODE_ENV=production` (override `BELLROOT_SAFE_CHAT=0|1`): players use set phrases (Say button, `/say`), and see typed lines only after `/freechat on`. That switch is not age verification. Phrases and notices are PROPOSED.
 - Mute, block and report existed already. Blocks need an account; guests can mute and report. Reports are kept in memory only, with no screen for reading them.
 - LFG notes, away notes and the guild message of the day pass the same filter.
