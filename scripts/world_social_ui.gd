@@ -98,6 +98,25 @@ var mail_compose_row:HBoxContainer
 var mail_to:LineEdit
 var mail_text:LineEdit
 var mail_send_button:Button
+# Guild events board in-panel (guild_events_panel_v1): the board was
+# slash-only (/events, /event post|rsvp|remind|cancel with typed
+# numbers), undiscoverable on touch. The Guild tab now renders the
+# EXISTING guild_events list packet (world_presence forwards it) and
+# emits the same post/rsvp/remind/cancel packets the slash commands
+# send — no new protocol/schema/save state. The post row is persistent
+# outside the rebuilt body (like mail compose) so typing survives
+# refreshes; the draft is kept until the board packet that follows a
+# post shows it landed. Cancel is destructive and server-backed, so
+# it needs an explicit in-panel confirm press first.
+var guild_events_enabled:=false
+var guild_event_remind_enabled:=false
+var guild_events_state:Dictionary={} # last guild_events packet; empty until first load
+var guild_event_confirm_cancel_id:=0
+var event_post_row:HBoxContainer
+var event_title:LineEdit
+var event_when:LineEdit
+var event_note:LineEdit
+var event_post_button:Button
 # Hostile/malformed packet hardening (client-only): the social, LFG and
 # mail packets are server-shaped, but a corrupt or version-skewed payload
 # must never abort the panel render halfway — the unblock/unignore safety
@@ -368,6 +387,45 @@ func _ready() -> void:
 	mail_send_button.pressed.connect(func(): _send_letter())
 	mail_compose_row.add_child(mail_send_button)
 	mail_compose_row.hide()
+	event_post_row = HBoxContainer.new()
+	layout.add_child(event_post_row)
+	event_title = LineEdit.new()
+	event_title.placeholder_text = "Event title"
+	event_title.max_length = 60
+	event_title.custom_minimum_size.y=44
+	event_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	event_title.add_theme_stylebox_override("normal",input_style)
+	event_title.add_theme_color_override("font_color",Color("302b25"))
+	event_title.add_theme_color_override("font_placeholder_color",Color("74543a"))
+	event_title.add_theme_color_override("caret_color",Color("302b25"))
+	event_post_row.add_child(event_title)
+	event_when = LineEdit.new()
+	event_when.placeholder_text = "When"
+	event_when.max_length = 40
+	event_when.custom_minimum_size = Vector2(90,44)
+	event_when.add_theme_stylebox_override("normal",input_style)
+	event_when.add_theme_color_override("font_color",Color("302b25"))
+	event_when.add_theme_color_override("font_placeholder_color",Color("74543a"))
+	event_when.add_theme_color_override("caret_color",Color("302b25"))
+	event_post_row.add_child(event_when)
+	event_note = LineEdit.new()
+	event_note.placeholder_text = "Note (optional)"
+	event_note.max_length = 120
+	event_note.custom_minimum_size.y=44
+	event_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	event_note.add_theme_stylebox_override("normal",input_style)
+	event_note.add_theme_color_override("font_color",Color("302b25"))
+	event_note.add_theme_color_override("font_placeholder_color",Color("74543a"))
+	event_note.add_theme_color_override("caret_color",Color("302b25"))
+	event_note.text_submitted.connect(func(_value:String): _post_event())
+	event_post_row.add_child(event_note)
+	event_post_button = Button.new()
+	event_post_button.text = "Post event"
+	event_post_button.custom_minimum_size.y=44
+	event_post_button.tooltip_text = "Post this event to your guild board (title and when needed, no links)"
+	event_post_button.pressed.connect(func(): _post_event())
+	event_post_row.add_child(event_post_button)
+	event_post_row.hide()
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(300, 145)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -462,6 +520,8 @@ func show_section(value:String,refresh:bool=true)->void:
 	scroll.scroll_vertical=0
 	apply_state(state)
 	if refresh:_refresh()
+	elif section=="guild" and guild_events_enabled and guild_events_state.is_empty() and (state.is_empty() or state.get("guild") is Dictionary):
+		requested.emit({"type":"guild_events","action":"list"})
 
 func _refresh()->void:
 	if section=="group":
@@ -470,6 +530,7 @@ func _refresh()->void:
 		if mail_enabled:requested.emit({"type":"mail_list"})
 	else:
 		requested.emit({"type":"social_get"})
+		if section=="guild" and guild_events_enabled and (state.is_empty() or state.get("guild") is Dictionary):requested.emit({"type":"guild_events","action":"list"})
 
 # Server lfg list/ack packets land here (world_presence forwards them);
 # the panel never invents seekers, it only renders what the board sent.
@@ -613,6 +674,60 @@ func _reply_to(handle:String)->void:
 	if mail_to!=null:mail_to.text=handle.strip_edges()
 	if mail_text!=null:mail_text.grab_focus()
 	notice("Replying to "+handle.strip_edges()+" — write below, then Send letter.")
+
+# Server guild_events board packets land here (world_presence forwards
+# them); the panel never invents events, it only renders the board the
+# server sent. Every post/rsvp/remind/cancel answer is a fresh board,
+# so the tab always shows server truth after a tap.
+func apply_guild_events(data:Dictionary)->void:
+	guild_events_state=data.duplicate(true)
+	guild_events_state["events"]=_dict_rows(guild_events_state.get("events"))
+	var ids:Array=guild_events_state["events"].map(func(ev): return _num(ev.get("id")) if ev is Dictionary else 0)
+	if guild_event_confirm_cancel_id!=0 and not guild_event_confirm_cancel_id in ids:
+		guild_event_confirm_cancel_id=0
+	# A posted draft that now appears on the board has landed; clear it
+	# so the row is ready for the next event. A refused post (error
+	# packet, no board) keeps the typing for a fix-and-resend.
+	if event_title!=null and not event_title.text.strip_edges().is_empty():
+		for ev in guild_events_state["events"]:
+			if ev is Dictionary and str(ev.get("title",""))==event_title.text.strip_edges() and _flag(ev.get("mine",false)):
+				event_title.text=""
+				event_when.text=""
+				event_note.text=""
+				break
+	if section=="guild":apply_state(state)
+
+# Packet builders for the existing board ops; a row without a usable
+# id (malformed/version-skewed) yields {} and gets no buttons at all.
+static func guild_event_packet(action:String, event:Dictionary)->Dictionary:
+	var id:=_num(event.get("id"))
+	if id<=0 or not action in ["rsvp","remind","cancel"]:return {}
+	return {"type":"guild_events","action":action,"id":id}
+
+# Post packet: the same guild_events post the /event post slash
+# command emits. Title and when are required (server caps 60/40/120,
+# no links); blank yields {} and nothing is sent.
+static func guild_event_post_packet(title:String, when:String, note:String)->Dictionary:
+	var clean_title:=title.strip_edges()
+	var clean_when:=when.strip_edges()
+	if clean_title.is_empty() or clean_when.is_empty():return {}
+	return {"type":"guild_events","action":"post","title":clean_title,"when":clean_when,"note":note.strip_edges()}
+
+func _post_event()->void:
+	var packet:=guild_event_post_packet(event_title.text, event_when.text, event_note.text)
+	if packet.is_empty():
+		notice("Give the event a title and a when first — e.g. Lantern run, Saturday dusk.")
+		return
+	requested.emit(packet)
+	notice("Posting event…")
+
+static func guild_event_line(event:Dictionary, number:int)->String:
+	var line:="%d. %s — %s (by %s)" % [number, str(event.get("title","")), str(event.get("when","")), str(event.get("by",""))]
+	if not str(event.get("note","")).is_empty():line+=" · "+str(event.get("note",""))
+	var going:Array=_rows(event.get("rsvps")).map(func(n): return str(n))
+	line+=" · going: "+(", ".join(going) if not going.is_empty() else "nobody yet")
+	if _flag(event.get("rsvped",false)):line+=" (you are signed up)"
+	return line
 
 static func letter_line(letter:Dictionary, number:int)->String:
 	var line:="%d. %s%s" % [number, "• " if not _flag(letter.get("read",false)) else "", str(letter.get("from","Adventurer"))]
@@ -772,6 +887,8 @@ func apply_state(data: Dictionary) -> void:
 		mail_filter_row.visible=section=="mail" and mail_enabled and not _rows(mail_state.get("letters")).is_empty()
 	if mail_compose_row!=null:
 		mail_compose_row.visible=section=="mail" and mail_enabled
+	if event_post_row!=null:
+		event_post_row.visible=section=="guild" and guild_events_enabled and state.get("guild") is Dictionary
 	for key in section_buttons:
 		section_buttons[key].disabled=key==section
 	for child in body.get_children():
@@ -1031,6 +1148,35 @@ func apply_state(data: Dictionary) -> void:
 					_button(r,"Kick",func(): _act("guild_kick",{"handle":handle}))
 				elif role == "officer" and member_role == "member":
 					_button(body,"Kick "+handle,func(): _act("guild_kick",{"handle":handle}))
+			if guild_events_enabled:
+				_label("GUILD EVENTS")
+				_button(body,"Refresh events",func(): requested.emit({"type":"guild_events","action":"list"}))
+				if guild_events_state.is_empty():
+					_label("Loading the event board…")
+				else:
+					var board:Array=_rows(guild_events_state.get("events"))
+					if board.is_empty():
+						_label("No guild events posted — add one above: title, when, Post event.")
+					for i in board.size():
+						if not board[i] is Dictionary:continue
+						var ev:Dictionary=board[i]
+						_label(guild_event_line(ev,i+1))
+						if guild_event_packet("rsvp",ev).is_empty():continue
+						var ev_id:=_num(ev.get("id"))
+						if guild_event_confirm_cancel_id==ev_id:
+							_label("Cancel this event for the whole guild? This cannot be undone.")
+							var confirm_row:=_row()
+							_button(confirm_row,"Confirm cancel",func():
+								guild_event_confirm_cancel_id=0
+								requested.emit(guild_event_packet("cancel",ev)))
+							_button(confirm_row,"Keep event",func(): guild_event_confirm_cancel_id=0; apply_state(state))
+						else:
+							var actions:=_row()
+							_button(actions,"Leave event" if _flag(ev.get("rsvped",false)) else "Sign up",func(): requested.emit(guild_event_packet("rsvp",ev)))
+							if _flag(ev.get("can_remind",false)) and guild_event_remind_enabled:
+								_button(actions,"Remind",func(): requested.emit(guild_event_packet("remind",ev)))
+							if _flag(ev.get("can_cancel",false)):
+								_button(actions,"Cancel event",func(): guild_event_confirm_cancel_id=ev_id; apply_state(state))
 			_button(body,"Leave guild",func(): _act("guild_leave"))
 			_label("RECENT GUILD ACTIVITY")
 			for event in guild.get("activity",[]):
