@@ -11,6 +11,7 @@ const { createOidcVerifier } = require("./oidc_verify");
 const { makePostgresRepository, parseDatabaseUrl } = require("./world_repository");
 const { issueResume, verifyResume, DEFAULT_TTL_SECONDS: RESUME_TTL_S } = require("./session_resume");
 const { createMetrics } = require("./ops_metrics");
+const { cleanText } = require("./safety_filter");
 const { isDuplicateChat, rememberChat } = require("./chat_dedupe");
 
 const TICK_MS = 100;
@@ -146,7 +147,7 @@ function sanitizeChat(text) {
     .replace(/\s+/gu, " ")
     .trim();
   if (!clean) return null;
-  return Array.from(clean).slice(0, CHAT_MAX_CHARACTERS).join("").trim() || null;
+  return cleanText(Array.from(clean).slice(0, CHAT_MAX_CHARACTERS).join("").trim()) || null;
 }
 function playerChat(player, channel, text, time) {
   return { type: "chat", channel, sender: player.name, player_id: player.id, text, time };
@@ -617,7 +618,9 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
       done(true);
     }
   });
-  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey, oidcVerifier, repository: worldRepository, lebelliaEnabled: process.env.BELLROOT_LEBELLIA_ENABLED === "1", marketplaceEnabled: process.env.BELLROOT_MARKETPLACE_ENABLED === "1", marketMaintenanceEnabled: process.env.BELLROOT_MARKET_MAINTENANCE_ENABLED === "1" });
+  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey, oidcVerifier, repository: worldRepository, lebelliaEnabled: process.env.BELLROOT_LEBELLIA_ENABLED === "1", requireAccount: process.env.BELLROOT_REQUIRE_ACCOUNT === "1",
+    // All ages: hosted servers use set phrases until a player opts in to typing.
+    safeChat: process.env.BELLROOT_SAFE_CHAT ? process.env.BELLROOT_SAFE_CHAT === "1" : process.env.NODE_ENV === "production", marketplaceEnabled: process.env.BELLROOT_MARKETPLACE_ENABLED === "1", marketMaintenanceEnabled: process.env.BELLROOT_MARKET_MAINTENANCE_ENABLED === "1" });
   worldClients = () => worldPresence.wss.clients.size;
   worldStats = () => worldPresence.stats();
   // One upgrade router: ws WebSocketServer instances must never both attach
