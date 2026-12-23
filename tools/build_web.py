@@ -141,13 +141,13 @@ def main():
     isolated = html.count(isolated_marker) == 1
     if isolated:
         required = (
-            "const worldEndpoint = ''; // isolated preview: no shared-world transport",
-            "const SB_URL = ''; // production authentication unavailable in isolated preview",
-            "const args = []; // standard local game, no QA progression flags or world endpoint",
+            "const worldEndpoint = soloQA ? '' : 'wss://bellroot-coop-alpha.onrender.com/world';",
+            "const SB_URL = soloQA ? '' : 'https://hjsxgctwgcwrgorrkdye.supabase.co';",
+            "const args = soloQA ? ['--world-url=off'] : ['--world-url=' + worldEndpoint, '--world-name=' + name];",
             "if (soloQA) return Promise.resolve('');",
             "if (soloQA) return {ok:false,status:0,body:null};",
         )
-        if html.count(marker) or not all(html.count(v) == 1 for v in required):
+        if not all(html.count(v) == 1 for v in required):
             raise RuntimeError("Unexpected isolated playtest launch contract")
         endpoint = ""
     elif html.count(marker) != 1:

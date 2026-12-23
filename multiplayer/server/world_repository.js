@@ -1,6 +1,7 @@
 "use strict";
 // Database authority for verified OIDC identities. All SQL is parameterized.
 // No guest-token reward migration; only SERVER actions may mutate character data.
+const {judgeSave,saveRulesFromEnv}=require("./world_save_rules");
 const { randomUUID } = require("node:crypto");
 const {isCleanName}=require("./safety_filter");
 const {content}=require("./world_content");
@@ -22,6 +23,7 @@ function advanceXp(level,xp,earned){
  return {level:currentLevel,xp:currentXp};
 }
 function createWorldRepository(pool,options={}){
+ const saveRules=options.saveRules||{mode:"off",importUntil:null};
  if(!pool||typeof pool.connect!=="function")throw Error("pool required");
  async function tx(work){
   const client=await pool.connect();
@@ -226,16 +228,27 @@ function createWorldRepository(pool,options={}){
   const row=result.rows[0];
   return row?{data:row.data,revision:Number(row.revision),updated_at:new Date(row.updated_at).getTime()}:null;
  }
- // Resolves {revision} on success, {conflict:true,revision} when baseRevision is stale, null if not the owner.
+ // Resolves {revision} on success, {conflict:true,revision} when baseRevision is stale,
+ // {rejected,revision} when the save rules refuse it, null if not the owner.
  async function putSave(accountId,characterId,data,baseRevision){
   checkId(accountId);checkId(characterId);checkSave(data);
   if(!Number.isSafeInteger(baseRevision)||baseRevision<0)throw Error("invalid_save");
   return tx(async client=>{
    const owner=await client.query("SELECT character_id FROM player_characters WHERE account_id=$1 AND character_id=$2 FOR UPDATE",[accountId,characterId]);
    if(!owner.rows[0])return null;
-   const current=await client.query("SELECT revision FROM character_saves WHERE character_id=$1",[characterId]);
+   const current=await client.query("SELECT revision,data,updated_at FROM character_saves WHERE character_id=$1",[characterId]);
    const have=current.rows[0]?Number(current.rows[0].revision):0;
    if(have!==baseRevision)return {conflict:true,revision:have};
+   if(saveRules.mode!=="off"){
+    let prev=null;try{prev=current.rows[0]?JSON.parse(current.rows[0].data):null}catch{}
+    const others=have?0:Number((await client.query("SELECT count(*) AS n FROM character_saves s JOIN player_characters c ON c.character_id=s.character_id WHERE c.account_id=$1",[accountId])).rows[0].n);
+    const reason=judgeSave(prev,JSON.parse(data),{elapsedMs:current.rows[0]?Date.now()-new Date(current.rows[0].updated_at).getTime():0,
+     otherSaves:others,importUntil:saveRules.importUntil,nextLevelXp});
+    if(reason){
+     console.warn(`save_rules ${saveRules.mode} ${reason}`); // reason only: no account or save data
+     if(saveRules.mode==="enforce")return {rejected:reason,revision:have};
+    }
+   }
    if(have===0)await client.query("INSERT INTO character_saves(character_id,data,revision) VALUES($1,$2,1)",[characterId,data]);
    else await client.query("UPDATE character_saves SET data=$2,revision=revision+1,updated_at=now() WHERE character_id=$1",[characterId,data]);
    return {revision:have+1};
@@ -259,7 +272,7 @@ function makePostgresRepository(connectionString){
  // Managed Postgres (Supabase pooler) is reached over TLS; its CA is not in Node's bundle.
  const ssl=/\.supabase\.(com|co)$/.test(parts.host)?{rejectUnauthorized:false}:undefined;
  const pool=new Pool({...parts,ssl,max:4,idleTimeoutMillis:15000,connectionTimeoutMillis:5000});
- return createWorldRepository(pool);
+ return createWorldRepository(pool,{saveRules:saveRulesFromEnv()});
 }
 module.exports={createWorldRepository,makePostgresRepository,parseDatabaseUrl,advanceXp,REWARD_ITEM,REWARD_QUEST};
 
