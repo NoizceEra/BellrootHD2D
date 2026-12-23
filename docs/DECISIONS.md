@@ -357,3 +357,9 @@ Decisions only; none is built yet.
 - Chapter II-B stakes: the stuck skyway stops the post, so news from Willowmere never reaches the owls.
 - The hero's letter, read by Wren in the finale, is short first-person lines built from what the player did and who they helped.
 - Cosmetic echoes of choices: all four, namely epilogue cards, villager dialogue lines, small world details, and Wren's inn-mailbox gifts.
+
+## 2026-12-22 Phone layout fixes
+- Browsers report device pixels, so the compact HUD never turned on for phones. `Hud.layout_size` now divides by the screen scale; the picture book and the name row fit a portrait screen. Small desktop windows with display scaling also get the compact rule.
+- Startup stage timings are printed to the browser console on web. `tools/web_perf_probe.py` repeats the load measurements.
+- Owner: a stepped shader warm-up was tried and dropped; keep the existing loading bar.
+- Checked in desktop emulation only, not on a real phone.
