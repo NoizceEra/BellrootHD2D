@@ -33,13 +33,13 @@ static func pages(flags:Dictionary)->Dictionary:
 	var owned:Variant=flags.get("chorlings",[])
 	if companion is String and companion!="" and owned is Array and companion in owned:
 		closing+=" And beside your pack at the waystation, the Chorling who chose to walk with you settles in for the night, humming the road home and the road out in the same small note \u2014 a witness, as always, exactly where a witness belongs."
-	# Forward hook (owner, 22 Dec 2026): UNAA-XII travels on. PROPOSED line;
+	# Forward hook (owner, 22 Dec 2026): UNAA-XII travels on. line approved by the owner 2026-12-23;
 	# it repeats the boot record and settles nothing about XII.
 	closing+=" UNAA-XII keeps the route record open. \"My maps are incomplete,\" it says. \"Shall we make them less so?\""
 	var charter_card:="The witnesses of Lebellia entrusted you with the survey. Their words led you beneath the roots."
 	if "lebellia_side_nine_days_done" in chests:
 		charter_card+=" In Steward Talla's petition there is now one more page: somebody came round by the narrow way."
-	# What the player chose to write down (chapter_legwork accounts). PROPOSED lines.
+	# What the player chose to write down (chapter_legwork accounts). Lines approved by the owner 2026-12-23.
 	var roads:="You recovered the Accord's records and awakened UNAA-XII. The memories you carried are a beginning, not every answer."
 	charter_card+=str({"both":" In Luma's ledger one night is written twice, on purpose.","blank":" In Luma's ledger one line is blank, and says why."}.get(Legwork.choice(flags,"record"),""))
 	roads+=str({"song":" The nursery book has a page called the pipe song.","unnamed":" The nursery book keeps one page without a title."}.get(Legwork.choice(flags,"names"),""))

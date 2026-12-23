@@ -33,7 +33,7 @@ func _go(row: Dictionary) -> void:
 	if row.has("region"):
 		g.world.region_stream.ensure(row.region)
 	# Arriving in Lebellia holds input for a moment (capital transition).
-	for i in 900:
+	for i in 6000:
 		await physics_frame
 		await process_frame
 		if i >= 3 and g.world.arrival.locked():
@@ -50,7 +50,28 @@ func _press() -> void:
 func _walk(id: String) -> void:
 	var activity: Dictionary = L.ACTIVITIES[id]
 	# Make the activity the current one by calling its own functions directly.
-	if L.kind(id) == "puzzle":
+	if L.kind(id) == "weave":
+		await _go(activity.clue)
+		check(L.current(g) == id, "%s owed (%s)" % [id, L.current(g)])
+		check(g.nearby_prompt() == activity.clue.prompt, "%s note prompt: %s locked=%s own=%s" % [id, g.nearby_prompt(), g.input_locked(), L.prompt(g)])
+		_press()
+		check(L.count(g.flags, id) == 0, id + " note writes nothing")
+		var first: Dictionary = activity.spots[activity.solve[0]]
+		await _go(first)
+		_press()
+		var lit := L.count(g.flags, id)
+		check(lit > 1 and lit < activity.spots.size(), "%s one press turns several (%d)" % [id, lit])
+		_press()
+		check(L.count(g.flags, id) == 0, id + " pressing again undoes it")
+		check(DirAccess.make_dir_absolute(g.save_path + ".tmp") == OK, "inject save fault")
+		_press()
+		check(L.count(g.flags, id) == 0, id + " turn rolled back on save fault")
+		DirAccess.remove_absolute(g.save_path + ".tmp")
+		for i in activity.solve:
+			await _go(activity.spots[i])
+			check(g.nearby_prompt() == activity.spots[i].prompt, "%s prompt %d: %s" % [id, i, g.nearby_prompt()])
+			_press()
+	elif L.kind(id) == "puzzle":
 		await _go(activity.clue)
 		check(L.current(g) == id, "%s owed (%s)" % [id, L.current(g)])
 		check(g.nearby_prompt() == activity.clue.prompt, "%s rhyme prompt: %s" % [id, g.nearby_prompt()])
@@ -111,6 +132,25 @@ func _run() -> void:
 	g.flags.quests["m24_lantern"] = {"n": 0, "done": true}
 	g.flags.quests["m24_supper"] = {"n": 3, "done": true}
 
+	# Chapter I, between the rain's return and the chorus
+	g.flags.done = true
+	g.flags.talked = true
+	check(L.current(g) == "gauges", "chapter one: " + L.current(g))
+	await _walk("gauges")
+	await _walk("ropes")
+	await _walk("orchard")
+	check(not L.current(g) in L.CHAPTER_ONE, "chorus is free: " + L.current(g))
+	g.flags.chorus = true
+
+	# Willowmere
+	for key in [Chain.Pebble.RETURNED, Chain.Arrival.KETTLE, Chain.Arrival.TIDE, Chain.Activities.LETTERS, Chain.Activities.CROSSING, Chain.Chorus.CHOIR, Chain.Activities.COUNT]:
+		if not key in g.flags.chests:
+			g.flags.chests.append(key)
+	check(Chain.willow_step(g.flags) == "reeds", "willow: " + Chain.willow_step(g.flags))
+	await _walk("reeds")
+	await _walk("mere")
+	check(Chain.willow_step(g.flags) == "send", "willow hands on: " + Chain.willow_step(g.flags))
+
 	# Cloudgrove
 	g.flags.chests.append_array(["cg2b_post_delivered", "story_turtles_sent_to_owls"])
 	g.flags.sky = "free"
@@ -123,13 +163,26 @@ func _run() -> void:
 		g.flags.cloudgrove_intro_seen = true
 		await _walk("perches")
 	g.flags.chests.append("cloudgrove_owl_confession")
+	check(Chain.cloud_step(g.flags) == "feathers", "cloud: " + Chain.cloud_step(g.flags))
+	await _walk("feathers")
 	check(Chain.cloud_step(g.flags) == "roost", "cloud: " + Chain.cloud_step(g.flags))
 	await _walk("roost")
+	g.flags.chests.append("cloudgrove_ring_of_ears_seal")
+	check(Chain.cloud_step(g.flags) == "skylamps", "cloud: " + Chain.cloud_step(g.flags))
+	await _walk("skylamps")
 
 	# Lebellia
 	g.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
-	g.flags.chests.append_array(["cloudgrove_seal_found", "cloudgrove_owl_wayfinder_ask", Petition.HEARD, L.COUNTS, Ledger.HEARING_ONE,
+	g.flags.chests.append_array(["cloudgrove_owl_wayfinder_ask", Petition.HEARD, L.COUNTS, Ledger.HEARING_ONE,
 		Ledger.LEAF_READ, Ledger.LETTER_READ, L.RECORD, "lebellia_rat_post_seal_found", L.ROUNDS, "lebellia_rook_met", L.SURVEY])
+	g.flags.chests.erase("lebellia_rat_post_seal_found")
+	g.flags.chests.erase("lebellia_rook_met")
+	check(Chain.city_step(g.flags) == "tubes", "city: " + Chain.city_step(g.flags))
+	await _walk("tubes")
+	g.flags.chests.append("lebellia_rat_post_seal_found")
+	check(Chain.city_step(g.flags) == "marks", "city: " + Chain.city_step(g.flags))
+	await _walk("marks")
+	g.flags.chests.append("lebellia_rook_met")
 	check(Chain.city_step(g.flags) == "bells", "city: " + Chain.city_step(g.flags))
 	await _walk("bells")
 	await _walk("gatehold")
@@ -146,7 +199,9 @@ func _run() -> void:
 	g.flags.chests.append(L.NAMES)
 	g.flags.underroot_act.stage = 2
 	await _walk("hushers")
-	check(L.current(g) == "voices", "voices follow the hush: " + L.current(g))
+	check(L.current(g) == "grates", "grates follow the hush: " + L.current(g))
+	await _walk("grates")
+	check(L.current(g) == "voices", "voices follow the grates: " + L.current(g))
 
 	# Plains, on the way to the bridge
 	g.flags.underroot_act = {"schema": 1, "stage": 4, "choice": "share"}
@@ -163,6 +218,7 @@ func _run() -> void:
 	await _walk("tracks")
 	await _walk("beacons")
 	await _walk("picket")
+	await _walk("horns")
 	await _go(deck)
 	Bridge.interact(g)
 	g.hud.dialog_panel.hide()

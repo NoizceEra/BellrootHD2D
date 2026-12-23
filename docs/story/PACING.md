@@ -34,7 +34,7 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 **Main today (built):** Pebble home, landing kettle, tide-letters, dusk choir, Bracken's worry. Opens when Chapter I ends; no level needed. Reedlight is optional.
 
-**Main, built (lines PROPOSED; round 21):** (1) *Seven letters*: trace the unanswered letters along the quay and marsh to see where the post stopped. (2) *The tide crossing*: help ferry Pebble's clan across a flood by reading lantern signals. Then the dusk choir. (3) *Turtle count*: sit three waits, each an older account of the Silence, and choose which to write first; no account is settled. An estimate of 10-20 minutes for the three together, not timed with a person.
+**Main, built (lines approved 23 Dec; round 21):** (1) *Seven letters*: trace the unanswered letters along the quay and marsh to see where the post stopped. (2) *The tide crossing*: help ferry Pebble's clan across a flood by reading lantern signals. Then the dusk choir. (3) *Turtle count*: sit three waits, each an older account of the Silence, and choose which to write first; no account is settled. An estimate of 10-20 minutes for the three together, not timed with a person.
 
 **Side:** Reedlight for the Row (built; a town change), Lilychime's memory, Pell's bottle, Orra as companion, deep marsh and Three Reflections (gear), Sedgewater.
 
@@ -72,7 +72,7 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 **Side:** waystation, court proof, frontier asks.
 
-## Accounts with a choice (built 23 Dec; names and lines PROPOSED)
+## Accounts with a choice (built 23 Dec; writing approved 23 Dec)
 
 Three short investigations in the main quest. Three people remember one thing three ways; the player then chooses what gets written down. No choice is right, nothing is settled, and each is echoed in a later line and in the ending.
 
@@ -84,7 +84,7 @@ Three short investigations in the main quest. Three people remember one thing th
 
 Estimate, not timed with a person: 5-10 minutes each.
 
-## Side-quest rewards (built 23 Dec; PROPOSED)
+## Side-quest rewards (built 23 Dec; approved 23 Dec)
 
 - **Gear and recipes:** the Sluice-keeper's Song, The Warm Stone and The Kite Line each teach one forge recipe (an amulet, a ring, a charm).
 - **Home:** The Kite Line, the Sluice-keeper's Song, The Warm Stone and The Ribbon Without a Name each give a free keepsake for the Chimecross cottage.
@@ -112,11 +112,11 @@ Owner: "Multiplayer is open always. Outer Realms open after the game completes".
 
 1. The Nine Days (**built**). 2. Side-quest "!" colour and map marks. 3. Willowmere's two new main activities (largest gap). 4. Lebellia's evidence and tunnel tour. 5. Time three human playthroughs, then adjust.
 
-## Side quests built (round 21 session; all names and lines PROPOSED)
+## Side quests built (round 21 session; names and lines approved 23 Dec)
 
 `scripts/side_tales.gd`: one three-step quest each for Chimecross, Willowmere, Cloudgrove, Underroot, Great Plains and the five witness regions. Rewards are materials, tea and one charm, plus a small visible change. `scripts/treehouse.gd`: the travelling treehouse (frame from the Cloudgrove quest, hearth from the Underroot quest, shelves from two witness quests; free rest; three clearings). Lebellia keeps The Nine Days. All optional. Side quests and offered treehouse sites show a silver-green diamond on the minimap and map. Not yet done: finale/epilogue lines for the witness quests, decorated art instead of simple posts.
 
-## Chapter III to V legwork built (all names and lines PROPOSED)
+## Chapter III to V legwork built (names and lines approved 23 Dec)
 
 `scripts/chapter_legwork.gd`, all required, nothing timed or failable:
 
@@ -126,7 +126,7 @@ Owner: "Multiplayer is open always. Outer Realms open after the game completes".
 
 Older saves already past the following beat are never asked. Playing time added is not measured with real players.
 
-## Field activities built (slice 5; all names and lines PROPOSED)
+## Field activities built (slice 5; names and lines approved 23 Dec)
 
 `scripts/chapter_legwork.gd`, main quest, no timers, a knockout wakes you where you stood:
 
@@ -154,3 +154,30 @@ Not a playtest. Raw figures come from `tools/full_run_driver.gd`, a bot that kno
 
 Total: about 2 to 4 hours, probably near 3. The target is 8 to 10. Three timed human playthroughs are needed to replace the guesses.
 
+## Field activities built (slice 6; names and lines PROPOSED)
+
+Target changed by the owner to about 5 hours.
+
+| Chapter | Added |
+|---|---|
+| I | rain gauges (trail), five bell ropes (turning puzzle), orchard watch (hold) |
+| II-A | reed knots (trail), marker lamps (turning puzzle) |
+| II-B | feather trail, landing lanterns |
+| III | post tubes, chalk marks |
+| IV | air grates |
+| V | watch horns |
+
+## Main-quest length, estimated (2026-12-23, after slice 6)
+
+Not a playtest. Same model as after slice 5, on a full bot run with all campaign flags (complete, 0 knockouts): 28.8 game-minutes, 9.1 km walked, 143 seconds of fighting, 8,263 words of dialog closed.
+
+| Part | Assumption for a first-time player | Minutes |
+|---|---|---|
+| Reading | 150 to 200 words a minute | 41 to 55 |
+| Travel and looking around | 9.1 km at 4.0 to 6.2 m/s, times 1.5 to 2.5 | 37 to 95 |
+| Fighting | 3 to 5 times the bot | 7 to 12 |
+| Narration and films | as before | about 5 |
+| Puzzles | four rhymes and two turning puzzles, 2 to 5 minutes each | 12 to 30 |
+| Menus, gear, shops, text the bot does not count | guess | 20 to 60 |
+
+Total: about 2 to 4.3 hours, midpoint a little over 3. **The 5 hour target is not met**: the midpoint is short by nearly two hours. Small field activities add a few minutes each, so closing the gap needs larger quests with their own scenes, and timed human playthroughs to check the model first.

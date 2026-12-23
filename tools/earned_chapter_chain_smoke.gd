@@ -145,6 +145,7 @@ func _run()->void:
 		g.guardians[id].take_damage(99999,"none")
 		check_rewards_saved(id)
 	check(g.flags.bells_restored.size()==3,"three guardian defeat signals")
+	g.flags.chests.append_array(["chimecross_rain_gauges","chimecross_bell_ropes","chimecross_orchard_watch"]) # Chapter I field work: full_run_driver walks it
 	verify_wren_step("chorus",1500)
 	check(g.flags.chorus and Finale.stage(g.flags)=="watch","Chorus opens crossing")
 	visit(Items.NPCS["lantern-keeper"].at)
@@ -243,7 +244,7 @@ func _run()->void:
 	await go("underroot_annex")
 	await go(Act.REGION)
 	check(g.vault_stage()==0 and g.vault_ready(),"vault ready at stage zero")
-	g.flags.chests.append_array(["underroot_three_lamps","underroot_hum_named","underroot_two_voices","underroot_warm_pipes","underroot_hush_quieted"]) # legwork: full_run_driver walks it
+	g.flags.chests.append_array(["underroot_three_lamps","underroot_hum_named","underroot_two_voices","underroot_warm_pipes","underroot_hush_quieted","underroot_air_grates"]) # legwork: full_run_driver walks it
 	for step in ["listen","relay","custodian"]:
 		g.player.global_position=R.CENTERS[Act.REGION]+Act.SITES[step]
 		check(g.underroot_interact(),"vault "+step+" interaction")
