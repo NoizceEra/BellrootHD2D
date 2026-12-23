@@ -32,7 +32,9 @@ async function main() {
       const saves = path.join(dir, role);
       fs.mkdirSync(saves);
       const child = spawn("godot", ["--headless", "--path", root, "--script", "res://tools/online_test/party_story_client.gd", "--",
-        "--world-url=" + host.appUrl, "--world-token=" + token, "--world-name=" + role + "_" + run, "--role=" + role, "--sync=" + dir.replace(/\\/g, "/")],
+        "--world-url=" + host.appUrl, "--world-token=" + token, "--world-name=" + role + "_" + run, "--role=" + role, "--sync=" + dir.replace(/\\/g, "/"),
+        // Native builds keep Chapters V and VI behind these; the web build has them on.
+        "--qa-underroot-charter", "--qa-underroot-routes", "--qa-great-plains", "--qa-online-party"],
         { env: { ...process.env, BELLROOT_QA_SAVE_ROOT: saves } });
       let buffer = "";
       const read = data => {

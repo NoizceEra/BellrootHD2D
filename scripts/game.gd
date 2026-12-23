@@ -566,6 +566,10 @@ func underroot_charter_preview()->bool:
 	if not "--qa-underroot-charter" in OS.get_cmdline_user_args():return false
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):return false
+	# Two-client online test (tools/online_test): like the web build, the chapter
+	# stays open while connected, for a save inside the scratch directory only.
+	if "--qa-online-party" in OS.get_cmdline_user_args():
+		return save_path.simplify_path().replace("\\","/").begins_with(scratch.simplify_path().replace("\\","/")+"/")
 	# Exact isolated save filename; never write this experimental state into a normal save.
 	if save_path.simplify_path().replace("\\","/")!=scratch.path_join("underroot-wave03.json").simplify_path().replace("\\","/"):return false
 	if not OS.get_environment("BELLROOT_WORLD_URL").is_empty():return false
