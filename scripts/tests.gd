@@ -803,6 +803,7 @@ func run() -> void:
 	game.new_game("windhook")
 	check(game.guardians.fogwarden.alive and game.flags.chorlings == ["drizzlet"], "new game revives guardians and starts with Drizzlet")
 	check(game.load_game() and not game.guardians.fogwarden.alive and game.flags.chorlings.size() == 8, "bells and Chorlings survive loading")
+	game.flags.chests.append_array(["chimecross_rain_gauges", "chimecross_bell_ropes", "chimecross_orchard_watch"]) # Chapter I field work, walked by tools/full_run_driver
 	talk.call()
 	check(game.flags.chorus, "chorus turned in")
 
