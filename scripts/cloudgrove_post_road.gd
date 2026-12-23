@@ -55,6 +55,8 @@ const POST_NEWS := "\nLetters spill out like leaves. Quillan reads the top one f
 const POST_BOTTLE := "\nUnder it is a slip from a little bottle, with your name on it.\n\"I'll answer that one myself,\" says Quillan."
 const POST_END := "\nShe tucks the marsh letters into her chart tube and runs them up to the owls."
 
+const AGAIN_TIE := " The tether hums against the pylon, steady as a heartbeat."
+const AGAIN_FREE := " A small new sail above the car cracks happily in the wind."
 const AGAIN_LINE := "The post car comes and goes on its line. The netter greases the winch. The rigger checks the knot. Neither mentions it."
 const BOND_LINE := "%s has kept one envelope and will not give it up.\nIt says: \"To whoever is waiting.\"\nSo you wait. %s looks at you for a long while, drops it in your hands, and leans on your foot.\nInside: a blank page that smells of marsh reeds. %s hums. Delivered."
 
@@ -143,6 +145,10 @@ static func prompt(game: Node) -> String:
 		return "[E]  Puffernote and the last envelope"
 	return "[E]  The post car"
 
+static func again_line(flags: Dictionary) -> String:
+	var sky := str(flags.get("sky", ""))
+	return AGAIN_LINE + (AGAIN_TIE if sky == "tie" else (AGAIN_FREE if sky == "free" else ""))
+
 ## Transactional: keys are rolled back if the save cannot be written.
 static func _commit(game: Node, keys: Array) -> bool:
 	var chests: Array = game.flags.chests
@@ -176,7 +182,7 @@ static func interact(game: Node) -> bool:
 		var who := "The Net Crew" if spot == "netter" else "The Winch Crew"
 		var line := NETTER_LINE if spot == "netter" else RIGGER_LINE
 		if done:
-			game.hud.show_dialog(who, AGAIN_LINE)
+			game.hud.show_dialog(who, again_line(flags))
 		elif _has(flags, key):
 			game.hud.show_dialog(who, NETTER_AGAIN if spot == "netter" else RIGGER_AGAIN)
 		else:
@@ -197,7 +203,7 @@ static func interact(game: Node) -> bool:
 				var friend: String = game.chorling_name("puffernote")
 				_say(game, friend, BOND_LINE.replace("%s", friend), [BOND])
 			else:
-				game.hud.show_dialog("The Post Car", AGAIN_LINE)
+				game.hud.show_dialog("The Post Car", again_line(flags))
 	return true
 
 # ---- Scenery ----------------------------------------------------------------------------------------------------
@@ -252,6 +258,13 @@ static func build(world: Node) -> void:
 	_box(car, Vector3(0.45, 0.3, 0.4), Vector3(-0.2, 0.4, 0), Color("f0e2bc"))
 	_box(car, Vector3(0.35, 0.25, 0.35), Vector3(0.3, 0.38, 0.1), Color("d98c8c"))
 	root.get_node("Quillan").visible = false
+	# The Cloudgrove choice, worn by the mended car: a tether rope, or a sail.
+	_box(car, Vector3(0.07, 1.3, 0.07), Vector3(0.5, -0.9, 0), Color("8a6a3c"))
+	car.get_child(car.get_child_count() - 1).name = "Tether"
+	_box(car, Vector3(0.06, 0.8, 0.7), Vector3(0.1, 1.5, 0), Color("cfe4f2"))
+	car.get_child(car.get_child_count() - 1).name = "Sail"
+	car.get_node("Tether").visible = false
+	car.get_node("Sail").visible = false
 
 static func apply(game: Node) -> void:
 	if not is_instance_valid(game.world):
@@ -264,6 +277,8 @@ static func apply(game: Node) -> void:
 	# She runs the letters up to the owls once they land; never doubled with the companion.
 	root.get_node("Quillan").visible = not walking and not complete(flags) and crews_heard(flags) == 2
 	var car: Node3D = root.get_node("PostCar")
+	car.get_node("Tether").visible = complete(flags) and str(flags.get("sky", "")) == "tie"
+	car.get_node("Sail").visible = complete(flags) and str(flags.get("sky", "")) == "free"
 	var goal := HOME_AT if complete(flags) else STUCK_AT
 	if car.position.is_equal_approx(goal):
 		return

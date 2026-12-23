@@ -47,6 +47,9 @@ func _run() -> void:
 	check(Skyway.stage(g.flags) == "owl", "owl stage after skyway")
 	check(Skyway.objective(g.flags)[2] == Skyway.OWL_AT, "objective points at owl")
 
+	# Story order: the old owl waits for the tie-or-free choice.
+	g.flags.sky = "free"
+
 	# Confession: listen (no key), walk away, return and answer.
 	g.dungeon._move(Skyway.OWL_AT)
 	check(g.nearby_prompt().contains("old owl"), "owl prompt at perches")
@@ -78,7 +81,8 @@ func _run() -> void:
 	check(g.flags.chests.count(Skyway.OWL) == 1, "no duplicate owl key")
 	check(int(g.flags.coins) == coins, "no coin reward")
 
-	# Either order + legacy-shaped save.
+	# Either order + legacy-shaped save (already beyond this chapter).
+	g.flags.chests.append("lebellia_rook_met")
 	g.flags.chests.erase(Skyway.SKYWAY)
 	for key in [Post.NETTERS, Post.RIGGERS, Post.LISTENED, Post.DELIVERED]:
 		g.flags.chests.erase(key)

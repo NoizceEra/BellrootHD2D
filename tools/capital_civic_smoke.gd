@@ -22,6 +22,7 @@ func _run()->void:
 	var game:Node=world.game
 	game.save_path=qa.path_join("civic.json")
 	game.new_game("hammer")
+	game.flags.chests.append("lebellia_test_road_open") # Chapter II gates: story_chain_smoke
 	game.started=true
 	game.hud.close_menus()
 	if world.arrival.locked():world.arrival.finish()

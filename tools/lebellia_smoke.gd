@@ -23,6 +23,7 @@ func _run()->void:
 	game.save_path=qa.path_join("city.json")
 	game.new_game("hammer")
 	game.started=true
+	game.flags.chests.append("lebellia_test_road_open") # story gates have their own smoke (story_chain_smoke)
 	game.hud.close_menus()
 	if game.world.arrival.locked():game.world.arrival.finish()
 	check(City.layout().get("districts",[]).size()==12 and City.layout().get("buildings",[]).size()==39,"Twelve wards and 39 buildings")

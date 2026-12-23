@@ -40,6 +40,7 @@ func _run()->void:
 	check(g.player.level==1 and g.quest_info()[0]=="The Stopped Wheel","fresh campaign objective")
 	check(Guide.goal(g.flags,L.GATE).is_empty(),"no premature handoff")
 	# Prior campaign completion fixture only. Actual city travel and testimony UI below.
+	g.flags.chests.append("lebellia_test_road_open") # Chapter II gates: story_chain_smoke
 	g.flags.talked=true
 	g.flags["lebellia_intro_seen"]=true
 	g.flags.kills=4

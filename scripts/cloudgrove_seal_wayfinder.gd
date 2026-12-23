@@ -18,6 +18,10 @@ const WAYFINDER := "cloudgrove_owl_wayfinder_ask"
 const SEAL_AT := Vector3(19, 0, -179.4)
 ## CENTRE + archive_roost_shelf local (-23,-12), stepped south likewise.
 const WAYFINDER_AT := Vector3(7, 0, -179.4)
+const SEAL_WAIT := "The desk owl is sorting a week of post. \"Hear the old one at Netters' Rest first,\" she says. \"Then look.\""
+const ASK_WAIT := "The young owl is deep in a chart. \"Look at the seal desk first,\" she says. \"Then ask me anything.\""
+## The owls' handoff to the rats (story bible, BEATS II-B ending image).
+const GO_DOWN := "\n\nShe lights a second lantern beside the first. \"Go down,\" she says. \"They've been waiting for you to ask.\" \"Who?\" \"The rats of Lebellia. Every road through the middle of the Tree is theirs, and every letter that ever went missing in it.\""
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
@@ -80,7 +84,11 @@ static func _commit(game: Node, key: String, deny: String) -> bool:
 	return false
 
 static func interact(game: Node) -> bool:
+	var chain: GDScript = load("res://scripts/story_chain.gd")
 	if not seal_done(game.flags) and _near(game, SEAL_AT, RADIUS):
+		if not chain.beat_ready(game.flags, "seal"):
+			game.hud.show_dialog("A Ring of Small Ears", SEAL_WAIT)
+			return true
 		if _commit(game, SEAL, "The seal could not be saved. Please try again."):
 			game.sfx.play("quest")
 			game.hud.show_dialog("A Ring of Small Ears", SEAL_LINE)
@@ -89,6 +97,9 @@ static func interact(game: Node) -> bool:
 		game.hud.show_dialog("A Ring of Small Ears", SEAL_AGAIN)
 		return true
 	if not wayfinder_done(game.flags) and _near(game, WAYFINDER_AT, RADIUS):
+		if not chain.beat_ready(game.flags, "wayfinder"):
+			game.hud.show_dialog("The Young Wayfinder", ASK_WAIT)
+			return true
 		if not _heard_ask:
 			_heard_ask = true
 			game.hud.show_dialog("The Young Wayfinder", ASK_LINE)
@@ -96,9 +107,9 @@ static func interact(game: Node) -> bool:
 		if _commit(game, WAYFINDER, "The wayfinder's ask could not be saved. Please try again."):
 			_heard_ask = false
 			game.sfx.play("quest")
-			game.hud.show_dialog("The Young Wayfinder", ASK_YES)
+			game.hud.show_dialog("The Young Wayfinder", ASK_YES + GO_DOWN)
 		return true
 	if wayfinder_done(game.flags) and _near(game, WAYFINDER_AT, AGAIN_RADIUS):
-		game.hud.show_dialog("The Young Wayfinder", ASK_AGAIN)
+		game.hud.show_dialog("The Young Wayfinder", ASK_AGAIN + GO_DOWN)
 		return true
 	return false

@@ -16,6 +16,7 @@ const OWL := "cloudgrove_owl_confession"
 const SKYWAY_AT := Vector3(85, 0, -176.4)
 ## CENTRE + owl_perch_cluster local (-33,-12), stepped south likewise.
 const OWL_AT := Vector3(-3, 0, -179.4)
+const OWL_WAIT := "The old owl is watching the post road. \"Bring the marsh's letters home, Bellkeeper, and settle how we hold to the Tree,\" she says. \"Then ask me.\""
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
@@ -77,6 +78,9 @@ static func interact(game: Node) -> bool:
 	if Post.interact(game):
 		return true
 	if not owl_done(game.flags) and _near(game, OWL_AT, RADIUS):
+		if not load("res://scripts/story_chain.gd").beat_ready(game.flags, "owl"):
+			game.hud.show_dialog("The Old Owl", OWL_WAIT)
+			return true
 		if not _listened:
 			_listened = true
 			game.hud.show_dialog("The Old Owl", OWL_CONFESS)

@@ -168,6 +168,7 @@ func _run()->void:
 	visit(Items.NPCS["lantern-keeper"].at)
 	crossing_fault(Finale.LAST,false)
 	check(press("Complete quest") and Finale.complete(g.flags),"actual crossing completed")
+	g.flags.chests.append("lebellia_test_road_open") # Chapter II is walked in story_chain_smoke
 	check(g.quest_info()[2]==L.GATE,"capital handoff")
 	visit(L.GATE)
 	check(L.holds(g.player.global_position),"capital entered")

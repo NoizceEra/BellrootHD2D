@@ -1727,6 +1727,9 @@ func sky_ferry(up: bool) -> bool:
 	if in_combat():
 		return _deny("Cannot travel while in combat")
 	if up:
+		var chain:GDScript=load("res://scripts/story_chain.gd")
+		if not chain.cloudgrove_open(flags):
+			return _deny(chain.cloudgrove_lock(flags))
 		if player.level < Cloudgrove.LEVEL:
 			return _deny("Reach level %d first" % Cloudgrove.LEVEL)
 		if flags.coins < Cloudgrove.FEE:
@@ -2634,6 +2637,8 @@ func quest_info() -> Array:
 						return ["A Crossing That Holds", "Gather Rootbark %d/4 from Root Wardens; elder variants guarantee two." % Items.count(f,"bark"), Vector3(34,0,15)]
 					return ["A Crossing That Holds", "Bring four Rootbark to Mina and brace the lantern crossing.", Items.NPCS["lantern-keeper"].at]
 				"complete":
+					var chain_objective:Array=preload("res://scripts/story_chain.gd").objective(self)
+					if not chain_objective.is_empty():return chain_objective
 					if Willowmere.holds(player.global_position):
 						var arrival_objective:Array=preload("res://scripts/willowmere_arrival.gd").objective(f)
 						if not arrival_objective.is_empty():return arrival_objective
@@ -2820,6 +2825,8 @@ func nearby_prompt() -> String:
 	if tansy_prompt!="":return tansy_prompt
 	var mina_prompt:String=preload("res://scripts/mina_resonance.gd").prompt(self)
 	if mina_prompt!="":return mina_prompt
+	var send_prompt:String=preload("res://scripts/story_chain.gd").prompt(self)
+	if send_prompt!="":return send_prompt
 	var arrival_prompt:String=preload("res://scripts/willowmere_arrival.gd").prompt(self)
 	if arrival_prompt!="":return arrival_prompt
 	var chorus_prompt:String=preload("res://scripts/willowmere_chorus.gd").prompt(self)
@@ -3059,6 +3066,7 @@ func interact() -> void:
 	if preload("res://scripts/picture_book.gd").interact(self):return
 	if preload("res://scripts/tansy_rain_return.gd").interact(self):return
 	if preload("res://scripts/mina_resonance.gd").interact(self):return
+	if preload("res://scripts/story_chain.gd").interact(self):return
 	if preload("res://scripts/willowmere_arrival.gd").interact(self):return
 	if preload("res://scripts/willowmere_chorus.gd").interact(self):return
 	if preload("res://scripts/cloudgrove_skyway.gd").interact(self):return
@@ -3155,7 +3163,7 @@ func _talk_wren() -> void:
 	elif flags.warden and not flags.done:
 		if not _commit_wren_step("done",600):return
 		sfx.play("quest")
-		text = "Hear that? The wheel. You gave Chimecross its rain back. (+600 XP) Lebellia keeps a road for travelers like you; visit when you are ready."
+		text = "Hear that? The wheel. You gave Chimecross its rain back. (+600 XP) Past the wall, somebody is listening for news of it."
 	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus:
 		if not _commit_wren_step("chorus",1500):return
 		sfx.play("quest")
@@ -3165,6 +3173,10 @@ func _talk_wren() -> void:
 		return
 	elif flags.chorus:
 		text = "Listen to them. Rest, Bellkeeper, you have earned it. If you wish, take the wayfarer gate to Lebellia. Tell their archive what we repaired, not what we cannot yet explain."
+		if not preload("res://scripts/story_chain.gd").lebellia_open(flags):
+			text = "Listen to them. " + preload("res://scripts/story_chain.gd").wren_line(flags)
+		elif str(flags.sky) != "":
+			text += "\n\n" + ('"The owls tied their branch," Wren says. "Some knots are worth keeping."' if flags.sky == "tie" else '"The owls fly free now," Wren says. "Leave a lamp out. Free things like to visit."')
 		var echo := ChapterOne.echo(flags)
 		if echo != "":
 			text += "\n\n" + echo

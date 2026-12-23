@@ -32,6 +32,9 @@ static func pages(flags:Dictionary)->Dictionary:
 	var owned:Variant=flags.get("chorlings",[])
 	if companion is String and companion!="" and owned is Array and companion in owned:
 		closing+=" And beside your pack at the waystation, the Chorling who chose to walk with you settles in for the night, humming the road home and the road out in the same small note \u2014 a witness, as always, exactly where a witness belongs."
+	# Forward hook (owner, 22 Dec 2026): UNAA-XII travels on. PROPOSED line;
+	# it repeats the boot record and settles nothing about XII.
+	closing+=" UNAA-XII keeps the route record open. \"My maps are incomplete,\" it says. \"Shall we make them less so?\""
 	return {
 		"heading":"THE WORLD TREE SAGA",
 		"subtitle":"Beyond the last bell",
