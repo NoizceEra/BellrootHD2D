@@ -204,6 +204,8 @@ func _ready() -> void:
 	shadow_cull.invalidate()
 	shadow_cull.update(player.position)
 	startup_stages["game_setup"]=Time.get_ticks_usec()-startup_at
+	if OS.has_feature("web"):
+		print("Startup stages (ms): ", JSON.stringify(startup_stages.keys().reduce(func(out, k): out[k] = startup_stages[k] / 1000; return out, {})))
 	arrival = Arrival.new()
 	add_child(arrival)
 	arrival.setup(self, game)
