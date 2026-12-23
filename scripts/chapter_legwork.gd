@@ -130,7 +130,7 @@ const ACTIVITIES := {
 		{"at": Vector3(-9, 0, -10), "prompt": "[E]  Read the last gauge", "speaker": "Last rain gauge", "line": "A thumb of clean rain sits at the bottom. You write today's line under the others."},
 	]},
 	"ropes": {"done": ROPES, "ordered": false, "kind": "weave", "title": "The five bell ropes", "ask": "The little practice bells have fallen out of step. Set all five swinging", "clue": {"at": Vector3(2, 0, -2), "prompt": "[E]  Read the chalked note", "speaker": "A chalked note", "line": "Each one you touch also turns some of the others. Get them all going at once; nothing can go wrong for good."}, "flips": [[4, 0, 1], [0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 0]], "solve": [0, 1, 2, 3, 4], "spots": [
-		{"at": Vector3(12, 0, -11), "prompt": "[E]  Pull the plum rope", "speaker": "Plum rope", "line": "Ding. The bells beside it wake or settle."},
+		{"at": Vector3(12, 0, -5), "prompt": "[E]  Pull the plum rope", "speaker": "Plum rope", "line": "Ding. The bells beside it wake or settle."},
 		{"at": Vector3(16, 0, -17), "prompt": "[E]  Pull the straw rope", "speaker": "Straw rope", "line": "Dong, and two neighbours answer."},
 		{"at": Vector3(16, 0, -22), "prompt": "[E]  Pull the moss rope", "speaker": "Moss rope", "line": "A soft note. The string overhead shivers."},
 		{"at": Vector3(6, 0, -24), "prompt": "[E]  Pull the sky rope", "speaker": "Sky rope", "line": "A bright note goes off across the pond."},

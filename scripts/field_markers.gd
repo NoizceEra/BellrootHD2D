@@ -60,6 +60,12 @@ static func build(parent: Node3D, at: Vector3, kind: String, lit: bool) -> void:
 	ring.rings = 20
 	ring.ring_segments = 4
 	_part(root, ring, Vector3(0, 0.05, 0), "e8d9a8" if lit else "7d776a", 0.35 if lit else 0.0)
+	# A small gold diamond well above head height, so a spot shows past
+	# the hero, stalls and low boughs.
+	for half in [1.0, -1.0]:
+		var gem := _part(root, _round(0.0, 0.2, 0.26, 4), Vector3(0, 3.0 + half * 0.13, 0), ("9fd8ff" if kind == "note" else "ffc94d") if lit else "6c6f75", 1.4 if lit else 0.0)
+		if half < 0.0:
+			gem.rotation.x = PI
 	match kind:
 		"note":
 			for side in [-0.45, 0.45]:
