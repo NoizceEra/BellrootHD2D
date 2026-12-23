@@ -88,6 +88,10 @@ func _run() -> void:
 		g.hud.dialog_panel.hide()
 	check(L.done(g.flags, "relay"), "relay lit")
 	_press(g)
+	check(B.foes_left() == 0 and L.plains_owed(g.flags) == "tracks", "the deck waits for the field work")
+	for id in L.PLAINS_OWED:
+		g.flags.chests.append(L.ACTIVITIES[id].done) # walked in field_trials_smoke
+	_press(g)
 	check(B.foes_left() == B.WAVES[0].size(), "first wave on the deck")
 	check(B._foes[0].level <= maxi(1, g.player.level - B.LEVELS_UNDER) or B._foes[0].level == 1, "foes sit under the hero")
 	check(B.prompt(g) == "", "no press while the wave stands")

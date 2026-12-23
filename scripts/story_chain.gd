@@ -103,9 +103,9 @@ static func cloud_step(flags: Dictionary) -> String:
 	if not str(flags.get("sky", "")) in ["tie", "free"]:
 		return "choice"
 	if not Skyway.owl_done(flags):
-		return "owl"
+		return "owl" if Legwork.done(flags, "perches") else "perches"
 	if not Seal.seal_done(flags):
-		return "seal"
+		return "seal" if Legwork.done(flags, "roost") else "roost"
 	return "" if Seal.wayfinder_done(flags) else "wayfinder"
 
 static func lebellia_open(flags: Dictionary) -> bool:
@@ -116,13 +116,13 @@ static func lebellia_open(flags: Dictionary) -> bool:
 static func beat_ready(flags: Dictionary, beat: String) -> bool:
 	if past_lebellia(flags):
 		return true
-	var order := ["post", "choice", "owl", "seal", "wayfinder"]
+	var order := ["post", "choice", "perches", "owl", "roost", "seal", "wayfinder"]
 	var step := cloud_step(flags)
 	return step == "" or order.find(beat) <= order.find(step)
 
 # ---- Chapter III, Lebellia ---------------------------------------------------------------------------------------
 
-const CITY_ORDER := ["testimonies", "petition", "counts", "hearing", "ledger", "letter", "record", "tunnels", "rounds", "rook", "survey", "northwatch", "lift"]
+const CITY_ORDER := ["testimonies", "petition", "counts", "hearing", "ledger", "letter", "record", "tunnels", "rounds", "rook", "survey", "bells", "gatehold", "northwatch", "lift"]
 const STATE_KEYS := ["underroot_charter", "underroot_unaa", "underroot_act", "underroot_expedition", "underroot_roads", "underroot_plains", "underroot_windgrass"]
 
 ## Already below the Tree, or holding anything only earned on the way down.
@@ -147,7 +147,10 @@ static func city_step(flags: Dictionary) -> String:
 	if not Rook.done(flags):
 		return "rook" if Legwork.done(flags, "rounds") else "rounds"
 	if not Northwatch.done(flags):
-		return "northwatch" if Legwork.done(flags, "survey") else "survey"
+		for id in ["survey", "bells", "gatehold"]:
+			if not Legwork.done(flags, id):
+				return id
+		return "northwatch"
 	return "" if Lift.done(flags) else "lift"
 
 static func underroot_open(flags: Dictionary) -> bool:
@@ -165,7 +168,7 @@ static func city_line(flags: Dictionary) -> String:
 			return "Hear the guide, the council and the archive in Lebellia."
 		"petition":
 			return "Steward Talla is waiting at the petition desk."
-		"counts", "record", "rounds", "survey":
+		"counts", "record", "rounds", "survey", "bells", "gatehold":
 			return Legwork.next_line(flags, city_step(flags))
 		"hearing":
 			return "The council hearing is called. Speak at either lectern."
@@ -206,7 +209,7 @@ static func _city_objective(game: Node) -> Array:
 					return [title, "Hear the %s testimony (%d/3 recorded)." % [str(row.role), City.Story.count(flags)], City.at(float(row.x), float(row.z))]
 		"petition":
 			return [title, city_line(flags), Petition.AT]
-		"counts", "record", "rounds", "survey":
+		"counts", "record", "rounds", "survey", "bells", "gatehold":
 			return [title, city_line(flags), Legwork.target(flags, step)]
 		"hearing":
 			return [title, city_line(flags), (Hearing.ONE_AT + Hearing.MANY_AT) * 0.5]
@@ -250,6 +253,8 @@ static func next_line(flags: Dictionary) -> String:
 			return "The owls have gone quiet. Ride the seed-pod to Cloudgrove."
 		"choice":
 			return "In Cloudgrove, help Hale and Pip, then answer Regent Aurel."
+		"perches", "roost":
+			return Legwork.next_line(flags, cloud_step(flags))
 		"owl":
 			return "Listen to the old owl at Netters' Rest in Cloudgrove."
 		"seal":
@@ -310,6 +315,8 @@ static func objective(game: Node) -> Array:
 					var spec: Dictionary = Items.QUESTS[quest]
 					return [cloud_title, str(spec.name) + " - " + str(Items.NPCS[spec.giver].name), Items.NPCS[spec.giver].at]
 			return [cloud_title, "Answer Regent Aurel: tie the branch, or fly free.", Items.NPCS.aurel.at]
+		"perches", "roost":
+			return [cloud_title, next_line(flags), Legwork.target(flags, cloud_step(flags))]
 		"owl":
 			return [cloud_title, next_line(flags), Skyway.OWL_AT]
 		"seal":

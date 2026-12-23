@@ -67,12 +67,32 @@ func _twice(at: Vector3) -> void:
 	_use()
 
 func _legwork(id: String) -> void:
+	if Legwork.kind(id) != "" and Legwork.kind(id) != "trail":
+		_field(id)
+		return
 	for row in Legwork.ACTIVITIES[id].spots:
 		_go(row.at)
 		_use()
 	if Legwork.ACTIVITIES[id].has("choices"):
 		_go(Legwork.ACTIVITIES[id].choices[0].at)
 		_use()
+	check(Legwork.done(g.flags, id), "legwork done: " + id)
+
+## Puzzles are pressed in rhyme order; fights are resolved by quieting foes.
+func _field(id: String) -> void:
+	var activity: Dictionary = Legwork.ACTIVITIES[id]
+	if Legwork.kind(id) == "puzzle":
+		for i in activity.order:
+			_go(activity.spots[i].at)
+			_use()
+	else:
+		_go(activity.spots[0].at)
+		for attempt in 8:
+			_use()
+			for foe in Legwork._foes:
+				foe.alive = false
+			if Legwork.done(g.flags, id):
+				break
 	check(Legwork.done(g.flags, id), "legwork done: " + id)
 
 func _lebellia() -> void:
@@ -150,6 +170,9 @@ func _lebellia() -> void:
 	_use()
 	check(Legwork.count(g.flags, "survey") == 0, "survey stones go in order")
 	_legwork("survey")
+	check(Chain.city_step(g.flags) == "bells", "bells follow the survey")
+	_legwork("bells")
+	_legwork("gatehold")
 	check(g.quest_info()[2] == Northwatch.AT, "marker: Northwatch")
 	var older := {"chests": ["lebellia_talla_petition_heard", "lebellia_hearing_spoke_one", "lebellia_ledger_leaf_read", "lebellia_ledger_letter_read", "lebellia_rat_post_seal_found", "lebellia_rook_met", "lebellia_northwatch_seen", "lebellia_underroot_lift_descended"], "testimonies": g.flags.testimonies}
 	check(Chain.underroot_open(older), "an older save is never sent back for legwork")
@@ -295,7 +318,12 @@ func _run() -> void:
 		g.flags.quests[quest] = {"n": 5, "done": true}
 	check(str(g.quest_info()[1]).contains("tie the branch"), "marker: answer Aurel")
 	check(g.town.choose_sky("free"), "choice made")
-	for spot in [Skyway.OWL_AT, Skyway.OWL_AT, Seal.SEAL_AT]:
+	check(Chain.cloud_step(g.flags) == "perches", "perches before the owl")
+	_legwork("perches")
+	_twice(Skyway.OWL_AT)
+	check(Chain.cloud_step(g.flags) == "roost", "roost before the seal")
+	_legwork("roost")
+	for spot in [Seal.SEAL_AT]:
 		_go(spot)
 		_use()
 	check(Skyway.owl_done(g.flags) and Seal.seal_done(g.flags), "owl and seal")
