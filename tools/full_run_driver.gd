@@ -1101,6 +1101,8 @@ func underroot() -> bool:
 	if not await go_region(Act.REGION):
 		return false
 	for step in ["listen", "relay", "custodian"]:
+		if step == "relay" and not (await legwork("names") and await go_region(Act.REGION)):
+			return false
 		if step == "custodian" and not await legwork("voices"):
 			return false
 		if step == "custodian" and not await go_region(Act.REGION):
@@ -1140,11 +1142,21 @@ func legwork(id: String) -> bool:
 		await settle()
 		if not Legwork.key(id, i) in g.flags.chests:
 			return block("%s spot %d did not count (prompt %s; journal %s)" % [id, i, g.nearby_prompt(), g.quest_info()[1]])
+	if Legwork.ACTIVITIES[id].has("choices"):
+		var pick: Dictionary = Legwork.ACTIVITIES[id].choices[0]
+		if not Legwork.done(g.flags, id):
+			if pick.has("region") and not await go_region(pick.region):
+				return false
+			if not await talk_at(pick.at, id + " " + str(pick.speaker), 1.6):
+				return false
+			await settle()
+			if not Legwork.done(g.flags, id):
+				return block("%s choice did not count (prompt %s; journal %s)" % [id, g.nearby_prompt(), g.quest_info()[1]])
 	note("legwork done: " + id)
 	return true
 
 func hold_bridge() -> bool:
-	if not await legwork("relay"):
+	if not await legwork("posts") or not await legwork("relay"):
 		return false
 	var bridge: GDScript = load("res://scripts/plains_bridge_defence.gd")
 	if not await talk_at(W.ARRIVAL, "road back to the Outer Watch", 1.6):

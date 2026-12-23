@@ -9,6 +9,7 @@ extends RefCounted
 ## Saves without those beats read exactly as before.
 const Plains=preload("res://scripts/underroot/great_plains_story.gd")
 const BRIDGE_HELD:="plains_bridge_held"
+const Legwork=preload("res://scripts/chapter_legwork.gd")
 const SECOND_LANTERN:="chimecross_wren_letter_seen"
 static func pages(flags:Dictionary)->Dictionary:
 	if not preload("res://scripts/underroot/campaign_completion.gd").complete(flags):return {}
@@ -38,6 +39,11 @@ static func pages(flags:Dictionary)->Dictionary:
 	var charter_card:="The witnesses of Lebellia entrusted you with the survey. Their words led you beneath the roots."
 	if "lebellia_side_nine_days_done" in chests:
 		charter_card+=" In Steward Talla's petition there is now one more page: somebody came round by the narrow way."
+	# What the player chose to write down (chapter_legwork accounts). PROPOSED lines.
+	var roads:="You recovered the Accord's records and awakened UNAA-XII. The memories you carried are a beginning, not every answer."
+	charter_card+=str({"both":" In Luma's ledger one night is written twice, on purpose.","blank":" In Luma's ledger one line is blank, and says why."}.get(Legwork.choice(flags,"record"),""))
+	roads+=str({"song":" The nursery book has a page called the pipe song.","unnamed":" The nursery book keeps one page without a title."}.get(Legwork.choice(flags,"names"),""))
+	sky+=str({"reply":" Someone on the plains answers the far dark every night now: two long, one short.","wait":" Someone on the plains still watches one more night, every night."}.get(Legwork.choice(flags,"posts"),""))
 	return {
 		"heading":"THE WORLD TREE SAGA",
 		"subtitle":"Beyond the last bell",
@@ -47,7 +53,7 @@ static func pages(flags:Dictionary)->Dictionary:
 			{"title":"I • The first bell","line":"From Wren and the silent wheel in Chimecross, you learned that even the smallest hands can help restore a home."},
 			{"title":"II • The inner roads","line":inner},
 			{"title":"III • The charter","line":charter_card},
-			{"title":"IV • The roads that remember","line":"You recovered the Accord's records and awakened UNAA-XII. The memories you carried are a beginning, not every answer."},
+			{"title":"IV • The roads that remember","line":roads},
 			{"title":"V • The open sky","line":sky}
 		],
 		"choice":"You prepared a second copy of the records for the Accord witnesses." if share else "You entrusted the preserved records to UNAA-XII.",

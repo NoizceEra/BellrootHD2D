@@ -41,6 +41,8 @@ func _run() -> void:
 	check(Hearing.prompt(g) == "", "not offered before petition")
 	check(not g.nearby_prompt().contains("council hearing"), "no hearing prompt before petition")
 	g.flags.chests.append(Hearing.PETITION)
+	g.flags.chests.append("lebellia_road_counts") # main-quest legwork before the hearing
+	g.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
 	g.flags.chests.append("willowmere_kettle_wait")
 	g.flags.chests.append("cloudgrove_stuck_skyway")
 	g.flags.chests.append("witness_amber_fields_spoken")

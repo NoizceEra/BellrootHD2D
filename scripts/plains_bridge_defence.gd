@@ -125,7 +125,7 @@ static func interact(game: Node) -> bool:
 			return false
 		var legwork: GDScript = load("res://scripts/chapter_legwork.gd")
 		if _stage == 0 and required_now(game.flags) and not legwork.done(game.flags, "relay"):
-			game.hud.show_dialog("The Long Bridge", "The far beacon takes its light from the watch relay in Windgrass Reach. " + legwork.next_line(game.flags, "relay"))
+			game.hud.show_dialog("The Long Bridge", "The far beacon takes its light from the watch relay in Windgrass Reach. " + legwork.next_line(game.flags, "relay" if legwork.done(game.flags, "posts") else "posts"))
 			return true
 		if _stage < 3:
 			var titles := ["The Long Bridge", "The Quiet Chorus", "The Hollow Hand"]

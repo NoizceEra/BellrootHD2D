@@ -114,7 +114,7 @@ func _run()->void:
 	check("archive fault removed",DirAccess.remove_absolute(g.save_path+".tmp")==OK)
 	check("archive retry",g.unaa_record("annex_index"))
 	g.flags.underroot_unaa=full
-	g.flags.chests.append_array(["underroot_three_lamps","underroot_two_voices"]) # legwork: full_run_driver walks it
+	g.flags.chests.append_array(["underroot_three_lamps","underroot_hum_named","underroot_two_voices"]) # legwork: full_run_driver walks it
 	check("full fixture saved",g.save_game())
 	await go(A.REGION)
 	check("stage zero",g.vault_stage()==0)
