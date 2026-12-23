@@ -202,7 +202,7 @@ func tick_statuses(delta: float) -> void:
 		tint = Color(1.4, 0.9, 1.4)
 	var quiet:bool=is_instance_valid(game) and bool(game.options.get("reduced_motion",false))
 	if flash > 0.0 and not quiet:
-		tint = Color(3.0, 3.0, 3.0)
+		tint = Color(3.0, 3.0, 3.0) if sprite.shaded else Color(1.0, 0.45, 0.4)  # unshaded clamps at 1: blink warm red
 	sprite.modulate = tint
 	var squash := 0.0 if quiet else flash / 0.12 * 0.18
 	sprite.scale = Vector3(1.0 + squash, 1.0 - squash, 1.0) * sprite_scale
