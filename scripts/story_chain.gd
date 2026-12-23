@@ -12,6 +12,7 @@ const M24 := preload("res://scripts/m24_finale.gd")
 const Pebble := preload("res://scripts/pebble_return.gd")
 const Arrival := preload("res://scripts/willowmere_arrival.gd")
 const Chorus := preload("res://scripts/willowmere_chorus.gd")
+const Activities := preload("res://scripts/willowmere_main.gd")
 const Post := preload("res://scripts/cloudgrove_post_road.gd")
 const Skyway := preload("res://scripts/cloudgrove_skyway.gd")
 const Seal := preload("res://scripts/cloudgrove_seal_wayfinder.gd")
@@ -77,9 +78,18 @@ static func willow_step(flags: Dictionary) -> String:
 		return "kettle"
 	if not Arrival.TIDE in chests:
 		return "tide"
+	# Already sent on by the turtles: the later activities are never asked.
+	if SENT in chests:
+		return "" if Chorus.CHOIR in chests or CHOIR_OLD in chests else "choir"
+	if not Activities.LETTERS in chests:
+		return "letters"
+	if not Activities.CROSSING in chests:
+		return "crossing"
 	if not (Chorus.CHOIR in chests or CHOIR_OLD in chests):
 		return "choir"
-	return "" if SENT in chests else "send"
+	if not Activities.COUNT in chests:
+		return "waits"
+	return "send"
 
 static func cloudgrove_open(flags: Dictionary) -> bool:
 	return past_cloudgrove(flags) or (M24.complete(flags) and willow_step(flags) == "")
@@ -225,7 +235,9 @@ static func next_line(flags: Dictionary) -> String:
 			"tide":
 				return "Ask Bracken in Willowmere about the tide-letters."
 			"choir":
-				return "Hear the dusk choir below Willowmere's Shellsong Cairn."
+				return "Ride the Fen skiff and hear the dusk choir below the Shellsong Cairn."
+			"letters", "crossing", "waits":
+				return Activities.next_line(flags, willow_step(flags))
 			"send":
 				return "Bracken in Willowmere is waiting for a word."
 	match cloud_step(flags):
@@ -277,6 +289,8 @@ static func objective(game: Node) -> Array:
 				return [title, next_line(flags), Arrival.BOTTLE_AT]
 			"choir":
 				return [title, next_line(flags), Chorus.CHOIR_AT]
+			"letters", "crossing", "waits":
+				return [title, next_line(flags), Activities.target(flags, step)]
 		return []
 	var cloud_title := "II - The Owls' Post"
 	if not (Cloud.holds(at) and Cloud.walkable(at.x, at.z)):
@@ -317,5 +331,5 @@ static func interact(game: Node) -> bool:
 		game._deny("That could not be saved. Please try again.")
 		return true
 	game.sfx.play("quest")
-	game.hud.show_dialog("Bracken, Market Memory", SEND_LINE)
+	game.hud.show_dialog("Bracken, Market Memory", SEND_LINE + Activities.echo(game.flags))
 	return true

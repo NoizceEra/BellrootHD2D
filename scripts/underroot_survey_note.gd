@@ -12,12 +12,9 @@ extends RefCounted
 const DONE := "underroot_survey_note_seen"
 const CHALK := "underroot_chalk_hand_seen"
 const HUSHBELL := "underroot_hushbell_seen"
-## Southeast past the chalk-hand switch-post (410,0,-66), further
-## along the deep road where it forks — one way down, one way
-## east and out — clear of Marl's hearth (401,0,-63), the
-## Hushbell shelf (387,0,-63), the lift (395,0,-57) and the
-## argument bench (408,0,-55): the survey marker at the fork.
-const AT := Vector3(414, 0, -69)
+## Silt Accord, the deep-road fork (owner round 21: the scene lives in the Underroot, not in
+## Lebellia). World position; see scripts/underroot/routes.gd CENTERS.
+const AT := Vector3(950, 0, 297)
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
@@ -38,7 +35,7 @@ static func available(flags: Dictionary) -> bool:
 
 static func objective(flags: Dictionary) -> Array:
 	if available(flags) and not done(flags):
-		return ["Out, Not Down", "Past the chalk hand, the deep road forks at a survey marker. Something is pinned there.", AT]
+		return ["Out, Not Down", "The deep road forks at a survey marker in the Silt Accord. Something is pinned there.", AT]
 	return []
 
 static func reveal_line(flags: Dictionary) -> String:

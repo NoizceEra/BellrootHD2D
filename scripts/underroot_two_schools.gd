@@ -13,10 +13,9 @@ extends RefCounted
 const DONE := "underroot_two_schools_heard"
 const MARL := "rootside_marl_ask_promised"
 const HUSHBELL := "underroot_hushbell_seen"
-## East of the lift platform (395,0,-57), clear of Marl's hearth
-## (401,0,-63), the Hushbell shelf (387,0,-63) and Northwatch
-## gate (389,0,-52): the argument bench by the warm pipes.
-const AT := Vector3(408, 0, -55)
+## Rootside Refuge, the argument bench (owner round 21: the scene lives in the Underroot, not in
+## Lebellia). World position; see scripts/underroot/routes.gd CENTERS.
+const AT := Vector3(756, 0, 302.2)
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
@@ -36,7 +35,7 @@ static func available(flags: Dictionary) -> bool:
 
 static func objective(flags: Dictionary) -> Array:
 	if available(flags) and not done(flags):
-		return ["The Two Schools", "East of the lift, Springkeepers and Makers are having the Underroot's oldest argument. Hear both.", AT]
+		return ["The Two Schools", "At the refuge's argument bench, Springkeepers and Makers are having the Underroot's oldest argument. Hear both.", AT]
 	return []
 
 static func heard_line(flags: Dictionary) -> String:

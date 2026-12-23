@@ -13,10 +13,9 @@ extends RefCounted
 const DONE := "underroot_unaa_wakes_heard"
 const GATE := "underroot_hob_wickerby_met"
 const HUSHBELL := "underroot_hushbell_seen"
-## Deep road past Hob's workbench (414,0,-73), clear of the survey
-## marker (414,0,-69) and the lamp row: a brass listening grille
-## in the root-wall, wired by root and resonance to the archive.
-const AT := Vector3(418, 0, -76)
+## Brass Archive, beside the Dormant Navigator (owner round 21: the scene lives in the Underroot, not in
+## Lebellia). World position; see scripts/underroot/routes.gd CENTERS.
+const AT := Vector3(944, 0, 397)
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
@@ -36,7 +35,7 @@ static func available(flags: Dictionary) -> bool:
 
 static func objective(flags: Dictionary) -> Array:
 	if available(flags) and not done(flags):
-		return ["UNAA-XII Wakes", "On the deep road past Hob, your Chorling hums at a listening grille — and something hums back.", AT]
+		return ["UNAA-XII Wakes", "In the Brass Archive, your Chorling hums at a listening grille — and something hums back.", AT]
 	return []
 
 static func heard_line(flags: Dictionary) -> String:

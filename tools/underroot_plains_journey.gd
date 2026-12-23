@@ -113,6 +113,7 @@ func _run()->void:
 	g.hud.close_menus()
 	g.hud.dialog_panel.hide()
 	for id in W.ORDER:
+		if id=="waystation":g.flags.chests.append("plains_bridge_held") # required finale (round 21)
 		check(await walk(W.CENTER+W.SITES[id]),"walk to "+id)
 		check(g.nearby_prompt().contains("Speak"),"visible eastern prompt "+id)
 		g.interact()

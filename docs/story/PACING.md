@@ -34,7 +34,7 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 **Main today (built):** Pebble home, landing kettle, tide-letters, dusk choir, Bracken's worry. Opens when Chapter I ends; no level needed. Reedlight is optional.
 
-**Main, proposed:** (1) *Seven letters*: trace the unanswered letters along the quay and marsh to see where the post stopped. (2) *Turtle count*: sit three waits with Orra, each revealing one older account of the Silence, then compare them; no account is settled. (3) *The tide crossing*: help ferry Pebble's clan across a flood by reading lantern signals.
+**Main, built (lines PROPOSED; round 21):** (1) *Seven letters*: trace the unanswered letters along the quay and marsh to see where the post stopped. (2) *The tide crossing*: help ferry Pebble's clan across a flood by reading lantern signals. Then the dusk choir. (3) *Turtle count*: sit three waits, each an older account of the Silence, and choose which to write first; no account is settled. An estimate of 10-20 minutes for the three together, not timed with a person.
 
 **Side:** Reedlight for the Row (built; a town change), Lilychime's memory, Pell's bottle, Orra as companion, deep marsh and Three Reflections (gear), Sedgewater.
 
@@ -58,7 +58,7 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 ## IV. Underroot (salamanders, UNAA-XII)
 
-**Main today:** six survey tasks, Rook's repair key, waking UNAA-XII, four records, three vault fights, preserve or share. The petition-to-lift chest-key beats staged in Lebellia (Marl, humming grille and so on) also lead the marker here.
+**Main today:** six survey tasks, Rook's repair key, waking UNAA-XII, four records, three vault fights, preserve or share. The Marl-to-humming-grille scenes now stand inside the Underroot (round 21).
 
 **Main, proposed:** (1) *Learn the lamps* with Tender Sallow and Marl: tend three refuges before the archive opens. (2) Each of the four records is reached by a short route with its own keeper and story, with UNAA-XII asking questions as you walk. (3) *Two copies*: before preserve or share, hear one person who wants each.
 
@@ -68,7 +68,7 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 **Main today:** Outer Watch and Windgrass records, epilogue. Walk-and-talk; no challenge seen by the bot.
 
-**Main, proposed:** (1) *Watch relay*: relight three posts in sequence with Rowan, defending one. (2) *The long bridge* (built as optional) offered as the climax if the owner agrees. (3) *The hero's letter*: built from choices, written at the waystation and read by Wren.
+**Built (round 21):** *The long bridge* is the required final challenge: two waves of Discords, then the far beacon, before the waystation report. **Main, proposed:** (1) *Watch relay*: relight three posts in sequence with Rowan, defending one. (2) *The hero's letter*: built from choices, written at the waystation and read by Wren.
 
 **Side:** waystation, court proof, frontier asks.
 
@@ -93,3 +93,7 @@ Owner: "Multiplayer is open always. Outer Realms open after the game completes".
 ## Build order
 
 1. The Nine Days (**built**). 2. Side-quest "!" colour and map marks. 3. Willowmere's two new main activities (largest gap). 4. Lebellia's evidence and tunnel tour. 5. Time three human playthroughs, then adjust.
+
+## Side quests built (round 21 session; all names and lines PROPOSED)
+
+`scripts/side_tales.gd`: one three-step quest each for Chimecross, Willowmere, Cloudgrove, Underroot, Great Plains and the five witness regions. Rewards are materials, tea and one charm, plus a small visible change. `scripts/treehouse.gd`: the travelling treehouse (frame from the Cloudgrove quest, hearth from the Underroot quest, shelves from two witness quests; free rest; three clearings). Lebellia keeps The Nine Days. All optional. Not yet done: map marks for side quests, finale/epilogue lines for the witness quests, decorated art instead of simple posts.

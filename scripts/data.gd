@@ -117,7 +117,7 @@ const COMPANIONS := {
 	# Sheet is the baked salamander atlas in art/heroes. Home is
 	# 4 m east of the hearth site so the story again-prompt
 	# (radius 1.1) never shadows recruiting.
-	"marl": {"name": "Marl", "title": "Springkeeper", "role": "Gentle healing", "hp": 125, "resource": "Warmth", "element": "earth", "robe": Color("c87a6a"), "sheet": "salamander_marl", "home": Vector3(405, 0, -63), "gate": "rootside_marl_ask_promised",
+	"marl": {"name": "Marl", "title": "Springkeeper", "role": "Gentle healing", "hp": 125, "resource": "Warmth", "element": "earth", "robe": Color("c87a6a"), "sheet": "salamander_marl", "home": Vector3(748, 0, 302.2), "gate": "rootside_marl_ask_promised",
 		"blurb": "Refuge-keeper and engineer. Keeps the hearth, the ledger, and both pages travelling.",
 		"abilities": [
 			{"name": "Springwater Flick", "kind": "bolt", "dmg": 8, "cost": 4, "cd": 1.0, "range": 8.0, "tip": "Warm water, aimed kindly."},

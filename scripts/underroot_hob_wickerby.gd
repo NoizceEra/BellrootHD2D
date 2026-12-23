@@ -14,11 +14,9 @@ extends RefCounted
 const DONE := "underroot_hob_wickerby_met"
 const GATE := "underroot_survey_note_seen"
 const HUSHBELL := "underroot_hushbell_seen"
-## South end of the lamp row past the chalk hand (410,0,-66), clear
-## of the argument bench (408,0,-55), Marl's hearth (401,0,-63) and
-## the Hushbell shelf (387,0,-63): Hob's workbench where the row
-## bends toward the deep road.
-const AT := Vector3(414, 0, -73)
+## Silt Accord, the bend of the lamp row (owner round 21: the scene lives in the Underroot, not in
+## Lebellia). World position; see scripts/underroot/routes.gd CENTERS.
+const AT := Vector3(956, 0, 303.5)
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
