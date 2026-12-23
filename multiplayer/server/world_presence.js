@@ -554,7 +554,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
      emit(otherWs,{type:"player_appearance",id:peer.id,look:appearanceFor(look,other.fieldWardrobe),x:peer.x,z:peer.z});
     return;
    }
-   if(["chat","chat_mute","chat_report","emote","who","lfg","inspect","title","away"].includes(msg.type)){
+   if(["chat","chat_mode","party_deed","chat_mute","chat_report","emote","who","lfg","inspect","title","away"].includes(msg.type)){
     // Resolve the mute target's account before the session handler runs so
     // the mute can also persist account-keyed (schema 012; best-effort
     // until applied, session mute applies either way).
