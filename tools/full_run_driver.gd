@@ -1326,6 +1326,12 @@ func plains() -> bool:
 	if not credits:
 		return block("credits text not found on the epilogue")
 	note("EPILOGUE AND CREDITS SHOWN")
+	g.hud.windows.close()
+	await tick(5)
+	await settle()
+	if not "story_glimpse_seen" in g.flags.chests:
+		return block("the last scene did not play")
+	note("THE FAR TREE SEEN")
 	return true
 
 func _run() -> void:

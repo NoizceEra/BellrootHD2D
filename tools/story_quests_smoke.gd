@@ -170,5 +170,13 @@ func _run() -> void:
 	await _quest(scout)
 	check(L.plains_owed(g.flags) == "", "the bridge is free: " + L.plains_owed(g.flags))
 
+	# Before the ending, nothing on the skyline and no last scene.
+	g.world.region_stream.ensure("great_plains_frontier")
+	await process_frame
+	preload("res://scripts/chapter_legwork.gd").refresh(g)
+	var far := get_nodes_in_group("beyond_the_ending")
+	check(far.size() > 0 and far.all(func(n): return not n.visible), "far trees hidden before the ending (%d)" % far.size())
+	check(not preload("res://scripts/underroot/campaign_epilogue.gd").glimpse_owed(g.flags), "no last scene before the ending")
+
 	print("STORY_QUESTS checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)

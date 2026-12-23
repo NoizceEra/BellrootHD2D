@@ -632,6 +632,11 @@ static func vault_wait(game: Node) -> String:
 static func refresh(game: Node) -> void:
 	if not is_instance_valid(game.world):
 		return
+	var props: GDScript = load("res://scripts/underroot/story_kit_props.gd")
+	props.beyond_in_sight = load("res://scripts/underroot/campaign_completion.gd").complete(game.flags)
+	if game.is_inside_tree():
+		for far in game.get_tree().get_nodes_in_group("beyond_the_ending"):
+			far.visible = props.beyond_in_sight
 	var id := current(game) if is_instance_valid(game.player) else ""
 	var signature := "" if id == "" else "%s%d%s" % [id, count(game.flags, id), "?" if deciding(game.flags, id) else ""]
 	if kind(id) == "weave" if id != "" else false:
