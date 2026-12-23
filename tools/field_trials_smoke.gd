@@ -139,6 +139,9 @@ func _run() -> void:
 	await _walk("gauges")
 	await _walk("ropes")
 	await _walk("orchard")
+	for id in L.CHAPTER_ONE:
+		if not L.done(g.flags, id):
+			g.flags.chests.append(L.ACTIVITIES[id].done) # quest steps: tools/story_quests_smoke
 	check(not L.current(g) in L.CHAPTER_ONE, "chorus is free: " + L.current(g))
 	g.flags.chorus = true
 
@@ -221,6 +224,9 @@ func _run() -> void:
 	await _walk("beacons")
 	await _walk("picket")
 	await _walk("horns")
+	for id in L.PLAINS_OWED:
+		if not L.done(g.flags, id):
+			g.flags.chests.append(L.ACTIVITIES[id].done) # quest steps: tools/story_quests_smoke
 	await _go(deck)
 	Bridge.interact(g)
 	g.hud.dialog_panel.hide()

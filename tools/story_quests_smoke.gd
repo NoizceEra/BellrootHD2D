@@ -156,5 +156,19 @@ func _run() -> void:
 	g.flags.underroot_act.stage = 2
 	check(not L.current(g).begins_with("night"), "a save past the relay is never asked")
 
+	# Chapter V: the late scout, after the watch horns and before the bridge.
+	g.flags.chests.append_array([L.HUSHERS, L.VOICES, L.POSTS, L.RELAY])
+	_done(["tracks", "beacons", "picket", "horns"])
+	g.flags.underroot_act = {"schema": 1, "stage": 4, "choice": "share"}
+	var forest := preload("res://scripts/underroot/great_plains_story.gd")
+	var wind := preload("res://scripts/underroot/windgrass_story.gd")
+	g.flags[forest.KEY] = {"schema": 1, "records": forest.ORDER.duplicate()}
+	g.flags[wind.KEY] = {"schema": 1, "records": ["courier", "owl_watch"]}
+	var bridge := preload("res://scripts/plains_bridge_defence.gd")
+	check(bridge.required_now(g.flags), "the bridge is owed")
+	var scout := ["scout_ask", "scout_signs", "scout_whistle", "scout_hold", "scout_found", "scout_book", "scout_fire", "scout_lamp", "scout_fires", "scout_tally", "scout_edge"]
+	await _quest(scout)
+	check(L.plains_owed(g.flags) == "", "the bridge is free: " + L.plains_owed(g.flags))
+
 	print("STORY_QUESTS checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)

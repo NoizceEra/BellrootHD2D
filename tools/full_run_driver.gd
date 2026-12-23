@@ -1250,7 +1250,7 @@ func legwork(id: String) -> bool:
 	return true
 
 func hold_bridge() -> bool:
-	for id in ["posts", "relay", "tracks", "beacons", "picket", "horns"]:
+	for id in ["posts", "relay", "tracks", "beacons", "picket", "horns", "scout_ask", "scout_signs", "scout_whistle", "scout_hold", "scout_found", "scout_book", "scout_fire", "scout_lamp", "scout_fires", "scout_tally", "scout_edge"]:
 		if id == "tracks" and not await talk_at(W.ARRIVAL, "back to the plains", 1.6):
 			return false
 		if id == "tracks":
