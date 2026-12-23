@@ -1342,6 +1342,12 @@ func _build_title() -> void:
 		saved_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		saved_label.custom_minimum_size.x = 300.0
 		continue_button.tooltip_text = "Resume %s, level %d %s%s." % [summary.name, summary.level, summary.calling, (" in " + str(summary.region)) if str(summary.region) != "" else ""]
+	# The server copy is only fetched once a hero is in the world, so say how to get it back.
+	elif OS.has_feature("web") and bool(JavaScriptBridge.eval("window.bellrootReturning === true", true)):
+		var back := _label(menu, "Played before? Choose New Journey. A hero saved online returns once you are in the world.", 14, Color("c9b68c"))
+		back.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		back.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		back.custom_minimum_size.x = 260.0
 	var new_button := _button(menu, "New Journey", func(): start_journey(), 300.0)
 	new_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	new_button.set_meta("ui_nav_flat",not game.has_save())
@@ -1990,6 +1996,22 @@ static func onboarding_hint(talked: bool, kills: int, touch_active: bool, pad: b
 	if pad:
 		return "LB target · X Y RB RT abilities · B dodge" if talked else "Left stick moves · A talk to Elder Wren"
 	return "Tab / click target · 1-6 abilities · Space dodge · Y Drizzlet" if talked else "WASD / arrows move · Shift run · E talk · H controls"
+
+## The shared world draws its cards above the HUD's layer, so they would cover an
+## open menu page (tabs and Close included). Put them away while one is open.
+func _process(_delta: float) -> void:
+	var presence: Variant = game.shared_presence if is_instance_valid(game) else null
+	if not is_instance_valid(presence):
+		return
+	var covered: bool = skill_panel.visible or bigmap.visible or windows.visible or pause_menu.visible
+	if is_instance_valid(presence.chat_ui):
+		presence.chat_ui.visible = not covered and not hud_hidden
+	if is_instance_valid(presence.bell_ui):
+		presence.bell_ui.visible = not covered
+	if is_instance_valid(presence.living_view) and is_instance_valid(presence.living_view.overlay):
+		presence.living_view.overlay.visible = not covered
+	if is_instance_valid(presence.progression_ui):
+		presence.progression_ui.visible = not covered
 
 func blocking() -> bool:
 	return is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible

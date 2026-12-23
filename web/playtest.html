@@ -267,6 +267,9 @@ window.addEventListener('DOMContentLoaded', () => {
     refreshKeepUi();
   }
 
+  // A browser that already had an account may hold a hero on the server even with no local save.
+  window.bellrootReturning = !soloQA && !!session;
+
   // ---- ambient fireflies (stops as soon as the game loads) ----
   const ff = by('fireflies'), ctx = ff.getContext('2d');
   let flies = [], raf = 0, W = 0, H = 0, dpr = 1;
