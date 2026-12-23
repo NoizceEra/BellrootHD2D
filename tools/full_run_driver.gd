@@ -94,7 +94,7 @@ func tick(n := 1) -> void:
 		frames += 1
 		if frames % 1800 == 0 and g != null:
 			var t: Node = threat()
-			note("heartbeat hp=%.0f/%.0f goal=%s threat=%s blocking=%s" % [g.player.hp, g.player.max_hp, goal_note, "none" if t == null else "%s hp=%.0f d=%.1f" % [t.title, t.hp, t.global_position.distance_to(g.player.global_position)], g.hud.blocking()])
+			note("heartbeat hp=%.0f/%.0f goal=%s threat=%s blocking=%s locked=%s" % [g.player.hp, g.player.max_hp, goal_note, "none" if t == null else "%s hp=%.0f d=%.1f" % [t.title, t.hp, t.global_position.distance_to(g.player.global_position)], g.hud.blocking(), g.input_locked()])
 		if frames > 60 * 60 * 60:
 			note("frame budget exhausted")
 			block("frame budget exhausted")
@@ -148,6 +148,12 @@ func is_solid(c: Vector2i) -> bool:
 		var hits: Array = g.player.get_world_3d().direct_space_state.intersect_shape(query, 4)
 		solid[c] = hits.any(func(h): return h.collider is StaticBody3D or h.collider is AnimatableBody3D)
 	return solid[c]
+
+## Stepping out of a wall must never step through it.
+func through_wall(from: Vector3, c: Vector2i) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(from.x, 0.6, from.z), Vector3(c.x * CELL, 0.6, c.y * CELL), 1)
+	var hit: Dictionary = g.player.get_world_3d().direct_space_state.intersect_ray(ray)
+	return not hit.is_empty() and (hit.collider is StaticBody3D or hit.collider is AnimatableBody3D)
 
 func heap_push(heap: Array, item: Array) -> void:
 	heap.append(item)
@@ -208,6 +214,8 @@ func path_to(goal: Vector3, within: float) -> Array:
 			# pressed against a wall the start cells read solid; let the bot step out
 			var escaping := Vector2(n - start).length() <= 2.5 and is_solid(here)
 			if n.x < lo.x or n.y < lo.y or n.x > hi.x or n.y > hi.y or (is_solid(n) and not escaping):
+				continue
+			if escaping and through_wall(from, n):
 				continue
 			if not escaping and s.x != 0 and s.y != 0 and (is_solid(here + Vector2i(s.x, 0)) or is_solid(here + Vector2i(0, s.y))):
 				continue
@@ -275,6 +283,8 @@ func knocked_out() -> void:
 func fight(e: Node, limit := 60 * 150) -> bool:
 	var route: Array = []
 	var last: Vector3 = g.player.global_position
+	var best_hp: float = e.hp
+	var stale := 0 # frames without hurting it: shots are probably hitting scenery
 	for i in limit:
 		if not is_instance_valid(e) or not e.alive:
 			stop_moving()
@@ -286,6 +296,11 @@ func fight(e: Node, limit := 60 * 150) -> bool:
 			return false
 		care()
 		var d: float = g.player.global_position.distance_to(e.global_position)
+		if e.hp < best_hp:
+			best_hp = e.hp
+			stale = 0
+		else:
+			stale += 1
 		var want := 1.5 if melee() else 8.0
 		var away: Vector3 = g.player.global_position - e.global_position
 		away.y = 0
@@ -307,6 +322,19 @@ func fight(e: Node, limit := 60 * 150) -> bool:
 			if g.player.get_slide_collision_count() > 0:
 				side = away.normalized().rotated(Vector3.UP, 1.8)
 			steer(g.player.global_position + side * 3.0)
+		elif stale > 60 * 6 and not melee():
+			# nothing lands from here: walk round to another side, as a player would
+			if stale < 60 * 6 + 2:
+				route = path_to(e.global_position + away.normalized().rotated(Vector3.UP, 2.0) * 4.0, 1.0)
+			while not route.is_empty() and flat(g.player.global_position, route[0]) < 0.35:
+				route.pop_front()
+			if route.is_empty():
+				stale = 0
+				stop_moving()
+			else:
+				steer(route[0])
+			if stale > 60 * 10:
+				stale = 0
 		else:
 			stop_moving()
 		cast_best(e)
