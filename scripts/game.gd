@@ -2268,7 +2268,8 @@ func _become(r: Dictionary, fresh: bool) -> void:
 
 func arrival_enabled() -> bool:
 	var args := OS.get_cmdline_user_args()
-	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg): return arg in ["--lite", "--low-spec"]))
+	# The web page always passes its pack settings; they are launch config, not a QA preview.
+	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg:String): return arg in ["--lite", "--low-spec"] or arg.begins_with("--optional-packs=") or arg.begins_with("--later-pack=")))
 
 ## Typing in the shared chat dock: movement keys belong to the text
 ## entry, not the frog. Kept out of input_locked so mouse click-player
