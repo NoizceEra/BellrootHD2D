@@ -368,3 +368,4 @@ Decisions only; none is built yet.
 - C04.2 (one sun shadow, no lamp shadows on web) is already in the code; this branch did not change it. Draw calls are unchanged (about 350 on the title screen, 435-500 in Chimecross).
 - C04.4 NOT met: on the Intel UHD 630 (emulated desktop, other work running) Chimecross ran at about 50-150 ms a frame standing and 150-300 ms walking, before and after alike.
 - Not tested: any real phone, iOS Safari, a real network, a visible browser window on the owner's hardware. `tools/web_perf_probe.py` repeats these measurements.
+- Owner, later the same day: do not keep the stepped warm-up; use the existing loading bar. warmup.gd, playtest.html and warmup_smoke.gd were restored to their previous versions. The phone layout fixes stay. The stepped warm-up entries above no longer describe the code, so the first-visit freeze is back to its earlier length.
