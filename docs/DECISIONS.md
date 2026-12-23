@@ -343,3 +343,10 @@ Wren and Sedge reunite, as in the section 11 answers. This replaces round 11's "
 
 ## 2026-12-20 The Bell: allude, never confirm (owner)
 Writers may hint at what the Bell is (the section 11 answers' technological-and-biological, frequency-keeping, reality-stabilising life is the pool of hints), but no line, page or quest may state it as fact. Rules: every hint is spoken by a person who could be wrong (an owl scholar, a turtle elder, UNAA-XII quoting an unresolved observation), at least two hints may contradict each other, and nothing in a chapter ending or the finale answers it. Who made it, why it cracked, and the meaning of XII stay open as before. The section 11 text is hint material, not canon fact.
+
+## 2026-12-22 Story questionnaire round 17 (owner)
+Decisions only; none is built yet.
+- Drizzlet stays in the roster and can be swapped back in at any lantern. No farewell. (Closes the "Drizzlet's farewell" open item from rounds 9-16.)
+- Chorling bond: the lighter version. One short scene plus one marquee moment per Chorling, instead of the four stages drafted in story/CHORLINGS.md. Story only; no combat numbers.
+- Cabal details approved as written in story/PEOPLES.md, including Cantor Lull, Hob Wickerby and the Court's unnamed chair. The Listener stays undefined.
+- The owl wayfinder is named Quillan.
