@@ -23,7 +23,7 @@ const {createMarketplaceController}=require("./world_lw_market_controller");
 const {sanitizeLook,appearanceFor,authorizedLook}=require("./world_appearance");
 const {loadoutFor}=require("./world_loadout");
 const Chorlings=require("./world_chorlings");
-const { createWorldParties }=require("./world_parties");
+const { createWorldParties,TRAVEL_GRACE_MS }=require("./world_parties");
 const { createWorldDuel }=require("./world_duel");
 const { createWorldProgression }=require("./world_progression");
 const { createWorldInteractables }=require("./world_interactables");
@@ -106,6 +106,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function summary(p,viewer=p){return {id:p.id,name:p.name,title:titleLabel(p),away:awayState(p).away,class_id:p.classId,x:p.x,z:p.z,look:appearanceFor(p.look,viewer.fieldWardrobe),...(viewer.companionVisual?{companion:companionLook(p.companion)}:{})}}
  function near(a,b,radius=AOI_RADIUS){return Math.hypot(a.x-b.x,a.z-b.z)<=radius}
  function occupants(of){return [...of.inst.peers.values()].filter(p=>presentInOverworld(p)&&p!==of&&near(of,p)).map(p=>summary(p,of))}
+ // One party list for the whole server: a group stays together across maps.
+ // Invites still need both players near each other in the same overworld.
+ const parties=createWorldParties({send:emit,peers:everyone,near:(a,b,radius)=>a.inst===b.inst&&!a.homePhase&&!b.homePhase&&near(a,b,radius)});
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
@@ -114,7 +117,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
    onDefeat:(contributors,revision,source,defeat)=>inst.progression.awardDefeat(contributors,revision,source,defeat)});
-  inst.parties=createWorldParties({send:emit,peers,near});
+  inst.parties=parties;
   inst.duel=createWorldDuel({send:emit,peers,near,canReceive:activeWorld,inOverworld});
   inst.dungeons=createDungeons({send:emit,peers,region:map,chorlingCooldowns,onClear:(id,entries)=>map==="willowmere_fen"?inst.progression.awardFenVault(id,entries):inst.progression.awardDungeon(id,entries),onEnter:p=>{inst.duel.onLeave(p);inst.encounter.onCharacterSwitch(p);inst.interactables.onCharacterSwitch(p);inst.living.remove(p);hideForDungeon(p)},
    onExit:p=>{const entry=[...inst.peers].find(([,q])=>q===p);if(entry&&!p.pendingCharacter&&entry[0].readyState===WebSocket.OPEN)syncAOI(entry[0],p)}});
@@ -136,7 +139,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   }
   return best||makeInstance(map,highest+1);
  }
- function retire(inst){if(inst.n>1&&inst.peers.size===0&&inst.dungeons.count()===0&&inst.parties.partyCount()===0)instances.delete(inst.key)}
+ function retire(inst){if(inst.n>1&&inst.peers.size===0&&inst.dungeons.count()===0)instances.delete(inst.key)}
  for(const m of MAPS)makeInstance(m,1);
  if(lebelliaEnabled===true)makeInstance("lebellia",1);
  // Entering a run hides the peer from overworld AOI both ways, mirroring
@@ -400,7 +403,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     const name=resumed?.name||normalizeName(msg.name),classId=resumed?.classId||msg.class_id;
     if(!name||!CLASSES.has(classId)){emit(ws,{type:"error",code:"invalid_identity"});return}
     const fenCap=msg.willowmere===true&&msg.living_world===true&&msg.regional_combat===true&&(msg.movement_protocol==="input_v1"||Boolean(peer.accountId&&repository));
-    const cityCap=lebelliaEnabled===true&&msg.lebellia===true&&msg.movement_protocol==="input_v1";
+    const cityCap=lebelliaEnabled===true&&msg.lebellia===true&&(msg.movement_protocol==="input_v1"||Boolean(peer.accountId&&repository));
     const map=msg.map==="lebellia"&&cityCap?"lebellia":typeof msg.map==="string"&&MAPS.has(msg.map)&&(msg.map!=="reedmarsh"||msg.living_world===true)&&(msg.map!=="willowmere_fen"||fenCap)?msg.map:DEFAULT_MAP;
     peer.socialEnabled=Boolean(peer.accountId&&repository?.social&&msg.social===true&&await repository.social.ready());
     if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
@@ -412,8 +415,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     const rendezvousInstance=peer.socialEnabled&&typeof msg.meet_ticket==="string"?await socialController.redeem(peer.accountId,msg.meet_ticket,map):null;
     if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
     let heldInstance=null;
-    if(requestedIdentity&&!rendezvousInstance)for(const cand of instances.values())
-     if(cand.map===map&&cand.parties.heldSeatFor(requestedIdentity)){heldInstance=cand.key;break}
+    const mates=requestedIdentity&&!rendezvousInstance?parties.seatMates(requestedIdentity):[];
+    if(mates.length)for(const cand of instances.values())
+     if(cand.map===map&&[...cand.peers.values()].some(p=>mates.includes(p.id))){heldInstance=cand.key;break}
     const inst=place(map,rendezvousInstance||heldInstance||msg.instance);
     peer.inst=inst;inst.peers.set(ws,peer);peer.extendedSkills=msg.extended_skills===true;peer.batchMovement=msg.batch_movement===true;peer.fieldWardrobe=msg.field_wardrobe===true;peer.companionVisual=msg.companion_visual===true;peer.companionAuthority=msg.chorling_authority===true;peer.chorlingForms=Boolean(peer.companionAuthority&&peer.accountId&&msg.chorling_forms===true&&typeof repository?.setCompanionForm==="function");peer.companion=peer.companionVisual&&!peer.companionAuthority?companionLook(msg.companion):"";peer.tacticsEnabled=msg.tactics===true;peer.fieldGuideEnabled=msg.field_guide===true;peer.regionalCombat=map!=="lebellia"&&msg.regional_combat===true;peer.livingWorld=map!=="lebellia"&&msg.living_world===true;peer.spatialDungeon=msg.spatial_dungeon===true;peer.dungeonEnabled=(map===DEFAULT_MAP||map==="willowmere_fen"&&fenCap&&peer.spatialDungeon)&&msg.dungeons===true;
     const spawn=mapConfig(map).spawn;peer.x=spawn.x;peer.z=spawn.z;
@@ -740,7 +744,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    }catch{emit(ws,{type:"error",code:"world_request_unavailable"});}
    finally{if(worldRequest)peer.worldRequests--}
   });
-  ws.on("close",code=>{
+  ws.on("close",(code,reason)=>{
+   const travelling=/^(map change|solo region|stale region)/.test(String(reason||""));
    if(peer.id)lfgBoard.delete(peer.id); // listings never outlive the session
    socialController.presenceLeave(peer);
    underrootCandidate?.forget?.(peer);
@@ -749,7 +754,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    economyController.disconnect(peer);
    const inst=peer.inst;
    if(inst&&peer.joined)checkpoint(ws,peer,inst,true);
-   if(inst&&inst.peers.has(ws)){inst.parties.onDisconnect(ws,peer,{grace:![1000,1005,1008,1009].includes(code)});inst.duel.onDisconnect(peer);inst.interactables.onDisconnect(ws,peer);inst.encounter.onDisconnect(peer);inst.dungeons.onDisconnect(peer);inst.living.remove(peer)}
+   if(inst&&inst.peers.has(ws)){inst.parties.onDisconnect(ws,peer,travelling?{graceMs:TRAVEL_GRACE_MS}:{grace:![1000,1005,1008,1009].includes(code)});inst.duel.onDisconnect(peer);inst.interactables.onDisconnect(ws,peer);inst.encounter.onDisconnect(peer);inst.dungeons.onDisconnect(peer);inst.living.remove(peer)}
    clearTimeout(timeout);everyone.delete(ws);
    if(inst){
     inst.peers.delete(ws);
