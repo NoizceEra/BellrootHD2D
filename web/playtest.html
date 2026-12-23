@@ -438,6 +438,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if(safeProfile) args.push('--lite');
       if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
       if (laterPack) args.push('--later-pack=' + laterPack.bytes);
+      if (soloQA) args.push('--world-url=off'); // solo build: never join the shared world
       // Godot gives the game only what follows "--"; without it --lite and --optional-packs were dropped.
       if (args.length) args.unshift('--');
       // Download/initialize the engine while authentication is in flight.
