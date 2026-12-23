@@ -1,5 +1,6 @@
 "use strict";
 const {randomUUID}=require("node:crypto");
+const {cleanText,isCleanName}=require("./safety_filter");
 const HANDLE=/^[a-zA-Z0-9_]{2,20}$/, GUILD=/^[a-zA-Z][a-zA-Z0-9 _-]{2,23}$/;
 const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100,MAX_MUTES=100,MOTD_MAX=160,NOTE_MAX=120,NOTE_MEMORY_MAX=10000;
 const EVENT_TITLE_MAX=60,EVENT_WHEN_MAX=40,EVENT_NOTE_MAX=120,EVENT_BOARD_MAX=12,EVENT_PER_MEMBER=3,EVENT_TTL_MS=7*86400000,EVENT_GUILDS_MAX=2000,EVENT_REMIND_COOLDOWN_MS=30*60000;
@@ -241,7 +242,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
    const m=await member(c,actor);
    if(action==="guild_create"){
     const name=typeof data.name==="string"?data.name.trim():"";
-    if(m||!GUILD.test(name)||/^(admin|system|staff|bellroot|moderator)$/i.test(name))fail("guild_invalid_name_or_member");
+    if(m||!GUILD.test(name)||!isCleanName(name)||/^(admin|system|staff|bellroot|moderator)$/i.test(name))fail("guild_invalid_name_or_member");
     const key=name.toLowerCase();if(await one(c,"SELECT guild_id FROM social_guilds WHERE name_key=$1",[key]))fail("guild_name_taken");
     const id=randomUUID();await c.query("INSERT INTO social_guilds(guild_id,name,name_key) VALUES($1,$2,$3)",[id,name,key]);
     await c.query("INSERT INTO social_guild_members(account_id,guild_id,role) VALUES($1,$2,'owner')",[actor,id]);await activity(c,id,actor,"created","Founded the guild.");return;
@@ -466,7 +467,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
   if(typeof input!=="string"||input.length>500)return null;
   const text=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
   if(text.length>MOTD_MAX||/https?:\/\/|www\./i.test(text))return null;
-  return text;
+  return cleanText(text);
  }
  async function motdFor(c,guildId){
   if(await motdReady()){
@@ -622,7 +623,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
   if(typeof input!=="string"||input.length>500)return null;
   const text=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
   if(text.length>NOTE_MAX||/https?:\/\/|www\./i.test(text))return null;
-  return text;
+  return cleanText(text);
  }
  const noteKey=(owner,friend)=>owner+"\u0000"+friend;
  async function friendNotes(account){

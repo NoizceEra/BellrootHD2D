@@ -9,6 +9,7 @@
 // no durable moderation evidence or moderation dashboard yet.
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const {filtered}=require("./recipient_filter");
+const {cleanText,PHRASES}=require("./safety_filter");
 const CHANNELS=new Set(["world","nearby","party","whisper"]);
 // Proximity emotes: fixed allowlist, server-authored verb phrase (clients
 // send only the id, never text, so nothing can be injected). Delivered to
@@ -118,6 +119,7 @@ function reportIdentity(p){
  if(typeof p.id==="string"&&p.id.startsWith("acct_"))return "peer:"+p.id;
  return p.accountId?"acct:"+p.accountId:"peer:"+p.id;
 }
+const DEED_RANGE=34, DEED_COOLDOWN_MS=250;
 const MAX_MESSAGE=180, HISTORY=30, COOLDOWN_MS=1800;
 // /who online list (who_v1): server-wide, bounded, region-only (never
 // coordinates or account ids). Presence opt-out (showPresence===false,
@@ -209,9 +211,12 @@ function sanitizeMessage(input){
  if(typeof input!=="string"||input.length>500)return null;
  const content=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
  if(content.length<1||content.length>MAX_MESSAGE||/https?:\/\/|www\./i.test(content))return null;
- return content;
+ return cleanText(content);
 }
-function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,inOverworld=()=>true,everyone=null,lfgBoard=null,worldHistory=null,reportStore=null,contextStore=null,directory=null}){
+function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joined,inOverworld=()=>true,everyone=null,lfgBoard=null,worldHistory=null,reportStore=null,contextStore=null,directory=null,safeChat=false}){
+ // All-ages default: with safeChat on, typed text is only sent by and shown to
+ // players who opted in; everyone else uses the set phrases.
+ const sees=(other,event)=>!safeChat||!!event.phrase||other.freeChat===true;
  const world=everyone||peers; // server-wide view for /who + whisper reach
  // Shared across instances when presence injects one board, so the LFG
  // list is server-wide like /who instead of fragmenting per instance.
@@ -613,8 +618,28 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
    }
    return true;
   }
+  if(msg.type==="party_deed"){
+   // A defeat by one party member, passed to nearby party members. Story and
+   // quest state stay on each player's device: the receiver counts it only for
+   // quests it already has open, so nobody is pulled ahead or changed back.
+   const now=clock();
+   if(!peer.partyId||typeof msg.kind!=="string"||!/^[a-z0-9_]{1,40}$/.test(msg.kind)||now-(peer.lastDeedAt||0)<DEED_COOLDOWN_MS)return true;
+   peer.lastDeedAt=now;
+   const event={type:"party_deed",id:peer.id,kind:msg.kind,discord:msg.discord===true,aloft:msg.aloft===true};
+   for(const [otherWs,other]of peers){
+    if(other===peer||other.partyId!==peer.partyId||!canReceive(other)||other.homePhase||filtered(other,peer)||!near(peer,other,DEED_RANGE))continue;
+    send(otherWs,event);
+   }
+   return true;
+  }
+  if(msg.type==="chat_mode"){
+   peer.freeChat=msg.free===true;
+   send(ws,{type:"chat_mode",free:!safeChat||peer.freeChat,phrases:PHRASES});return true;
+  }
   if(msg.type!=="chat")return false;
-  const content=sanitizeMessage(msg.text),channel=msg.channel;
+  const phrase=typeof msg.phrase==="string"&&Object.hasOwn(PHRASES,msg.phrase)?msg.phrase:null;
+  if(!phrase&&msg.phrase===undefined&&safeChat&&peer.freeChat!==true){send(ws,{type:"error",code:"chat_phrases_only"});return true}
+  const content=msg.phrase!==undefined?(phrase?PHRASES[phrase]:null):sanitizeMessage(msg.text),channel=msg.channel;
   if(!CHANNELS.has(channel)||!content){send(ws,{type:"error",code:"invalid_chat"});return true}
   if(channel==="party" && !peer.partyId){send(ws,{type:"error",code:"party_required"});return true}
   // Whisper is a private 1:1 line to an online peer (msg.target_id). An
@@ -654,12 +679,13 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   peer.lastChatAt=now;
   rememberChat(peer.recentChats||=[],dedupeChannel,content,now);
   const event={type:"chat",channel,id:peer.id,name:peer.name,text:content,at:now};
+  if(phrase)event.phrase=phrase;
   if(channel==="whisper"){
    // Never enters world history; only sender echo + recipient (unless the
    // recipient muted/blocked the sender, which stays silent both ways).
    event.target_id=whisperTarget.id;event.target_name=whisperTarget.name;
    send(ws,event);
-   if(!filtered(whisperTarget,peer)){
+   if(!filtered(whisperTarget,peer)&&sees(whisperTarget,event)){
     send(whisperWs,event);
     // Retain for report context only, audience = the recipient alone
     // (see createChatContextStore): their report can attach the line
@@ -690,7 +716,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   // underroot-exclusive and character-less peers.
   const audience=[];
   for(const [otherWs,other]of channel==="world"?world:peers){
-   if(!canReceive(other) || filtered(other,peer))continue;
+   if(!canReceive(other) || filtered(other,peer)||(other!==peer&&!sees(other,event)))continue;
    if(channel==="world"&&other.homePhase)continue;
    if(channel==="nearby"&&(other!==peer&&(other.homePhase||peer.homePhase||!inOverworld(other)||!inOverworld(peer))||!near(peer,other,22)))continue;
    if(channel==="party"&&other.partyId!==peer.partyId)continue;
@@ -709,7 +735,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   return true;
  }
  function onJoin(ws,peer){
-  send(ws,{type:"chat_history",messages:history.filter(m=>!peer.muted?.has(m.event.id)&&!peer.blockedIds?.has(m.event.id)&&!(m.accountId&&(peer.blockedAccounts?.has(m.accountId)||peer.mutedAccounts?.has(m.accountId)))).slice(-15).map(m=>m.event)});
+  send(ws,{type:"chat_history",messages:history.filter(m=>sees(peer,m.event)&&!peer.muted?.has(m.event.id)&&!peer.blockedIds?.has(m.event.id)&&!(m.accountId&&(peer.blockedAccounts?.has(m.accountId)||peer.mutedAccounts?.has(m.accountId)))).slice(-15).map(m=>m.event)});
  }
  return {handle,onJoin,reportCount:()=>store.reports.length,
   reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};

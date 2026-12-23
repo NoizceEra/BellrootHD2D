@@ -486,24 +486,15 @@ func choose_sky(choice: String) -> bool:
 	game.save_game()
 	return true
 
+## A defeat of yours, for party members nearby (world_presence relays it).
+signal deed_done(kind: String, discord: bool, aloft: bool)
+
 func on_kill(e: Node) -> void:
 	var aloft: bool = preload("res://scripts/cloudgrove.gd").holds(e.global_position) or (game.dungeon.inside() and game.dungeon.id == "undercroft")
 	if preload("res://scripts/cloudgrove.gd").holds(e.global_position):
 		gain_rep(2)
-	for q in active_quests():
-		var d := quest_data(q)
-		if d.get("sky", false) and not aloft:
-			continue
-		if d.kind == "kill" and (e.kind == d.target or (d.target == "discord" and e.is_discord())):
-			var n: int = int(game.flags.quests[q].n) + 1
-			game.flags.quests[q].n = n
-			var giver: String = Items.NPCS[d.giver].name if d.has("giver") and Items.NPCS.has(d.giver) else ""
-			var line: String = QuestProgress.line(d.name, n, int(d.count), giver)
-			if line != "":
-				game.say(line)
-				if n == int(d.count):
-					game.hud.toast(line)
-					game.sfx.play("quest")
+	deed_done.emit(str(e.kind), bool(e.is_discord()), aloft)
+	credit_kill(str(e.kind), bool(e.is_discord()), aloft)
 	var coins: int = maxi(1, int(e.xp * 0.25))
 	game.flags.coins += coins
 	game.float_text(e.global_position + Vector3(0, 1.4, 0), "+%d Chimes" % coins, Color("ffd84a"), 0.8)
@@ -515,6 +506,24 @@ func on_kill(e: Node) -> void:
 	var chance := LootGuide.gear_chance(e.kind)
 	if chance >= 1.0 or (chance > 0.0 and randf() < chance):
 		drop_gear(gear_tier(e.level))
+
+## Quest counters only: no coins or loot. Also used for a party member's
+## defeat, so it counts only for quests this player already has open.
+func credit_kill(kind: String, discord: bool, aloft: bool) -> void:
+	for q in active_quests():
+		var d := quest_data(q)
+		if d.get("sky", false) and not aloft:
+			continue
+		if d.kind == "kill" and (kind == d.target or (d.target == "discord" and discord)):
+			var n: int = int(game.flags.quests[q].n) + 1
+			game.flags.quests[q].n = n
+			var giver: String = Items.NPCS[d.giver].name if d.has("giver") and Items.NPCS.has(d.giver) else ""
+			var line: String = QuestProgress.line(d.name, n, int(d.count), giver)
+			if line != "":
+				game.say(line)
+				if n == int(d.count):
+					game.hud.toast(line)
+					game.sfx.play("quest")
 
 ## Which tier a foe of this level can leave behind.
 static func gear_tier(level: int) -> int:

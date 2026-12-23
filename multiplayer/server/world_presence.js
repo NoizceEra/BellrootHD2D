@@ -16,6 +16,7 @@ const {createCapitalCivic}=require("./world_capital_civic");
 const {createTransport,PER_MESSAGE_DEFLATE}=require("./world_transport");
 const {createHomeRooms}=require("./world_home_rooms");
 const {createSocialController}=require("./world_social_controller");
+const {isCleanName}=require("./safety_filter");
 const {createEconomyController}=require("./world_economy_controller");
 const {createSettlementController}=require("./world_settlement_controller");
 const {createMarketplaceController}=require("./world_lw_market_controller");
@@ -41,8 +42,8 @@ const MAX_ACTION_PAYLOAD=9216, MAX_SAVE_PAYLOAD=640*1024, MAX_COORD=5000, MAX_SP
 const CLASSES=new Set(Object.keys(content.callings));
 const AOI_RADIUS=28, AOI_EXIT=34;
 function validCoord(v){return typeof v==="number"&&Number.isFinite(v)&&Math.abs(v)<=MAX_COORD}
-function normalizeName(value){if(typeof value!=="string")return null;const name=value.trim();if(/^(admin|administrator|mod|moderator|staff|system|bellroot|grove)$/i.test(name))return null;return /^[a-zA-Z0-9 _-]{2,20}$/.test(name)?name:null}
-function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null,instanceCap=INSTANCE_CAP,maxTotal=MAX_TOTAL,marketplaceEnabled=false,lebelliaEnabled=false,marketMaintenanceEnabled=false,underrootCandidate=null,requireAccount=false}){
+function normalizeName(value){if(typeof value!=="string")return null;const name=value.trim();if(/^(admin|administrator|mod|moderator|staff|system|bellroot|grove)$/i.test(name))return null;return /^[a-zA-Z0-9 _-]{2,20}$/.test(name)&&isCleanName(name)?name:null}
+function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null,instanceCap=INSTANCE_CAP,maxTotal=MAX_TOTAL,marketplaceEnabled=false,lebelliaEnabled=false,marketMaintenanceEnabled=false,underrootCandidate=null,requireAccount=false,safeChat=false}){
  if(underrootCandidate!==null&&typeof underrootCandidate.handle!=="function")throw Error("invalid private Underroot candidate");
  const everyone=new Map(); // ws -> peer, every open connection (joined or not)
  const lfgBoard=new Map(); // lfg_v1: one server-wide in-memory board (never persisted)
@@ -55,7 +56,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const reservations=new Map();
  const positionWrites=new Map();
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
- const socialController=createSocialController({repository,everyone,send:emit,contextStore:chatContextStore,reportStore,onMutate:(p,action)=>{
+ const socialController=createSocialController({safeChat,repository,everyone,send:emit,contextStore:chatContextStore,reportStore,onMutate:(p,action)=>{
   // A mid-session block/unblock must filter chat without a reconnect.
   if(action==="block"||action==="unblock"||action==="privacy")void refreshSocialFilters(p).catch(()=>{});
  }});
@@ -108,7 +109,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
-  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,inOverworld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore,contextStore:chatContextStore,directory:repository?.social||null});
+  inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,inOverworld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore,contextStore:chatContextStore,directory:repository?.social||null,safeChat});
   inst.progression=createWorldProgression({send:emit,peers,repository});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
@@ -419,6 +420,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.underrootCandidate=Boolean(underrootCandidate&&peer.accountId&&msg.underroot_qa==="underroot_travel_v1");
     peer.underrootExclusive=Boolean(peer.underrootCandidate&&msg.underroot_qa_exclusive===true);
     if(peer.underrootExclusive)inst.peers.delete(ws);
+    peer.freeChat=msg.free_chat===true;
     peer.joined=true;peer.id=authenticatedId||resumed?.id||randomUUID();peer.name=name;peer.classId=classId;peer.look=sanitizeLook(msg.look,classId,peer.fieldWardrobe);if(peer.accountId)peer.look=authorizedLook(peer.look,null);
     // Authenticated character data never accepts client-owned positions.
     peer.mode=peer.accountId&&repository?"input_v1":msg.movement_protocol==="input_v1"?"input_v1":"legacy";
@@ -429,6 +431,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     if(peer.underrootCandidate)welcome.features.push("underroot_qa_sidecar_v1");
     if(peer.underrootExclusive){welcome.features=["oidc_identity_v1","character_storage_v1","underroot_qa_exclusive_v1"];welcome.players=[];if(underrootCandidate.exchangeEnabled)welcome.features.push("underroot_qa_exchange_v1");if(underrootCandidate.economyEnabled)welcome.features.push("underroot_qa_economy_v1");if(underrootCandidate.encountersEnabled)welcome.features.push("underroot_qa_encounters_v1");if(underrootCandidate.companionsEnabled)welcome.features.push("underroot_qa_companions_v1");if(underrootCandidate.vaultEnabled)welcome.features.push("underroot_qa_vault_v1");}
     if(token)welcome.guest_session=token;
+    welcome.features.push("safe_chat_v1");welcome.safe_chat=safeChat;
     if(msg.meet_ticket&&(!rendezvousInstance||inst.key!==rendezvousInstance))welcome.rendezvous_unavailable=true;
     emit(ws,welcome);
     if(peer.underrootExclusive){

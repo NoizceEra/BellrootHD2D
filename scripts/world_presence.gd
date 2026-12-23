@@ -16,7 +16,7 @@ const BellMarker := preload("res://scripts/world_bell_marker.gd")
 const HOSTED_TIMEOUT := 90.0
 ## Proximity emotes (server allowlist in world_social.js EMOTES; keep in sync).
 const EMOTE_COMMANDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
-const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes"
+const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes, /say phrase, /freechat on"
 ## Baked production world endpoint (free Render service bellroot-coop-alpha).
 ## Override per launch with --world-url=<wss://...> or BELLROOT_WORLD_URL;
 ## --world-url=off (or env "off") disables shared presence entirely.
@@ -103,6 +103,11 @@ var social_enabled := false
 var ignore_enabled := false # friends_ignore_v1: ignore list in the friends panel
 var friend_notes_enabled := false # friend_notes_v1: private per-friend note (/note Name text), owner-only
 var friend_notes: Dictionary = {} # handle -> own note, from last social_state, for /note Name readback
+## All-ages chat (server safety_filter.js): when the server runs safe chat,
+## typing is off until the player turns it on for this session.
+var safe_chat := false
+var free_chat := false
+var chat_phrases: Dictionary = {} # phrase id -> words, from the server
 var muted_peer_ids: Dictionary = {} # peer id -> true, from chat_mute_ack (guest/session mutes)
 var ignored_handles: Dictionary = {} # lowercased handle -> true, from social_state mutes
 var blocked_handles: Dictionary = {} # lowercased handle -> true, from social_state blocks
@@ -434,6 +439,8 @@ func _join_request() -> Dictionary:
 	request["companion"]=_companion_look()
 	if joined_map=="willowmere_fen":
 		request["movement_protocol"]="input_v1"
+	if free_chat:
+		request["free_chat"] = true
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -1247,6 +1254,21 @@ func _submit_chat(channel: String, message: String) -> void:
 		else:
 			_send({"type":"lfg","action":"set","note":rest})
 		return
+	if message == "/freechat" or message.begins_with("/freechat "):
+		var choice := message.trim_prefix("/freechat").strip_edges()
+		if choice in ["on", "off"]:
+			free_chat = choice == "on"
+			_send({"type":"chat_mode","free":free_chat})
+		else:
+			chat_ui.show_notice("Typed chat is off to keep everyone safe. Ask a grown-up, then use /freechat on. /freechat off turns it off again.")
+		return
+	if message == "/say" or message.begins_with("/say "):
+		var phrase := message.trim_prefix("/say").strip_edges().to_lower()
+		if chat_phrases.has(phrase):
+			_send({"type":"chat","channel":channel,"phrase":phrase})
+		else:
+			chat_ui.show_notice("Set phrases: /say " + ", /say ".join(PackedStringArray(chat_phrases.keys())) if not chat_phrases.is_empty() else "Set phrases need a newer shared-world server")
+		return
 	if message == "/emotes":
 		chat_ui.show_notice("Emotes (nearby players see them): /wave, /bow, /cheer, /clap, /laugh, /dance, /sit, /thank — or tap Emote beside Chat. Add a name to aim one, e.g. /wave Fern")
 		return
@@ -1268,6 +1290,10 @@ func _submit_chat(channel: String, message: String) -> void:
 		chat_ui.show_notice("Unknown command \"%s\" — type /help for the command list" % message.split(" ")[0])
 		return
 	_send({"type":"chat","channel":channel,"text":message})
+
+func _on_deed_done(kind: String, discord: bool, aloft: bool) -> void:
+	if connected and party_member_count > 1:
+		_send({"type":"party_deed","kind":kind,"discord":discord,"aloft":aloft})
 
 func _refresh_social_status() -> void:
 	if connected:
@@ -1610,6 +1636,8 @@ func _attach_chat() -> void:
 	if game != null and game.hud != null:
 		game.hud.system_sink = chat_ui.add_system_line
 	chat_ui.submitted.connect(_submit_chat)
+	chat_ui.phrase_chosen.connect(func(phrase: String): _submit_chat(chat_ui.send_channel(), "/say " + phrase))
+	chat_ui.set_phrases(chat_phrases if safe_chat else {})
 	chat_ui.player_action.connect(_on_player_action)
 	chat_ui.invite_responded.connect(_on_invite_responded)
 	chat_ui.loot_roll_chosen.connect(func(choice: String): _submit_chat("nearby", "/roll " + choice))
@@ -1940,6 +1968,11 @@ func _receive(data: Dictionary) -> void:
 				reconnect_attempts=0
 				_retry_later()
 				return
+			safe_chat = bool(data.get("safe_chat", false))
+			if game != null and game.town != null and not game.town.deed_done.is_connected(_on_deed_done):
+				game.town.deed_done.connect(_on_deed_done)
+			if safe_chat:
+				_send.call_deferred({"type":"chat_mode","free":free_chat})
 			if not joined_map.is_empty() and str(data.get("map",joined_map))!=joined_map:
 				unsupported_region=joined_map
 				socket.close(1000,"region not supported")
@@ -2861,6 +2894,14 @@ func _receive(data: Dictionary) -> void:
 					chat_ui.show_notice("Your looking-for-group listing is cleared")
 				else:
 					chat_ui.show_notice("You were not listed as looking for a group")
+		"party_deed":
+			if game != null and game.town != null:
+				game.town.credit_kill(str(data.get("kind","")), bool(data.get("discord",false)), bool(data.get("aloft",false)))
+		"chat_mode":
+			chat_phrases = data.get("phrases", {})
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.set_phrases(chat_phrases if safe_chat else {})
+				chat_ui.show_notice("Typed chat is on. Never share your name, address, phone or school." if free_chat else "Typed chat is off. Tap Say for set phrases.")
 		"chat_history":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				for chat in _rows(data.get("messages")):
@@ -2962,7 +3003,7 @@ func _receive(data: Dictionary) -> void:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy", "invalid_title", "title_not_earned", "title_cooldown", "invalid_away", "away_cooldown", "invalid_report", "report_rate_limited", "mute_cooldown"]):
-					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment", "invalid_report": "That report could not be sent — use /report Name spam|harassment|abuse|other (account holders stay reportable after logging off), or /mail report N reason before deleting the letter", "report_rate_limited": "Reports are capped for a little while — mute or ignore them meanwhile", "mute_cooldown": "Give mutes a breath — try again in a moment"}.get(code, "That message could not be sent")
+					var friendly: String = {"chat_phrases_only": "Typed chat is off. Tap Say for set phrases, or ask a grown-up about /freechat on", "chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment", "invalid_report": "That report could not be sent — use /report Name spam|harassment|abuse|other (account holders stay reportable after logging off), or /mail report N reason before deleting the letter", "report_rate_limited": "Reports are capped for a little while — mute or ignore them meanwhile", "mute_cooldown": "Give mutes a breath — try again in a moment"}.get(code, "That message could not be sent")
 					chat_ui.show_notice(friendly)
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
