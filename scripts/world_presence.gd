@@ -1369,6 +1369,8 @@ func _attach_social() -> void:
 	social_ui.guild_motd_enabled=guild_motd_enabled
 	social_ui.lfg_enabled=lfg_enabled
 	social_ui.mail_enabled=mail_enabled
+	social_ui.guild_events_enabled=guild_events_enabled
+	social_ui.guild_event_remind_enabled=guild_event_remind_enabled
 	social_ui.own_handle=identity
 	social_ui.requested.connect(func(packet:Dictionary):
 		if packet.get("type","") == "_whisper_arm":
@@ -2128,6 +2130,9 @@ func _receive(data: Dictionary) -> void:
 			guild_events_enabled = _feature(data, "guild_events_v1")
 			guild_event_remind_enabled = _feature(data, "guild_event_remind_v1")
 			if social_ui != null and is_instance_valid(social_ui): social_ui.guild_motd_enabled=guild_motd_enabled
+			if social_ui != null and is_instance_valid(social_ui):
+				social_ui.guild_events_enabled=guild_events_enabled
+				social_ui.guild_event_remind_enabled=guild_event_remind_enabled
 			who_enabled = _feature(data, "who_v1")
 			lfg_enabled = _feature(data, "lfg_v1")
 			if social_ui != null and is_instance_valid(social_ui):social_ui.lfg_enabled=lfg_enabled
@@ -2814,6 +2819,7 @@ func _receive(data: Dictionary) -> void:
 			if social_panel_open() and social_ui.section == "guild":
 				_send({"type":"social_get"})
 		"guild_events":
+			if social_ui != null and is_instance_valid(social_ui):social_ui.apply_guild_events(data)
 			guild_event_ids = []
 			var board: Array = _dict_rows(data.get("events"))
 			for ev0 in board:
