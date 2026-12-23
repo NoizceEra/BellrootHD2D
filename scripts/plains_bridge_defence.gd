@@ -124,8 +124,10 @@ static func interact(game: Node) -> bool:
 		if foes_left() > 0:
 			return false
 		var legwork: GDScript = load("res://scripts/chapter_legwork.gd")
-		if _stage == 0 and required_now(game.flags) and not legwork.done(game.flags, "relay"):
-			game.hud.show_dialog("The Long Bridge", "The far beacon takes its light from the watch relay in Windgrass Reach. " + legwork.next_line(game.flags, "relay" if legwork.done(game.flags, "posts") else "posts"))
+		var owed: String = legwork.plains_owed(game.flags) if _stage == 0 and required_now(game.flags) else ""
+		if owed != "":
+			var why := "The far beacon takes its light from the watch relay in Windgrass Reach. " if owed in ["posts", "relay"] else "The watch will not send anyone onto the deck yet. "
+			game.hud.show_dialog("The Long Bridge", why + legwork.next_line(game.flags, owed))
 			return true
 		if _stage < 3:
 			var titles := ["The Long Bridge", "The Quiet Chorus", "The Hollow Hand"]
