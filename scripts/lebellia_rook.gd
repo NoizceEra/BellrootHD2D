@@ -57,6 +57,10 @@ static func interact(game: Node) -> bool:
 	if not available(game.flags):
 		return false
 	if not done(game.flags) and _near(game, RADIUS):
+		var chain: GDScript = load("res://scripts/story_chain.gd")
+		if not chain.city_ready(game.flags, "rook"):
+			game.hud.show_dialog("Rook, Apprentice Archivist", chain.city_wait(game.flags))
+			return true
 		if not _caught:
 			_caught = true
 			game.hud.show_dialog("Rook, Apprentice Archivist", INTRO)

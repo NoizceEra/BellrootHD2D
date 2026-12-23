@@ -73,6 +73,7 @@ func _run()->void:
 	check("ring outside safe",not P.contains(ring,Vector3.ZERO,Vector3.FORWARD,Vector3(4,0,0)))
 	check("boss phase shapes",P.spec("vault_custodian",false).shape=="line" and P.spec("vault_custodian",true).shape=="ring")
 	if R.enabled():
+		g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 		check("charter",g.accept_underroot_charter())
 		check("entry",g.underroot_route(R.IDS[0]))
 		await go("underroot_refuge")

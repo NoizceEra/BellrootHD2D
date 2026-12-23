@@ -82,6 +82,7 @@ func _run()->void:
 		check("annex unregistered",not g.world.region_stream.registry.entries.has("underroot_annex"))
 		print("UNAA_DEFAULT %d checks, %d failures" % [checks,failures])
 		await cleanup(main);quit(0 if failures==0 else 1);return
+	g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	check("charter",g.accept_underroot_charter())
 	check("landing",g.underroot_route(R.IDS[0]))
 	await physics_frame

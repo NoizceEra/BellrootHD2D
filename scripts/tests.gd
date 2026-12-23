@@ -1619,6 +1619,7 @@ func run() -> void:
 	var cg_stood: Vector3 = game.player.global_position
 	var cg_level_was: int = game.player.level
 	var cg_money_was: int = game.flags.coins
+	game.flags.chests.append("cg2b_test_road_open") # story gates have their own smoke (story_chain_smoke)
 	for e in game.enemies:
 		e.reset()
 	game.player.global_position = cg_people.hopper.at + Vector3(0.4, 0, 1.2)

@@ -1236,7 +1236,8 @@ func _tamer() -> void:
 func _ferry() -> void:
 	_button(_row(body, 8), "Back", func(): open("talk", npc), 100.0)
 	var Sky = preload("res://scripts/cloudgrove.gd")
-	_button(body,"Lebellia charter passage • Free",func():
+	var chain:GDScript=load("res://scripts/story_chain.gd")
+	_button(body,"Lebellia charter passage • Free" if chain.lebellia_open(game.flags) else "Lebellia - no word from the owls yet",func():
 		if Lebellia.ferry_to_city(game):close(),300.0)
 	if npc == "gale":
 		_button(body, "Down to Chimecross  -  free", func():
@@ -1244,7 +1245,9 @@ func _ferry() -> void:
 				close(), 300.0)
 		return
 	var old_enough: bool = game.player.level >= Sky.LEVEL
-	_button(body, "Seed-pod to Cloudgrove  -  %d" % Sky.FEE if old_enough else "Cloudgrove  -  needs level %d" % Sky.LEVEL, func():
+	var sky_label:String="Seed-pod to Cloudgrove  -  %d" % Sky.FEE if old_enough else "Cloudgrove  -  needs level %d" % Sky.LEVEL
+	if not chain.cloudgrove_open(game.flags):sky_label="Cloudgrove - the turtles have not sent you yet"
+	_button(body, sky_label, func():
 		if game.sky_ferry(true):
 			close(), 300.0, old_enough and game.flags.coins >= Sky.FEE)
 	var stops: Array = game.ferry_stops()
@@ -1531,12 +1534,12 @@ func _journal() -> void:
 	var chapter:PanelContainer=hud._panel(12,"parchment")
 	body.add_child(chapter)
 	var chapter_copy:=_col(chapter,0.0,6)
-	FieldJournalUI.plaque(chapter_copy,"CURRENT CHAPTER",hud.title_font,FieldJournalUI.MOSS)
+	FieldJournalUI.plaque(chapter_copy,"MAIN QUEST",hud.title_font,FieldJournalUI.MOSS)
 	hud._heading(chapter_copy,story[0],21,Color("ffd84a"))
 	_text(chapter_copy,story[1],16,Color("f4ead4"),minf(480.0,hud.root.get_viewport_rect().size.x-120.0))
 	_button(chapter_copy,"View on atlas",func():hud.open_menu("map"),180.0)
 	hud.divider(body)
-	hud._heading(body, "Quests", 18, Color("ffd84a"))
+	hud._heading(body, "Tasks", 18, Color("ffd84a"))
 	var active: Array = game.town.active_quests()
 	if active.is_empty():
 		_text(body, "No quests yet. Look for a golden ! over townsfolk.", 14, Color("c8c0e0"))
@@ -1554,7 +1557,8 @@ func _journal() -> void:
 		body.add_child(card)
 		var copy:=_col(card,0.0,4)
 		hud._heading(copy,game.town.quest_data(q).name,17)
-		_text(copy,"Ready to turn in • "+who if ready else "In progress",14,Color("8ae89a") if ready else Color("ffd84a"))
+		var kind: String = "Main quest" if q in load("res://scripts/story_chain.gd").MAIN_QUESTS else "Side quest"
+		_text(copy,kind+" • "+("Ready to turn in • "+who if ready else "In progress"),14,Color("8ae89a") if ready else Color("ffd84a"))
 		_text(copy,game.town.objective(q),15,Color("f4ead4"),minf(480.0,hud.root.get_viewport_rect().size.x-120.0))
 	if matching==0 and not active.is_empty():
 		_text(body,"No quests match this filter.",15)
@@ -1562,7 +1566,11 @@ func _journal() -> void:
 	# from flags.chests by journal_waymarks.gd (wave 18). Accepted
 	# errands finally have an objective line in the journal.
 	hud.divider(body)
-	hud._heading(body, "Kindness Errands on the Road", 18, Color("ffd84a"))
+	hud._heading(body, "Side Quests", 18, Color("ffd84a"))
+	var nine: String = load("res://scripts/side_nine_days.gd").journal_line(game.flags)
+	if nine != "":
+		_text(body, "The Nine Days (Lebellia) - " + nine, 15, Color("f4ead4"), minf(480.0, hud.root.get_viewport_rect().size.x - 120.0))
+	hud._heading(body, "Kindness Errands on the Road", 16, Color("ffd84a"))
 	var waymarks: Dictionary = JournalWaymarks.summary(game.flags)
 	_text(body, "%s\nCarried home %d/%d · in hand %d · ready to report %d" % [waymarks.headline, waymarks.complete, waymarks.total, waymarks.seeking, waymarks.ready], 14, Color("bfe8c0"), 520.0)
 	var errands: Array = JournalWaymarks.active(game.flags)
@@ -1681,7 +1689,8 @@ func _expeditions() -> void:
 			hud.divider(body)
 		elif Lebellia.Story.M24.complete(game.flags):
 			hud._heading(body,"WORLD TREE SAGA — NEXT CHAPTER",17,Color("ffe08a"))
-			_text(body,"Visit the guide, council and archive in Lebellia, then accept the survey charter at Northwatch. Your story continues below the Tree.",14,Color("f4ead4"),340.0)
+			var chain:GDScript=load("res://scripts/story_chain.gd")
+			_text(body,(("Accept the survey charter at Northwatch. Your story continues below the Tree." if chain.underroot_open(game.flags) else chain.city_line(game.flags)) if chain.lebellia_open(game.flags) else chain.next_line(game.flags)),14,Color("f4ead4"),340.0)
 			hud.divider(body)
 		hud._heading(body,"UNDERROOT - SURVEY CHARTER",17,Color("ffe08a"))
 		var charter_state:=preload("res://scripts/underroot/charter.gd").state(game.flags)
@@ -1835,6 +1844,9 @@ func _lebellia()->void:
 		var briefing:String=Lebellia.Story.underroot_brief(game.flags)
 		if game.underroot_charter_preview() and Lebellia.Story.underroot_briefing_status(game.flags).briefing_available:
 			briefing="The charter testimonies and Chimecross crossing are recorded. Survey the lower roads, recover the archive and find the passage beneath the Tree."
+		var story:GDScript=load("res://scripts/story_chain.gd")
+		if game.underroot_charter_preview() and not story.underroot_open(game.flags):
+			briefing=story.underroot_lock(game.flags)
 		_text(body,briefing,14,Color("f4ead4"),340.0)
 		if game.underroot_charter_preview():
 			if preload("res://scripts/underroot/charter.gd").state(game.flags)=="accepted":
@@ -1934,7 +1946,7 @@ func _collections()->void:
 func _chronicles() -> void:
 	var Willow := preload("res://scripts/willowmere.gd")
 	hud._heading(body,"Willowmere - Reedgate",19,Color("ffd84a"))
-	_text(body,"Visit the Chimecross ferry at level 12. Read the three records to learn the shellwrights' history. Your journey always reloads at the return dock.",13,Color("c8c0e0"),340.0)
+	_text(body,"Visit the Chimecross ferry once the lantern crossing holds. Read the three records to learn the shellwrights' history. Your journey always reloads at the return dock.",13,Color("c8c0e0"),340.0)
 	for id in Willow.SITES:
 		_text(body,Willow.SITES[id].name + (" - recorded" if id in game.flags.inspected_sites else " - undiscovered"),13,Color("bfe8c0"),340.0)
 	hud._heading(body,"Lilyglass Fen - The Listening Waters",17,Color("ffe08a"))

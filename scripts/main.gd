@@ -116,6 +116,7 @@ func _ready() -> void:
 	startup_stages["village"]=Time.get_ticks_usec()-startup_at
 	preload("res://scripts/chimecross_walls.gd").build(self)
 	preload("res://scripts/chapter_one.gd").build(self)
+	preload("res://scripts/cloudgrove_post_road.gd").build(self)
 	_regions()
 	startup_stages["regions"]=Time.get_ticks_usec()-startup_at
 	RegionVistas.build(self, Lite.on())
@@ -210,7 +211,8 @@ func _ready() -> void:
 	add_child(arrival)
 	arrival.setup(self, game)
 	var Warm=preload("res://scripts/warmup.gd")
-	if Warm.wanted(OS.get_cmdline_user_args()):
+	# The browser already shows a loading bar (web/playtest.html); no second loading card there.
+	if not OS.has_feature("web") and Warm.wanted(OS.get_cmdline_user_args()):
 		warmup = Warm.new()
 		add_child(warmup)
 		warmup.start(self)
