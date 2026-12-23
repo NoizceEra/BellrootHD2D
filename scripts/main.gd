@@ -210,7 +210,8 @@ func _ready() -> void:
 	add_child(arrival)
 	arrival.setup(self, game)
 	var Warm=preload("res://scripts/warmup.gd")
-	if Warm.wanted(OS.get_cmdline_user_args()):
+	# The browser already shows a loading bar (web/playtest.html); no second loading card there.
+	if not OS.has_feature("web") and Warm.wanted(OS.get_cmdline_user_args()):
 		warmup = Warm.new()
 		add_child(warmup)
 		warmup.start(self)
