@@ -50,6 +50,7 @@ func _run()->void:
 	g.flags.quests["m24_lantern"]={"n":1,"done":true}
 	g.flags.testimonies=["lebellia_charter","lebellia_council","lebellia_records"]
 	check("no automatic charter",not g.underroot_route(R.IDS[0]))
+	g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	check("accept charter",g.accept_underroot_charter())
 	await enter(desk)
 	# Full graph, both directions, fixture supplies already-earned archive unlock.

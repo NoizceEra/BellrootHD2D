@@ -18,7 +18,7 @@ func check(ok: bool, label: String) -> void:
 
 func _initialize() -> void:
 	var beats := {
-		"res://scripts/cloudgrove_skyway.gd": "walks the one that sings true",
+		"res://scripts/cloudgrove_post_road.gd": "walks the cable out and back",
 		"res://scripts/lebellia_hearing.gd": "settles on the petition bench, and hums",
 		"res://scripts/underroot_lantern_vault.gd": "tended by somebody who kept coming back",
 		"res://scripts/plains_waystation_lantern.gd": "a relay, frog to frog by small bright courier",

@@ -12,8 +12,8 @@ var entries:Dictionary={}
 func _init()->void:
 	entries["lebellia"]={"id":"lebellia","name":Lebellia.NAME,"kind":"kingdom","version":VERSION,"arrival":Lebellia.ARRIVAL,"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":"lebellia","residency":"on_demand"}
 	entries["cloudgrove"]={"id":"cloudgrove","name":Cloud.NAME,"kind":"kingdom","version":VERSION,"arrival":Cloud.landing(),"entry_level":Cloud.LEVEL,"entry_fee":Cloud.FEE,"optional_packs":["falling-leaves"],"builder":"cloudgrove","residency":"on_demand"}
-	entries["willowmere"]={"id":"willowmere","name":Willow.NAME,"kind":"kingdom","version":VERSION,"arrival":Willow.landing(),"entry_level":Willow.LEVEL,"entry_fee":0,"optional_packs":["fog"],"builder":"willowmere","residency":"on_demand"}
-	entries["willowmere_fen"]={"id":"willowmere_fen","name":"Lilyglass Fen","kind":"kingdom","version":VERSION,"arrival":Fen.landing(),"entry_level":Willow.LEVEL,"entry_fee":0,"optional_packs":["fog"],"builder":"willowmere_fen","residency":"on_demand"}
+	entries["willowmere"]={"id":"willowmere","name":Willow.NAME,"kind":"kingdom","version":VERSION,"arrival":Willow.landing(),"entry_level":1,"entry_fee":0,"optional_packs":["fog"],"builder":"willowmere","residency":"on_demand"}
+	entries["willowmere_fen"]={"id":"willowmere_fen","name":"Lilyglass Fen","kind":"kingdom","version":VERSION,"arrival":Fen.landing(),"entry_level":1,"entry_fee":0,"optional_packs":["fog"],"builder":"willowmere_fen","residency":"on_demand"}
 	var outer=load("res://scripts/lebellia_outskirts.gd")
 	for id in outer.IDS:
 		entries[id]={"id":id,"name":outer.name_of(id),"kind":"kingdom","version":VERSION,"arrival":outer.gate(id,-1)+Vector3(2.2,0,0),"entry_level":1,"entry_fee":0,"optional_packs":[],"builder":id,"residency":"on_demand"}

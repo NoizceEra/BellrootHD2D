@@ -34,6 +34,7 @@ func run()->void:
 		return
 	game.save_path=save_path
 	game.new_game("hammer")
+	game.flags.chests.append("lebellia_test_road_open") # story gates have their own smoke (story_chain_smoke)
 	game.hud.close_menus()
 	if world.arrival.locked():world.arrival.finish()
 	game.player.level=10

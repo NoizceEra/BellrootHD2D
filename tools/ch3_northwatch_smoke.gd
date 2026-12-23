@@ -38,6 +38,7 @@ func _run() -> void:
 	var g = main.game
 	g.save_path = folder.path_join("ch3_northwatch.json")
 	g.new_game("bellstaff")
+	g.flags.chests.append("underroot_test_road_open") # beat order: story_chain_smoke
 	g.started = true
 	check(g.save_game(), "initial save")
 	var coins: int = int(g.flags.coins)

@@ -48,6 +48,7 @@ func _run()->void:
 		quit(0 if failures==0 else 1)
 		return
 	check("no charter denied",not g.underroot_route(Routes.IDS[0]))
+	g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	check("charter accepted",g.accept_underroot_charter())
 	check("entry button actual desk",Lebellia.interact(g))
 	var b:Button

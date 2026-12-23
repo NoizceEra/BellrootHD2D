@@ -34,6 +34,7 @@ func _run()->void:
 	g.flags.talked=false
 	mina.global_position=g.player.global_position+Vector3(.1,0,0)
 	check(not g._wren_priority(),"closer town resident retains priority")
+	check(not g.nearby_prompt().contains("Elder Wren"),"prompt never names Wren when a closer resident answers")
 	g.interact()
 	check(not g.flags.talked and g.hud.windows.visible,"closer NPC opens town window")
 	g.hud.close_menus()

@@ -90,6 +90,7 @@ func _run()->void:
 		check("default vault unregistered",not g.world.region_stream.registry.entries.has(A.REGION))
 		print("ACT_DEFAULT %d checks, %d failures" % [checks,failures])
 		await cleanup(main);quit(0 if failures==0 else 1);return
+	g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	check("charter",g.accept_underroot_charter())
 	# Synthetic reviewed awakening fixture; Wave IX separately exercises actual quest chain.
 	g.flags.underroot_unaa=U.initial()
