@@ -43,6 +43,7 @@ function createLocalAuth(pool) {
   const hash = (password, salt) => scryptSync(password, salt, 32);
   return {
     fetcher: async () => ({ ok: true, text: async () => jwks }),
+    token,
     init: () => pool.query("CREATE TABLE IF NOT EXISTS local_test_logins(username text PRIMARY KEY, salt bytea NOT NULL, hash bytea NOT NULL, subject text NOT NULL UNIQUE)"),
     async register(username, password) {
       const salt = randomBytes(16), subject = randomUUID();
@@ -86,7 +87,8 @@ function testPage(html) {
   return html.replace(ARGS_LINE, () => ARGS_TEST).replace("</body>", () => "<script>window.addEventListener('DOMContentLoaded', " + gate.toString() + ");</script>\n</body>");
 }
 
-async function start({ env = process.env, webDir = path.join(__dirname, "../../build/web"), port = 8443, appPort = 3000, dataDir = "D:/tmp/bellroot-online" } = {}) {
+async function start({ env = process.env, webDir = path.join(__dirname, "../../build/web"), port = 8443, appPort = 3000, dataDir = "D:/tmp/bellroot-online",
+  page = testPage, api = null, saveRules } = {}) {
   const databaseUrl = guard(env);
   const migrate = require(path.join(serverDir, "migrate_world.js"));
   const client = new Client({ connectionString: databaseUrl });
@@ -104,7 +106,7 @@ async function start({ env = process.env, webDir = path.join(__dirname, "../../b
   const { createWorldRepository } = require(path.join(serverDir, "world_repository.js"));
   const app = createApp({ host: "127.0.0.1", port: appPort, signingKey: randomBytes(48).toString("hex"),
     oidcVerifier: createOidcVerifier({ issuer: ISSUER, audience: AUDIENCE, jwksUrl: ISSUER + "/jwks", fetcher: auth.fetcher }),
-    worldRepository: createWorldRepository(pool) });
+    worldRepository: createWorldRepository(pool, { saveRules }) });
   const address = await app.start();
 
   const mime = { ".html": "text/html; charset=utf-8", ".wasm": "application/wasm", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon", ".svg": "image/svg+xml", ".ttf": "font/ttf", ".json": "application/json" };
@@ -114,6 +116,7 @@ async function start({ env = process.env, webDir = path.join(__dirname, "../../b
   const front = https.createServer(certificate(path.join(dataDir, "tls")), async (req, res) => {
     try {
       const url = new URL(req.url, "https://127.0.0.1");
+      if (api && await api(req, res, url, auth.token)) return;
       if (req.method === "POST" && /^\/local-auth\/(login|register)$/.test(url.pathname)) {
         let raw = "";
         for await (const chunk of req) { raw += chunk; if (raw.length > 1024) return json(res, 413, { error: "Too large" }); }
@@ -129,7 +132,7 @@ async function start({ env = process.env, webDir = path.join(__dirname, "../../b
       const file = path.resolve(root, "." + decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname));
       if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return json(res, 404, { error: "Not found" });
       const headers = { "content-type": mime[path.extname(file)] || "application/octet-stream", "cache-control": "no-store" };
-      if (path.basename(file) === "index.html") { res.writeHead(200, headers); return res.end(testPage(fs.readFileSync(file, "utf8"))); }
+      if (path.basename(file) === "index.html") { res.writeHead(200, headers); return res.end(page(fs.readFileSync(file, "utf8"))); }
       res.writeHead(200, { ...headers, "content-length": fs.statSync(file).size });
       fs.createReadStream(file).pipe(res);
     } catch { if (!res.headersSent) json(res, 500, { error: "Local test server error" }); }

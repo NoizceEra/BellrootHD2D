@@ -60,6 +60,13 @@ Seen on the way, not fixed:
 - A background tab is throttled and drops to "Reconnecting". Keep both windows visible.
 - Restarting the test server signs everyone out; reload the page.
 
+## The real web export with the switch on (checked 2026-12-23)
+
+`tools/online_test/release_web.js` serves `build/web` exported with `soloQA = false`, on
+`https://127.0.0.1:8443`, with a local stand-in for Supabase guest sign-in. Steps are at the
+top of the script. On Windows set `BELLROOT_GODOT` to the console `godot` binary, or
+`build_web.py` downloads the Linux one. The committed page keeps `soloQA = true`.
+
 ## How the test switch works
 
 - `tools/online_test/server.js` refuses to start without `BELLROOT_ONLINE_TEST=1`, refuses when
