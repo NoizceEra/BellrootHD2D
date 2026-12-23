@@ -1201,6 +1201,7 @@ func _build_title() -> void:
 	continue_button = _button(menu, "Continue", func(): game.load_game(), 300.0)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.disabled = not game.has_save()
+	_hold_continue_for_later_pack()
 	# A returning player should see whose journey Continue resumes —
 	# name, level and place — before pressing it, not after.
 	var summary: Dictionary = game.save_summary()
@@ -1233,6 +1234,20 @@ func _build_title() -> void:
 	_build_select()
 	_build_replace_save(summary)
 	_build_pause()
+
+## A save may stand in a later region, whose art arrives after boot on the web.
+func _hold_continue_for_later_pack() -> void:
+	var pack: Node = game.world.get("later_pack") if game.world != null else null
+	if pack == null or pack.mounted or continue_button.disabled:
+		return
+	var button := continue_button
+	var label := button.text
+	button.disabled = true
+	button.text = "Continue (unpacking…)"
+	pack.arrived.connect(func() -> void:
+		if is_instance_valid(button):
+			button.text = label
+			button.disabled = false, CONNECT_ONE_SHOT)
 
 func _build_select() -> void:
 	var sv := _screen(0.86)
