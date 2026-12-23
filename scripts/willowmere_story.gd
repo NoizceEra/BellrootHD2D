@@ -15,7 +15,7 @@ const SPOTS:Array=[
 		"again":"Lilychime hums the same picture again: a lantern, some frogs, the reeds. It is still hazy."},
 	{"id":"tide_bottle","title":"Pell's Bottle","at":QUAY+Vector3(6.5,0,-2.0),"key":BOTTLE,
 		"first":"Pell hands you a small bottle with a slip of paper. You write only your name. The bottle bobs away on the slow tide, toward the clouds, carrying it. It is the first time the owls will read it.",
-		"again":"Pell says the bottle reached Cloudgrove. \"They read it twice.\"",
+		"again":"Pell says your bottle went up with the post for Cloudgrove. \"Slow road. They will read it twice.\"",
 		"locked":"Pell shakes the empty bottle. \"Not yet. Hear what the marsh sings first, and meet its small singer.\""}]
 static func spot(id:String)->Dictionary:
 	for s in SPOTS:

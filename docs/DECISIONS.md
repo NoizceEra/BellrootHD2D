@@ -357,3 +357,22 @@ Decisions only; none is built yet.
 - Chapter II-B stakes: the stuck skyway stops the post, so news from Willowmere never reaches the owls.
 - The hero's letter, read by Wren in the finale, is short first-person lines built from what the player did and who they helped.
 - Cosmetic echoes of choices: all four, namely epilogue cards, villager dialogue lines, small world details, and Wren's inn-mailbox gifts.
+
+## 2026-12-22 Story questionnaire round 19 (owner)
+- Quillan is both the owl wayfinder and the owl companion (class: Starwright).
+- Rook (Tunneller) joins in Chapter III.
+- Draft kits in story/COMPANIONS.md approved for Quillan, Rook, Marl and Rowan. Numbers still go through the balance harness.
+- Development priority, in parallel: a clean full run from new save to credits; load speed and phones; Chapter II-III story content.
+
+## 2026-12-22 The story is the main path (owner)
+Owner's words: "Everything has to be sequential and unfolding, choices matter. We've taken all this time to write a beautiful story it has to be woven in and make sense as you explore the world tree and the outer realms, and great beyond." And: "Yes, require Willowmere before Cloudgrove too. Because the Turtles basically connect you to the Owls, where you get led to explore the inner workings of the tree and learn about Lebellia and the Rats, who then take you to Underroot with the Salamanders and so on."
+- Main chain: frogs, turtles, owls, rats, salamanders, foxes. Each people hands the hero to the next for a reason in the story.
+- Willowmere (II-A) before Cloudgrove (II-B) before Lebellia (III). Saves already past a point are never locked out. Optional content stays optional.
+- Choices must be visible later (round 18 echoes).
+
+## 2026-12-22 UNAA-XII (owner)
+Owner's words: "make sure you have UNAA-XII in Underroot. UNAA-XII is a big part of the story for things that come after."
+- Meeting UNAA-XII stays on the required path, and its record and the player's preserve-or-share choice carry forward.
+- It is a knowledge keeper and navigator, not a combat pet (round 11). It leads into later stories; the meaning of XII, its maker and whether there are others stay open.
+
+See [story/STORY_CHAIN.md](story/STORY_CHAIN.md) for what is built. New lines added under these decisions are PROPOSED.

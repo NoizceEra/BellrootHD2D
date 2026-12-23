@@ -26,6 +26,7 @@ func _run() -> void:
 	var a: Node = w.arrival
 	g.save_path = dir.path_join("cloudgrove_arrival_smoke.json")
 	g.new_game("bellstaff")
+	g.flags.chests.append("cloudgrove_test_road_open") # story gates have their own smoke (story_chain_smoke)
 	a._process(0.01)
 	a.finish()
 	g.player.level = Grove.LEVEL

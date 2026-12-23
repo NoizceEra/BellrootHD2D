@@ -1236,7 +1236,8 @@ func _tamer() -> void:
 func _ferry() -> void:
 	_button(_row(body, 8), "Back", func(): open("talk", npc), 100.0)
 	var Sky = preload("res://scripts/cloudgrove.gd")
-	_button(body,"Lebellia charter passage • Free",func():
+	var chain:GDScript=load("res://scripts/story_chain.gd")
+	_button(body,"Lebellia charter passage • Free" if chain.lebellia_open(game.flags) else "Lebellia - no word from the owls yet",func():
 		if Lebellia.ferry_to_city(game):close(),300.0)
 	if npc == "gale":
 		_button(body, "Down to Chimecross  -  free", func():
@@ -1244,7 +1245,9 @@ func _ferry() -> void:
 				close(), 300.0)
 		return
 	var old_enough: bool = game.player.level >= Sky.LEVEL
-	_button(body, "Seed-pod to Cloudgrove  -  %d" % Sky.FEE if old_enough else "Cloudgrove  -  needs level %d" % Sky.LEVEL, func():
+	var sky_label:String="Seed-pod to Cloudgrove  -  %d" % Sky.FEE if old_enough else "Cloudgrove  -  needs level %d" % Sky.LEVEL
+	if not chain.cloudgrove_open(game.flags):sky_label="Cloudgrove - the turtles have not sent you yet"
+	_button(body, sky_label, func():
 		if game.sky_ferry(true):
 			close(), 300.0, old_enough and game.flags.coins >= Sky.FEE)
 	var stops: Array = game.ferry_stops()
@@ -1681,7 +1684,8 @@ func _expeditions() -> void:
 			hud.divider(body)
 		elif Lebellia.Story.M24.complete(game.flags):
 			hud._heading(body,"WORLD TREE SAGA — NEXT CHAPTER",17,Color("ffe08a"))
-			_text(body,"Visit the guide, council and archive in Lebellia, then accept the survey charter at Northwatch. Your story continues below the Tree.",14,Color("f4ead4"),340.0)
+			var chain:GDScript=load("res://scripts/story_chain.gd")
+			_text(body,"Visit the guide, council and archive in Lebellia, then accept the survey charter at Northwatch. Your story continues below the Tree." if chain.lebellia_open(game.flags) else chain.next_line(game.flags),14,Color("f4ead4"),340.0)
 			hud.divider(body)
 		hud._heading(body,"UNDERROOT - SURVEY CHARTER",17,Color("ffe08a"))
 		var charter_state:=preload("res://scripts/underroot/charter.gd").state(game.flags)
