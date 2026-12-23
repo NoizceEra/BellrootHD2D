@@ -34,7 +34,9 @@ var panel: PanelContainer
 var next_button: Button
 var back_button: Button
 var counter: Label
-var choice_row: HBoxContainer
+var choice_row: HFlowContainer
+var page_margin: MarginContainer
+var page_style: StyleBoxFlat
 var done := false
 var typing := false
 var _tween: Tween
@@ -73,8 +75,7 @@ func _ready() -> void:
 	add_child(flip)
 	flip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 80)
-	margin.add_theme_constant_override("margin_right", 80)
+	page_margin = margin
 	margin.add_theme_constant_override("margin_top", 40)
 	margin.add_theme_constant_override("margin_bottom", 22)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -90,8 +91,7 @@ func _ready() -> void:
 	sb.set_corner_radius_all(22)
 	sb.set_border_width_all(4)
 	sb.border_color = Color("9a7a50")
-	sb.content_margin_left = 40
-	sb.content_margin_right = 40
+	page_style = sb
 	sb.content_margin_top = 14
 	sb.content_margin_bottom = 14
 	sb.shadow_color = Color(0.15, 0.08, 0.02, 0.35)
@@ -114,6 +114,7 @@ func _ready() -> void:
 	title_label.add_theme_font_size_override("font_size", 40)
 	title_label.add_theme_color_override("font_color", Color("5a3a22"))
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(title_label)
 	body_label = Label.new()
 	body_label.add_theme_font_override("font", BRIARHAND)
@@ -121,11 +122,11 @@ func _ready() -> void:
 	body_label.add_theme_color_override("font_color", Color("2b2118"))
 	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body_label.custom_minimum_size = Vector2(980, 0)
 	column.add_child(body_label)
-	choice_row = HBoxContainer.new()
-	choice_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	choice_row.add_theme_constant_override("separation", 14)
+	choice_row = HFlowContainer.new()   ## choices wrap on a narrow screen
+	choice_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	choice_row.add_theme_constant_override("h_separation", 14)
+	choice_row.add_theme_constant_override("v_separation", 8)
 	column.add_child(choice_row)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -148,8 +149,28 @@ func _ready() -> void:
 	skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	skip.position = Vector2(-120, 24)
 	add_child(skip)
+	resized.connect(_fit_width)
+	_fit_width()
 	_show()
 	next_button.grab_focus()
+
+## A wide screen keeps the authored 980 px column; a phone held upright gets one that fits it.
+static func column_width(screen_width: float) -> float:
+	return clampf(screen_width - 2.0 * (side_margin(screen_width) + text_padding(screen_width)), 200.0, 980.0)
+
+static func side_margin(screen_width: float) -> float:
+	return 80.0 if screen_width >= 1140.0 else 12.0
+
+static func text_padding(screen_width: float) -> float:
+	return 40.0 if screen_width >= 700.0 else 18.0
+
+func _fit_width() -> void:
+	var side := int(side_margin(size.x))
+	page_margin.add_theme_constant_override("margin_left", side)
+	page_margin.add_theme_constant_override("margin_right", side)
+	page_style.content_margin_left = text_padding(size.x)
+	page_style.content_margin_right = text_padding(size.x)
+	body_label.custom_minimum_size = Vector2(column_width(size.x), 0)
 
 func _page_path(pattern: String, n: int) -> String:
 	return pattern % n if pattern != "" and "%d" in pattern else ""

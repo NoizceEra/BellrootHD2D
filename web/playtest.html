@@ -445,7 +445,7 @@ window.addEventListener('DOMContentLoaded', () => {
           const step = Math.floor((current / total) * 10);
           if (step !== announced) {
             announced = step;
-            by('status-message').textContent = step >= 10 ? 'Setting the bells in place…' : 'Preparing your journey… ' + Math.min(99, step * 10) + '%';
+            by('status-message').textContent = step >= 10 ? 'Building the village… The page may pause for up to a minute here. That is normal.' : 'Preparing your journey… ' + Math.min(99, step * 10) + '%';
           }
         } else progress.removeAttribute('value');
       }})]);
