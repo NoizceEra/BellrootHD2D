@@ -70,6 +70,9 @@ func _legwork(id: String) -> void:
 	for row in Legwork.ACTIVITIES[id].spots:
 		_go(row.at)
 		_use()
+	if Legwork.ACTIVITIES[id].has("choices"):
+		_go(Legwork.ACTIVITIES[id].choices[0].at)
+		_use()
 	check(Legwork.done(g.flags, id), "legwork done: " + id)
 
 func _lebellia() -> void:
@@ -128,6 +131,10 @@ func _lebellia() -> void:
 	check(Chain.city_step(g.flags) == "letter", "leaf found")
 	_go(Ledger.AT)
 	_use()
+	check(Chain.city_step(g.flags) == "record", "two copies of one night owed")
+	_twice(RatPost.AT)
+	check(not RatPost.done(g.flags), "tunnels wait for the record")
+	_legwork("record")
 	check(Chain.city_step(g.flags) == "tunnels" and g.quest_info()[2] == RatPost.AT, "marker: tunnels")
 	_twice(Rook.AT)
 	check(not Rook.done(g.flags), "Rook waits for the tunnels")

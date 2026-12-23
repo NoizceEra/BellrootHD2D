@@ -13,6 +13,7 @@ const QUESTS := [
 	{"id": "sluice_song", "title": "The Sluice-keeper's Song", "region": "Chimecross",
 		"needs": [], "after": "m24_lantern",
 		"reward": {"budbell_tea": 3, "wickthread": 2}, "change": "Song boards by the water",
+		"recipe": "keepers_pitchpipe", "built": [[Vector3(-2.3, 0.5, 0), Vector3(0.1, 1.0, 0.1), "5a4028", false], [Vector3(-1.5, 0.5, 0), Vector3(0.1, 1.0, 0.1), "5a4028", false], [Vector3(-1.9, 1.1, 0), Vector3(1.1, 0.65, 0.08), "7a5a38", false], [Vector3(-1.9, 1.18, 0.06), Vector3(0.85, 0.1, 0.02), "e8ddb8", false], [Vector3(-1.9, 0.98, 0.06), Vector3(0.7, 0.08, 0.02), "e8ddb8", false], [Vector3(-3.8, 0.5, 0.4), Vector3(0.1, 1.0, 0.1), "5a4028", false], [Vector3(-3.0, 0.5, 0.4), Vector3(0.1, 1.0, 0.1), "5a4028", false], [Vector3(-3.4, 1.1, 0.4), Vector3(1.1, 0.65, 0.08), "7a5a38", false], [Vector3(-3.4, 1.18, 0.46), Vector3(0.85, 0.1, 0.02), "e8ddb8", false], [Vector3(-3.4, 0.98, 0.46), Vector3(0.7, 0.08, 0.02), "e8ddb8", false]],
 		"steps": [
 			[Vector3(-20, 0, 30), "A keeper's slate", "Old Nettle, sluice-keeper", "\"We used to sing the gates open. Not magic. You just pull together if you are singing together.\" Nettle taps a slate with half a verse on it. \"The other half went round the pond with my sister's family.\""],
 			[Vector3(22, 0, 24), "A chalked verse", "A chalked verse", "On a mooring post, in a child's letters: the second half, or something like it. Two words are different. You copy it exactly as it is."],
@@ -21,6 +22,7 @@ const QUESTS := [
 	{"id": "ferry_cushion", "title": "A Seat for the Ferry", "region": "Willowmere",
 		"needs": ["willowmere_tide_crossing"], "after": "",
 		"reward": {"millfelt_wrap": 2, "budbell_tea": 2}, "change": "Cushioned ferry bench",
+		"built": [[Vector3(-1.9, 0.32, 0), Vector3(1.5, 0.14, 0.55), "7a5a38", false], [Vector3(-2.5, 0.14, 0), Vector3(0.14, 0.28, 0.5), "5a4028", false], [Vector3(-1.2999999999999998, 0.14, 0), Vector3(0.14, 0.28, 0.5), "5a4028", false], [Vector3(-1.9, 0.45, 0), Vector3(1.3, 0.12, 0.45), "b8694a", false], [Vector3(-3.7, 0.32, 0.3), Vector3(1.5, 0.14, 0.55), "7a5a38", false], [Vector3(-4.3, 0.14, 0.3), Vector3(0.14, 0.28, 0.5), "5a4028", false], [Vector3(-3.1, 0.14, 0.3), Vector3(0.14, 0.28, 0.5), "5a4028", false], [Vector3(-3.7, 0.45, 0.3), Vector3(1.3, 0.12, 0.45), "5a8a7a", false]],
 		"steps": [
 			[Vector3(-122, 0, -75), "An aunt with a bad knee", "Pebble's aunt", "\"Every skiff bench in this town is wet. I have sat on wet since before you were spawn.\" She hands you a soggy cushion as evidence."],
 			[Vector3(-76, 0, -76), "Dry reed stuffing", "Orra's drying rack", "A rack of last season's reed fluff, labelled FOR ANYONE WHO ASKS NICELY. You ask the rack nicely, to be safe."],
@@ -29,6 +31,7 @@ const QUESTS := [
 	{"id": "ribbon_name", "title": "The Ribbon Without a Name", "region": "Cloudgrove",
 		"needs": ["cloudgrove_seal_found"], "after": "",
 		"reward": {"star_silk": 2, "gale_thread": 1}, "change": "The finders' ribbon line",
+		"built": [[Vector3(-2.6, 0.8, 0), Vector3(0.1, 1.6, 0.1), "5a4028", false], [Vector3(-1.0, 0.8, 0), Vector3(0.1, 1.6, 0.1), "5a4028", false], [Vector3(-1.8, 1.55, 0), Vector3(1.6, 0.03, 0.03), "d8c8a0", false], [Vector3(-2.2, 1.25, 0), Vector3(0.09, 0.55, 0.02), "7ab8d8", false], [Vector3(-1.8, 1.3, 0), Vector3(0.09, 0.45, 0.02), "c86a7a", false], [Vector3(-1.4, 1.2, 0), Vector3(0.09, 0.65, 0.02), "f4d35e", false]],
 		"steps": [
 			[Vector3(16, 0, -160), "A ribbon with no name", "Owl postmistress", "\"A ribbon came in with no name and one knot. In Cloudgrove that means: I am all right, stop asking. Somebody should still hear it.\""],
 			[Vector3(43, 0, -167), "Compare the knots", "The knot wall", "Forty knots on forty pegs. One peg has a twin to yours, tied left-handed, under a card: NIGHT SHIFT, LAMPS."],
@@ -37,6 +40,7 @@ const QUESTS := [
 	{"id": "warm_stone", "title": "The Warm Stone", "region": "Underroot",
 		"needs": ["lebellia_underroot_lift_descended"], "after": "",
 		"reward": {"kilnwake": 2, "ember_resin": 2}, "change": "A warming shelf in Lumenwater",
+		"recipe": "nursery_warm_ring", "built": [[Vector3(-1.9, 0.4, 0), Vector3(1.2, 0.12, 0.6), "7a5a38", false], [Vector3(-2.4, 0.2, 0), Vector3(0.12, 0.4, 0.5), "5a4028", false], [Vector3(-1.4, 0.2, 0), Vector3(0.12, 0.4, 0.5), "5a4028", false], [Vector3(-1.9, 0.6, 0), Vector3(0.4, 0.28, 0.35), "ff9a5c", true]],
 		"steps": [
 			[Vector3(742, 0, 404), "A cold nursery shelf", "Salamander nurse", "\"The eggs like it warm and even. The old warm stone cracked, and everyone has an opinion about where another one is.\""],
 			[Vector3(760, 0, 395), "A stone in the shallows", "A warm stone", "It steams a little in the cold water. It is exactly the size of the shelf, which is either luck or somebody's old spare."],
@@ -45,6 +49,7 @@ const QUESTS := [
 	{"id": "kite_line", "title": "The Kite Line", "region": "Great Plains",
 		"needs": ["plains_bridge_held"], "after": "",
 		"reward": {"kite_silk": 3, "lantern_broth": 2}, "change": "Signal kite over the Outer Watch",
+		"recipe": "kite_knot_charm", "built": [[Vector3(-2.0, 2.0, 0), Vector3(0.02, 4.0, 0.02), "d8c8a0", false], [Vector3(-2.0, 4.3, 0), Vector3(0.9, 0.9, 0.06), "b8403a", true], [Vector3(-2.0, 3.6, 0), Vector3(0.2, 0.08, 0.04), "f4d35e", false], [Vector3(-2.0, 3.2, 0), Vector3(0.2, 0.08, 0.04), "f4d35e", false]],
 		"steps": [
 			[Vector3(1286, 0, 394), "A tangled signal kite", "Watch cook", "\"Before the automaton, we told the far posts supper was on with a red kite. I would like to be told off for it again.\""],
 			[Vector3(1312, 0, 408), "A spool in the grass", "A kite spool", "The line is sound. Someone wound it carefully before leaving it, and tied the end down so it would not wander."],
@@ -53,6 +58,7 @@ const QUESTS := [
 	{"id": "second_seedbed", "title": "The Second Seedbed", "region": "Amber Fields",
 		"needs": ["witness_amber_fields_spoken"], "after": "",
 		"reward": {"sky_dew": 3, "pith": 2}, "change": "Two labelled seedbeds",
+		"built": [[Vector3(-1.8, 0.15, 0), Vector3(1.3, 0.3, 0.9), "6a4a2a", false], [Vector3(-3.4, 0.15, 0), Vector3(1.3, 0.3, 0.9), "6a4a2a", false], [Vector3(-1.8, 0.45, 0), Vector3(0.12, 0.3, 0.12), "85d39a", true], [Vector3(-3.4, 0.38, 0), Vector3(0.1, 0.16, 0.1), "85d39a", false], [Vector3(-1.8, 0.45, 0.55), Vector3(0.55, 0.35, 0.05), "e8ddb8", false], [Vector3(-3.4, 0.45, 0.55), Vector3(0.55, 0.35, 0.05), "e8ddb8", false]],
 		"steps": [
 			[Vector3(130.5, 0, 29), "Bram's plan", "Bram", "\"Plant a sliver and see. If it grows, I was right.\" He is already digging."],
 			[Vector3(145, 0, 17), "Ilex's plan", "Ilex", "\"Plant a sliver of resin beside it, the same way. If only his grows, then we talk.\" She hands you the second trowel."],
@@ -61,6 +67,7 @@ const QUESTS := [
 	{"id": "third_shelf", "title": "The Third Shelf", "region": "Glasswater Shore",
 		"needs": ["witness_glasswater_spoken"], "after": "",
 		"reward": {"driftglass": 3, "mist": 3}, "change": "A shelf of seen things",
+		"built": [[Vector3(-2.2, 0.7, 0), Vector3(0.1, 1.4, 0.3), "5a4028", false], [Vector3(-1.0, 0.7, 0), Vector3(0.1, 1.4, 0.3), "5a4028", false], [Vector3(-1.6, 0.6, 0), Vector3(1.3, 0.08, 0.35), "9a8a6a", false], [Vector3(-1.6, 1.15, 0), Vector3(1.3, 0.08, 0.35), "9a8a6a", false], [Vector3(-1.95, 0.75, 0), Vector3(0.2, 0.2, 0.2), "a8cfff", true], [Vector3(-1.5, 1.28, 0), Vector3(0.16, 0.16, 0.16), "e8ddb8", false]],
 		"steps": [
 			[Vector3(190, 0, -21), "Neri's crate", "Neri", "\"People keep bringing me what they saw. I have run out of shelf.\""],
 			[Vector3(206, 0, -32), "Driftwood for a shelf", "The shore", "A plank as long as your arm, smoothed by water that may or may not have shown it something."],
@@ -69,6 +76,7 @@ const QUESTS := [
 	{"id": "kiln_names", "title": "Names for the Kiln Book", "region": "Emberdeep",
 		"needs": ["witness_emberdeep_spoken"], "after": "",
 		"reward": {"ember_resin": 3, "bark": 4}, "change": "A name board at the forge",
+		"built": [[Vector3(-2.3, 0.5, 0), Vector3(0.1, 1.0, 0.1), "5a4028", false], [Vector3(-1.5, 0.5, 0), Vector3(0.1, 1.0, 0.1), "5a4028", false], [Vector3(-1.9, 1.1, 0), Vector3(1.1, 0.65, 0.08), "7a5a38", false], [Vector3(-1.9, 1.18, 0.06), Vector3(0.85, 0.1, 0.02), "f4f0e0", false], [Vector3(-1.9, 0.98, 0.06), Vector3(0.7, 0.08, 0.02), "f4f0e0", false], [Vector3(-1.2, 0.75, 0.08), Vector3(0.05, 0.3, 0.05), "f4f0e0", false]],
 		"steps": [
 			[Vector3(182, 0, 22), "A blank page", "Ashen", "\"We cannot fill the old blanks. We can stop making new ones. Ask who fired the last three.\""],
 			[Vector3(197, 0, 11), "The night shift", "Night-shift potter", "\"Me, Dunnock, and Dunnock's cat, which mostly supervised.\" You write all three."],
@@ -77,6 +85,7 @@ const QUESTS := [
 	{"id": "wide_margin", "title": "A Wide Margin", "region": "Starfall Heights",
 		"needs": ["witness_starfall_spoken"], "after": "",
 		"reward": {"kite_membrane": 2, "rime_quill": 2}, "change": "A public chart board",
+		"built": [[Vector3(-2.3, 0.5, 0), Vector3(0.1, 1.0, 0.1), "5a4028", false], [Vector3(-1.5, 0.5, 0), Vector3(0.1, 1.0, 0.1), "5a4028", false], [Vector3(-1.9, 1.1, 0), Vector3(1.1, 0.65, 0.08), "7a5a38", false], [Vector3(-1.9, 1.18, 0.06), Vector3(0.85, 0.1, 0.02), "e8ddb8", false], [Vector3(-1.9, 0.98, 0.06), Vector3(0.7, 0.08, 0.02), "e8ddb8", false], [Vector3(-1.9, 1.5, 0), Vector3(1.3, 0.1, 0.5), "486b65", false]],
 		"steps": [
 			[Vector3(240, 0, -13), "A spare chart", "Fen", "\"Other people look up too. Take this to someone who has not been asked.\""],
 			[Vector3(256, 0, -28), "The goat path watcher", "Goat keeper", "\"Low light, east side, the night the kid was born.\" The keeper draws it with great care and labels the kid."],
@@ -85,6 +94,7 @@ const QUESTS := [
 	{"id": "path_home", "title": "The Path Home", "region": "Silent Root",
 		"needs": ["witness_silent_root_spoken"], "after": "",
 		"reward": {"lantern_amber": 2, "hush_pollen": 3}, "change": "Lanterns along the root path",
+		"built": [[Vector3(-1.8, 0.45, 0), Vector3(0.09, 0.9, 0.09), "5a4028", false], [Vector3(-1.8, 1.0, 0), Vector3(0.24, 0.24, 0.24), "ffc875", true], [Vector3(-3.6, 0.45, 1.2), Vector3(0.09, 0.9, 0.09), "5a4028", false], [Vector3(-3.6, 1.0, 1.2), Vector3(0.24, 0.24, 0.24), "ffc875", true], [Vector3(-5.4, 0.45, 2.4), Vector3(0.09, 0.9, 0.09), "5a4028", false], [Vector3(-5.4, 1.0, 2.4), Vector3(0.24, 0.24, 0.24), "ffc875", true]],
 		"steps": [
 			[Vector3(243.5, 0, 21), "A dark stretch", "Kell", "\"Nima lights the bench. Nobody lights the way to it. I trip on the same root nightly, for science.\""],
 			[Vector3(256, 0, 9), "Lantern posts", "A woodpile", "Three short posts, cut and never set. Someone had the same idea and was called to supper."],
@@ -176,6 +186,8 @@ static func interact(game: Node) -> bool:
 		for item in quest.reward:
 			gifts.append("%s x%d" % [Items.ITEMS[item].name, quest.reward[item]])
 		line += "  Received: %s." % ", ".join(gifts)
+		if quest.has("recipe"):
+			line += " The forge can now make: %s." % Items.ITEMS[quest.recipe].name
 		game.sfx.play("quest")
 	game.hud.show_dialog(step[2], line)
 	refresh(game)
@@ -208,6 +220,28 @@ static func refresh(game: Node) -> void:
 			_marker(root, quest.steps[at][0], Color("a8d8a0"), 0.9, "")
 		else:
 			_marker(root, quest.steps[0][0] + Vector3(1.8, 0, 0), Color("f4d35e"), 1.6, quest.change)
+			_build(root, quest)
+
+## The town change itself: a few plain shapes beside the post, no collision.
+static func _build(root: Node3D, quest: Dictionary) -> void:
+	var made := Node3D.new()
+	made.name = "Built_" + str(quest.id)
+	made.position = quest.steps[0][0]
+	root.add_child(made)
+	for piece in quest.built:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(str(piece[2]))
+		if piece[3]:
+			material.emission_enabled = true
+			material.emission = material.albedo_color
+			material.emission_energy_multiplier = 0.6
+		var mesh := BoxMesh.new()
+		mesh.size = piece[1]
+		mesh.material = material
+		var part := MeshInstance3D.new()
+		part.mesh = mesh
+		part.position = piece[0]
+		made.add_child(part)
 
 static func _marker(root: Node3D, at: Vector3, color: Color, height: float, text: String) -> void:
 	var material := StandardMaterial3D.new()

@@ -1319,7 +1319,7 @@ func _shop() -> void:
 
 func _craft() -> void:
 	var station: String = Items.NPCS[npc].station
-	var recipes: Array = Items.RECIPES.filter(func(r): return r[0] == station)
+	var recipes: Array = Items.RECIPES.filter(func(r): return r[0] == station and Items.recipe_known(game.flags, r))
 	var tabs := _row(body, 8)
 	_button(tabs, "Back", func(): open("talk", npc), 100.0)
 	if station == "forge":
@@ -1625,11 +1625,14 @@ func _home() -> void:
 		_button(body, "Purchase deed ? 300 Chimes", func(): _journey_action(func(): return _at_home() and Renaissance.buy_home(game.flags)), 300.0, game.flags.coins >= Renaissance.HOME_PRICE)
 		return
 	_text(body, "Deed owned. Enter through the cottage door; use the furnishing bench.", 14, Color("bfe8c0"), 340.0)
-	for id in Renaissance.FURNISHINGS:
-		var d: Dictionary = Renaissance.FURNISHINGS[id]
+	var shown: Array = Renaissance.FURNISHINGS.keys()
+	shown.append_array(Renaissance.GIFTS.keys().filter(func(g): return Renaissance.gift_earned(game.flags, g)))
+	for id in shown:
+		var gift: bool = Renaissance.GIFTS.has(id)
+		var d: Dictionary = Renaissance.GIFTS[id] if gift else Renaissance.FURNISHINGS[id]
 		var installed: bool = id in Renaissance.furnishings(game.flags)
 		var placed:bool=id in Renaissance.placed(game.flags)
-		_text(body, "%s ? %d Chimes + %d %s" % [d.name,d.cost,d.qty,Items.ITEMS[d.item].name], 14, Color("ffe08a"),340.0)
+		_text(body, "%s ? a gift from %s" % [d.name,d.quest] if gift else "%s ? %d Chimes + %d %s" % [d.name,d.cost,d.qty,Items.ITEMS[d.item].name], 14, Color("ffe08a"),340.0)
 		if installed:
 			var actions:=_row(body,5)
 			var inside:bool=Interiors.at(game.player.global_position)=="bellkeeper_cottage"
@@ -1646,7 +1649,7 @@ func _home() -> void:
 			if Interiors.at(game.player.global_position) != "bellkeeper_cottage" or not Renaissance.furnish(game.flags,id):
 				return false
 			game.world.room_stream.refresh_home()
-			return true), 150.0, Interiors.at(game.player.global_position) == "bellkeeper_cottage" and not installed and game.flags.coins >= d.cost and Items.count(game.flags,d.item) >= d.qty)
+			return true), 150.0, Interiors.at(game.player.global_position) == "bellkeeper_cottage" and not installed and (gift or (game.flags.coins >= d.cost and Items.count(game.flags,d.item) >= d.qty)))
 func _expeditions() -> void:
 	if game.exterior_services_allowed():
 		var services=preload("res://scripts/underroot/exterior_services.gd")

@@ -2607,7 +2607,9 @@ func quest_info() -> Array:
 		if id!="" and exterior_allowed(id):return exterior.goal(flags,id)
 		if wind.holds(player.global_position) and windgrass_allowed():
 			if preload("res://scripts/plains_bridge_defence.gd").required_now(flags):
-				if not preload("res://scripts/chapter_legwork.gd").done(flags,"relay"):return ["The Long Bridge",preload("res://scripts/chapter_legwork.gd").next_line(flags,"relay"),preload("res://scripts/chapter_legwork.gd").target(flags,"relay")]
+				var legwork=preload("res://scripts/chapter_legwork.gd")
+				var owed:="relay" if legwork.done(flags,"posts") else "posts"
+				if not legwork.done(flags,"relay"):return ["The Long Bridge",legwork.next_line(flags,owed),legwork.target(flags,owed)]
 				return ["The Long Bridge","The far beacon is dark. Return to the Outer Watch and cross.",wind.ARRIVAL]
 			var waystation_objective:Array=preload("res://scripts/plains_waystation_lantern.gd").objective(flags)
 			if not waystation_objective.is_empty():return waystation_objective
@@ -2615,7 +2617,8 @@ func quest_info() -> Array:
 			return ["Chapter V — The Great Plains",wind.objective(flags),wind.goal(flags)]
 		if plains.holds(player.global_position):
 			if preload("res://scripts/plains_bridge_defence.gd").required_now(flags):
-				if not preload("res://scripts/chapter_legwork.gd").done(flags,"relay"):return ["The Long Bridge",preload("res://scripts/chapter_legwork.gd").next_line(flags,"relay"),wind.FRONTIER_EXIT]
+				var legwork=preload("res://scripts/chapter_legwork.gd")
+				if not legwork.done(flags,"relay"):return ["The Long Bridge",legwork.next_line(flags,"relay" if legwork.done(flags,"posts") else "posts"),wind.FRONTIER_EXIT]
 				return preload("res://scripts/plains_bridge_defence.gd").objective(flags)
 			var court_objective:Array=preload("res://scripts/plains_court_proof.gd").objective(flags)
 			if not court_objective.is_empty():return court_objective

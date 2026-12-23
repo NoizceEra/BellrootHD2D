@@ -4,6 +4,9 @@ extends RefCounted
 ## two voices under the roots, and the watch relay on the plains. Cozy: nothing fails or times out.
 ## State is flags.chests string keys only. A save that is already past the
 ## beat that follows an activity is never asked to do it.
+## The three "accounts" (record, names, posts) ask three people who disagree
+## and then let the player choose what gets written down. No choice is right;
+## each is stored as <done key>_<choice> and echoed later.
 ## All names and lines here are PROPOSED for owner review.
 const RADIUS := 1.8
 
@@ -13,6 +16,9 @@ const SURVEY := "lebellia_survey_walked"
 const LAMPS := "underroot_three_lamps"
 const VOICES := "underroot_two_voices"
 const RELAY := "plains_watch_relay"
+const RECORD := "lebellia_record_filed"
+const NAMES := "underroot_hum_named"
+const POSTS := "plains_posts_compared"
 const Routes := preload("res://scripts/underroot/routes.gd")
 const Windgrass := preload("res://scripts/underroot/windgrass_story.gd")
 
@@ -47,6 +53,30 @@ const ACTIVITIES := {
 		{"at": Vector3(1450, 0, 414), "prompt": "[E]  Light the second relay post", "speaker": "Second relay post", "line": "The second lamp catches. A fox on the far rise lifts a hand without turning round, as if they have done this for years."},
 		{"at": Vector3(1468, 0, 386), "prompt": "[E]  Light the last relay post", "speaker": "Last relay post", "line": "Three lights in a line. \"They'll see that from the bridge,\" says the note, and under it, smaller: \"Someone will.\""},
 	]},
+	"record": {"done": RECORD, "ordered": false, "title": "Two copies of one night", "ask": "Luma's ledger has one night written two ways. Ask the baker, the sweeper and the night clerk", "decide": "Choose how the night is filed: both accounts, or an honest blank", "spots": [
+		{"at": Vector3(452, 0, 22), "prompt": "[E]  Ask the baker about that night", "speaker": "A baker", "line": "\"I was proving dough. I never heard the gate bell, so I'd say it stayed open.\" The baker thinks. \"I also had flour in my ears. Put that in, if you're putting things in.\""},
+		{"at": Vector3(424, 0, 44), "prompt": "[E]  Ask the sweeper about that night", "speaker": "A gate sweeper", "line": "\"Shut. I swept right up to it and bumped my broom.\" A pause. \"Unless that was the night before. They stack up, nights. Nobody tells you which one you're in.\""},
+		{"at": Vector3(436, 0, -24), "prompt": "[E]  Ask the night clerk about that night", "speaker": "A night clerk", "line": "\"I wrote both. Two tired people, each very sure.\" The clerk rubs an inky thumb. \"I meant to come back and pick one. Then it was morning, and it has been morning ever since.\""},
+	], "choices": [
+		{"id": "both", "at": Vector3(420, 0, 30), "prompt": "[E]  File both accounts, side by side", "speaker": "The ledger shelf", "line": "You copy both, the same size, with the names under them. Luma reads it over your shoulder. \"Now whoever comes after can be puzzled properly,\" Luma says, pleased."},
+		{"id": "blank", "at": Vector3(426, 0, 30), "prompt": "[E]  File a blank line that says why", "speaker": "The ledger shelf", "line": "You rule one clean line and write under it: WE DO NOT KNOW YET. Luma blots it carefully. \"A blank that admits it,\" Luma says. \"I have seen much worse from people who were sure.\""},
+	]},
+	"names": {"done": NAMES, "ordered": false, "title": "The hum behind the grille", "ask": "The nursery wants one entry for the hum behind the grille. Ask a grandmother, a pipe-fitter and an apprentice", "decide": "Choose what the nursery book calls it", "spots": [
+		{"at": Vector3(752, 0, 306), "region": "underroot_refuge", "prompt": "[E]  Ask the grandmother about the hum", "speaker": "A salamander grandmother", "line": "\"It was there when I was small. Or I started hearing it when I was small. Those are two different stories and I only have the one head.\""},
+		{"at": Vector3(755, 0, 395), "region": "underroot_lumenwater", "prompt": "[E]  Ask the pipe-fitter about the hum", "speaker": "A rat pipe-fitter", "line": "\"Water in a long pipe. I can show you the pipe.\" The fitter taps it, frowns, taps again. \"Most of the time it's the pipe.\""},
+		{"at": Vector3(952, 0, 294), "region": "underroot_accord", "prompt": "[E]  Ask the apprentice about the hum", "speaker": "A young apprentice", "line": "\"If you hum back it changes.\" The apprentice hums. Everyone waits. \"Well, it did yesterday. You can't just expect it of things.\""},
+	], "choices": [
+		{"id": "song", "at": Vector3(746, 0, 294), "region": "underroot_refuge", "prompt": "[E]  Write it down as \"the pipe song\"", "speaker": "The nursery book", "line": "THE PIPE SONG, you write, and the grandmother adds a little drawing of a pipe with its mouth open. The fitter signs under it. The apprentice hums at the page."},
+		{"id": "unnamed", "at": Vector3(754, 0, 297), "region": "underroot_refuge", "prompt": "[E]  Leave it unnamed, with all three accounts", "speaker": "The nursery book", "line": "You write three short accounts and no title. \"It can tell us what it's called when it likes,\" says the grandmother, and leaves the top line wide."},
+	]},
+	"posts": {"done": POSTS, "ordered": false, "title": "What the far posts saw", "ask": "Three watch posts saw three different answers in the dark. Ask the cook, the post keeper and the young scout", "decide": "Choose what the watch does tonight", "spots": [
+		{"at": Vector3(1424, 0, 414), "prompt": "[E]  Ask the cook what they saw", "speaker": "A watch cook", "line": "\"Yellow light, low, out past the second rise. It went up and stayed up while I burned an entire pot. So, a while.\""},
+		{"at": Vector3(1452, 0, 388), "prompt": "[E]  Ask the post keeper what they saw", "speaker": "An old post keeper", "line": "\"Two blinks. That is how we say hello.\" The keeper shrugs. \"It is also how a lamp says it is running out of oil. I have been fooled both ways.\""},
+		{"at": Vector3(1474, 0, 412), "prompt": "[E]  Ask the young scout what they saw", "speaker": "A young scout", "line": "\"My own lamp, in somebody's window. Probably.\" The scout does not look at you. \"It was blinking when mine wasn't, though.\""},
+	], "choices": [
+		{"id": "reply", "at": Vector3(1440, 0, 404), "prompt": "[E]  Send a hello back tonight", "speaker": "The supper rota", "line": "REPLY TONIGHT, you chalk. Two long, one short, so nobody mistakes it for an empty lamp. The cook puts an extra bowl out, without discussing it."},
+		{"id": "wait", "at": Vector3(1448, 0, 404), "prompt": "[E]  Watch one more night first", "speaker": "The supper rota", "line": "WATCH ONE MORE, you chalk. \"Good,\" says the keeper. \"Anyone friendly will still be there tomorrow. Anyone lost will be glad somebody stayed up.\""},
+	]},
 }
 
 static func _chests(flags: Dictionary) -> Array:
@@ -66,8 +96,20 @@ static func count(flags: Dictionary, id: String) -> int:
 			total += 1
 	return total
 
+static func deciding(flags: Dictionary, id: String) -> bool:
+	return ACTIVITIES[id].has("choices") and not done(flags, id) and count(flags, id) >= ACTIVITIES[id].spots.size()
+
+## The choice id the player filed for an "accounts" activity, or "".
+static func choice(flags: Dictionary, id: String) -> String:
+	for row in ACTIVITIES[id].get("choices", []):
+		if "%s_%s" % [ACTIVITIES[id].done, row.id] in _chests(flags):
+			return row.id
+	return ""
+
 static func next_line(flags: Dictionary, id: String) -> String:
 	var at := "(%d of %d)" % [count(flags, id), ACTIVITIES[id].spots.size()]
+	if ACTIVITIES[id].has("ask"):
+		return ACTIVITIES[id].decide + "." if deciding(flags, id) else "%s %s." % [ACTIVITIES[id].ask, at]
 	match id:
 		"counts":
 			return "Before the hearing, read the notices on the east, south and west roads " + at + "."
@@ -94,35 +136,45 @@ static func current(game: Node) -> String:
 		var stage: int = game.vault_stage()
 		if stage == 0 and not done(flags, "lamps"):
 			return "lamps"
+		if stage == 1 and not done(flags, "names"):
+			return "names"
 		if (stage == 2 or stage == 3) and not done(flags, "voices"):
 			return "voices"
 	if load("res://scripts/plains_bridge_defence.gd").required_now(flags) and not done(flags, "relay"):
-		return "relay"
+		return "relay" if done(flags, "posts") else "posts"
 	var step: String = chain.city_step(flags)
-	if chain.lebellia_open(flags) and not chain.past_underroot(flags) and step in ["counts", "rounds", "survey"]:
+	if chain.lebellia_open(flags) and not chain.past_underroot(flags) and step in ["counts", "record", "rounds", "survey"]:
 		return step
 	return ""
 
-## [activity id, spot index] in reach right now, or [].
+## [activity id, spot row] in reach right now, or [].
 static func _spot(game: Node) -> Array:
 	if not is_instance_valid(game.player):
 		return []
 	var id := current(game)
 	if id == "":
 		return []
-	var spots: Array = ACTIVITIES[id].spots
-	for i in spots.size():
-		if key(id, i) in _chests(game.flags):
-			continue
-		if game.player.global_position.distance_to(spots[i].at) <= RADIUS:
-			return [id, i]
-		if ACTIVITIES[id].ordered:
-			break
+	for row in open_spots(game.flags, id):
+		if game.player.global_position.distance_to(row.at) <= RADIUS:
+			return [id, row]
 	return []
+
+## Spots that can be used now: unread ones (only the first when ordered), or
+## the choices once every account has been heard.
+static func open_spots(flags: Dictionary, id: String) -> Array:
+	if deciding(flags, id):
+		return ACTIVITIES[id].choices
+	var open := []
+	for i in ACTIVITIES[id].spots.size():
+		if not key(id, i) in _chests(flags):
+			open.append(ACTIVITIES[id].spots[i])
+			if ACTIVITIES[id].ordered:
+				break
+	return open
 
 static func prompt(game: Node) -> String:
 	var spot := _spot(game)
-	return "" if spot.is_empty() else str(ACTIVITIES[spot[0]].spots[spot[1]].prompt)
+	return "" if spot.is_empty() else str(spot[1].prompt)
 
 static func interact(game: Node) -> bool:
 	var spot := _spot(game)
@@ -130,9 +182,15 @@ static func interact(game: Node) -> bool:
 		return false
 	var id: String = spot[0]
 	var activity: Dictionary = ACTIVITIES[id]
-	var added := [key(id, spot[1])]
-	if count(game.flags, id) + 1 >= activity.spots.size():
-		added.append(activity.done)
+	var row: Dictionary = spot[1]
+	var added := []
+	if row.has("id"):
+		added = ["%s_%s" % [activity.done, row.id], activity.done]
+	else:
+		added = [key(id, activity.spots.find(row))]
+		if count(game.flags, id) + 1 >= activity.spots.size() and not activity.has("choices"):
+			added.append(activity.done)
+	var line := str(row.line) + echo_line(game.flags, id, row)
 	game.flags.chests.append_array(added)
 	if not game.save_game():
 		for k in added:
@@ -140,15 +198,26 @@ static func interact(game: Node) -> bool:
 		game._deny("That could not be saved. Please try again.")
 		return true
 	game.sfx.play("quest")
-	var row: Dictionary = activity.spots[spot[1]]
-	game.hud.show_dialog(row.speaker, row.line)
+	game.hud.show_dialog(row.speaker, line)
 	return true
 
 static func next_spot(flags: Dictionary, id: String) -> Dictionary:
-	for i in ACTIVITIES[id].spots.size():
-		if not key(id, i) in _chests(flags):
-			return ACTIVITIES[id].spots[i]
-	return ACTIVITIES[id].spots[0]
+	var open := open_spots(flags, id)
+	return ACTIVITIES[id].spots[0] if open.is_empty() else open[0]
+
+## A later spot remembers what the player filed earlier. Cosmetic only.
+## [activity and spot that speaks, activity remembered, line per choice]
+const ECHOES := [
+	["voices", 0, "record", {"both": " \"I heard you filed both versions of that night upstairs,\" they add. \"Brave. Untidy, but brave.\"", "blank": " \"I heard you left a line blank upstairs,\" they add. \"I have never managed that. My hand fills things in.\""}],
+	["relay", 0, "names", {"song": " Somewhere below, you suppose, a nursery is humming the pipe song at its pipe.", "unnamed": " You think of the wide top line in the nursery book, still waiting."}],
+	["relay", 2, "posts", {"reply": " Tonight the rota says to answer, so you flash two long, one short.", "wait": " Tonight the rota says to watch, so you leave your lamp steady and look."}],
+]
+
+static func echo_line(flags: Dictionary, id: String, row: Dictionary) -> String:
+	for entry in ECHOES:
+		if entry[0] == id and ACTIVITIES[id].spots.find(row) == entry[1]:
+			return str(entry[3].get(choice(flags, entry[2]), ""))
+	return ""
 
 ## What UNAA-XII says while lamps or voices are still owed, or "".
 static func vault_wait(game: Node) -> String:
@@ -164,7 +233,7 @@ static func refresh(game: Node) -> void:
 	if not is_instance_valid(game.world):
 		return
 	var id := current(game) if is_instance_valid(game.player) else ""
-	var signature := "" if id == "" else "%s%d" % [id, count(game.flags, id)]
+	var signature := "" if id == "" else "%s%d%s" % [id, count(game.flags, id), "?" if deciding(game.flags, id) else ""]
 	var old: Node = game.world.get_node_or_null("Legwork")
 	if old != null:
 		if old.get_meta("signature") == signature:
@@ -177,8 +246,5 @@ static func refresh(game: Node) -> void:
 	game.world.add_child(root)
 	if id == "":
 		return
-	for i in ACTIVITIES[id].spots.size():
-		if not key(id, i) in _chests(game.flags):
-			preload("res://scripts/side_tales.gd")._marker(root, ACTIVITIES[id].spots[i].at, Color("f4b860"), 1.1, "")
-			if ACTIVITIES[id].ordered:
-				break
+	for row in open_spots(game.flags, id):
+		preload("res://scripts/side_tales.gd")._marker(root, row.at, Color("f4b860"), 1.1, "")

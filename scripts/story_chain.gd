@@ -122,7 +122,7 @@ static func beat_ready(flags: Dictionary, beat: String) -> bool:
 
 # ---- Chapter III, Lebellia ---------------------------------------------------------------------------------------
 
-const CITY_ORDER := ["testimonies", "petition", "counts", "hearing", "ledger", "letter", "tunnels", "rounds", "rook", "survey", "northwatch", "lift"]
+const CITY_ORDER := ["testimonies", "petition", "counts", "hearing", "ledger", "letter", "record", "tunnels", "rounds", "rook", "survey", "northwatch", "lift"]
 const STATE_KEYS := ["underroot_charter", "underroot_unaa", "underroot_act", "underroot_expedition", "underroot_roads", "underroot_plains", "underroot_windgrass"]
 
 ## Already below the Tree, or holding anything only earned on the way down.
@@ -143,7 +143,7 @@ static func city_step(flags: Dictionary) -> String:
 	if not Ledger.LETTER_READ in chests:
 		return "letter"
 	if not RatPost.done(flags):
-		return "tunnels"
+		return "tunnels" if Legwork.done(flags, "record") else "record"
 	if not Rook.done(flags):
 		return "rook" if Legwork.done(flags, "rounds") else "rounds"
 	if not Northwatch.done(flags):
@@ -165,7 +165,7 @@ static func city_line(flags: Dictionary) -> String:
 			return "Hear the guide, the council and the archive in Lebellia."
 		"petition":
 			return "Steward Talla is waiting at the petition desk."
-		"counts", "rounds", "survey":
+		"counts", "record", "rounds", "survey":
 			return Legwork.next_line(flags, city_step(flags))
 		"hearing":
 			return "The council hearing is called. Speak at either lectern."
@@ -206,7 +206,7 @@ static func _city_objective(game: Node) -> Array:
 					return [title, "Hear the %s testimony (%d/3 recorded)." % [str(row.role), City.Story.count(flags)], City.at(float(row.x), float(row.z))]
 		"petition":
 			return [title, city_line(flags), Petition.AT]
-		"counts", "rounds", "survey":
+		"counts", "record", "rounds", "survey":
 			return [title, city_line(flags), Legwork.target(flags, step)]
 		"hearing":
 			return [title, city_line(flags), (Hearing.ONE_AT + Hearing.MANY_AT) * 0.5]

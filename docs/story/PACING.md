@@ -72,6 +72,24 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 **Side:** waystation, court proof, frontier asks.
 
+## Accounts with a choice (built 23 Dec; names and lines PROPOSED)
+
+Three short investigations in the main quest. Three people remember one thing three ways; the player then chooses what gets written down. No choice is right, nothing is settled, and each is echoed in a later line and in the ending.
+
+| Chapter | Case | When | Echoed |
+|---|---|---|---|
+| III Lebellia | Two copies of one night (both versions, or an honest blank) | after Wren's letter, before the post tunnels | Underroot voices; ending card III |
+| IV Underroot | The hum behind the grille (a name, or none) | between the first and second vault chambers | the watch relay; ending card IV |
+| V Great Plains | What the far posts saw (answer tonight, or watch) | before the watch relay | the watch relay; ending card V |
+
+Estimate, not timed with a person: 5-10 minutes each.
+
+## Side-quest rewards (built 23 Dec; PROPOSED)
+
+- **Gear and recipes:** the Sluice-keeper's Song, The Warm Stone and The Kite Line each teach one forge recipe (an amulet, a ring, a charm).
+- **Home:** The Kite Line, the Sluice-keeper's Song, The Warm Stone and The Ribbon Without a Name each give a free keepsake for the Chimecross cottage.
+- **Town:** every finished side quest now builds what it promised beside its post (benches, boards, lanterns, a flying kite).
+
 ## The five witness regions (side arcs, never required)
 
 Amber Fields, Glasswater Shore, Emberdeep, Starfall Heights, Silent Root each get a short quest line: a witness with a problem, two honest accounts, one visible change to the region, and a line in the finale evidence and epilogue. Rewards rotate: lore, gear, home decorations, a town change.

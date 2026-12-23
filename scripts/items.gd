@@ -122,6 +122,9 @@ const ITEMS := {
 	"cloak_0": {"name": "Reedweave Cloak", "kind": "gear", "slot": "cloak", "icon": "cloak_0", "rarity": 1, "value": 120, "stats": {"hp": 0.1}},
 	"cloak_1": {"name": "Mistwarden Cloak", "kind": "gear", "slot": "cloak", "icon": "cloak_1", "rarity": 2, "value": 380, "stats": {"hp": 0.14, "ward": 0.04}},
 	"cloak_2": {"name": "Rootsong Mantle", "kind": "gear", "slot": "cloak", "icon": "cloak_2", "rarity": 3, "value": 1000, "stats": {"hp": 0.2, "ward": 0.08}},
+	"keepers_pitchpipe": {"name": "Keeper's Pitch-pipe", "kind": "gear", "slot": "amulet", "tier": 1, "icon": "amulet_0", "rarity": 2, "value": 360, "stats": {"cost": 0.08, "haste": 0.04}, "desc": "A sluice-keeper's little pipe. It only ever plays the first note."},
+	"nursery_warm_ring": {"name": "Nursery Warm-ring", "kind": "gear", "slot": "ring", "tier": 1, "icon": "ring_1", "rarity": 2, "value": 380, "stats": {"power": 0.05, "haste": 0.03}, "desc": "Holds a little heat, evenly, the way a nurse likes it."},
+	"kite_knot_charm": {"name": "Kite-knot Charm", "kind": "gear", "slot": "charm", "tier": 1, "icon": "charm_0", "rarity": 2, "value": 360, "stats": {"speed": 0.07, "haste": 0.04}, "desc": "A supper-kite knot. It tugs gently toward home."},
 	"charm_0": {"name": "Leaf Charm", "kind": "gear", "slot": "charm", "icon": "charm_0", "rarity": 1, "value": 140, "stats": {"haste": 0.08}},
 	"charm_1": {"name": "Tide Charm", "kind": "gear", "slot": "charm", "icon": "charm_1", "rarity": 2, "value": 420, "stats": {"cost": 0.18}},
 	"charm_2": {"name": "Discord Heart", "kind": "gear", "slot": "charm", "icon": "charm_2", "rarity": 3, "value": 900, "stats": {"power": 0.08, "speed": 0.12, "haste": 0.08}},
@@ -247,6 +250,10 @@ const STAT_NAMES := {"power": "damage", "hp": "health", "ward": "damage resisted
 ## for restocking, set so brewing to sell never profits (tests.gd asserts it)
 ## while brewing stays cheaper than buying outright.
 const RECIPES := [
+	# Taught by a finished side quest (sixth field: the key that unlocks it).
+	["forge", "keepers_pitchpipe", 1, {"wickthread": 3, "bark": 2}, 160, "side_sluice_song_3"],
+	["forge", "nursery_warm_ring", 1, {"ember_resin": 2, "pith": 2}, 160, "side_warm_stone_3"],
+	["forge", "kite_knot_charm", 1, {"kite_silk": 2, "feather": 2}, 160, "side_kite_line_3"],
 	["forge", "w_lebellia_staff", 1, {"w_staff1": 1, "lapis_drumskin": 3, "mist": 3}, 350],
 	["forge", "w_lebellia_sword", 1, {"w_sword1": 1, "amber_reedglass": 3, "spark": 3}, 350],
 	["forge", "w_lebellia_bow", 1, {"w_bow1": 1, "lapis_drumskin": 3, "feather": 3}, 350],
@@ -1647,8 +1654,14 @@ static func unequip(flags: Dictionary, slot: String) -> bool:
 	flags.gear.erase(slot)
 	return true
 
+static func recipe_known(flags: Dictionary, recipe: Array) -> bool:
+	if recipe.size() < 6:
+		return true
+	var chests: Variant = flags.get("chests", [])
+	return chests is Array and recipe[5] in chests
+
 static func can_craft(flags: Dictionary, recipe: Array) -> bool:
-	if recipe not in RECIPES or flags.coins < recipe[4]:
+	if recipe not in RECIPES or not recipe_known(flags, recipe) or flags.coins < recipe[4]:
 		return false
 	for id in recipe[3]:
 		if count(flags, id) < recipe[3][id]:

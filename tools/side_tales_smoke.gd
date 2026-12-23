@@ -95,6 +95,30 @@ func _run() -> void:
 	check(T.done_count(g.flags) == T.QUESTS.size(), "all finished")
 	var changes: Node = g.world.get_node("SideTales")
 	check(changes.find_children("*", "Label3D", false, false).size() == T.QUESTS.size(), "a change stands for each")
+	for q in T.QUESTS:
+		var made: Node = changes.get_node_or_null("Built_" + str(q.id))
+		check(made != null and made.get_child_count() == q.built.size(), q.id + " builds its town change")
+		check(made != null and made.find_children("*", "CollisionObject3D", true, false).is_empty(), q.id + " change blocks nothing")
+	# Forge recipes and home keepsakes are earned, never bought early.
+	var Home = load("res://scripts/renaissance_journeys.gd")
+	var learned := Items.RECIPES.filter(func(r): return r.size() > 5)
+	check(learned.size() == 3, "three learned recipes")
+	for r in learned:
+		check(Items.ITEMS.has(r[1]) and not Items.recipe_known({"chests": []}, r) and Items.recipe_known(g.flags, r), "recipe learned " + str(r[1]))
+		for mat in r[3]:
+			check(Items.ITEMS.has(mat), "recipe material " + str(mat))
+		check(Items.sell_price(r[1]) < r[4], "crafting to sell never profits " + str(r[1]))
+	var kept: Dictionary = g.flags.duplicate(true)
+	g.flags.renaissance = {"home": true}
+	for id in Home.GIFTS:
+		check(not Home.furnish({"renaissance": {"home": true}, "chests": []}, id), "keepsake waits for its quest " + id)
+		var coins: int = g.flags.coins
+		check(Home.furnish(g.flags, id) and g.flags.coins == coins, "keepsake is free " + id)
+		check(id in Home.placed(g.flags), "keepsake placed " + id)
+	check(g.save_game() and g.load_game(), "keepsakes pass save validation")
+	check(Home.placed(g.flags).size() == Home.GIFTS.size(), "keepsakes persist")
+	g.flags = kept
+	g.save_game()
 	var H = load("res://scripts/treehouse.gd")
 	check(H.missing(g.flags).is_empty(), "treehouse parts gathered")
 	g.dungeon._move(H.SITES[0].at)

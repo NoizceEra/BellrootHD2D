@@ -61,7 +61,7 @@ func refresh_home()->void:
 	var flags:Dictionary=world.game.flags
 	var installed:=ren.placed(flags)
 	var before := world.get_child_count()
-	var offsets:Dictionary={"lantern":[Vector3(-3.8,0,1.8),Vector3(-4.8,0,0)],"planter":[Vector3(4.8,0,2),Vector3(4.8,0,.1)],"relic":[Vector3(0,0,-3.7),Vector3(2,0,-3.7)],"rug":[Vector3(0,0,2.5),Vector3(0,0,.8)],"archive":[Vector3(4.6,0,-3.3),Vector3(4.6,0,-1.8)],"chime":[Vector3(-1.8,0,-3.7),Vector3(-3.1,0,-3.7)]}
+	var offsets:Dictionary={"lantern":[Vector3(-3.8,0,1.8),Vector3(-4.8,0,0)],"planter":[Vector3(4.8,0,2),Vector3(4.8,0,.1)],"relic":[Vector3(0,0,-3.7),Vector3(2,0,-3.7)],"rug":[Vector3(0,0,2.5),Vector3(0,0,.8)],"archive":[Vector3(4.6,0,-3.3),Vector3(4.6,0,-1.8)],"chime":[Vector3(-1.8,0,-3.7),Vector3(-3.1,0,-3.7)],"kite":[Vector3(1.6,0,-3.9),Vector3(3.2,0,-3.9)],"songboard":[Vector3(-5.2,0,0.6),Vector3(-5.2,0,2.6)],"warmstone":[Vector3(-2.4,0,2.8),Vector3(-3.4,0,-1.2)],"ribbon":[Vector3(5.2,0,-.8),Vector3(5.2,0,1.0)]}
 	for id in installed:
 		var pos:Vector3=c+offsets[id][ren.layout_slot(flags,id)]
 		match id:
@@ -84,6 +84,20 @@ func refresh_home()->void:
 				world._box(pos+Vector3(0,1.7,0),Vector3(.8,.13,.18),world.mats.wood)
 				for j in 3:
 					world._cyl(pos+Vector3((j-1)*.24,1.39-j*.07,0),.07,.11,.35+j*.12,world._glow(Color("efd18b"),.45),6)
+			"kite":
+				world._box(pos+Vector3(0,1.9,0),Vector3(.75,.75,.05),_furniture_material(Color("b8403a")))
+				for j in 3:
+					world._box(pos+Vector3(j*.12,1.35-j*.28,0),Vector3(.16,.07,.05),_furniture_material(Color("f4d35e")))
+			"songboard":
+				world._box(pos+Vector3(0,1.4,0),Vector3(.1,.8,1.1),world.mats.wood)
+				for j in 3:
+					world._box(pos+Vector3(.07,1.62-j*.22,0),Vector3(.02,.05,.85),_furniture_material(Color("e8ddb8")))
+			"warmstone":
+				world._box(pos+Vector3(0,.2,0),Vector3(.8,.4,.6),world.mats.wood)
+				world._cyl(pos+Vector3(0,.54,0),.2,.3,.28,world._glow(Color("ff9a5c"),.8),8)
+			"ribbon":
+				world._box(pos+Vector3(0,1.6,0),Vector3(.1,.14,.7),world.mats.wood)
+				world._box(pos+Vector3(-.08,1.32,.1),Vector3(.03,.5,.12),_furniture_material(Color("7ab8d8")))
 	for node in world.get_children().slice(before):
 		node.reparent(decor,true)
 func update(pos: Vector3)->void:
