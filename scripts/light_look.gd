@@ -1,14 +1,14 @@
 extends Node
-## Prototype lighter looks (owner request 2026-12-23). OFF unless asked for:
-##   native  -- --light-look=painted|vertex|storybook
-##   web     ?look=painted|vertex|storybook
+## The lighter look (owner, 2026-12-23: go with whatever is lightweight). "vertex" is the default.
+##   native  -- --light-look=classic|painted|vertex|storybook
+##   web     ?look=classic|painted|vertex|storybook
 ## painted:   no real-time shadows, lamps or glow; soft painted discs ground the actors.
 ## vertex:    painted, plus lighting worked out per corner instead of per pixel.
 ## storybook: painted, plus one shared unshaded material with the light baked into it.
-## Prototype limits: material changes made by game code after a mesh is converted do not show.
+## Limits: material changes made by game code after a mesh is converted do not show.
 const PREFIX := "--light-look="
 const LOOKS := ["painted", "vertex", "storybook"]
-const DEFAULT_LOOK := "painted"
+const DEFAULT_LOOK := "vertex"
 static var cached := "?"
 
 var queue: Array[Node] = []
