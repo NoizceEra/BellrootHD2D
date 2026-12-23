@@ -350,3 +350,10 @@ Decisions only; none is built yet.
 - Chorling bond: the lighter version. One short scene plus one marquee moment per Chorling, instead of the four stages drafted in story/CHORLINGS.md. Story only; no combat numbers.
 - Cabal details approved as written in story/PEOPLES.md, including Cantor Lull, Hob Wickerby and the Court's unnamed chair. The Listener stays undefined.
 - The owl wayfinder is named Quillan.
+
+## 2026-12-22 Story questionnaire round 18 (owner)
+Decisions only; none is built yet.
+- Marquee Chorling leads: Chapter I Drizzlet, II Puffernote (the closed skyway), III Hushcap (goes still in Lebellia), IV Knockroot (the Lantern Vault knocks back), V Glimmermoth (Sedge's lantern). The "no Chorling is ever required" rule in story/CHORLINGS.md still applies.
+- Chapter II-B stakes: the stuck skyway stops the post, so news from Willowmere never reaches the owls.
+- The hero's letter, read by Wren in the finale, is short first-person lines built from what the player did and who they helped.
+- Cosmetic echoes of choices: all four, namely epilogue cards, villager dialogue lines, small world details, and Wren's inn-mailbox gifts.
