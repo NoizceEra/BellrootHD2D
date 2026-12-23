@@ -154,3 +154,30 @@ Not a playtest. Raw figures come from `tools/full_run_driver.gd`, a bot that kno
 
 Total: about 2 to 4 hours, probably near 3. The target is 8 to 10. Three timed human playthroughs are needed to replace the guesses.
 
+## Field activities built (slice 6; names and lines PROPOSED)
+
+Target changed by the owner to about 5 hours.
+
+| Chapter | Added |
+|---|---|
+| I | rain gauges (trail), five bell ropes (turning puzzle), orchard watch (hold) |
+| II-A | reed knots (trail), marker lamps (turning puzzle) |
+| II-B | feather trail, landing lanterns |
+| III | post tubes, chalk marks |
+| IV | air grates |
+| V | watch horns |
+
+## Main-quest length, estimated (2026-12-23, after slice 6)
+
+Not a playtest. Same model as after slice 5, on a full bot run with all campaign flags (complete, 0 knockouts): 28.8 game-minutes, 9.1 km walked, 143 seconds of fighting, 8,263 words of dialog closed.
+
+| Part | Assumption for a first-time player | Minutes |
+|---|---|---|
+| Reading | 150 to 200 words a minute | 41 to 55 |
+| Travel and looking around | 9.1 km at 4.0 to 6.2 m/s, times 1.5 to 2.5 | 37 to 95 |
+| Fighting | 3 to 5 times the bot | 7 to 12 |
+| Narration and films | as before | about 5 |
+| Puzzles | four rhymes and two turning puzzles, 2 to 5 minutes each | 12 to 30 |
+| Menus, gear, shops, text the bot does not count | guess | 20 to 60 |
+
+Total: about 2 to 4.3 hours, midpoint a little over 3. **The 5 hour target is not met**: the midpoint is short by nearly two hours. Small field activities add a few minutes each, so closing the gap needs larger quests with their own scenes, and timed human playthroughs to check the model first.
