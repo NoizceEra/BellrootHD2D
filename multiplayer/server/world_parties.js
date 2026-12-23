@@ -76,6 +76,7 @@
 // directions, so a decline cannot be answered with a fresh invite every
 // 3s; the freed slot still serves other targets at once.
 const {randomUUID}=require("node:crypto");
+const {cleanText}=require("./safety_filter");
 const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
 const READY_TTL_MS=30000, READY_COOLDOWN_MS=10000;
 const MARKERS=["bell","leaf","star","moon","acorn","feather"], MARKER_COOLDOWN_MS=1000;
@@ -209,7 +210,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   if(typeof input!=="string"||input.length>500)return null;
   const text=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
   if(text.length>BANNER_MAX||/https?:\/\/|www\./i.test(text))return null;
-  return text;
+  return cleanText(text);
  }
  function bannerView(party,viewer){
   const banner=bannerOf(party);

@@ -28,6 +28,11 @@ signal loot_roll_chosen(choice: String)
 ## so touch players could not wave/bow/thank anyone. Each tap is exactly
 ## one /wave-style command through the world layer. No new packet.
 signal emote_chosen(emote: String)
+## Set phrases (all-ages safe chat): id only, the server writes the words.
+signal phrase_chosen(phrase: String)
+var phrase_button: Button
+var phrase_bar: PanelContainer
+var phrase_grid: GridContainer
 ## Party ping buttons (wave 82): the six preset party signals were
 ## slash-only (/ping help), so touch players could not call for help
 ## mid-fight. Each tap is exactly one /ping command through the world
@@ -165,6 +170,7 @@ func _ready() -> void:
 	emote_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
 	emote_button.pressed.connect(func():
 		ping_bar.visible = false
+		phrase_bar.visible = false
 		emote_bar.visible = not emote_bar.visible)
 	root.add_child(emote_button)
 
@@ -186,8 +192,22 @@ func _ready() -> void:
 	ping_button.visible = false
 	ping_button.pressed.connect(func():
 		emote_bar.visible = false
+		phrase_bar.visible = false
 		ping_bar.visible = not ping_bar.visible)
 	root.add_child(ping_button)
+
+	# Say toggle: set phrases, shown only on a safe-chat server.
+	phrase_button = ping_button.duplicate(0) as Button
+	phrase_button.text = "Say"
+	phrase_button.tooltip_text = "Say a ready-made phrase"
+	phrase_button.offset_left = DOCK_LEFT + 284.0
+	phrase_button.offset_right = DOCK_LEFT + 348.0
+	phrase_button.visible = false
+	phrase_button.pressed.connect(func():
+		emote_bar.visible = false
+		ping_bar.visible = false
+		phrase_bar.visible = not phrase_bar.visible)
+	root.add_child(phrase_button)
 
 	panel = PanelContainer.new()
 	panel.anchor_left = 0.0
@@ -270,6 +290,7 @@ func _ready() -> void:
 	_build_invite_popup()
 	_build_loot_roll_bar()
 	_build_emote_bar()
+	_build_phrase_bar()
 	_build_ping_bar()
 	_build_ready_bar()
 	_build_duel_bar()
@@ -432,6 +453,43 @@ func _build_loot_roll_bar() -> void:
 func set_loot_roll_visible(on: bool) -> void:
 	if loot_roll_bar != null:
 		loot_roll_bar.visible = on
+
+func _build_phrase_bar() -> void:
+	phrase_bar = PanelContainer.new()
+	phrase_bar.anchor_top = 1.0
+	phrase_bar.anchor_bottom = 1.0
+	phrase_bar.offset_left = DOCK_LEFT
+	phrase_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 420.0
+	phrase_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
+	phrase_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 84.0
+	phrase_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	phrase_bar.visible = false
+	root.add_child(phrase_bar)
+	phrase_grid = GridContainer.new()
+	phrase_grid.columns = 2
+	phrase_bar.add_child(phrase_grid)
+
+## Empty dictionary hides the Say button (server without safe chat).
+func set_phrases(phrases: Dictionary) -> void:
+	phrase_button.visible = not phrases.is_empty()
+	if phrases.is_empty():
+		phrase_bar.visible = false
+	for child in phrase_grid.get_children():
+		phrase_grid.remove_child(child)
+		child.queue_free()
+	for id in phrases:
+		var b := Button.new()
+		b.text = str(phrases[id])
+		b.custom_minimum_size = Vector2(150, 40)
+		b.focus_mode = Control.FOCUS_NONE
+		var phrase := str(id)
+		b.pressed.connect(func():
+			phrase_bar.visible = false
+			phrase_chosen.emit(phrase))
+		phrase_grid.add_child(b)
+
+func send_channel() -> String:
+	return "party" if channels.selected == 2 else ("nearby" if channels.selected == 1 else "world")
 
 ## Emote bar above the loot bar (wave 78), hidden until the Emote
 ## toggle is tapped; picking one closes it so it never covers play.
