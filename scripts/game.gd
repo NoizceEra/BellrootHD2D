@@ -3115,7 +3115,7 @@ func interact() -> void:
 		return
 	if is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending):return
 	if hud.dialog_panel.visible:
-		hud.dialog_panel.visible = false
+		hud.advance_dialog()
 		return
 	if input_locked():return
 	if dungeon.interact() or dungeon.inside():

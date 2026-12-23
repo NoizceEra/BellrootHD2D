@@ -10,6 +10,7 @@ extends RefCounted
 ## Names and lines approved by the owner 2026-12-23, except the activities added after that:
 ## gauges, ropes, orchard, reeds, mere, feathers, skylamps, tubes, marks, grates
 ## and horns (their titles, notes and lines) are PROPOSED for owner review.
+## The quests with scenes (table_*, night_*, scout_*) are PROPOSED too.
 const RADIUS := 1.8
 const Markers := preload("res://scripts/field_markers.gd")
 
@@ -44,7 +45,7 @@ const GRATES := "underroot_air_grates"
 const HORNS := "plains_watch_horns"
 const PLAINS_OWED := ["tracks", "beacons", "picket", "horns"]
 ## Chapter I: asked between the rain's return and Wren's chorus.
-const CHAPTER_ONE := ["gauges", "ropes", "orchard"]
+const CHAPTER_ONE := ["gauges", "ropes", "orchard", "table_ask", "table_memories", "table_lay", "table_seat", "table_supper"]
 const HOLD_LEVELS_UNDER := 2
 const HOLD_LEVEL_MAX := 60
 const HOLD_OFFSETS := [Vector3(-4, 0, -2), Vector3(4, 0, 2), Vector3(-2, 0, 4)]
@@ -220,6 +221,30 @@ const ACTIVITIES := {
 	], "choices": [
 		{"id": "reply", "at": Vector3(1440, 0, 404), "prompt": "[E]  Send a hello back tonight", "speaker": "The supper rota", "line": "REPLY TONIGHT, you chalk. Two long, one short, so nobody mistakes it for an empty lamp. The cook puts an extra bowl out, without discussing it."},
 		{"id": "wait", "at": Vector3(1448, 0, 404), "prompt": "[E]  Watch one more night first", "speaker": "The supper rota", "line": "WATCH ONE MORE, you chalk. \"Good,\" says the keeper. \"Anyone friendly will still be there tomorrow. Anyone lost will be glad somebody stayed up.\""},
+	]},
+	"table_ask": {"done": "chimecross_table_asked", "ordered": false, "title": "The long table", "ask": "Mina has something to ask about the first supper after rain", "spots": [
+		{"at": Vector3(2, 0, -2), "prompt": "[E]  Ask Mina about the long table", "speaker": "Mina, Lantern Keeper", "line": "\"Ask Tansy, Copper and Reed what they remember. Each of them swears they know the important part.\"", "pages": [["Mina, Lantern Keeper", "\"There you are. Stand still a moment, I need somebody who isn't already carrying something.\""], ["Mina, Lantern Keeper", "\"After a dry spell ends, Chimecross eats outside. One long table. Everybody.\""], ["Mina, Lantern Keeper", "\"It hasn't been done since I was small enough to sit under it.\""], ["Mina, Lantern Keeper", "\"I remember feet. A great many feet, and somebody's bread falling past my nose.\""], ["Mina, Lantern Keeper", "\"That is not enough to run a supper on.\""], ["Mina, Lantern Keeper", "\"Wren would know. Wren says the village should remember it without being told.\""], ["Mina, Lantern Keeper", "\"Which is very wise, and no help with the chairs.\""], ["Mina, Lantern Keeper", "\"Ask Tansy, Copper and Reed what they remember. Each of them swears they know the important part.\""]]},
+	]},
+	"table_memories": {"done": "chimecross_table_memories", "ordered": false, "title": "Three memories", "ask": "Gather what Tansy, Copper and Reed remember of the supper", "spots": [
+		{"at": Vector3(20, 0, 8), "prompt": "[E]  Hear what Tansy remembers", "speaker": "Tansy, Bellsmith", "line": "\"Ring it hot, not cold. Write that down, or don't, but don't let Copper ring it.\"", "pages": [["Tansy, Bellsmith", "\"The long table? It starts with a bell. Not the big one.\""], ["Tansy, Bellsmith", "Tansy rummages under the bench and comes up with a hand bell the colour of an old penny."], ["Tansy, Bellsmith", "\"This one. My teacher rang it once, and only once, when the food was still too hot to eat.\""], ["Tansy, Bellsmith", "\"So you'd sit, and you'd wait, and you'd have to talk to whoever was next to you.\""], ["Tansy, Bellsmith", "\"That was the whole trick of it. Folk who had not spoken since spring, stuck beside a cooling pie.\""], ["Tansy, Bellsmith", "\"I've polished it every year. Never said why. Nobody asked a bellsmith why they polish a bell.\""], ["Tansy, Bellsmith", "\"Ring it hot, not cold. Write that down, or don't, but don't let Copper ring it.\""]]},
+		{"at": Vector3(16, 0, 26), "prompt": "[E]  Hear what Copper remembers", "speaker": "Copper, Market Runner", "line": "Copper is already shifting from foot to foot. \"There. Done. I've got eleven errands and you've got bread to think about.\"", "pages": [["Copper, Market Runner", "\"Right. Important part. Listen, because I only stand still for important parts.\""], ["Copper, Market Runner", "\"Bread goes round to the left. Never across. You never reach over somebody.\""], ["Copper, Market Runner", "\"And you don't take the heel. The heel goes to the end of the table.\""], ["Copper, Market Runner", "\"Why? I was five. I thought it was because the end of the table had done something wrong.\""], ["Copper, Market Runner", "\"My gran sat me on the bench and said no. The end is where the latest come.\""], ["Copper, Market Runner", "\"Somebody running in from the far field. Somebody who had one more thing to do. They get the heel, because it stays good longest.\""], ["Copper, Market Runner", "Copper is already shifting from foot to foot. \"There. Done. I've got eleven errands and you've got bread to think about.\""]]},
+		{"at": Vector3(-9, 0, -10), "prompt": "[E]  Hear what Reed remembers", "speaker": "Reed, Chorling Tamer", "line": "\"Wren used to lay one place more than there were people,\" Reed adds. \"Ask about that carefully. Or don't ask.\"", "pages": [["Reed, Chorling Tamer", "\"Softly, please. The little ones have only just settled.\""], ["Reed, Chorling Tamer", "\"The supper? I remember the Chorlings got there first. They always did.\""], ["Reed, Chorling Tamer", "\"They'd line up along the bench before a single plate was out, very solemn.\""], ["Reed, Chorling Tamer", "\"Somebody would hum, and they would try to hum it back, and get it wrong, and try again.\""], ["Reed, Chorling Tamer", "\"There was no proper song. It was whatever the person at the middle of the table started.\""], ["Reed, Chorling Tamer", "\"One year it was a washing song. Very rude words. Everyone sang it beautifully.\""], ["Reed, Chorling Tamer", "Your Chorling leans against your boot and tries a note, to see if this is the moment. Not yet."], ["Reed, Chorling Tamer", "\"Wren used to lay one place more than there were people,\" Reed adds. \"Ask about that carefully. Or don't ask.\""]]},
+	]},
+	"table_lay": {"done": "chimecross_table_laid", "ordered": false, "title": "Laying the table", "ask": "Lay the long table in the order of Copper's gran's saying", "kind": "puzzle", "clue": {"at": Vector3(2, 0, -2), "prompt": "[E]  Read what Mina scribbled", "speaker": "Mina, Lantern Keeper", "line": "\"Gran's saying, as near as Copper has it: Somewhere to sit, then light to see, then bread to share, and the bell when all is hot.\""}, "order": [3, 2, 1, 0], "spots": [
+		{"at": Vector3(34, 0, 18), "prompt": "[E]  Set down the hand bell", "speaker": "Tansy, Bellsmith", "line": "You set the little bell at the middle, where an arm can find it."},
+		{"at": Vector3(16, 0, 26), "prompt": "[E]  Set out the bread", "speaker": "Copper, Market Runner", "line": "Round loaves, heels and all, leaning against one another."},
+		{"at": Vector3(20, 0, 8), "prompt": "[E]  Stand the lanterns", "speaker": "Mina, Lantern Keeper", "line": "Mina hands up lanterns. You space them so nobody eats in the dark."},
+		{"at": Vector3(2, 0, 8), "prompt": "[E]  Pull up the benches", "speaker": "Reed, Chorling Tamer", "line": "The benches go last. Two Chorlings are sitting on one before it touches the ground."},
+	]},
+	"table_seat": {"done": "chimecross_table_place", "ordered": false, "title": "The place more", "ask": "Someone remembers one place more. Hear two views of it", "decide": "Tell Mina how to lay the extra place", "spots": [
+		{"at": Vector3(20, 0, 8), "prompt": "[E]  Ask Tansy about the extra place", "speaker": "Tansy, Bellsmith", "line": "\"A plate that's waiting says: we counted you. I like that. I like a thing that's counted.\"", "pages": [["Tansy, Bellsmith", "\"One place more. Yes.\""], ["Tansy, Bellsmith", "\"My teacher said it was for whoever was still on the road. You lay it so they're not late.\""], ["Tansy, Bellsmith", "\"A plate that's waiting says: we counted you. I like that. I like a thing that's counted.\""]]},
+		{"at": Vector3(-9, 0, -10), "prompt": "[E]  Ask Reed about the extra place", "speaker": "Reed, Chorling Tamer", "line": "\"A place for anybody gets sat in. Nearly always by a child who has lost their own.\"", "pages": [["Reed, Chorling Tamer", "\"Mine says different. It was for anyone hungry who turned up. No name on it.\""], ["Reed, Chorling Tamer", "\"A place kept for one person stays empty if they don't come. That's a long evening to look at it.\""], ["Reed, Chorling Tamer", "\"A place for anybody gets sat in. Nearly always by a child who has lost their own.\""]]},
+	], "choices": [
+		{"id": "road", "at": Vector3(2, 0, 8), "prompt": "[E]  Lay it for whoever is still on the road", "speaker": "Mina, Lantern Keeper", "line": "You lay a plate and turn the cup upside down, to keep it clean until it is wanted."},
+		{"id": "open", "at": Vector3(2, 0, -2), "prompt": "[E]  Lay it for anyone who turns up hungry", "speaker": "Mina, Lantern Keeper", "line": "You lay a plate and put the heel of a loaf on it, where anyone can see it is allowed."},
+	]},
+	"table_supper": {"done": "chimecross_table_supper", "ordered": false, "title": "The first supper", "ask": "The table is laid. Sit down with everyone", "spots": [
+		{"at": Vector3(2, 0, 8), "prompt": "[E]  Sit down to supper", "speaker": "Narrator", "line": "\"Keep laying it,\" Wren says, when the bread has gone round. \"Don't make it a solemn thing. Just keep laying it.\"", "pages": [["Narrator", "The pies are far too hot. Tansy rings the little bell once."], ["Narrator", "Nobody can eat, so there is nothing for it but talk."], ["Narrator", "Copper tells the whole bench about a goose. Mina corrects the goose. Reed stops two Chorlings climbing into the jam."], ["Elder Wren", "Wren arrives when the steam has thinned, and stands a long moment looking at the far end."], ["Elder Wren", "\"Who laid that?\""], ["Mina, Lantern Keeper", "\"We did. All of us, mostly the Bellkeeper.\""], ["Elder Wren", "Wren sits down beside the place more, not in it."], ["Elder Wren", "\"I laid one of those for a long while. For one person. Then there was a year I couldn't, and then it was easier not to have the supper at all.\""], ["Elder Wren", "\"Nobody made me say why. That was kind. It was also how it got forgotten.\""], ["Narrator", "Someone at the middle of the table starts a song. It is the washing song."], ["Elder Wren", "Wren closes their eyes. By the second verse, one finger is keeping time on the table."], ["Elder Wren", "\"Keep laying it,\" Wren says, when the bread has gone round. \"Don't make it a solemn thing. Just keep laying it.\""]]},
 	]},
 }
 
@@ -428,6 +453,23 @@ static func interact(game: Node) -> bool:
 		game.hud.show_dialog(str(row.speaker), "A sour little echo, and everything goes quiet. Back to the start; the rhyme is still posted.")
 		refresh(game)
 		return true
+	if row.has("pages"):
+		var scene: Array = row.pages.duplicate(true)
+		var echo := echo_line(game.flags, id, row)
+		if echo != "":
+			scene[-1][1] += echo
+		# Saved when the last page is closed, if the step is still owed.
+		game.hud.show_scene(scene, func():
+			if current(game) == id and row in open_spots(game.flags, id):
+				_record(game, id, row))
+		return true
+	if _record(game, id, row):
+		game.hud.show_dialog(row.speaker, str(row.line) + echo_line(game.flags, id, row))
+	return true
+
+## Writes one spot's progress. False, with a notice, if it could not be saved.
+static func _record(game: Node, id: String, row: Dictionary) -> bool:
+	var activity: Dictionary = ACTIVITIES[id]
 	var added := []
 	if row.has("id"):
 		added = ["%s_%s" % [activity.done, row.id], activity.done]
@@ -435,17 +477,16 @@ static func interact(game: Node) -> bool:
 		added = [key(id, activity.spots.find(row))]
 		if count(game.flags, id) + 1 >= activity.spots.size() and not activity.has("choices"):
 			added.append(activity.done)
-	var line := str(row.line) + echo_line(game.flags, id, row)
 	game.flags.chests.append_array(added)
 	if not game.save_game():
 		for k in added:
 			game.flags.chests.erase(k)
 		game._deny("That could not be saved. Please try again.")
-		return true
+		return false
 	if kind(id) == "hold":
 		clear(game)
 	game.sfx.play("quest")
-	game.hud.show_dialog(row.speaker, line)
+	refresh(game)
 	return true
 
 ## Lamps, ropes and valves that turn their neighbours. Nothing is ever lost:
@@ -483,6 +524,7 @@ static func next_spot(flags: Dictionary, id: String) -> Dictionary:
 ## A later spot remembers what the player filed earlier. Cosmetic only.
 ## [activity and spot that speaks, activity remembered, line per choice]
 const ECHOES := [
+	["table_supper", 0, "table_seat", {"road": " Before leaving, Wren turns the upturned cup the right way up, and leaves it so.", "open": " A very small frog is already sitting at the place more, eating the heel. Wren passes them the jam."}],
 	["voices", 0, "record", {"both": " \"I heard you filed both versions of that night upstairs,\" they add. \"Brave. Untidy, but brave.\"", "blank": " \"I heard you left a line blank upstairs,\" they add. \"I have never managed that. My hand fills things in.\""}],
 	["relay", 0, "names", {"song": " Somewhere below, you suppose, a nursery is humming the pipe song at its pipe.", "unnamed": " You think of the wide top line in the nursery book, still waiting."}],
 	["relay", 2, "posts", {"reply": " Tonight the rota says to answer, so you flash two long, one short.", "wait": " Tonight the rota says to watch, so you leave your lamp steady and look."}],
