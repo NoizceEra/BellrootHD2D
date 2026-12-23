@@ -20,7 +20,7 @@ func _initialize() -> void:
 	_check(QuestProgress.line("Broken", 1, 0, "") == "", "zero count silent")
 	var town := FileAccess.get_file_as_string("res://scripts/town.gd")
 	_check(town.contains('const QuestProgress := preload("res://scripts/quest_progress_line.gd")'), "town preloads helper")
-	var kill := town.substr(town.find("func on_kill"), 1200)
+	var kill := town.substr(town.find("func on_kill"), 2600)
 	_check(kill.contains("QuestProgress.line(d.name, n, int(d.count), giver)"), "on_kill announces tick")
 	_check(kill.contains("game.say(line)"), "tick goes to log/chat dock")
 	_check(kill.contains("if n == int(d.count):"), "toast only on ready transition")
