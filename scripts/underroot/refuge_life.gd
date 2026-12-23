@@ -40,6 +40,8 @@ static func _resident_frame(id:String,direction:int,frame:int)->ImageTexture:
 		var texture:=load("res://art/heroes/"+sheet+".png") as Texture2D
 		if texture!=null:
 			var image:=texture.get_image()
+			# Basis-imported sheets arrive GPU-compressed; get_region needs raw pixels.
+			if image!=null and image.is_compressed():image.decompress()
 			if image!=null and image.get_size()==Vector2i(1200,640):
 				return ImageTexture.create_from_image(image.get_region(Rect2i(frame*80,direction*80,80,80)))
 	return ImageTexture.create_from_image(preload("res://scripts/look.gd").compose_regional("look:robe0.none.staff0",direction,frame,clothes))

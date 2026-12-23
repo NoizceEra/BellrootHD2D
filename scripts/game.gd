@@ -2946,7 +2946,7 @@ func nearby_prompt() -> String:
 			if current == null:
 				return "[E]  Walk with %s the %s (%s)" % [a.title, c.title, c.role]
 			return "[E]  Swap: %s walks, %s waits" % [a.title, current.title]
-	if villager.global_position.distance_to(player.global_position) < 2.2:
+	if villager.global_position.distance_to(player.global_position) < 2.2 and town.nearby() == "": # interact() opens a nearby resident first
 		return "[E]  Talk to Elder Wren"
 	if town.nearby() != "":
 		return town.prompt()
