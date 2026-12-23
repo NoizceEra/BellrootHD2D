@@ -25,7 +25,7 @@ func _check(ok: bool, what: String) -> void:
 	checks += 1
 	if not ok:
 		failures += 1
-	print("E2E %s %s %s" % [role, "ok  " if ok else "FAIL", what])
+	print("E2E %s %s %s @%d" % [role, "ok  " if ok else "FAIL", what, int(Time.get_unix_time_from_system() * 1000.0) % 1000000])
 
 func _until(condition: Callable, seconds := 20.0) -> bool:
 	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
@@ -49,6 +49,10 @@ func _mate() -> bool:
 	var other := "bo" if role == "ada" else "ada"
 	return net.peers.values().any(func(a): return is_instance_valid(a)) and str(net.peer_names.values()).to_lower().contains(other)
 
+func _sees(label: String) -> void:
+	var seen: bool = await _until(func(): return net.peers.size() == 1)
+	_check(seen, label + ": the friend is visible" + ("" if seen else " (peers=%d connected=%s joined=%s awaiting=%s)" % [net.peers.size(), net.connected, net.joined_map, net.awaiting_character]))
+
 func _go(map: String, at: Vector3, label: String) -> void:
 	await _meet("leave_" + label)
 	g.dungeon._move(at)
@@ -57,7 +61,7 @@ func _go(map: String, at: Vector3, label: String) -> void:
 		return
 	_check(await _until(func(): return _online(map), 30.0), label + ": joined the shared map")
 	await _meet("in_" + label)
-	_check(await _until(func(): return net.peers.size() == 1), label + ": the friend is visible")
+	await _sees(label)
 
 func _party_intact(label: String) -> void:
 	_check(await _until(func(): return net.party_member_count == 2, 10.0), label + ": still in a party of two (saw %d)" % net.party_member_count)
@@ -89,11 +93,15 @@ func _run() -> void:
 
 	_check(await _until(func(): return _online("chimecross"), 40.0), "Chapter I Chimecross: signed in and in the shared town")
 	await _meet("town")
-	_check(await _until(func(): return net.peers.size() == 1), "Chapter I Chimecross: the friend is visible")
+	await _sees("Chapter I Chimecross")
 	if role == "ada":
 		await create_timer(1.0).timeout
-		net._send({"type": "party_invite", "target_id": net.peers.keys()[0]})
-	else:
+		if not net.peers.is_empty():
+			net._send({"type": "party_invite", "target_id": net.peers.keys()[0]})
+	# The 20s wait below starts only once the invite has gone out: a slow client
+	# on a busy machine otherwise sends it after the other has given up.
+	await _meet("invited")
+	if role == "bo":
 		_check(await _until(func(): return not net.pending_party_invite.is_empty()), "party invite arrived")
 		net._submit_chat("nearby", "/accept")
 	await _party_intact("Chapter I")
