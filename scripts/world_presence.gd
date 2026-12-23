@@ -602,7 +602,7 @@ var map_check := 1.0
 
 ## Shared so friends can see each other, but nothing there is server-run: doors and
 ## lifts move the hero, so the client reports its position instead of being steered.
-const STORY_MAPS := ["willowmere", "underroot"]
+const STORY_MAPS := ["willowmere", "underroot", "great_plains"]
 
 ## Each map is its own pool of players; the server shards a full map into instances.
 func _map_id() -> String:
@@ -615,6 +615,7 @@ func _map_id() -> String:
 		return "willowmere_fen" if fen_requested and Fen.phase(game.flags)==3 and not Fen.patrol(game.flags) else "willowmere"
 	if preload("res://scripts/willowmere.gd").holds(p):return "willowmere"
 	if preload("res://scripts/underroot/routes.gd").at(p)!="":return "underroot"
+	if preload("res://scripts/underroot/great_plains_story.gd").holds(p) or preload("res://scripts/underroot/windgrass_story.gd").holds(p):return "great_plains"
 	if Cloudgrove.holds(p):
 		# Older backends end at Driftglass Quay. Enter the extension locally
 		# instead of repeatedly pulling players back over its bridge.

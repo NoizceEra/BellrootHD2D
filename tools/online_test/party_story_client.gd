@@ -8,6 +8,9 @@ const Chain := preload("res://scripts/story_chain.gd")
 const Petition := preload("res://scripts/lebellia_petition.gd")
 const Ledger := preload("res://scripts/lebellia_ledger.gd")
 const Northwatch := preload("res://scripts/lebellia_northwatch.gd")
+const Forest := preload("res://scripts/underroot/great_plains_story.gd")
+const Wind := preload("res://scripts/underroot/windgrass_story.gd")
+const Bridge := preload("res://scripts/plains_bridge_defence.gd")
 
 var w: Node
 var g: Node
@@ -224,13 +227,20 @@ func _run() -> void:
 	await _activity("hushers")
 	await _party_intact("after the Underroot activities")
 
-	# Chapters V and VI cannot be entered without earning them (the game walks the
-	# hero home), so only ask which shared map those places would join.
-	var home: Vector3 = g.player.global_position
-	for spot in [["Chapter VI Great Plains", Vector3(1420, 0, 388)]]:
-		g.player.global_position = spot[1]
-		_check(net._map_id().is_empty(), str(spot[0]) + ": no shared map (by map lookup only, not walked)")
-		g.player.global_position = home
+	# Chapter VI, walked: two far halves of the plains are one shared map.
+	g.flags.underroot_act = {"schema": 1, "stage": 4, "choice": "share"}
+	g.flags[Forest.KEY] = {"schema": 1, "records": Forest.ORDER.duplicate()}
+	g.flags[Wind.KEY] = {"schema": 1, "records": ["courier", "owl_watch"]}
+	g.flags.chests.append_array([L.HUSHERS, L.VOICES, L.POSTS, L.RELAY])
+	_check(Bridge.required_now(g.flags), "Chapter VI: the bridge is owed")
+	await _go("great_plains", Vector3(1300, 0, 400), "Chapter VI Great Plains")
+	await _party_intact("Chapter VI Great Plains")
+	await _walks_together(Vector3(1300, 0, 400), "Chapter VI Great Plains")
+	await _go("great_plains", Vector3(1450, 0, 400), "Chapter VI Windgrass")
+	await _activity("tracks")
+	await _activity("beacons")
+	await _activity("picket")
+	await _party_intact("after the Great Plains activities")
 
 	await _meet("done")
 	print("E2E %s RESULT %d/%d" % [role, checks - failures, checks])

@@ -102,6 +102,7 @@ const story=(spawn,minX,maxX,minZ,maxZ)=>Object.freeze({spawn:Object.freeze(spaw
 const STORY_MAPS=Object.freeze({
  willowmere:story({x:-100,z:-60},-220,-20,-240,-40),
  underroot:story({x:650,z:300},600,1200,270,430),
+ great_plains:story({x:1261,z:400},1200,1550,340,460),
 });
 function mapConfig(map){return map==="lebellia"?LEBELLIA:Object.hasOwn(STORY_MAPS,map)?STORY_MAPS[map]:Object.hasOwn(MAPS,map)?MAPS[map]:MAPS.chimecross}
 function advance(peer,elapsedMs,now,area){

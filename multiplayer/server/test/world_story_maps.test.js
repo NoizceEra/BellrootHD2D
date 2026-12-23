@@ -16,7 +16,7 @@ function client(url){
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 
 // Shared story maps are presence only: see each other, nothing server-run.
-const STORY={willowmere:{x:-100,z:-75,far:{x:-100,z:-150}},underroot:{x:750,z:300,far:{x:950,z:400}}};
+const STORY={willowmere:{x:-100,z:-75,far:{x:-100,z:-150}},underroot:{x:750,z:300,far:{x:950,z:400}},great_plains:{x:1300,z:400,far:{x:1450,z:400}}};
 
 for(const [map,at] of Object.entries(STORY))test("shared story map "+map+": friends see each other and doors may move them",async()=>{
  const before=process.env.BELLROOT_PUBLIC_WORLD_ENABLED;process.env.BELLROOT_PUBLIC_WORLD_ENABLED="true";
@@ -45,7 +45,7 @@ for(const [map,at] of Object.entries(STORY))test("shared story map "+map+": frie
   ada.send({type:"position",x:at.far.x,z:at.far.z});
   await pause(200);
   assert.equal(ada.seen.some(m=>m.type==="error"),false);
-  ada.send({type:"position",x:at.x+4000,z:at.z});
+  ada.send({type:"position",x:at.x+600,z:at.z});
   assert.equal((await ada.wait(m=>m.type==="error")).code,"movement_out_of_bounds");
   ada.send({type:"encounter_strike"});
   assert.equal((await ada.wait(m=>m.type==="error")).code,"event_not_in_region");
