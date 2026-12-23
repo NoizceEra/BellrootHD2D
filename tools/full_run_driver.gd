@@ -923,6 +923,13 @@ func enter_lebellia() -> bool:
 		if L.holds(g.player.global_position) and not g.world.region_stream.capital_transition:
 			break
 	await settle()
+	if not L.holds(g.player.global_position) and g.nearby_prompt().contains("wayfarer gate"):
+		g.interact() # the first press was the rain gathering, which reaches the gate
+		for i in 1200:
+			await tick()
+			if L.holds(g.player.global_position) and not g.world.region_stream.capital_transition:
+				break
+		await settle()
 	if not L.holds(g.player.global_position):
 		press("Travel to Lebellia")
 		await tick(120)
