@@ -125,7 +125,7 @@ const COMPANIONS := {
 			{"name": "Hush the Hearth", "kind": "nova", "dmg": 6, "cost": 16, "cd": 9.0, "radius": 3.0, "status": "slow", "dur": 2.5, "tip": "A short calm, banked like coals."},
 			{"name": "Warm Spring", "kind": "heal", "amount": 24, "cost": 20, "cd": 8.0, "tip": "Soup, steam, and a kept page. Mends the most wounded friend."},
 		]},
-	# Vega the Starwright (backlog #51): fifth and last species
+	# Quillan the Starwright (backlog #51): fifth and last species
 	# companion, the young owl wayfinder of Cloudgrove, joins the
 	# one party-of-two slot after her ask-to-walk at the archive
 	# roost (cloudgrove_owl_wayfinder_ask, #22 — the beat that left
@@ -134,12 +134,12 @@ const COMPANIONS := {
 	# Starlight's reveal is a party shield (no reveal kind yet;
 	# never a key, per bible guardrail 6), Wayfind is a dash;
 	# numbers PROPOSED ~60% like the others, pending C03.7.
-	# Name PROPOSED: the bible leaves the owl "to be named from
-	# the existing roster" and the roost beat never names her.
+	# Named Quillan by the owner (rounds 17-19). The id stays "vega"
+	# so saved parties keep loading.
 	# Sheet is the baked owl wayfinder atlas in art/heroes. Home
 	# is 4 m east of the roost site so the story again-prompt
 	# (radius 1.1) never shadows recruiting.
-	"vega": {"name": "Vega", "title": "Starwright", "role": "Mark and reveal", "hp": 110, "resource": "Wonder", "element": "holy", "robe": Color("4a5a8a"), "sheet": "owl_wayfinder", "home": Vector3(11, 0, -179.4), "gate": "cloudgrove_owl_wayfinder_ask",
+	"vega": {"name": "Quillan", "title": "Starwright", "role": "Mark and reveal", "hp": 110, "resource": "Wonder", "element": "holy", "robe": Color("4a5a8a"), "sheet": "owl_wayfinder", "home": Vector3(11, 0, -179.4), "gate": "cloudgrove_owl_wayfinder_ask",
 		"blurb": "Young wayfinder of Cloudgrove, chart tube and all. Knows every skyway knot; learning the ground roads true.",
 		"abilities": [
 			{"name": "Mark", "kind": "bolt", "dmg": 8, "cost": 4, "cd": 1.0, "range": 8.0, "status": "break", "dur": 3.0, "tip": "A chalk star, exactly where it matters."},

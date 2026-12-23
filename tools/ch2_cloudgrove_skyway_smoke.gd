@@ -1,11 +1,12 @@
 extends SceneTree
-## Chapter II Cloudgrove bundle: stuck-skyway stakes scene (two crews
-## blaming each other) + owl confession/forgiveness (no wrong answer,
+## Chapter II Cloudgrove bundle: stuck-skyway slot (the playable post-road
+## slice has its own smoke, ch2b_post_road_smoke.gd) + owl confession/forgiveness (no wrong answer,
 ## two-step listen-then-answer, walk-away-safe). Either order,
 ## transactional saves, rereads, no reward, legacy save loads.
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . --script res://tools/ch2_cloudgrove_skyway_smoke.gd
 const Main = preload("res://main.tscn")
 const Skyway = preload("res://scripts/cloudgrove_skyway.gd")
+const Post = preload("res://scripts/cloudgrove_post_road.gd")
 const Store = preload("res://scripts/save_store.gd")
 var checks := 0
 var failures := 0
@@ -37,18 +38,12 @@ func _run() -> void:
 	check(Skyway.stage(g.flags) == "stuck", "stuck stage fresh")
 	check(Skyway.objective(g.flags)[2] == Skyway.SKYWAY_AT, "objective points at skyway")
 
-	g.dungeon._move(Skyway.SKYWAY_AT)
-	check(g.nearby_prompt().contains("stuck skyway"), "skyway prompt at pylon")
-	check(DirAccess.make_dir_absolute(g.save_path + ".tmp") == OK, "inject save fault")
-	g.interact()
-	g.hud.dialog_panel.hide()
-	check(not Skyway.SKYWAY in g.flags.chests, "skyway rolled back on save fault")
-	var saved = Store.read(g.save_path)
-	check(saved is Dictionary and not Skyway.SKYWAY in saved.flags.chests, "prior save intact")
-	check(DirAccess.remove_absolute(g.save_path + ".tmp") == OK, "remove save fault")
-	g.interact()
-	check(Skyway.SKYWAY in g.flags.chests, "skyway committed on retry")
-	g.hud.dialog_panel.hide()
+	# Walk the post-road steps to finish the skyway half.
+	for at in [Post.NETTER_AT, Post.RIGGER_AT, Post.PYLON_AT, Post.PYLON_AT]:
+		g.dungeon._move(at)
+		g.interact()
+		g.hud.dialog_panel.hide()
+	check(Skyway.SKYWAY in g.flags.chests, "skyway key written on delivery")
 	check(Skyway.stage(g.flags) == "owl", "owl stage after skyway")
 	check(Skyway.objective(g.flags)[2] == Skyway.OWL_AT, "objective points at owl")
 
@@ -74,7 +69,7 @@ func _run() -> void:
 	g.interact()
 	g.hud.dialog_panel.hide()
 	g.dungeon._move(Skyway.SKYWAY_AT)
-	check(g.nearby_prompt().contains("skyway car"), "skyway reread prompt")
+	check(g.nearby_prompt().contains("post car"), "skyway reread prompt")
 	g.interact()
 	g.hud.dialog_panel.hide()
 	g.dungeon._move(Skyway.SKYWAY_AT + Vector3(0, 0, 1.8))
@@ -85,6 +80,8 @@ func _run() -> void:
 
 	# Either order + legacy-shaped save.
 	g.flags.chests.erase(Skyway.SKYWAY)
+	for key in [Post.NETTERS, Post.RIGGERS, Post.LISTENED, Post.DELIVERED]:
+		g.flags.chests.erase(key)
 	g.flags.chests.erase(Skyway.OWL)
 	check(g.save_game(), "legacy-shaped save writes")
 	check(g.load_game(), "legacy-shaped save loads")
@@ -95,7 +92,7 @@ func _run() -> void:
 	g.hud.dialog_panel.hide()
 	check(Skyway.OWL in g.flags.chests and not Skyway.SKYWAY in g.flags.chests, "owl-first order commits")
 	check(Skyway.stage(g.flags) == "skyway", "skyway still offered after owl-first")
-	check(Skyway.SKYWAY_LINE.contains("Their knot") and Skyway.SKYWAY_LINE.contains("Their winch"), "two crews blame each other")
+	check(Post.NETTER_LINE.contains("Their winch") and Post.RIGGER_LINE.contains("Their knot"), "two crews blame each other")
 	check(Skyway.OWL_CONFESS.contains("no wrong answer"), "forgiveness no wrong answer")
 	check(Skyway.OWL_CONFESS.contains("protected the frogs"), "owls protected frogs")
 	check(Skyway.OWL_FORGIVE.contains("coming home late"), "ends on a light")

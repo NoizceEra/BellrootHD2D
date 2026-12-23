@@ -397,6 +397,7 @@ func tower_open() -> bool:
 ## Gates, items, stream and waterwheel follow the story flags.
 func update_world() -> void:
 	ChapterOne.apply(world, flags)
+	preload("res://scripts/cloudgrove_post_road.gd").apply(self)
 	Cloudgrove.apply(world, flags.sky)
 	update_heritage()
 	for id in sky_secret_nodes:
