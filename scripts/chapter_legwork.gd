@@ -9,6 +9,7 @@ extends RefCounted
 ## each is stored as <done key>_<choice> and echoed later.
 ## All names and lines here are PROPOSED for owner review.
 const RADIUS := 1.8
+const Markers := preload("res://scripts/field_markers.gd")
 
 const COUNTS := "lebellia_road_counts"
 const ROUNDS := "lebellia_post_rounds"
@@ -28,9 +29,22 @@ const HUSHERS := "underroot_hush_quieted"
 const TRACKS := "plains_tracks_followed"
 const BEACONS := "plains_field_lamps"
 const PICKET := "plains_windbreak_cleared"
-const PLAINS_OWED := ["tracks", "beacons", "picket"]
-const HOLD_LEVELS_UNDER := 4
-const HOLD_LEVEL_MAX := 20
+const GAUGES := "chimecross_rain_gauges"
+const ROPES := "chimecross_bell_ropes"
+const ORCHARD := "chimecross_orchard_watch"
+const REEDS := "willowmere_reed_knots"
+const MERE := "willowmere_marker_lamps"
+const FEATHERS := "cloudgrove_feather_trail"
+const SKYLAMPS := "cloudgrove_landing_lanterns"
+const TUBES := "lebellia_post_tubes"
+const MARKS := "lebellia_chalk_marks"
+const GRATES := "underroot_air_grates"
+const HORNS := "plains_watch_horns"
+const PLAINS_OWED := ["tracks", "beacons", "picket", "horns"]
+## Chapter I: asked between the rain's return and Wren's chorus.
+const CHAPTER_ONE := ["gauges", "ropes", "orchard"]
+const HOLD_LEVELS_UNDER := 2
+const HOLD_LEVEL_MAX := 60
 const HOLD_OFFSETS := [Vector3(-4, 0, -2), Vector3(4, 0, 2), Vector3(-2, 0, 4)]
 const Routes := preload("res://scripts/underroot/routes.gd")
 const Windgrass := preload("res://scripts/underroot/windgrass_story.gd")
@@ -108,6 +122,79 @@ const ACTIVITIES := {
 	"picket": {"done": PICKET, "ordered": false, "kind": "hold", "title": "The windbreak", "ask": "Discords are gathering by the windbreak. Clear them before the crossing", "spots": [
 		{"at": Vector3(1306, 0, 382), "prompt": "[E]  Clear the windbreak", "speaker": "The windbreak", "line": "The grass stands up again. From the watch, far off, one long flash: they saw, and they are not worried now.", "waves": [["shrill", "shrill"], ["snarl", "snarl", "shrill"], ["knell", "knell", "shrill"]]},
 	]},
+	"gauges": {"done": GAUGES, "ordered": true, "kind": "trail", "title": "The old rain gauges", "ask": "Wren's old rain gauges stand around Chimecross. Read them in turn", "spots": [
+		{"at": Vector3(20, 0, 8), "prompt": "[E]  Read the first gauge", "speaker": "First rain gauge", "line": "Dry. Scratched into the side: MARK THE DAYS. Somebody did, for a very long row of days."},
+		{"at": Vector3(34, 0, 18), "prompt": "[E]  Read the next gauge", "speaker": "Second rain gauge", "line": "A frog has moved in. It looks at you, then at the sky, then at you."},
+		{"at": Vector3(16, 0, 26), "prompt": "[E]  Read the next gauge", "speaker": "Third rain gauge", "line": "The tally stops halfway down a week. Beside it, small: \"gone to help with the wheel.\""},
+		{"at": Vector3(2, 0, 8), "prompt": "[E]  Read the next gauge", "speaker": "Fourth rain gauge", "line": "Two handwritings here, one neat, one not. They take turns, day by day."},
+		{"at": Vector3(-9, 0, -10), "prompt": "[E]  Read the last gauge", "speaker": "Last rain gauge", "line": "A thumb of clean rain sits at the bottom. You write today's line under the others."},
+	]},
+	"ropes": {"done": ROPES, "ordered": false, "kind": "weave", "title": "The five bell ropes", "ask": "The little practice bells have fallen out of step. Set all five swinging", "clue": {"at": Vector3(2, 0, -2), "prompt": "[E]  Read the chalked note", "speaker": "A chalked note", "line": "Each one you touch also turns some of the others. Get them all going at once; nothing can go wrong for good."}, "flips": [[4, 0, 1], [0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 0]], "solve": [0, 1, 2, 3, 4], "spots": [
+		{"at": Vector3(12, 0, -11), "prompt": "[E]  Pull the plum rope", "speaker": "Plum rope", "line": "Ding. The bells beside it wake or settle."},
+		{"at": Vector3(16, 0, -17), "prompt": "[E]  Pull the straw rope", "speaker": "Straw rope", "line": "Dong, and two neighbours answer."},
+		{"at": Vector3(16, 0, -22), "prompt": "[E]  Pull the moss rope", "speaker": "Moss rope", "line": "A soft note. The string overhead shivers."},
+		{"at": Vector3(6, 0, -24), "prompt": "[E]  Pull the sky rope", "speaker": "Sky rope", "line": "A bright note goes off across the pond."},
+		{"at": Vector3(0, 0, -11), "prompt": "[E]  Pull the chalk rope", "speaker": "Chalk rope", "line": "A small cough of a note, but it counts."},
+	]},
+	"orchard": {"done": ORCHARD, "ordered": false, "kind": "hold", "title": "The orchard watch", "ask": "Discords are picking at the orchard. Stand watch there", "spots": [
+		{"at": Vector3(30, 0, -31), "prompt": "[E]  Stand watch in the orchard", "speaker": "The orchard", "line": "The boughs stop shaking. Someone has left a basket with two warm buns and no name.", "waves": [["imp", "imp"], ["bat", "imp", "bat"], ["wisp", "bat", "imp"]]},
+	]},
+	"reeds": {"done": REEDS, "ordered": true, "kind": "trail", "title": "Knots in the reeds", "ask": "Bracken's runners tie knots to show the dry way. Follow them", "spots": [
+		{"at": Vector3(-117, 0, -73), "prompt": "[E]  Look at the first knot", "speaker": "A reed knot", "line": "One loop: all well. It has been retied many times."},
+		{"at": Vector3(-107, 0, -88), "prompt": "[E]  Look at the next knot", "speaker": "A reed knot", "line": "Two loops: watch your step. You watch your step."},
+		{"at": Vector3(-93, 0, -88), "prompt": "[E]  Look at the next knot", "speaker": "A reed knot", "line": "A loop with a shell in it. A child's work, very tight, very proud."},
+		{"at": Vector3(-84, 0, -71), "prompt": "[E]  Look at the next knot", "speaker": "A reed knot", "line": "Undone and left trailing. You tie it again the way the others were."},
+		{"at": Vector3(-64, 0, -76), "prompt": "[E]  Look at the last knot", "speaker": "A long knot", "line": "Seven loops, one for each letter Bracken counted. Room has been left for an eighth."},
+	]},
+	"mere": {"done": MERE, "ordered": false, "kind": "weave", "title": "The marker lamps", "ask": "The marsh lamps are half asleep. Get all five lit", "clue": {"at": Vector3(-104, 0, -70), "prompt": "[E]  Read the chalked note", "speaker": "A chalked note", "line": "Each one you touch also turns some of the others. Get them all going at once; nothing can go wrong for good."}, "flips": [[0, 1], [0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4]], "solve": [0, 3], "spots": [
+		{"at": Vector3(-112, 0, -77), "prompt": "[E]  Touch the heron lamp", "speaker": "Heron lamp", "line": "It hisses, thinks about it, and changes."},
+		{"at": Vector3(-102, 0, -88), "prompt": "[E]  Touch the newt lamp", "speaker": "Newt lamp", "line": "A green flicker runs along the water."},
+		{"at": Vector3(-94, 0, -80), "prompt": "[E]  Touch the pike lamp", "speaker": "Pike lamp", "line": "The glass clicks as it turns."},
+		{"at": Vector3(-92, 0, -66), "prompt": "[E]  Touch the snail lamp", "speaker": "Snail lamp", "line": "It takes its time about changing."},
+		{"at": Vector3(-110, 0, -59), "prompt": "[E]  Touch the dragonfly lamp", "speaker": "Dragonfly lamp", "line": "A blue spark, then steady."},
+	]},
+	"feathers": {"done": FEATHERS, "ordered": true, "kind": "trail", "title": "A trail of feathers", "ask": "Loose feathers run across the grove. See where they lead", "spots": [
+		{"at": Vector3(43, 0, -168), "prompt": "[E]  Pick up the feather", "speaker": "A barred feather", "line": "Soft and new. Somebody is moulting, or worried."},
+		{"at": Vector3(65, 0, -180), "prompt": "[E]  Follow the feathers", "speaker": "A second feather", "line": "Caught on a rope, pointing the way the wind did not go."},
+		{"at": Vector3(83, 0, -168), "prompt": "[E]  Follow the feathers", "speaker": "An ink-tipped feather", "line": "Its end is blue with ink. Someone has been writing with their own."},
+		{"at": Vector3(58, 0, -169), "prompt": "[E]  Follow the feathers", "speaker": "A folded note", "line": "A practice line, crossed out nine times: \"Dear friends below, we did not mean to\""},
+		{"at": Vector3(15, 0, -168), "prompt": "[E]  Follow the feathers", "speaker": "A quiet corner", "line": "A cushion, a cold cup, a stack of blank paper. You leave the cup washed."},
+	]},
+	"skylamps": {"done": SKYLAMPS, "ordered": false, "kind": "weave", "title": "The landing lanterns", "ask": "Night post cannot land. Light all five landing lanterns", "clue": {"at": Vector3(20, 0, -172), "prompt": "[E]  Read the chalked note", "speaker": "A chalked note", "line": "Each one you touch also turns some of the others. Get them all going at once; nothing can go wrong for good."}, "flips": [[0, 2], [1, 3], [2, 3, 4], [0, 3], [4, 1, 0]], "solve": [0, 3, 4], "spots": [
+		{"at": Vector3(10, 0, -180), "prompt": "[E]  Turn the first lantern", "speaker": "First lantern", "line": "The shutter swings, and somewhere else another one does too."},
+		{"at": Vector3(28, 0, -184), "prompt": "[E]  Turn the second lantern", "speaker": "Second lantern", "line": "Click. A rope pulls tight overhead."},
+		{"at": Vector3(44, 0, -177), "prompt": "[E]  Turn the third lantern", "speaker": "Third lantern", "line": "Warm light, or none. Either way it moved something."},
+		{"at": Vector3(52, 0, -172), "prompt": "[E]  Turn the fourth lantern", "speaker": "Fourth lantern", "line": "An owl hoots once, approving or not."},
+		{"at": Vector3(37, 0, -159), "prompt": "[E]  Turn the fifth lantern", "speaker": "Fifth lantern", "line": "The pulley squeaks all the way up."},
+	]},
+	"tubes": {"done": TUBES, "ordered": false, "kind": "weave", "title": "The post tubes", "ask": "The pneumatic post is jammed. Get air through all five tubes", "clue": {"at": Vector3(440, 0, 4), "prompt": "[E]  Read the chalked note", "speaker": "A chalked note", "line": "Each one you touch also turns some of the others. Get them all going at once; nothing can go wrong for good."}, "flips": [[0, 1, 3], [1, 2], [2, 0], [3, 2, 4], [4, 0]], "solve": [0, 2, 4], "spots": [
+		{"at": Vector3(432, 0, 8), "prompt": "[E]  Turn the first valve", "speaker": "First valve", "line": "Fwump. A parcel moves somewhere overhead."},
+		{"at": Vector3(456, 0, 6), "prompt": "[E]  Turn the second valve", "speaker": "Second valve", "line": "A long sigh of air."},
+		{"at": Vector3(456, 0, 36), "prompt": "[E]  Turn the third valve", "speaker": "Third valve", "line": "Something rattles, then thinks better of it."},
+		{"at": Vector3(408, 0, 50), "prompt": "[E]  Turn the fourth valve", "speaker": "Fourth valve", "line": "A rat looks out of the pipe end and goes back in."},
+		{"at": Vector3(392, 0, 3), "prompt": "[E]  Turn the fifth valve", "speaker": "Fifth valve", "line": "The whole line hums."},
+	]},
+	"marks": {"done": MARKS, "ordered": true, "kind": "trail", "title": "Small chalk marks", "ask": "Rook chalks low on walls. Follow the marks to where Rook waits", "spots": [
+		{"at": Vector3(462, 0, -20), "prompt": "[E]  Find the first mark", "speaker": "A chalk mark", "line": "An arrow at ankle height, and a drawing of a biscuit."},
+		{"at": Vector3(420, 0, -51), "prompt": "[E]  Find the next mark", "speaker": "A chalk mark", "line": "NOT THIS WAY, and under it, later: ALL RIGHT, THIS WAY."},
+		{"at": Vector3(371, 0, -39), "prompt": "[E]  Find the next mark", "speaker": "A chalk mark", "line": "A tiny map of the street, with every loose stone on it."},
+		{"at": Vector3(365, 0, 40), "prompt": "[E]  Find the next mark", "speaker": "A chalk mark", "line": "Two stick figures, one tall with a bell, one small with a spade."},
+		{"at": Vector3(404, 0, 52), "prompt": "[E]  Find the last mark", "speaker": "A last mark", "line": "\"If you got this far you will do,\" it says. It is signed with a whiskered R."},
+	]},
+	"grates": {"done": GRATES, "ordered": false, "kind": "weave", "title": "The warm-air grates", "ask": "The air under the roots has gone stale. Open all five grates", "clue": {"at": Vector3(749, 0, 297), "region": "underroot_refuge", "prompt": "[E]  Read the chalked note", "speaker": "A chalked note", "line": "Each one you touch also turns some of the others. Get them all going at once; nothing can go wrong for good."}, "flips": [[0, 2], [1, 3], [2, 3, 4], [0, 3], [4, 1, 0]], "solve": [0, 3, 4], "spots": [
+		{"at": Vector3(736, 0, 304), "region": "underroot_refuge", "prompt": "[E]  Turn the moss grate", "speaker": "Moss grate", "line": "It grinds round. A draught starts up, or stops."},
+		{"at": Vector3(654, 0, 302), "region": "underroot_landing", "prompt": "[E]  Turn the clay grate", "speaker": "Clay grate", "line": "Warm air smelling of bread."},
+		{"at": Vector3(748, 0, 398), "region": "underroot_lumenwater", "prompt": "[E]  Turn the slate grate", "speaker": "Slate grate", "line": "Mist curls off the water."},
+		{"at": Vector3(848, 0, 300), "region": "underroot_hushbell", "prompt": "[E]  Turn the iron grate", "speaker": "Iron grate", "line": "It booms once, very politely."},
+		{"at": Vector3(946, 0, 300), "region": "underroot_accord", "prompt": "[E]  Turn the root grate", "speaker": "Root grate", "line": "The leaves on the shelf stir."},
+	]},
+	"horns": {"done": HORNS, "ordered": false, "kind": "weave", "title": "The watch horns", "ask": "The five watch horns must sound together before the crossing", "clue": {"at": Vector3(1300, 0, 390), "prompt": "[E]  Read the chalked note", "speaker": "A chalked note", "line": "Each one you touch also turns some of the others. Get them all going at once; nothing can go wrong for good."}, "flips": [[0, 1, 3], [1, 2], [2, 0], [3, 2, 4], [4, 0]], "solve": [0, 2, 4], "spots": [
+		{"at": Vector3(1270, 0, 398), "prompt": "[E]  Turn the reed horn", "speaker": "Reed horn", "line": "A low note rolls over the grass."},
+		{"at": Vector3(1290, 0, 426), "prompt": "[E]  Turn the shell horn", "speaker": "Shell horn", "line": "It answers from the far side."},
+		{"at": Vector3(1326, 0, 404), "prompt": "[E]  Turn the tin horn", "speaker": "Tin horn", "line": "Sharp and cheerful."},
+		{"at": Vector3(1338, 0, 378), "prompt": "[E]  Turn the wood horn", "speaker": "Wood horn", "line": "Deep, like a sleepy cow."},
+		{"at": Vector3(1302, 0, 374), "prompt": "[E]  Turn the clay horn", "speaker": "Clay horn", "line": "A small round hoot."},
+	]},
 	"record": {"done": RECORD, "ordered": false, "title": "Two copies of one night", "ask": "Luma's ledger has one night written two ways. Ask the baker, the sweeper and the night clerk", "decide": "Choose how the night is filed: both accounts, or an honest blank", "spots": [
 		{"at": Vector3(452, 0, 22), "prompt": "[E]  Ask the baker about that night", "speaker": "A baker", "line": "\"I was proving dough. I never heard the gate bell, so I'd say it stayed open.\" The baker thinks. \"I also had flour in my ears. Put that in, if you're putting things in.\""},
 		{"at": Vector3(424, 0, 44), "prompt": "[E]  Ask the sweeper about that night", "speaker": "A gate sweeper", "line": "\"Shut. I swept right up to it and bumped my broom.\" A pause. \"Unless that was the night before. They stack up, nights. Nobody tells you which one you're in.\""},
@@ -165,6 +252,8 @@ static func next_line(flags: Dictionary, id: String) -> String:
 	var at := "(%d of %d)" % [count(flags, id), ACTIVITIES[id].spots.size()]
 	if kind(id) == "hold":
 		return str(ACTIVITIES[id].ask) + "."
+	if kind(id) == "weave":
+		return "%s (%d of %d)." % [ACTIVITIES[id].ask, count(flags, id), ACTIVITIES[id].spots.size()]
 	if ACTIVITIES[id].has("ask"):
 		return ACTIVITIES[id].decide + "." if deciding(flags, id) else "%s %s." % [ACTIVITIES[id].ask, at]
 	match id:
@@ -185,7 +274,7 @@ static func next_line(flags: Dictionary, id: String) -> String:
 static func target(flags: Dictionary, id: String) -> Vector3:
 	return next_spot(flags, id).at
 
-## "trail", "puzzle", "hold", or "" for the talk-and-read activities.
+## "trail", "puzzle", "weave", "hold", or "" for the talk-and-read activities.
 static func kind(id: String) -> String:
 	return str(ACTIVITIES[id].get("kind", ""))
 
@@ -240,9 +329,16 @@ static func _send_wave(game: Node, id: String) -> bool:
 static func current(game: Node) -> String:
 	var flags: Dictionary = game.flags
 	var chain: GDScript = load("res://scripts/story_chain.gd")
+	if flags.get("done", false) and not flags.get("chorus", false):
+		for one in CHAPTER_ONE:
+			if not done(flags, one):
+				return one
+	var willow: String = chain.willow_step(flags)
+	if load("res://scripts/m24_finale.gd").complete(flags) and not chain.past_cloudgrove(flags) and ACTIVITIES.has(willow):
+		return willow
 	if game.vault_ready():
 		var stage: int = game.vault_stage()
-		var owed: Array = [["lamps"], ["valves", "names"], ["hushers", "voices"], ["hushers", "voices"]][stage] if stage >= 0 and stage < 4 else []
+		var owed: Array = [["lamps"], ["valves", "names"], ["hushers", "grates", "voices"], ["hushers", "grates", "voices"]][stage] if stage >= 0 and stage < 4 else []
 		for step_id in owed:
 			if not done(flags, step_id):
 				return step_id
@@ -283,6 +379,8 @@ static func open_spots(flags: Dictionary, id: String) -> Array:
 	if deciding(flags, id):
 		return ACTIVITIES[id].choices
 	var open := [ACTIVITIES[id].clue] if ACTIVITIES[id].has("clue") else []
+	if kind(id) == "weave":
+		return open + ACTIVITIES[id].spots
 	for i in ACTIVITIES[id].spots.size():
 		if not key(id, i) in _chests(flags):
 			open.append(ACTIVITIES[id].spots[i])
@@ -312,6 +410,8 @@ static func interact(game: Node) -> bool:
 		return true
 	if kind(id) == "hold" and (_hold == id and foes_left() > 0 or _send_wave(game, id)):
 		return true
+	if kind(id) == "weave":
+		return _turn(game, id, row)
 	if kind(id) == "puzzle" and activity.spots.find(row) != activity.order[count(game.flags, id)]:
 		var lost: Array = []
 		for i in activity.spots.size():
@@ -346,8 +446,36 @@ static func interact(game: Node) -> bool:
 	game.hud.show_dialog(row.speaker, line)
 	return true
 
+## Lamps, ropes and valves that turn their neighbours. Nothing is ever lost:
+## every press can be pressed again.
+static func _turn(game: Node, id: String, row: Dictionary) -> bool:
+	var activity: Dictionary = ACTIVITIES[id]
+	var chests: Array = game.flags.chests
+	var before := chests.duplicate()
+	for i in activity.flips[activity.spots.find(row)]:
+		if key(id, i) in chests:
+			chests.erase(key(id, i))
+		else:
+			chests.append(key(id, i))
+	var lit := count(game.flags, id)
+	if lit == activity.spots.size():
+		chests.append(activity.done)
+	if not game.save_game():
+		chests.assign(before)
+		game._deny("That could not be saved. Please try again.")
+		return true
+	game.sfx.play("quest")
+	if done(game.flags, id):
+		game.hud.show_dialog(str(row.speaker), "%s All %d together. That is it." % [row.line, lit])
+	else:
+		game.hud.toast("%s %d of %d going." % [row.line, lit, activity.spots.size()])
+	refresh(game)
+	return true
+
 static func next_spot(flags: Dictionary, id: String) -> Dictionary:
 	var open := open_spots(flags, id)
+	if kind(id) == "weave":
+		return ACTIVITIES[id].clue
 	return ACTIVITIES[id].spots[0] if open.is_empty() else open[0]
 
 ## A later spot remembers what the player filed earlier. Cosmetic only.
@@ -369,7 +497,7 @@ static func vault_wait(game: Node) -> String:
 	if game.vault_site() == "":
 		return ""
 	var id := current(game)
-	if id in ["lamps", "valves", "names", "hushers", "voices"]:
+	if id in ["lamps", "valves", "names", "hushers", "grates", "voices"]:
 		return "Not yet. " + next_line(game.flags, id)
 	return ""
 
@@ -379,6 +507,9 @@ static func refresh(game: Node) -> void:
 		return
 	var id := current(game) if is_instance_valid(game.player) else ""
 	var signature := "" if id == "" else "%s%d%s" % [id, count(game.flags, id), "?" if deciding(game.flags, id) else ""]
+	if kind(id) == "weave" if id != "" else false:
+		for i in ACTIVITIES[id].spots.size():
+			signature += "1" if key(id, i) in _chests(game.flags) else "0"
 	var old: Node = game.world.get_node_or_null("Legwork")
 	if old != null:
 		if old.get_meta("signature") == signature:
@@ -392,4 +523,8 @@ static func refresh(game: Node) -> void:
 	if id == "":
 		return
 	for row in open_spots(game.flags, id):
-		preload("res://scripts/side_tales.gd")._marker(root, row.at, Color("9fd8ff") if ACTIVITIES[id].has("clue") and row == ACTIVITIES[id].clue else Color("f4b860"), 1.1, "")
+		var note: bool = ACTIVITIES[id].has("clue") and row == ACTIVITIES[id].clue
+		var lit := true
+		if kind(id) == "weave" and not note:
+			lit = key(id, ACTIVITIES[id].spots.find(row)) in _chests(game.flags)
+		Markers.build(root, row.at, "note" if note else kind(id), lit)

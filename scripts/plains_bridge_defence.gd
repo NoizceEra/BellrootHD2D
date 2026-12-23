@@ -26,8 +26,8 @@ const WAVES := [["shrill", "shrill"], ["snarl", "shrill", "knell"]]
 ## West along the deck, outside their notice of the bridgehead.
 const WAVE_SPOTS := [Vector3(-10, 0, 5), Vector3(-9, 0, 10), Vector3(-13, 0, 9)]
 const WAKE := Vector3(1326, 0, 398)
-const LEVELS_UNDER := 4
-const LEVEL_MAX := 20
+const LEVELS_UNDER := 2
+const LEVEL_MAX := 60
 ## PROPOSED line.
 const BEFORE_REPORT := "The automaton's lamp holds at amber. \"Western and eastern reports are in. One crossing is not. The long bridge's far beacon is dark, back at the Outer Watch. Please see it lit, then report.\""
 ## Great Plains CENTER (1300,0,400), east edge, local (38,0,-16):

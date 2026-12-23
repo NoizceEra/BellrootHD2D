@@ -640,6 +640,9 @@ func chapter_one() -> bool:
 			return false
 	if g.flags.bells_restored.size() < 3:
 		return block("guardian bells %s" % [g.flags.bells_restored])
+	for id in Legwork.CHAPTER_ONE:
+		if not await legwork(id):
+			return false
 	if not await wren("chorus"):
 		return false
 	return await checkpoint("Chorus")
@@ -735,6 +738,10 @@ func willowmere() -> bool:
 		note("step %s; journal: %s" % [step, g.quest_info()[1]])
 		if step != "pebble" and not await enter_willowmere():
 			return false
+		if Legwork.ACTIVITIES.has(step):
+			if not await leave_fen() or not await legwork(step):
+				return false
+			continue
 		var ok := true
 		# The dusk choir sits in the Fen annex, reached only by the Fen skiff.
 		if step == "choir":
@@ -934,9 +941,11 @@ func cloudgrove() -> bool:
 		return false
 	if not await use_at(Skyway.OWL_AT, "old owl", 1.3, 2):
 		return false
-	if not await legwork("roost"):
+	if not await legwork("feathers") or not await legwork("roost"):
 		return false
 	if not await use_at(Seal.SEAL_AT, "seal desk", 1.3, 1):
+		return false
+	if not await legwork("skylamps"):
 		return false
 	if not await use_at(Seal.WAYFINDER_AT, "Quillan", 1.3, 2):
 		return false
@@ -1121,6 +1130,8 @@ func underroot() -> bool:
 			return false
 		if step == "relay" and not (await legwork("valves") and await legwork("names") and await go_region(Act.REGION)):
 			return false
+		if step == "custodian" and not await legwork("grates"):
+			return false
 		if step == "custodian" and not await legwork("voices"):
 			return false
 		if step == "custodian" and not await go_region(Act.REGION):
@@ -1174,6 +1185,24 @@ func field_hold(id: String) -> bool:
 func legwork(id: String) -> bool:
 	if Legwork.kind(id) == "hold":
 		return await field_hold(id)
+	if Legwork.kind(id) == "weave":
+		var note_row: Dictionary = Legwork.ACTIVITIES[id].clue
+		if note_row.has("region") and not await go_region(note_row.region):
+			return false
+		if not await talk_at(note_row.at, id + " note", 1.6):
+			return false
+		await settle()
+		for i in Legwork.ACTIVITIES[id].solve:
+			var turn: Dictionary = Legwork.ACTIVITIES[id].spots[i]
+			if turn.has("region") and not await go_region(turn.region):
+				return false
+			if not await talk_at(turn.at, id + " " + str(turn.speaker), 1.6):
+				return false
+			await settle()
+		if not Legwork.done(g.flags, id):
+			return block("%s weave did not finish (journal %s)" % [id, g.quest_info()[1]])
+		note("legwork done: " + id)
+		return true
 	if Legwork.kind(id) == "puzzle":
 		var clue: Dictionary = Legwork.ACTIVITIES[id].clue
 		if clue.has("region") and not await go_region(clue.region):
@@ -1217,7 +1246,7 @@ func legwork(id: String) -> bool:
 	return true
 
 func hold_bridge() -> bool:
-	for id in ["posts", "relay", "tracks", "beacons", "picket"]:
+	for id in ["posts", "relay", "tracks", "beacons", "picket", "horns"]:
 		if id == "tracks" and not await talk_at(W.ARRIVAL, "back to the plains", 1.6):
 			return false
 		if id == "tracks":

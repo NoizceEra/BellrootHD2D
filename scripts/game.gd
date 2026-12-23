@@ -2665,6 +2665,9 @@ func quest_info() -> Array:
 				if not id in f.bells_restored:
 					return ["The Other Bells", "Restore bells  %d/%d\nNext: %s" % [f.bells_restored.size(), Data.GUARDIANS.size(), zone_at(Data.GUARDIANS[id].at)], Data.GUARDIANS[id].at]
 		if not f.chorus:
+			var legwork=preload("res://scripts/chapter_legwork.gd")
+			var owed:String=legwork.current(self)
+			if owed in legwork.CHAPTER_ONE:return ["The Chorus",legwork.next_line(f,owed),legwork.target(f,owed)]
 			return ["The Chorus", "Return to Elder Wren", villager.position]
 		if M24.unlocked(f):
 			match M24.stage(f):
@@ -3232,6 +3235,8 @@ func _talk_wren() -> void:
 		if not _commit_wren_step("done",600):return
 		sfx.play("quest")
 		text = "Hear that? The wheel. You gave Chimecross its rain back. (+600 XP) Past the wall, somebody is listening for news of it."
+	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus and preload("res://scripts/chapter_legwork.gd").current(self) in preload("res://scripts/chapter_legwork.gd").CHAPTER_ONE:
+		text = "Four bells, and I want to hear them properly. Before that, look after the little things. " + preload("res://scripts/chapter_legwork.gd").next_line(flags, preload("res://scripts/chapter_legwork.gd").current(self))
 	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus:
 		if not _commit_wren_step("chorus",1500):return
 		sfx.play("quest")
