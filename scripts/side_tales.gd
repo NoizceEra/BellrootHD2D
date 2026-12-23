@@ -25,9 +25,9 @@ const QUESTS := [
 		"reward": {"millfelt_wrap": 2, "budbell_tea": 2}, "change": "Cushioned ferry bench",
 		"built": [[Vector3(-1.9, 0.32, 0), Vector3(1.5, 0.14, 0.55), "7a5a38", false], [Vector3(-2.5, 0.14, 0), Vector3(0.14, 0.28, 0.5), "5a4028", false], [Vector3(-1.2999999999999998, 0.14, 0), Vector3(0.14, 0.28, 0.5), "5a4028", false], [Vector3(-1.9, 0.45, 0), Vector3(1.3, 0.12, 0.45), "b8694a", false], [Vector3(-3.7, 0.32, 0.3), Vector3(1.5, 0.14, 0.55), "7a5a38", false], [Vector3(-4.3, 0.14, 0.3), Vector3(0.14, 0.28, 0.5), "5a4028", false], [Vector3(-3.1, 0.14, 0.3), Vector3(0.14, 0.28, 0.5), "5a4028", false], [Vector3(-3.7, 0.45, 0.3), Vector3(1.3, 0.12, 0.45), "5a8a7a", false]],
 		"steps": [
-			[Vector3(-122, 0, -75), "An aunt with a bad knee", "Pebble's aunt", "\"Every skiff bench in this town is wet. I have sat on wet since before you were spawn.\" She hands you a soggy cushion as evidence."],
+			[Vector3(-120, 0, -75.5), "An aunt with a bad knee", "Pebble's aunt", "\"Every skiff bench in this town is wet. I have sat on wet since before you were spawn.\" She hands you a soggy cushion as evidence."],
 			[Vector3(-76, 0, -76), "Dry reed stuffing", "Orra's drying rack", "A rack of last season's reed fluff, labelled FOR ANYONE WHO ASKS NICELY. You ask the rack nicely, to be safe."],
-			[Vector3(-122, 0, -75), "Deliver the cushion", "Pebble's aunt", "She sits, waits, and sits a little longer. \"Dry,\" she announces, to the whole quay. By evening someone has sewn three more."],
+			[Vector3(-120, 0, -75.5), "Deliver the cushion", "Pebble's aunt", "She sits, waits, and sits a little longer. \"Dry,\" she announces, to the whole quay. By evening someone has sewn three more."],
 		]},
 	{"id": "ribbon_name", "figures": {"Owl postmistress": "owl_archivist", "Lamplighter owl": "owl_wayfinder_rain"}, "title": "The Ribbon Without a Name", "region": "Cloudgrove",
 		"needs": ["cloudgrove_ring_of_ears_seal"], "after": "",
@@ -280,11 +280,18 @@ static func _marker(root: Node3D, at: Vector3, color: Color, height: float, text
 	glow.emission_energy_multiplier = 0.6
 	var lamp := MeshInstance3D.new()
 	if diamond:
-		var gem := BoxMesh.new()
-		gem.size = Vector3(0.34, 0.34, 0.34)
+		var gem := SphereMesh.new()
+		gem.radius = 0.22
+		gem.height = 0.6
+		gem.radial_segments = 4
+		gem.rings = 1
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		# Drawn over foliage and stalls, so a crowded spot cannot hide it.
+		glow.no_depth_test = true
+		glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glow.render_priority = 2
 		gem.material = glow
 		lamp.mesh = gem
-		lamp.rotation = Vector3(PI / 4.0, 0, atan(1.0 / sqrt(2.0)))
 		lamp.position = at + Vector3(0, height + 0.34, 0)
 	else:
 		var ball := SphereMesh.new()
