@@ -143,7 +143,7 @@ def main():
         required = (
             "const worldEndpoint = ''; // isolated preview: no shared-world transport",
             "const SB_URL = ''; // production authentication unavailable in isolated preview",
-            "const args = []; // standard local game, no QA progression flags or world endpoint",
+            "const args = ['--world-url=off']; // the game's web default is the live server",
             "if (soloQA) return Promise.resolve('');",
             "if (soloQA) return {ok:false,status:0,body:null};",
         )
