@@ -1,0 +1,122 @@
+"""Split the exported Web PCK into a boot pack and a "far lands" pack.
+
+index.pck keeps everything the title and Chimecross use. Assets that belong
+only to later regions move to packs/later-<sha256>.pck, which the game fetches
+in the background (scripts/later_pack.gd). Files are copied byte for byte.
+
+  python tools/split_web_pack.py build/web [--keep-original]
+"""
+import hashlib
+import json
+import re
+import struct
+import sys
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parents[1]
+HEADER = 112          # magic, version, flags, file_base, dir_offset, reserved
+REL_FILEBASE = 2
+ALIGN = 32
+
+# Source paths that may arrive after boot. Anything a script preload()s stays in
+# the boot pack regardless. The build checks that the boot pack starts cleanly.
+LATER = re.compile(r"^art/(?:"
+    r"arrivals/(?!chimecross)|underroot/|capital_pixel/(?!roam_)|capital_environment/|cloudgrove_|royal_|"
+    r"willowmere_(?:deep|dew|marsh|quay|row|sedge|swamp|props)/|outer_environment/|sky_isles/|"
+    r"celestial_kingdom/|grandmaster/|heartroot_canopy/|eternal_scholars/|crownlands/|"
+    r"layers/[^/]*(?:sky|order_)|"
+    r"ambience/(?:cloudgrove|lebellia|underroot|willowmere|root_|plains|crownlands)|"
+    r"models/(?:cloudgrove|lebellia|underroot|willowmere_interiors|great_plains|plains_|royal|capital|"
+    r"eastern_|northwatch|lumenwater|open_sky|rootside|hollow_hand))")
+
+
+def read_pack(data):
+    if data[:4] != b"GDPC":
+        raise ValueError("Not a Godot pack")
+    version, _, _, _, flags = struct.unpack_from("<5I", data, 4)
+    base, directory = struct.unpack_from("<QQ", data, 24)
+    if version < 3 or flags != REL_FILEBASE:
+        raise ValueError(f"Unsupported pack (version {version}, flags {flags})")
+    count = struct.unpack_from("<I", data, directory)[0]
+    at = directory + 4
+    entries = []
+    for _ in range(count):
+        length = struct.unpack_from("<I", data, at)[0]
+        name = data[at + 4:at + 4 + length]
+        at += 4 + length
+        offset, size = struct.unpack_from("<QQ", data, at)
+        tail = data[at + 16:at + 36]          # md5 + file flags
+        at += 36
+        entries.append((name, base + offset, size, tail))
+    return entries
+
+
+def write_pack(path, header, data, entries):
+    out = bytearray(header[:HEADER])
+    index = bytearray(struct.pack("<I", len(entries)))
+    for name, offset, size, tail in entries:
+        out += bytes(-len(out) % ALIGN)
+        index += struct.pack("<I", len(name)) + name
+        index += struct.pack("<QQ", len(out) - HEADER, size) + tail
+        out += data[offset:offset + size]
+    out += bytes(-len(out) % ALIGN)
+    struct.pack_into("<QQ", out, 24, HEADER, len(out))
+    out += index
+    path.write_bytes(out)
+
+
+def sources(data, entries):
+    """Map each packed path to the project file it came from."""
+    plain = lambda n: n.rstrip(b"\0").decode().removeprefix("res://")
+    owner = {}
+    for name, offset, size, _ in entries:
+        path = plain(name)
+        if path.endswith((".import", ".remap")):
+            text = data[offset:offset + size].decode("utf-8", "ignore")
+            for target in re.findall(r'res://(\.godot/(?:imported|exported)/[^"\]\s]+)', text):
+                owner[target] = path.rsplit(".", 1)[0]
+    result = []
+    for entry in entries:
+        path = plain(entry[0])
+        source = owner.get(path) or re.sub(r"\.(import|remap)$", "", path)
+        result.append(source)
+    return result
+
+
+def preloaded():
+    found = set()
+    for script in (PROJECT / "scripts").rglob("*.gd"):
+        found.update(re.findall(r'preload\(\s*"res://([^"]+)"', script.read_text(encoding="utf-8")))
+    return found
+
+
+def split(output, keep_original=False):
+    pack = output / "index.pck"
+    data = pack.read_bytes()
+    entries = read_pack(data)
+    keep = preloaded()
+    core, later = [], []
+    for entry, source in zip(entries, sources(data, entries)):
+        (later if LATER.search(source) and source not in keep else core).append(entry)
+    if not later:
+        raise RuntimeError("Nothing matched the later-pack rules")
+    packs = output / "packs"
+    packs.mkdir(exist_ok=True)
+    for old in packs.glob("later-*.pck"):
+        old.unlink()
+    temp = packs / "later.tmp"
+    write_pack(temp, data, data, later)
+    digest = hashlib.sha256(temp.read_bytes()).hexdigest()
+    target = packs / f"later-{digest}.pck"
+    temp.replace(target)
+    if keep_original:
+        (output / "index.full.pck").write_bytes(data)
+    write_pack(pack, data, data, core)
+    record = {"file": target.name, "bytes": target.stat().st_size, "sha256": digest}
+    print(f"Split pack: boot {pack.stat().st_size} bytes, later {record['bytes']} bytes "
+          f"({len(later)} of {len(entries)} files)")
+    return record
+
+
+if __name__ == "__main__":
+    split(Path(sys.argv[1]), "--keep-original" in sys.argv[2:])

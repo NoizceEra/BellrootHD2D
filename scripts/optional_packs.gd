@@ -52,6 +52,7 @@ func request_pack(id:String)->void:
 	req.timeout=20.0
 	req.body_size_limit=int(r.bytes)
 	req.max_redirects=0
+	req.accept_gzip=not OS.has_feature("web")  # the browser has already decompressed; doing it twice fails
 	add_child(req)
 	requests[id]=req
 	req.request_completed.connect(_complete.bind(id,path),CONNECT_ONE_SHOT)
