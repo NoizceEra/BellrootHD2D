@@ -42,7 +42,7 @@ const CLASSES=new Set(Object.keys(content.callings));
 const AOI_RADIUS=28, AOI_EXIT=34;
 function validCoord(v){return typeof v==="number"&&Number.isFinite(v)&&Math.abs(v)<=MAX_COORD}
 function normalizeName(value){if(typeof value!=="string")return null;const name=value.trim();if(/^(admin|administrator|mod|moderator|staff|system|bellroot|grove)$/i.test(name))return null;return /^[a-zA-Z0-9 _-]{2,20}$/.test(name)?name:null}
-function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null,instanceCap=INSTANCE_CAP,maxTotal=MAX_TOTAL,marketplaceEnabled=false,lebelliaEnabled=false,marketMaintenanceEnabled=false,underrootCandidate=null}){
+function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null,instanceCap=INSTANCE_CAP,maxTotal=MAX_TOTAL,marketplaceEnabled=false,lebelliaEnabled=false,marketMaintenanceEnabled=false,underrootCandidate=null,requireAccount=false}){
  if(underrootCandidate!==null&&typeof underrootCandidate.handle!=="function")throw Error("invalid private Underroot candidate");
  const everyone=new Map(); // ws -> peer, every open connection (joined or not)
  const lfgBoard=new Map(); // lfg_v1: one server-wide in-memory board (never persisted)
@@ -360,6 +360,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     let reserved=null;
     try {
     let authenticatedId=null;
+    // Opt-in (online test): no anonymous guests or guest resumes, account token only.
+    if(requireAccount&&msg.oidc_token===undefined){emit(ws,{type:"error",code:"account_required"});return;}
     if(msg.oidc_token!==undefined){
      if(msg.session || !oidcVerifier || typeof msg.oidc_token!=="string"){
       emit(ws,{type:"error",code:"unauthorized"});return;
