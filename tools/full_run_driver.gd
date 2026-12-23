@@ -9,7 +9,7 @@ extends SceneTree
 ##   BELLROOT_QA_SAVE_ROOT=<empty dir> godot --headless --fixed-fps 60 \
 ##     --script tools/full_run_driver.gd -- --qa-underroot-charter \
 ##     --qa-underroot-routes --qa-great-plains --qa-underroot-persistence --qa-underroot-deep-combat [--class=bow] [--share] \
-##     [--assist] [--until=N] [--free]
+##     [--assist] [--until=N] [--free] [--resume=N]
 ## --assist: after repeated knockouts on one foe, finish it with direct
 ## damage and report it. Without it the run stops there.
 
@@ -37,6 +37,7 @@ const Skyway := preload("res://scripts/cloudgrove_skyway.gd")
 const Seal := preload("res://scripts/cloudgrove_seal_wayfinder.gd")
 const Cloud := preload("res://scripts/cloudgrove.gd")
 const Zones := preload("res://scripts/zones.gd")
+const Interiors := preload("res://scripts/interiors.gd")
 const Petition := preload("res://scripts/lebellia_petition.gd")
 const Hearing := preload("res://scripts/lebellia_hearing.gd")
 const Ledger := preload("res://scripts/lebellia_ledger.gd")
@@ -66,6 +67,7 @@ var solid := {}
 var goal_note := ""
 var sky_choice := "tie"
 var words_read := 0
+var resume := 0 # continue this driver's own save from stage N
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -718,7 +720,7 @@ func to_chimecross() -> bool:
 			return false
 		await tick(60)
 	elif Cloud.holds(p):
-		if not await talk_at(Items.NPCS.gale.at, "Pilot Gale", 1.6):
+		if not await talk_npc("gale"):
 			return false
 		await open_travel()
 		if not press("Down to Chimecross  -  free"):
@@ -740,7 +742,7 @@ func ride_up() -> bool:
 		return true
 	if not await to_chimecross():
 		return false
-	if not await talk_at(g.town.npc_position("hopper"), "Skipper Lotte", 1.6):
+	if not await talk_npc("hopper"):
 		return false
 	var coins: int = g.flags.coins
 	await open_travel()
@@ -753,15 +755,52 @@ func ride_up() -> bool:
 	note("in Cloudgrove, %d Chimes before the fare" % coins)
 	return true
 
+## Walk up to a townsperson (through their door if they are indoors) and talk,
+## making sure it is them who answers and not a passer-by.
+func talk_npc(npc: String) -> bool:
+	for attempt in 8:
+		var at: Vector3 = g.town.npc_position(npc)
+		var room := Interiors.at(at)
+		if Interiors.at(g.player.global_position) != room:
+			if not await leave_room():
+				return false
+			if room != "":
+				if not await use_at(Interiors.LIST[room].door, "door of " + room, 1.2):
+					return false
+				await tick(30)
+				if Interiors.at(g.player.global_position) != room:
+					return block("cannot enter %s (prompt %s)" % [room, g.nearby_prompt()])
+			at = g.town.npc_position(npc)
+		if not await must_walk(at, npc, 1.0):
+			return false
+		await settle()
+		if g.town.nearby() == npc:
+			g.interact()
+			await tick(5)
+			return true
+		await tick(60)
+	return block("someone else always answers instead of %s (prompt %s)" % [npc, g.nearby_prompt()])
+
+func leave_room() -> bool:
+	var room := Interiors.at(g.player.global_position)
+	if room == "":
+		return true
+	if not await use_at(Interiors.entry_spot(room), "exit of " + room, 1.2):
+		return false
+	await tick(30)
+	if Interiors.at(g.player.global_position) != "":
+		return block("cannot leave %s (prompt %s)" % [room, g.nearby_prompt()])
+	return true
+
 func npc_quest(npc: String, q: String, verb: String) -> bool:
 	for attempt in 6:
-		if not await talk_at(g.town.npc_position(npc), npc, 1.6):
+		if not await talk_npc(npc):
 			return false
 		if press(verb):
 			await tick(5)
 			await settle()
 			note(verb + " " + q)
-			return true
+			return await leave_room()
 		note("no '%s' button at %s; saw %s" % [verb, npc, buttons()])
 		await settle()
 	return block("cannot '%s' %s at %s" % [verb, q, npc])
@@ -819,13 +858,15 @@ func cloudgrove() -> bool:
 	if not await ride_up() or not await npc_quest("aurel", "cg_anchor", "Complete quest"):
 		return false
 	if g.flags.sky == "":
-		if not await talk_at(g.town.npc_position("aurel"), "Regent Aurel", 1.6):
+		if not await talk_npc("aurel"):
 			return false
 		var label := "Re-tie the branch" if sky_choice == "tie" else "Stay free"
 		if not press(label):
 			return block("no '%s' button; saw %s" % [label, buttons()])
 		await tick(5)
 		await settle()
+		if not await leave_room():
+			return false
 	if g.flags.sky != sky_choice:
 		return block("choice did not commit: '%s'" % g.flags.sky)
 	note("Cloudgrove choice: " + g.flags.sky)
@@ -847,7 +888,7 @@ func cloudgrove() -> bool:
 func enter_lebellia() -> bool:
 	if L.holds(g.player.global_position):
 		return true
-	if not await talk_at(L.GATE, "Lebellia wayfarer gate", 1.6):
+	if not await talk_at(L.GATE, "Lebellia wayfarer gate", 1.0):
 		return false
 	for i in 1200:
 		await tick()
@@ -1070,6 +1111,8 @@ func _run() -> void:
 			klass = a.get_slice("=", 1)
 		if a.begins_with("--until="):
 			until = int(a.get_slice("=", 1))
+		if a.begins_with("--resume="):
+			resume = int(a.get_slice("=", 1))
 		if a == "--free":
 			sky_choice = "free"
 		if a == "--assist":
@@ -1084,13 +1127,19 @@ func _run() -> void:
 	await process_frame
 	g = main.game
 	g.save_path = folder.path_join("underroot-wave03.json")
-	g.new_game(klass)
+	if resume > 0:
+		if not g.load_game():
+			quit(4)
+			return
+		klass = g.player.class_id
+	else:
+		g.new_game(klass)
 	g.started = true
 	g.hud.close_menus()
 	await tick(30)
 	var ok := true
 	var stages: Array[Callable] = [chapter_one, crossing, willowmere, cloudgrove, lebellia, underroot, plains]
-	for i in mini(until, stages.size()):
+	for i in range(maxi(0, resume - 1), mini(until, stages.size())):
 		var t := frames
 		var w := words_read
 		ok = await stages[i].call()
@@ -1098,7 +1147,7 @@ func _run() -> void:
 		if not ok:
 			break
 	print("SIMULATED: bot input instead of a human; arrival films skipped (%d); story storybooks auto-close headless; native run uses --qa flags to mirror the web campaign gates; assisted kills: %s" % [skipped_films, "none" if assists.is_empty() else ", ".join(assists)])
-	print("FULL_RUN class=%s %s level=%d knockouts=%d tonics=%d reloads=%d game_minutes=%.1f %s" % [klass, "COMPLETE" if ok and until >= 7 else ("PARTIAL" if ok else "BLOCKED"), g.player.level, deaths, tonics_used, reloads, frames / 3600.0, fail_reason])
+	print("FULL_RUN class=%s %s level=%d knockouts=%d tonics=%d reloads=%d game_minutes=%.1f %s" % [klass, ("COMPLETE" if resume == 0 else "RESUMED_COMPLETE") if ok and until >= 7 else ("PARTIAL" if ok else "BLOCKED"), g.player.level, deaths, tonics_used, reloads, frames / 3600.0, fail_reason])
 	main.process_mode = Node.PROCESS_MODE_DISABLED
 	g.sfx.music_on = false
 	g.sfx.set_process(false)
