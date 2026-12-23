@@ -30,15 +30,20 @@ const Chain := preload("res://scripts/story_chain.gd")
 const Pebble := preload("res://scripts/pebble_return.gd")
 const Arrival := preload("res://scripts/willowmere_arrival.gd")
 const Chorus := preload("res://scripts/willowmere_chorus.gd")
-const Row := preload("res://scripts/willowmere_row.gd")
 const Willow := preload("res://scripts/willowmere.gd")
 const Fen := preload("res://scripts/willowmere_fen.gd")
-const Interiors := preload("res://scripts/interiors.gd")
 const Post := preload("res://scripts/cloudgrove_post_road.gd")
 const Skyway := preload("res://scripts/cloudgrove_skyway.gd")
 const Seal := preload("res://scripts/cloudgrove_seal_wayfinder.gd")
 const Cloud := preload("res://scripts/cloudgrove.gd")
 const Zones := preload("res://scripts/zones.gd")
+const Petition := preload("res://scripts/lebellia_petition.gd")
+const Hearing := preload("res://scripts/lebellia_hearing.gd")
+const Ledger := preload("res://scripts/lebellia_ledger.gd")
+const RatPost := preload("res://scripts/lebellia_rat_post.gd")
+const Rook := preload("res://scripts/lebellia_rook.gd")
+const Northwatch := preload("res://scripts/lebellia_northwatch.gd")
+const Lift := preload("res://scripts/lebellia_underroot_lift.gd")
 
 const CELL := 0.5
 const DEATH_LIMIT := 4
@@ -640,7 +645,7 @@ func use_at(at: Vector3, what: String, near := 1.3, times := 1) -> bool:
 
 func enter_willowmere() -> bool:
 	var p: Vector3 = g.player.global_position
-	if Willow.holds(p) or Interiors.at(p) != "":
+	if Willow.holds(p):
 		return true
 	if not await use_at(Willow.FERRY, "Willowmere ferry", 1.3):
 		return false
@@ -649,39 +654,6 @@ func enter_willowmere() -> bool:
 		return block("Willowmere ferry did not travel (prompt %s, level %d)" % [g.nearby_prompt(), g.player.level])
 	note("arrived in Willowmere")
 	return true
-
-func room(id: String) -> bool:
-	if not await use_at(Interiors.LIST[id].door, "door of " + id, 1.2):
-		return false
-	await tick(30)
-	if Interiors.at(g.player.global_position) != id:
-		return block("did not enter %s (prompt %s)" % [id, g.nearby_prompt()])
-	if not await use_at(Interiors.inspect_spot(id), "inside " + id, 1.0):
-		return false
-	if not await use_at(Interiors.entry_spot(id), "exit of " + id, 1.2):
-		return false
-	await tick(30)
-	if Interiors.at(g.player.global_position) != "":
-		return block("cannot leave %s (prompt %s)" % [id, g.nearby_prompt()])
-	return true
-
-func materials_short() -> bool:
-	return Items.count(g.flags, "wickthread") < 2 or Items.count(g.flags, "lantern_amber") < 1
-
-## Fen caches: the only guaranteed thread and amber in reach.
-func fen_materials() -> bool:
-	note("Row needs thread/amber; have %d/%d" % [Items.count(g.flags, "wickthread"), Items.count(g.flags, "lantern_amber")])
-	if not await enter_fen():
-		return false
-	for id in ["fen_reeds", "fen_resin", "moonreed_cache", "tideglass_cache", "shellsong_resin"]:
-		var item: String = Fen.GATHERS[id].item
-		if Items.count(g.flags, item) >= (2 if item == "wickthread" else 1) or id in g.flags.chests:
-			continue
-		if not await use_at(Fen.CENTRE + Fen.GATHERS[id].at, id, 1.2):
-			return false
-	if materials_short():
-		return block("fen caches did not give enough: thread %d amber %d" % [Items.count(g.flags, "wickthread"), Items.count(g.flags, "lantern_amber")])
-	return await leave_fen()
 
 func enter_fen() -> bool:
 	if Fen.holds(g.player.global_position):
@@ -702,16 +674,6 @@ func leave_fen() -> bool:
 	await tick(30)
 	return true
 
-func row_errand() -> bool:
-	match Row.phase(g.flags):
-		0:
-			return await room(Row.REED)
-		1:
-			if materials_short() and not await fen_materials():
-				return false
-			return await room(Row.HERON)
-	return await room(Row.REED)
-
 func willowmere() -> bool:
 	chapter = "II-A Willowmere"
 	var last := ""
@@ -721,7 +683,7 @@ func willowmere() -> bool:
 		if step == "":
 			note("turtles sent the hero to the owls")
 			return await checkpoint("Willowmere")
-		var mark := "%s/%d/%s" % [step, Row.phase(g.flags), Pebble.stage(g.flags)]
+		var mark := "%s/%s" % [step, Pebble.stage(g.flags)]
 		same = same + 1 if mark == last else 0
 		last = mark
 		if same >= 2:
@@ -741,8 +703,6 @@ func willowmere() -> bool:
 				ok = await use_at(Pebble.HATCHLING_AT if Pebble.stage(g.flags) == "find" else Pebble.GATE_AT, "Pebble")
 			"kettle":
 				ok = await use_at(Arrival.KETTLE_AT, "landing kettle", 1.3, 2)
-			"row":
-				ok = await row_errand()
 			"tide", "send":
 				ok = await use_at(Arrival.BOTTLE_AT, "Bracken", 1.3)
 			"choir":
@@ -760,6 +720,7 @@ func to_chimecross() -> bool:
 	elif Cloud.holds(p):
 		if not await talk_at(Items.NPCS.gale.at, "Pilot Gale", 1.6):
 			return false
+		await open_travel()
 		if not press("Down to Chimecross  -  free"):
 			return block("no way down; buttons %s" % [buttons()])
 		await tick(60)
@@ -769,6 +730,11 @@ func to_chimecross() -> bool:
 		return block("could not return to Chimecross (prompt %s)" % g.nearby_prompt())
 	return true
 
+## The pilot's window shows its routes behind a "Travel" button.
+func open_travel() -> void:
+	if press("Travel"):
+		await tick(5)
+
 func ride_up() -> bool:
 	if Cloud.holds(g.player.global_position):
 		return true
@@ -777,6 +743,7 @@ func ride_up() -> bool:
 	if not await talk_at(g.town.npc_position("hopper"), "Skipper Lotte", 1.6):
 		return false
 	var coins: int = g.flags.coins
+	await open_travel()
 	if not press("Seed-pod to Cloudgrove  -  %d" % Cloud.FEE):
 		return block("no seed-pod button (level %d, %d Chimes); saw %s" % [g.player.level, coins, buttons()])
 	await tick(90)
@@ -921,6 +888,23 @@ func lebellia() -> bool:
 		await settle()
 	if L.Story.count(g.flags) != 3:
 		return block("testimonies %s" % [g.flags.get("testimonies", [])])
+	var spots := {"petition": [Petition.AT, 2], "hearing": [Hearing.ONE_AT, 2], "ledger": [Ledger.AT, 2], "letter": [Ledger.AT, 1],
+		"tunnels": [RatPost.AT, 2], "rook": [Rook.AT, 2], "northwatch": [Northwatch.AT, 2], "lift": [Lift.AT, 2]}
+	var last := ""
+	var same := 0
+	for i in 20:
+		var step := Chain.city_step(g.flags)
+		if step == "":
+			break
+		same = same + 1 if step == last else 0
+		last = step
+		if same >= 2 or not spots.has(step):
+			return block("Chapter III step '%s' does not advance (prompt: %s; journal: %s)" % [step, g.nearby_prompt(), g.quest_info()[1]])
+		note("step %s; journal: %s" % [step, g.quest_info()[1]])
+		if not await use_at(spots[step][0], "Lebellia " + step, 1.2, spots[step][1]):
+			return false
+	if not Chain.underroot_open(g.flags):
+		return block("Underroot still closed after Chapter III (step '%s')" % Chain.city_step(g.flags))
 	if not await talk_at(Guide.npc_at("watch"), "Scout Mica", 1.6):
 		return false
 	if not press("Accept survey charter"):
