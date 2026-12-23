@@ -87,12 +87,18 @@ jobs:
           run_case unstuck unstuck_smoke.gd
           run_case auto-run auto_run_smoke.gd
           run_case party-loot party_loot_smoke.gd
+          run_case party-banner party_banner_smoke.gd
+          run_case titles titles_smoke.gd
           run_case party-ping party_ping_smoke.gd
+          run_case party-markers party_markers_smoke.gd
+          run_case away-status away_status_smoke.gd
+          run_case who-online who_online_smoke.gd
           run_case ready-check ready_check_smoke.gd
           run_case duel duel_smoke.gd
           run_case map-pin map_pin_smoke.gd
           run_case party-minimap party_minimap_smoke.gd
           run_case target-clear-ring target_clear_ring_smoke.gd
+          run_case mail-panel mail_read_delete_smoke.gd
           {
             echo "## Proof-run evidence ($GITHUB_SHA)"
             echo ""

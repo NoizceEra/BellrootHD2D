@@ -87,6 +87,9 @@ func _viewer_far() -> bool:
 		viewer.global_position) > ANIMATE_RANGE * ANIMATE_RANGE
 
 func sync_motion(delta: float, reduced_motion: bool, far: bool) -> void:
+	# A duplicated anchor (warm-up) carries this node without its bound model.
+	if not is_instance_valid(model):
+		return
 	if reduced_motion:
 		if not quiet:
 			model.rotation.y = base_yaw

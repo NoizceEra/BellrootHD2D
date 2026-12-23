@@ -70,5 +70,20 @@ func _run() -> void:
 		_check(not world.chat_ui.lines.any(func(l): return l.contains(code)), "no raw %s shown" % code)
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Only the party leader can set loot rules")), "unavailable notice")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Give rolls a breath")), "roll cooldown notice")
+	# Wave 88: roster loot-rule buttons take the exact /loot slash
+	# path; gated without loot_rules_v1, unknown choices send nothing.
+	world.party_member_count = 2
+	world.loot_enabled = false
+	var gated_before: int = world.chat_ui.lines.filter(func(l): return l.contains("Party loot rules need a newer")).size()
+	world.set_loot_rule("round")
+	_check(world.chat_ui.lines.filter(func(l): return l.contains("Party loot rules need a newer")).size() == gated_before + 1, "loot button gated notice without loot_rules_v1")
+	world.loot_enabled = true
+	before = world.chat_ui.lines.size()
+	for choice in ["free", "round", "needgreed", "next", "master"]:
+		world.set_loot_rule(choice)
+	_check(world.chat_ui.lines.size() == before, "loot button taps send like /loot commands")
+	var hud_src := FileAccess.get_file_as_string("res://scripts/hud.gd")
+	_check(hud_src.contains("Loot sharing:") and hud_src.contains("Next Pick"), "roster has loot sharing controls")
+	_check(hud_src.contains("leader sets Loot sharing Free / Round / Need-Greed"), "help lists loot sharing buttons")
 	print("PARTY_LOOT_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

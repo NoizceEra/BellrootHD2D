@@ -6723,7 +6723,76 @@ selftest 0 failures/0 SCRIPT ERROR. Orphans 656, batch-
 covered 25, unbatched 631. Next QA: batch 2 family
 (wave/story or placement smokes) / PR-audit automation.
 
+## Placement claim 2026-12-22 (ember/placement-thin-rooms-b31-20261222)
+Thin-room batch 31 PLAN3 10-GLB tier five queued by bark
+cavern join: lapis_hearth/sage_house/celestial_harbor/
+hanging_gardens/convocation +2 second-instance area props
+each, south corners (inner flanks hold b21/b23/b24 keeper
+kits; south gaps left free for placement lane), no new
+bytes. Files: thin_room_interior_props, thin smoke counts,
+b31 shot, coordination. Assets b26 grandmaster/aerie,
+story w79, MP, QA untouched. 2.5D unchanged.
+Placement result: batch 31 PLAN3 five rooms +10 props
+(lapis teacup shelf/apron rail, sage shawl frame/scarf
+carousel, celestial lantern rack/bell lantern, gardens
+herbarium baskets/herb rack, convocation feather ledger
+desk/sky chart easel), south corners +-4.95,2.7 clear of
+b21/b23/b24 inner-flank kits, PLAN/PLAN2, benches, spots;
+no new bytes, joins room surface (no draw rise). Smoke
+thin_room 11851/0, selftest 731 PASS/0 failures/0 SCRIPT
+ERROR, shot thin_rooms_b31 (five rooms labelled). PLAN3
+42/84, Inside 83/83, Placed 100 held. Next placement:
+PLAN3 remaining 10-GLB tier (aerie_commons/windwright/
+proving + library/palace) south corners, or GLB
+record/furniture join alternate.
+## Assets claim 2026-12-22 (ember/foundry-grandmaster-aerie-b26-20261222)
+Foundry b26: cloudgrove_grandmaster (Grandmaster
+Sanctum, grandmaster_trial) + cloudgrove_royal_aerie
+(Royal Aerie, cloudgrove_royal), documented next
+slice after b25 library/palace (#781). 12 NEW lean
+props, 6 keeper props each, distinct from grandmaster
+furnish (astral sigil/arch/beacons/reliquary + weapon
+row north) and royal furnish (divans, lanterns,
+tapestries, dispatch desk) and thin PLAN/PLAN2/PLAN3
+rows (moonphase dial, wind chart rack, constellation
+quiz, dissertation seal press, lecture bell, marginalia
+lamp / guild banner, scholar perch, teacup shelf,
+guestbook, meeting perch ring, chorling perch).
+Inner-flank columns x +-2.6 only, z -0.85/0.2/1.9
+(clear of PLAN3 z -1.9, gather spots z 0.8, south thin
+pair z 3.85), wall/north/south gaps free for placement
+lane; thin_room file untouched. Story wave79 #791,
+MP/QA/placement files untouched.
+Files: tools/build_grandmaster_aerie_interiors_b26.py,
+art/models/grandmaster_aerie_interiors_b26/ (12 GLBs+
+MANIFEST), scripts/grandmaster_aerie_b26_interior_props.gd,
+one hook line in scripts/interiors.gd after b25 hook,
+tools/grandmaster_aerie_b26_placement_smoke.gd,
+tools/grandmaster_aerie_b26_rooms_shot.gd, docs/
+GRANDMASTER_AERIE_INTERIORS_B26_KIT.md, ledger
+(automated counts), coordination. Blank labels only,
+weather fixed, no weather bells, 2.5D dressing,
+streamed with room, no new lights.
 
+## Assets b26 result 2026-12-22 (ember/foundry-grandmaster-aerie-b26-20261222)
+Assets b26 result: 12 props built+placed, 6 each in
+cloudgrove_grandmaster (blank trial rubric stand,
+examination perch, blank art-form rack, blank star
+chart table, wind-trial kite rack, candidate robe
+stand) and cloudgrove_royal_aerie (ceremony perch,
+feather mantle stand, blank commends register desk,
+sky lantern stand, egg cradle nest, blank windscript
+banner rack), inner columns x +-2.6 (grandmaster
+z -0.85/0.2/1.9; royal z -0.75/0.2/1.9, first row
+nudged clear of PLAN3 perch ring at z -1.9). Wall/
+north/south gaps left free for placement lane. Avg
+19.2KB/352 tris. Placement smoke 504/0, selftest
+731 PASS/0 failures/0 SCRIPT ERROR. Ledger kit
+1313->1325, total 1923->1935, smoke 716->717, avg
+maxima 36926->36766B/728->724 tris.
+Next: festival + skyroot pair (Cloudgrove art-kit
+remainder; then citadel) / population audit;
+willowmere six Hermes lane.
 ## Story claim 2026-12-22 (ember/story-wave79-opensky57-core28-20261222)
 Wave 79: open-sky fifty-seventh asks (+3 plains /
 +4 windgrass, 504->513, none repeats fifty-sixth door,

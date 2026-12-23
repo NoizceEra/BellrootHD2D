@@ -7,10 +7,12 @@ import re
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 import urllib.request
 from urllib.parse import urlsplit
 import zipfile
 from release_identity import release_identity, stamp_release_html
+from split_web_pack import split
 
 VERSION = "4.7.2"
 RELEASE = f"https://github.com/godotengine/godot-builds/releases/download/{VERSION}-stable"
@@ -70,6 +72,18 @@ class RemoteTemplates(io.RawIOBase):
         return data
 
 
+def check_boot_pack(godot, pack):
+    """The title must start from the boot pack alone."""
+    with tempfile.TemporaryDirectory() as empty:
+        run = subprocess.run([godot, "--headless", "--main-pack", str(pack), "--quit-after", "300"],
+                             cwd=empty, capture_output=True, text=True, errors="replace", timeout=600)
+    log = run.stdout + run.stderr
+    broken = [line for line in log.splitlines()
+              if any(k in line for k in ("Failed loading resource", "No loader found", "SCRIPT ERROR", "Parse Error"))]
+    if run.returncode or broken:
+        raise RuntimeError("The boot pack does not start cleanly:\n" + "\n".join(broken[:20] or log.splitlines()[-20:]))
+
+
 def main():
     cache = PROJECT / ".godot" / "web_toolchain"
     cache.mkdir(parents=True, exist_ok=True)
@@ -105,6 +119,12 @@ def main():
     manifest = json.loads((packs / "manifest.json").read_text(encoding="utf-8"))
     subprocess.run([godot, "--headless", "--path", str(PROJECT), "--export-release",
                     "Web", str(output / "index.html")], check=True)
+    # Later-region art moves to a second pack that the page fetches after boot.
+    exported = (output / "index.pck").stat().st_size
+    later = split(output)
+    manifest["later"] = later   # the package audit requires every pack to be listed
+    (packs / "manifest.json").write_text(json.dumps(manifest) + "\n", encoding="utf-8")
+    check_boot_pack(godot, output / "index.pck")
     # Portable host configuration: a public WSS URL, never a credential.
     endpoint = os.environ.get("BELLROOT_WORLD_URL", "wss://bellroot-coop-alpha.onrender.com/world")
     parsed = urlsplit(endpoint)
@@ -136,6 +156,12 @@ def main():
     if html.count(pack_marker) != 1:
         raise RuntimeError("Unexpected optional pack marker")
     html = html.replace(pack_marker, "const optionalPacks = " + json.dumps(manifest) + ";")
+    later_marker = "const laterPack = null;"
+    size_marker = f'"index.pck":{exported}'
+    if html.count(later_marker) != 1 or html.count(size_marker) != 1:
+        raise RuntimeError("Unexpected later pack or file size marker")
+    html = html.replace(later_marker, "const laterPack = " + json.dumps(later) + ";")
+    html = html.replace(size_marker, f'"index.pck":{(output / "index.pck").stat().st_size}')
     entry.write_text(html if isolated else html.replace(marker, json.dumps(endpoint)), encoding="utf-8")
     # Homepage + loading screen: keep the old trailer out of the shipped Web payload.
     # Reserve the video in web/ for a future X/Discord edit, not the landing page.

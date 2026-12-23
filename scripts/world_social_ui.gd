@@ -87,6 +87,17 @@ var mail_unread:=false
 # server-backed, so it needs an explicit in-panel confirm press first.
 var mail_open_letter:Dictionary={} # last mail_letter packet, guarded
 var mail_confirm_delete_id:=""
+# In-panel compose/reply (mail_compose_v1): sending was slash-only
+# (/mail send Name message), undiscoverable on touch. The compose row
+# is persistent outside the rebuilt body (like the filter row) so
+# typing survives panel refreshes, and it emits the EXISTING mail_send
+# packet the slash command sends — no new protocol/schema/save state.
+# The draft is kept until the server's mail_sent ack clears it, so an
+# unknown-recipient or full-inbox error never eats the letter.
+var mail_compose_row:HBoxContainer
+var mail_to:LineEdit
+var mail_text:LineEdit
+var mail_send_button:Button
 # Hostile/malformed packet hardening (client-only): the social, LFG and
 # mail packets are server-shaped, but a corrupt or version-skewed payload
 # must never abort the panel render halfway — the unblock/unignore safety
@@ -328,6 +339,35 @@ func _ready() -> void:
 		apply_state(state))
 	mail_filter_row.add_child(mail_clear)
 	mail_filter_row.hide()
+	mail_compose_row = HBoxContainer.new()
+	layout.add_child(mail_compose_row)
+	mail_to = LineEdit.new()
+	mail_to.placeholder_text = "To: name"
+	mail_to.max_length = 20
+	mail_to.custom_minimum_size = Vector2(110,44)
+	mail_to.add_theme_stylebox_override("normal",input_style)
+	mail_to.add_theme_color_override("font_color",Color("302b25"))
+	mail_to.add_theme_color_override("font_placeholder_color",Color("74543a"))
+	mail_to.add_theme_color_override("caret_color",Color("302b25"))
+	mail_compose_row.add_child(mail_to)
+	mail_text = LineEdit.new()
+	mail_text.placeholder_text = "Write a letter…"
+	mail_text.max_length = 280
+	mail_text.custom_minimum_size.y=44
+	mail_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mail_text.add_theme_stylebox_override("normal",input_style)
+	mail_text.add_theme_color_override("font_color",Color("302b25"))
+	mail_text.add_theme_color_override("font_placeholder_color",Color("74543a"))
+	mail_text.add_theme_color_override("caret_color",Color("302b25"))
+	mail_text.text_submitted.connect(func(_value:String): _send_letter())
+	mail_compose_row.add_child(mail_text)
+	mail_send_button = Button.new()
+	mail_send_button.text = "Send letter"
+	mail_send_button.custom_minimum_size.y=44
+	mail_send_button.tooltip_text = "Send this letter (under 280 characters, no links)"
+	mail_send_button.pressed.connect(func(): _send_letter())
+	mail_compose_row.add_child(mail_send_button)
+	mail_compose_row.hide()
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(300, 145)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -543,6 +583,37 @@ static func mail_op_packet(op:String, letter:Dictionary)->Dictionary:
 	if id.is_empty() or not op in ["mail_read","mail_delete"]:return {}
 	return {"type":op,"id":id}
 
+# Compose packet: the same mail_send the /mail send slash command
+# emits. Handles are single tokens server-side, so a blank or spaced
+# recipient (or a blank letter) yields {} and nothing is sent; the
+# server still owns the friendly unknown-name/full-inbox errors.
+static func mail_send_packet(handle:String, text:String)->Dictionary:
+	var to:=handle.strip_edges()
+	var letter_text:=text.strip_edges()
+	if to.is_empty() or letter_text.is_empty() or to.contains(" "):return {}
+	return {"type":"mail_send","handle":to,"text":letter_text}
+
+func _send_letter()->void:
+	var packet:=mail_send_packet(mail_to.text, mail_text.text)
+	if packet.is_empty():
+		notice("Write who it is to and a short message first (under 280 characters).")
+		return
+	requested.emit(packet)
+	notice("Sending letter to %s…" % str(packet.get("handle","")))
+
+# Server mail_sent ack (world_presence forwards it): only now is the
+# draft cleared, so a refused letter stays typed for a fix-and-resend.
+func apply_mail_sent(handle:String="")->void:
+	if mail_text!=null:mail_text.text=""
+	if not handle.is_empty():notice("Letter sent to "+handle)
+
+# Reply arms the compose row with the sender; nothing is sent until
+# the player writes and presses Send letter.
+func _reply_to(handle:String)->void:
+	if mail_to!=null:mail_to.text=handle.strip_edges()
+	if mail_text!=null:mail_text.grab_focus()
+	notice("Replying to "+handle.strip_edges()+" — write below, then Send letter.")
+
 static func letter_line(letter:Dictionary, number:int)->String:
 	var line:="%d. %s%s" % [number, "• " if not _flag(letter.get("read",false)) else "", str(letter.get("from","Adventurer"))]
 	var subject:=str(letter.get("subject",""))
@@ -699,6 +770,8 @@ func apply_state(data: Dictionary) -> void:
 		lfg_filter_row.visible=section=="group" and lfg_enabled and not _rows(lfg_state.get("players")).is_empty()
 	if mail_filter_row!=null:
 		mail_filter_row.visible=section=="mail" and mail_enabled and not _rows(mail_state.get("letters")).is_empty()
+	if mail_compose_row!=null:
+		mail_compose_row.visible=section=="mail" and mail_enabled
 	for key in section_buttons:
 		section_buttons[key].disabled=key==section
 	for child in body.get_children():
@@ -808,14 +881,16 @@ func apply_state(data: Dictionary) -> void:
 		else:
 			var letters:Array=_rows(mail_state.get("letters"))
 			if letters.is_empty():
-				_label("Your mailbox is empty. Send one with /mail send Name message in chat.")
+				_label("Your mailbox is empty. Write one above — To: name, your message, Send letter.")
 			else:
 				var unread_count:=letters.filter(func(l): return l is Dictionary and not _flag(l.get("read",false))).size()
 				_label("Letters (%d, %d unread):" % [letters.size(), unread_count])
 				if not mail_open_letter.is_empty():
 					_label("From %s:" % str(mail_open_letter.get("from","Adventurer")))
 					_label(str(mail_open_letter.get("text","")) if not str(mail_open_letter.get("text","")).is_empty() else "(empty letter)")
-					_button(body,"Close letter",func(): mail_open_letter.clear(); apply_state(state))
+					var open_row:=_row()
+					_button(open_row,"Reply",func(): _reply_to(str(mail_open_letter.get("from",""))))
+					_button(open_row,"Close letter",func(): mail_open_letter.clear(); apply_state(state))
 				var shown_count:=0
 				for i in letters.size():
 					if letters[i] is Dictionary and letter_matches(letters[i], mail_query, mail_unread):
@@ -841,6 +916,7 @@ func apply_state(data: Dictionary) -> void:
 						else:
 							var actions:=_row()
 							_button(actions,"Read",func(): requested.emit(mail_op_packet("mail_read",letter)))
+							_button(actions,"Reply",func(): _reply_to(str(letter.get("from",""))))
 							_button(actions,"Delete",func(): mail_confirm_delete_id=letter_id; apply_state(state))
 	if section=="homes":
 		var housing:Dictionary=_dict(state.get("housing"))

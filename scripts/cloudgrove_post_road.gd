@@ -226,7 +226,7 @@ static func _box(parent: Node3D, size: Vector3, at: Vector3, color: Color) -> vo
 static func _person(parent: Node3D, node_name: String, sheet: String, at: Vector3) -> void:
 	var s := Sprite3D.new()
 	s.name = node_name
-	s.texture = Hero.sheet_frame(sheet, 0, 0)
+	if ResourceLoader.exists("res://art/heroes/%s.png" % sheet): s.texture = Hero.sheet_frame(sheet, 0, 0)  # web export omits some sheets
 	s.pixel_size = Hero.PIXEL
 	s.offset = Vector2(0, Hero.CELL / 2.0 - Hero.FEET)
 	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

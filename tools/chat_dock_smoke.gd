@@ -24,6 +24,18 @@ func _run() -> void:
 	_check(ui.toggle_button.offset_bottom <= ui.panel.offset_top, "toggle above panel")
 	_check(ui.mail_badge.offset_left > ui.toggle_button.offset_left, "mail badge beside toggle")
 	_check(ui.entry != null and ui.channels != null and ui.filter_tabs != null, "input, channel picker, tabs present")
+	# Wave 95: Guild is a send channel, not just a read filter — touch
+	# players pick it instead of typing /g. Nearby stays the default.
+	_check(ui.channels.item_count == 4 and ui.channels.get_item_text(3) == "Guild", "send picker offers Guild")
+	_check(ui.channels.selected == 1, "Nearby stays the default send channel")
+	var sent: Array = []
+	ui.submitted.connect(func(c: String, m: String): sent.append([c, m]))
+	ui.channels.select(3)
+	ui._send("tea at dusk")
+	_check(sent == [["guild", "tea at dusk"]], "Guild pick emits guild channel")
+	ui.channels.select(1)
+	ui._send("hello grove")
+	_check(sent.size() == 2 and sent[1] == ["nearby", "hello grove"], "Nearby pick still emits nearby")
 	ui.add_message("Fern", "hello grove", "nearby")
 	_check(ui.log.text.contains("hello grove"), "line renders in dock")
 	ui._toggle()
@@ -176,5 +188,7 @@ func _run() -> void:
 	_check(presence.contains("chat_ui.entry.has_focus()"), "presence reads chat entry focus")
 	_check(presence.contains('message in ["/help", "/commands"]'), "/help handled locally")
 	_check(presence.contains("Unknown command"), "unknown slash command answered locally, not broadcast")
+	_check(presence.contains('if channel == "guild":'), "guild picker choice intercepted before generic chat")
+	_check(presence.contains("/g message (guild chat)"), "/help teaches guild chat")
 	print("CHAT_DOCK_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
