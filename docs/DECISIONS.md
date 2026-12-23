@@ -393,3 +393,9 @@ See [story/STORY_CHAIN.md](story/STORY_CHAIN.md) for what is built. New lines ad
 - Multiplayer and Outer Realms, the owner's words: "Multiplayer is open always. Outer Realms open after the game completes". The Outer Realms unlock for a player after finishing the story. (Not built as a gate.)
 
 Also the same day: "Reedlight shouldn't be required. Lebellia is required." and "there's gotta be like a main quest and optional side quests for people to do". Built: Reedlight is optional; Chapter III's beats are required in order before the survey charter; the journal and prompts tell main and side quests apart.
+
+## 2026-12-22 Story questionnaire round 21 (owner)
+- Build Willowmere's main-quest activities first. Built: seven letters, the tide crossing, the turtle count (names and lines PROPOSED, `scripts/willowmere_main.gd`).
+- Rook stays the player's choice to recruit. No change needed.
+- The old Underroot preview scenes move out of Lebellia into the Underroot. Built: see story/STORY_CHAIN.md.
+- The long bridge in the Great Plains is the required final challenge, fair for a solo player. Saves that already finished are not locked out. Built.

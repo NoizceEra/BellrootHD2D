@@ -13,11 +13,9 @@ extends RefCounted
 const DONE := "underroot_lift_up_seen"
 const GATE := "underroot_unaa_wakes_heard"
 const VAULT := "underroot_lantern_vault_seen"
-## Southeast of the survey lift platform (395,0,-57), clear of its
-## prompt radius, of the Hushbell shelf (387,0,-63) and of Marl's
-## hearth: the counterweight side of the cage, where Sallow oils
-## the chain and the up-shaft breathes.
-const AT := Vector3(398, 0, -60)
+## Lower Survey Landing, the foot of the lift (owner round 21: the scene lives in the Underroot, not in
+## Lebellia). World position; see scripts/underroot/routes.gd CENTERS.
+const AT := Vector3(644, 0, 303.5)
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
@@ -37,7 +35,7 @@ static func available(flags: Dictionary) -> bool:
 
 static func objective(flags: Dictionary) -> Array:
 	if available(flags) and not done(flags):
-		return ["The Lift Going Up", "Back at Sallow's survey lift, a second brake lever — and a halt above every charter.", AT]
+		return ["The Lift Going Up", "At the foot of Sallow's survey lift, a second brake lever — and a halt above every charter.", AT]
 	return []
 
 static func ascent_line(flags: Dictionary) -> String:

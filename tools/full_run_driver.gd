@@ -30,6 +30,7 @@ const Chain := preload("res://scripts/story_chain.gd")
 const Pebble := preload("res://scripts/pebble_return.gd")
 const Arrival := preload("res://scripts/willowmere_arrival.gd")
 const Chorus := preload("res://scripts/willowmere_chorus.gd")
+const Activities := preload("res://scripts/willowmere_main.gd")
 const Willow := preload("res://scripts/willowmere.gd")
 const Fen := preload("res://scripts/willowmere_fen.gd")
 const Post := preload("res://scripts/cloudgrove_post_road.gd")
@@ -708,12 +709,12 @@ func willowmere() -> bool:
 	chapter = "II-A Willowmere"
 	var last := ""
 	var same := 0
-	for i in 20:
+	for i in 30:
 		var step := Chain.willow_step(g.flags)
 		if step == "":
 			note("turtles sent the hero to the owls")
 			return await checkpoint("Willowmere")
-		var mark := "%s/%s" % [step, Pebble.stage(g.flags)]
+		var mark := "%s/%s/%d" % [step, Pebble.stage(g.flags), g.flags.chests.size()]
 		same = same + 1 if mark == last else 0
 		last = mark
 		if same >= 2:
@@ -737,6 +738,24 @@ func willowmere() -> bool:
 				ok = await use_at(Arrival.BOTTLE_AT, "Bracken", 1.3)
 			"choir":
 				ok = await use_at(Chorus.CHOIR_AT, "dusk choir", 1.5)
+			"letters":
+				for n in Activities.NETS.size():
+					if not Activities.net_key(n) in g.flags.chests:
+						ok = await use_at(Activities.NETS[n].at, "letter net %d" % (n + 1))
+						break
+			"crossing":
+				ok = await use_at(Activities.MAST, "signal mast")
+				for signal_row in Activities.SIGNALS:
+					ok = ok and await use_at(Activities.POSTS[signal_row[0]].at, "%s lantern" % signal_row[0])
+			"waits":
+				var sat := false
+				for n in Activities.WAITS.size():
+					if not Activities.wait_key(n) in g.flags.chests:
+						ok = await use_at(Activities.WAITS[n].at, "count %d" % (n + 1), 1.3, 2)
+						sat = true
+						break
+				if not sat:
+					ok = await use_at(Activities.CHOICES[1], "count stones", 1.0)
 		if not ok:
 			return false
 	return block("Willowmere did not finish")
@@ -1095,6 +1114,39 @@ func underroot() -> bool:
 	note("vault choice: " + str(g.flags.underroot_act.choice))
 	return true
 
+## The required final challenge: back to the Outer Watch, fight, ring, return.
+func hold_bridge() -> bool:
+	var bridge: GDScript = load("res://scripts/plains_bridge_defence.gd")
+	if not await talk_at(W.ARRIVAL, "road back to the Outer Watch", 1.6):
+		return false
+	await tick(30)
+	if not P.holds(g.player.global_position):
+		return block("Windgrass exit did not travel")
+	var started_at := deaths
+	for attempt in 40:
+		if bridge.done(g.flags):
+			break
+		var foe: Node = null
+		for e in g.enemies:
+			if e.alive and e.has_meta("bridge_wave"):
+				foe = e
+				break
+		if foe != null:
+			if not await defeat(foe, "bridge " + foe.title):
+				return false
+			continue
+		if not await talk_at(bridge.AT, "bridge", 1.8):
+			return false
+		await settle()
+	if not bridge.done(g.flags):
+		return block("bridge not held (prompt %s)" % g.nearby_prompt())
+	note("BRIDGE HELD, knockouts there: %d, level %d" % [deaths - started_at, g.player.level])
+	if not await talk_at(W.FRONTIER_EXIT, "Windgrass gate", 1.6):
+		return false
+	await tick(30)
+	await settle()
+	return W.holds(g.player.global_position) or block("Windgrass gate did not travel back")
+
 func plains() -> bool:
 	chapter = "V Great Plains"
 	if not await talk_at(P.VAULT_EXIT, "vault exit", 1.6):
@@ -1117,6 +1169,8 @@ func plains() -> bool:
 		return block("Windgrass gate did not travel")
 	await settle()
 	for id in W.ORDER:
+		if id == "waystation" and not await hold_bridge():
+			return false
 		if not await talk_at(W.CENTER + W.SITES[id], id, 1.6):
 			return false
 		if id != "waystation":

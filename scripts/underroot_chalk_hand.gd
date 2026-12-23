@@ -15,11 +15,9 @@ extends RefCounted
 const DONE := "underroot_chalk_hand_seen"
 const SCHOOLS := "underroot_two_schools_heard"
 const HUSHBELL := "underroot_hushbell_seen"
-## Southeast past the argument bench (408,0,-55), clear of Marl's
-## hearth (401,0,-63), the Hushbell shelf (387,0,-63), the lift
-## (395,0,-57) and Northwatch gate (389,0,-52): the first dark
-## switch-post where the refuge lamps run toward the deep road.
-const AT := Vector3(410, 0, -66)
+## Rootside Refuge, the east lamp row (owner round 21: the scene lives in the Underroot, not in
+## Lebellia). World position; see scripts/underroot/routes.gd CENTERS.
+const AT := Vector3(763, 0, 297.8)
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
@@ -39,7 +37,7 @@ static func available(flags: Dictionary) -> bool:
 
 static func objective(flags: Dictionary) -> Array:
 	if available(flags) and not done(flags):
-		return ["The Chalk Hand", "Southeast past the argument bench, the refuge lamps are going dark in a pattern. Look closer.", AT]
+		return ["The Chalk Hand", "Along the refuge's east lamp row, the lamps are going dark in a pattern. Look closer.", AT]
 	return []
 
 static func reveal_line(flags: Dictionary) -> String:
