@@ -357,3 +357,9 @@ Decisions only; none is built yet.
 - Chapter II-B stakes: the stuck skyway stops the post, so news from Willowmere never reaches the owls.
 - The hero's letter, read by Wren in the finale, is short first-person lines built from what the player did and who they helped.
 - Cosmetic echoes of choices: all four, namely epilogue cards, villager dialogue lines, small world details, and Wren's inn-mailbox gifts.
+
+## 2026-12-22 Story questionnaire round 19 (owner)
+- Quillan is both the owl wayfinder and the owl companion (class: Starwright).
+- Rook (Tunneller) joins in Chapter III.
+- Draft kits in story/COMPANIONS.md approved for Quillan, Rook, Marl and Rowan. Numbers still go through the balance harness.
+- Development priority, in parallel: a clean full run from new save to credits; load speed and phones; Chapter II-III story content.
