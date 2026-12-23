@@ -1128,6 +1128,10 @@ func underroot() -> bool:
 	for step in ["listen", "relay", "custodian"]:
 		if step == "custodian" and not await legwork("hushers"):
 			return false
+		if step == "relay":
+			for night in ["night_ask", "night_gather", "night_round", "night_stones", "night_draught", "night_watch", "night_hatch"]:
+				if not await legwork(night):
+					return false
 		if step == "relay" and not (await legwork("valves") and await legwork("names") and await go_region(Act.REGION)):
 			return false
 		if step == "custodian" and not await legwork("grates"):

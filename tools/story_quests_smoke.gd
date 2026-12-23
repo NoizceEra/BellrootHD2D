@@ -144,5 +144,17 @@ func _run() -> void:
 	g.flags.chests = g.flags.chests.filter(func(k): return not str(k).begins_with("chimecross_table"))
 	check(not L.current(g).begins_with("table"), "an old save past the chorus is never asked")
 
+	# Chapter IV: the night shift, before the warm pipes.
+	g.flags.chests.append_array([preload("res://scripts/lebellia_northwatch.gd").DONE, "lebellia_underroot_lift_descended", L.LAMPS])
+	g.flags.testimonies = ["lebellia_charter", "lebellia_council", "lebellia_records"]
+	g.flags.underroot_charter = {"schema": "underroot-charter-v1", "accepted": true}
+	g.flags.underroot_unaa = {"schema": 1, "records": ["boot", "accord_ledger", "memorial_register", "annex_index"]}
+	g.flags.underroot_act = {"schema": 1, "stage": 1, "choice": ""}
+	check(g.vault_ready(), "vault open")
+	await _quest(["night_ask", "night_gather", "night_round", "night_stones", "night_draught", "night_watch", "night_hatch"])
+	check(L.current(g) == "valves", "the pipes follow the night: " + L.current(g))
+	g.flags.underroot_act.stage = 2
+	check(not L.current(g).begins_with("night"), "a save past the relay is never asked")
+
 	print("STORY_QUESTS checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)
