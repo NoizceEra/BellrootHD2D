@@ -139,3 +139,18 @@ Older saves already past the following beat are never asked. Playing time added 
 
 A wrong note in a puzzle only resets it. Saves already past the following beat are never asked.
 
+## Main-quest length, estimated (2026-12-23, after slice 5)
+
+Not a playtest. Raw figures come from `tools/full_run_driver.gd`, a bot that knows every destination and puzzle answer: 24.1 game-minutes, 7.6 km walked, 2 minutes of fighting, 7,777 words of dialog closed.
+
+| Part | Assumption for a first-time player | Minutes |
+|---|---|---|
+| Reading | those words at 150 to 200 a minute | 39 to 52 |
+| Travel and looking around | 7.6 km at 4.0 to 6.2 m/s, times 1.5 to 2.5 for finding things | 30 to 79 |
+| Fighting | 3 to 5 times the bot | 6 to 10 |
+| Narration and films | 13 clips and one film | about 5 |
+| Rhyme puzzles | four, 2 to 5 minutes each | 8 to 20 |
+| Menus, gear, shops, text the bot does not count | guess | 20 to 60 |
+
+Total: about 2 to 4 hours, probably near 3. The target is 8 to 10. Three timed human playthroughs are needed to replace the guesses.
+
