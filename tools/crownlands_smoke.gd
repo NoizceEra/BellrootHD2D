@@ -140,6 +140,7 @@ func run()->void:
 	if U.enabled():
 		game.flags.quests["m24_lantern"]={"n":1,"done":true}
 		game.flags.testimonies=["lebellia_charter","lebellia_council","lebellia_records"]
+		game.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 		check(game.accept_underroot_charter(),"real charter acceptance")
 		game.hud.close_menus()
 		game.dungeon._move(R.BRIDGE)

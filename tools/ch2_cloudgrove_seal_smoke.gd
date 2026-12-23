@@ -34,6 +34,9 @@ func _run() -> void:
 	g.started = true
 	check(g.save_game(), "initial save")
 	var coins: int = int(g.flags.coins)
+	# Story order: the post road, the choice and the old owl come first.
+	g.flags.sky = "tie"
+	g.flags.chests.append_array(["cg2b_post_delivered", "cloudgrove_owl_confession"])
 	check(Seal.stage(g.flags) == "unnamed", "unnamed stage fresh")
 	check(Seal.objective(g.flags)[2] == Seal.SEAL_AT, "objective points at seal desk")
 
@@ -82,6 +85,7 @@ func _run() -> void:
 	check(g.flags.chests.count(Seal.WAYFINDER) == 1, "no duplicate wayfinder key")
 	check(int(g.flags.coins) == coins, "no coin reward")
 
+	g.flags.chests.append("lebellia_rook_met") # already beyond: any order
 	g.flags.chests.erase(Seal.SEAL)
 	g.flags.chests.erase(Seal.WAYFINDER)
 	check(g.save_game(), "legacy-shaped save writes")

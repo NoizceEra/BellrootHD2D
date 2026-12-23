@@ -98,6 +98,7 @@ func _run()->void:
 	g.dungeon._move(L.at(float(desk.x),float(desk.z)))
 	await physics_frame
 	await physics_frame
+	g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	check("charter",g.accept_underroot_charter())
 	check("landing",g.underroot_route("underroot_landing"))
 	g.player.global_position=R.port("underroot_landing","east")

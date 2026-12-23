@@ -1,5 +1,5 @@
 extends SceneTree
-## Vega the Starwright (backlog #51): fifth species companion,
+## Quillan the Starwright (id vega) (backlog #51): fifth species companion,
 ## gated on her ask-to-walk at the Cloudgrove archive roost
 ## (cloudgrove_owl_wayfinder_ask, #22), waits east of the roost,
 ## swaps with Orra in the one party-of-two slot, Chart of Small
@@ -41,7 +41,7 @@ func _run() -> void:
 	g.save_path = folder.path_join("companion_vega.json")
 	g.new_game("bellstaff")
 	g.started = true
-	# Reaching Vega means every arrival film already played.
+	# Reaching Quillan means every arrival film already played.
 	g.flags["lebellia_intro_seen"] = true
 	g.flags["chimecross_intro_seen"] = true
 	g.flags["cloudgrove_intro_seen"] = true
@@ -59,7 +59,7 @@ func _run() -> void:
 	g.dungeon._move(vega.home)
 	await process_frame
 	check(not vega.visible, "vega hidden before the promise")
-	check(not g.nearby_prompt().contains("Vega"), "no vega prompt before the promise")
+	check(not g.nearby_prompt().contains("Quillan"), "no vega prompt before the promise")
 	g.interact()
 	g.hud.dialog_panel.hide()
 	check(not vega.recruited and g.party_count() == 0, "no recruit before the promise")
@@ -69,12 +69,12 @@ func _run() -> void:
 	await process_frame
 	check(vega.visible, "vega visible after the promise")
 	g.dungeon._move(vega.home)
-	check(g.nearby_prompt().contains("Walk with Vega"), "walk-with prompt")
+	check(g.nearby_prompt().contains("Walk with Quillan"), "walk-with prompt")
 	g.interact()
 	g.hud.dialog_panel.hide()
 	check(vega.recruited and g.party_count() == 1, "vega joins, party of two")
 	check(g.current_companion() == vega, "vega is the companion")
-	# Swap: Orra takes the slot, Vega waits east of the roost.
+	# Swap: Orra takes the slot, Quillan waits east of the roost.
 	for e in g.enemies:
 		e.target = null
 	g.dungeon._move(orra.home)
@@ -89,7 +89,7 @@ func _run() -> void:
 		e.target = null
 	g.dungeon._move(vega.home)
 	vega.global_position = vega.home
-	check(g.nearby_prompt().contains("Swap: Vega walks"), "swap-back prompt")
+	check(g.nearby_prompt().contains("Swap: Quillan walks"), "swap-back prompt")
 	g.interact()
 	g.hud.dialog_panel.hide()
 	check(vega.recruited and not orra.recruited, "swap back to vega")
@@ -114,7 +114,7 @@ func _run() -> void:
 			if foe.has_status("break"):
 				break
 		check(foe.has_status("break"), "mark breaks the foe")
-	# Save/load keeps Vega as the one companion.
+	# Save/load keeps Quillan as the one companion.
 	check(g.save_game(), "save with vega")
 	check(g.load_game(), "load with vega")
 	check(g.party_count() == 1 and g.current_companion() != null and g.current_companion().class_id == "vega", "vega survives save/load")
