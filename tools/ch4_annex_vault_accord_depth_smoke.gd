@@ -90,7 +90,7 @@ func _init() -> void:
 		# that keep every target visited once with pairings
 		# still new for the giver.
 		var home_side: bool = quest_id.ends_with("_sixth") or (quest_id.ends_with("_seventh") and quest_id not in ["cleo_onward_rhea_seventh", "amos_onward_emrys_seventh"]) or quest_id in ["cleo_onward_emrys_eighth", "amos_onward_rhea_eighth"]
-		check((Depth.RESIDENTS[source_of(str(quest.giver))].region != Depth.RESIDENTS[source_of(str(quest.target))].region) == not home_side, "errand area rule: " + quest_id)
+		check((Depth.RESIDENTS[source_of(str(quest.giver))].region != Depth.RESIDENTS[source_of(str(quest.target))].region) == (not home_side), "errand area rule: " + quest_id)
 		check(Items.ITEMS.has(quest.material), "material exists: " + quest_id)
 		for field in ["name", "ask", "remind", "target_line", "done"]:
 			check(str(quest[field]).length() > 20, field + " authored: " + quest_id)
