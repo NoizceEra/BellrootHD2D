@@ -1,0 +1,259 @@
+{
+  "kit": "grandmaster_aerie_interiors_b26",
+  "generator": "tools/build_grandmaster_aerie_interiors_b26.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "grandmaster_trial_rubric_stand",
+      "tris": 328,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 19132,
+      "description": "Blank trial rubric stand (grandmaster)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "grandmaster_examination_perch",
+      "tris": 368,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 20340,
+      "description": "Examination perch, blank answer slates (grandmaster)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "grandmaster_art_form_rack",
+      "tris": 636,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 33620,
+      "description": "Art-form rack, blank form scrolls (grandmaster)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "grandmaster_star_chart_table",
+      "tris": 338,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.301,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 19920,
+      "description": "Blank star chart table (grandmaster)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "grandmaster_wind_trial_kite_rack",
+      "tris": 216,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.031,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 11428,
+      "description": "Wind-trial kite rack, blank trial tag (grandmaster)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "grandmaster_candidate_robe_stand",
+      "tris": 396,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 19232,
+      "description": "Candidate robe stand, blank candidate tags (grandmaster)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "royal_ceremony_perch",
+      "tris": 348,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.073,
+        1.044
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.013,
+        -0.348
+      ],
+      "bytes": 19396,
+      "description": "Ceremony perch (royal aerie)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "royal_feather_mantle_stand",
+      "tris": 386,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.982,
+        1.076
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.014,
+        -0.38
+      ],
+      "bytes": 21600,
+      "description": "Feather mantle stand, blank mantle tag (royal aerie)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "royal_commends_register_desk",
+      "tris": 208,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.501,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 11336,
+      "description": "Blank commends register desk (royal aerie)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "royal_sky_lantern_stand",
+      "tris": 284,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.791,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 15184,
+      "description": "Sky lantern stand, blank lantern tags (royal aerie)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "royal_egg_cradle_nest",
+      "tris": 316,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.633,
+        1.105
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.409
+      ],
+      "bytes": 18488,
+      "description": "Egg cradle nest (royal aerie)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    },
+    {
+      "id": "royal_windscript_banner_rack",
+      "tris": 408,
+      "meshes": 1,
+      "materials": [
+        "GrandmasterAerieB26Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 20976,
+      "description": "Windscript banner rack, blank banners (royal aerie)",
+      "kit": "grandmaster_aerie_interiors_b26"
+    }
+  ]
+}

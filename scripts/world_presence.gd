@@ -16,7 +16,7 @@ const BellMarker := preload("res://scripts/world_bell_marker.gd")
 const HOSTED_TIMEOUT := 90.0
 ## Proximity emotes (server allowlist in world_social.js EMOTES; keep in sync).
 const EMOTE_COMMANDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
-const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes, /say phrase, /freechat on"
+const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /g message (guild chat), /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /kick Name (leader), /promote Name (leader), /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes, /say phrase, /freechat on"
 ## Baked production world endpoint (free Render service bellroot-coop-alpha).
 ## Override per launch with --world-url=<wss://...> or BELLROOT_WORLD_URL;
 ## --world-url=off (or env "off") disables shared presence entirely.
@@ -201,6 +201,7 @@ var titles_enabled := false # titles_v1: /title list/choose/clear, server-author
 var peer_titles: Dictionary = {} # id -> title label, for nameplates
 var away_enabled := false # away_status_v1: /away [note] + /back, session-only
 var peer_away: Dictionary = {} # id -> true while away, for nameplates
+var self_away := false # wave 90: own away state from the server ack, drives the Away/Back button label
 var markers_enabled := false # party_markers_v1: leader /mark Name bell|leaf|star|moon|acorn|feather
 var party_markers: Dictionary = {} # member id -> marker id, from party_markers (names only)
 const PARTY_MARKER_IDS := ["bell", "leaf", "star", "moon", "acorn", "feather"]
@@ -292,8 +293,9 @@ var character_retry_count := 0
 var save_retry_remaining := 0.0
 var save_retry_count := 0
 
-## Cloud save: the character's save follows the account. The server stores a validated checkpoint;
-## the client only ever applies it through SaveStore.valid(), and never overwrites newer local progress.
+## Cloud save: the server copy is the account's save. The device keeps its own copy only
+## when it is a continuation of the server's (offline play since the last sync); anything
+## replaced is kept beside the save as ".replaced". Only SaveStore.valid() data is applied.
 const SaveStore := preload("res://scripts/save_store.gd")
 const CLOUD_INTERVAL := 20.0
 var cloud_ready := false
@@ -304,6 +306,8 @@ var cloud_revision := 0
 var cloud_uploaded_stamp := -1
 var cloud_pending_stamp := 0
 var cloud_elapsed := 0.0
+var cloud_character := ""
+var cloud_rejected := false
 
 func _cloud_reset() -> void:
 	cloud_ready = false
@@ -312,6 +316,7 @@ func _cloud_reset() -> void:
 	cloud_revision = 0
 	cloud_uploaded_stamp = -1
 	cloud_elapsed = 0.0
+	cloud_rejected = false
 
 func _cloud_received(data: Dictionary) -> void:
 	cloud_revision = int(data.get("revision", 0))
@@ -327,20 +332,81 @@ func _cloud_received(data: Dictionary) -> void:
 		return
 	var server_stamp := int(parsed.get("saved_at", int(float(data.get("updated_at", 0)) / 1000.0)))
 	var local: Dictionary = SaveStore.read(game.save_path)
-	var local_stamp := int(local.get("saved_at", 0))
-	if game.fresh_journey() or local.is_empty():
-		if SaveStore.write(game.save_path, parsed) and game.load_game():
+	var fresh: bool = game.fresh_journey() or local.is_empty()
+	var refused := cloud_rejected
+	cloud_rejected = false
+	if not fresh and not refused:
+		if _same_save(local, parsed):
 			cloud_uploaded_stamp = server_stamp
 			cloud_ready = true
-			_warn("Cloud save loaded")
+			_mark_synced(server_stamp)
 			return
-		cloud_blocked = true
-		return
-	if local_stamp >= server_stamp:
+		if _local_is_ahead(int(local.get("saved_at", 0)), server_stamp):
+			cloud_ready = true      # offline progress: upload it and let the server judge
+			return
+	if not fresh:
+		_keep_replaced_save()
+	if SaveStore.write(game.save_path, parsed) and game.load_game():
+		cloud_uploaded_stamp = server_stamp
 		cloud_ready = true
+		_mark_synced(server_stamp)
+		if refused:
+			_warn("That progress did not match the server's copy; the saved journey was restored")
+		else:
+			_warn("Cloud save loaded")
 		return
 	cloud_blocked = true
-	_warn("A newer cloud save exists; keeping this device's progress")
+
+func _sync_path() -> String:
+	return game.save_path + ".sync"
+
+func _sync_state() -> Dictionary:
+	if not FileAccess.file_exists(_sync_path()):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(_sync_path()))
+	return parsed if parsed is Dictionary else {}
+
+## `sent` is the stamp of the last checkpoint this device pushed or applied, so a lost
+## save_ok does not make this device's own upload look like another device's.
+func _mark_synced(sent: int, revision := -1) -> void:
+	var file := FileAccess.open(_sync_path(), FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify({"character": cloud_character,
+		"revision": cloud_revision if revision < 0 else revision, "sent": sent}))
+	file.close()
+
+func _local_is_ahead(local_stamp: int, server_stamp: int) -> bool:
+	if local_stamp <= server_stamp:
+		return false
+	var sync := _sync_state()
+	if sync.is_empty():
+		return true      # a browser save from before server saves: offer it once
+	if str(sync.get("character", "")) != cloud_character:
+		return false      # another account's journey on this device
+	return int(sync.get("revision", -1)) == cloud_revision or int(sync.get("sent", -1)) == server_stamp
+
+func _same_save(local: Dictionary, server: Dictionary) -> bool:
+	var other := server.duplicate()
+	other.erase("_checksum")
+	return SaveStore._canonical(local) == SaveStore._canonical(other)
+
+func _keep_replaced_save() -> void:
+	var file := FileAccess.open(game.save_path + ".replaced", FileAccess.WRITE)
+	if file != null:
+		file.store_string(FileAccess.get_file_as_string(game.save_path))
+		file.close()
+
+func _save_rejected(data: Dictionary) -> void:
+	cloud_pending = false
+	cloud_ready = false
+	cloud_revision = int(data.get("revision", cloud_revision))
+	if cloud_revision == 0:
+		cloud_blocked = true      # nothing on the server to restore
+		_warn("This save could not be added to your account. It is still on this device.")
+		return
+	cloud_rejected = true
+	_send({"type": "save_get"})
 
 func _cloud_tick(delta: float) -> void:
 	if not cloud_ready or cloud_blocked or cloud_pending or awaiting_character or not authed:
@@ -365,6 +431,7 @@ func _cloud_tick(delta: float) -> void:
 	if socket.get_current_outbound_buffered_amount()>=8192:
 		return
 	cloud_pending_stamp=stamp
+	_mark_synced(stamp)
 	cloud_pending=socket.send_text(wire)==OK
 
 ## Server-verified rewards (Sentinel, Harmony Bell) are real progress: grant them to the
@@ -1289,6 +1356,11 @@ func _submit_chat(channel: String, message: String) -> void:
 		# Unknown command: say so locally instead of broadcasting it.
 		chat_ui.show_notice("Unknown command \"%s\" — type /help for the command list" % message.split(" ")[0])
 		return
+	if channel == "guild":
+		# Guild chat rides its own packet (generic chat rejects "guild");
+		# same path as typed /g, server answers guild_required if guildless.
+		_send({"type":"social_guild_chat","text":message})
+		return
 	_send({"type":"chat","channel":channel,"text":message})
 
 func _on_deed_done(kind: String, discord: bool, aloft: bool) -> void:
@@ -1460,7 +1532,67 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _player_menu_state(peer_id_: String, peer_name: String) -> Dictionary:
-	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != ""}
+	# Wave 85: Kick / Make Leader rows only for the leader looking at
+	# a party member (never self); the server re-checks leadership.
+	var party_leader := peer_id != "" and party_leader_id == peer_id and peer_id_ != "" and peer_id_ != peer_id and party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == peer_id_)
+	# Wave 87: Duel row only on a duel_v1 server for a nearby peer
+	# (roster rows for elsewhere/away members get no row — a duel
+	# there could only fail on range).
+	var duel_row := duel_enabled and peer_id_ != "" and peer_id_ != peer_id and peers.has(peer_id_)
+	# Wave 89: Mark... row only for the leader on a party_markers_v1
+	# server looking at an online member (the server refuses away
+	# targets, so an away roster row gets no dead button).
+	var mark_row := party_leader and markers_enabled and party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == peer_id_ and _flag(m.get("online"), true))
+	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != "", "party_leader": party_leader, "duel": duel_row, "party_mark": mark_row, "marker": str(party_markers.get(peer_id_, ""))}
+
+## Wave 85: roster Leave Party button; same packet as /leave.
+func leave_party() -> void:
+	if party_member_count > 0:
+		_send({"type":"party_leave"})
+
+## Wave 86: roster Ready Check button (leader only in the HUD);
+## same packet and gating as /readycheck — the server re-checks
+## leadership and refuses with a friendly notice.
+func start_ready_check() -> void:
+	if not ready_check_enabled:
+		if chat_ui != null and is_instance_valid(chat_ui):
+			chat_ui.show_notice("Ready checks need a newer shared-world server — try again after it updates")
+	elif party_member_count > 1:
+		_send({"type":"party_ready_check","action":"start"})
+
+## Wave 88: roster loot-rule buttons (leader only in the HUD);
+## same commands and gating as /loot free|round|needgreed|next —
+## the server re-checks leadership and refuses with a friendly
+## notice. Unknown choices send nothing.
+func set_loot_rule(choice: String) -> void:
+	if choice not in ["free", "round", "needgreed", "next"]:
+		return
+	if not loot_enabled:
+		if chat_ui != null and is_instance_valid(chat_ui):
+			chat_ui.show_notice("Party loot rules need a newer shared-world server — try again after it updates")
+	elif party_member_count > 1:
+		_submit_chat("nearby", "/loot " + choice)
+
+## Wave 92: roster Set Banner button (leader only in the HUD);
+## opens chat prefilled with the current goal so the leader edits
+## and sends — the send takes the exact /banner slash path and the
+## server re-checks leadership.
+func open_banner_entry() -> void:
+	if chat_ui == null or not is_instance_valid(chat_ui):
+		return
+	if not banner_enabled:
+		chat_ui.show_notice("Party banners need a newer shared-world server — try again after it updates")
+	else:
+		chat_ui.prefill("/banner " + party_banner)
+
+## Wave 92: roster Clear Banner button; same command and gating
+## as /banner clear.
+func clear_banner() -> void:
+	if not banner_enabled:
+		if chat_ui != null and is_instance_valid(chat_ui):
+			chat_ui.show_notice("Party banners need a newer shared-world server — try again after it updates")
+	elif party_member_count > 1:
+		_submit_chat("nearby", "/banner clear")
 
 ## Wave 73: clicking a party roster row opens the same menu, addressed
 ## by the exact member id (works for elsewhere/away rows too; Follow
@@ -1487,6 +1619,23 @@ func _on_player_action(action: String, player_name: String) -> void:
 		var report_reason := action.trim_prefix("report:")
 		if report_reason in ["spam", "harassment", "abuse", "other"]:
 			_send(_report_packet(player_name, report_reason, target_id))
+		return
+	if action.begins_with("mark:"):
+		# Wave 89: marker picker pick mirrors /mark Name bell, but
+		# addressed by the exact picked id so duplicate names cannot
+		# redirect the tag (the slash path refuses ambiguous names);
+		# server re-checks leadership/online/cooldown.
+		var mark_choice := action.trim_prefix("mark:")
+		if not markers_enabled:
+			chat_ui.show_notice("Party markers need a newer shared-world server — try again after it updates")
+		elif mark_choice != "clear" and mark_choice not in PARTY_MARKER_IDS:
+			chat_ui.show_notice("Markers are bell, leaf, star, moon, acorn, or feather — or clear")
+		elif target_id.is_empty() or target_id == peer_id or not party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == target_id):
+			chat_ui.show_notice("Party member not found")
+		elif mark_choice == "clear":
+			_send({"type":"party_marker","action":"clear","target_id":target_id})
+		else:
+			_send({"type":"party_marker","action":"set","target_id":target_id,"marker":mark_choice})
 		return
 	match action:
 		"follow":
@@ -1532,6 +1681,24 @@ func _on_player_action(action: String, player_name: String) -> void:
 				chat_ui.show_notice("Nearby player not found or name ambiguous")
 			else:
 				_send({"type":"party_invite","target_id":target_id})
+		"kick", "promote":
+			# Wave 85: menu rows mirror /kick + /promote, addressed by
+			# the exact picked id so duplicate names cannot redirect
+			# them; server refuses non-leaders with a friendly notice.
+			if target_id.is_empty() or target_id == peer_id or not party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == target_id):
+				chat_ui.show_notice("Party member not found")
+			else:
+				_send({"type":"party_promote" if action == "promote" else "party_kick","target_id":target_id})
+		"duel":
+			# Wave 87: menu row mirrors /duel Name, addressed by the
+			# exact picked id so duplicate names cannot redirect the
+			# challenge; server re-checks range/cooldown/mute/block.
+			if not duel_enabled:
+				chat_ui.show_notice("Friendly duels need a newer shared-world server — try again after it updates")
+			elif target_id.is_empty() or target_id == peer_id:
+				chat_ui.show_notice("Nearby player not found or name ambiguous — duels need someone close by")
+			else:
+				_send({"type":"duel","action":"challenge","target_id":target_id})
 		"inspect":
 			if not inspect_enabled:
 				chat_ui.show_notice("Player profiles need a newer shared-world server — try again after it updates")
@@ -1601,6 +1768,31 @@ func _refresh_ping_button() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_ping_visible(ping_enabled and party_member_count > 1)
 	_refresh_ready_buttons()
+	_refresh_away_button()
+
+## Away/Back toggle mirrors /away + /back exactly; it only shows on
+## an away_status_v1 server, since the server refuses it otherwise.
+## Routed through the loot/ping refresh chain so welcome/clear/attach
+## update it with no extra call sites.
+func _refresh_away_button() -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_away_visible(away_enabled, self_away)
+	_refresh_who_button()
+
+## Who button mirrors /who exactly; it only shows on a who_v1 server,
+## since the server refuses it otherwise. Chained off the away refresh
+## so welcome/clear/attach update it with no extra call sites.
+func _refresh_who_button() -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_who_visible(who_enabled)
+	_refresh_title_button()
+
+## Title button mirrors /title exactly; it only shows on a titles_v1
+## server, since the server refuses it otherwise. Chained off the who
+## refresh so welcome/clear/attach update it with no extra call sites.
+func _refresh_title_button() -> void:
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.set_title_visible(titles_enabled)
 
 ## Ready / Not Ready buttons mirror /ready + /notready exactly; the
 ## bar only shows while a check is pending on a ready-check server.
@@ -1613,12 +1805,20 @@ func _refresh_ready_buttons(from_name: String = "") -> void:
 
 ## Accept / Decline buttons mirror /duel accept + /duel decline
 ## exactly; the bar only shows while a challenge is pending on a
-## duel server. Chained off the ready refresh so clear/welcome hide
-## it with no extra call sites; answering also refreshes directly
-## because it consumes the pending challenge.
+## duel server. Wave 87: while a duel runs the same bar relabels to
+## Tap! / Leave (/duel tap + /duel leave). Chained off the ready
+## refresh so clear/welcome hide it with no extra call sites;
+## answering also refreshes directly because it consumes the
+## pending challenge.
 func _refresh_duel_buttons(from_name: String = "") -> void:
-	if chat_ui != null and is_instance_valid(chat_ui):
-		chat_ui.set_duel_visible(duel_enabled and not pending_duel_challenge.is_empty(), from_name)
+	if chat_ui == null or not is_instance_valid(chat_ui):
+		return
+	if duel_enabled and not pending_duel_challenge.is_empty():
+		chat_ui.set_duel_visible(true, from_name)
+	elif duel_enabled and not duel_opponent_name.is_empty():
+		chat_ui.set_duel_visible(true, duel_opponent_name, true)
+	else:
+		chat_ui.set_duel_visible(false)
 
 func _attach_chat() -> void:
 	if chat_ui != null and is_instance_valid(chat_ui):
@@ -1643,8 +1843,13 @@ func _attach_chat() -> void:
 	chat_ui.loot_roll_chosen.connect(func(choice: String): _submit_chat("nearby", "/roll " + choice))
 	chat_ui.emote_chosen.connect(func(emote: String): _submit_chat("nearby", "/" + emote))
 	chat_ui.ping_chosen.connect(func(kind: String): _submit_chat("nearby", "/ping " + kind))
+	chat_ui.away_chosen.connect(func(): _submit_chat("nearby", "/back" if self_away else "/away"))
+	chat_ui.who_chosen.connect(func(): _submit_chat("nearby", "/who"))
+	chat_ui.title_list_requested.connect(func(): _submit_chat("nearby", "/title"))
+	chat_ui.title_chosen.connect(func(title_id: String): _submit_chat("nearby", "/title " + title_id))
 	chat_ui.ready_chosen.connect(func(ready: bool): _submit_chat("nearby", "/ready" if ready else "/notready"))
 	chat_ui.duel_chosen.connect(func(accepted: bool): _submit_chat("nearby", "/duel accept" if accepted else "/duel decline"))
+	chat_ui.duel_running_chosen.connect(func(tap: bool): _submit_chat("nearby", "/duel tap" if tap else "/duel leave"))
 	chat_ui.mail_requested.connect(func():
 		if mail_enabled:
 			_send({"type":"mail_list"})
@@ -1736,6 +1941,7 @@ func _clear() -> void:
 	peer_titles.clear()
 	away_enabled = false
 	peer_away.clear()
+	self_away = false
 	markers_enabled = false
 	party_markers.clear()
 	ping_enabled = false
@@ -2132,6 +2338,8 @@ func _receive(data: Dictionary) -> void:
 			_set_link("connected", _connection_detail())
 			_warn("Signed in as %s" % identity)
 			_cloud_reset()
+			var chosen: Variant = data.get("character", {})
+			cloud_character = str(chosen.get("character_id", "")) if chosen is Dictionary else ""
 			_send({"type":"save_get"})
 		"save_state":
 			_cloud_received(data)
@@ -2139,6 +2347,9 @@ func _receive(data: Dictionary) -> void:
 			cloud_revision = int(data.get("revision", cloud_revision))
 			cloud_uploaded_stamp = cloud_pending_stamp
 			cloud_pending = false
+			_mark_synced(cloud_pending_stamp)
+		"save_rejected":
+			_save_rejected(data)
 		"save_conflict":
 			# Another device saved first: re-read and let the normal rules decide.
 			cloud_pending = false
@@ -2597,14 +2808,16 @@ func _receive(data: Dictionary) -> void:
 			pending_duel_expires_at = 0.0
 			_refresh_duel_buttons()
 			duel_opponent_name = str(data.get("opponent", "Adventurer"))
+			_refresh_duel_buttons()
 			if chat_ui != null and is_instance_valid(chat_ui):
-				chat_ui.show_notice("Tap-spar with %s begins — first to %d gentle taps. Stay close and /duel tap!" % [duel_opponent_name, int(data.get("target_taps", 3))])
+				chat_ui.show_notice("Tap-spar with %s begins — first to %d gentle taps. Stay close and tap Tap! (or /duel tap)!" % [duel_opponent_name, int(data.get("target_taps", 3))])
 		"duel_tap":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("%s lands a gentle tap — you %d, %s %d (first to %d)" % [str(data.get("name", "Adventurer")), int(data.get("your_taps", 0)), str(data.get("opponent", "Adventurer")), int(data.get("opponent_taps", 0)), int(data.get("target_taps", 3))])
 		"duel_ended":
 			var duel_opponent := duel_opponent_name
 			duel_opponent_name = ""
+			_refresh_duel_buttons()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				var duel_winner_value: Variant = data.get("winner", null)
 				var duel_winner := "" if duel_winner_value == null else str(duel_winner_value)
@@ -2642,6 +2855,8 @@ func _receive(data: Dictionary) -> void:
 			if mail_unread > 0 and chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("You have %d unread letter%s — /mail list to read" % [mail_unread, "" if mail_unread == 1 else "s"])
 		"mail_sent":
+			if social_ui != null and is_instance_valid(social_ui):
+				social_ui.apply_mail_sent(str(data.get("handle", "")))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Letter sent to " + str(data.get("handle", "Adventurer")))
 		"mail_list":
@@ -2658,7 +2873,7 @@ func _receive(data: Dictionary) -> void:
 				social_ui.apply_mail(data)
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if letters.is_empty():
-					chat_ui.show_notice("Your mailbox is empty. Send one with /mail send Name message")
+					chat_ui.show_notice("Your mailbox is empty. Send one from the Mail tab, or /mail send Name message")
 				else:
 					chat_ui.show_notice("Mailbox (%d) — /mail read N, /mail delete N:" % letters.size())
 					for i in letters.size():
@@ -2813,7 +3028,8 @@ func _receive(data: Dictionary) -> void:
 						if str(entry.get("id", "")) == str(data.get("selected", "")):
 							row += " (wearing)"
 						chat_ui.show_notice(row)
-				chat_ui.show_notice("Wear one with /title bell friend, or /title clear")
+				chat_ui.show_notice("Wear one with /title bell friend, the Title button in chat, or /title clear")
+				chat_ui.show_title_picker(data.get("titles", []), str(data.get("selected", "")), worn)
 		"title_event":
 			var title_id := str(data.get("id", ""))
 			var title_text := str(data.get("title", ""))
@@ -2825,6 +3041,10 @@ func _receive(data: Dictionary) -> void:
 			if titled_actor != null and is_instance_valid(titled_actor) and titled_actor.has_method("set_title"):
 				titled_actor.set_title(title_text)
 		"away":
+			# Wave 90: label state comes from the ack, not the tap, so
+			# a cooldown refusal cannot strand the button on Back.
+			self_away = bool(data.get("away", false))
+			_refresh_away_button()
 			if chat_ui != null and is_instance_valid(chat_ui):
 				if bool(data.get("away", false)):
 					var away_line := "You are away: " + str(data.get("away_message", "")) + " — /back when you return"
@@ -3007,6 +3227,9 @@ func _receive(data: Dictionary) -> void:
 					chat_ui.show_notice(friendly)
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":
+							social_ui.notice(friendly)
+					if code.begins_with("mail_") or code == "invalid_mail":
+						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "mail":
 							social_ui.notice(friendly)
 				elif chat_ui != null and is_instance_valid(chat_ui) and code in ["party_target_unavailable", "party_full", "party_invite_cooldown", "party_invites_busy", "invalid_party_invite", "party_kick_unavailable", "party_promote_unavailable", "ready_check_unavailable", "ready_check_active", "ready_check_cooldown", "duel_unavailable", "duel_cooldown", "duel_too_far", "duel_tap_cooldown", "inspect_unavailable", "inspect_cooldown", "party_marker_unavailable", "party_marker_cooldown", "party_loot_unavailable", "party_loot_cooldown", "party_roll_cooldown", "party_ping_unavailable", "party_ping_cooldown", "party_banner_unavailable", "party_banner_cooldown"]:
 					chat_ui.show_notice({"party_target_unavailable": "That player cannot be invited right now", "party_full": "That party is full", "party_invite_cooldown": "Invitation already pending — wait a moment", "party_invites_busy": "Too many invitations outstanding", "invalid_party_invite": "That party invitation is no longer valid", "party_kick_unavailable": "Only the party leader can remove a member", "party_promote_unavailable": "Only the party leader can hand over leadership to an online member", "ready_check_unavailable": "No ready check to answer — the party leader starts one with /readycheck while the party is online", "ready_check_active": "A ready check is already running — wait for it to finish", "ready_check_cooldown": "Give the party a breath before the next ready check", "duel_unavailable": "That duel is not available right now", "duel_cooldown": "Give duels a breath — try again in a moment", "duel_too_far": "Too far for a gentle tap — step closer to your sparring partner", "duel_tap_cooldown": "Gentle taps need a breath between them", "inspect_unavailable": "That profile is not available right now — inspect someone nearby or in your party", "inspect_cooldown": "Give profiles a breath — try /inspect again in a moment", "party_marker_unavailable": "Only the party leader can tag online party members — try /mark Name bell, or /marks", "party_marker_cooldown": "Give markers a breath — try again in a moment", "party_loot_unavailable": "Only the party leader can set loot rules — /loot rules shows the current rule, /loot help explains, /loot next passes a round-robin pick", "party_loot_cooldown": "Give loot rules a breath — try again in a moment", "party_roll_cooldown": "Give rolls a breath — try again in a moment", "party_ping_unavailable": "Pings ring your party — join one with someone online, then /ping here (or help, look, ready, wait, go)", "party_ping_cooldown": "Give pings a breath — try again in a moment", "party_banner_unavailable": "Only the party leader can pin the banner — /banner shows the current goal, /banner help explains", "party_banner_cooldown": "Give the banner a breath — try again in a moment"}[code])

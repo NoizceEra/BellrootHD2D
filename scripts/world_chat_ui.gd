@@ -39,6 +39,28 @@ var phrase_grid: GridContainer
 ## layer; the toggle only shows in a party on a ping-capable server.
 ## No new packet.
 signal ping_chosen(kind: String)
+## Away toggle button (wave 90): /away + /back were slash-only, so a
+## touch player could not step away without typing, and nothing on
+## screen said they were away. Each tap is exactly one /away or /back
+## through the world layer; the toggle only shows on an
+## away_status_v1 server and its label flips Away <-> Back from the
+## server ack. No new packet.
+signal away_chosen
+## Who button (wave 91): /who was slash-only, so a touch player could
+## not see who is online without typing. The toggle row beside Chat is
+## full, so Who lives in the chat filter row — the online list renders
+## as log lines, so the panel must be open to read it anyway. Each tap
+## is exactly one /who through the world layer; the button only shows
+## on a who_v1 server. No new packet.
+signal who_chosen
+## Title picker (wave 93): /title list was scrolling chat text and
+## wearing/clearing was slash-only typing. The Title button in the
+## filter row asks the world layer for the list (exactly one /title);
+## the server reply fills the picker panel, earned rows are tappable
+## (tap = /title <id>), unearned rows show what they ask, and Clear
+## Title = /title clear. Only shows on a titles_v1 server. No new packet.
+signal title_list_requested
+signal title_chosen(title_id: String)
 ## Ready-check answer buttons (wave 83): answering was slash-only
 ## (/ready, /notready), so a touch player asked "ready?" could not
 ## answer without typing. Event-driven bar, shown only while a check
@@ -53,6 +75,11 @@ signal ready_chosen(ready: bool)
 ## tap is exactly one /duel command through the world layer, which
 ## consumes the challenge and hides the bar. No new packet.
 signal duel_chosen(accepted: bool)
+## Duel running buttons (wave 87): once a tap-spar started, tapping and
+## leaving were still slash-only (/duel tap, /duel leave) — a touch
+## player had to type every tap. Same bar, relabelled Tap! / Leave
+## while a duel runs; each tap is one /duel command. No new packet.
+signal duel_running_chosen(tap: bool)
 
 var root: Control
 var panel: PanelContainer
@@ -71,12 +98,18 @@ var lines: Array[String] = []
 var entries: Array[Dictionary] = []
 var filter_tabs: OptionButton
 var filter_count: Label
+var who_button: Button
+var title_button: Button
+var title_panel: PanelContainer
+var title_box: VBoxContainer
+var title_heading: Label
+var title_buttons: Array[Button] = []
 var chat_filter := "all"
 var player_menu: PanelContainer
 var player_menu_name := ""
 var player_menu_box: VBoxContainer
 var player_menu_title: Label
-var player_menu_mode := "main" # main | report | safety | block_confirm (pickers)
+var player_menu_mode := "main" # main | report | safety | block_confirm | mark (pickers)
 var player_menu_state := {} # {muted, blocked, social} from the world layer, labels only
 var invite_popup: PanelContainer
 var invite_label: Label
@@ -87,12 +120,14 @@ var emote_buttons: Array[Button] = []
 var ping_button: Button
 var ping_bar: PanelContainer
 var ping_buttons: Array[Button] = []
+var away_button: Button
 var ready_bar: PanelContainer
 var ready_label: Label
 var ready_buttons: Array[Button] = []
 var duel_bar: PanelContainer
 var duel_label: Label
 var duel_buttons: Array[Button] = []
+var duel_running := false # bar shows Tap! / Leave instead of Accept / Decline
 # Keep in sync with world_presence EMOTE_COMMANDS + server allowlist;
 # emote_chat_smoke pins the two client lists together.
 const EMOTE_WORDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
@@ -196,12 +231,31 @@ func _ready() -> void:
 		ping_bar.visible = not ping_bar.visible)
 	root.add_child(ping_button)
 
+	# Away toggle beside Ping (wave 90): hidden until the world layer
+	# says the server speaks away_status_v1 (set_away_visible); label
+	# flips to Back while away so the state is visible at a glance.
+	away_button = Button.new()
+	away_button.text = "Away"
+	away_button.tooltip_text = "Mark yourself away — tap again when you're back (same as /away, /back)"
+	away_button.add_theme_font_size_override("font_size", 11)
+	away_button.anchor_left = 0.0
+	away_button.anchor_right = 0.0
+	away_button.anchor_top = 1.0
+	away_button.anchor_bottom = 1.0
+	away_button.offset_left = DOCK_LEFT + 284.0
+	away_button.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 28.0
+	away_button.offset_right = DOCK_LEFT + 348.0
+	away_button.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 4.0
+	away_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
+	away_button.visible = false
+	away_button.pressed.connect(func(): away_chosen.emit())
+	root.add_child(away_button)
 	# Say toggle: set phrases, shown only on a safe-chat server.
 	phrase_button = ping_button.duplicate(0) as Button
 	phrase_button.text = "Say"
 	phrase_button.tooltip_text = "Say a ready-made phrase"
-	phrase_button.offset_left = DOCK_LEFT + 284.0
-	phrase_button.offset_right = DOCK_LEFT + 348.0
+	phrase_button.offset_left = DOCK_LEFT + 352.0
+	phrase_button.offset_right = DOCK_LEFT + 416.0
 	phrase_button.visible = false
 	phrase_button.pressed.connect(func():
 		emote_bar.visible = false
@@ -261,7 +315,32 @@ func _ready() -> void:
 	filter_row.add_child(filter_tabs)
 	filter_count = Label.new()
 	filter_count.add_theme_font_size_override("font_size", 11)
+	filter_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filter_row.add_child(filter_count)
+	# Who button (wave 91): hidden until the world layer says the
+	# server speaks who_v1 (set_who_visible).
+	who_button = Button.new()
+	who_button.text = "Who"
+	who_button.tooltip_text = "See who's online (same as /who)"
+	who_button.add_theme_font_size_override("font_size", 11)
+	who_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
+	who_button.visible = false
+	who_button.pressed.connect(func(): who_chosen.emit())
+	filter_row.add_child(who_button)
+	# Title button (wave 93): hidden until the world layer says the
+	# server speaks titles_v1 (set_title_visible).
+	title_button = Button.new()
+	title_button.text = "Title"
+	title_button.tooltip_text = "Pick the title under your name (same as /title)"
+	title_button.add_theme_font_size_override("font_size", 11)
+	title_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
+	title_button.visible = false
+	title_button.pressed.connect(func():
+		if title_panel.visible:
+			title_panel.visible = false
+		else:
+			title_list_requested.emit())
+	filter_row.add_child(title_button)
 
 	var tools := HBoxContainer.new()
 	v.add_child(tools)
@@ -269,6 +348,7 @@ func _ready() -> void:
 	channels.add_item("World", 0)
 	channels.add_item("Nearby", 1)
 	channels.add_item("Party", 2)
+	channels.add_item("Guild", 3)
 	# Proximity chat is the default voice (owner mandate 2026-12-18):
 	# talk to who is around you in Chimecross/Cloudgrove first.
 	channels.select(1)
@@ -294,6 +374,7 @@ func _ready() -> void:
 	_build_ping_bar()
 	_build_ready_bar()
 	_build_duel_bar()
+	_build_title_panel()
 
 const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Follow", "follow"], ["Add Friend", "friend"], ["Guild Invite", "guild_invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
 # Same reason vocabulary as /report and the server's chat_report gate.
@@ -320,7 +401,7 @@ func _fill_player_menu(mode: String) -> void:
 		if child != player_menu_title:
 			player_menu_box.remove_child(child)
 			child.queue_free()
-	player_menu_title.text = ("Report %s" % player_menu_name) if mode == "report" else (("Mute / Block %s" % player_menu_name) if mode in ["safety", "block_confirm"] else player_menu_name)
+	player_menu_title.text = ("Report %s" % player_menu_name) if mode == "report" else (("Mark %s" % player_menu_name) if mode == "mark" else (("Mute / Block %s" % player_menu_name) if mode in ["safety", "block_confirm"] else player_menu_name))
 	for entry in _player_menu_entries(mode):
 		var b := Button.new()
 		b.text = entry[0]
@@ -336,6 +417,16 @@ func _fill_player_menu(mode: String) -> void:
 func _player_menu_entries(mode: String) -> Array:
 	if mode == "report":
 		return PLAYER_MENU_REPORT
+	# Wave 89: marker picker rows; same marker vocabulary as /mark
+	# and the server. The current tag is labelled so re-picking it
+	# (which moves nothing) is an informed tap, not a guess.
+	if mode == "mark":
+		var mark_rows: Array = []
+		for marker_id in ["bell", "leaf", "star", "moon", "acorn", "feather"]:
+			mark_rows.append(["Mark %s%s" % [marker_id, " (current)" if str(player_menu_state.get("marker", "")) == marker_id else ""], "mark:" + marker_id])
+		mark_rows.append(["Clear Mark", "mark:clear"])
+		mark_rows.append(["Back", "back"])
+		return mark_rows
 	if mode == "block_confirm":
 		return [["Confirm Block", "block"], ["Back", "safety"]]
 	if mode == "safety":
@@ -348,9 +439,29 @@ func _player_menu_entries(mode: String) -> Array:
 	# Follow reads Stop Following while this member is being followed.
 	var main_rows: Array = PLAYER_MENU_MAIN.map(func(row: Array) -> Array:
 		return ["Stop Following", "follow"] if row[1] == "follow" and player_menu_state.get("following", false) else row)
-	if player_menu_state.get("social", false):
-		return main_rows
-	return main_rows.filter(func(row: Array) -> bool: return row[1] not in ["friend", "guild_invite"])
+	if not player_menu_state.get("social", false):
+		main_rows = main_rows.filter(func(row: Array) -> bool: return row[1] not in ["friend", "guild_invite"])
+	# Wave 85: leader party controls were slash-only with typed names
+	# (/kick Name, /promote Name). Rows exist only when the world
+	# layer says I lead and this player is in my party.
+	if player_menu_state.get("party_leader", false):
+		var at := main_rows.find_custom(func(row: Array) -> bool: return row[1] == "safety")
+		main_rows.insert(at, ["Make Leader", "promote"])
+		main_rows.insert(at, ["Kick from Party", "kick"])
+	# Wave 87: challenging was slash-only (/duel Name) even though
+	# answering got buttons in Wave 84. Row only when the world layer
+	# says duel_v1 is on and this player is actually nearby.
+	if player_menu_state.get("duel", false):
+		var duel_at := main_rows.find_custom(func(row: Array) -> bool: return row[1] == "safety")
+		main_rows.insert(duel_at, ["Duel (tap-spar)", "duel"])
+	# Wave 89: tagging a member was leader slash-only (/mark Name
+	# bell) even though loot/ready/duel got buttons. One row opens
+	# the marker picker in place; world layer gates it to the
+	# leader looking at an online party member.
+	if player_menu_state.get("party_mark", false):
+		var mark_at := main_rows.find_custom(func(row: Array) -> bool: return row[1] == "safety")
+		main_rows.insert(mark_at, ["Mark...", "mark"])
+	return main_rows
 
 func _build_invite_popup() -> void:
 	invite_popup = PanelContainer.new()
@@ -390,8 +501,9 @@ func show_player_menu(player_name: String, at: Vector2, state: Dictionary = {}) 
 	player_menu_state = state
 	_fill_player_menu("main")
 	var view := root.get_viewport_rect().size
-	# Main menu is up to 11 buttons + title (~505px); clamp on screen.
-	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 505.0)))
+	# Main menu is up to 15 buttons + title (~681px with the leader,
+	# duel and mark rows); clamp on screen.
+	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 681.0)))
 	player_menu.visible = true
 
 func _on_player_action(action: String) -> void:
@@ -409,6 +521,9 @@ func _on_player_action(action: String) -> void:
 		return
 	if action == "block_confirm":
 		_fill_player_menu("block_confirm")
+		return
+	if action == "mark":
+		_fill_player_menu("mark")
 		return
 	if action == "back":
 		_fill_player_menu("main")
@@ -558,6 +673,92 @@ func set_ping_visible(on: bool) -> void:
 	if not on and ping_bar != null:
 		ping_bar.visible = false
 
+func set_away_visible(on: bool, is_away: bool) -> void:
+	if away_button != null:
+		away_button.visible = on
+		away_button.text = "Back" if is_away else "Away"
+
+func set_who_visible(on: bool) -> void:
+	if who_button != null:
+		who_button.visible = on
+
+func set_title_visible(on: bool) -> void:
+	if title_button != null:
+		title_button.visible = on
+	if not on and title_panel != null:
+		title_panel.visible = false
+
+## Title picker panel above the dock (wave 93), in the emote bar's
+## slot so it never covers the log. Rows are rebuilt from each
+## server list reply; picking keeps it open (the list reply spends
+## the server title cooldown, so a fast first pick may be refused —
+## the picker stays for a second tap, and the set/clear reply
+## refreshes the rows with the new wearing mark).
+func _build_title_panel() -> void:
+	title_panel = PanelContainer.new()
+	title_panel.anchor_left = 0.0
+	title_panel.anchor_right = 0.0
+	title_panel.anchor_top = 1.0
+	title_panel.anchor_bottom = 1.0
+	title_panel.offset_left = DOCK_LEFT
+	title_panel.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 268.0
+	title_panel.offset_right = DOCK_LEFT + DOCK_WIDTH
+	title_panel.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 32.0
+	title_panel.visible = false
+	root.add_child(title_panel)
+	var scroll := ScrollContainer.new()
+	title_panel.add_child(scroll)
+	title_box = VBoxContainer.new()
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_box.add_theme_constant_override("separation", 4)
+	scroll.add_child(title_box)
+	title_heading = Label.new()
+	title_heading.text = "Your title"
+	title_box.add_child(title_heading)
+
+func show_title_picker(titles: Array, selected: String, worn: String) -> void:
+	if title_panel == null:
+		return
+	for b in title_buttons:
+		b.queue_free()
+	title_buttons.clear()
+	title_heading.text = "Your title: " + (worn if not worn.is_empty() else "none")
+	for entry in titles:
+		if not (entry is Dictionary):
+			continue
+		var tid := str(entry.get("id", ""))
+		var earned := bool(entry.get("earned", false))
+		var row := Button.new()
+		row.text = ("\u25cf " if earned else "\u25cb ") + str(entry.get("label", "")) + " \u2014 " + str(entry.get("requirement", ""))
+		if tid == selected and not selected.is_empty():
+			row.text += " (wearing)"
+		row.tooltip_text = "Wear this title" if earned else "Not earned yet"
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.custom_minimum_size = Vector2(0, 34)
+		row.focus_mode = Control.FOCUS_NONE
+		row.disabled = not earned or tid == selected
+		if earned and tid != selected:
+			row.pressed.connect(func(): title_chosen.emit(tid))
+		title_box.add_child(row)
+		title_buttons.append(row)
+	var clear_btn := Button.new()
+	clear_btn.text = "Clear Title"
+	clear_btn.tooltip_text = "Wear no title (same as /title clear)"
+	clear_btn.custom_minimum_size = Vector2(0, 34)
+	clear_btn.focus_mode = Control.FOCUS_NONE
+	clear_btn.disabled = selected.is_empty()
+	clear_btn.pressed.connect(func(): title_chosen.emit("clear"))
+	title_box.add_child(clear_btn)
+	title_buttons.append(clear_btn)
+	var close_btn := Button.new()
+	close_btn.text = "Close"
+	close_btn.custom_minimum_size = Vector2(0, 34)
+	close_btn.focus_mode = Control.FOCUS_NONE
+	close_btn.pressed.connect(func(): title_panel.visible = false)
+	title_box.add_child(close_btn)
+	title_buttons.append(close_btn)
+	title_panel.visible = true
+
 ## Ready / Not Ready bar above the emote/ping slot (wave 83), so it
 ## never overlaps the loot bar or an open emote/ping bar and stays
 ## reachable while the dock is collapsed on touch. The world layer
@@ -629,15 +830,25 @@ func _build_duel_bar() -> void:
 		b.custom_minimum_size = Vector2(84, 44)
 		b.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
 		var answer: bool = entry[1]
-		b.pressed.connect(func(): duel_chosen.emit(answer))
+		b.pressed.connect(func():
+			if duel_running:
+				duel_running_chosen.emit(answer)
+			else:
+				duel_chosen.emit(answer))
 		row.add_child(b)
 		duel_buttons.append(b)
 
-func set_duel_visible(on: bool, from_name: String = "") -> void:
+func set_duel_visible(on: bool, from_name: String = "", running: bool = false) -> void:
+	duel_running = running
 	if duel_bar != null:
 		duel_bar.visible = on
+	if duel_buttons.size() == 2:
+		duel_buttons[0].text = "Tap!" if running else "Accept"
+		duel_buttons[1].text = "Leave" if running else "Decline"
+		duel_buttons[0].tooltip_text = "Land a gentle tap (same as /duel tap)" if running else "Answer the duel challenge (same as /duel accept)"
+		duel_buttons[1].tooltip_text = "Stop the tap-spar (same as /duel leave)" if running else "Answer the duel challenge (same as /duel decline)"
 	if on and duel_label != null and not from_name.is_empty():
-		duel_label.text = "%s challenges you to a tap-spar?" % from_name
+		duel_label.text = ("Tap-spar with %s — first to 3!" % from_name) if running else ("%s challenges you to a tap-spar?" % from_name)
 
 func show_party_invite(from_name: String) -> void:
 	invite_label.text = "%s invited you to a party." % from_name
@@ -699,7 +910,7 @@ func _send(value: String) -> void:
 		return
 	if message.length() > 180:
 		message = message.substr(0, 180)
-	var channel := "party" if channels.selected == 2 else ("nearby" if channels.selected == 1 else "world")
+	var channel: String = ["world", "nearby", "party", "guild"][clampi(channels.selected, 0, 3)]
 	submitted.emit(channel, message)
 	entry.text = ""
 	entry.grab_focus()

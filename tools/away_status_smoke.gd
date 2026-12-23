@@ -58,5 +58,30 @@ func _run() -> void:
 		world._receive({"type": "error", "code": code})
 		_check(not world.chat_ui.lines.any(func(l): return l.contains(code)), "no raw %s shown" % code)
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Use /away note")), "invalid_away notice")
+	# Wave 90: Away/Back toggle beside Chat. Shown by the refresh
+	# chain / ack once away_status_v1 is on; tap sends bare /away
+	# silently; the ack (not the tap) flips the label to Back; tap
+	# again sends /back; hiding follows the capability flag.
+	var ui = world.chat_ui
+	_check(not world.self_away, "back ack cleared self away state")
+	_check(ui.away_button.visible, "away ack refresh already showed the button")
+	world._refresh_away_button()
+	_check(ui.away_button.visible and ui.away_button.text == "Away", "away button shows Away on away_status_v1")
+	var tap_before: int = ui.lines.size()
+	ui.away_button.pressed.emit()
+	_check(ui.lines.size() == tap_before, "Away tap sends /away without notice")
+	_check(ui.away_button.text == "Away", "label waits for the ack, not the tap")
+	world._receive({"type": "away", "away": true, "away_message": "", "hidden": false})
+	_check(world.self_away and ui.away_button.text == "Back", "away ack flips label to Back")
+	tap_before = ui.lines.size()
+	ui.away_button.pressed.emit()
+	_check(ui.lines.size() == tap_before, "Back tap sends /back without notice")
+	world._receive({"type": "away", "away": false, "away_message": "", "hidden": false})
+	_check(not world.self_away and ui.away_button.text == "Away", "back ack flips label to Away")
+	world.away_enabled = false
+	world._refresh_away_button()
+	_check(not ui.away_button.visible, "away button hides without away_status_v1")
+	var hud_src := FileAccess.get_file_as_string("res://scripts/hud.gd")
+	_check(hud_src.contains("Away button beside Chat"), "help lists Away button")
 	print("AWAY_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

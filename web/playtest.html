@@ -34,7 +34,7 @@ $GODOT_HEAD_INCLUDE
       <span class="brand-caption">A STORYBOOK ADVENTURE</span>
     </header>
     <h1 class="rise" style="--i:1">Bellroot</h1>
-    <p class="story">Grand Capital · Private solo playtest. Progress stays on this browser and is separate from the live game.</p>
+    <p class="story" id="preview-note">Grand Capital · Private solo playtest. Progress stays on this browser and is separate from the live game.</p>
     <p class="lead rise" style="--i:2">Explore the World Tree.<br>Hear the song of an age.</p>
     <p class="story rise" style="--i:3">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling and follow the paths of a world waiting to be heard.</p>
     <div id="world-entry" hidden class="world-entry rise" style="--i:4" role="group" aria-label="Create your character">
@@ -105,12 +105,15 @@ $GODOT_HEAD_INCLUDE
 window.addEventListener('DOMContentLoaded', () => {
   const config = $GODOT_CONFIG;
   const threaded = $GODOT_THREADS_ENABLED;
-  // Public world-presence endpoint. The server may still gate it until ready.
-  const worldEndpoint = ''; // isolated preview: no shared-world transport
   const optionalPacks = null;
+  const laterPack = null;
   // Local M25 acceptance may boot the exact exported client without touching
   // public authentication or multiplayer. Never enable this on a public origin.
+  // THE online switch: false opens accounts, server saves and the shared world.
+  // Read docs/SERVER_SAVES_AND_GOING_ONLINE.md before changing it.
   const soloQA = true; // dedicated isolated build, not a query-switch on production
+  // Public world-presence endpoint. The server may still gate it until ready.
+  const worldEndpoint = soloQA ? '' : 'wss://bellroot-coop-alpha.onrender.com/world';
   const by = id => document.getElementById(id);
   const landing = by('landing'), canvas = by('canvas'), status = by('status'), progress = by('status-progress');
   const identity = by('player-name'), entry = by('world-entry'), msg = by('name-msg'), play = by('play');
@@ -160,10 +163,12 @@ window.addEventListener('DOMContentLoaded', () => {
   identity.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launch(); } });
 
   // ---- guest account: Supabase anonymous session (public publishable key; no password, no email) ----
-  const SB_URL = ''; // production authentication unavailable in isolated preview
+  const SB_URL = soloQA ? '' : 'https://hjsxgctwgcwrgorrkdye.supabase.co';
   const SB_KEY = 'sb_publishable_307yobz1MNEz8VFQKSdBhA_OJxCotU8';
-  const SESSION_KEY = 'bellroot-isolated-preview-session';
+  // The live key is the one players' guest accounts were stored under before the preview.
+  const SESSION_KEY = soloQA ? 'bellroot-isolated-preview-session' : 'bellroot-guest-session';
   let session = null;
+  if (!soloQA) try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch {}
   const saveSession = body => {
     if (!body || !body.access_token) return false;
     session = { access_token: body.access_token, refresh_token: body.refresh_token, expires_at: Date.now() + (body.expires_in || 3600) * 1000 };
@@ -205,7 +210,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // ---- account linking: upgrade the guest to an email account (same user id, so saves carry over) ----
   const keep = by('keep'), keepEmail = by('keep-email'), keepMsg = by('keep-msg'), keepSummary = by('keep-summary');
-  keep.hidden = true; keep.style.display = 'none';
+  if (soloQA) { keep.hidden = true; keep.style.display = 'none'; }
+  else by('preview-note').hidden = true;
   const keepSay = (t, bad) => { keepMsg.textContent = t; keepMsg.classList.toggle('err', !!bad); };
   const claims = token => { try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return {}; } };
   const sbSend = async (method, path, payload, token) => {
@@ -307,7 +313,7 @@ window.addEventListener('DOMContentLoaded', () => {
   try { priorDiagnostics = JSON.parse(localStorage.getItem(diagnosticKey) || "[]"); } catch {}
   window.bellrootPreviousDiagnostics = Array.isArray(priorDiagnostics) ? priorDiagnostics.slice(-32) : [];
   window.bellrootMark = event => {
-    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:(?:lebellia|cloudgrove):(begin|stage(?::[0-9]{1,3}\/[0-9]{1,3})?|loaded|saved|failed)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
+    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:(?:lebellia|cloudgrove):(begin|stage(?::[0-9]{1,3}\/[0-9]{1,3})?|loaded|saved|failed)|later-pack:(ready|retry)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
     if (event.startsWith("travel:lebellia:")) {
       try { localStorage.setItem("bellroot-capital-travel-stage", event.startsWith("travel:lebellia:stage:")?"travel:lebellia:stage":event); } catch {}
     }
@@ -422,7 +428,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
-      const args = []; // standard local game, no QA progression flags or world endpoint
+      const args = soloQA ? ['--world-url=off'] : ['--world-url=' + worldEndpoint, '--world-name=' + name];
       let lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
       try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
       const interruptedCapital = ["travel:lebellia:begin","travel:lebellia:stage","travel:lebellia:loaded"].includes(lastTravel);
@@ -436,6 +442,9 @@ window.addEventListener('DOMContentLoaded', () => {
       window.bellrootMark(safeProfile?"profile:lite":"profile:full");
       if(safeProfile) args.push('--lite');
       if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
+      if (laterPack) args.push('--later-pack=' + laterPack.bytes);
+      // Godot gives the game only what follows "--"; without it --lite and --optional-packs were dropped.
+      if (args.length) args.unshift('--');
       // Download/initialize the engine while authentication is in flight.
       // The loading overlay remains until both have resolved.
       await Promise.all([signIn, engine.startGame({canvas, args, onProgress(current, total) {
@@ -453,9 +462,30 @@ window.addEventListener('DOMContentLoaded', () => {
       atlas?.hide();
       if (!graphicsLost) status.hidden = true;
       canvas.focus();
+      fetchLaterPack(engine);
     } catch (err) { fail(err); }
   };
   play.addEventListener('click', () => launch());
+  // Later-region art, fetched once the game is running (scripts/later_pack.gd mounts it).
+  async function fetchLaterPack(engine) {
+    if (!laterPack) return;
+    // Not while the first frames compile shaders: 30 drawn frames first.
+    for (let frame = 0; frame < 30; frame++) await new Promise(requestAnimationFrame);
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await fetch('packs/' + laterPack.file);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const buffer = await response.arrayBuffer();
+        if (buffer.byteLength !== laterPack.bytes) throw new Error('truncated');
+        engine.copyToFS('/tmp/bellroot-later.pck', buffer);
+        window.bellrootMark('later-pack:ready');
+        return;
+      } catch {
+        window.bellrootMark('later-pack:retry');
+        await new Promise(done => setTimeout(done, Math.min(30, 5 * attempt) * 1000));
+      }
+    }
+  }
 });
 </script>
 </body>

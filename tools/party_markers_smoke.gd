@@ -60,5 +60,39 @@ func _run() -> void:
 		_check(not world.chat_ui.lines.any(func(l): return l.contains(code)), "no raw %s shown" % code)
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Only the party leader can tag")), "unavailable notice")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Give markers a breath")), "cooldown notice")
+	# Wave 89: leader Mark... picker. Menu state gates the row to
+	# the leader + online member + party_markers_v1; picker lists
+	# the six markers (current labelled) + Clear + Back; picks send
+	# the exact-id packet silently offline, refusals stay friendly.
+	world.party_leader_id = "me"
+	world.party_markers = {"a": "bell"}
+	var mark_state: Dictionary = world._player_menu_state("a", "Alice")
+	_check(bool(mark_state.get("party_mark", false)) and str(mark_state.get("marker", "")) == "bell", "leader menu state offers Mark with current tag")
+	world.chat_ui.player_menu_state = mark_state
+	_check(world.chat_ui._player_menu_entries("main").any(func(r): return r[1] == "mark"), "main menu has Mark... row for leader")
+	var picker: Array = world.chat_ui._player_menu_entries("mark")
+	_check(picker.size() == 8 and str(picker[0][0]) == "Mark bell (current)" and str(picker[6][1]) == "mark:clear", "picker lists markers + clear + back")
+	world.chat_ui.player_menu_state = {}
+	_check(not world.chat_ui._player_menu_entries("main").any(func(r): return r[1] == "mark"), "no Mark row without leader state")
+	world.picked_peer_id = "a"
+	world.peer_names = {"a": "Alice"}
+	before = world.chat_ui.lines.size()
+	world._on_player_action("mark:moon", "Alice")
+	world._on_player_action("mark:clear", "Alice")
+	_check(world.chat_ui.lines.size() == before, "mark picks send without notice")
+	world._on_player_action("mark:skull", "Alice")
+	_check(world.chat_ui.lines.any(func(l): return l.contains("Markers are bell, leaf")), "unknown picker marker notice")
+	world.picked_peer_id = "zz"
+	world.peer_names = {"zz": "Zed"}
+	world._on_player_action("mark:bell", "Zed")
+	_check(world.chat_ui.lines.any(func(l): return l.contains("Party member not found")), "non-member mark notice")
+	world.markers_enabled = false
+	world.picked_peer_id = "a"
+	world.peer_names = {"a": "Alice"}
+	var gated_before: int = world.chat_ui.lines.filter(func(l): return l.contains("Party markers need a newer")).size()
+	world._on_player_action("mark:bell", "Alice")
+	_check(world.chat_ui.lines.filter(func(l): return l.contains("Party markers need a newer")).size() == gated_before + 1, "mark pick gated without party_markers_v1")
+	var hud_src := FileAccess.get_file_as_string("res://scripts/hud.gd")
+	_check(hud_src.contains("or Mark them with a bell/leaf/star tag"), "help lists Mark picker")
 	print("PARTY_MARKERS_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

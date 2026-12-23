@@ -43,6 +43,19 @@ static func rows(members: Array, peer_id: String, leader_id: String, nearby_ids:
 		out.append({"id": id, "name": name, "text": text, "tone": "away" if not online else ("leader" if leader else "online")})
 	return out
 
+## Wave 92: persistent banner line under the roster "Party" heading.
+## The banner syncs silently to joiners (announce:false) and used to
+## show only as scrolling chat, so a joiner could never see the goal.
+## "" = no banner, label hides.
+static func banner_line(text: String, by_name: String) -> String:
+	var goal := text.strip_edges()
+	if goal == "":
+		return ""
+	var line := "Banner: " + goal
+	if by_name.strip_edges() != "":
+		line += " — " + by_name.strip_edges()
+	return line
+
 ## Ally/companion frame state for the name tint: "down", "low", "ok".
 ## Same 30% line as the player vignette so both frames warn together.
 static func ally_state(hp: float, max_hp: float, alive: bool) -> String:
