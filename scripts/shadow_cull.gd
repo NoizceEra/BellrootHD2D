@@ -278,6 +278,8 @@ func update(player_pos: Vector3) -> int:
 			dead.append(id)
 			continue
 		var gi := node as GeometryInstance3D
+		if not gi.is_inside_tree():
+			continue  # streamed out: no global transform to read
 		var want: GeometryInstance3D.ShadowCastingSetting = _entries[id][1] \
 				if caster_shadow_wanted(gi.global_position - player_pos) \
 				else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -296,6 +298,8 @@ func update(player_pos: Vector3) -> int:
 			dead.append(id)
 			continue
 		var omni := light as OmniLight3D
+		if not omni.is_inside_tree():
+			continue
 		var rel := omni.global_position - player_pos
 		if lamp_shadow_wanted(rel):
 			wanted.append([Vector2(rel.x, rel.z).length_squared(), id, omni])
