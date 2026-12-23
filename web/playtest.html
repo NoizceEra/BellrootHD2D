@@ -438,6 +438,8 @@ window.addEventListener('DOMContentLoaded', () => {
       if(safeProfile) args.push('--lite');
       if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
       if (laterPack) args.push('--later-pack=' + laterPack.bytes);
+      // Godot gives the game only what follows "--"; without it --lite and --optional-packs were dropped.
+      if (args.length) args.unshift('--');
       // Download/initialize the engine while authentication is in flight.
       // The loading overlay remains until both have resolved.
       await Promise.all([signIn, engine.startGame({canvas, args, onProgress(current, total) {
