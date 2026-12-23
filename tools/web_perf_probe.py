@@ -120,7 +120,8 @@ def main():
         ap.error("localhost only")
     args.out.mkdir(parents=True, exist_ok=True)
     profile = args.profile or Path(tempfile.mkdtemp(prefix="bellroot-probe-", dir=args.out))
-    flags = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist",
+    flags = ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost",  # never reach live servers
+             "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist",
              "--force_high_performance_gpu" if args.gpu == "nvidia" else "--force_low_power_gpu"]
     result = {"device": args.device, "gpu_requested": args.gpu, "steps": []}
     with sync_playwright() as p:

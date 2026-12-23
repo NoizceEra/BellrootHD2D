@@ -412,6 +412,16 @@ Also the same day: "Reedlight shouldn't be required. Lebellia is required." and 
 - The build fails if the boot pack does not start headless on its own. A new later-region asset folder that is not in the script's list simply stays in the boot pack.
 - Boot download (wasm + pck, gzip): about 132 MB before, 94 MB after. At a throttled 25 Mbps on localhost: 45 s before, 32-34 s after. The later pack is a further 38 MB in the background.
 - This does not shorten the shader-compile freeze.
-- Freeze and time to playable: no gain. Both builds send the GPU byte-identical shader sources (310 shaders). On this busy machine unthrottled runs ranged 115-219 s unsplit and 187-267 s split; the split runs were slower in most pairs, which the shaders do not explain. Re-measure on an idle machine before claiming either way.
-- Lighting proposal only, not applied: `rendering/limits/opengl/max_lights_per_object=4` looks nearly identical in Chimecross; adding `soft_shadow_filter_quality=1` slightly changes shadow edges. Timing gains were inside the noise on this machine.
+- Remeasured 2026-12-23 (same source, RTX 3060 desktop Chromium, localhost, fresh profile each run, order rotated): no gain in freeze or time to playable from either the split or lighting option A. The machine was not idle: a Blender render (started by another job) and, late in the series, other agents' Godot tests and a Chrome session ran throughout, and every build got slower as load rose.
+
+| Run group | unsplit ready / freeze (s) | split ready / freeze (s) | lights=4 ready / freeze (s) |
+|---|---|---|---|
+| 1 | 199 / 196 | 111 / 106 | 201 / 198 |
+| 2 | 243 / 235 | 194 / 190 | 224 / 210 |
+| 3 | 253 / 248 | 259 / 255 | 274 / 269 |
+| 4 | 299 / 295 | 374 / 369 | 319 / 314 |
+| median | 248 / 241 | 227 / 223 | 249 / 240 |
+
+- The spread within one build (111-374 s) is far larger than any difference between builds. All builds linked 155 programs.
+- Lighting proposal only, not applied: `rendering/limits/opengl/max_lights_per_object=4` looks nearly identical in Chimecross; adding `soft_shadow_filter_quality=1` slightly changes shadow edges. It has no measured load benefit.
 - Found, not fixed: the web page passes no `--` before its arguments, so `OS.get_cmdline_user_args()` is empty on web and `--optional-packs=` and `--lite` are ignored there. `later_pack.gd` reads both argument lists.
