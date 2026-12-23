@@ -26,6 +26,7 @@ const Act := preload("res://scripts/underroot/next_act.gd")
 const P := preload("res://scripts/underroot/great_plains_story.gd")
 const W := preload("res://scripts/underroot/windgrass_story.gd")
 const Comp := preload("res://scripts/underroot/campaign_completion.gd")
+const Legwork = preload("res://scripts/chapter_legwork.gd")
 const Chain := preload("res://scripts/story_chain.gd")
 const Pebble := preload("res://scripts/pebble_return.gd")
 const Arrival := preload("res://scripts/willowmere_arrival.gd")
@@ -991,6 +992,10 @@ func lebellia() -> bool:
 		var step := Chain.city_step(g.flags)
 		if step == "":
 			break
+		if Legwork.ACTIVITIES.has(step):
+			if not await legwork(step):
+				return false
+			continue
 		same = same + 1 if step == last else 0
 		last = step
 		if same >= 2 or not spots.has(step):
@@ -1091,7 +1096,15 @@ func underroot() -> bool:
 		return false
 	if not await go_region(Act.REGION):
 		return false
+	if not await legwork("lamps"):
+		return false
+	if not await go_region(Act.REGION):
+		return false
 	for step in ["listen", "relay", "custodian"]:
+		if step == "custodian" and not await legwork("voices"):
+			return false
+		if step == "custodian" and not await go_region(Act.REGION):
+			return false
 		# web players must win the chamber encounter before the station answers
 		var enc := Act.encounter(g.vault_stage())
 		if enc != "" and preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled() and not g.deep_progress.defeated.has(enc):
@@ -1115,7 +1128,24 @@ func underroot() -> bool:
 	return true
 
 ## The required final challenge: back to the Outer Watch, fight, ring, return.
+func legwork(id: String) -> bool:
+	for i in Legwork.ACTIVITIES[id].spots.size():
+		var row: Dictionary = Legwork.ACTIVITIES[id].spots[i]
+		if Legwork.key(id, i) in g.flags.chests:
+			continue
+		if row.has("region") and not await go_region(row.region):
+			return false
+		if not await talk_at(row.at, id + " " + str(row.speaker), 1.6):
+			return false
+		await settle()
+		if not Legwork.key(id, i) in g.flags.chests:
+			return block("%s spot %d did not count (prompt %s; journal %s)" % [id, i, g.nearby_prompt(), g.quest_info()[1]])
+	note("legwork done: " + id)
+	return true
+
 func hold_bridge() -> bool:
+	if not await legwork("relay"):
+		return false
 	var bridge: GDScript = load("res://scripts/plains_bridge_defence.gd")
 	if not await talk_at(W.ARRIVAL, "road back to the Outer Watch", 1.6):
 		return false

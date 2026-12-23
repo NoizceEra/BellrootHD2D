@@ -95,6 +95,10 @@ static func interact(game: Node) -> bool:
 		var at_one := _near(game, ONE_AT, RADIUS)
 		if not at_one and not _near(game, MANY_AT, RADIUS):
 			return false
+		var chain: GDScript = load("res://scripts/story_chain.gd")
+		if not chain.city_ready(game.flags, "hearing"):
+			game.hud.show_dialog("Warden Bellin", chain.city_wait(game.flags))
+			return true
 		if not _called:
 			_called = true
 			game.hud.show_dialog("Warden Bellin", OPEN_LINE + " " + evidence_line(game.flags))

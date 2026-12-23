@@ -19,6 +19,7 @@ const City = preload("res://scripts/lebellia.gd")
 const Petition = preload("res://scripts/lebellia_petition.gd")
 const Hearing = preload("res://scripts/lebellia_hearing.gd")
 const Ledger = preload("res://scripts/lebellia_ledger.gd")
+const Legwork = preload("res://scripts/chapter_legwork.gd")
 const RatPost = preload("res://scripts/lebellia_rat_post.gd")
 const Rook = preload("res://scripts/lebellia_rook.gd")
 const Northwatch = preload("res://scripts/lebellia_northwatch.gd")
@@ -65,6 +66,12 @@ func _twice(at: Vector3) -> void:
 	_use()
 	_use()
 
+func _legwork(id: String) -> void:
+	for row in Legwork.ACTIVITIES[id].spots:
+		_go(row.at)
+		_use()
+	check(Legwork.done(g.flags, id), "legwork done: " + id)
+
 func _lebellia() -> void:
 	var fee_free: int = g.flags.coins
 	check(not Chain.underroot_open(g.flags) and Chain.city_step(g.flags) == "testimonies", "Lebellia beats owed")
@@ -87,7 +94,17 @@ func _lebellia() -> void:
 	_go(City.at(float(City.npc("watch").x), float(City.npc("watch").z)))
 	check(not g.underroot_charter_available(), "charter waits for Chapter III")
 	_twice(Petition.AT)
-	check(Petition.heard(g.flags) and g.quest_info()[2] == (Hearing.ONE_AT + Hearing.MANY_AT) * 0.5, "marker: hearing")
+	check(Petition.heard(g.flags) and Chain.city_step(g.flags) == "counts" and g.quest_info()[2] == Legwork.ACTIVITIES.counts.spots[0].at, "marker: road notices")
+	_twice(Hearing.ONE_AT)
+	check(Hearing.spoke(g.flags) == "", "hearing waits for the notices")
+	_go(Legwork.ACTIVITIES.counts.spots[0].at)
+	check(g.nearby_prompt().contains("road notice"), "notice prompt: " + g.nearby_prompt())
+	check(DirAccess.make_dir_absolute(g.save_path + ".tmp") == OK, "inject save fault")
+	_use()
+	check(Legwork.count(g.flags, "counts") == 0, "notice rolled back")
+	check(DirAccess.remove_absolute(g.save_path + ".tmp") == OK, "remove save fault")
+	_legwork("counts")
+	check(g.quest_info()[2] == (Hearing.ONE_AT + Hearing.MANY_AT) * 0.5, "marker: hearing")
 
 	# Side quest, never required: finished here, before the hearing.
 	check(Nine.stage(g.flags) == "ask", "side quest offered")
@@ -102,6 +119,7 @@ func _lebellia() -> void:
 		_use()
 	check(Nine.done(g.flags) and g.flags.coins == fee_free, "side quest done, no coin")
 	check(Chain.city_step(g.flags) == "hearing", "side quest moves no main step")
+	check(Legwork.done({"chests": [Legwork.COUNTS]}, "counts"), "done reads the flag")
 	check(" ".join(Hearing.evidence(g.flags)).contains("narrow way"), "council hears the side quest")
 
 	_twice(Hearing.ONE_AT)
@@ -114,9 +132,20 @@ func _lebellia() -> void:
 	_twice(Rook.AT)
 	check(not Rook.done(g.flags), "Rook waits for the tunnels")
 	_twice(RatPost.AT)
-	check(RatPost.done(g.flags) and g.quest_info()[2] == Rook.AT, "marker: Rook")
+	check(RatPost.done(g.flags) and Chain.city_step(g.flags) == "rounds", "marker: rounds")
 	_twice(Rook.AT)
-	check(Rook.done(g.flags) and g.quest_info()[2] == Northwatch.AT, "marker: Northwatch")
+	check(not Rook.done(g.flags), "Rook waits for the rounds")
+	_legwork("rounds")
+	check(g.quest_info()[2] == Rook.AT, "marker: Rook")
+	_twice(Rook.AT)
+	check(Rook.done(g.flags) and Chain.city_step(g.flags) == "survey", "marker: survey")
+	_go(Legwork.ACTIVITIES.survey.spots[2].at)
+	_use()
+	check(Legwork.count(g.flags, "survey") == 0, "survey stones go in order")
+	_legwork("survey")
+	check(g.quest_info()[2] == Northwatch.AT, "marker: Northwatch")
+	var older := {"chests": ["lebellia_talla_petition_heard", "lebellia_hearing_spoke_one", "lebellia_ledger_leaf_read", "lebellia_ledger_letter_read", "lebellia_rat_post_seal_found", "lebellia_rook_met", "lebellia_northwatch_seen", "lebellia_underroot_lift_descended"], "testimonies": g.flags.testimonies}
+	check(Chain.underroot_open(older), "an older save is never sent back for legwork")
 	_twice(Northwatch.AT)
 	check(Northwatch.done(g.flags) and g.quest_info()[2] == Lift.AT, "marker: lift")
 	check(not Chain.underroot_open(g.flags), "lift still owed")

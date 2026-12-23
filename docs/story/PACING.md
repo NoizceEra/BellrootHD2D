@@ -96,4 +96,14 @@ Owner: "Multiplayer is open always. Outer Realms open after the game completes".
 
 ## Side quests built (round 21 session; all names and lines PROPOSED)
 
-`scripts/side_tales.gd`: one three-step quest each for Chimecross, Willowmere, Cloudgrove, Underroot, Great Plains and the five witness regions. Rewards are materials, tea and one charm, plus a small visible change. `scripts/treehouse.gd`: the travelling treehouse (frame from the Cloudgrove quest, hearth from the Underroot quest, shelves from two witness quests; free rest; three clearings). Lebellia keeps The Nine Days. All optional. Not yet done: map marks for side quests, finale/epilogue lines for the witness quests, decorated art instead of simple posts.
+`scripts/side_tales.gd`: one three-step quest each for Chimecross, Willowmere, Cloudgrove, Underroot, Great Plains and the five witness regions. Rewards are materials, tea and one charm, plus a small visible change. `scripts/treehouse.gd`: the travelling treehouse (frame from the Cloudgrove quest, hearth from the Underroot quest, shelves from two witness quests; free rest; three clearings). Lebellia keeps The Nine Days. All optional. Side quests and offered treehouse sites show a silver-green diamond on the minimap and map. Not yet done: finale/epilogue lines for the witness quests, decorated art instead of simple posts.
+
+## Chapter III to V legwork built (all names and lines PROPOSED)
+
+`scripts/chapter_legwork.gd`, all required, nothing timed or failable:
+
+- III: three road notices before the council hearing; Wicket's three tunnel bags before Rook; the borrowed survey's three stones, in order, before Northwatch.
+- IV: trim the refuge, landing and water lamps before UNAA-XII's chamber; hear one who would keep the record and one who would share it before choosing.
+- V: light the three relay posts in Windgrass Reach before the long bridge.
+
+Older saves already past the following beat are never asked. Playing time added is not measured with real players.

@@ -772,6 +772,10 @@ func vault_advance(step:String)->bool:
 func vault_interact()->void:
 	var site:=vault_site()
 	if site=="":return
+	var owed:String=preload("res://scripts/chapter_legwork.gd").vault_wait(self)
+	if owed!="":
+		hud.show_dialog(UNAA.NAME,owed)
+		return
 	if vault_choice_allowed():
 		hud.windows.open("unaa_preserve")
 		return
@@ -1179,6 +1183,10 @@ func plains_sync_exit()->void:
 
 func vault_goal(current:String)->Array:
 	var stage:=vault_stage()
+	var owed:String=preload("res://scripts/chapter_legwork.gd").current(self)
+	if owed=="lamps" or owed=="voices":
+		var spot:Dictionary=preload("res://scripts/chapter_legwork.gd").next_spot(flags,owed)
+		return underroot_goal(current,spot.region,spot.at-preload("res://scripts/underroot/routes.gd").CENTERS[spot.region],preload("res://scripts/chapter_legwork.gd").next_line(flags,owed))
 	if stage==4:
 		if plains_allowed():
 			return underroot_goal(current,ACT.REGION,Vector3(16,0,0),"Follow the recovered route to the Great Plains")
@@ -2061,6 +2069,7 @@ func new_game(id: String, chosen_name: String = "") -> void:
 	preload("res://scripts/plains_bridge_defence.gd").clear(self)
 	preload("res://scripts/willowmere_main.gd").reset()
 	preload("res://scripts/side_tales.gd").refresh.call_deferred(self)
+	preload("res://scripts/chapter_legwork.gd").refresh.call_deferred(self)
 	preload("res://scripts/treehouse.gd").refresh.call_deferred(self)
 	navigator.reset()
 	refuge_shift=0
@@ -2596,13 +2605,17 @@ func quest_info() -> Array:
 		var id:String=exterior.at(player.global_position)
 		if id!="" and exterior_allowed(id):return exterior.goal(flags,id)
 		if wind.holds(player.global_position) and windgrass_allowed():
-			if preload("res://scripts/plains_bridge_defence.gd").required_now(flags):return ["The Long Bridge","The far beacon is dark. Return to the Outer Watch and cross.",wind.ARRIVAL]
+			if preload("res://scripts/plains_bridge_defence.gd").required_now(flags):
+				if not preload("res://scripts/chapter_legwork.gd").done(flags,"relay"):return ["The Long Bridge",preload("res://scripts/chapter_legwork.gd").next_line(flags,"relay"),preload("res://scripts/chapter_legwork.gd").target(flags,"relay")]
+				return ["The Long Bridge","The far beacon is dark. Return to the Outer Watch and cross.",wind.ARRIVAL]
 			var waystation_objective:Array=preload("res://scripts/plains_waystation_lantern.gd").objective(flags)
 			if not waystation_objective.is_empty():return waystation_objective
 			if exterior_allowed(exterior.ids()[0]):return ["Beyond the Plains","Follow the road into Briarwood Commons",wind.CENTER+Vector3(45,0,0)]
 			return ["Chapter V — The Great Plains",wind.objective(flags),wind.goal(flags)]
 		if plains.holds(player.global_position):
-			if preload("res://scripts/plains_bridge_defence.gd").required_now(flags):return preload("res://scripts/plains_bridge_defence.gd").objective(flags)
+			if preload("res://scripts/plains_bridge_defence.gd").required_now(flags):
+				if not preload("res://scripts/chapter_legwork.gd").done(flags,"relay"):return ["The Long Bridge",preload("res://scripts/chapter_legwork.gd").next_line(flags,"relay"),wind.FRONTIER_EXIT]
+				return preload("res://scripts/plains_bridge_defence.gd").objective(flags)
 			var court_objective:Array=preload("res://scripts/plains_court_proof.gd").objective(flags)
 			if not court_objective.is_empty():return court_objective
 			var rowan_objective:Array=preload("res://scripts/plains_rowan_companion.gd").objective(flags)
@@ -2781,6 +2794,8 @@ func nearby_prompt() -> String:
 		return "[E]  Travel to "+str(preload("res://scripts/underroot/routes.gd").NAMES.get(target_id,"")) if target_id in preload("res://scripts/underroot/routes.gd").IDS else ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	var legwork_prompt:String=preload("res://scripts/chapter_legwork.gd").prompt(self)
+	if legwork_prompt!="":return legwork_prompt
 	var road:=plains_road_site()
 	if not road.is_empty():return "[E]  Road service bench" if road.site==0 else "[E]  "+Roadwork.LABELS[road.site]
 	var civic:=plains_civic_action()
@@ -3094,6 +3109,7 @@ func interact() -> void:
 	if lead!="":
 		navigator_record(lead)
 		return
+	if preload("res://scripts/chapter_legwork.gd").interact(self):return
 	if preload("res://scripts/plains_court_proof.gd").interact(self):return
 	if preload("res://scripts/plains_rowan_companion.gd").interact(self):return
 	if preload("res://scripts/plains_bridge_defence.gd").interact(self):return
@@ -3409,6 +3425,7 @@ func save_game(manual := false) -> bool:
 			hud.toast("Save failed - last checkpoint kept")
 	if committed:
 		preload("res://scripts/side_tales.gd").refresh(self)
+		preload("res://scripts/chapter_legwork.gd").refresh(self)
 		preload("res://scripts/treehouse.gd").refresh(self)
 	return committed
 
@@ -3433,6 +3450,7 @@ func load_game() -> bool:
 	preload("res://scripts/plains_bridge_defence.gd").clear(self)
 	preload("res://scripts/willowmere_main.gd").reset()
 	preload("res://scripts/side_tales.gd").refresh.call_deferred(self)
+	preload("res://scripts/chapter_legwork.gd").refresh.call_deferred(self)
 	preload("res://scripts/treehouse.gd").refresh.call_deferred(self)
 	navigator.reset()
 	refuge_shift=0
