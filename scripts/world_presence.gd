@@ -293,8 +293,9 @@ var character_retry_count := 0
 var save_retry_remaining := 0.0
 var save_retry_count := 0
 
-## Cloud save: the character's save follows the account. The server stores a validated checkpoint;
-## the client only ever applies it through SaveStore.valid(), and never overwrites newer local progress.
+## Cloud save: the server copy is the account's save. The device keeps its own copy only
+## when it is a continuation of the server's (offline play since the last sync); anything
+## replaced is kept beside the save as ".replaced". Only SaveStore.valid() data is applied.
 const SaveStore := preload("res://scripts/save_store.gd")
 const CLOUD_INTERVAL := 20.0
 var cloud_ready := false
@@ -305,6 +306,8 @@ var cloud_revision := 0
 var cloud_uploaded_stamp := -1
 var cloud_pending_stamp := 0
 var cloud_elapsed := 0.0
+var cloud_character := ""
+var cloud_rejected := false
 
 func _cloud_reset() -> void:
 	cloud_ready = false
@@ -313,6 +316,7 @@ func _cloud_reset() -> void:
 	cloud_revision = 0
 	cloud_uploaded_stamp = -1
 	cloud_elapsed = 0.0
+	cloud_rejected = false
 
 func _cloud_received(data: Dictionary) -> void:
 	cloud_revision = int(data.get("revision", 0))
@@ -328,20 +332,81 @@ func _cloud_received(data: Dictionary) -> void:
 		return
 	var server_stamp := int(parsed.get("saved_at", int(float(data.get("updated_at", 0)) / 1000.0)))
 	var local: Dictionary = SaveStore.read(game.save_path)
-	var local_stamp := int(local.get("saved_at", 0))
-	if game.fresh_journey() or local.is_empty():
-		if SaveStore.write(game.save_path, parsed) and game.load_game():
+	var fresh: bool = game.fresh_journey() or local.is_empty()
+	var refused := cloud_rejected
+	cloud_rejected = false
+	if not fresh and not refused:
+		if _same_save(local, parsed):
 			cloud_uploaded_stamp = server_stamp
 			cloud_ready = true
-			_warn("Cloud save loaded")
+			_mark_synced(server_stamp)
 			return
-		cloud_blocked = true
-		return
-	if local_stamp >= server_stamp:
+		if _local_is_ahead(int(local.get("saved_at", 0)), server_stamp):
+			cloud_ready = true      # offline progress: upload it and let the server judge
+			return
+	if not fresh:
+		_keep_replaced_save()
+	if SaveStore.write(game.save_path, parsed) and game.load_game():
+		cloud_uploaded_stamp = server_stamp
 		cloud_ready = true
+		_mark_synced(server_stamp)
+		if refused:
+			_warn("That progress did not match the server's copy; the saved journey was restored")
+		else:
+			_warn("Cloud save loaded")
 		return
 	cloud_blocked = true
-	_warn("A newer cloud save exists; keeping this device's progress")
+
+func _sync_path() -> String:
+	return game.save_path + ".sync"
+
+func _sync_state() -> Dictionary:
+	if not FileAccess.file_exists(_sync_path()):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(_sync_path()))
+	return parsed if parsed is Dictionary else {}
+
+## `sent` is the stamp of the last checkpoint this device pushed or applied, so a lost
+## save_ok does not make this device's own upload look like another device's.
+func _mark_synced(sent: int, revision := -1) -> void:
+	var file := FileAccess.open(_sync_path(), FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify({"character": cloud_character,
+		"revision": cloud_revision if revision < 0 else revision, "sent": sent}))
+	file.close()
+
+func _local_is_ahead(local_stamp: int, server_stamp: int) -> bool:
+	if local_stamp <= server_stamp:
+		return false
+	var sync := _sync_state()
+	if sync.is_empty():
+		return true      # a browser save from before server saves: offer it once
+	if str(sync.get("character", "")) != cloud_character:
+		return false      # another account's journey on this device
+	return int(sync.get("revision", -1)) == cloud_revision or int(sync.get("sent", -1)) == server_stamp
+
+func _same_save(local: Dictionary, server: Dictionary) -> bool:
+	var other := server.duplicate()
+	other.erase("_checksum")
+	return SaveStore._canonical(local) == SaveStore._canonical(other)
+
+func _keep_replaced_save() -> void:
+	var file := FileAccess.open(game.save_path + ".replaced", FileAccess.WRITE)
+	if file != null:
+		file.store_string(FileAccess.get_file_as_string(game.save_path))
+		file.close()
+
+func _save_rejected(data: Dictionary) -> void:
+	cloud_pending = false
+	cloud_ready = false
+	cloud_revision = int(data.get("revision", cloud_revision))
+	if cloud_revision == 0:
+		cloud_blocked = true      # nothing on the server to restore
+		_warn("This save could not be added to your account. It is still on this device.")
+		return
+	cloud_rejected = true
+	_send({"type": "save_get"})
 
 func _cloud_tick(delta: float) -> void:
 	if not cloud_ready or cloud_blocked or cloud_pending or awaiting_character or not authed:
@@ -366,6 +431,7 @@ func _cloud_tick(delta: float) -> void:
 	if socket.get_current_outbound_buffered_amount()>=8192:
 		return
 	cloud_pending_stamp=stamp
+	_mark_synced(stamp)
 	cloud_pending=socket.send_text(wire)==OK
 
 ## Server-verified rewards (Sentinel, Harmony Bell) are real progress: grant them to the
@@ -2272,6 +2338,8 @@ func _receive(data: Dictionary) -> void:
 			_set_link("connected", _connection_detail())
 			_warn("Signed in as %s" % identity)
 			_cloud_reset()
+			var chosen: Variant = data.get("character", {})
+			cloud_character = str(chosen.get("character_id", "")) if chosen is Dictionary else ""
 			_send({"type":"save_get"})
 		"save_state":
 			_cloud_received(data)
@@ -2279,6 +2347,9 @@ func _receive(data: Dictionary) -> void:
 			cloud_revision = int(data.get("revision", cloud_revision))
 			cloud_uploaded_stamp = cloud_pending_stamp
 			cloud_pending = false
+			_mark_synced(cloud_pending_stamp)
+		"save_rejected":
+			_save_rejected(data)
 		"save_conflict":
 			# Another device saved first: re-read and let the normal rules decide.
 			cloud_pending = false

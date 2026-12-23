@@ -10,7 +10,7 @@ const serverDir = path.join(__dirname, "../../multiplayer/server");
 const { Pool, Client } = require(path.join(serverDir, "node_modules/pg"));
 
 const ISSUER = "https://online-test.invalid", AUDIENCE = "bellroot-online-test";
-const ARGS_LINE = "const args = []; // standard local game, no QA progression flags or world endpoint";
+const ARGS_LINE = "const args = soloQA ? ['--world-url=off'] : ['--world-url=' + worldEndpoint, '--world-name=' + name];";
 const ARGS_TEST = "const args = ['--world-url=' + location.origin.replace(/^http/, 'ws') + '/world']; // LOCAL ONLINE TEST";
 
 function guard(env) {
