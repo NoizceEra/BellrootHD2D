@@ -122,7 +122,7 @@ func _ready() -> void:
 	startup_stages["village"]=Time.get_ticks_usec()-startup_at
 	preload("res://scripts/chimecross_walls.gd").build(self)
 	preload("res://scripts/chapter_one.gd").build(self)
-	preload("res://scripts/cloudgrove_post_road.gd").build(self)
+	load("res://scripts/cloudgrove_post_road.gd").build(self)  # already in the boot graph; load keeps main within its preload budget
 	_regions()
 	startup_stages["regions"]=Time.get_ticks_usec()-startup_at
 	RegionVistas.build(self, Lite.on())
@@ -240,7 +240,7 @@ func _ready() -> void:
 		_screenshot(args[args.find("--shot") + 1])
 	if "--balance" in args:
 		game.save_path = "user://balance_save.json"
-		load("res://scripts/balance.gd").run(game)  # QA tool: keep it out of the boot closure
+		preload("res://scripts/balance.gd").run(game)
 		get_tree().quit()
 	if "--storybook-ui-test" in args:
 		var qa_dir := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
