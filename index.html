@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bellroot — Play the Storybook Fantasy RPG in Your Browser</title>
+<meta name="description" content="Play Bellroot, a storybook fantasy RPG set beneath the World Tree. Explore Chimecross, discover your calling, and follow development with the community. Free browser playtest.">
+<meta name="theme-color" content="#0e131b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bellroot — A Storybook Fantasy RPG You Can Play Now">
+<meta property="og:description" content="Explore the World Tree, choose your calling and begin a free browser playtest. Follow the journey with our Discord community.">
+<link rel="canonical" href="https://www.bellroot.fun/">
+<meta property="og:url" content="https://www.bellroot.fun/">
+<meta property="og:image" content="https://www.bellroot.fun/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bellroot — Explore the World Tree">
+<meta name="twitter:description" content="A playable storybook fantasy RPG in your browser. Begin your adventure.">
+<meta name="twitter:image" content="https://www.bellroot.fun/social-preview.png">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preload" href="playtest-cover.webp" as="image">
+<link rel="stylesheet" href="playtest.css">
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+</head>
+<body>
+<main id="landing">
+  <div class="cover" aria-hidden="true"></div>
+  <canvas id="fireflies" aria-hidden="true"></canvas>
+  <div class="inner">
+    <header class="brand-mark rise" style="--i:0" aria-label="Bellroot">
+      <span class="brand-caption">A STORYBOOK ADVENTURE</span>
+    </header>
+    <h1 class="rise" style="--i:1">Bellroot</h1>
+    <p class="story">Grand Capital · Private solo playtest. Progress stays on this browser and is separate from the live game.</p>
+    <p class="lead rise" style="--i:2">Explore the World Tree.<br>Hear the song of an age.</p>
+    <p class="story rise" style="--i:3">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling and follow the paths of a world waiting to be heard.</p>
+    <div id="world-entry" hidden class="world-entry rise" style="--i:4" role="group" aria-label="Create your character">
+      <div class="welcome-back" id="welcome-back">
+        <span class="wb-sigil" id="wb-sigil" aria-hidden="true">B</span>
+        <div class="wb-text"><small>WELCOME BACK</small><strong id="wb-name">Adventurer</strong></div>
+        <button type="button" id="wb-switch" class="wb-switch">New character</button>
+      </div>
+      <div class="entry-head">
+        <label for="player-name">YOUR CHARACTER</label>
+        <button type="button" id="reroll" class="reroll" aria-label="Suggest a character name"><span class="die" aria-hidden="true">⟳</span> Surprise me</button>
+      </div>
+      <div class="field">
+        <input id="player-name" name="player-name" type="text" inputmode="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_]{2,20}" placeholder="Name your character" aria-describedby="name-msg">
+      </div>
+      <p id="name-msg" class="field-msg" role="status" aria-live="polite">Letters, numbers and underscores · 2–20 characters</p>
+    </div>
+    <button type="button" id="customize" class="entry-link rise" style="--i:5">Choose a character name</button>
+    <div class="actions rise" style="--i:5">
+      <button id="play" class="play" type="button"><span id="play-label">Enter Bellroot</span> <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="quality-choice rise" style="--i:5">
+      <label for="quality">Graphics</label>
+      <select id="quality" aria-label="Graphics quality">
+        <option value="auto">Automatic</option>
+        <option value="lite">Performance</option>
+      </select>
+    </div>
+    <details id="keep" class="keep rise" style="--i:5">
+      <summary id="keep-summary">Sign in / Save your hero</summary>
+      <div class="keep-body">
+        <p class="keep-note">Enter your email for a one-tap sign-in link. No password required.</p>
+        <div class="keep-row">
+          <input id="keep-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="you@example.com" aria-label="Email address">
+        </div>
+        <div class="keep-row keep-actions">
+          <button type="button" id="keep-link" class="keep-btn">Save guest progress</button>
+          <button type="button" id="keep-signin" class="keep-btn alt">Sign in</button>
+        </div>
+        <p id="keep-msg" class="field-msg" role="status" aria-live="polite"></p>
+      </div>
+    </details>
+    <nav class="social-links rise" style="--i:6" aria-label="Community"><a class="discord" href="https://discord.gg/jEDqu2Yfqa" target="_blank" rel="noopener noreferrer" data-track="discord">Join the Discord Grove ↗</a><a href="https://x.com/Bellroot_Fun" target="_blank" rel="noopener noreferrer" data-track="x">X ↗</a><a href="https://www.tiktok.com/@bellroot_fun" target="_blank" rel="noopener noreferrer" data-track="tiktok">TikTok ↗</a></nav>
+    <div class="notes rise" style="--i:7" aria-label="Controls">
+      <p class="controls"><span><kbd>WASD</kbd> move</span><span><kbd>E</kbd> interact</span><span><kbd>1</kbd>–<kbd>4</kbd> skills</span><span>Touch controls on mobile · play in landscape</span></p>
+    </div>
+    <p class="release-identity" aria-label="Release information"><span class="release-title">The World Tree Saga</span><span>Release candidate · v2026.12.18-rc.1</span><span class="release-build">Local build 6e1a607d · <a href="/release-notes.html" target="_blank" rel="noopener noreferrer">Release notes</a></span></p>
+    <noscript><p class="noscript">Enable JavaScript to play Bellroot in your browser.</p></noscript>
+  </div>
+</main>
+<canvas id="canvas" aria-label="Bellroot game" tabindex="0" hidden>Your browser does not support the game canvas.</canvas>
+<section id="status" class="status" aria-label="Bellroot loading screen" hidden>
+  <img id="atlas-art" class="atlas-art" alt="" decoding="async">
+  <div class="status-card">
+    <h2 id="atlas-name" class="atlas-name" aria-hidden="true"></h2>
+    <span class="status-symbol" aria-hidden="true">✦</span>
+    <p class="eyebrow">THE WORLD TREE CALLS</p>
+    <h2 id="status-title">Opening Bellroot</h2>
+    <p id="status-message" role="status" aria-live="polite">Preparing your journey beneath the branches…</p>
+    <progress id="status-progress" aria-label="Game download progress"></progress>
+    <p class="release-identity" aria-label="Release information"><span class="release-title">The World Tree Saga</span><span>Release candidate · v2026.12.18-rc.1</span><span class="release-build">Local build 6e1a607d · <a href="/release-notes.html" target="_blank" rel="noopener noreferrer">Release notes</a></span></p>
+    <button id="retry" class="play compact" type="button" hidden>Back to Bellroot</button>
+  </div>
+</section>
+<script src="loading-lore/atlas.js" defer></script>
+<script src="index.js" defer></script>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":125764756,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const threaded = false;
+  // Public world-presence endpoint. The server may still gate it until ready.
+  const worldEndpoint = ''; // isolated preview: no shared-world transport
+  const optionalPacks = {"falling-leaves": {"bytes": 1352016, "file": "falling-leaves-a0c40ed6f08021f9b3f042c07b78860adb266d627e0313ff2dff3bb84cba43a3.pck", "sha256": "a0c40ed6f08021f9b3f042c07b78860adb266d627e0313ff2dff3bb84cba43a3"}, "field-cast": {"bytes": 1511384, "file": "field-cast-f0c2742819299da078174c9fd9ba988841f67bf13d5c4cdd8b12acb9fde3d750.pck", "sha256": "f0c2742819299da078174c9fd9ba988841f67bf13d5c4cdd8b12acb9fde3d750"}, "field-heavy": {"bytes": 1544016, "file": "field-heavy-1188679ee6fd6e7ea660fdc05cc297226ad26e9be02e1214b0aee79628bafc6e.pck", "sha256": "1188679ee6fd6e7ea660fdc05cc297226ad26e9be02e1214b0aee79628bafc6e"}, "field-melee": {"bytes": 1542288, "file": "field-melee-27a2d39944f2e29236125b4c2472def6167ff0c903c250d7f0e187c1a36db993.pck", "sha256": "27a2d39944f2e29236125b4c2472def6167ff0c903c250d7f0e187c1a36db993"}, "field-shoot": {"bytes": 1523760, "file": "field-shoot-9fa65089a136d7ef060b35d2a60051a98523d7c1dc43e0a42d6f1372343974ac.pck", "sha256": "9fa65089a136d7ef060b35d2a60051a98523d7c1dc43e0a42d6f1372343974ac"}, "fieldtrim-cast": {"bytes": 3009224, "file": "fieldtrim-cast-edd6cabc356497a4bd69b55561c35f89af7ef4c51e91c854b52e856212fc30ff.pck", "sha256": "edd6cabc356497a4bd69b55561c35f89af7ef4c51e91c854b52e856212fc30ff"}, "fieldtrim-heavy": {"bytes": 2702016, "file": "fieldtrim-heavy-4350456de3f5beee7b2571720d1aabcd35d0a3a14acdf1453adf729e79eb2cc6.pck", "sha256": "4350456de3f5beee7b2571720d1aabcd35d0a3a14acdf1453adf729e79eb2cc6"}, "fieldtrim-melee": {"bytes": 2719648, "file": "fieldtrim-melee-c27575b63f14a382b4f5d1e80971dd04f02292c62e063d9a35cd020f7cfcfb5b.pck", "sha256": "c27575b63f14a382b4f5d1e80971dd04f02292c62e063d9a35cd020f7cfcfb5b"}, "fieldtrim-shoot": {"bytes": 2598824, "file": "fieldtrim-shoot-13f6e9ebce6df1dfe126c1c3ca96efeb725e6f9a54ec0551010bb192be24e8db.pck", "sha256": "13f6e9ebce6df1dfe126c1c3ca96efeb725e6f9a54ec0551010bb192be24e8db"}, "fireflies": {"bytes": 1374692, "file": "fireflies-0e22cf79d872a3e71e3885143349612255c25f8d16265fcd0a6585e8e38f8b99.pck", "sha256": "0e22cf79d872a3e71e3885143349612255c25f8d16265fcd0a6585e8e38f8b99"}, "fog": {"bytes": 1468892, "file": "fog-6150aa96c2723afaeaacf061792e31ca5a5b37ddaa7df85a1d283f4152a8c7ec.pck", "sha256": "6150aa96c2723afaeaacf061792e31ca5a5b37ddaa7df85a1d283f4152a8c7ec"}, "gear-cast": {"bytes": 2265304, "file": "gear-cast-0dc5d20650a2daf4b793525e25c854c97ae1e84f7b860bedb5cf1cfbf6d74f1e.pck", "sha256": "0dc5d20650a2daf4b793525e25c854c97ae1e84f7b860bedb5cf1cfbf6d74f1e"}, "gear-heavy": {"bytes": 2337356, "file": "gear-heavy-ca913c0abbb407b478c47a097b58fc03a6021c7fb71584083248422b31f822ee.pck", "sha256": "ca913c0abbb407b478c47a097b58fc03a6021c7fb71584083248422b31f822ee"}, "gear-melee": {"bytes": 2337004, "file": "gear-melee-9e75aa5b8a43c7a0ce7ff8cebcafa0552c8d6dac1a4a6455694b2f5fce2d08ad.pck", "sha256": "9e75aa5b8a43c7a0ce7ff8cebcafa0552c8d6dac1a4a6455694b2f5fce2d08ad"}, "gear-shoot": {"bytes": 2313772, "file": "gear-shoot-200dfa832429ad71fa9c76295d212efb712677afb95c599162b06ffa29f10879.pck", "sha256": "200dfa832429ad71fa9c76295d212efb712677afb95c599162b06ffa29f10879"}, "geartrim-cast": {"bytes": 2095484, "file": "geartrim-cast-3f412494bc0c58abd63cd7e951cb0b32077f8dfd3263af60cba875277e73068e.pck", "sha256": "3f412494bc0c58abd63cd7e951cb0b32077f8dfd3263af60cba875277e73068e"}, "geartrim-heavy": {"bytes": 2090584, "file": "geartrim-heavy-7ceb1201fc9a6cd0f31f031d01d88308f7088e0e839cb3d12bc7e0992b7b7150.pck", "sha256": "7ceb1201fc9a6cd0f31f031d01d88308f7088e0e839cb3d12bc7e0992b7b7150"}, "geartrim-melee": {"bytes": 2140244, "file": "geartrim-melee-d19668242fde67e5a4b22ad8a89049eafe4bbd8b46b97a26b5a61dfca5987237.pck", "sha256": "d19668242fde67e5a4b22ad8a89049eafe4bbd8b46b97a26b5a61dfca5987237"}, "geartrim-shoot": {"bytes": 2089008, "file": "geartrim-shoot-f189903b2dd5f40758e4bd46119d0264529030fd8aab05b8654259a689fd4f45.pck", "sha256": "f189903b2dd5f40758e4bd46119d0264529030fd8aab05b8654259a689fd4f45"}, "god-rays": {"bytes": 3963716, "file": "god-rays-da828972ff931a03ea7094bf402f062091e099ba6be0ad0084d9811fe30b3c5a.pck", "sha256": "da828972ff931a03ea7094bf402f062091e099ba6be0ad0084d9811fe30b3c5a"}, "heritage-cast": {"bytes": 1173136, "file": "heritage-cast-779530d7e7b2647a1691440fd6df21488967dcb041639dcfae1100be5b03a009.pck", "sha256": "779530d7e7b2647a1691440fd6df21488967dcb041639dcfae1100be5b03a009"}, "heritage-heavy": {"bytes": 1192868, "file": "heritage-heavy-06f4f8469e77ca49dd1b456616a2c20cd670d93a956c87f2206cec4167404df8.pck", "sha256": "06f4f8469e77ca49dd1b456616a2c20cd670d93a956c87f2206cec4167404df8"}, "heritage-melee": {"bytes": 1246884, "file": "heritage-melee-211a776f54951240d59b511f6c2f4421b34f0cf72274f255ec49a0e8fa774cdf.pck", "sha256": "211a776f54951240d59b511f6c2f4421b34f0cf72274f255ec49a0e8fa774cdf"}, "heritage-shoot": {"bytes": 1193632, "file": "heritage-shoot-a685d796add043d03a0d483585a37fc7dadfa990e01ed2699e97aae26aef722d.pck", "sha256": "a685d796add043d03a0d483585a37fc7dadfa990e01ed2699e97aae26aef722d"}, "wardrobe-cast": {"bytes": 1687180, "file": "wardrobe-cast-3fd112b8be4a2f0f7d55c17d07b2c81569f9a4928d9aac3d7e496d8216e105d0.pck", "sha256": "3fd112b8be4a2f0f7d55c17d07b2c81569f9a4928d9aac3d7e496d8216e105d0"}, "wardrobe-heavy": {"bytes": 1711472, "file": "wardrobe-heavy-f27b095d6d42f819e4920acd14429ef9b8445f676d7415ca78079614d1991c57.pck", "sha256": "f27b095d6d42f819e4920acd14429ef9b8445f676d7415ca78079614d1991c57"}, "wardrobe-melee": {"bytes": 1770528, "file": "wardrobe-melee-6e6871fbd94a922eb6326ea78f9c7e7b89d815712e7b73e26977810d099562b9.pck", "sha256": "6e6871fbd94a922eb6326ea78f9c7e7b89d815712e7b73e26977810d099562b9"}, "wardrobe-shoot": {"bytes": 1700968, "file": "wardrobe-shoot-a58ef562b6c297cdaf975ca89570f070ac7ec85054c27160f417273167fc722b.pck", "sha256": "a58ef562b6c297cdaf975ca89570f070ac7ec85054c27160f417273167fc722b"}};
+  // Local M25 acceptance may boot the exact exported client without touching
+  // public authentication or multiplayer. Never enable this on a public origin.
+  const soloQA = true; // dedicated isolated build, not a query-switch on production
+  const by = id => document.getElementById(id);
+  const landing = by('landing'), canvas = by('canvas'), status = by('status'), progress = by('status-progress');
+  const identity = by('player-name'), entry = by('world-entry'), msg = by('name-msg'), play = by('play');
+  const HINT = 'Letters, numbers and underscores · 2–20 characters';
+  const VALID = /^[A-Za-z0-9_]{2,20}$/;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const quality = by('quality');
+  try { quality.value = localStorage.getItem('bellroot-graphics') === 'lite' ? 'lite' : 'auto'; } catch {}
+  quality.addEventListener('change', () => {
+    try { localStorage.setItem('bellroot-graphics', quality.value); } catch {}
+  });
+  // Conservative automatic mode on touch-first or memory-constrained browsers.
+  const lowSpec = () => (matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0) ||
+    (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4) || quality.value === 'lite' ||
+    navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+
+  // ---- identity: remembered on this device only; a real account system can replace this later ----
+  let saved = '';
+  try { saved = localStorage.getItem('bellroot-adventurer-name') || ''; } catch {}
+  const A = ['Moss','Bell','Ember','Willow','Thistle','Fern','Lumen','Rowan','Briar','Dusk','Clover','Sable','Wren','Amber','Hollow'];
+  const B = ['keeper','song','root','wick','glen','whisper','chime','leaf','warden','hop','vale','bloom','stride','ward','tide'];
+  const suggest = () => A[Math.random()*A.length|0] + B[Math.random()*B.length|0] + (Math.random() < .5 ? '' : (10 + Math.random()*89|0));
+  const setMsg = (text, err) => { msg.textContent = text; msg.classList.toggle('err', !!err); identity.setAttribute('aria-invalid', err ? 'true' : 'false'); };
+  const showReturning = name => {
+    by('wb-name').textContent = name;
+    by('wb-sigil').textContent = name.charAt(0).toUpperCase();
+    entry.classList.add('returning');
+    entry.hidden = false;
+    by('customize').hidden = true;
+    by('play-label').textContent = 'Continue';
+  };
+  if (VALID.test(saved)) { identity.value = saved; showReturning(saved); }
+  by('customize').addEventListener('click', () => { entry.hidden = false; by('customize').hidden = true; identity.focus(); });
+  by('wb-switch').addEventListener('click', () => {
+    entry.classList.add('editing');
+    by('play-label').textContent = 'Enter Bellroot';
+    identity.value = ''; setMsg(HINT); identity.focus();
+    freshAccount = false; // preserve the existing account and its characters
+  });
+  by('reroll').addEventListener('click', e => {
+    identity.value = suggest(); setMsg(HINT);
+    const b = e.currentTarget; b.classList.add('spin'); setTimeout(() => b.classList.remove('spin'), 520);
+    identity.focus();
+  });
+  identity.addEventListener('input', () => { if (identity.getAttribute('aria-invalid') === 'true') setMsg(HINT); });
+  identity.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launch(); } });
+
+  // ---- guest account: Supabase anonymous session (public publishable key; no password, no email) ----
+  const SB_URL = ''; // production authentication unavailable in isolated preview
+  const SB_KEY = 'sb_publishable_307yobz1MNEz8VFQKSdBhA_OJxCotU8';
+  const SESSION_KEY = 'bellroot-isolated-preview-session';
+  let session = null;
+  const saveSession = body => {
+    if (!body || !body.access_token) return false;
+    session = { access_token: body.access_token, refresh_token: body.refresh_token, expires_at: Date.now() + (body.expires_in || 3600) * 1000 };
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
+    return true;
+  };
+  const sbPost = async (path, payload) => {
+    if (soloQA) return null;
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
+    try {
+      const res = await fetch(SB_URL + path, { method: 'POST', signal: ctl.signal, headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      return res.ok ? await res.json() : null;
+    } catch { return null; } finally { clearTimeout(timer); }
+  };
+  const tokenFresh = () => !!(session && session.access_token && session.expires_at - Date.now() > 120000);
+  let pending = null;
+  // Resolves to a usable access token, or '' (the game then falls back to anonymous play).
+  const ensureSession = () => {
+    if (soloQA) return Promise.resolve('');
+    if (tokenFresh()) return Promise.resolve(session.access_token);
+    if (pending) return pending;
+    pending = (async () => {
+      if (session && session.refresh_token) {
+        if (saveSession(await sbPost('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh_token }))) return session.access_token;
+      }
+      session = null;
+      if (saveSession(await sbPost('/auth/v1/signup', {}))) return session.access_token;
+      return '';
+    })().finally(() => { pending = null; });
+    return pending;
+  };
+  // Called synchronously by the game on every (re)connect; keeps the token topped up in the background.
+  window.bellrootAuthToken = () => {
+    if (soloQA) return '';
+    if (!tokenFresh()) ensureSession();
+    return session && session.expires_at > Date.now() ? session.access_token : '';
+  };
+  let freshAccount = false;
+
+  // ---- account linking: upgrade the guest to an email account (same user id, so saves carry over) ----
+  const keep = by('keep'), keepEmail = by('keep-email'), keepMsg = by('keep-msg'), keepSummary = by('keep-summary');
+  keep.hidden = true; keep.style.display = 'none';
+  const keepSay = (t, bad) => { keepMsg.textContent = t; keepMsg.classList.toggle('err', !!bad); };
+  const claims = token => { try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return {}; } };
+  const sbSend = async (method, path, payload, token) => {
+    if (soloQA) return {ok:false,status:0,body:null};
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
+    try {
+      const res = await fetch(SB_URL + path, { method, signal: ctl.signal, headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (token || SB_KEY) }, body: JSON.stringify(payload) });
+      let body = null; try { body = await res.json(); } catch {}
+      return { ok: res.ok, status: res.status, body };
+    } catch { return { ok: false, status: 0, body: null }; } finally { clearTimeout(timer); }
+  };
+  const validEmail = e => e.length >= 6 && e.length <= 120 && e.indexOf('@') > 0 && e.lastIndexOf('.') > e.indexOf('@') + 1 && e.indexOf(' ') < 0;
+  const redirectTo = encodeURIComponent('https://www.bellroot.fun');
+  const friendly = r => r.status === 429 ? 'Too many emails right now. Please wait a minute and try again.'
+    : r.status === 0 ? 'Could not reach the sign-in service. Check your connection.'
+    : (r.body && (r.body.msg || r.body.error_description || r.body.message)) || 'Something went wrong. Please try again.';
+  const refreshKeepUi = () => {
+    const c = session ? claims(session.access_token) : {};
+    if (c.email && c.is_anonymous === false) { keepSummary.textContent = 'Signed in as ' + c.email; keepEmail.closest('.keep-body').querySelector('.keep-note').textContent = 'This hero is saved to your email account.'; keep.classList.add('linked'); }
+  };
+  by('keep-link').addEventListener('click', async () => {
+    const email = keepEmail.value.trim().toLowerCase();
+    if (!validEmail(email)) { keepSay('Enter a valid email address.', true); return; }
+    keepSay('Sending…');
+    const token = await ensureSession();
+    if (!token) { keepSay('Could not start your guest account. Try again in a moment.', true); return; }
+    const name = identity.value.trim();
+    const r = await sbSend('PUT', '/auth/v1/user?redirect_to=' + redirectTo, { email, data: VALID.test(name) ? { handle: name } : {} }, token);
+    if (r.ok) keepSay('Check your inbox and tap the link to finish. Your hero stays safe meanwhile.');
+    else keepSay(friendly(r), true);
+  });
+  by('keep-signin').addEventListener('click', async () => {
+    const email = keepEmail.value.trim().toLowerCase();
+    if (!validEmail(email)) { keepSay('Enter a valid email address.', true); return; }
+    keepSay('Sending…');
+    const r = await sbSend('POST', '/auth/v1/otp?redirect_to=' + redirectTo, { email, create_user: false });
+    if (r.ok) keepSay('Check your inbox and tap the link to sign in on this device.');
+    else keepSay(r.status === 422 || r.status === 400 ? 'No saved hero uses that email yet. Save one from the device you played on first.' : friendly(r), true);
+  });
+  // No production account tokens are accepted in the isolated preview.
+  if (!soloQA) {
+    const frag = new URLSearchParams(location.hash.slice(1));
+    if (frag.get('access_token') && frag.get('refresh_token')) {
+      saveSession({ access_token: frag.get('access_token'), refresh_token: frag.get('refresh_token'), expires_in: Number(frag.get('expires_in')) || 3600 });
+      history.replaceState(null, '', location.pathname + location.search);
+      const meta = claims(session.access_token).user_metadata || {};
+      if (VALID.test(String(meta.handle || ''))) { identity.value = meta.handle; showReturning(meta.handle); try { localStorage.setItem('bellroot-adventurer-name', meta.handle); } catch {} }
+      keep.open = false; keepSay('You are signed in. Your hero is ready.');
+    } else if (frag.get('error_description')) {
+      history.replaceState(null, '', location.pathname + location.search);
+      keep.open = true; keepSay(frag.get('error_description').split('+').join(' ') + ' Request a new link.', true);
+    }
+    refreshKeepUi();
+  }
+
+  // ---- ambient fireflies (stops as soon as the game loads) ----
+  const ff = by('fireflies'), ctx = ff.getContext('2d');
+  let flies = [], raf = 0, W = 0, H = 0, dpr = 1;
+  const fit = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; ff.width = W * dpr; ff.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const spawn = () => ({ x: Math.random()*W, y: Math.random()*H, r: .8 + Math.random()*1.9, vx: (Math.random()-.5)*.18, vy: -.05 - Math.random()*.22, ph: Math.random()*6.28, sp: .4 + Math.random()*.9, hue: Math.random() < .25 ? 150 : 42 });
+  const tick = t => {
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flies) {
+      f.x += f.vx + Math.sin(t/1700*f.sp + f.ph)*.22; f.y += f.vy;
+      if (f.y < -10) { f.y = H + 10; f.x = Math.random()*W; }
+      if (f.x < -10) f.x = W + 10; else if (f.x > W + 10) f.x = -10;
+      const a = .25 + .75 * (.5 + .5*Math.sin(t/900*f.sp + f.ph));
+      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r*7);
+      g.addColorStop(0, 'hsla(' + f.hue + ',95%,72%,' + (a*.9) + ')');
+      g.addColorStop(.25, 'hsla(' + f.hue + ',95%,62%,' + (a*.28) + ')');
+      g.addColorStop(1, 'hsla(' + f.hue + ',95%,55%,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r*7, 0, 6.2832); ctx.fill();
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const stopFlies = () => { cancelAnimationFrame(raf); raf = 0; };
+  if (!reduced) {
+    fit(); flies = Array.from({ length: Math.round(Math.min(46, Math.max(22, W/36))) }, spawn);
+    raf = requestAnimationFrame(tick);
+    addEventListener('resize', fit);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopFlies(); else if (!raf && !landing.hidden) raf = requestAnimationFrame(tick); });
+    // gentle mouse parallax on the key art
+    const cover = document.querySelector('.cover');
+    if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => {
+      cover.style.setProperty('--px', ((e.clientX / W - .5) * -14).toFixed(1) + 'px');
+      cover.style.setProperty('--py', ((e.clientY / H - .5) * -9).toFixed(1) + 'px');
+    }, { passive: true });
+  } else ff.hidden = true;
+
+  // ---- launch ----
+  let launching = false, announced = -1;
+  by('retry').addEventListener('click', () => { window.bellrootMark?.('manual-reload'); window.location.reload(); });
+  let graphicsLost = false;
+  const atlas=window.BellrootLandscapeAtlas?.mount(status);
+  let atlasLite=true;
+  const diagnosticKey = "bellroot-stability-v2";
+  const diagnosticEvents = [];
+  let priorDiagnostics = [];
+  try { priorDiagnostics = JSON.parse(localStorage.getItem(diagnosticKey) || "[]"); } catch {}
+  window.bellrootPreviousDiagnostics = Array.isArray(priorDiagnostics) ? priorDiagnostics.slice(-32) : [];
+  window.bellrootMark = event => {
+    if (!/^(boot|profile:lite|profile:full|menu:[0-3]|attribute|save:(attempt|committed|failed)|context-lost|context-restored|pagehide|hidden|visible|error|rejection|travel:(?:lebellia|cloudgrove):(begin|stage(?::[0-9]{1,3}\/[0-9]{1,3})?|loaded|saved|failed)|manual-reload|navigation:(navigate|reload|back_forward|unknown))$/.test(event)) return;
+    if (event.startsWith("travel:lebellia:")) {
+      try { localStorage.setItem("bellroot-capital-travel-stage", event.startsWith("travel:lebellia:stage:")?"travel:lebellia:stage":event); } catch {}
+    }
+    if (event.startsWith("travel:cloudgrove:")) {
+      try { localStorage.setItem("bellroot-cloud-travel-stage", event.startsWith("travel:cloudgrove:stage:")?"travel:cloudgrove:stage":event); } catch {}
+    }
+    if (!graphicsLost && (event === "travel:cloudgrove:begin" || event.startsWith("travel:cloudgrove:stage"))) {
+      status.hidden = false;
+      if(event==="travel:cloudgrove:begin") {
+        atlas?.hide(); // Do not decode an extra landscape during the memory-sensitive handoff.
+        progress.removeAttribute("value");
+        progress.setAttribute("aria-label","Cloudgrove construction progress");
+      }
+      by("status-title").textContent = "Traveling to Cloudgrove";
+      by("status-message").textContent = "Preparing the sky kingdom, district by district…";
+      const counts=/^travel:cloudgrove:stage:([0-9]+)\/([0-9]+)$/.exec(event);
+      progress.hidden=false;
+      if(counts && Number(counts[2])>0 && Number(counts[1])<=Number(counts[2])) {
+        progress.max=Number(counts[2]);progress.value=Number(counts[1]);
+        by("status-message").textContent="Preparing Cloudgrove, "+counts[1]+" of "+counts[2]+" construction stages";
+      }
+      by("retry").hidden = true;
+    } else if (!graphicsLost && ["travel:cloudgrove:saved","travel:cloudgrove:failed"].includes(event)) {
+      atlas?.hide();
+      status.hidden = true;
+    }
+    if (!graphicsLost && (event === "travel:lebellia:begin" || event.startsWith("travel:lebellia:stage"))) {
+      status.hidden = false;
+      if(event==="travel:lebellia:begin") {
+        atlas?.show("lebellia",atlasLite);
+        progress.removeAttribute("value");
+        progress.setAttribute("aria-label","Capital construction progress");
+      }
+      by("status-title").textContent = "Traveling to Lebellia";
+      by("status-message").textContent = "Preparing the capital, district by district…";
+      const counts=/^travel:lebellia:stage:([0-9]+)\/([0-9]+)$/.exec(event);
+      progress.hidden=false;
+      if(counts && Number(counts[2])>0 && Number(counts[1])<=Number(counts[2])) {
+        progress.max=Number(counts[2]);progress.value=Number(counts[1]);
+        by("status-message").textContent="Preparing Lebellia, "+counts[1]+" of "+counts[2]+" construction stages";
+      }
+      by("retry").hidden = true;
+    } else if (!graphicsLost && ["travel:lebellia:saved","travel:lebellia:failed"].includes(event)) {
+      atlas?.hide();
+      status.hidden = true;
+    }
+    diagnosticEvents.push({event, at:Date.now()});
+    if (diagnosticEvents.length>32) diagnosticEvents.shift();
+    try { localStorage.setItem(diagnosticKey, JSON.stringify(diagnosticEvents)); } catch {}
+  };
+  window.bellrootMark("navigation:" + (performance.getEntriesByType("navigation")[0]?.type || "unknown"));
+  window.addEventListener("pagehide",()=>window.bellrootMark("pagehide"));
+  document.addEventListener("visibilitychange",()=>window.bellrootMark(document.hidden?"hidden":"visible"));
+  window.addEventListener("error",()=>window.bellrootMark("error"));
+  window.addEventListener("unhandledrejection",()=>window.bellrootMark("rejection"));
+  window.addEventListener("pageshow",event=>{
+    if(event.persisted) window.bellrootMark("visible");
+  });
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    graphicsLost = true;
+    atlas?.hide();
+    window.bellrootMark("context-lost");
+    status.hidden = false;
+    by('status-title').textContent = 'Graphics interrupted';
+    by('status-message').textContent = 'Your browser lost its graphics context. Bellroot will not reload automatically. If graphics do not recover, return to Bellroot and continue from your last saved progress.';
+    progress.hidden = true;
+    by('retry').hidden = false;
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    graphicsLost = false;
+    window.bellrootMark('context-restored');
+    by('status-title').textContent = 'Graphics context restored';
+    by('status-message').textContent = 'If the game is still blank, return to Bellroot to resume from your last save.';
+  });
+  canvas.addEventListener('touchmove', event => {
+    if (event.cancelable) event.preventDefault();
+  }, {passive:false});
+
+  const fail = detail => {
+    atlas?.hide();
+    console.error(detail);
+    by('status-title').textContent = 'Could not open Bellroot';
+    by('status-message').textContent = 'Try reloading in a regular browser tab with hardware acceleration enabled. If the problem continues, check your device and browser settings.';
+    progress.hidden = true;
+    by('retry').hidden = false;
+    by('retry').focus();
+  };
+  const launch = async () => {
+    if (launching) return;
+    const typed = identity.value.trim();
+    const name = typed || suggest();
+    if (!VALID.test(name)) { setMsg('Use 2–20 letters, numbers or underscores — no spaces.', true); identity.focus(); return; }
+    launching = true;
+    play.disabled = true;
+    try { localStorage.setItem('bellroot-adventurer-name', name); } catch {}
+    landing.classList.add('leaving');
+    await new Promise(r => setTimeout(r, reduced ? 0 : 420));
+    stopFlies();
+    landing.hidden = true;
+    removeEventListener("resize",fit);
+    ff.width=1;ff.height=1;flies=[];
+    canvas.hidden = false;
+    document.documentElement.classList.add("game-active");
+    status.hidden = false;
+    by('status-message').textContent = 'Preparing your journey, ' + name + '…';
+    // A linked (email) account is kept: the new hero becomes another character on it.
+    if (freshAccount && !(session && claims(session.access_token).is_anonymous === false)) { session = null; try { localStorage.removeItem(SESSION_KEY); } catch {} }
+    const signIn = soloQA ? Promise.resolve('') : ensureSession(); // parallel with download
+    try {
+      if (typeof Engine === 'undefined') throw new Error('Game loader not available');
+      const missing = Engine.getMissingFeatures({threads: threaded});
+      if (missing.length) throw new Error(missing.join(', '));
+      const engine = new Engine(config);
+      const args = ['--world-url=wss://bellroot-release-qa.onrender.com/world']; // HOSTED ONLINE TEST, guests only
+      let lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
+      try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
+      const interruptedCapital = ["travel:lebellia:begin","travel:lebellia:stage","travel:lebellia:loaded"].includes(lastTravel);
+      let lastCloud = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:cloudgrove:")).at(-1)?.event;
+      try { lastCloud = localStorage.getItem("bellroot-cloud-travel-stage") || lastCloud; } catch {}
+      const interruptedCloud = typeof lastCloud === "string" && /^(travel:cloudgrove:(begin|stage(?::[0-9]+\/[0-9]+)?|loaded))$/.test(lastCloud);
+      const safeProfile=lowSpec() || interruptedCapital || interruptedCloud;
+      atlasLite=safeProfile || reduced;
+      // One region per boot, no rotating decodes or imposed viewing delay.
+      if(atlas)atlas.show(atlas.keys[Math.floor(Math.random()*atlas.keys.length)],atlasLite);
+      window.bellrootMark(safeProfile?"profile:lite":"profile:full");
+      if(safeProfile) args.push('--lite');
+      if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
+      // Download/initialize the engine while authentication is in flight.
+      // The loading overlay remains until both have resolved.
+      await Promise.all([signIn, engine.startGame({canvas, args, onProgress(current, total) {
+        if (total > 0) {
+          progress.max = total;
+          progress.value = current;
+          const step = Math.floor((current / total) * 10);
+          if (step !== announced) {
+            announced = step;
+            by('status-message').textContent = step >= 10 ? 'Setting the bells in place…' : 'Preparing your journey… ' + Math.min(99, step * 10) + '%';
+          }
+        } else progress.removeAttribute('value');
+      }})]);
+      window.bellrootMark("boot");
+      atlas?.hide();
+      if (!graphicsLost) status.hidden = true;
+      canvas.focus();
+    } catch (err) { fail(err); }
+  };
+  play.addEventListener('click', () => launch());
+});
+</script>
+</body>
+</html>
+
