@@ -243,6 +243,7 @@ func _run()->void:
 	await go("underroot_annex")
 	await go(Act.REGION)
 	check(g.vault_stage()==0 and g.vault_ready(),"vault ready at stage zero")
+	g.flags.chests.append_array(["underroot_three_lamps","underroot_two_voices"]) # legwork: full_run_driver walks it
 	for step in ["listen","relay","custodian"]:
 		g.player.global_position=R.CENTERS[Act.REGION]+Act.SITES[step]
 		check(g.underroot_interact(),"vault "+step+" interaction")
