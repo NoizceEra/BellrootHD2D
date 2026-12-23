@@ -94,6 +94,9 @@ func _ready() -> void:
 			get_tree().quit(2)
 			return
 	startup_at=Time.get_ticks_usec()
+	var light_look:GDScript=load("res://scripts/light_look.gd")  # lighter look; ?look=classic switches it off
+	if light_look.mode()!="":
+		add_child(light_look.new())
 	world_stream.setup(self)
 	room_stream.setup(self)
 	region_stream.setup(self)

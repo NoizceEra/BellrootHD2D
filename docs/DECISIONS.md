@@ -400,6 +400,16 @@ Also the same day: "Reedlight shouldn't be required. Lebellia is required." and 
 - The old Underroot preview scenes move out of Lebellia into the Underroot. Built: see story/STORY_CHAIN.md.
 - The long bridge in the Great Plains is the required final challenge, fair for a solo player. Saves that already finished are not locked out. Built.
 
+## 2026-12-23 — Lighter look is the default (owner: "go with whatever's lightweight")
+
+- Default look is `vertex` (`scripts/light_look.gd`): no real-time shadows, glow or lamp lights, painted
+  shadow discs under actors, lighting worked out per vertex.
+- Switch back: `?look=classic` on the web, `-- --light-look=classic` natively. `painted` also available;
+  `storybook` renders wrong (dark paving, white treehouse) and is kept only as an experiment.
+- Measured on one web export (desktop, Quadro P3200, machine fully loaded, three alternating runs each;
+  medians): shader link wait classic 189 s, vertex 80 s; time to ready classic 227 s, vertex 161 s.
+  Absolute times are inflated by the load; compare looks only. Phones were not timed.
+
 ## 2026-12-22 Web first load and phone layout (branch work/perf-20261222)
 - Warm-up (`scripts/warmup.gd`): the world is now hidden from the camera and revealed in place a few objects at a time under the loading card, so the browser gets frames between shader compiles and the card counts real progress. The earlier warm-up never appeared on web: the first frame compiled everything in one stall.
 - Measured on this machine (localhost, fresh browser profile, headless Chromium, Quadro P3200, 1280x720): longest freeze 139-146 s before, about 19 s after (the world build, before the card appears); playable at 141-149 s before, 124-164 s after. Timings swung widely because other builds were running. C04.3 is NOT met: first visit is still far over 30 s, and one long pause remains.
