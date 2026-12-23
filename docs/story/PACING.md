@@ -1,0 +1,95 @@
+# Pacing: main quest and side quests
+
+**22 December 2026.** Owner: the main quest should take a first-time player **8-10 hours without side quests**; no speedrunning; "there's gotta be like a main quest and optional side quests". Everything under *Proposed* is **PROPOSED**: names, lines and content need owner review, and none of it is built unless marked **built**.
+
+## How to read the estimates
+
+Nothing here is measured from a person. The only timing is the full-run bot (7-10 game-minutes, `FULL_RUN_2026_12_22.md`), which never reads, explores or hesitates. "Today" counts the required interactions, fights and walks in the code, then allows for a first-time player: reading at about 200 words a minute, finding each place unaided, and dying now and then. Treat every number as plus or minus half. Measure it with three human playthroughs before tuning.
+
+Rules for new main content: each activity tells a piece of the story, changes something the player can see, and pays off later. No kill quotas added for length, no level walls, no fetch padding.
+
+## Totals
+
+| Chapter | Main today (est. min) | Main target (min) |
+|---|---|---|
+| I Chimecross | 45-75 | 75-90 |
+| II-A Willowmere | 5-10 | 60-75 |
+| II-B Cloudgrove | 20-30 | 75-90 |
+| III Lebellia | 15-25 | 100-120 |
+| IV Underroot | 45-75 | 120-150 |
+| V Great Plains | 15-25 | 60-90 |
+| **Total** | **about 2.5-4 hours** | **8-10 hours** |
+
+The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains.
+
+## I. Chimecross (frogs)
+
+**Main today:** Wren, four creatures calmed, gathering, Rain Bell, sluices, Parched Warden, three guardians, Chorus, lantern crossing (`m24_watch`, `m24_lantern`).
+
+**Main, proposed:** (1) *The wheel remembers*: after the Rain Bell, walk the water with Wren to mill, pond and orchard and see each one restart; learn Pebble's family used that water. (2) Before each guardian, one neighbour asks for help the bell's silence caused, so the fight is for somebody. (3) Set out the crossing lanterns yourself, choosing whose lantern goes first; Wren quotes it in the finale.
+
+**Side, existing:** prologue errands (parcel, ferry bell, second cup, dawn tending), town tasks, Chorlings, inn parcels. **Side, proposed:** *The sluice-keeper's song* (lore; a town change: the pond chorus returns).
+
+## II-A. Willowmere (turtles)
+
+**Main today (built):** Pebble home, landing kettle, tide-letters, dusk choir, Bracken's worry. Opens when Chapter I ends; no level needed. Reedlight is optional.
+
+**Main, proposed:** (1) *Seven letters*: trace the unanswered letters along the quay and marsh to see where the post stopped. (2) *Turtle count*: sit three waits with Orra, each revealing one older account of the Silence, then compare them; no account is settled. (3) *The tide crossing*: help ferry Pebble's clan across a flood by reading lantern signals.
+
+**Side:** Reedlight for the Row (built; a town change), Lilychime's memory, Pell's bottle, Orra as companion, deep marsh and Three Reflections (gear), Sedgewater.
+
+**Enemies:** the town has none. Lilyglass Fen stays optional and keeps foes of level 12-15, above a fresh Chapter I player; it needs a warning sign or lower levels after hand play.
+
+## II-B. Cloudgrove (owls)
+
+**Main today (built):** post road, Hale, Pip, Aurel's anchor, tie or free, owl confession, seal desk, Quillan.
+
+**Main, proposed:** (1) *Deliver the post*: the seven held letters go to three owls, and each answer reveals what the owls stopped saying. (2) *Both crews*: ride the repaired skyway to each side and hear the knot and winch quarrel out. (3) *The charts*: with Quillan, take three sightings from high perches; they point inward, to the inside of the Tree.
+
+**Side:** academy, archive trails, town asks, ribbon post, Puffernote's bond, Quillan as companion (lore, looks).
+
+## III. Lebellia (rats)
+
+**Main today (built, in this order):** three testimonies, petition, hearing, ledger leaf and Wren's letter, post-tunnel hatch, Rook, Northwatch opening, survey lift, charter.
+
+**Main, proposed:** (1) *The rat tour*: Wicket walks you through three tunnels, each showing how the capital's post, food and calendars move. (2) *Gather the evidence* before the hearing: three road-keepers each keep a different count; bring their gate notices. (3) *Where Rook's leaf went*: retrace the borrowed survey through the south-road markers. (4) *Sender-less post*: follow one letter to the shelf that is no street, and leave it unanswered.
+
+**Side:** **The Nine Days (built, this slice)**: Talla, the tunnel waybill and Pell's gate log. Lore; heard by the council if done first; one more line in the epilogue. Also festivals, ward asks, shops and wardrobes (looks, gear), ward activities, the two-schools quarrel.
+
+## IV. Underroot (salamanders, UNAA-XII)
+
+**Main today:** six survey tasks, Rook's repair key, waking UNAA-XII, four records, three vault fights, preserve or share. The petition-to-lift chest-key beats staged in Lebellia (Marl, humming grille and so on) also lead the marker here.
+
+**Main, proposed:** (1) *Learn the lamps* with Tender Sallow and Marl: tend three refuges before the archive opens. (2) Each of the four records is reached by a short route with its own keeper and story, with UNAA-XII asking questions as you walk. (3) *Two copies*: before preserve or share, hear one person who wants each.
+
+**Side:** refuge life, crafting and provisions (gear, recipes), Hob Wickerby, survey notes.
+
+## V. Great Plains (foxes)
+
+**Main today:** Outer Watch and Windgrass records, epilogue. Walk-and-talk; no challenge seen by the bot.
+
+**Main, proposed:** (1) *Watch relay*: relight three posts in sequence with Rowan, defending one. (2) *The long bridge* (built as optional) offered as the climax if the owner agrees. (3) *The hero's letter*: built from choices, written at the waystation and read by Wren.
+
+**Side:** waystation, court proof, frontier asks.
+
+## The five witness regions (side arcs, never required)
+
+Amber Fields, Glasswater Shore, Emberdeep, Starfall Heights, Silent Root each get a short quest line: a witness with a problem, two honest accounts, one visible change to the region, and a line in the finale evidence and epilogue. Rewards rotate: lore, gear, home decorations, a town change.
+
+## The travelling treehouse (side, plan only)
+
+A home earned through optional quests: the frame from Cloudgrove's riggers, the hearth from Underroot, sails or tethers from the II-B choice, shelves from the witness arcs. It is never needed for the main quest.
+
+## Telling main and side apart
+
+**Built:** the journal's chapter plaque reads **MAIN QUEST**; each town task is tagged "Main quest" or "Side quest"; a **Side Quests** section holds The Nine Days and the kindness errands; the HUD counts "main task" and "side quest" separately; side prompts say "Side quest:". The tracker and compass marker follow only the main quest.
+
+**Still open:** the golden "!" over townsfolk looks the same for both, and the map has no side-quest markers. Proposed: gold for main, silver-green for side.
+
+## Outer Realms
+
+Owner: "Multiplayer is open always. Outer Realms open after the game completes". So the Outer Realms unlock for a player once they finish the story. That gate is not built.
+
+## Build order
+
+1. The Nine Days (**built**). 2. Side-quest "!" colour and map marks. 3. Willowmere's two new main activities (largest gap). 4. Lebellia's evidence and tunnel tour. 5. Time three human playthroughs, then adjust.

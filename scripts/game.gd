@@ -573,10 +573,12 @@ func underroot_charter_preview()->bool:
 	return shared_presence._arg("world-url").is_empty() and shared_presence.endpoint.is_empty() and not shared_presence.connected and not shared_presence.connecting and not shared_presence.authed and not shared_presence.home_active()
 
 func underroot_charter_available()->bool:
-	return underroot_charter_preview() and started and player.alive and not in_combat() and not dungeon.inside() and Lebellia.nearby(player.global_position)=="watch" and preload("res://scripts/underroot/charter.gd").propose(flags,"accept").ok
+	return preload("res://scripts/story_chain.gd").underroot_open(flags) and underroot_charter_preview() and started and player.alive and not in_combat() and not dungeon.inside() and Lebellia.nearby(player.global_position)=="watch" and preload("res://scripts/underroot/charter.gd").propose(flags,"accept").ok
 
 func accept_underroot_charter()->bool:
-	if not underroot_charter_available():return _deny("Survey charter unavailable")
+	if not underroot_charter_available():
+		var chain:GDScript=load("res://scripts/story_chain.gd")
+		return _deny("Survey charter unavailable" if chain.underroot_open(flags) else chain.underroot_lock(flags))
 	var previous:=flags
 	var proposal:=preload("res://scripts/underroot/charter.gd").propose(flags,"accept")
 	flags=proposal.flags
@@ -2857,6 +2859,8 @@ func nearby_prompt() -> String:
 	if rook_prompt!="":return rook_prompt
 	var northwatch_prompt:String=preload("res://scripts/lebellia_northwatch.gd").prompt(self)
 	if northwatch_prompt!="":return northwatch_prompt
+	var nine_days_prompt:String=preload("res://scripts/side_nine_days.gd").prompt(self)
+	if nine_days_prompt!="":return nine_days_prompt
 	var lift_prompt:String=preload("res://scripts/lebellia_underroot_lift.gd").prompt(self)
 	if lift_prompt!="":return lift_prompt
 	var marl_prompt:String=preload("res://scripts/rootside_marl_records.gd").prompt(self)
@@ -3083,6 +3087,7 @@ func interact() -> void:
 	if preload("res://scripts/lebellia_rook.gd").interact(self):return
 	if preload("res://scripts/lebellia_northwatch.gd").interact(self):return
 	if preload("res://scripts/lebellia_underroot_lift.gd").interact(self):return
+	if preload("res://scripts/side_nine_days.gd").interact(self):return
 	if preload("res://scripts/rootside_marl_records.gd").interact(self):return
 	if preload("res://scripts/underroot_hushbell.gd").interact(self):return
 	if preload("res://scripts/underroot_two_schools.gd").interact(self):return

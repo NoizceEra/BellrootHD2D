@@ -133,6 +133,7 @@ func opening()->bool:
 	if not await route([L.at(-22,-34),L.at(-22,-55),L.at(0,-55),L.at(0,-57.5)],true):return false
 	g.interact()
 	await process_frame
+	g.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	if not check(press("Accept survey charter") and g.underroot_route_allowed(),"earned Underroot charter"):return false
 	check(g.save_game() and g.load_game() and g.underroot_route_allowed(),"charter persists")
 	print("CROSSING_RESULT level=",g.player.level," xp=",g.player.xp," casts=",casts)

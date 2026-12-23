@@ -25,6 +25,7 @@ func _enter_floor(game: Node, destination: String) -> bool:
 	var desk := Lebellia.npc("watch")
 	game.dungeon._move(Lebellia.at(float(desk.x), float(desk.z)))
 	await physics_frame
+	game.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	if not game.accept_underroot_charter() or not game.underroot_route("underroot_landing"):
 		return false
 	await physics_frame

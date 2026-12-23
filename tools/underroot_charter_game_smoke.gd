@@ -45,6 +45,7 @@ func _run()->void:
 		await physics_frame
 		await physics_frame
 		check("default gate closed",not game.underroot_charter_preview())
+		game.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 		check("default action rejected",not game.accept_underroot_charter())
 		check("default desk interaction",Lebellia.interact(game))
 		check("default button absent",button(game.hud.windows,"Accept survey charter")==null)
@@ -56,6 +57,7 @@ func _run()->void:
 		return
 	check("native explicit opt-in",game.underroot_charter_preview())
 	check("fresh refusal",not game.accept_underroot_charter())
+	game.flags.chests.append("underroot_test_road_open") # beat order: story_chain_smoke
 	game.flags.quests["m24_lantern"]={"n":1,"done":true}
 	game.flags.testimonies=["lebellia_charter","lebellia_council","lebellia_records"]
 	check("remote refusal",not game.accept_underroot_charter())

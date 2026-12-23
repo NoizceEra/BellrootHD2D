@@ -50,6 +50,7 @@ func _run()->void:
 	game.dungeon._move(LEBELLIA.at(float(desk.x),float(desk.z)))
 	await frames()
 	verify("optional enemy absent in Lebellia",choir().is_empty())
+	game.flags.chests.append("underroot_test_road_open") # story order: story_chain_smoke
 	verify("real charter",game.accept_underroot_charter())
 	await route("underroot_landing")
 	verify("optional enemy absent in Landing",choir().is_empty())
