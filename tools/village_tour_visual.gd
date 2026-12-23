@@ -1,4 +1,4 @@
-﻿extends SceneTree
+extends SceneTree
 ## Chimecross from the player camera at several spots. Needs BELLROOT_QA_SAVE_ROOT. -- --dir=<folder>
 const WILLOW:=Vector3(-100,0,-75)
 const CLOUD:=Vector3(30,0,-170)

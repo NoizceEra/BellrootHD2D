@@ -1,4 +1,4 @@
-﻿extends SceneTree
+extends SceneTree
 ## Chapter I beats through the real game: Wren's first talk, the Rain Bell, the peek spot and Wren's drawer. Needs BELLROOT_QA_SAVE_ROOT.
 const SP=preload("res://scripts/story_pages.gd")
 const C1=preload("res://scripts/chapter_one.gd")
