@@ -125,3 +125,17 @@ Owner: "Multiplayer is open always. Outer Realms open after the game completes".
 - V: light the three relay posts in Windgrass Reach before the long bridge.
 
 Older saves already past the following beat are never asked. Playing time added is not measured with real players.
+
+## Field activities built (slice 5; all names and lines PROPOSED)
+
+`scripts/chapter_legwork.gd`, main quest, no timers, a knockout wakes you where you stood:
+
+| Chapter | Explore | Rhyme puzzle | Hold the ground |
+|---|---|---|---|
+| II-B | | four owl perches | the old roost |
+| III | | four street bells | the night yard |
+| IV | | three warm-pipe wheels | the Hushbell chamber |
+| V | cart tracks across the plain | four field lamps | the windbreak |
+
+A wrong note in a puzzle only resets it. Saves already past the following beat are never asked.
+

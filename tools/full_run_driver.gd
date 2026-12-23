@@ -69,6 +69,11 @@ var solid := {}
 var goal_note := ""
 var sky_choice := "tie"
 var words_read := 0
+## Raw figures for estimating a human play time: ground covered and time fighting.
+var walked := 0.0
+var fight_frames := 0
+var fights := 0
+var walk_from := Vector3.INF
 var resume := 0 # continue this driver's own save from stage N
 
 func _initialize() -> void:
@@ -94,6 +99,11 @@ func tick(n := 1) -> void:
 	for i in n:
 		await physics_frame
 		frames += 1
+		if g != null and is_instance_valid(g.player):
+			var step := flat(g.player.global_position, walk_from) if walk_from.is_finite() else 0.0
+			if step < 2.0: # longer jumps are travel, not walking
+				walked += step
+			walk_from = g.player.global_position
 		if frames % 1800 == 0 and g != null:
 			var t: Node = threat()
 			note("heartbeat hp=%.0f/%.0f goal=%s threat=%s blocking=%s locked=%s" % [g.player.hp, g.player.max_hp, goal_note, "none" if t == null else "%s hp=%.0f d=%.1f" % [t.title, t.hp, t.global_position.distance_to(g.player.global_position)], g.hud.blocking(), g.input_locked()])
@@ -287,7 +297,9 @@ func fight(e: Node, limit := 60 * 150) -> bool:
 	var last: Vector3 = g.player.global_position
 	var best_hp: float = e.hp
 	var stale := 0 # frames without hurting it: shots are probably hitting scenery
+	fights += 1
 	for i in limit:
+		fight_frames += 1
 		if not is_instance_valid(e) or not e.alive:
 			stop_moving()
 			await tick(10)
@@ -918,7 +930,11 @@ func cloudgrove() -> bool:
 	if g.flags.sky != sky_choice:
 		return block("choice did not commit: '%s'" % g.flags.sky)
 	note("Cloudgrove choice: " + g.flags.sky)
+	if not await legwork("perches"):
+		return false
 	if not await use_at(Skyway.OWL_AT, "old owl", 1.3, 2):
+		return false
+	if not await legwork("roost"):
 		return false
 	if not await use_at(Seal.SEAL_AT, "seal desk", 1.3, 1):
 		return false
@@ -1101,7 +1117,9 @@ func underroot() -> bool:
 	if not await go_region(Act.REGION):
 		return false
 	for step in ["listen", "relay", "custodian"]:
-		if step == "relay" and not (await legwork("names") and await go_region(Act.REGION)):
+		if step == "custodian" and not await legwork("hushers"):
+			return false
+		if step == "relay" and not (await legwork("valves") and await legwork("names") and await go_region(Act.REGION)):
 			return false
 		if step == "custodian" and not await legwork("voices"):
 			return false
@@ -1130,7 +1148,50 @@ func underroot() -> bool:
 	return true
 
 ## The required final challenge: back to the Outer Watch, fight, ring, return.
+func field_hold(id: String) -> bool:
+	var row: Dictionary = Legwork.ACTIVITIES[id].spots[0]
+	for attempt in 20:
+		if Legwork.done(g.flags, id):
+			note("legwork done: " + id)
+			return true
+		var foe: Node = null
+		for e in g.enemies:
+			if e.alive and e.has_meta("field_wave"):
+				foe = e
+				break
+		if foe != null:
+			if not await defeat(foe, id + " " + foe.title):
+				return false
+			continue
+		if row.has("region") and not await go_region(row.region):
+			return false
+		if not await talk_at(row.at, id + " " + str(row.speaker), 1.6):
+			return false
+		await tick(10)
+		await settle()
+	return block("%s never cleared (prompt %s)" % [id, g.nearby_prompt()])
+
 func legwork(id: String) -> bool:
+	if Legwork.kind(id) == "hold":
+		return await field_hold(id)
+	if Legwork.kind(id) == "puzzle":
+		var clue: Dictionary = Legwork.ACTIVITIES[id].clue
+		if clue.has("region") and not await go_region(clue.region):
+			return false
+		if not await talk_at(clue.at, id + " rhyme", 1.6):
+			return false
+		await settle()
+		for i in Legwork.ACTIVITIES[id].order:
+			var station: Dictionary = Legwork.ACTIVITIES[id].spots[i]
+			if station.has("region") and not await go_region(station.region):
+				return false
+			if not await talk_at(station.at, id + " " + str(station.speaker), 1.6):
+				return false
+			await settle()
+		if not Legwork.done(g.flags, id):
+			return block("%s puzzle did not solve (journal %s)" % [id, g.quest_info()[1]])
+		note("legwork done: " + id)
+		return true
 	for i in Legwork.ACTIVITIES[id].spots.size():
 		var row: Dictionary = Legwork.ACTIVITIES[id].spots[i]
 		if Legwork.key(id, i) in g.flags.chests:
@@ -1156,12 +1217,14 @@ func legwork(id: String) -> bool:
 	return true
 
 func hold_bridge() -> bool:
-	if not await legwork("posts") or not await legwork("relay"):
-		return false
+	for id in ["posts", "relay", "tracks", "beacons", "picket"]:
+		if id == "tracks" and not await talk_at(W.ARRIVAL, "back to the plains", 1.6):
+			return false
+		if id == "tracks":
+			await tick(30)
+		if not await legwork(id):
+			return false
 	var bridge: GDScript = load("res://scripts/plains_bridge_defence.gd")
-	if not await talk_at(W.ARRIVAL, "road back to the Outer Watch", 1.6):
-		return false
-	await tick(30)
 	if not P.holds(g.player.global_position):
 		return block("Windgrass exit did not travel")
 	var started_at := deaths
@@ -1273,8 +1336,11 @@ func _run() -> void:
 	for i in range(maxi(0, resume - 1), mini(until, stages.size())):
 		var t := frames
 		var w := words_read
+		var m := walked
+		var ff := fight_frames
+		var fc := fights
 		ok = await stages[i].call()
-		print("STAGE %d %s %s game_minutes=%.1f dialog_words=%d knockouts=%d level=%d chimes=%d" % [i + 1, chapter, "OK" if ok else "FAILED", (frames - t) / 3600.0, words_read - w, deaths, g.player.level, g.flags.coins])
+		print("STAGE %d %s %s game_minutes=%.1f dialog_words=%d knockouts=%d level=%d chimes=%d walk_m=%.0f fight_s=%.0f fights=%d" % [i + 1, chapter, "OK" if ok else "FAILED", (frames - t) / 3600.0, words_read - w, deaths, g.player.level, g.flags.coins, walked - m, (fight_frames - ff) / 60.0, fights - fc])
 		if not ok:
 			break
 	print("SIMULATED: bot input instead of a human; arrival films skipped (%d); story storybooks auto-close headless; native run uses --qa flags to mirror the web campaign gates; assisted kills: %s" % [skipped_films, "none" if assists.is_empty() else ", ".join(assists)])
