@@ -31,7 +31,9 @@ func _run() -> void:
 		"ssao gated lite=%s compat=%s got=%s" % [Lite.on(), compat, env.ssao_enabled])
 	check(env.volumetric_fog_enabled == (not Lite.on() and not compat),
 		"volumetric fog gated lite=%s compat=%s got=%s" % [Lite.on(), compat, env.volumetric_fog_enabled])
-	check(env.glow_enabled == not Lite.on(), "glow follows lite=%s got=%s" % [Lite.on(), env.glow_enabled])
+	# The lighter look (light_look.gd) has no glow; -- --light-look=classic brings it back.
+	var classic: bool = load("res://scripts/light_look.gd").mode() == ""
+	check(env.glow_enabled == (classic and not Lite.on()), "glow follows lite=%s got=%s" % [Lite.on(), env.glow_enabled])
 	var dof: bool = not Lite.on() and not compat
 	check(main.cam_attr.dof_blur_far_enabled == dof and main.cam_attr.dof_blur_near_enabled == dof,
 		"camera dof gated lite=%s compat=%s" % [Lite.on(), compat])
