@@ -620,6 +620,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       const out=await repository.putSave(peer.accountId,selected,msg.data,Number(msg.base_revision));
       if(selected!==peer.characterId)return;
       if(!out)emit(ws,{type:"error",code:"character_not_found"});
+      else if(out.rejected){peer.lastSaveGet=-Infinity;emit(ws,{type:"save_rejected",reason:out.rejected,revision:out.revision})}
       else if(out.conflict){peer.lastSaveGet=-Infinity;emit(ws,{type:"save_conflict",revision:out.revision})}
       else {peer.lastSaveGet=-Infinity;emit(ws,{type:"save_ok",revision:out.revision})}
      }
