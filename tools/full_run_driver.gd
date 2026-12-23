@@ -9,7 +9,7 @@ extends SceneTree
 ##   BELLROOT_QA_SAVE_ROOT=<empty dir> godot --headless --fixed-fps 60 \
 ##     --script tools/full_run_driver.gd -- --qa-underroot-charter \
 ##     --qa-underroot-routes --qa-great-plains --qa-underroot-persistence --qa-underroot-deep-combat [--class=bow] [--share] \
-##     [--assist] [--until=N]
+##     [--assist] [--until=N] [--free]
 ## --assist: after repeated knockouts on one foe, finish it with direct
 ## damage and report it. Without it the run stops there.
 
@@ -26,6 +26,19 @@ const Act := preload("res://scripts/underroot/next_act.gd")
 const P := preload("res://scripts/underroot/great_plains_story.gd")
 const W := preload("res://scripts/underroot/windgrass_story.gd")
 const Comp := preload("res://scripts/underroot/campaign_completion.gd")
+const Chain := preload("res://scripts/story_chain.gd")
+const Pebble := preload("res://scripts/pebble_return.gd")
+const Arrival := preload("res://scripts/willowmere_arrival.gd")
+const Chorus := preload("res://scripts/willowmere_chorus.gd")
+const Row := preload("res://scripts/willowmere_row.gd")
+const Willow := preload("res://scripts/willowmere.gd")
+const Fen := preload("res://scripts/willowmere_fen.gd")
+const Interiors := preload("res://scripts/interiors.gd")
+const Post := preload("res://scripts/cloudgrove_post_road.gd")
+const Skyway := preload("res://scripts/cloudgrove_skyway.gd")
+const Seal := preload("res://scripts/cloudgrove_seal_wayfinder.gd")
+const Cloud := preload("res://scripts/cloudgrove.gd")
+const Zones := preload("res://scripts/zones.gd")
 
 const CELL := 0.5
 const DEATH_LIMIT := 4
@@ -46,6 +59,8 @@ var shape := CapsuleShape3D.new()
 var query := PhysicsShapeQueryParameters3D.new()
 var solid := {}
 var goal_note := ""
+var sky_choice := "tie"
+var words_read := 0
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -96,6 +111,7 @@ func flat(a: Vector3, b: Vector3) -> float:
 func settle() -> void:
 	for i in 12:
 		if g.hud.dialog_panel.visible:
+			words_read += g.hud.dialog_label.text.split(" ", false).size()
 			g.interact()
 		elif g.hud.windows.visible or g.hud.skill_panel.visible or g.hud.pause_menu.visible:
 			g.hud.close_menus()
@@ -170,7 +186,8 @@ func path_to(goal: Vector3, within: float) -> Array:
 	var steps := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 	var expanded := 0
-	while not heap.is_empty() and expanded < 60000:
+	var limit := 250000 if flat(from, goal) > 45.0 else 60000 # bounded: a failed search is costly
+	while not heap.is_empty() and expanded < limit:
 		var here: Vector2i = heap_pop(heap)[1]
 		expanded += 1
 		if Vector2(here).distance_to(target) * CELL <= within:
@@ -496,7 +513,7 @@ func checkpoint(label: String) -> bool:
 	reloads += 1
 	await tick(20)
 	await settle()
-	for key in ["talked", "done", "chorus", "warden", "testimonies", "underroot_charter", "underroot_act", "underroot_unaa"]:
+	for key in ["sky", "chests", "talked", "done", "chorus", "warden", "testimonies", "underroot_charter", "underroot_act", "underroot_unaa"]:
 		if before.has(key) and canon(before[key]) != canon(g.flags.get(key)):
 			return block("reload at %s changed %s: %s -> %s" % [label, key, before[key], g.flags.get(key)])
 	if beats != str(g.deep_progress.done):
@@ -609,6 +626,255 @@ func crossing() -> bool:
 		return false
 	note("guidance now: %s" % [g.quest_info()[1]])
 	return await checkpoint("crossing")
+
+# ---------------------------------------------------------------- Chapter II
+func use_at(at: Vector3, what: String, near := 1.3, times := 1) -> bool:
+	if not await talk_at(at, what, near):
+		return false
+	for i in times - 1:
+		await settle()
+		g.interact()
+		await tick(5)
+	await settle()
+	return true
+
+func enter_willowmere() -> bool:
+	var p: Vector3 = g.player.global_position
+	if Willow.holds(p) or Interiors.at(p) != "":
+		return true
+	if not await use_at(Willow.FERRY, "Willowmere ferry", 1.3):
+		return false
+	await tick(60)
+	if not Willow.holds(g.player.global_position):
+		return block("Willowmere ferry did not travel (prompt %s, level %d)" % [g.nearby_prompt(), g.player.level])
+	note("arrived in Willowmere")
+	return true
+
+func room(id: String) -> bool:
+	if not await use_at(Interiors.LIST[id].door, "door of " + id, 1.2):
+		return false
+	await tick(30)
+	if Interiors.at(g.player.global_position) != id:
+		return block("did not enter %s (prompt %s)" % [id, g.nearby_prompt()])
+	if not await use_at(Interiors.inspect_spot(id), "inside " + id, 1.0):
+		return false
+	if not await use_at(Interiors.entry_spot(id), "exit of " + id, 1.2):
+		return false
+	await tick(30)
+	if Interiors.at(g.player.global_position) != "":
+		return block("cannot leave %s (prompt %s)" % [id, g.nearby_prompt()])
+	return true
+
+func materials_short() -> bool:
+	return Items.count(g.flags, "wickthread") < 2 or Items.count(g.flags, "lantern_amber") < 1
+
+## Fen caches: the only guaranteed thread and amber in reach.
+func fen_materials() -> bool:
+	note("Row needs thread/amber; have %d/%d" % [Items.count(g.flags, "wickthread"), Items.count(g.flags, "lantern_amber")])
+	if not await enter_fen():
+		return false
+	for id in ["fen_reeds", "fen_resin", "moonreed_cache", "tideglass_cache", "shellsong_resin"]:
+		var item: String = Fen.GATHERS[id].item
+		if Items.count(g.flags, item) >= (2 if item == "wickthread" else 1) or id in g.flags.chests:
+			continue
+		if not await use_at(Fen.CENTRE + Fen.GATHERS[id].at, id, 1.2):
+			return false
+	if materials_short():
+		return block("fen caches did not give enough: thread %d amber %d" % [Items.count(g.flags, "wickthread"), Items.count(g.flags, "lantern_amber")])
+	return await leave_fen()
+
+func enter_fen() -> bool:
+	if Fen.holds(g.player.global_position):
+		return true
+	if not await use_at(Fen.GATE, "Fen skiff", 1.4):
+		return false
+	await tick(30)
+	if not Fen.holds(g.player.global_position):
+		return block("Fen skiff did not travel (prompt %s)" % g.nearby_prompt())
+	note("in Lilyglass Fen")
+	return true
+
+func leave_fen() -> bool:
+	if not Fen.holds(g.player.global_position):
+		return true
+	if not await use_at(Fen.landing(), "Fen return skiff", 1.4):
+		return false
+	await tick(30)
+	return true
+
+func row_errand() -> bool:
+	match Row.phase(g.flags):
+		0:
+			return await room(Row.REED)
+		1:
+			if materials_short() and not await fen_materials():
+				return false
+			return await room(Row.HERON)
+	return await room(Row.REED)
+
+func willowmere() -> bool:
+	chapter = "II-A Willowmere"
+	var last := ""
+	var same := 0
+	for i in 20:
+		var step := Chain.willow_step(g.flags)
+		if step == "":
+			note("turtles sent the hero to the owls")
+			return await checkpoint("Willowmere")
+		var mark := "%s/%d/%s" % [step, Row.phase(g.flags), Pebble.stage(g.flags)]
+		same = same + 1 if mark == last else 0
+		last = mark
+		if same >= 2:
+			return block("story step '%s' does not advance (prompt: %s; journal: %s)" % [step, g.nearby_prompt(), g.quest_info()[1]])
+		note("step %s; journal: %s" % [step, g.quest_info()[1]])
+		if step != "pebble" and not await enter_willowmere():
+			return false
+		var ok := true
+		# The dusk choir sits in the Fen annex, reached only by the Fen skiff.
+		if step == "choir":
+			if not await enter_fen():
+				return false
+		elif step != "pebble" and not await leave_fen():
+			return false
+		match step:
+			"pebble":
+				ok = await use_at(Pebble.HATCHLING_AT if Pebble.stage(g.flags) == "find" else Pebble.GATE_AT, "Pebble")
+			"kettle":
+				ok = await use_at(Arrival.KETTLE_AT, "landing kettle", 1.3, 2)
+			"row":
+				ok = await row_errand()
+			"tide", "send":
+				ok = await use_at(Arrival.BOTTLE_AT, "Bracken", 1.3)
+			"choir":
+				ok = await use_at(Chorus.CHOIR_AT, "dusk choir", 1.5)
+		if not ok:
+			return false
+	return block("Willowmere did not finish")
+
+func to_chimecross() -> bool:
+	var p: Vector3 = g.player.global_position
+	if Willow.holds(p):
+		if not await use_at(Willow.landing(), "ferry home", 1.4):
+			return false
+		await tick(60)
+	elif Cloud.holds(p):
+		if not await talk_at(Items.NPCS.gale.at, "Pilot Gale", 1.6):
+			return false
+		if not press("Down to Chimecross  -  free"):
+			return block("no way down; buttons %s" % [buttons()])
+		await tick(60)
+		await settle()
+	p = g.player.global_position
+	if Willow.holds(p) or Cloud.holds(p):
+		return block("could not return to Chimecross (prompt %s)" % g.nearby_prompt())
+	return true
+
+func ride_up() -> bool:
+	if Cloud.holds(g.player.global_position):
+		return true
+	if not await to_chimecross():
+		return false
+	if not await talk_at(g.town.npc_position("hopper"), "Skipper Lotte", 1.6):
+		return false
+	var coins: int = g.flags.coins
+	if not press("Seed-pod to Cloudgrove  -  %d" % Cloud.FEE):
+		return block("no seed-pod button (level %d, %d Chimes); saw %s" % [g.player.level, coins, buttons()])
+	await tick(90)
+	await settle()
+	if not Cloud.holds(g.player.global_position):
+		return block("seed-pod did not arrive (prompt %s)" % g.nearby_prompt())
+	note("in Cloudgrove, %d Chimes before the fare" % coins)
+	return true
+
+func npc_quest(npc: String, q: String, verb: String) -> bool:
+	for attempt in 6:
+		if not await talk_at(g.town.npc_position(npc), npc, 1.6):
+			return false
+		if press(verb):
+			await tick(5)
+			await settle()
+			note(verb + " " + q)
+			return true
+		note("no '%s' button at %s; saw %s" % [verb, npc, buttons()])
+		await settle()
+	return block("cannot '%s' %s at %s" % [verb, q, npc])
+
+func undercroft() -> bool:
+	var door: Vector3 = Zones.DUNGEONS.undercroft.door
+	for attempt in DEATH_LIMIT:
+		if g.town.can_finish("cg_anchor"):
+			return true
+		if not g.dungeon.inside():
+			if not await ride_up() or not await use_at(door, "Skyroot Undercroft", 1.5):
+				return false
+			await tick(30)
+			if not g.dungeon.inside():
+				return block("could not enter the Undercroft (prompt %s)" % g.nearby_prompt())
+		while g.dungeon.inside() and g.player.alive:
+			var alive: Array = g.dungeon.foes.filter(func(f): return is_instance_valid(f) and f.alive)
+			if not alive.is_empty():
+				if not await walk(alive[0].global_position, 8.0) or not await fight(alive[0]):
+					break
+			elif not g.dungeon.final_floor():
+				if not await use_at(g.dungeon.stair(), "north stair", 1.6):
+					break
+				await tick(30)
+			else:
+				if not await use_at(g.dungeon.exit_spot(), "Undercroft exit", 1.5):
+					break
+				await tick(30)
+		if not g.town.can_finish("cg_anchor"):
+			note("Undercroft attempt failed; training")
+			await train(g.player.level + 1, "cg_anchor")
+	return true if g.town.can_finish("cg_anchor") else block("cannot still the anchor at level %d" % g.player.level)
+
+func cloudgrove() -> bool:
+	chapter = "II-B Cloudgrove"
+	if not await ride_up():
+		return false
+	for row in [[Post.NETTER_AT, "net crew"], [Post.RIGGER_AT, "winch crew"], [Post.PYLON_AT, "cable"], [Post.PYLON_AT, "both crews"]]:
+		if not await use_at(row[0], row[1], 1.1):
+			return false
+	if not Post.complete(g.flags):
+		return block("post road not delivered (journal %s)" % g.quest_info()[1])
+	note("post delivered")
+	for row in [["hale", "cg_watch", "bat"], ["pip", "cg_chimes", "wisp"]]:
+		if not await npc_quest(row[0], row[1], "Accept quest"):
+			return false
+		if not await hunt(func(e): return e.kind == row[2] and Cloud.holds(e.global_position), func(): return g.town.can_finish(row[1]), row[1]):
+			return false
+		if not await npc_quest(row[0], row[1], "Complete quest"):
+			return false
+	if not await npc_quest("aurel", "cg_anchor", "Accept quest"):
+		return false
+	if not await undercroft():
+		return false
+	if not await ride_up() or not await npc_quest("aurel", "cg_anchor", "Complete quest"):
+		return false
+	if g.flags.sky == "":
+		if not await talk_at(g.town.npc_position("aurel"), "Regent Aurel", 1.6):
+			return false
+		var label := "Re-tie the branch" if sky_choice == "tie" else "Stay free"
+		if not press(label):
+			return block("no '%s' button; saw %s" % [label, buttons()])
+		await tick(5)
+		await settle()
+	if g.flags.sky != sky_choice:
+		return block("choice did not commit: '%s'" % g.flags.sky)
+	note("Cloudgrove choice: " + g.flags.sky)
+	if not await use_at(Skyway.OWL_AT, "old owl", 1.3, 2):
+		return false
+	if not await use_at(Seal.SEAL_AT, "seal desk", 1.3, 1):
+		return false
+	if not await use_at(Seal.WAYFINDER_AT, "Quillan", 1.3, 2):
+		return false
+	if Chain.cloud_step(g.flags) != "":
+		return block("Cloudgrove stopped at step '%s' (journal %s)" % [Chain.cloud_step(g.flags), g.quest_info()[1]])
+	if not Chain.lebellia_open(g.flags):
+		return block("Lebellia still closed after Cloudgrove")
+	if not await checkpoint("Cloudgrove"):
+		return false
+	return await to_chimecross()
 
 ## Walk to the Chimecross wayfarer gate and travel, as a player must after a reload.
 func enter_lebellia() -> bool:
@@ -820,6 +1086,8 @@ func _run() -> void:
 			klass = a.get_slice("=", 1)
 		if a.begins_with("--until="):
 			until = int(a.get_slice("=", 1))
+		if a == "--free":
+			sky_choice = "free"
 		if a == "--assist":
 			assist = true
 	shape.radius = 0.3
@@ -837,15 +1105,16 @@ func _run() -> void:
 	g.hud.close_menus()
 	await tick(30)
 	var ok := true
-	var stages: Array[Callable] = [chapter_one, crossing, lebellia, underroot, plains]
+	var stages: Array[Callable] = [chapter_one, crossing, willowmere, cloudgrove, lebellia, underroot, plains]
 	for i in mini(until, stages.size()):
 		var t := frames
+		var w := words_read
 		ok = await stages[i].call()
-		print("STAGE %d %s %s game_minutes=%.1f knockouts=%d level=%d" % [i + 1, chapter, "OK" if ok else "FAILED", (frames - t) / 3600.0, deaths, g.player.level])
+		print("STAGE %d %s %s game_minutes=%.1f dialog_words=%d knockouts=%d level=%d chimes=%d" % [i + 1, chapter, "OK" if ok else "FAILED", (frames - t) / 3600.0, words_read - w, deaths, g.player.level, g.flags.coins])
 		if not ok:
 			break
 	print("SIMULATED: bot input instead of a human; arrival films skipped (%d); story storybooks auto-close headless; native run uses --qa flags to mirror the web campaign gates; assisted kills: %s" % [skipped_films, "none" if assists.is_empty() else ", ".join(assists)])
-	print("FULL_RUN class=%s %s level=%d knockouts=%d tonics=%d reloads=%d game_minutes=%.1f %s" % [klass, "COMPLETE" if ok and until >= 5 else ("PARTIAL" if ok else "BLOCKED"), g.player.level, deaths, tonics_used, reloads, frames / 3600.0, fail_reason])
+	print("FULL_RUN class=%s %s level=%d knockouts=%d tonics=%d reloads=%d game_minutes=%.1f %s" % [klass, "COMPLETE" if ok and until >= 7 else ("PARTIAL" if ok else "BLOCKED"), g.player.level, deaths, tonics_used, reloads, frames / 3600.0, fail_reason])
 	main.process_mode = Node.PROCESS_MODE_DISABLED
 	g.sfx.music_on = false
 	g.sfx.set_process(false)
