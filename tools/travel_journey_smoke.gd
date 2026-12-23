@@ -21,7 +21,7 @@ func settle(world:Node)->bool:
 	return false
 func run()->void:
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
-	if scratch.is_empty() or OS.get_environment("BELLROOT_WORLD_URL")!="" or not "--qa-staged-cloud" in OS.get_cmdline_user_args():
+	if scratch.is_empty() or OS.get_environment("BELLROOT_WORLD_URL")!="" or not "--qa-staged-cloud" in OS.get_cmdline_user_args() or not "--qa-staged-capital" in OS.get_cmdline_user_args():
 		quit(2)
 		return
 	var world=Main.instantiate()

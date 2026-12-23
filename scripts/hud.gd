@@ -2176,7 +2176,7 @@ func show_dialog(who: String, text: String) -> void:
 	dialog_label.add_theme_font_size_override("font_size",20 if touch.active else 18)
 	dialog_scroll.custom_minimum_size.x=dialog_label.custom_minimum_size.x+18.0
 	var line_count:=maxi(1,ceili(float(text.length())/maxf(16.0,dialog_label.custom_minimum_size.x/10.0))+text.count("\n"))
-	dialog_scroll.custom_minimum_size.y=clampf(float(line_count)*26.0,42.0,maxf(80.0,root.get_viewport_rect().size.y*.40))
+	dialog_scroll.custom_minimum_size.y=clampf(float(line_count)*(30.0 if touch.active else 27.0),42.0,maxf(80.0,root.get_viewport_rect().size.y*.40))
 	dialog_scroll.scroll_vertical=0
 	dialog_continue.text="Continue" if touch.active else "Continue  [E]"
 	dialog_continue.custom_minimum_size.y=52 if touch.active else 46

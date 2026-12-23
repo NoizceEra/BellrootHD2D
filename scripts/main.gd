@@ -122,7 +122,7 @@ func _ready() -> void:
 	startup_stages["village"]=Time.get_ticks_usec()-startup_at
 	preload("res://scripts/chimecross_walls.gd").build(self)
 	preload("res://scripts/chapter_one.gd").build(self)
-	preload("res://scripts/cloudgrove_post_road.gd").build(self)
+	load("res://scripts/cloudgrove_post_road.gd").build(self)  # already in the boot graph; load keeps main within its preload budget
 	_regions()
 	startup_stages["regions"]=Time.get_ticks_usec()-startup_at
 	RegionVistas.build(self, Lite.on())
