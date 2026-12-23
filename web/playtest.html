@@ -435,6 +435,8 @@ window.addEventListener('DOMContentLoaded', () => {
       if(atlas)atlas.show(atlas.keys[Math.floor(Math.random()*atlas.keys.length)],atlasLite);
       window.bellrootMark(safeProfile?"profile:lite":"profile:full");
       if(safeProfile) args.push('--lite');
+      const look = new URLSearchParams(location.search).get('look'); // prototype looks, off by default
+      if (['painted', 'vertex', 'storybook'].includes(look)) args.push('--light-look=' + look);
       if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
       // Download/initialize the engine while authentication is in flight.
       // The loading overlay remains until both have resolved.
