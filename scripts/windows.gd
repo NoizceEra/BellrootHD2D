@@ -123,8 +123,11 @@ func open(new_mode: String, who := "", start := 0) -> void:
 		game.sfx.set_finale_music(game.underroot_charter_preview() and not preload("res://scripts/underroot/campaign_epilogue.gd").pages(game.flags).is_empty())
 
 func close() -> void:
+	var was := mode
 	visible = false
 	mode = ""
+	if was == "campaign_epilogue":
+		preload("res://scripts/underroot/campaign_epilogue.gd").glimpse.call_deferred(game)
 
 func toggle(new_mode: String) -> void:
 	if visible and mode == new_mode:

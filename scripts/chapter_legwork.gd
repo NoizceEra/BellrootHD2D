@@ -10,6 +10,7 @@ extends RefCounted
 ## Names and lines approved by the owner 2026-12-23, except the activities added after that:
 ## gauges, ropes, orchard, reeds, mere, feathers, skylamps, tubes, marks, grates
 ## and horns (their titles, notes and lines) are PROPOSED for owner review.
+## The quests with scenes (table_*, night_*, scout_*) are PROPOSED too.
 const RADIUS := 1.8
 const Markers := preload("res://scripts/field_markers.gd")
 
@@ -42,9 +43,9 @@ const TUBES := "lebellia_post_tubes"
 const MARKS := "lebellia_chalk_marks"
 const GRATES := "underroot_air_grates"
 const HORNS := "plains_watch_horns"
-const PLAINS_OWED := ["tracks", "beacons", "picket", "horns"]
+const PLAINS_OWED := ["tracks", "beacons", "picket", "horns", "scout_ask", "scout_signs", "scout_whistle", "scout_hold", "scout_found", "scout_book", "scout_fire", "scout_lamp", "scout_fires", "scout_tally", "scout_edge"]
 ## Chapter I: asked between the rain's return and Wren's chorus.
-const CHAPTER_ONE := ["gauges", "ropes", "orchard"]
+const CHAPTER_ONE := ["gauges", "ropes", "orchard", "table_ask", "table_memories", "table_lay", "table_seat", "table_supper"]
 const HOLD_LEVELS_UNDER := 2
 const HOLD_LEVEL_MAX := 60
 const HOLD_OFFSETS := [Vector3(-4, 0, -2), Vector3(4, 0, 2), Vector3(-2, 0, 4)]
@@ -221,6 +222,111 @@ const ACTIVITIES := {
 		{"id": "reply", "at": Vector3(1440, 0, 404), "prompt": "[E]  Send a hello back tonight", "speaker": "The supper rota", "line": "REPLY TONIGHT, you chalk. Two long, one short, so nobody mistakes it for an empty lamp. The cook puts an extra bowl out, without discussing it."},
 		{"id": "wait", "at": Vector3(1448, 0, 404), "prompt": "[E]  Watch one more night first", "speaker": "The supper rota", "line": "WATCH ONE MORE, you chalk. \"Good,\" says the keeper. \"Anyone friendly will still be there tomorrow. Anyone lost will be glad somebody stayed up.\""},
 	]},
+	"table_ask": {"done": "chimecross_table_asked", "ordered": false, "title": "The long table", "ask": "Mina has something to ask about the first supper after rain", "spots": [
+		{"at": Vector3(2, 0, -2), "prompt": "[E]  Ask Mina about the long table", "speaker": "Mina, Lantern Keeper", "line": "\"Ask Tansy, Copper and Reed what they remember. Each of them swears they know the important part.\"", "pages": [["Mina, Lantern Keeper", "\"There you are. Stand still a moment, I need somebody who isn't already carrying something.\""], ["Mina, Lantern Keeper", "\"After a dry spell ends, Chimecross eats outside. One long table. Everybody.\""], ["Mina, Lantern Keeper", "\"It hasn't been done since I was small enough to sit under it.\""], ["Mina, Lantern Keeper", "\"I remember feet. A great many feet, and somebody's bread falling past my nose.\""], ["Mina, Lantern Keeper", "\"That is not enough to run a supper on.\""], ["Mina, Lantern Keeper", "\"Wren would know. Wren says the village should remember it without being told.\""], ["Mina, Lantern Keeper", "\"Which is very wise, and no help with the chairs.\""], ["Mina, Lantern Keeper", "\"Ask Tansy, Copper and Reed what they remember. Each of them swears they know the important part.\""]]},
+	]},
+	"table_memories": {"done": "chimecross_table_memories", "ordered": false, "title": "Three memories", "ask": "Gather what Tansy, Copper and Reed remember of the supper", "spots": [
+		{"at": Vector3(20, 0, 8), "prompt": "[E]  Hear what Tansy remembers", "speaker": "Tansy, Bellsmith", "line": "\"Ring it hot, not cold. Write that down, or don't, but don't let Copper ring it.\"", "pages": [["Tansy, Bellsmith", "\"The long table? It starts with a bell. Not the big one.\""], ["Tansy, Bellsmith", "Tansy rummages under the bench and comes up with a hand bell the colour of an old penny."], ["Tansy, Bellsmith", "\"This one. My teacher rang it once, and only once, when the food was still too hot to eat.\""], ["Tansy, Bellsmith", "\"So you'd sit, and you'd wait, and you'd have to talk to whoever was next to you.\""], ["Tansy, Bellsmith", "\"That was the whole trick of it. Folk who had not spoken since spring, stuck beside a cooling pie.\""], ["Tansy, Bellsmith", "\"I've polished it every year. Never said why. Nobody asked a bellsmith why they polish a bell.\""], ["Tansy, Bellsmith", "\"Ring it hot, not cold. Write that down, or don't, but don't let Copper ring it.\""]]},
+		{"at": Vector3(16, 0, 26), "prompt": "[E]  Hear what Copper remembers", "speaker": "Copper, Market Runner", "line": "Copper is already shifting from foot to foot. \"There. Done. I've got eleven errands and you've got bread to think about.\"", "pages": [["Copper, Market Runner", "\"Right. Important part. Listen, because I only stand still for important parts.\""], ["Copper, Market Runner", "\"Bread goes round to the left. Never across. You never reach over somebody.\""], ["Copper, Market Runner", "\"And you don't take the heel. The heel goes to the end of the table.\""], ["Copper, Market Runner", "\"Why? I was five. I thought it was because the end of the table had done something wrong.\""], ["Copper, Market Runner", "\"My gran sat me on the bench and said no. The end is where the latest come.\""], ["Copper, Market Runner", "\"Somebody running in from the far field. Somebody who had one more thing to do. They get the heel, because it stays good longest.\""], ["Copper, Market Runner", "Copper is already shifting from foot to foot. \"There. Done. I've got eleven errands and you've got bread to think about.\""]]},
+		{"at": Vector3(-9, 0, -10), "prompt": "[E]  Hear what Reed remembers", "speaker": "Reed, Chorling Tamer", "line": "\"Wren used to lay one place more than there were people,\" Reed adds. \"Ask about that carefully. Or don't ask.\"", "pages": [["Reed, Chorling Tamer", "\"Softly, please. The little ones have only just settled.\""], ["Reed, Chorling Tamer", "\"The supper? I remember the Chorlings got there first. They always did.\""], ["Reed, Chorling Tamer", "\"They'd line up along the bench before a single plate was out, very solemn.\""], ["Reed, Chorling Tamer", "\"Somebody would hum, and they would try to hum it back, and get it wrong, and try again.\""], ["Reed, Chorling Tamer", "\"There was no proper song. It was whatever the person at the middle of the table started.\""], ["Reed, Chorling Tamer", "\"One year it was a washing song. Very rude words. Everyone sang it beautifully.\""], ["Reed, Chorling Tamer", "Your Chorling leans against your boot and tries a note, to see if this is the moment. Not yet."], ["Reed, Chorling Tamer", "\"Wren used to lay one place more than there were people,\" Reed adds. \"Ask about that carefully. Or don't ask.\""]]},
+	]},
+	"table_lay": {"done": "chimecross_table_laid", "ordered": false, "title": "Laying the table", "ask": "Lay the long table in the order of Copper's gran's saying", "kind": "puzzle", "clue": {"at": Vector3(2, 0, -2), "prompt": "[E]  Read what Mina scribbled", "speaker": "Mina, Lantern Keeper", "line": "\"Gran's saying, as near as Copper has it: Somewhere to sit, then light to see, then bread to share, and the bell when all is hot.\""}, "order": [3, 2, 1, 0], "spots": [
+		{"at": Vector3(34, 0, 18), "prompt": "[E]  Set down the hand bell", "speaker": "Tansy, Bellsmith", "line": "You set the little bell at the middle, where an arm can find it."},
+		{"at": Vector3(16, 0, 26), "prompt": "[E]  Set out the bread", "speaker": "Copper, Market Runner", "line": "Round loaves, heels and all, leaning against one another."},
+		{"at": Vector3(20, 0, 8), "prompt": "[E]  Stand the lanterns", "speaker": "Mina, Lantern Keeper", "line": "Mina hands up lanterns. You space them so nobody eats in the dark."},
+		{"at": Vector3(2, 0, 8), "prompt": "[E]  Pull up the benches", "speaker": "Reed, Chorling Tamer", "line": "The benches go last. Two Chorlings are sitting on one before it touches the ground."},
+	]},
+	"table_seat": {"done": "chimecross_table_place", "ordered": false, "title": "The place more", "ask": "Someone remembers one place more. Hear two views of it", "decide": "Tell Mina how to lay the extra place", "spots": [
+		{"at": Vector3(20, 0, 8), "prompt": "[E]  Ask Tansy about the extra place", "speaker": "Tansy, Bellsmith", "line": "\"A plate that's waiting says: we counted you. I like that. I like a thing that's counted.\"", "pages": [["Tansy, Bellsmith", "\"One place more. Yes.\""], ["Tansy, Bellsmith", "\"My teacher said it was for whoever was still on the road. You lay it so they're not late.\""], ["Tansy, Bellsmith", "\"A plate that's waiting says: we counted you. I like that. I like a thing that's counted.\""]]},
+		{"at": Vector3(-9, 0, -10), "prompt": "[E]  Ask Reed about the extra place", "speaker": "Reed, Chorling Tamer", "line": "\"A place for anybody gets sat in. Nearly always by a child who has lost their own.\"", "pages": [["Reed, Chorling Tamer", "\"Mine says different. It was for anyone hungry who turned up. No name on it.\""], ["Reed, Chorling Tamer", "\"A place kept for one person stays empty if they don't come. That's a long evening to look at it.\""], ["Reed, Chorling Tamer", "\"A place for anybody gets sat in. Nearly always by a child who has lost their own.\""]]},
+	], "choices": [
+		{"id": "road", "at": Vector3(2, 0, 8), "prompt": "[E]  Lay it for whoever is still on the road", "speaker": "Mina, Lantern Keeper", "line": "You lay a plate and turn the cup upside down, to keep it clean until it is wanted."},
+		{"id": "open", "at": Vector3(2, 0, -2), "prompt": "[E]  Lay it for anyone who turns up hungry", "speaker": "Mina, Lantern Keeper", "line": "You lay a plate and put the heel of a loaf on it, where anyone can see it is allowed."},
+	]},
+	"table_supper": {"done": "chimecross_table_supper", "ordered": false, "title": "The first supper", "ask": "The table is laid. Sit down with everyone", "spots": [
+		{"at": Vector3(2, 0, 8), "prompt": "[E]  Sit down to supper", "speaker": "Narrator", "line": "\"Keep laying it,\" Wren says, when the bread has gone round. \"Don't make it a solemn thing. Just keep laying it.\"", "pages": [["Narrator", "The pies are far too hot. Tansy rings the little bell once."], ["Narrator", "Nobody can eat, so there is nothing for it but talk."], ["Narrator", "Copper tells the whole bench about a goose. Mina corrects the goose. Reed stops two Chorlings climbing into the jam."], ["Elder Wren", "Wren arrives when the steam has thinned, and stands a long moment looking at the far end."], ["Elder Wren", "\"Who laid that?\""], ["Mina, Lantern Keeper", "\"We did. All of us, mostly the Bellkeeper.\""], ["Elder Wren", "Wren sits down beside the place more, not in it."], ["Elder Wren", "\"I laid one of those for a long while. For one person. Then there was a year I couldn't, and then it was easier not to have the supper at all.\""], ["Elder Wren", "\"Nobody made me say why. That was kind. It was also how it got forgotten.\""], ["Narrator", "Someone at the middle of the table starts a song. It is the washing song."], ["Elder Wren", "Wren closes their eyes. By the second verse, one finger is keeping time on the table."], ["Elder Wren", "\"Keep laying it,\" Wren says, when the bread has gone round. \"Don't make it a solemn thing. Just keep laying it.\""]]},
+	]},
+	"night_ask": {"done": "underroot_night_asked", "ordered": false, "title": "The night shift", "ask": "A nurse in the refuge needs a pair of hands tonight", "spots": [
+		{"at": Vector3(741, 0, 294), "region": "underroot_refuge", "prompt": "[E]  Speak with Nurse Saffra", "speaker": "Nurse Saffra", "line": "\"The slate matters most. I can't remember the order of things, and I'm not guessing with eggs.\"", "pages": [["Nurse Saffra", "\"Close the door gently. No, there isn't one. Just walk as if there were.\""], ["Nurse Saffra", "A salamander with rolled sleeves sits beside a low shelf of eggs, each in its own nest of felt."], ["Nurse Saffra", "\"Seven of them. Seven, and the night rota has one name on it, and it's mine, and it has been mine since the last moon.\""], ["Nurse Saffra", "\"I'm not complaining. I'm falling asleep, which is different, and worse.\""], ["Nurse Saffra", "\"We used to have a proper shift. Somebody to warm, somebody to turn, somebody to sit and hum.\""], ["Nurse Saffra", "\"Then everyone had one more urgent thing. You know how urgent things are. They don't stop to be born.\""], ["Nurse Saffra", "\"Will you help me put a night together? Just one. If there's one, there can be another.\""], ["Nurse Saffra", "\"Fetch the deep blanket from the landing, the river stones from the water, and the old rota slate from the Accord hall.\""], ["Nurse Saffra", "\"The slate matters most. I can't remember the order of things, and I'm not guessing with eggs.\""]]},
+	]},
+	"night_gather": {"done": "underroot_night_gathered", "ordered": false, "title": "What a night needs", "ask": "Fetch the blanket, the river stones and the old rota slate", "spots": [
+		{"at": Vector3(650, 0, 306), "region": "underroot_landing", "prompt": "[E]  Ask for the deep blanket", "speaker": "Ollen, pipe-fitter", "line": "\"Tell Saffra I'll take the small hours if she asks me to my face. She never asks. She just looks tired at people.\"", "pages": [["Ollen, pipe-fitter", "\"The blanket? It's been propping the landing hatch for a year. Don't look at me like that. It's a very good hatch prop.\""], ["Ollen, pipe-fitter", "Ollen shakes it out. A small cloud of grit, one button and a pressed flower come free."], ["Ollen, pipe-fitter", "\"My mother stitched the corner. See, where it goes a different colour. Ran out of the grey.\""], ["Ollen, pipe-fitter", "\"Tell Saffra I'll take the small hours if she asks me to my face. She never asks. She just looks tired at people.\""]]},
+		{"at": Vector3(762, 0, 392), "region": "underroot_lumenwater", "prompt": "[E]  Gather river stones", "speaker": "An apprentice", "line": "\"If I lend it to the eggs, do I get it back?\" You nod. The apprentice considers the nod for a long moment, then hands it over.", "pages": [["An apprentice", "\"Smooth ones only. The sharp ones think they're important.\""], ["An apprentice", "An apprentice kneels in the shallows with you, turning stones over and discarding most of them."], ["An apprentice", "\"These came out of me, this one.\" A stone the size of a fist. \"Well. I found it. When I was small. It's been warm ever since I decided it was.\""], ["An apprentice", "\"If I lend it to the eggs, do I get it back?\" You nod. The apprentice considers the nod for a long moment, then hands it over."]]},
+		{"at": Vector3(940, 0, 305), "region": "underroot_accord", "prompt": "[E]  Find the rota slate", "speaker": "The rota slate", "line": "Down one edge, in careful small letters: \"If you are the only one, wake somebody. This is not failing. This is the rota.\"", "pages": [["The rota slate", "The slate hangs behind a stack of ledgers, wiped and written over so often that its face is soft."], ["The rota slate", "Old names show faintly under newer ones. Beside each: WARM, TURN, HUM, SIT."], ["The rota slate", "Down one edge, in careful small letters: \"If you are the only one, wake somebody. This is not failing. This is the rota.\""]]},
+	]},
+	"night_round": {"done": "underroot_night_round", "ordered": true, "title": "Knocking on doors", "ask": "Ask around for the night, in the order written on the slate", "kind": "trail", "spots": [
+		{"at": Vector3(658, 0, 294), "region": "underroot_landing", "prompt": "[E]  Ask for someone to warm", "speaker": "Ollen, pipe-fitter", "line": "\"Fine. First watch. But somebody tells her it was my idea.\"", "pages": [["Ollen, pipe-fitter", "\"Warm? I fix warm. I'm warm professionally.\" Ollen hears themselves and sighs."], ["Ollen, pipe-fitter", "\"Fine. First watch. But somebody tells her it was my idea.\""]]},
+		{"at": Vector3(740, 0, 405), "region": "underroot_lumenwater", "prompt": "[E]  Ask for someone to turn", "speaker": "A grandmother", "line": "She is already looking for her shawl.", "pages": [["A grandmother", "\"Turning eggs. A quarter at a time, always the same way, and you mark the top with chalk so you know.\""], ["A grandmother", "\"I did it for years. Then people stopped asking, and I took it they had somebody better.\""], ["A grandmother", "She is already looking for her shawl."]]},
+		{"at": Vector3(841, 0, 294), "region": "underroot_hushbell", "prompt": "[E]  Ask for someone to hum", "speaker": "Fen, a rat runner", "line": "You say it will do. Fen looks enormously pleased and starts rehearsing under their breath.", "pages": [["Fen, a rat runner", "\"I'm not from down here,\" says the runner. \"I only know upstairs songs. Counting songs. One about a lost glove.\""], ["Fen, a rat runner", "\"Will that do? It's a long glove song. It has nine verses and the glove is never found.\""], ["Fen, a rat runner", "You say it will do. Fen looks enormously pleased and starts rehearsing under their breath."]]},
+		{"at": Vector3(940, 0, 305), "region": "underroot_accord", "prompt": "[E]  Ask for someone to sit", "speaker": "An apprentice", "line": "\"Oh,\" says the apprentice. \"I'm very good at that. Nobody's ever wanted it before.\"", "pages": [["An apprentice", "\"Sit? Just sit?\""], ["An apprentice", "\"I can't warm, I drop things. I can't turn, I lose count. I definitely can't hum.\""], ["An apprentice", "You point at the word on the slate. SIT."], ["An apprentice", "\"Oh,\" says the apprentice. \"I'm very good at that. Nobody's ever wanted it before.\""]]},
+	]},
+	"night_stones": {"done": "underroot_night_stones", "ordered": false, "title": "Stones in the felt", "ask": "Bed the four stones as the slate says", "kind": "puzzle", "clue": {"at": Vector3(762, 0, 392), "region": "underroot_lumenwater", "prompt": "[E]  Read the slate's small print", "speaker": "The rota slate", "line": "\"Flat before round. Round before speckled. A borrowed stone goes in last, so it is first out.\""}, "order": [1, 0, 2, 3], "spots": [
+		{"at": Vector3(741, 0, 294), "region": "underroot_refuge", "prompt": "[E]  Bed the round stone", "speaker": "Nurse Saffra", "line": "Round stone, under the middle egg. Saffra watches your hands, not the egg."},
+		{"at": Vector3(746, 0, 308), "region": "underroot_refuge", "prompt": "[E]  Bed the flat stone", "speaker": "Nurse Saffra", "line": "Flat stone, along the back. It takes the chill off the wall."},
+		{"at": Vector3(762, 0, 310), "region": "underroot_refuge", "prompt": "[E]  Bed the speckled stone", "speaker": "Nurse Saffra", "line": "Speckled stone, by the littlest egg. The egg settles toward it."},
+		{"at": Vector3(650, 0, 306), "region": "underroot_landing", "prompt": "[E]  Bed the apprentice's stone", "speaker": "Nurse Saffra", "line": "The apprentice's stone goes where it can be seen, so it can be asked for back."},
+	]},
+	"night_draught": {"done": "underroot_night_draught", "ordered": false, "title": "The draught", "ask": "Something cold is creeping along the passage. Turn it back", "kind": "hold", "spots": [
+		{"at": Vector3(856, 0, 308), "region": "underroot_hushbell", "prompt": "[E]  Stand in the draught", "speaker": "Narrator", "line": "The cold gives up and goes back where it came from. Behind you, Fen has not missed a single verse.", "waves": [["snarl", "shrill"], ["knell", "shrill", "snarl"]]},
+	]},
+	"night_watch": {"done": "underroot_night_watch", "ordered": false, "title": "The small hours", "ask": "Saffra will not sleep. Hear two views of it", "decide": "Tell Saffra how the small hours will go", "spots": [
+		{"at": Vector3(658, 0, 294), "region": "underroot_landing", "prompt": "[E]  Ask Ollen about Saffra", "speaker": "Ollen, pipe-fitter", "line": "\"She'll be cross. She'll be cross and rested, which is a kind of cross I can live with.\"", "pages": [["Ollen, pipe-fitter", "\"Make her sleep. Properly. Far end of the refuge, blanket over her head, nobody wakes her for anything short of a crack in a shell.\""], ["Ollen, pipe-fitter", "\"She'll be cross. She'll be cross and rested, which is a kind of cross I can live with.\""]]},
+		{"at": Vector3(740, 0, 405), "region": "underroot_lumenwater", "prompt": "[E]  Ask the grandmother about Saffra", "speaker": "A grandmother", "line": "\"Let her nod in the chair where she can hear them. She'll drop off when she believes us, not before.\"", "pages": [["A grandmother", "\"She won't sleep if you send her off. She'll lie there listening, the worst rest there is.\""], ["A grandmother", "\"Let her nod in the chair where she can hear them. She'll drop off when she believes us, not before.\""]]},
+	], "choices": [
+		{"id": "far", "at": Vector3(741, 0, 294), "region": "underroot_refuge", "prompt": "[E]  Send her to the far end to sleep", "speaker": "Nurse Saffra", "line": "\"All right,\" says Saffra, and argues for quite a while on the way there, and is asleep before the end of a sentence."},
+		{"id": "chair", "at": Vector3(746, 0, 308), "region": "underroot_refuge", "prompt": "[E]  Give her the chair beside the shelf", "speaker": "Nurse Saffra", "line": "\"I'll just rest my eyes,\" says Saffra, in the chair, one hand on the felt. You all agree that this is what she is doing."},
+	]},
+	"night_hatch": {"done": "underroot_night_hatched", "ordered": false, "title": "Toward morning", "ask": "Sit out the last of the night", "spots": [
+		{"at": Vector3(741, 0, 294), "region": "underroot_refuge", "prompt": "[E]  Sit with the eggs", "speaker": "Narrator", "line": "The apprentice writes five names. Then, after some thought, adds yours at the bottom, with SIT beside it.", "pages": [["Narrator", "Down here nobody sees the morning. The pipes change their note, and that is morning."], ["Narrator", "Ollen is asleep upright. The grandmother turns the last egg a quarter and marks it."], ["Fen, a rat runner", "\"Verse nine,\" whispers Fen. \"Still no glove.\""], ["Narrator", "One egg rocks. Everyone stops breathing, politely."], ["An apprentice", "\"I saw it,\" says the apprentice, who has been sitting, and watching, and doing nothing else for hours. \"I saw it first.\""], ["Narrator", "A very small nose comes out, followed by a great deal of indignation."], ["Nurse Saffra", "\"Well, hello,\" says Saffra, in a voice none of you has heard from her."], ["Nurse Saffra", "She holds the new one to the felt and looks along the shelf, then along the row of people."], ["Nurse Saffra", "\"Write them down,\" she says. \"On the slate. All of them. So that tomorrow I know who to wake.\""], ["Narrator", "The apprentice writes five names. Then, after some thought, adds yours at the bottom, with SIT beside it."]]},
+	]},
+	"scout_ask": {"done": "plains_scout_asked", "ordered": false, "title": "One bowl still full", "ask": "The watch cook is holding a bowl for someone", "spots": [
+		{"at": Vector3(1300, 0, 416), "prompt": "[E]  Speak with the watch cook", "speaker": "Teasel, watch cook", "line": "\"Start where the round starts. And if you find them looking at a beetle, you needn't tell me how long they'd been at it.\"", "pages": [["Teasel, watch cook", "\"Sit, eat, don't look at that bowl.\""], ["Teasel, watch cook", "A fox in a floury apron puts a lid on a full bowl and then, a moment later, takes it off to check it."], ["Teasel, watch cook", "\"Burdock. Youngest on the rounds. Due in at dusk, and it's well past what I'd call dusk.\""], ["Teasel, watch cook", "\"Now. A scout being late is nothing. Scouts are late. They find a beetle.\""], ["Teasel, watch cook", "\"If I ring the alarm for a beetle, the whole watch turns out, and Burdock never lives it down, and next time they hurry home past something they should have looked at.\""], ["Teasel, watch cook", "\"So it isn't an alarm. It's just you, going for a walk, in the direction of my supper getting cold.\""], ["Teasel, watch cook", "\"Every scout leaves signs. Knotted grass, a turned stone. Ours are taught young.\""], ["Teasel, watch cook", "\"Start where the round starts. And if you find them looking at a beetle, you needn't tell me how long they'd been at it.\""]]},
+	]},
+	"scout_signs": {"done": "plains_scout_signs", "ordered": true, "title": "Signs in the grass", "ask": "Follow the signs a scout would leave", "kind": "trail", "spots": [
+		{"at": Vector3(1268, 0, 378), "prompt": "[E]  Look at the knotted grass", "speaker": "Narrator", "line": "Someone has practised this knot a great many times.", "pages": [["Narrator", "Three blades tied together, tidy and tight. A scout's knot: ALL WELL, GOING ON."], ["Narrator", "Someone has practised this knot a great many times."]]},
+		{"at": Vector3(1296, 0, 424), "prompt": "[E]  Look at the turned stone", "speaker": "Narrator", "line": "So there was a beetle.", "pages": [["Narrator", "A flat stone, dark side up, set on the path: STOPPED HERE. SAW SOMETHING."], ["Narrator", "Beside it, scratched small: a shape with a great many legs."], ["Narrator", "So there was a beetle."]]},
+		{"at": Vector3(1342, 0, 422), "prompt": "[E]  Look at the bent reed", "speaker": "Narrator", "line": "Under it, not a sign at all, a paw print going off fast, and a second one, deeper. Somebody turned in a hurry.", "pages": [["Narrator", "A reed folded over toward the far lamps: CHANGED ROUTE."], ["Narrator", "Under it, not a sign at all, a paw print going off fast, and a second one, deeper. Somebody turned in a hurry."]]},
+		{"at": Vector3(1322, 0, 376), "prompt": "[E]  Look at the ring of pebbles", "speaker": "Narrator", "line": "A scout who scratches out YET is a scout who is being brave at you.", "pages": [["Narrator", "A ring of pebbles with one missing: NEED NOTHING YET."], ["Narrator", "The last word has been scratched out and left out. NEED NOTHING."], ["Narrator", "A scout who scratches out YET is a scout who is being brave at you."]]},
+	]},
+	"scout_whistle": {"done": "plains_scout_whistle", "ordered": false, "title": "The watch whistle", "ask": "Sound the four call stones the way the watch song goes", "kind": "puzzle", "clue": {"at": Vector3(1300, 0, 416), "prompt": "[E]  Ask how the call goes", "speaker": "Teasel, watch cook", "line": "\"It's a children's one. Buzz before low, low before round, and high goes last, so it can carry.\""}, "order": [2, 0, 3, 1], "spots": [
+		{"at": Vector3(1262, 0, 386), "prompt": "[E]  Blow the low stone", "speaker": "Narrator", "line": "A low hoot goes out over the grass."},
+		{"at": Vector3(1342, 0, 398), "prompt": "[E]  Blow the high stone", "speaker": "Narrator", "line": "A high pipe, sharp enough to wake a cricket."},
+		{"at": Vector3(1282, 0, 376), "prompt": "[E]  Blow the split stone", "speaker": "Narrator", "line": "It buzzes like a cross bee. That is what it is meant to do."},
+		{"at": Vector3(1322, 0, 422), "prompt": "[E]  Blow the round stone", "speaker": "Narrator", "line": "A soft round note. Far off, very faintly, something whistles back."},
+	]},
+	"scout_hold": {"done": "plains_scout_hold", "ordered": false, "title": "Between you and the whistle", "ask": "Discords sit between you and the answering whistle. Clear the way", "kind": "hold", "spots": [
+		{"at": Vector3(1306, 0, 382), "prompt": "[E]  Clear the way through", "speaker": "Narrator", "line": "The grass lies open. The whistle comes again, closer, and a little wobbly.", "waves": [["shrill", "snarl"], ["knell", "shrill", "shrill"], ["snarl", "knell"]]},
+	]},
+	"scout_found": {"done": "plains_scout_found", "ordered": false, "title": "Burdock", "ask": "Go to the answering whistle", "spots": [
+		{"at": Vector3(1420, 0, 388), "prompt": "[E]  Look behind the relay post", "speaker": "Burdock, young scout", "line": "\"Oh,\" says Burdock, in a much smaller voice. \"Oh. All right. Help me up.\"", "pages": [["Burdock, young scout", "\"I'm not lost,\" says somebody, immediately, from behind the post."], ["Narrator", "A young fox sits with one ankle stretched out in front of them and a cart lamp in their lap."], ["Burdock, young scout", "\"I'm positioned. I'm positioned here on purpose, since I can't position anywhere else.\""], ["Burdock, young scout", "\"There was a family with a cart, going round by the foxes. Their lamp went out. I gave them mine and took theirs to mend.\""], ["Burdock, young scout", "\"Then there was a beetle. I want to be honest about the beetle.\""], ["Burdock, young scout", "\"Then it got dark, because I didn't have a lamp, because I'd given it away, and I found a hole with my foot.\""], ["Burdock, young scout", "\"I could have blown the alarm. But then everybody comes. And everybody knows.\""], ["Narrator", "You sit down beside them. After a while Burdock stops being positioned and leans."], ["Burdock, young scout", "\"Was Teasel worried?\" You think of the lid going on the bowl, and off again."], ["Burdock, young scout", "\"Oh,\" says Burdock, in a much smaller voice. \"Oh. All right. Help me up.\""]]},
+	]},
+	"scout_book": {"done": "plains_scout_book", "ordered": false, "title": "What goes in the book", "ask": "The watch book wants a line about tonight. Hear two views", "decide": "Tell the watch what to write", "spots": [
+		{"at": Vector3(1450, 0, 414), "prompt": "[E]  Ask the post keeper", "speaker": "The post keeper", "line": "\"Not to shame anyone. So the next young one reads that somebody else sat in the dark not wanting to make a fuss, and that the watch would have come.\"", "pages": [["The post keeper", "\"Write it all. Late, lamp given away, ankle, no alarm.\""], ["The post keeper", "\"Not to shame anyone. So the next young one reads that somebody else sat in the dark not wanting to make a fuss, and that the watch would have come.\""]]},
+		{"at": Vector3(1468, 0, 386), "prompt": "[E]  Ask Rowan", "speaker": "Rowan", "line": "\"The rest belongs to Burdock. They can tell it when it's funny. It will be funny in about a week.\"", "pages": [["Rowan", "\"Write what the next watch needs: a family passed with a poor lamp. Check the track.\""], ["Rowan", "\"The rest belongs to Burdock. They can tell it when it's funny. It will be funny in about a week.\""]]},
+	], "choices": [
+		{"id": "whole", "at": Vector3(1420, 0, 414), "prompt": "[E]  Write the whole night down", "speaker": "The watch book", "line": "Burdock takes the pen and writes it in their own paw, beetle included, and underlines NEXT TIME BLOW THE ALARM."},
+		{"id": "brief", "at": Vector3(1450, 0, 386), "prompt": "[E]  Write only what the watch needs", "speaker": "The watch book", "line": "Rowan writes one line about the cart and leaves the space below it empty. Burdock looks at the space for a long time."},
+	]},
+	"scout_fire": {"done": "plains_scout_fire", "ordered": false, "title": "The bowl", "ask": "Bring Burdock back to the fire", "spots": [
+		{"at": Vector3(1300, 0, 416), "prompt": "[E]  Come in to the fire", "speaker": "Narrator", "line": "Burdock is asleep before the last one. The bowl is empty.", "pages": [["Narrator", "Teasel does not look up as you come in. Teasel is very busy with a perfectly clean pot."], ["Teasel, watch cook", "\"Oh, you're back, are you. I hadn't noticed the time.\""], ["Narrator", "The bowl is in Burdock's lap before they have finished sitting down. It is still warm. It has been warmed more than once."], ["Burdock, young scout", "\"I gave a family my lamp,\" says Burdock, into the bowl."], ["Teasel, watch cook", "Teasel's ladle stops. \"Good,\" says Teasel. \"That's what it's for.\""], ["Rowan", "\"Next time you give away a light,\" says Rowan, \"you take someone's arm.\""], ["Narrator", "Someone starts the whistle song, badly. By the second time round, the far posts answer, one after another, out across the dark."], ["Narrator", "Burdock is asleep before the last one. The bowl is empty."]]},
+	]},
+	"scout_lamp": {"done": "plains_scout_lamp", "ordered": false, "title": "The borrowed lamp", "ask": "Morning. Burdock has something to ask", "spots": [
+		{"at": Vector3(1300, 0, 416), "prompt": "[E]  Hear Burdock out", "speaker": "Burdock, young scout", "line": "\"Ask politely at each. Say what you're carrying before you say what you want.\"", "pages": [["Burdock, young scout", "\"I mended it.\" Burdock holds up the cart lamp. It has a new wick and a lot of extra string."], ["Burdock, young scout", "\"It's theirs. They've got mine. That's not how a lamp is supposed to stay.\""], ["Burdock, young scout", "\"And I can't walk that far on this foot, and Teasel says if I try they'll sit on me.\""], ["Teasel, watch cook", "\"I will, too.\""], ["Rowan", "\"They went round by the foxes,\" says Rowan. \"That's not one place. There's more than one fire out there, and they don't all keep the same manners. One council, mind, and one set of rules under it.\""], ["Rowan", "\"Ask politely at each. Say what you're carrying before you say what you want.\""]]},
+	]},
+	"scout_fires": {"done": "plains_scout_fires", "ordered": false, "title": "Other fires", "ask": "Ask at three fox fires which way the cart went", "spots": [
+		{"at": Vector3(1282, 0, 376), "prompt": "[E]  Ask at the fire by the targets", "speaker": "A fox stringing a bow", "line": "\"They passed at first light. I had them in sight as far as the dry wash.\"", "pages": [["A fox stringing a bow", "The fox does not look up from the bowstring until it is exactly as they want it."], ["A fox stringing a bow", "\"A cart. Squeaks on the left side. One lamp that isn't theirs. Yes.\""], ["A fox stringing a bow", "\"We don't walk folk to places. We watch that nothing gets to them on the way. From over there. It's politer.\""], ["A fox stringing a bow", "\"They passed at first light. I had them in sight as far as the dry wash.\""]]},
+		{"at": Vector3(1342, 0, 398), "prompt": "[E]  Ask at the fire with no smoke", "speaker": "A quick-pawed fox", "line": "\"Huh. They went past the leaning stone. I may have left them some bread. Don't spread that around.\"", "pages": [["A quick-pawed fox", "\"Before you ask: whatever's missing, I didn't, and if I did, I was looking after it.\""], ["A quick-pawed fox", "You hold up the lamp and say what it is first. The fox's ears come round."], ["A quick-pawed fox", "\"You're giving a lamp back. To people who aren't chasing you for it.\" The fox thinks about this for some time."], ["A quick-pawed fox", "\"Huh. They went past the leaning stone. I may have left them some bread. Don't spread that around.\""]]},
+		{"at": Vector3(1322, 0, 422), "prompt": "[E]  Ask at the fire with the old tracker", "speaker": "An old hunter", "line": "\"Never minded. A counted fox is a missed fox, if it doesn't come home.\"", "pages": [["An old hunter", "\"Carts,\" says the old hunter. \"Everything leaves writing. A cart writes very large.\""], ["An old hunter", "\"We don't all share a supper. We do share a council, and its first rule: read each other's ground, and leave nobody out on it.\""], ["An old hunter", "\"Somebody else reads it, too. Look up, when you're following. Owls have been counting us longer than we've been counting days.\""], ["An old hunter", "\"Never minded. A counted fox is a missed fox, if it doesn't come home.\""]]},
+	]},
+	"scout_tally": {"done": "plains_scout_tally", "ordered": true, "title": "A tally on the posts", "ask": "The old posts carry small marks. Follow them after the cart", "kind": "trail", "spots": [
+		{"at": Vector3(1420, 0, 388), "prompt": "[E]  Read the marks on the first post", "speaker": "Narrator", "line": "Beside each group, a little pointed ear.", "pages": [["Narrator", "Small neat strokes, high up, where a perching bird would reach. Five and a bar. Five and a bar."], ["Narrator", "Beside each group, a little pointed ear."]]},
+		{"at": Vector3(1450, 0, 414), "prompt": "[E]  Read the marks on the second post", "speaker": "Narrator", "line": "Where one did not, somebody has waited a long while before drawing a small closed eye.", "pages": [["Narrator", "Going out on the left, coming back on the right. Most groups match."], ["Narrator", "Where one did not, somebody has waited a long while before drawing a small closed eye."]]},
+		{"at": Vector3(1468, 0, 386), "prompt": "[E]  Read the marks on the third post", "speaker": "Narrator", "line": "Whoever kept this tally kept it through more seasons than one owl could.", "pages": [["Narrator", "The oldest marks are nearly worn away. There are more of them than there are of the new ones, by a great deal."], ["Narrator", "Whoever kept this tally kept it through more seasons than one owl could."]]},
+		{"at": Vector3(1420, 0, 414), "prompt": "[E]  Read the marks on the last post", "speaker": "Narrator", "line": "Somewhere above, very high, something turns its head and goes on watching.", "pages": [["Narrator", "Today's line: one cart, three small, two tall, one lamp. The ink is still tacky."], ["Narrator", "Somewhere above, very high, something turns its head and goes on watching."]]},
+	]},
+	"scout_edge": {"done": "plains_scout_edge", "ordered": false, "title": "Where the posts stop", "ask": "Find the cart at the far end of the posts", "spots": [
+		{"at": Vector3(1450, 0, 386), "prompt": "[E]  Go to the last post", "speaker": "The cart family's mother", "line": "Then you turn round, because someone is waiting to hear that they got here.", "pages": [["The cart family's mother", "\"Is that your lamp? No. It's ours. Look what's been done to it.\""], ["The cart family's mother", "She turns the lamp over, counting knots, and hands you Burdock's, trimmed and full."], ["The cart family's mother", "\"Tell the young one we got here. That's all anybody who lends a light wants to know.\""], ["Narrator", "The children are asleep in the cart. Past the wheel, the last post stands with nothing beyond it to point at."], ["The cart family's mother", "\"We stop here. Folk do.\""], ["Narrator", "The grass goes on. It goes on further than the posts, and further than the watch maps, which end in a tidy line."], ["The cart family's mother", "\"My mother said the land has an edge. My mother's mother said it has a door.\" She shrugs and pulls up the blanket."], ["Narrator", "Far out, something might be a light. It might be a low star. You watch it long enough to be unsure."], ["Narrator", "Then you turn round, because someone is waiting to hear that they got here."]]},
+	]},
 }
 
 static func _chests(flags: Dictionary) -> Array:
@@ -340,7 +446,7 @@ static func current(game: Node) -> String:
 		return willow
 	if game.vault_ready():
 		var stage: int = game.vault_stage()
-		var owed: Array = [["lamps"], ["valves", "names"], ["hushers", "grates", "voices"], ["hushers", "grates", "voices"]][stage] if stage >= 0 and stage < 4 else []
+		var owed: Array = [["lamps"], ["night_ask", "night_gather", "night_round", "night_stones", "night_draught", "night_watch", "night_hatch", "valves", "names"], ["hushers", "grates", "voices"], ["hushers", "grates", "voices"]][stage] if stage >= 0 and stage < 4 else []
 		for step_id in owed:
 			if not done(flags, step_id):
 				return step_id
@@ -428,6 +534,23 @@ static func interact(game: Node) -> bool:
 		game.hud.show_dialog(str(row.speaker), "A sour little echo, and everything goes quiet. Back to the start; the rhyme is still posted.")
 		refresh(game)
 		return true
+	if row.has("pages"):
+		var scene: Array = row.pages.duplicate(true)
+		var echo := echo_line(game.flags, id, row)
+		if echo != "":
+			scene[-1][1] += echo
+		# Saved when the last page is closed, if the step is still owed.
+		game.hud.show_scene(scene, func():
+			if current(game) == id and row in open_spots(game.flags, id):
+				_record(game, id, row))
+		return true
+	if _record(game, id, row):
+		game.hud.show_dialog(row.speaker, str(row.line) + echo_line(game.flags, id, row))
+	return true
+
+## Writes one spot's progress. False, with a notice, if it could not be saved.
+static func _record(game: Node, id: String, row: Dictionary) -> bool:
+	var activity: Dictionary = ACTIVITIES[id]
 	var added := []
 	if row.has("id"):
 		added = ["%s_%s" % [activity.done, row.id], activity.done]
@@ -435,17 +558,16 @@ static func interact(game: Node) -> bool:
 		added = [key(id, activity.spots.find(row))]
 		if count(game.flags, id) + 1 >= activity.spots.size() and not activity.has("choices"):
 			added.append(activity.done)
-	var line := str(row.line) + echo_line(game.flags, id, row)
 	game.flags.chests.append_array(added)
 	if not game.save_game():
 		for k in added:
 			game.flags.chests.erase(k)
 		game._deny("That could not be saved. Please try again.")
-		return true
+		return false
 	if kind(id) == "hold":
 		clear(game)
 	game.sfx.play("quest")
-	game.hud.show_dialog(row.speaker, line)
+	refresh(game)
 	return true
 
 ## Lamps, ropes and valves that turn their neighbours. Nothing is ever lost:
@@ -483,6 +605,9 @@ static func next_spot(flags: Dictionary, id: String) -> Dictionary:
 ## A later spot remembers what the player filed earlier. Cosmetic only.
 ## [activity and spot that speaks, activity remembered, line per choice]
 const ECHOES := [
+	["scout_fire", 0, "scout_book", {"whole": " The watch book lies open by the fire, at a page with a small drawing of a beetle.", "brief": " Much later, half asleep, Burdock asks for the pen."}],
+	["night_hatch", 0, "night_watch", {"far": " From the far end comes one enormous snore.", "chair": " Saffra's hand has not left the felt all night."}],
+	["table_supper", 0, "table_seat", {"road": " Before leaving, Wren turns the upturned cup the right way up, and leaves it so.", "open": " A very small frog is already sitting at the place more, eating the heel. Wren passes them the jam."}],
 	["voices", 0, "record", {"both": " \"I heard you filed both versions of that night upstairs,\" they add. \"Brave. Untidy, but brave.\"", "blank": " \"I heard you left a line blank upstairs,\" they add. \"I have never managed that. My hand fills things in.\""}],
 	["relay", 0, "names", {"song": " Somewhere below, you suppose, a nursery is humming the pipe song at its pipe.", "unnamed": " You think of the wide top line in the nursery book, still waiting."}],
 	["relay", 2, "posts", {"reply": " Tonight the rota says to answer, so you flash two long, one short.", "wait": " Tonight the rota says to watch, so you leave your lamp steady and look."}],
@@ -499,7 +624,7 @@ static func vault_wait(game: Node) -> String:
 	if game.vault_site() == "":
 		return ""
 	var id := current(game)
-	if id in ["lamps", "valves", "names", "hushers", "grates", "voices"]:
+	if id.begins_with("night_") or id in ["lamps", "valves", "names", "hushers", "grates", "voices"]:
 		return "Not yet. " + next_line(game.flags, id)
 	return ""
 
@@ -507,6 +632,11 @@ static func vault_wait(game: Node) -> String:
 static func refresh(game: Node) -> void:
 	if not is_instance_valid(game.world):
 		return
+	var props: GDScript = load("res://scripts/underroot/story_kit_props.gd")
+	props.beyond_in_sight = load("res://scripts/underroot/campaign_completion.gd").complete(game.flags)
+	if game.is_inside_tree():
+		for far in game.get_tree().get_nodes_in_group("beyond_the_ending"):
+			far.visible = props.beyond_in_sight
 	var id := current(game) if is_instance_valid(game.player) else ""
 	var signature := "" if id == "" else "%s%d%s" % [id, count(game.flags, id), "?" if deciding(game.flags, id) else ""]
 	if kind(id) == "weave" if id != "" else false:

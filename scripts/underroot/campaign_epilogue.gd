@@ -11,6 +11,32 @@ const Plains=preload("res://scripts/underroot/great_plains_story.gd")
 const BRIDGE_HELD:="plains_bridge_held"
 const Legwork=preload("res://scripts/chapter_legwork.gd")
 const SECOND_LANTERN:="chimecross_wren_letter_seen"
+## The last scene of the first release, shown once after the ending is closed:
+## a first sight of a tree nobody knew was there. It explains nothing.
+## Writing PROPOSED.
+const GLIMPSE_SEEN:="story_glimpse_seen"
+const GLIMPSE:=[
+	["Narrator","The lanterns are only just out. The haze that has sat on the edge of the land for as long as anyone has watched it begins, without any fuss, to lift."],
+	["Narrator","Rain first, moving off. Then the low cloud, folding back on itself like a tablecloth."],
+	["Rowan","\"Stay still a moment,\" says Rowan. \"I've had this watch a long time. I have never seen the far side of that.\""],
+	["Narrator","There is something standing there. Blue with distance. Too straight for weather, and much too wide for a hill."],
+	["Narrator","A trunk. Above it, a great spread of leaves, holding a morning of its own."],
+	["Narrator","It is a tree. Another tree."],
+	["Narrator","Nobody says anything for a long time. Down in the grass, a Chorling very quietly offers one note to the distance."],
+	["Narrator","High in those far branches, so small you might have made it up, a window is lit."],
+	["Rowan","\"Well,\" says Rowan at last. \"The maps are going to need more paper.\""],
+	["Narrator","The road does not stop here. It only got to where you could see the next part."],
+]
+static func glimpse_owed(flags:Dictionary)->bool:
+	var chests:Variant=flags.get("chests",[])
+	return chests is Array and not GLIMPSE_SEEN in chests and preload("res://scripts/underroot/campaign_completion.gd").complete(flags)
+static func glimpse(game:Node)->void:
+	if not is_instance_valid(game) or not glimpse_owed(game.flags):return
+	# Marked seen only when the last page closes; left early, it plays again.
+	game.hud.show_scene(GLIMPSE,func():
+		if not glimpse_owed(game.flags):return
+		game.flags.chests.append(GLIMPSE_SEEN)
+		if not game.save_game():game.flags.chests.erase(GLIMPSE_SEEN))
 static func pages(flags:Dictionary)->Dictionary:
 	if not preload("res://scripts/underroot/campaign_completion.gd").complete(flags):return {}
 	var share:bool=flags.underroot_act.choice=="share"
@@ -23,9 +49,9 @@ static func pages(flags:Dictionary)->Dictionary:
 		inner+=" In Cloudgrove the tethers hold by choice, and the sky towns keep their anchor with open eyes."
 	elif flags.get("sky","")=="free":
 		inner+=" In Cloudgrove the sails are loosed by choice, and the sky towns choose their own road through the fixed sky."
-	var closing:="The western and eastern lanterns agree. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. Other lands and uncharted horizons may hold echoes we have yet to understand."
+	var closing:="The western and eastern lanterns agree. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. The morning is not quite finished with you."
 	if SECOND_LANTERN in chests:
-		closing="The western and eastern lanterns agree. And far behind you, at the mended crossing in Chimecross, Wren has lit a second lantern beside the first — one for the road home, one for the road out — so whoever is still out there, being listened for kindly and from far away, has a light to walk toward. And one morning, out of the east, Sedge walks back down that lit road — older, slower, grinning like a sentence that refused to end — and Wren meets him at the crossing with two cups and no questions she has not already forgiven. Old friends again, they do what old friends who kept the lights do: they teach the young ones where the road bends, hand them the spare lanterns, and stand watch together so the next generation can walk further, braver, and never unwatched. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. Other lands and uncharted horizons may hold echoes we have yet to understand."
+		closing="The western and eastern lanterns agree. And far behind you, at the mended crossing in Chimecross, Wren has lit a second lantern beside the first — one for the road home, one for the road out — so whoever is still out there, being listened for kindly and from far away, has a light to walk toward. And one morning, out of the east, Sedge walks back down that lit road — older, slower, grinning like a sentence that refused to end — and Wren meets him at the crossing with two cups and no questions she has not already forgiven. Old friends again, they do what old friends who kept the lights do: they teach the young ones where the road bends, hand them the spare lanterns, and stand watch together so the next generation can walk further, braver, and never unwatched. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. The morning is not quite finished with you."
 	# Owner-approved 2026-12-20 (W19 gap 1, landed #513):
 	# acknowledge the companion who walked all five chapters. Read-only
 	# existing flags; absent-companion saves read exactly as before.

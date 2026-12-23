@@ -171,6 +171,19 @@ func _run()->void:
 	g.hud.escape()
 	check(not g.hud.windows.visible,"escape dismisses")
 	check(not g.sfx.finale_music,"escape releases soundtrack")
+	await process_frame
+	check(g.hud.dialog_panel.visible and g.hud.dialog_label.text==E.GLIMPSE[0][1],"closing the ending shows the far tree")
+	for i in E.GLIMPSE.size():g.hud.advance_dialog()
+	check(not g.hud.dialog_panel.visible and E.GLIMPSE_SEEN in g.flags.chests,"last page marks it seen")
+	g.dungeon._move(P.CENTER)
+	g.world.region_stream.ensure(P.ID)
+	await process_frame
+	preload("res://scripts/chapter_legwork.gd").refresh(g)
+	check(get_nodes_in_group("beyond_the_ending").size()>0 and get_nodes_in_group("beyond_the_ending").all(func(n):return n.visible),"far trees in sight after the ending")
+	g.hud.windows.open("campaign_epilogue")
+	g.hud.close_menus()
+	await process_frame
+	check(not g.hud.dialog_panel.visible,"not shown twice")
 	var forged:Dictionary=g.flags.duplicate(true)
 	forged.erase("underroot_act")
 	check(E.pages(forged).is_empty(),"orphaned record denied")

@@ -139,6 +139,9 @@ func _run() -> void:
 	await _walk("gauges")
 	await _walk("ropes")
 	await _walk("orchard")
+	for id in L.CHAPTER_ONE:
+		if not L.done(g.flags, id):
+			g.flags.chests.append(L.ACTIVITIES[id].done) # quest steps: tools/story_quests_smoke
 	check(not L.current(g) in L.CHAPTER_ONE, "chorus is free: " + L.current(g))
 	g.flags.chorus = true
 
@@ -194,6 +197,8 @@ func _run() -> void:
 	g.flags.underroot_unaa = {"schema": 1, "records": ["boot", "accord_ledger", "memorial_register", "annex_index"]}
 	g.flags.underroot_act = {"schema": 1, "stage": 1, "choice": ""}
 	check(g.vault_ready(), "vault open")
+	for id in ["night_ask", "night_gather", "night_round", "night_stones", "night_draught", "night_watch", "night_hatch"]:
+		g.flags.chests.append(L.ACTIVITIES[id].done) # walked by tools/story_quests_smoke
 	await _walk("valves")
 	check(L.current(g) == "names", "names follow the pipes: " + L.current(g))
 	g.flags.chests.append(L.NAMES)
@@ -219,6 +224,9 @@ func _run() -> void:
 	await _walk("beacons")
 	await _walk("picket")
 	await _walk("horns")
+	for id in L.PLAINS_OWED:
+		if not L.done(g.flags, id):
+			g.flags.chests.append(L.ACTIVITIES[id].done) # quest steps: tools/story_quests_smoke
 	await _go(deck)
 	Bridge.interact(g)
 	g.hud.dialog_panel.hide()
