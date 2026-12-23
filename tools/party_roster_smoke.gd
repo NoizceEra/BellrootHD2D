@@ -52,6 +52,13 @@ func _run() -> void:
 	_check(chat_ui.contains("\"Follow\", \"follow\"") and chat_ui.contains("Stop Following"), "player menu offers Follow / Stop Following")
 	var presence := FileAccess.get_file_as_string("res://scripts/world_presence.gd")
 	_check(presence.contains("func open_roster_menu") and presence.contains("\"follow\":"), "presence opens roster menu and handles follow")
+	# Wave 85: Leave Party button + leader Kick/Make Leader menu rows
+	# (all three were slash-only: /leave, /kick Name, /promote Name).
+	_check(hud.contains("\"Leave Party\"") and hud.contains("_on_leave_party_pressed"), "roster panel offers Leave Party")
+	_check(chat_ui.contains("\"Kick from Party\", \"kick\"") and chat_ui.contains("\"Make Leader\", \"promote\""), "player menu offers Kick / Make Leader")
+	_check(chat_ui.contains("party_leader"), "leader rows gated on menu state")
+	_check(presence.contains("func leave_party") and presence.contains("\"kick\", \"promote\":"), "presence handles leave/kick/promote")
+	_check(presence.contains("party_leader_id == peer_id"), "leader rows only when I lead")
 	var player_src := FileAccess.get_file_as_string("res://scripts/player.gd")
 	_check(player_src.contains("func toggle_follow") and player_src.contains("_follow_input"), "player steers follow client-side")
 	print("PARTY_ROSTER_SMOKE: %d checks, %d failures" % [checks, failures])

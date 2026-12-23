@@ -94,5 +94,43 @@ func _run() -> void:
 		_check(not world.chat_ui.lines.any(func(l): return l.contains(code)), "no raw %s shown" % code)
 	_check(world.chat_ui.lines.any(func(l): return l.contains("That duel is not available")), "duel_unavailable notice")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("step closer to your sparring partner")), "duel_too_far notice")
+	# Wave 87: Duel row in the player menu (state-gated) + dispatch by
+	# exact picked id; absent without the duel state.
+	world.chat_ui.show_player_menu("Alice", Vector2(10, 10), {"duel": true})
+	var menu_texts: Array = []
+	for child in world.chat_ui.player_menu_box.get_children():
+		if child is Button:
+			menu_texts.append(child.text)
+	_check("Duel (tap-spar)" in menu_texts, "player menu has Duel row on duel server")
+	world.chat_ui.show_player_menu("Alice", Vector2(10, 10), {})
+	menu_texts.clear()
+	for child in world.chat_ui.player_menu_box.get_children():
+		if child is Button:
+			menu_texts.append(child.text)
+	_check(not ("Duel (tap-spar)" in menu_texts), "no Duel row without duel state")
+	world.picked_peer_id = "a"
+	before = world.chat_ui.lines.size()
+	world._on_player_action("duel", "Alice")
+	_check(world.chat_ui.lines.size() == before, "menu duel challenge sends without notice")
+	world.duel_enabled = false
+	world._on_player_action("duel", "Alice")
+	_check(world.chat_ui.lines.any(func(l): return l.contains("Friendly duels need a newer")), "menu duel gated notice without duel_v1")
+	world.duel_enabled = true
+	# Wave 87: running duel relabels the bar to Tap! / Leave; taps go
+	# through the slash path; ending hides it and restores the labels.
+	world._receive({"type": "duel_started", "opponent": "Alice", "target_taps": 3})
+	_check(world.chat_ui.duel_bar.visible, "duel bar shows while duel running")
+	_check(world.chat_ui.duel_buttons.map(func(b): return b.text) == ["Tap!", "Leave"], "running bar buttons are Tap!/Leave")
+	_check(world.chat_ui.duel_label.text.contains("Alice"), "running bar names opponent")
+	before = world.chat_ui.lines.size()
+	world.chat_ui.duel_buttons[0].pressed.emit()
+	_check(world.chat_ui.lines.size() == before, "Tap! button sends without notice")
+	world.chat_ui.duel_buttons[1].pressed.emit()
+	_check(world.chat_ui.lines.size() == before, "Leave button sends without notice")
+	world._receive({"type": "duel_ended", "reason": "time", "opponent": "Alice", "winner": null, "your_taps": 1, "opponent_taps": 1})
+	_check(not world.chat_ui.duel_bar.visible, "duel bar hides when duel ends")
+	_check(world.chat_ui.duel_buttons.map(func(b): return b.text) == ["Accept", "Decline"], "bar labels restored after duel")
+	var hud_src := FileAccess.get_file_as_string("res://scripts/hud.gd")
+	_check(hud_src.contains("invite, whisper, inspect, trade, duel, follow"), "help lists duel in click/tap menu")
 	print("DUEL_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

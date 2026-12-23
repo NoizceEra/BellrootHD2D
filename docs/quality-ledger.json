@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 36926,
-    "kit_avg_tris_max": 728,
-    "kit_glb_count_min": 1313,
+    "kit_avg_bytes_max": 36766,
+    "kit_avg_tris_max": 724,
+    "kit_glb_count_min": 1325,
     "smoke_file_count_min": 718,
-    "total_glb_count_min": 1923
+    "total_glb_count_min": 1935
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1620,6 +1620,13 @@
       "lowest_dimension": "merged-not-live gap (prod rc.1, Render Dec 18, schemas 012-015, two-browser owed)",
       "metrics": "smoke files 715->716, kit 1313 held, Inside 83/83, Placed 100",
       "wave": "ember/placement-bark-cavern-join-20261222"
+    },
+    {
+      "date": "2026-12-22",
+      "improved": "Assets grandmaster/aerie interiors b26: 12 keeper props built+placed, 6 each in cloudgrove_grandmaster (blank trial rubric stand, examination perch, blank art-form rack, blank star chart table, wind-trial kite rack, candidate robe stand) and cloudgrove_royal_aerie (ceremony perch, feather mantle stand, blank commends register desk, sky lantern stand, egg cradle nest, blank windscript banner rack); inner-flank only x +-2.6 (grandmaster z -0.85/0.2/1.9, royal z -0.75/0.2/1.9 nudged clear of PLAN3 perch ring), wall/north/south gaps left free; avg 19.2KB/352 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 504/0, selftest 731/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "Cloudgrove art-kit remainder at 4 PLAN GLBs (festival/skyroot/citadel), willowmere six Hermes lane",
+      "metrics": "kit GLBs 1313->1325, total 1923->1935, smoke files 716->717, kit avg maxima 36926->36766B / 728->724 tris",
+      "wave": "ember/foundry-grandmaster-aerie-b26-20261222"
     }
 
   ],

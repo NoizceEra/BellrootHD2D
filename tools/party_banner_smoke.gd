@@ -7,6 +7,7 @@ extends SceneTree
 ## (leader-only, sanitized <=80/no links, dedupe/cooldown, mute/block +
 ## presence opt-out silence, joiner sync, no coords/account ids).
 const World = preload("res://scripts/world_presence.gd")
+const PartyRoster = preload("res://scripts/party_roster.gd")
 var checks := 0
 var failures := 0
 func _check(ok: bool, message: String) -> void:
@@ -56,5 +57,24 @@ func _run() -> void:
 		_check(not world.chat_ui.lines.any(func(l): return l.contains(code)), "no raw %s shown" % code)
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Only the party leader can pin the banner")), "unavailable notice")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Give the banner a breath")), "cooldown notice")
+	# Wave 92: persistent roster banner line + leader Set/Clear buttons.
+	_check(PartyRoster.banner_line("Rootside errands", "Alice") == "Banner: Rootside errands — Alice", "banner line carries goal and setter")
+	_check(PartyRoster.banner_line("Rootside errands", "") == "Banner: Rootside errands", "banner line without setter")
+	_check(PartyRoster.banner_line("", "Alice") == "" and PartyRoster.banner_line("  ", "") == "", "no banner hides the label")
+	var hud_src := FileAccess.get_file_as_string("res://scripts/hud.gd")
+	_check(hud_src.contains("roster_banner_label") and hud_src.contains("PartyRoster.banner_line"), "hud shows persistent banner label")
+	_check(hud_src.contains("Set Banner") and hud_src.contains("Clear Banner") and hud_src.contains("banner_enabled"), "hud leader banner buttons gated")
+	_check(hud_src.contains("Set Banner under the party list"), "help mentions Set Banner")
+	world.banner_enabled = true
+	world._receive({"type": "party_banner", "text": "Bell run", "by_name": "Me", "announce": false})
+	world.open_banner_entry()
+	_check(world.chat_ui.entry.text == "/banner Bell run", "Set Banner prefills current goal")
+	var lines_before: int = world.chat_ui.lines.size()
+	world.party_member_count = 2
+	world.clear_banner()
+	_check(world.chat_ui.lines.size() == lines_before, "Clear Banner sends without notice")
+	world.banner_enabled = false
+	world.clear_banner()
+	_check(world.chat_ui.lines.any(func(l): return l.contains("Party banners need a newer")), "Clear Banner gated without party_banner_v1")
 	print("PARTY_BANNER_SMOKE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
