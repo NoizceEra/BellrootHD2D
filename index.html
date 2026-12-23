@@ -83,7 +83,7 @@
     <div class="notes rise" style="--i:7" aria-label="Controls">
       <p class="controls"><span><kbd>WASD</kbd> move</span><span><kbd>E</kbd> interact</span><span><kbd>1</kbd>–<kbd>4</kbd> skills</span><span>Touch controls on mobile · play in landscape</span></p>
     </div>
-    <p class="release-identity" aria-label="Release information"><span class="release-title">The World Tree Saga</span><span>Release candidate · v2026.12.18-rc.1</span><span class="release-build">Local build 6e1a607d · <a href="/release-notes.html" target="_blank" rel="noopener noreferrer">Release notes</a></span></p>
+    <p class="release-identity" aria-label="Release information"><span class="release-title">The World Tree Saga</span><span>Release candidate · v2026.12.18-rc.1</span><span class="release-build">Local build 4faf6f19 · <a href="/release-notes.html" target="_blank" rel="noopener noreferrer">Release notes</a></span></p>
     <noscript><p class="noscript">Enable JavaScript to play Bellroot in your browser.</p></noscript>
   </div>
 </main>
@@ -97,7 +97,7 @@
     <h2 id="status-title">Opening Bellroot</h2>
     <p id="status-message" role="status" aria-live="polite">Preparing your journey beneath the branches…</p>
     <progress id="status-progress" aria-label="Game download progress"></progress>
-    <p class="release-identity" aria-label="Release information"><span class="release-title">The World Tree Saga</span><span>Release candidate · v2026.12.18-rc.1</span><span class="release-build">Local build 6e1a607d · <a href="/release-notes.html" target="_blank" rel="noopener noreferrer">Release notes</a></span></p>
+    <p class="release-identity" aria-label="Release information"><span class="release-title">The World Tree Saga</span><span>Release candidate · v2026.12.18-rc.1</span><span class="release-build">Local build 4faf6f19 · <a href="/release-notes.html" target="_blank" rel="noopener noreferrer">Release notes</a></span></p>
     <button id="retry" class="play compact" type="button" hidden>Back to Bellroot</button>
   </div>
 </section>
@@ -105,7 +105,7 @@
 <script src="index.js" defer></script>
 <script>
 window.addEventListener('DOMContentLoaded', () => {
-  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":125764756,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":125768260,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const threaded = false;
   // Public world-presence endpoint. The server may still gate it until ready.
   const worldEndpoint = ''; // isolated preview: no shared-world transport
@@ -424,7 +424,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
-      const args = ['--world-url=wss://bellroot-release-qa.onrender.com/world']; // HOSTED ONLINE TEST, guests only
+      const args = ['--world-url=wss://bellroot-release-qa.onrender.com/world']; // HOSTED ONLINE TEST, guests only // standard local game, no QA progression flags or world endpoint
       let lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
       try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
       const interruptedCapital = ["travel:lebellia:begin","travel:lebellia:stage","travel:lebellia:loaded"].includes(lastTravel);

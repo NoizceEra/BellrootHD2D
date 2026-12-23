@@ -1,1 +1,1 @@
-{"version": "2026.12.18-rc.1", "title": "The World Tree Saga", "channel": "Release candidate", "release_date": "2026-12-18", "commit": "6e1a607dfce7e411952f3f0c8a274212dbc3d135", "build_label": "Local build 6e1a607d", "world_endpoint": "", "pck_bytes": 125764756, "wasm_bytes": 39514754}
+{"version": "2026.12.18-rc.1", "title": "The World Tree Saga", "channel": "Release candidate", "release_date": "2026-12-18", "commit": "4faf6f19aff26435cfd0fe9fe63600d7a9fe7ef3", "build_label": "Local build 4faf6f19", "world_endpoint": "", "pck_bytes": 125768260, "wasm_bytes": 39514754}
