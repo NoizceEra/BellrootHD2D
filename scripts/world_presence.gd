@@ -16,7 +16,7 @@ const BellMarker := preload("res://scripts/world_bell_marker.gd")
 const HOSTED_TIMEOUT := 90.0
 ## Proximity emotes (server allowlist in world_social.js EMOTES; keep in sync).
 const EMOTE_COMMANDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
-const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /kick Name (leader), /promote Name (leader), /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes"
+const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /g message (guild chat), /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /kick Name (leader), /promote Name (leader), /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes"
 ## Baked production world endpoint (free Render service bellroot-coop-alpha).
 ## Override per launch with --world-url=<wss://...> or BELLROOT_WORLD_URL;
 ## --world-url=off (or env "off") disables shared presence entirely.
@@ -1267,6 +1267,11 @@ func _submit_chat(channel: String, message: String) -> void:
 	if message.begins_with("/"):
 		# Unknown command: say so locally instead of broadcasting it.
 		chat_ui.show_notice("Unknown command \"%s\" — type /help for the command list" % message.split(" ")[0])
+		return
+	if channel == "guild":
+		# Guild chat rides its own packet (generic chat rejects "guild");
+		# same path as typed /g, server answers guild_required if guildless.
+		_send({"type":"social_guild_chat","text":message})
 		return
 	_send({"type":"chat","channel":channel,"text":message})
 
