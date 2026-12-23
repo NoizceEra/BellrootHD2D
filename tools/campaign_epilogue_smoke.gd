@@ -81,6 +81,7 @@ func _run()->void:
 		check(not C.complete(g.flags) and E.pages(g.flags).is_empty(),"no early ending "+id)
 	g.hud.close_menus()
 	g.hud.dialog_panel.hide()
+	g.flags.chests.append("plains_bridge_held") # required finale (round 21)
 	g.dungeon._move(W.CENTER+W.SITES.waystation)
 	await physics_frame
 	await process_frame

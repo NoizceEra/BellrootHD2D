@@ -1570,6 +1570,11 @@ func _journal() -> void:
 	var nine: String = load("res://scripts/side_nine_days.gd").journal_line(game.flags)
 	if nine != "":
 		_text(body, "The Nine Days (Lebellia) - " + nine, 15, Color("f4ead4"), minf(480.0, hud.root.get_viewport_rect().size.x - 120.0))
+	var tree_line: String = load("res://scripts/treehouse.gd").journal_line(game.flags)
+	if tree_line != "":
+		_text(body, tree_line, 15, Color("f4ead4"), minf(480.0, hud.root.get_viewport_rect().size.x - 120.0))
+	for tale in load("res://scripts/side_tales.gd").journal_lines(game.flags):
+		_text(body, tale, 15, Color("f4ead4"), minf(480.0, hud.root.get_viewport_rect().size.x - 120.0))
 	hud._heading(body, "Kindness Errands on the Road", 16, Color("ffd84a"))
 	var waymarks: Dictionary = JournalWaymarks.summary(game.flags)
 	_text(body, "%s\nCarried home %d/%d · in hand %d · ready to report %d" % [waymarks.headline, waymarks.complete, waymarks.total, waymarks.seeking, waymarks.ready], 14, Color("bfe8c0"), 520.0)

@@ -47,6 +47,7 @@ func _run() -> void:
 		check(g.nearby_prompt().contains(prompts[i]), "stage prompt %d" % i)
 		g.interact()
 		g.hud.dialog_panel.hide()
+		for foe in Bridge._foes.duplicate(): foe.take_damage(999999, "none") # quiet the wave
 		check(not Bridge.done(g.flags), "wave %d writes no state" % i)
 	check(g.nearby_prompt().contains(prompts[3]), "dawn prompt")
 	check(DirAccess.make_dir_absolute(g.save_path + ".tmp") == OK, "inject save fault")

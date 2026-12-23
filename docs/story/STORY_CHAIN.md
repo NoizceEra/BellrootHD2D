@@ -9,7 +9,7 @@ frogs (Chimecross) → turtles (Willowmere) → owls (Cloudgrove) → rats (Lebe
 | Step | Opens when (as built) | Core beats, in marker order | Hands on by | Optional here |
 |---|---|---|---|---|
 | I Chimecross | new game | wheel, Rain Bell, Warden, three guardians, chorus, Mina's lantern crossing | Pebble comes home; Orra: "come down to Willowmere" (built) | side asks, parcel |
-| II-A Willowmere | Chapter I done (story only; no level) | Pebble home, landing kettle, tide-letters, dusk choir, Bracken's worry | **new** Bracken sends you to the owls (PROPOSED) | Reedlight for the Row, Lilychime's memory, Pell's bottle, Orra as companion, deep marsh, Three Reflections |
+| II-A Willowmere | Chapter I done (story only; no level) | Pebble home, landing kettle, tide-letters, seven letters, tide crossing, dusk choir, turtle count, Bracken's worry | **new** Bracken sends you to the owls (PROPOSED) | Reedlight for the Row, Lilychime's memory, Pell's bottle, Orra as companion, deep marsh, Three Reflections |
 | II-B Cloudgrove | **new** Chapter I done and II-A done; level 8, 40 Chimes (in practice level 12) | stuck skyway, Hale + Pip + Aurel's anchor, **tie or free**, owl confession, ring-of-ears seal, Quillan's ask | **new** Quillan's second lantern: "Go down", to the rats (PROPOSED wording around the BEATS line) | Quillan as companion, Puffernote bond, academy, archive trails, ribbon post |
 | III Lebellia | **new** Chapter I and II-B done | **new, in order:** three testimonies, petition, hearing, ledger leaf and Wren's letter, post-tunnel hatch, Rook, Northwatch, survey lift | the lift to Sallow and "Refuge is below... Marl"; then Scout Mica's charter | The Nine Days (**new** side quest), festivals, ward asks, Rook as companion |
 | IV Underroot | **new** Chapter III beats done, then charter accepted (web; native needs QA flags) | deep survey quests, Rook's repair key, **wake UNAA-XII**, four records, Lantern Vault (listen, relay, custodian), **preserve or share** | the vault's eastern gate to the Great Plains (built) | Marl, two schools, chalk hands, survey note, Hob, the humming grille, the lift going up |
@@ -52,3 +52,8 @@ The Great Plains show open sky, the long bridge and other lights on the horizon.
 6. Wren's intro letter and several Lebellia voices still assume the player may arrive at any time.
 7. Cloudgrove's seed-pod still asks level 8 and 40 Chimes.
 8. Witness-region side arcs and the travelling treehouse are planned only.
+
+## Round 21
+- **Underroot scenes.** The Chapter IV scenes staged in Lebellia now stand inside the Underroot: Marl (and her companion spot), the two schools and the chalk hand in Rootside Refuge; the Hushbell on Hushbell Walk; the survey note, lantern vault and Hob in the Silt Accord; the listening grille in the Brass Archive; the lift going up at the survey landing. Flag keys are unchanged.
+- **The long bridge** is required before the waystation report closes the saga (`plains_bridge_held`). It opens after the western and eastern reports, or earlier with the Court proof. A knockout there wakes the hero at the bridgehead. Saves with all three Windgrass records are never asked.
+- **Willowmere** activities are skipped for any save where Bracken has already sent the hero to the owls.

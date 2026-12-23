@@ -13,10 +13,9 @@ extends RefCounted
 ## flags.chests. Prompt-only scene, precedent #27-#33.
 const DONE := "underroot_hushbell_seen"
 const LIFT := "lebellia_underroot_lift_descended"
-## Southwest of the lift spot (395,0,-57), clear of it, of the
-## Northwatch gate (389,0,-52), of the observatory door
-## (393,0,-55.6), and of the refuge hearth southeast of the lift.
-const AT := Vector3(387, 0, -63)
+## Hushbell Walk (owner round 21: the scene lives in the Underroot, not in
+## Lebellia). World position; see scripts/underroot/routes.gd CENTERS.
+const AT := Vector3(846, 0, 302)
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
@@ -35,7 +34,7 @@ static func available(flags: Dictionary) -> bool:
 
 static func objective(flags: Dictionary) -> Array:
 	if available(flags) and not done(flags):
-		return ["The Hushbell", "Southwest of the survey lift, a row of tended lanterns — and a bell you hear as stillness.", AT]
+		return ["The Hushbell", "A row of tended lanterns on Hushbell Walk — and a bell you hear as stillness.", AT]
 	return []
 
 static func _near(game: Node, radius: float) -> bool:

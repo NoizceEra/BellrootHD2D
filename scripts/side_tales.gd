@@ -1,0 +1,243 @@
+extends RefCounted
+## Optional side quests for each chapter and witness region (owner, corrective
+## session: rewards are story, gear and supplies, looks, and town changes).
+## Never required, never a fail state, and no account of the Silence or the
+## Bell is settled. State is flags.chests string keys only:
+## side_<id>_<n> per step. Every name and line here is PROPOSED for owner
+## review.
+const Items := preload("res://scripts/items.gd")
+const RADIUS := 1.5
+const PREFIX := "side_"
+
+const QUESTS := [
+	{"id": "sluice_song", "title": "The Sluice-keeper's Song", "region": "Chimecross",
+		"needs": [], "after": "m24_lantern",
+		"reward": {"budbell_tea": 3, "wickthread": 2}, "change": "Song boards by the water",
+		"steps": [
+			[Vector3(-20, 0, 30), "A keeper's slate", "Old Nettle, sluice-keeper", "\"We used to sing the gates open. Not magic. You just pull together if you are singing together.\" Nettle taps a slate with half a verse on it. \"The other half went round the pond with my sister's family.\""],
+			[Vector3(22, 0, 24), "A chalked verse", "A chalked verse", "On a mooring post, in a child's letters: the second half, or something like it. Two words are different. You copy it exactly as it is."],
+			[Vector3(-20, 0, 30), "Sing it with Nettle", "Old Nettle, sluice-keeper", "Nettle reads both halves, frowns at the two new words, and then sings them anyway. \"Songs that are used get changed,\" Nettle says. \"Songs that are kept perfect get forgotten.\""],
+		]},
+	{"id": "ferry_cushion", "title": "A Seat for the Ferry", "region": "Willowmere",
+		"needs": ["willowmere_tide_crossing"], "after": "",
+		"reward": {"millfelt_wrap": 2, "budbell_tea": 2}, "change": "Cushioned ferry bench",
+		"steps": [
+			[Vector3(-122, 0, -75), "An aunt with a bad knee", "Pebble's aunt", "\"Every skiff bench in this town is wet. I have sat on wet since before you were spawn.\" She hands you a soggy cushion as evidence."],
+			[Vector3(-76, 0, -76), "Dry reed stuffing", "Orra's drying rack", "A rack of last season's reed fluff, labelled FOR ANYONE WHO ASKS NICELY. You ask the rack nicely, to be safe."],
+			[Vector3(-122, 0, -75), "Deliver the cushion", "Pebble's aunt", "She sits, waits, and sits a little longer. \"Dry,\" she announces, to the whole quay. By evening someone has sewn three more."],
+		]},
+	{"id": "ribbon_name", "title": "The Ribbon Without a Name", "region": "Cloudgrove",
+		"needs": ["cloudgrove_seal_found"], "after": "",
+		"reward": {"star_silk": 2, "gale_thread": 1}, "change": "The finders' ribbon line",
+		"steps": [
+			[Vector3(16, 0, -160), "A ribbon with no name", "Owl postmistress", "\"A ribbon came in with no name and one knot. In Cloudgrove that means: I am all right, stop asking. Somebody should still hear it.\""],
+			[Vector3(43, 0, -167), "Compare the knots", "The knot wall", "Forty knots on forty pegs. One peg has a twin to yours, tied left-handed, under a card: NIGHT SHIFT, LAMPS."],
+			[Vector3(30, 0, -192), "The night lamplighter", "Lamplighter owl", "\"I did not want a fuss.\" The lamplighter reads the ribbon twice. \"My mother worries. Tie it where she walks, would you? Not at my door. Where she walks.\""],
+		]},
+	{"id": "warm_stone", "title": "The Warm Stone", "region": "Underroot",
+		"needs": ["lebellia_underroot_lift_descended"], "after": "",
+		"reward": {"kilnwake": 2, "ember_resin": 2}, "change": "A warming shelf in Lumenwater",
+		"steps": [
+			[Vector3(742, 0, 404), "A cold nursery shelf", "Salamander nurse", "\"The eggs like it warm and even. The old warm stone cracked, and everyone has an opinion about where another one is.\""],
+			[Vector3(760, 0, 395), "A stone in the shallows", "A warm stone", "It steams a little in the cold water. It is exactly the size of the shelf, which is either luck or somebody's old spare."],
+			[Vector3(742, 0, 404), "Set the stone", "Salamander nurse", "The nurse sets it down, holds one hand over it, and counts to sixty. \"Even,\" the nurse says, and writes your name on the underside of the shelf where only nurses look."],
+		]},
+	{"id": "kite_line", "title": "The Kite Line", "region": "Great Plains",
+		"needs": ["plains_bridge_held"], "after": "",
+		"reward": {"kite_silk": 3, "lantern_broth": 2}, "change": "Signal kite over the Outer Watch",
+		"steps": [
+			[Vector3(1286, 0, 394), "A tangled signal kite", "Watch cook", "\"Before the automaton, we told the far posts supper was on with a red kite. I would like to be told off for it again.\""],
+			[Vector3(1312, 0, 408), "A spool in the grass", "A kite spool", "The line is sound. Someone wound it carefully before leaving it, and tied the end down so it would not wander."],
+			[Vector3(1286, 0, 394), "Fly it at supper", "Watch cook", "The kite goes up red. A long while later, very far off, something small and yellow goes up too. The cook does not say anything for a bit, and then ladles you a second bowl."],
+		]},
+	{"id": "second_seedbed", "title": "The Second Seedbed", "region": "Amber Fields",
+		"needs": ["witness_amber_fields_spoken"], "after": "",
+		"reward": {"sky_dew": 3, "pith": 2}, "change": "Two labelled seedbeds",
+		"steps": [
+			[Vector3(130.5, 0, 29), "Bram's plan", "Bram", "\"Plant a sliver and see. If it grows, I was right.\" He is already digging."],
+			[Vector3(145, 0, 17), "Ilex's plan", "Ilex", "\"Plant a sliver of resin beside it, the same way. If only his grows, then we talk.\" She hands you the second trowel."],
+			[Vector3(137.5, 0, 28), "Label both beds", "The two beds", "SEED, SAYS BRAM. NOT SO FAST, SAYS ILEX. Both beds get water. Neither has done anything yet, and neither of them minds waiting."],
+		]},
+	{"id": "third_shelf", "title": "The Third Shelf", "region": "Glasswater Shore",
+		"needs": ["witness_glasswater_spoken"], "after": "",
+		"reward": {"driftglass": 3, "mist": 3}, "change": "A shelf of seen things",
+		"steps": [
+			[Vector3(190, 0, -21), "Neri's crate", "Neri", "\"People keep bringing me what they saw. I have run out of shelf.\""],
+			[Vector3(206, 0, -32), "Driftwood for a shelf", "The shore", "A plank as long as your arm, smoothed by water that may or may not have shown it something."],
+			[Vector3(190, 0, -21), "Put up the shelf", "Neri", "Venn holds it level, by eye, wrong. Neri fixes it and leaves the first space empty. \"For yours,\" Neri says, \"when you see something you cannot explain.\""],
+		]},
+	{"id": "kiln_names", "title": "Names for the Kiln Book", "region": "Emberdeep",
+		"needs": ["witness_emberdeep_spoken"], "after": "",
+		"reward": {"ember_resin": 3, "bark": 4}, "change": "A name board at the forge",
+		"steps": [
+			[Vector3(182, 0, 22), "A blank page", "Ashen", "\"We cannot fill the old blanks. We can stop making new ones. Ask who fired the last three.\""],
+			[Vector3(197, 0, 11), "The night shift", "Night-shift potter", "\"Me, Dunnock, and Dunnock's cat, which mostly supervised.\" You write all three."],
+			[Vector3(182, 0, 22), "Hang the board", "Cinder", "Cinder hangs a slate by the door with the names on it and a stick of chalk on a string. By morning the list is longer."],
+		]},
+	{"id": "wide_margin", "title": "A Wide Margin", "region": "Starfall Heights",
+		"needs": ["witness_starfall_spoken"], "after": "",
+		"reward": {"kite_membrane": 2, "rime_quill": 2}, "change": "A public chart board",
+		"steps": [
+			[Vector3(240, 0, -13), "A spare chart", "Fen", "\"Other people look up too. Take this to someone who has not been asked.\""],
+			[Vector3(256, 0, -28), "The goat path watcher", "Goat keeper", "\"Low light, east side, the night the kid was born.\" The keeper draws it with great care and labels the kid."],
+			[Vector3(240, 0, -13), "Pin it up", "Lyra", "Lyra pins the goat keeper's page beside her own, the same size. \"Seen from there,\" she writes. \"Maker not seen. Kid doing well.\""],
+		]},
+	{"id": "path_home", "title": "The Path Home", "region": "Silent Root",
+		"needs": ["witness_silent_root_spoken"], "after": "",
+		"reward": {"lantern_amber": 2, "hush_pollen": 3}, "change": "Lanterns along the root path",
+		"steps": [
+			[Vector3(243.5, 0, 21), "A dark stretch", "Kell", "\"Nima lights the bench. Nobody lights the way to it. I trip on the same root nightly, for science.\""],
+			[Vector3(256, 0, 9), "Lantern posts", "A woodpile", "Three short posts, cut and never set. Someone had the same idea and was called to supper."],
+			[Vector3(243.5, 0, 21), "Set the lanterns", "Nima", "You set them with their glass turned down to the ground. \"Good,\" says Nima with closed eyes, hearing the mallet. \"Now he will have to find something else to measure.\""],
+		]},
+]
+
+static func _chests(flags: Dictionary) -> Array:
+	var chests: Variant = flags.get("chests", [])
+	return chests if chests is Array else []
+
+static func step_key(quest: Dictionary, i: int) -> String:
+	return "%s%s_%d" % [PREFIX, quest.id, i + 1]
+
+static func stage(flags: Dictionary, quest: Dictionary) -> int:
+	var chests := _chests(flags)
+	var i := 0
+	while i < quest.steps.size() and step_key(quest, i) in chests:
+		i += 1
+	return i
+
+static func done(flags: Dictionary, quest: Dictionary) -> bool:
+	return stage(flags, quest) >= quest.steps.size()
+
+static func unlocked(flags: Dictionary, quest: Dictionary) -> bool:
+	for key in quest.needs:
+		if not key in _chests(flags):
+			return false
+	if quest.after != "" and not flags.get("quests", {}).get(quest.after, {}).get("done", false):
+		return false
+	return true
+
+static func done_count(flags: Dictionary) -> int:
+	var total := 0
+	for quest in QUESTS:
+		if done(flags, quest):
+			total += 1
+	return total
+
+static func journal_lines(flags: Dictionary) -> Array:
+	var out := []
+	for quest in QUESTS:
+		if not unlocked(flags, quest):
+			continue
+		var at := stage(flags, quest)
+		if at >= quest.steps.size():
+			out.append("%s (%s) - Finished. %s." % [quest.title, quest.region, quest.change])
+		else:
+			out.append("%s (%s) - %s." % [quest.title, quest.region, quest.steps[at][1]])
+	return out
+
+static func _find(game: Node) -> Array:
+	if not is_instance_valid(game.player):
+		return []
+	for quest in QUESTS:
+		if not unlocked(game.flags, quest):
+			continue
+		var at := stage(game.flags, quest)
+		if at < quest.steps.size() and game.player.global_position.distance_to(quest.steps[at][0]) <= RADIUS:
+			return [quest, at]
+	return []
+
+static func prompt(game: Node) -> String:
+	var found := _find(game)
+	return "" if found.is_empty() else "[E]  Side quest: " + str(found[0].steps[found[1]][1])
+
+static func interact(game: Node) -> bool:
+	var found := _find(game)
+	if found.is_empty():
+		return false
+	var quest: Dictionary = found[0]
+	var at: int = found[1]
+	var step: Array = quest.steps[at]
+	var bag: Dictionary = game.flags.bag.duplicate(true)
+	var key := step_key(quest, at)
+	game.flags.chests.append(key)
+	var last: bool = at == quest.steps.size() - 1
+	if last:
+		for item in quest.reward:
+			game.flags.bag[item] = int(game.flags.bag.get(item, 0)) + int(quest.reward[item])
+	if not game.save_game():
+		game.flags.chests.erase(key)
+		game.flags.bag = bag
+		game._deny("The moment could not be saved. Please try again.")
+		return true
+	var line: String = step[3]
+	if last:
+		var gifts := PackedStringArray()
+		for item in quest.reward:
+			gifts.append("%s x%d" % [Items.ITEMS[item].name, quest.reward[item]])
+		line += "  Received: %s." % ", ".join(gifts)
+		game.sfx.play("quest")
+	game.hud.show_dialog(step[2], line)
+	refresh(game)
+	return true
+
+## Small posts mark the next step; a finished quest leaves its change behind.
+## No collision, so nothing here can block a road.
+static func refresh(game: Node) -> void:
+	if not is_instance_valid(game.world):
+		return
+	var states := PackedStringArray()
+	for quest in QUESTS:
+		states.append(str(stage(game.flags, quest) if unlocked(game.flags, quest) else -1))
+	var signature := ",".join(states)
+	var old: Node = game.world.get_node_or_null("SideTales")
+	if old != null:
+		if old.get_meta("signature") == signature:
+			return
+		game.world.remove_child(old)
+		old.queue_free()
+	var root := Node3D.new()
+	root.name = "SideTales"
+	root.set_meta("signature", signature)
+	game.world.add_child(root)
+	for quest in QUESTS:
+		if not unlocked(game.flags, quest):
+			continue
+		var at := stage(game.flags, quest)
+		if at < quest.steps.size():
+			_marker(root, quest.steps[at][0], Color("a8d8a0"), 0.9, "")
+		else:
+			_marker(root, quest.steps[0][0] + Vector3(1.8, 0, 0), Color("f4d35e"), 1.6, quest.change)
+
+static func _marker(root: Node3D, at: Vector3, color: Color, height: float, text: String) -> void:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("6a5030")
+	var post := MeshInstance3D.new()
+	var shaft := BoxMesh.new()
+	shaft.size = Vector3(0.12, height, 0.12)
+	shaft.material = material
+	post.mesh = shaft
+	post.position = at + Vector3(0, height * 0.5, 0)
+	root.add_child(post)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = color
+	glow.emission_enabled = true
+	glow.emission = color
+	glow.emission_energy_multiplier = 0.6
+	var lamp := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 0.16
+	ball.height = 0.32
+	ball.material = glow
+	lamp.mesh = ball
+	lamp.position = at + Vector3(0, height + 0.16, 0)
+	root.add_child(lamp)
+	if text != "":
+		var label := Label3D.new()
+		label.text = text
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.font_size = 32
+		label.pixel_size = 0.006
+		label.outline_size = 8
+		label.position = at + Vector3(0, height + 0.6, 0)
+		root.add_child(label)
