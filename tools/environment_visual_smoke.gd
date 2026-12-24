@@ -34,7 +34,7 @@ func _run() -> void:
 			_fail(name + " blocks movement")
 			return
 	var water: ShaderMaterial = main.mats.water
-	if water == null or water.shader == null or water.shader.resource_path != "res://shaders/water.gdshader":
+	if water == null or water.shader == null or str(water.shader.get_meta("source_path", water.shader.resource_path)) != "res://shaders/water.gdshader":  # the lighter look uses a copy
 		_fail("water material changed")
 		return
 	var sample: MeshInstance3D = main.stream_water
