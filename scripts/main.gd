@@ -640,32 +640,12 @@ func _lite_clamp() -> void:
 	# wave64 minimap marker), ceilings never raised. Every
 	# desktop cap is looser than the Lite cap A/B-proven to
 	# keep the orchard backdrop, so backdrop stays intact.
-	var lite := Lite.on()
-	var unjoined_cap := 46.0 if lite else 54.0
-	var low_cap := 32.0 if lite else 36.0
-	var joined_cap := 42.0 if lite else 54.0
 	for node in find_children("*", "GeometryInstance3D", true, false):
 		if node is Label3D or node is Sprite3D or node is AnimatedSprite3D:
 			continue
 		var g := node as GeometryInstance3D
 		if g.get_aabb().size.length() < 40.0:
-			var cap := unjoined_cap - g.visibility_range_end_margin  # QA Lite draw diet: 48 -> 46 (joined cells already <=42-spread; unjoined far pieces only)
-			# QA 2026-12-21: joined Lite cells range-test near their
-			# centroid; compensate up to 12 m of member spread so far
-			# pieces stop drawing past the 48 m cap. Margin is
-			# hysteresis, not fade: shrink it to 4 for these cells
-			# so pop-in is 38-spread; end-margin is effective range.
-			# QA 2026-12-22 Lite draws vs 200: low unjoined pieces
-			# (world top <= 2 m) cap at 32 m — the fixed camera
-			# shows ground ~22 m north, so low dressing past 32 m
-			# is off-screen; tall backdrop keeps the 46 m cap
-			# (flat 40 ate orchard backdrop, A/B-rejected).
-			if not g.has_meta("join_spread") and (g.global_transform * g.get_aabb()).end.y <= 3.0:
-				cap = low_cap - g.visibility_range_end_margin
-			if g.has_meta("join_spread"):
-				g.visibility_range_end_margin = 4.0
-				cap = joined_cap - minf(float(g.get_meta("join_spread")), 12.0)
-			g.visibility_range_end = cap if g.visibility_range_end == 0.0 else minf(g.visibility_range_end, cap)
+			Lite.clamp_range(g)
 
 func _scenery() -> void:
 	var important: Array = [Game.HOME, Game.BOSS_AT, Game.WORKBENCH, Vector3(2.8, 0, -1.4)]
