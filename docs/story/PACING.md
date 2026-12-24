@@ -181,3 +181,18 @@ Not a playtest. Same model as after slice 5, on a full bot run with all campaign
 | Menus, gear, shops, text the bot does not count | guess | 20 to 60 |
 
 Total: about 2 to 4.3 hours, midpoint a little over 3. **The 5 hour target is not met**: the midpoint is short by nearly two hours. Small field activities add a few minutes each, so closing the gap needs larger quests with their own scenes, and timed human playthroughs to check the model first.
+
+## Main-quest length, estimated (2026-12-23, after the three quests with scenes)
+
+Not a playtest. Same model, on a full bot run with all campaign flags (complete, 0 knockouts): 35.6 game-minutes, 11.2 km walked, 196 seconds of fighting, 11,497 words of dialog closed. New since the last estimate: the long table (Chapter I), the night shift (Underroot), the late scout (Great Plains) and a scene after the ending.
+
+| Part | Assumption for a first-time player | Minutes |
+|---|---|---|
+| Reading | 150 to 200 words a minute | 57 to 77 |
+| Travel and looking around | 11.2 km at 4.0 to 6.2 m/s, times 1.5 to 2.5 | 45 to 117 |
+| Fighting | 3 to 5 times the bot | 10 to 16 |
+| Narration and films | as before | about 5 |
+| Puzzles | five rhymes and two turning puzzles, 2 to 5 minutes each | 14 to 35 |
+| Menus, gear, shops, text the bot does not count | guess | 20 to 60 |
+
+Total: about 2.5 to 5.2 hours, midpoint a little under 4. **The 5 hour target is still not met.** Timed human playthroughs are needed to check the model.
