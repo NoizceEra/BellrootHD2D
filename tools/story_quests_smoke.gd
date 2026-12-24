@@ -170,6 +170,13 @@ func _run() -> void:
 	await _quest(scout)
 	check(L.plains_owed(g.flags) == "", "the bridge is free: " + L.plains_owed(g.flags))
 
+	# The whole scout quest stays on the Outer Watch half: the eastern half is
+	# only reached through its gate, which the waymarks do not route through.
+	for id in L.PLAINS_OWED:
+		if id.begins_with("scout_"):
+			for row in L.ACTIVITIES[id].spots + L.ACTIVITIES[id].get("choices", []):
+				check(row.at.x < 1400.0, id + " spot on one side of the gate")
+
 	# Before the ending, nothing on the skyline and no last scene.
 	g.world.region_stream.ensure("great_plains_frontier")
 	await process_frame
