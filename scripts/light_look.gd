@@ -194,7 +194,13 @@ void fragment() {
 ## A soft painted shadow under an actor, in place of its cast one.
 func _disc(sprite: Sprite3D) -> void:
 	var actor := sprite.get_parent() as Node3D
-	if actor == null or actor.has_node("PaintedShadow"):
+	if actor == null:
+		return
+	# A sprite placed by its own position in a shared holder (the world itself) carries its disc.
+	# Put under the holder, all of those piled up as one dark oval at the world's origin.
+	if Vector2(sprite.position.x, sprite.position.z).length() > 0.01:
+		actor = sprite
+	if actor.has_node("PaintedShadow"):
 		return
 	if disc_mesh == null:
 		var grad := Gradient.new()
