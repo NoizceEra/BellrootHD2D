@@ -1051,30 +1051,25 @@ func _init() -> void:
 		and sb_src.contains(
 		"var absorb_growth := 10.0 if lite else ABSORB_MAX_GROWTH"),
 		"Lite absorb caps 28/10, desktop 22/6")
-	var clamp_src := FileAccess.get_file_as_string("res://scripts/main.gd")
-	check(clamp_src.contains("end.y <= 3.0")
-		and clamp_src.contains(
-		"cap = low_cap - g.visibility_range_end_margin")
-		and clamp_src.contains(
-		"var low_cap := 32.0 if lite else 36.0"),
-		"main low-piece clamp Lite 32 / desktop 36 m at top <= 3 m")
+	var clamp_src := FileAccess.get_file_as_string("res://scripts/lite.gd")
+	check(clamp_src.contains("box.end.y <= 3.0")
+		and clamp_src.contains("var low_cap := 32.0 if lite else 36.0"),
+		"low-piece clamp Lite 32 / desktop 36 m at top <= 3 m")
 	# QA 2026-12-22 desktop draw drift locks: desktop clamp caps
-	# (unjoined 54, joined 54-spread) in both clamps, join_spread
-	# stamped on desktop too.
+	# (unjoined 54, joined 54) in both clamps, join_spread
+	# stamped on desktop too. No hysteresis margin (2026-12-23):
+	# it hid village walls and paving after Continue on phones.
 	check(clamp_src.contains("var unjoined_cap := 46.0 if lite else 54.0")
-		and clamp_src.contains(
-		"var joined_cap := 42.0 if lite else 54.0"),
-		"main clamp caps Lite 46/42-spread, desktop 54/54-spread")
+		and clamp_src.contains("g.visibility_range_end_margin = 0.0"),
+		"clamp caps Lite 46 / desktop 54, one distance without hysteresis")
 	check(sb_src.contains(
 		"cell_node.set_meta(\"join_spread\", spread)"),
 		"join_spread stamped both profiles")
 	var region_src := FileAccess.get_file_as_string(
 		"res://scripts/region_stream.gd")
-	check(region_src.contains("var unjoined_cap:float=46.0 if lite else 54.0")
-		and region_src.contains("var low_cap:float=32.0 if lite else 36.0")
-		and region_src.contains(
-		"cap=joined_cap-minf(float(n.get_meta(\"join_spread\")),12.0)"),
-		"region clamp aligned Lite 46/low32, desktop 54/low36")
+	check(region_src.contains("Lite.clamp_range(n)")
+		and FileAccess.get_file_as_string("res://scripts/main.gd").contains("Lite.clamp_range(g)"),
+		"main and region clamps share Lite.clamp_range")
 	check(not region_src.contains("48.0-n.visibility_range_end_margin"),
 		"region Lite flat 48 cap retired")
 

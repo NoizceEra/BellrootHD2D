@@ -1545,7 +1545,7 @@ func _journal() -> void:
 	hud._heading(body, "Tasks", 18, Color("ffd84a"))
 	var active: Array = game.town.active_quests()
 	if active.is_empty():
-		_text(body, "No quests yet. Look for a golden ! over townsfolk.", 14, Color("c8c0e0"))
+		_text(body, "No quests yet. Look for a ! over townsfolk: gold for the main story, silver-green for side asks.", 14, Color("c8c0e0"))
 	var filters:=_row(body,5)
 	for entry in [["all","All"],["active","In progress"],["ready","Ready to turn in"]]:
 		var dest:String=entry[0]

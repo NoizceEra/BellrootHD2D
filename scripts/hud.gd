@@ -134,6 +134,7 @@ var level_label: Label
 var quick_slots: Array = []
 var dock_chrome_back: Control
 var dock_chrome_front: Control
+const OVERLAY_Z := 2 ## above the hotbar text, which is at 1
 var corner_chrome: Control
 var corner_buttons: Array = []
 var dock_separator: VSeparator
@@ -551,6 +552,9 @@ func build() -> void:
 	root.theme = theme
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Screens and books added here must cover the hotbar's raised key, count and timer text.
+	root.child_entered_tree.connect(func(n: Node):
+		if n is CanvasItem and n != hud_root and n != vignette: n.z_index = OVERLAY_Z)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vignette = ColorRect.new()
 	var shader := Shader.new()
@@ -1250,6 +1254,7 @@ func _build_overlays() -> void:
 	_pin(skill_panel, 0.5, 0.5, Vector2.ZERO)
 	skill_panel.visible = false
 	for panel in [windows,skill_panel,dialog_panel,map_legend,bigmap]:_watch_panel(panel)
+	for over in [dimmer,help_panel,dialog_panel,bigmap,map_legend,map_close,map_nav,windows,skill_panel]:over.z_index = OVERLAY_Z
 
 func _screen(alpha: float) -> VBoxContainer:
 	var c := Control.new()
