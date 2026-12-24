@@ -379,6 +379,17 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       if(ws.readyState!==WebSocket.OPEN || !everyone.has(ws))return;
       if(!canResume)throw Error("signing_key_unavailable");
       if(repository) peer.accountId=await repository.ensureAccount(claims.issuer,claims.subject);
+      // Title screen: hand back the saved hero and leave. No seat, no presence, no selection.
+      if(msg.save_peek===true){
+       let row=null;
+       if(peer.accountId){
+        // Same choice the client makes after joining: the named hero, else the first.
+        const list=await repository.listCharacters(peer.accountId),wanted=String(msg.name||"").toLowerCase();
+        const pick=list.find(c=>String(c.handle).toLowerCase()===wanted)||list[0];
+        if(pick)row=await repository.getSave(peer.accountId,pick.character_id);
+       }
+       emit(ws,{type:"save_peek",data:row?row.data:null});ws.close(1000,"peek");return;
+      }
       if(underrootCandidate)peer.underrootAuthExpiry=claims.expiresAt;
       authenticatedId="acct_"+createHmac("sha256",signingKey)
        .update("bellroot-oidc-sub-v1:").update(claims.issuer).update("\\0")
