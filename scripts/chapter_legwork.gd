@@ -10,7 +10,7 @@ extends RefCounted
 ## Names and lines approved by the owner 2026-12-23, except the activities added after that:
 ## gauges, ropes, orchard, reeds, mere, feathers, skylamps, tubes, marks, grates
 ## and horns (their titles, notes and lines) are PROPOSED for owner review.
-## The quests with scenes (table_*, night_*, scout_*) are PROPOSED too.
+## The quests with scenes (table_*, night_*, scout_*) were approved 2026-12-23.
 const RADIUS := 1.8
 const Markers := preload("res://scripts/field_markers.gd")
 

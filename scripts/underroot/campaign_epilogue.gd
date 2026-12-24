@@ -13,7 +13,7 @@ const Legwork=preload("res://scripts/chapter_legwork.gd")
 const SECOND_LANTERN:="chimecross_wren_letter_seen"
 ## The last scene of the first release, shown once after the ending is closed:
 ## a first sight of a tree nobody knew was there. It explains nothing.
-## Writing PROPOSED.
+## Writing approved by the owner 2026-12-23.
 const GLIMPSE_SEEN:="story_glimpse_seen"
 const GLIMPSE:=[
 	["Narrator","The lanterns are only just out. The haze that has sat on the edge of the land for as long as anyone has watched it begins, without any fuss, to lift."],
