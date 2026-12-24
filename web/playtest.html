@@ -152,7 +152,7 @@ window.addEventListener('DOMContentLoaded', () => {
     entry.classList.add('editing');
     by('play-label').textContent = 'Enter Bellroot';
     identity.value = ''; setMsg(HINT); identity.focus();
-    freshAccount = false; // preserve the existing account and its characters
+    // Only the name changes: the account (and its online hero) is kept.
   });
   by('reroll').addEventListener('click', e => {
     identity.value = suggest(); setMsg(HINT);
@@ -206,7 +206,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!tokenFresh()) ensureSession();
     return session && session.expires_at > Date.now() ? session.access_token : '';
   };
-  let freshAccount = false;
 
   // ---- account linking: upgrade the guest to an email account (same user id, so saves carry over) ----
   const keep = by('keep'), keepEmail = by('keep-email'), keepMsg = by('keep-msg'), keepSummary = by('keep-summary');
@@ -423,8 +422,6 @@ window.addEventListener('DOMContentLoaded', () => {
     document.documentElement.classList.add("game-active");
     status.hidden = false;
     by('status-message').textContent = 'Preparing your journey, ' + name + '…';
-    // A linked (email) account is kept: the new hero becomes another character on it.
-    if (freshAccount && !(session && claims(session.access_token).is_anonymous === false)) { session = null; try { localStorage.removeItem(SESSION_KEY); } catch {} }
     const signIn = soloQA ? Promise.resolve('') : ensureSession(); // parallel with download
     try {
       if (typeof Engine === 'undefined') throw new Error('Game loader not available');

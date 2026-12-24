@@ -25,7 +25,8 @@ assert.match(html, /auth\/v1\/signup/);
 assert.match(html, /encodeURIComponent\('https:\/\/www\.bellroot\.fun'\)/);
 assert.match(html, /auth\/v1\/otp/);
 assert.match(html, /auth\/v1\/user/);
-assert.match(html, /freshAccount = false; \/\/ preserve the existing account/);
+// "New character" must never drop a guest session: its online hero could not be reached again without an email.
+assert.doesNotMatch(html, /removeItem\(SESSION_KEY\)/);
 assert.match(html, /id="quality"/);
 assert.match(html, /args.push\('--lite'\)/);
 assert.match(html, /Promise.all\(\[signIn, engine.startGame/);
