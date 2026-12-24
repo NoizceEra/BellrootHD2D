@@ -46,7 +46,7 @@ func run()->void:
 	check(Grade.target("Willowmere",false)==Vector2(1.06,1.09) and Grade.target("Willowmere",true)==Vector2.ONE,"zone grade")
 	# 2. Murky animated water material replaces the flat teal fill in both regions.
 	var wm:=Swamp.water_mat()
-	check(wm is ShaderMaterial and wm.shader!=null and wm.shader.resource_path=="res://shaders/water.gdshader","swamp water shader")
+	check(wm is ShaderMaterial and wm.shader!=null and str(wm.shader.get_meta("source_path",wm.shader.resource_path))=="res://shaders/water.gdshader","swamp water shader")
 	check(wm.get_shader_parameter("wave_speed")==0.32 and wm.get_shader_parameter("deep_tone")==Color("0c2a22"),"swamp water parameters")
 	var tex:=Swamp.soft_texture()
 	check(tex!=null and tex.get_width()==48 and tex.get_height()==48,"soft sprite texture")

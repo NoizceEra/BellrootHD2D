@@ -131,6 +131,7 @@ func _custom(m: ShaderMaterial) -> ShaderMaterial:
 			code = code.substr(0, code.rfind("}")) + "\tALBEDO *= vec3(0.78, 0.72, 0.80);\n}\n"
 		var s := Shader.new()
 		s.code = code
+		s.set_meta("source_path", source.resource_path)
 		seen_shaders[source] = s
 	m.shader = seen_shaders[source]
 	return m
