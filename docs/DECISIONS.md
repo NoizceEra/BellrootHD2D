@@ -394,6 +394,22 @@ See [story/STORY_CHAIN.md](story/STORY_CHAIN.md) for what is built. New lines ad
 
 Also the same day: "Reedlight shouldn't be required. Lebellia is required." and "there's gotta be like a main quest and optional side quests for people to do". Built: Reedlight is optional; Chapter III's beats are required in order before the survey charter; the journal and prompts tell main and side quests apart.
 
+## 2026-12-22 Story questionnaire round 21 (owner)
+- Build Willowmere's main-quest activities first. Built: seven letters, the tide crossing, the turtle count (names and lines PROPOSED, `scripts/willowmere_main.gd`).
+- Rook stays the player's choice to recruit. No change needed.
+- The old Underroot preview scenes move out of Lebellia into the Underroot. Built: see story/STORY_CHAIN.md.
+- The long bridge in the Great Plains is the required final challenge, fair for a solo player. Saves that already finished are not locked out. Built.
+
+## 2026-12-23 — Lighter look is the default (owner: "go with whatever's lightweight")
+
+- Default look is `vertex` (`scripts/light_look.gd`): no real-time shadows, glow or lamp lights, painted
+  shadow discs under actors, lighting worked out per vertex.
+- Switch back: `?look=classic` on the web, `-- --light-look=classic` natively. `painted` also available;
+  `storybook` renders wrong (dark paving, white treehouse) and is kept only as an experiment.
+- Measured on one web export (desktop, Quadro P3200, machine fully loaded, three alternating runs each;
+  medians): shader link wait classic 189 s, vertex 80 s; time to ready classic 227 s, vertex 161 s.
+  Absolute times are inflated by the load; compare looks only. Phones were not timed.
+
 ## 2026-12-22 Web first load and phone layout (branch work/perf-20261222)
 - Warm-up (`scripts/warmup.gd`): the world is now hidden from the camera and revealed in place a few objects at a time under the loading card, so the browser gets frames between shader compiles and the card counts real progress. The earlier warm-up never appeared on web: the first frame compiled everything in one stall.
 - Measured on this machine (localhost, fresh browser profile, headless Chromium, Quadro P3200, 1280x720): longest freeze 139-146 s before, about 19 s after (the world build, before the card appears); playable at 141-149 s before, 124-164 s after. Timings swung widely because other builds were running. C04.3 is NOT met: first visit is still far over 30 s, and one long pause remains.
@@ -430,3 +446,13 @@ Also the same day: "Reedlight shouldn't be required. Lebellia is required." and 
 - Contents: the download split above, and web fixes: `--` before launch arguments (so `--lite` and `--optional-packs` now reach the game), optional packs no longer gzip-decompressed twice in the browser, the Chimecross arrival tour kept now that arguments arrive, a missing-sheet load error on one post-road resident, and errors from duplicated VFX anchors.
 - Behaviour that changes on web: optional weather and wardrobe packs download and mount for the first time; `--lite` now applies for the Lite quality choice, low-memory machines and after an interrupted region travel (phones were already Lite in-game).
 - Tested: native full run from a new save to the end (bow, bot input) COMPLETE; selftest 0 failures; local web export in headless desktop and Android-like Chromium. Not tested: a real phone, iOS Safari, a real network, Vercel compression.
+
+## 2026-12-23 Writing approved (owner)
+- The owner approved the PROPOSED writing then in staging, as is: the three witness cases, the activity puzzles and rhymes, and the new gear and keepsakes. Relayed by the coordinating session.
+- Markers were dropped from the in-game writing in staging (scripts and story/PACING.md). Design documents under docs/story and companion kit numbers keep their markers.
+- It does not cover writing added afterwards. New writing stays PROPOSED until the owner approves it.
+
+## 2026-12-23 New quests and ending scene approved (owner)
+- The owner approved the writing of the three quests with scenes (the long table, the night shift, the late scout) and the scene that follows the ending: integrate it into the game. Relayed by the coordinating session.
+- Their markers were dropped. The field activities added after the earlier approval (rain gauges through watch horns) were not named and keep their marker.
+- It does not cover writing added afterwards. New writing stays PROPOSED until the owner approves it.

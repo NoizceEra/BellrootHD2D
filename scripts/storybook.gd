@@ -9,6 +9,7 @@ extends Control
 signal finished(skipped: bool)
 signal chosen(index: int)
 const BRIARHAND := preload("res://art/fonts/BellrootBriarhand.ttf")
+const HEADING := preload("res://art/fonts/Briarhand-Bold.ttf")  # has the "·" the old book font lacks
 const TYPE_SPEED := 0.018     ## seconds per character
 const POP_DELAY := 2.6        ## the panel waits for the paper to rise
 const SHEET_COLS := 5
@@ -104,7 +105,7 @@ func _ready() -> void:
 	panel.add_child(column)
 	var header := Label.new()
 	header.text = chapter_label
-	header.add_theme_font_override("font", BRIARHAND)
+	header.add_theme_font_override("font", HEADING)
 	header.add_theme_font_size_override("font_size", 16)
 	header.add_theme_color_override("font_color", Color("8a7048"))
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

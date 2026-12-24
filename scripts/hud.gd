@@ -13,6 +13,8 @@ const VitalsLine := preload("res://scripts/vitals_line.gd")
 const PartyRoster := preload("res://scripts/party_roster.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 const PixelUI := preload("res://scripts/pixel_ui.gd")
+const WorldPresence := preload("res://scripts/world_presence.gd")
+const SaveProbe := preload("res://scripts/world_save_probe.gd")
 const LabelCull := preload("res://scripts/label_cull.gd")
 ## id, label, key
 const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["wardrobe", "Wardrobe", "V"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["companions", "Chorlings", "P"], ["options", "Options", "O"]] # flip order matches nav_bar tab order
@@ -1170,7 +1172,7 @@ func _build_overlays() -> void:
 	dialog_label.custom_minimum_size = Vector2(570, 0)
 	dialog_label.add_theme_font_size_override("font_size", 18)
 	dialog_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialog_continue = _button(dv, "Continue  [E]", func(): dialog_panel.visible = false, 160.0)
+	dialog_continue = _button(dv, "Continue  [E]", advance_dialog, 160.0)
 	dialog_continue.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_pin(dialog_panel, 0.5, 1.0, Vector2(0, -130))
 	dialog_panel.visible = false
@@ -1178,7 +1180,7 @@ func _build_overlays() -> void:
 	var help_row := HBoxContainer.new()
 	help_row.add_theme_constant_override("separation", 28)
 	help_panel.add_child(help_row)
-	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, duel, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who (or the Who button in chat), /title (or the Title button in chat to pick the title under your name), /emotes (or the Emote button beside Chat), /away note, /back (or the Away button beside Chat) — type /help in chat for every command\nParty    Leave Party button under the party list (or /leave); leader clicks a member to Kick or Make Leader or Mark them with a bell/leaf/star tag (or /kick Name, /promote Name, /mark Name bell); leader taps Ready Check under the party list (or /readycheck; tap Ready / Not Ready when asked), leader sets Loot sharing Free / Round / Need-Greed under the party list (or /loot round; Next Pick passes a round-robin pick), leader pins the party goal with Set Banner under the party list (or /banner goal; Clear Banner takes it down), /ping help (or the Ping button beside Chat)\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest and the quest notes show paces + compass direction; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, duel, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who (or the Who button in chat), /title (or the Title button in chat to pick the title under your name), /emotes (or the Emote button beside Chat), /say (or the Say button for ready-made phrases), /away note, /back (or the Away button beside Chat) — type /help in chat for every command\nParty    Leave Party button under the party list (or /leave); leader clicks a member to Kick or Make Leader or Mark them with a bell/leaf/star tag (or /kick Name, /promote Name, /mark Name bell); leader taps Ready Check under the party list (or /readycheck; tap Ready / Not Ready when asked), leader sets Loot sharing Free / Round / Need-Greed under the party list (or /loot round; Next Pick passes a round-robin pick), leader pins the party goal with Set Banner under the party list (or /banner goal; Clear Banner takes it down), /ping help (or the Ping button beside Chat)\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest and the quest notes show paces + compass direction; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
 	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
 	help_pad.visible = false
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
@@ -1342,6 +1344,12 @@ func _build_title() -> void:
 		saved_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		saved_label.custom_minimum_size.x = 300.0
 		continue_button.tooltip_text = "Resume %s, level %d %s%s." % [summary.name, summary.level, summary.calling, (" in " + str(summary.region)) if str(summary.region) != "" else ""]
+	var search_label: Label = null
+	if summary.is_empty() and OS.has_feature("web") and bool(JavaScriptBridge.eval("window.bellrootReturning === true", true)):
+		search_label = _label(menu, "Looking for your saved hero…", 14, Color("c9b68c"))
+		search_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		search_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		search_label.custom_minimum_size.x = 260.0
 	var new_button := _button(menu, "New Journey", func(): start_journey(), 300.0)
 	new_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	new_button.set_meta("ui_nav_flat",not game.has_save())
@@ -1350,6 +1358,8 @@ func _build_title() -> void:
 	_button_skin(continue_button)
 	if not game.has_save():
 		menu.move_child(new_button,continue_button.get_index())
+	if search_label != null:
+		_find_saved_hero(search_label, new_button)
 	if not OS.has_feature("web"):
 		_button(menu, "Quit", func(): get_tree().quit(), 300.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	# First screen, first questions: how do I play, and how do I quiet it?
@@ -1366,6 +1376,40 @@ func _build_title() -> void:
 	_build_pause()
 
 ## A save may stand in a later region, whose art arrives after boot on the web.
+## A browser with an account but no local save: fetch the server's copy so
+## Continue works without first inventing a new hero.
+func _find_saved_hero(note: Label, new_button: Button) -> void:
+	# The title is built during startup, frames before the world link exists.
+	while game.shared_presence == null:
+		await get_tree().process_frame
+	var presence: Node = game.shared_presence
+	var url: String = WorldPresence.resolve_endpoint(presence._arg("world-url"), "", true)
+	if url.is_empty():
+		note.hide()
+		return
+	var probe := SaveProbe.new()
+	probe.finished.connect(func(found: bool) -> void:
+		if not is_instance_valid(note) or not is_instance_valid(continue_button):
+			return
+		var summary: Dictionary = game.save_summary() if found else {}
+		if summary.is_empty():
+			note.text = "No saved hero found online. Choose New Journey to begin."
+			return
+		var where := " · %s" % summary.region if str(summary.region) != "" else ""
+		note.text = "%s · Lv %d%s" % [summary.name, summary.level, where]
+		continue_button.disabled = false
+		continue_button.tooltip_text = "Resume %s, level %d %s." % [summary.name, summary.level, summary.calling]
+		new_button.set_meta("ui_nav_flat", false)
+		continue_button.set_meta("ui_nav_flat", true)
+		_button_skin(new_button)
+		_button_skin(continue_button)
+		var parent := continue_button.get_parent()
+		parent.move_child(continue_button, new_button.get_index())
+		parent.move_child(note, continue_button.get_index() + 1)
+		_hold_continue_for_later_pack())
+	add_child(probe)
+	probe.start(url, SaveProbe.hero_name(presence), game.save_path)
+
 func _hold_continue_for_later_pack() -> void:
 	var pack: Node = game.world.get("later_pack") if game.world != null else null
 	if pack == null or pack.mounted or continue_button.disabled:
@@ -1991,6 +2035,22 @@ static func onboarding_hint(talked: bool, kills: int, touch_active: bool, pad: b
 		return "LB target · X Y RB RT abilities · B dodge" if talked else "Left stick moves · A talk to Elder Wren"
 	return "Tab / click target · 1-6 abilities · Space dodge · Y Drizzlet" if talked else "WASD / arrows move · Shift run · E talk · H controls"
 
+## The shared world draws its cards above the HUD's layer, so they would cover an
+## open menu page (tabs and Close included). Put them away while one is open.
+func _process(_delta: float) -> void:
+	var presence: Variant = game.shared_presence if is_instance_valid(game) else null
+	if not is_instance_valid(presence):
+		return
+	var covered: bool = skill_panel.visible or bigmap.visible or windows.visible or pause_menu.visible
+	if is_instance_valid(presence.chat_ui):
+		presence.chat_ui.visible = not covered and not hud_hidden
+	if is_instance_valid(presence.bell_ui):
+		presence.bell_ui.visible = not covered
+	if is_instance_valid(presence.living_view) and is_instance_valid(presence.living_view.overlay):
+		presence.living_view.overlay.visible = not covered
+	if is_instance_valid(presence.progression_ui):
+		presence.progression_ui.visible = not covered
+
 func blocking() -> bool:
 	return is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
 
@@ -2163,7 +2223,33 @@ func toggle_sound() -> void:
 		game.set_audio_option("volume", pre_mute_volume if pre_mute_volume > 0.0 else 0.7)
 	_sync_sound_label()
 
+## A short scene: pages of [speaker, line] turned with Continue. `after` runs
+## only when the last page is closed, so a scene left early is simply replayed.
+var _scene_pages: Array = []
+var _scene_after := Callable()
+
+func show_scene(scene: Array, after: Callable) -> void:
+	_next_page(scene.duplicate(), after)
+
+func _next_page(rest: Array, after: Callable) -> void:
+	var page: Array = rest.pop_front()
+	show_dialog(str(page[0]), str(page[1]))
+	_scene_pages = rest
+	_scene_after = after
+
+func advance_dialog() -> void:
+	if not _scene_pages.is_empty():
+		_next_page(_scene_pages, _scene_after)
+		return
+	dialog_panel.visible = false
+	var after := _scene_after
+	_scene_after = Callable()
+	if after.is_valid():
+		after.call()
+
 func show_dialog(who: String, text: String) -> void:
+	_scene_pages = []
+	_scene_after = Callable()
 	dialog_name.text = who
 	dialog_portrait.texture=Hero.portrait("sage") if who=="Elder Wren" else _art("journal","nav")
 	for npc in Items.NPCS.values():
@@ -2176,7 +2262,7 @@ func show_dialog(who: String, text: String) -> void:
 	dialog_label.add_theme_font_size_override("font_size",20 if touch.active else 18)
 	dialog_scroll.custom_minimum_size.x=dialog_label.custom_minimum_size.x+18.0
 	var line_count:=maxi(1,ceili(float(text.length())/maxf(16.0,dialog_label.custom_minimum_size.x/10.0))+text.count("\n"))
-	dialog_scroll.custom_minimum_size.y=clampf(float(line_count)*26.0,42.0,maxf(80.0,root.get_viewport_rect().size.y*.40))
+	dialog_scroll.custom_minimum_size.y=clampf(float(line_count)*(30.0 if touch.active else 27.0),42.0,maxf(80.0,root.get_viewport_rect().size.y*.40))
 	dialog_scroll.scroll_vertical=0
 	dialog_continue.text="Continue" if touch.active else "Continue  [E]"
 	dialog_continue.custom_minimum_size.y=52 if touch.active else 46

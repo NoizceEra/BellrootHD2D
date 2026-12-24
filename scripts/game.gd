@@ -566,6 +566,10 @@ func underroot_charter_preview()->bool:
 	if not "--qa-underroot-charter" in OS.get_cmdline_user_args():return false
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch):return false
+	# Two-client online test (tools/online_test): like the web build, the chapter
+	# stays open while connected, for a save inside the scratch directory only.
+	if "--qa-online-party" in OS.get_cmdline_user_args():
+		return save_path.simplify_path().replace("\\","/").begins_with(scratch.simplify_path().replace("\\","/")+"/")
 	# Exact isolated save filename; never write this experimental state into a normal save.
 	if save_path.simplify_path().replace("\\","/")!=scratch.path_join("underroot-wave03.json").simplify_path().replace("\\","/"):return false
 	if not OS.get_environment("BELLROOT_WORLD_URL").is_empty():return false
@@ -772,6 +776,10 @@ func vault_advance(step:String)->bool:
 func vault_interact()->void:
 	var site:=vault_site()
 	if site=="":return
+	var owed:String=preload("res://scripts/chapter_legwork.gd").vault_wait(self)
+	if owed!="":
+		hud.show_dialog(UNAA.NAME,owed)
+		return
 	if vault_choice_allowed():
 		hud.windows.open("unaa_preserve")
 		return
@@ -897,6 +905,10 @@ func windgrass_interact()->bool:
 	var id:String=w.at_site(pos)
 	if id=="":return false
 	var proposal:Dictionary=w.propose(flags,id)
+	var bridge=preload("res://scripts/plains_bridge_defence.gd")
+	if id=="waystation" and not proposal.is_empty() and not bridge.done(flags):
+		hud.show_dialog(load("res://scripts/underroot/plains_chapter.gd").speaker(id),bridge.BEFORE_REPORT)
+		return true
 	if not proposal.is_empty():
 		var old:Variant=flags.get(w.KEY)
 		flags[w.KEY]=proposal
@@ -1175,6 +1187,10 @@ func plains_sync_exit()->void:
 
 func vault_goal(current:String)->Array:
 	var stage:=vault_stage()
+	var owed:String=preload("res://scripts/chapter_legwork.gd").current(self)
+	if owed=="lamps" or owed=="voices":
+		var spot:Dictionary=preload("res://scripts/chapter_legwork.gd").next_spot(flags,owed)
+		return underroot_goal(current,spot.region,spot.at-preload("res://scripts/underroot/routes.gd").CENTERS[spot.region],preload("res://scripts/chapter_legwork.gd").next_line(flags,owed))
 	if stage==4:
 		if plains_allowed():
 			return underroot_goal(current,ACT.REGION,Vector3(16,0,0),"Follow the recovered route to the Great Plains")
@@ -2054,6 +2070,12 @@ func choose_class(id: String) -> void:
 
 func new_game(id: String, chosen_name: String = "") -> void:
 	plains_watch_clear()
+	preload("res://scripts/chapter_legwork.gd").clear(self)
+	preload("res://scripts/plains_bridge_defence.gd").clear(self)
+	preload("res://scripts/willowmere_main.gd").reset()
+	preload("res://scripts/side_tales.gd").refresh.call_deferred(self)
+	preload("res://scripts/chapter_legwork.gd").refresh.call_deferred(self)
+	preload("res://scripts/treehouse.gd").refresh.call_deferred(self)
 	navigator.reset()
 	refuge_shift=0
 	refuge_shift_timer=0.0
@@ -2269,7 +2291,7 @@ func _become(r: Dictionary, fresh: bool) -> void:
 func arrival_enabled() -> bool:
 	var args := OS.get_cmdline_user_args()
 	# The web page always passes its pack settings; they are launch config, not a QA preview.
-	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg:String): return arg in ["--lite", "--low-spec"] or arg.begins_with("--optional-packs=") or arg.begins_with("--later-pack=")))
+	return is_instance_valid(world.arrival) and ("--chimecross-arrival" in args or Array(args).all(func(arg:String): return arg in ["--lite", "--low-spec"] or arg.begins_with("--optional-packs=") or arg.begins_with("--later-pack=") or arg.begins_with("--world-url=") or arg.begins_with("--world-name=")))
 
 ## Typing in the shared chat dock: movement keys belong to the text
 ## entry, not the frog. Kept out of input_locked so mouse click-player
@@ -2427,6 +2449,12 @@ func cast_slot(i: int) -> bool:
 	return true
 
 func _on_enemy_died(e: Node) -> void:
+	if e.has_meta("bridge_wave"):
+		e.dying=.5
+		e.plate.text=""
+		e.respawn=1e9
+		if target==e:target=null
+		return
 	if e.has_meta("forgotten_trial"):
 		e.dying=.5
 		e.plate.text=""
@@ -2559,7 +2587,9 @@ func _on_player_died(_p: Node) -> void:
 	death_timer = 3.0
 	target = null  # frame/ring drop now, not only at respawn (Wave 45)
 	sfx.play("die")
-	hud.banner("Knocked out", "You will wake in Chimecross — nothing lost")
+	var at_bridge: bool = preload("res://scripts/plains_bridge_defence.gd").wake_point(self).is_finite()
+	var at_field: bool = preload("res://scripts/chapter_legwork.gd").wake_point(self).is_finite()
+	hud.banner("Knocked out", "You will wake where you stood your ground — nothing lost" if at_field else "You will wake at the bridgehead — nothing lost" if at_bridge else "You will wake in Chimecross — nothing lost")
 
 func _item_pos(id: String) -> Vector3:
 	for it in ITEMS:
@@ -2582,11 +2612,22 @@ func quest_info() -> Array:
 		var id:String=exterior.at(player.global_position)
 		if id!="" and exterior_allowed(id):return exterior.goal(flags,id)
 		if wind.holds(player.global_position) and windgrass_allowed():
+			if preload("res://scripts/plains_bridge_defence.gd").required_now(flags):
+				var legwork=preload("res://scripts/chapter_legwork.gd")
+				var owed:String=legwork.plains_owed(flags)
+				if owed in ["posts","relay"]:return ["The Long Bridge",legwork.next_line(flags,owed),legwork.target(flags,owed)]
+				return ["The Long Bridge","The far beacon is dark. Return to the Outer Watch and cross.",wind.ARRIVAL]
 			var waystation_objective:Array=preload("res://scripts/plains_waystation_lantern.gd").objective(flags)
 			if not waystation_objective.is_empty():return waystation_objective
 			if exterior_allowed(exterior.ids()[0]):return ["Beyond the Plains","Follow the road into Briarwood Commons",wind.CENTER+Vector3(45,0,0)]
 			return ["Chapter V — The Great Plains",wind.objective(flags),wind.goal(flags)]
 		if plains.holds(player.global_position):
+			if preload("res://scripts/plains_bridge_defence.gd").required_now(flags):
+				var legwork=preload("res://scripts/chapter_legwork.gd")
+				var owed:String=legwork.plains_owed(flags)
+				if owed in ["posts","relay"]:return ["The Long Bridge",legwork.next_line(flags,owed),wind.FRONTIER_EXIT]
+				if owed!="":return ["The Long Bridge",legwork.next_line(flags,owed),legwork.target(flags,owed)]
+				return preload("res://scripts/plains_bridge_defence.gd").objective(flags)
 			var court_objective:Array=preload("res://scripts/plains_court_proof.gd").objective(flags)
 			if not court_objective.is_empty():return court_objective
 			var rowan_objective:Array=preload("res://scripts/plains_rowan_companion.gd").objective(flags)
@@ -2628,6 +2669,9 @@ func quest_info() -> Array:
 				if not id in f.bells_restored:
 					return ["The Other Bells", "Restore bells  %d/%d\nNext: %s" % [f.bells_restored.size(), Data.GUARDIANS.size(), zone_at(Data.GUARDIANS[id].at)], Data.GUARDIANS[id].at]
 		if not f.chorus:
+			var legwork=preload("res://scripts/chapter_legwork.gd")
+			var owed:String=legwork.current(self)
+			if owed in legwork.CHAPTER_ONE:return ["The Chorus",legwork.next_line(f,owed),legwork.target(f,owed)]
 			return ["The Chorus", "Return to Elder Wren", villager.position]
 		if M24.unlocked(f):
 			match M24.stage(f):
@@ -2661,23 +2705,41 @@ func quest_info() -> Array:
 					var lift_objective:Array=preload("res://scripts/lebellia_underroot_lift.gd").objective(f)
 					if not lift_objective.is_empty():return lift_objective
 					var marl_objective:Array=preload("res://scripts/rootside_marl_records.gd").objective(f)
-					if not marl_objective.is_empty():return marl_objective
+					if not marl_objective.is_empty():
+						marl_objective=preload("res://scripts/underroot/story_scenes.gd").routed(self,marl_objective)
+						if not marl_objective.is_empty():return marl_objective
 					var hushbell_objective:Array=preload("res://scripts/underroot_hushbell.gd").objective(f)
-					if not hushbell_objective.is_empty():return hushbell_objective
+					if not hushbell_objective.is_empty():
+						hushbell_objective=preload("res://scripts/underroot/story_scenes.gd").routed(self,hushbell_objective)
+						if not hushbell_objective.is_empty():return hushbell_objective
 					var schools_objective:Array=preload("res://scripts/underroot_two_schools.gd").objective(f)
-					if not schools_objective.is_empty():return schools_objective
+					if not schools_objective.is_empty():
+						schools_objective=preload("res://scripts/underroot/story_scenes.gd").routed(self,schools_objective)
+						if not schools_objective.is_empty():return schools_objective
 					var chalk_objective:Array=preload("res://scripts/underroot_chalk_hand.gd").objective(f)
-					if not chalk_objective.is_empty():return chalk_objective
+					if not chalk_objective.is_empty():
+						chalk_objective=preload("res://scripts/underroot/story_scenes.gd").routed(self,chalk_objective)
+						if not chalk_objective.is_empty():return chalk_objective
 					var survey_objective:Array=preload("res://scripts/underroot_survey_note.gd").objective(f)
-					if not survey_objective.is_empty():return survey_objective
+					if not survey_objective.is_empty():
+						survey_objective=preload("res://scripts/underroot/story_scenes.gd").routed(self,survey_objective)
+						if not survey_objective.is_empty():return survey_objective
 					var vault_objective:Array=preload("res://scripts/underroot_lantern_vault.gd").objective(f)
-					if not vault_objective.is_empty():return vault_objective
+					if not vault_objective.is_empty():
+						vault_objective=preload("res://scripts/underroot/story_scenes.gd").routed(self,vault_objective)
+						if not vault_objective.is_empty():return vault_objective
 					var hob_objective:Array=preload("res://scripts/underroot_hob_wickerby.gd").objective(f)
-					if not hob_objective.is_empty():return hob_objective
+					if not hob_objective.is_empty():
+						hob_objective=preload("res://scripts/underroot/story_scenes.gd").routed(self,hob_objective)
+						if not hob_objective.is_empty():return hob_objective
 					var unaa_wakes_objective:Array=preload("res://scripts/underroot_unaa_wakes.gd").objective(f)
-					if not unaa_wakes_objective.is_empty():return unaa_wakes_objective
+					if not unaa_wakes_objective.is_empty():
+						unaa_wakes_objective=preload("res://scripts/underroot/story_scenes.gd").routed(self,unaa_wakes_objective)
+						if not unaa_wakes_objective.is_empty():return unaa_wakes_objective
 					var lift_up_objective:Array=preload("res://scripts/underroot_lift_up.gd").objective(f)
-					if not lift_up_objective.is_empty():return lift_up_objective
+					if not lift_up_objective.is_empty():
+						lift_up_objective=preload("res://scripts/underroot/story_scenes.gd").routed(self,lift_up_objective)
+						if not lift_up_objective.is_empty():return lift_up_objective
 					if underroot_charter_preview():
 						var next:Array=preload("res://scripts/underroot/campaign_guidance.gd").goal(f,player.global_position)
 						if not next.is_empty():return next
@@ -2747,12 +2809,18 @@ func nearby_prompt() -> String:
 		return "[E]  Travel to "+str(preload("res://scripts/underroot/routes.gd").NAMES.get(target_id,"")) if target_id in preload("res://scripts/underroot/routes.gd").IDS else ""
 	if dungeon.inside() or dungeon.prompt() != "":
 		return dungeon.prompt()
+	var legwork_prompt:String=preload("res://scripts/chapter_legwork.gd").prompt(self)
+	if legwork_prompt!="":return legwork_prompt
 	var road:=plains_road_site()
 	if not road.is_empty():return "[E]  Road service bench" if road.site==0 else "[E]  "+Roadwork.LABELS[road.site]
 	var civic:=plains_civic_action()
 	if not civic.is_empty():return "[E]  "+str(civic.name) if civic.kind!="person" else "[E]  Speak to "+str(civic.name)
 	var service_prompt:=exterior_service_prompt()
 	if service_prompt!="":return service_prompt
+	var tale_prompt:String=preload("res://scripts/side_tales.gd").prompt(self)
+	if tale_prompt!="":return tale_prompt
+	var tree_prompt:String=preload("res://scripts/treehouse.gd").prompt(self)
+	if tree_prompt!="":return tree_prompt
 	if plains_allowed() and player.alive and not in_combat():
 		var plains=load("res://scripts/underroot/great_plains_story.gd")
 		var wind=load("res://scripts/underroot/windgrass_story.gd")
@@ -2784,10 +2852,12 @@ func nearby_prompt() -> String:
 			# beats and companion recruiting (Rowan) can prompt.
 	var lead:=navigator_lead()
 	if lead!="":return "[E]  Preserve "+ROADS.RECORDS[lead].title
+	var scene_prompt:String=preload("res://scripts/underroot/story_scenes.gd").prompt(self)
+	if scene_prompt!="":return scene_prompt
 	if underroot_route_allowed():
 		var r=preload("res://scripts/underroot/routes.gd")
 		var field=preload("res://scripts/underroot/field_notes.gd")
-		if r.at(player.global_position)=="underroot_refuge" and player.alive and not in_combat():
+		if r.at(player.global_position)=="underroot_refuge" and player.alive and not in_combat() and not preload("res://scripts/underroot/story_scenes.gd").ally_near(self):
 			var local:Vector3=player.global_position-r.CENTERS.underroot_refuge
 			var gate_id:String=r.next_at(player.global_position)
 			if gate_id!="":return "[E]  Travel to "+str(r.NAMES.get(gate_id,"Lebellia"))
@@ -2828,6 +2898,8 @@ func nearby_prompt() -> String:
 	if tansy_prompt!="":return tansy_prompt
 	var mina_prompt:String=preload("res://scripts/mina_resonance.gd").prompt(self)
 	if mina_prompt!="":return mina_prompt
+	var activity_prompt:String=preload("res://scripts/willowmere_main.gd").prompt(self)
+	if activity_prompt!="":return activity_prompt
 	var send_prompt:String=preload("res://scripts/story_chain.gd").prompt(self)
 	if send_prompt!="":return send_prompt
 	var arrival_prompt:String=preload("res://scripts/willowmere_arrival.gd").prompt(self)
@@ -3043,7 +3115,7 @@ func interact() -> void:
 		return
 	if is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending):return
 	if hud.dialog_panel.visible:
-		hud.dialog_panel.visible = false
+		hud.advance_dialog()
 		return
 	if input_locked():return
 	if dungeon.interact() or dungeon.inside():
@@ -3052,11 +3124,16 @@ func interact() -> void:
 	if lead!="":
 		navigator_record(lead)
 		return
+	if preload("res://scripts/chapter_legwork.gd").interact(self):return
 	if preload("res://scripts/plains_court_proof.gd").interact(self):return
 	if preload("res://scripts/plains_rowan_companion.gd").interact(self):return
 	if preload("res://scripts/plains_bridge_defence.gd").interact(self):return
 	if preload("res://scripts/chimecross_wren_letter.gd").interact(self):return
 	if preload("res://scripts/plains_waystation_lantern.gd").interact(self):return
+	if preload("res://scripts/underroot/story_scenes.gd").interact(self):return
+	if preload("res://scripts/side_tales.gd").interact(self):return
+	if preload("res://scripts/treehouse.gd").interact(self):return
+	if preload("res://scripts/underroot/routes.gd").at(player.global_position)!="" and preload("res://scripts/underroot/story_scenes.gd").ally_near(self) and _ally_interact():return
 	if underroot_interact():return
 	if preload("res://scripts/regional_festivals.gd").interact(self):return
 	if preload("res://scripts/hamlet_gardens.gd").interact(self):return
@@ -3072,6 +3149,7 @@ func interact() -> void:
 	if preload("res://scripts/tansy_rain_return.gd").interact(self):return
 	if preload("res://scripts/mina_resonance.gd").interact(self):return
 	if preload("res://scripts/story_chain.gd").interact(self):return
+	if preload("res://scripts/willowmere_main.gd").interact(self):return
 	if preload("res://scripts/willowmere_arrival.gd").interact(self):return
 	if preload("res://scripts/willowmere_chorus.gd").interact(self):return
 	if preload("res://scripts/cloudgrove_skyway.gd").interact(self):return
@@ -3089,15 +3167,6 @@ func interact() -> void:
 	if preload("res://scripts/lebellia_northwatch.gd").interact(self):return
 	if preload("res://scripts/lebellia_underroot_lift.gd").interact(self):return
 	if preload("res://scripts/side_nine_days.gd").interact(self):return
-	if preload("res://scripts/rootside_marl_records.gd").interact(self):return
-	if preload("res://scripts/underroot_hushbell.gd").interact(self):return
-	if preload("res://scripts/underroot_two_schools.gd").interact(self):return
-	if preload("res://scripts/underroot_chalk_hand.gd").interact(self):return
-	if preload("res://scripts/underroot_survey_note.gd").interact(self):return
-	if preload("res://scripts/underroot_lantern_vault.gd").interact(self):return
-	if preload("res://scripts/underroot_hob_wickerby.gd").interact(self):return
-	if preload("res://scripts/underroot_unaa_wakes.gd").interact(self):return
-	if preload("res://scripts/underroot_lift_up.gd").interact(self):return
 	if preload("res://scripts/hinterland_merchants.gd").interact(self):return
 	if preload("res://scripts/wayside_voices.gd").interact(self):return
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
@@ -3170,6 +3239,8 @@ func _talk_wren() -> void:
 		if not _commit_wren_step("done",600):return
 		sfx.play("quest")
 		text = "Hear that? The wheel. You gave Chimecross its rain back. (+600 XP) Past the wall, somebody is listening for news of it."
+	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus and preload("res://scripts/chapter_legwork.gd").current(self) in preload("res://scripts/chapter_legwork.gd").CHAPTER_ONE:
+		text = "Four bells, and I want to hear them properly. Before that, look after the little things. " + preload("res://scripts/chapter_legwork.gd").next_line(flags, preload("res://scripts/chapter_legwork.gd").current(self))
 	elif flags.done and flags.bells_restored.size() >= Data.GUARDIANS.size() and not flags.chorus:
 		if not _commit_wren_step("chorus",1500):return
 		sfx.play("quest")
@@ -3246,6 +3317,9 @@ func unstuck() -> String:
 	return ""
 
 func respawn_player() -> void:
+	var wake: Vector3 = preload("res://scripts/plains_bridge_defence.gd").wake_point(self)
+	if not wake.is_finite():
+		wake = preload("res://scripts/chapter_legwork.gd").wake_point(self)
 	player.auto_run = Vector2.ZERO
 	player.stop_follow()
 	dungeon.leave(false)
@@ -3262,6 +3336,14 @@ func respawn_player() -> void:
 		if a.recruited:
 			a.revive(1.0)
 			a.global_position = HOME + Vector3(-1.5, 0, a.slot - 1)
+	if wake.is_finite():
+		dungeon._move(wake)
+		last_safe_ground = wake
+		for a in allies:
+			if a.recruited:
+				a.global_position = wake + Vector3(-1.5, 0, a.slot - 1)
+		say("You wake at the bridgehead. The deck is waiting.")
+		return
 	say("You wake up in the village square.")
 
 func has_save() -> bool:
@@ -3360,6 +3442,10 @@ func save_game(manual := false) -> bool:
 			last_save_fail_notice_msec = fail_now_msec
 			hud.add_line("Save failed - your last checkpoint is safe. We will keep trying.")
 			hud.toast("Save failed - last checkpoint kept")
+	if committed:
+		preload("res://scripts/side_tales.gd").refresh(self)
+		preload("res://scripts/chapter_legwork.gd").refresh(self)
+		preload("res://scripts/treehouse.gd").refresh(self)
 	return committed
 
 ## Store.valid proves counters are whole and nonnegative, not that they
@@ -3380,6 +3466,12 @@ func load_game() -> bool:
 	if not d is Dictionary:
 		return false
 	plains_watch_clear()
+	preload("res://scripts/chapter_legwork.gd").clear(self)
+	preload("res://scripts/plains_bridge_defence.gd").clear(self)
+	preload("res://scripts/willowmere_main.gd").reset()
+	preload("res://scripts/side_tales.gd").refresh.call_deferred(self)
+	preload("res://scripts/chapter_legwork.gd").refresh.call_deferred(self)
+	preload("res://scripts/treehouse.gd").refresh.call_deferred(self)
 	navigator.reset()
 	refuge_shift=0
 	refuge_shift_timer=0.0

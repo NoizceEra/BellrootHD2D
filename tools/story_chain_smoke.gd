@@ -10,6 +10,7 @@ const Pebble = preload("res://scripts/pebble_return.gd")
 const Arrival = preload("res://scripts/willowmere_arrival.gd")
 const Chorus = preload("res://scripts/willowmere_chorus.gd")
 const Row = preload("res://scripts/willowmere_row.gd")
+const Activities = preload("res://scripts/willowmere_main.gd")
 const Post = preload("res://scripts/cloudgrove_post_road.gd")
 const Skyway = preload("res://scripts/cloudgrove_skyway.gd")
 const Seal = preload("res://scripts/cloudgrove_seal_wayfinder.gd")
@@ -18,6 +19,7 @@ const City = preload("res://scripts/lebellia.gd")
 const Petition = preload("res://scripts/lebellia_petition.gd")
 const Hearing = preload("res://scripts/lebellia_hearing.gd")
 const Ledger = preload("res://scripts/lebellia_ledger.gd")
+const Legwork = preload("res://scripts/chapter_legwork.gd")
 const RatPost = preload("res://scripts/lebellia_rat_post.gd")
 const Rook = preload("res://scripts/lebellia_rook.gd")
 const Northwatch = preload("res://scripts/lebellia_northwatch.gd")
@@ -64,6 +66,35 @@ func _twice(at: Vector3) -> void:
 	_use()
 	_use()
 
+func _legwork(id: String) -> void:
+	if Legwork.kind(id) != "" and Legwork.kind(id) != "trail":
+		_field(id)
+		return
+	for row in Legwork.ACTIVITIES[id].spots:
+		_go(row.at)
+		_use()
+	if Legwork.ACTIVITIES[id].has("choices"):
+		_go(Legwork.ACTIVITIES[id].choices[0].at)
+		_use()
+	check(Legwork.done(g.flags, id), "legwork done: " + id)
+
+## Turning puzzles are pressed by their solution, rhyme puzzles in order; fights are resolved by quieting foes.
+func _field(id: String) -> void:
+	var activity: Dictionary = Legwork.ACTIVITIES[id]
+	if Legwork.kind(id) in ["puzzle", "weave"]:
+		for i in activity["solve" if Legwork.kind(id) == "weave" else "order"]:
+			_go(activity.spots[i].at)
+			_use()
+	else:
+		_go(activity.spots[0].at)
+		for attempt in 8:
+			_use()
+			for foe in Legwork._foes:
+				foe.alive = false
+			if Legwork.done(g.flags, id):
+				break
+	check(Legwork.done(g.flags, id), "legwork done: " + id)
+
 func _lebellia() -> void:
 	var fee_free: int = g.flags.coins
 	check(not Chain.underroot_open(g.flags) and Chain.city_step(g.flags) == "testimonies", "Lebellia beats owed")
@@ -86,7 +117,17 @@ func _lebellia() -> void:
 	_go(City.at(float(City.npc("watch").x), float(City.npc("watch").z)))
 	check(not g.underroot_charter_available(), "charter waits for Chapter III")
 	_twice(Petition.AT)
-	check(Petition.heard(g.flags) and g.quest_info()[2] == (Hearing.ONE_AT + Hearing.MANY_AT) * 0.5, "marker: hearing")
+	check(Petition.heard(g.flags) and Chain.city_step(g.flags) == "counts" and g.quest_info()[2] == Legwork.ACTIVITIES.counts.spots[0].at, "marker: road notices")
+	_twice(Hearing.ONE_AT)
+	check(Hearing.spoke(g.flags) == "", "hearing waits for the notices")
+	_go(Legwork.ACTIVITIES.counts.spots[0].at)
+	check(g.nearby_prompt().contains("road notice"), "notice prompt: " + g.nearby_prompt())
+	check(DirAccess.make_dir_absolute(g.save_path + ".tmp") == OK, "inject save fault")
+	_use()
+	check(Legwork.count(g.flags, "counts") == 0, "notice rolled back")
+	check(DirAccess.remove_absolute(g.save_path + ".tmp") == OK, "remove save fault")
+	_legwork("counts")
+	check(g.quest_info()[2] == (Hearing.ONE_AT + Hearing.MANY_AT) * 0.5, "marker: hearing")
 
 	# Side quest, never required: finished here, before the hearing.
 	check(Nine.stage(g.flags) == "ask", "side quest offered")
@@ -101,6 +142,7 @@ func _lebellia() -> void:
 		_use()
 	check(Nine.done(g.flags) and g.flags.coins == fee_free, "side quest done, no coin")
 	check(Chain.city_step(g.flags) == "hearing", "side quest moves no main step")
+	check(Legwork.done({"chests": [Legwork.COUNTS]}, "counts"), "done reads the flag")
 	check(" ".join(Hearing.evidence(g.flags)).contains("narrow way"), "council hears the side quest")
 
 	_twice(Hearing.ONE_AT)
@@ -109,13 +151,33 @@ func _lebellia() -> void:
 	check(Chain.city_step(g.flags) == "letter", "leaf found")
 	_go(Ledger.AT)
 	_use()
+	check(Chain.city_step(g.flags) == "record", "two copies of one night owed")
+	_twice(RatPost.AT)
+	check(not RatPost.done(g.flags), "tunnels wait for the record")
+	_legwork("record")
+	_legwork("tubes")
 	check(Chain.city_step(g.flags) == "tunnels" and g.quest_info()[2] == RatPost.AT, "marker: tunnels")
 	_twice(Rook.AT)
 	check(not Rook.done(g.flags), "Rook waits for the tunnels")
 	_twice(RatPost.AT)
-	check(RatPost.done(g.flags) and g.quest_info()[2] == Rook.AT, "marker: Rook")
+	check(RatPost.done(g.flags) and Chain.city_step(g.flags) == "rounds", "marker: rounds")
 	_twice(Rook.AT)
-	check(Rook.done(g.flags) and g.quest_info()[2] == Northwatch.AT, "marker: Northwatch")
+	check(not Rook.done(g.flags), "Rook waits for the rounds")
+	_legwork("rounds")
+	_legwork("marks")
+	check(g.quest_info()[2] == Rook.AT, "marker: Rook")
+	_twice(Rook.AT)
+	check(Rook.done(g.flags) and Chain.city_step(g.flags) == "survey", "marker: survey")
+	_go(Legwork.ACTIVITIES.survey.spots[2].at)
+	_use()
+	check(Legwork.count(g.flags, "survey") == 0, "survey stones go in order")
+	_legwork("survey")
+	check(Chain.city_step(g.flags) == "bells", "bells follow the survey")
+	_legwork("bells")
+	_legwork("gatehold")
+	check(g.quest_info()[2] == Northwatch.AT, "marker: Northwatch")
+	var older := {"chests": ["lebellia_talla_petition_heard", "lebellia_hearing_spoke_one", "lebellia_ledger_leaf_read", "lebellia_ledger_letter_read", "lebellia_rat_post_seal_found", "lebellia_rook_met", "lebellia_northwatch_seen", "lebellia_underroot_lift_descended"], "testimonies": g.flags.testimonies}
+	check(Chain.underroot_open(older), "an older save is never sent back for legwork")
 	_twice(Northwatch.AT)
 	check(Northwatch.done(g.flags) and g.quest_info()[2] == Lift.AT, "marker: lift")
 	check(not Chain.underroot_open(g.flags), "lift still owed")
@@ -185,10 +247,45 @@ func _run() -> void:
 	check(not Row.COMPLETE in g.flags.chests and g.quest_info()[2] == Arrival.BOTTLE_AT, "marker: tide letters")
 	_go(Arrival.BOTTLE_AT)
 	_use()
-	check(Chain.willow_step(g.flags) == "choir", "tide letters heard")
+	check(Chain.willow_step(g.flags) == "letters", "tide letters heard")
+	check(g.quest_info()[2] == Activities.NETS[0].at, "marker: first net")
+	for i in Activities.NETS.size():
+		_go(Activities.NETS[i].at)
+		check(g.nearby_prompt().contains("Check the net"), "net prompt %d: %s" % [i, g.nearby_prompt()])
+		_use()
+	check(Activities.letters_found(g.flags) == 7 and Chain.willow_step(g.flags) == "crossing", "seven letters")
+	_go(Activities.POSTS.lily.at)
+	check(not g.nearby_prompt().contains("Light the"), "no lantern before the mast")
+	_go(Activities.MAST)
+	_use()
+	_go(Activities.POSTS.reed.at)
+	_use()
+	check(Chain.willow_step(g.flags) == "crossing", "wrong lantern only asks again")
+	for signal_row in Activities.SIGNALS:
+		check(g.quest_info()[2] == Activities.POSTS[signal_row[0]].at or signal_row[0] != "", "marker: signalled post")
+		_go(Activities.POSTS[signal_row[0]].at)
+		_use()
+	check(Activities.CROSSING in g.flags.chests and Chain.willow_step(g.flags) == "choir", "clan is across")
+	check(g.quest_info()[1].contains("Fen skiff"), "choir objective names the skiff")
 	_go(Chorus.CHOIR_AT)
 	_use()
+	check(Chain.willow_step(g.flags) == "waits", "choir heard")
+	for i in Activities.WAITS.size():
+		_go(Activities.WAITS[i].at)
+		_use()
+		check(not Activities.wait_key(i) in g.flags.chests, "sitting writes nothing")
+		_use()
+	_go(Activities.CHOICES[1])
+	check(g.nearby_prompt().contains("second count first"), "choice prompt: " + g.nearby_prompt())
+	_use()
+	check(Activities.echo(g.flags) == Activities.ECHO[1], "choice remembered")
+	check(Chain.willow_step(g.flags) == "reeds", "reed knots follow the count")
+	_legwork("reeds")
+	_legwork("mere")
 	check(Chain.willow_step(g.flags) == "send" and not Chain.cloudgrove_open(g.flags), "handoff still owed")
+	var sent_save := {"chests": [Activities.Row.COMPLETE, "pebble_returned"]}
+	sent_save.chests = [Chain.Pebble.RETURNED, Arrival.KETTLE, Arrival.TIDE, Chorus.CHOIR, Chain.SENT]
+	check(Chain.willow_step(sent_save) == "", "a sent save is never asked for the new activities")
 
 	# Turtles -> owls handoff, with a save fault first.
 	_go(Arrival.BOTTLE_AT)
@@ -226,10 +323,17 @@ func _run() -> void:
 		g.flags.quests[quest] = {"n": 5, "done": true}
 	check(str(g.quest_info()[1]).contains("tie the branch"), "marker: answer Aurel")
 	check(g.town.choose_sky("free"), "choice made")
-	for spot in [Skyway.OWL_AT, Skyway.OWL_AT, Seal.SEAL_AT]:
+	check(Chain.cloud_step(g.flags) == "perches", "perches before the owl")
+	_legwork("perches")
+	_twice(Skyway.OWL_AT)
+	_legwork("feathers")
+	check(Chain.cloud_step(g.flags) == "roost", "roost before the seal")
+	_legwork("roost")
+	for spot in [Seal.SEAL_AT]:
 		_go(spot)
 		_use()
 	check(Skyway.owl_done(g.flags) and Seal.seal_done(g.flags), "owl and seal")
+	_legwork("skylamps")
 	_go(Seal.WAYFINDER_AT)
 	_use()
 	g.interact()

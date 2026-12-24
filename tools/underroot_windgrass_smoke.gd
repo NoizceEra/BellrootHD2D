@@ -43,8 +43,9 @@ func _run()->void:
 		check(scene.find_children("*","StaticBody3D",true,false).size()>=5,"floor and boundaries")
 		for sprite in scene.find_children("*","Sprite3D",true,false):
 			check(sprite.texture!=null,"NPC sprite loaded")
-	check(lite.get_child_count()<standard.get_child_count(),"Windgrass Lite cap")
-	check(frontier_lite.get_child_count()<frontier.get_child_count(),"frontier Lite cap")
+	# Lite thins inside sub-nodes (lantern lights, grass instances, rows), so weigh the whole tree.
+	check(_weight(lite)<_weight(standard),"Windgrass Lite cap")
+	check(_weight(frontier_lite)<_weight(frontier),"frontier Lite cap")
 	check(not W.holds(Vector3.INF),"finite bounds")
 	check(not W.holds(F.CENTER) and not F.holds(W.CENTER),"regions distinct")
 	var audio:=load("res://art/ambience/plains_windgrass.ogg") as AudioStream
@@ -53,3 +54,9 @@ func _run()->void:
 	await process_frame
 	print("WINDGRASS_CONTRACT %d checks, %d failures" % [checks,failures])
 	quit(0 if failures==0 else 1)
+
+func _weight(scene: Node) -> int:
+	var total := scene.find_children("*", "", true, false).size()
+	for batch in scene.find_children("*", "MultiMeshInstance3D", true, false):
+		total += batch.multimesh.instance_count
+	return total

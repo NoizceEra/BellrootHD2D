@@ -395,6 +395,10 @@ const PLAINS_PLANS := {
 	],
 }
 
+## Far shapes on the skyline: unseen until the story has ended.
+const BEYOND := ["horizon_tree_silhouette", "horizon_other_tree_silhouette", "horizon_other_tree_cluster", "floating_realm_islet"]
+static var beyond_in_sight := false
+
 static func dress_underroot(parent: Node3D, region_id: String, _lite: bool) -> void:
 	_dress(parent, UNDERROOT_PLANS.get(region_id, []), "UnderrootStoryProps")
 
@@ -437,6 +441,9 @@ static func _dress(parent: Node3D, plan: Array, host_name: String) -> void:
 		node.rotation.y = row[4]
 		node.scale = Vector3.ONE * row[5]
 		node.set_meta("story_kit_kind", row[1])
+		if row[1] in BEYOND:
+			node.add_to_group("beyond_the_ending")
+			node.visible = beyond_in_sight
 		host.add_child(node)
 		inst.free()
 		var block: float = row[6]

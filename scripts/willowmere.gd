@@ -375,6 +375,7 @@ static func build(world: Node) -> void:
 	_resident(world,"owl_archivist",CENTRE+Vector3(13.2,0,3.2),"Archivist - Conservatory Record","",[CENTRE+Vector3(13.2,0,3.2),CENTRE+Vector3(11.7,0,3.2)])
 	_resident(world,"turtle_bracken",CENTRE+Vector3(-5,0,9.5),"Reedtraveller - provisions","reedtraveller",[CENTRE+Vector3(-5,0,9.5),CENTRE+Vector3(-2,0,9.5),CENTRE+Vector3(-2,0,12.0),CENTRE+Vector3(-5,0,12.0)])
 	_vigil(world,mats)
+	preload("res://scripts/willowmere_main.gd").build(world,mats)
 	Cloud._landmark_label(world,Fen.GATE+Vector3(0,2.3,0),"Lilyglass Fen skiff")
 	world._box(Fen.GATE+Vector3(0,.05,0),Vector3(2.6,.10,1.4),mats.wood)
 	for id in ["willow_reedmarket","willow_archive"]:

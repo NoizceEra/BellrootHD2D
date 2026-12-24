@@ -38,6 +38,7 @@
 // Guildmates who blocked/muted the subject do not receive the broadcast,
 // matching guild chat delivery. Account ids never leave the server.
 const {randomUUID}=require("node:crypto");
+const {cleanText}=require("./safety_filter");
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const {fileReport,reportIdentity,REPORT_REASONS}=require("./world_social");
 const MAX_INBOX=20,MAX_BODY=280,EXPIRY_MS=14*86400000,COOLDOWN_MS=1800;
@@ -52,7 +53,7 @@ function sanitizeMail(input){
  if(typeof input!=="string"||input.length>1000)return null;
  const content=input.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060]/g," ").trim().replace(/\s+/g," ");
  if(content.length<1||content.length>MAX_BODY||/https?:\/\/|www\./i.test(content))return null;
- return content;
+ return cleanText(content);
 }
 // directory (repository.social): async mailTarget(handle,actorAccount)
 //   -> {account_id,handle}|null; async mailFiltered(recipient,sender)

@@ -12,6 +12,7 @@ const M24 := preload("res://scripts/m24_finale.gd")
 const Pebble := preload("res://scripts/pebble_return.gd")
 const Arrival := preload("res://scripts/willowmere_arrival.gd")
 const Chorus := preload("res://scripts/willowmere_chorus.gd")
+const Activities := preload("res://scripts/willowmere_main.gd")
 const Post := preload("res://scripts/cloudgrove_post_road.gd")
 const Skyway := preload("res://scripts/cloudgrove_skyway.gd")
 const Seal := preload("res://scripts/cloudgrove_seal_wayfinder.gd")
@@ -21,6 +22,7 @@ const City := preload("res://scripts/lebellia.gd")
 const Petition := preload("res://scripts/lebellia_petition.gd")
 const Hearing := preload("res://scripts/lebellia_hearing.gd")
 const Ledger := preload("res://scripts/lebellia_ledger.gd")
+const Legwork := preload("res://scripts/chapter_legwork.gd")
 const RatPost := preload("res://scripts/lebellia_rat_post.gd")
 const Rook := preload("res://scripts/lebellia_rook.gd")
 const Northwatch := preload("res://scripts/lebellia_northwatch.gd")
@@ -77,9 +79,21 @@ static func willow_step(flags: Dictionary) -> String:
 		return "kettle"
 	if not Arrival.TIDE in chests:
 		return "tide"
+	# Already sent on by the turtles: the later activities are never asked.
+	if SENT in chests:
+		return "" if Chorus.CHOIR in chests or CHOIR_OLD in chests else "choir"
+	if not Activities.LETTERS in chests:
+		return "letters"
+	if not Activities.CROSSING in chests:
+		return "crossing"
 	if not (Chorus.CHOIR in chests or CHOIR_OLD in chests):
 		return "choir"
-	return "" if SENT in chests else "send"
+	if not Activities.COUNT in chests:
+		return "waits"
+	for id in ["reeds", "mere"]:
+		if not Legwork.done(flags, id):
+			return id
+	return "send"
 
 static func cloudgrove_open(flags: Dictionary) -> bool:
 	return past_cloudgrove(flags) or (M24.complete(flags) and willow_step(flags) == "")
@@ -92,10 +106,17 @@ static func cloud_step(flags: Dictionary) -> String:
 	if not str(flags.get("sky", "")) in ["tie", "free"]:
 		return "choice"
 	if not Skyway.owl_done(flags):
+		if not Legwork.done(flags, "perches"):
+			return "perches"
 		return "owl"
 	if not Seal.seal_done(flags):
+		for id in ["feathers", "roost"]:
+			if not Legwork.done(flags, id):
+				return id
 		return "seal"
-	return "" if Seal.wayfinder_done(flags) else "wayfinder"
+	if Seal.wayfinder_done(flags):
+		return ""
+	return "wayfinder" if Legwork.done(flags, "skylamps") else "skylamps"
 
 static func lebellia_open(flags: Dictionary) -> bool:
 	return past_lebellia(flags) or (M24.complete(flags) and cloud_step(flags) == "")
@@ -105,13 +126,13 @@ static func lebellia_open(flags: Dictionary) -> bool:
 static func beat_ready(flags: Dictionary, beat: String) -> bool:
 	if past_lebellia(flags):
 		return true
-	var order := ["post", "choice", "owl", "seal", "wayfinder"]
+	var order := ["post", "choice", "perches", "owl", "feathers", "roost", "seal", "skylamps", "wayfinder"]
 	var step := cloud_step(flags)
 	return step == "" or order.find(beat) <= order.find(step)
 
 # ---- Chapter III, Lebellia ---------------------------------------------------------------------------------------
 
-const CITY_ORDER := ["testimonies", "petition", "hearing", "ledger", "letter", "tunnels", "rook", "northwatch", "lift"]
+const CITY_ORDER := ["testimonies", "petition", "counts", "hearing", "ledger", "letter", "record", "tubes", "tunnels", "rounds", "marks", "rook", "survey", "bells", "gatehold", "northwatch", "lift"]
 const STATE_KEYS := ["underroot_charter", "underroot_unaa", "underroot_act", "underroot_expedition", "underroot_roads", "underroot_plains", "underroot_windgrass"]
 
 ## Already below the Tree, or holding anything only earned on the way down.
@@ -126,16 +147,25 @@ static func city_step(flags: Dictionary) -> String:
 	if not Petition.heard(flags):
 		return "petition"
 	if Hearing.spoke(flags) == "":
-		return "hearing"
+		return "hearing" if Legwork.done(flags, "counts") else "counts"
 	if not Ledger.LEAF_READ in chests:
 		return "ledger"
 	if not Ledger.LETTER_READ in chests:
 		return "letter"
 	if not RatPost.done(flags):
+		for id in ["record", "tubes"]:
+			if not Legwork.done(flags, id):
+				return id
 		return "tunnels"
 	if not Rook.done(flags):
+		for id in ["rounds", "marks"]:
+			if not Legwork.done(flags, id):
+				return id
 		return "rook"
 	if not Northwatch.done(flags):
+		for id in ["survey", "bells", "gatehold"]:
+			if not Legwork.done(flags, id):
+				return id
 		return "northwatch"
 	return "" if Lift.done(flags) else "lift"
 
@@ -154,6 +184,8 @@ static func city_line(flags: Dictionary) -> String:
 			return "Hear the guide, the council and the archive in Lebellia."
 		"petition":
 			return "Steward Talla is waiting at the petition desk."
+		"counts", "record", "tubes", "rounds", "marks", "survey", "bells", "gatehold":
+			return Legwork.next_line(flags, city_step(flags))
 		"hearing":
 			return "The council hearing is called. Speak at either lectern."
 		"ledger":
@@ -193,6 +225,8 @@ static func _city_objective(game: Node) -> Array:
 					return [title, "Hear the %s testimony (%d/3 recorded)." % [str(row.role), City.Story.count(flags)], City.at(float(row.x), float(row.z))]
 		"petition":
 			return [title, city_line(flags), Petition.AT]
+		"counts", "record", "tubes", "rounds", "marks", "survey", "bells", "gatehold":
+			return [title, city_line(flags), Legwork.target(flags, step)]
 		"hearing":
 			return [title, city_line(flags), (Hearing.ONE_AT + Hearing.MANY_AT) * 0.5]
 		"ledger", "letter":
@@ -225,7 +259,11 @@ static func next_line(flags: Dictionary) -> String:
 			"tide":
 				return "Ask Bracken in Willowmere about the tide-letters."
 			"choir":
-				return "Hear the dusk choir below Willowmere's Shellsong Cairn."
+				return "Ride the Fen skiff and hear the dusk choir below the Shellsong Cairn."
+			"letters", "crossing", "waits":
+				return Activities.next_line(flags, willow_step(flags))
+			"reeds", "mere":
+				return Legwork.next_line(flags, willow_step(flags))
 			"send":
 				return "Bracken in Willowmere is waiting for a word."
 	match cloud_step(flags):
@@ -233,6 +271,8 @@ static func next_line(flags: Dictionary) -> String:
 			return "The owls have gone quiet. Ride the seed-pod to Cloudgrove."
 		"choice":
 			return "In Cloudgrove, help Hale and Pip, then answer Regent Aurel."
+		"perches", "feathers", "roost", "skylamps":
+			return Legwork.next_line(flags, cloud_step(flags))
 		"owl":
 			return "Listen to the old owl at Netters' Rest in Cloudgrove."
 		"seal":
@@ -277,6 +317,10 @@ static func objective(game: Node) -> Array:
 				return [title, next_line(flags), Arrival.BOTTLE_AT]
 			"choir":
 				return [title, next_line(flags), Chorus.CHOIR_AT]
+			"letters", "crossing", "waits":
+				return [title, next_line(flags), Activities.target(flags, step)]
+			"reeds", "mere":
+				return [title, next_line(flags), Legwork.target(flags, step)]
 		return []
 	var cloud_title := "II - The Owls' Post"
 	if not (Cloud.holds(at) and Cloud.walkable(at.x, at.z)):
@@ -291,6 +335,8 @@ static func objective(game: Node) -> Array:
 					var spec: Dictionary = Items.QUESTS[quest]
 					return [cloud_title, str(spec.name) + " - " + str(Items.NPCS[spec.giver].name), Items.NPCS[spec.giver].at]
 			return [cloud_title, "Answer Regent Aurel: tie the branch, or fly free.", Items.NPCS.aurel.at]
+		"perches", "feathers", "roost", "skylamps":
+			return [cloud_title, next_line(flags), Legwork.target(flags, cloud_step(flags))]
 		"owl":
 			return [cloud_title, next_line(flags), Skyway.OWL_AT]
 		"seal":
@@ -317,5 +363,5 @@ static func interact(game: Node) -> bool:
 		game._deny("That could not be saved. Please try again.")
 		return true
 	game.sfx.play("quest")
-	game.hud.show_dialog("Bracken, Market Memory", SEND_LINE)
+	game.hud.show_dialog("Bracken, Market Memory", SEND_LINE + Activities.echo(game.flags))
 	return true

@@ -45,7 +45,7 @@ static func stage(flags: Dictionary) -> String:
 static func objective(flags: Dictionary) -> Array:
 	match stage(flags):
 		"dusk", "choir":
-			return ["The Quiet at Dusk", "Hear the dusk choir below the Shellsong Cairn.", CHOIR_AT]
+			return ["The Quiet at Dusk", "Ride the Lilyglass Fen skiff and hear the dusk choir below the Shellsong Cairn.", CHOIR_AT]
 		"lily":
 			return ["The Quiet at Dusk", "Sit by Lilychime's lily pool east of the quay.", LILY_AT]
 	return []

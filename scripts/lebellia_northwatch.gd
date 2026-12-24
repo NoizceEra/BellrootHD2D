@@ -34,7 +34,8 @@ static func done(flags: Dictionary) -> bool:
 	return DONE in flags.get("chests", [])
 
 static func available(flags: Dictionary) -> bool:
-	var chests: Array = flags.get("chests", [])
+	var raw: Variant = flags.get("chests", [])
+	var chests: Array = raw if raw is Array else []
 	return HEARING_ONE in chests or HEARING_MANY in chests
 
 static func objective(flags: Dictionary) -> Array:

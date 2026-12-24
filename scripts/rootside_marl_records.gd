@@ -19,9 +19,9 @@ const HEARD := "rootside_marl_records_heard"
 const PROMISED := "rootside_marl_ask_promised"
 const LIFT := "lebellia_underroot_lift_descended"
 const ROOK := "lebellia_rook_met"
-## Southeast of the lift platform (395,0,-57), clear of it and of
-## the Northwatch gate spot (389,0,-52): the refuge hearth landing.
-const AT := Vector3(401, 0, -63)
+## Rootside Refuge hearth (owner round 21: the scene lives in the Underroot, not in
+## Lebellia). World position; see scripts/underroot/routes.gd CENTERS.
+const AT := Vector3(744, 0, 301.6)
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
@@ -42,7 +42,7 @@ static func available(flags: Dictionary) -> bool:
 
 static func objective(flags: Dictionary) -> Array:
 	if available(flags) and not done(flags):
-		return ["Kept by Hand", "Marl keeps the Rootside Refuge hearth — and its ledger — below the lift.", AT]
+		return ["Kept by Hand", "Marl keeps the Rootside Refuge hearth — and its ledger.", AT]
 	return []
 
 static func intro_line(flags: Dictionary) -> String:

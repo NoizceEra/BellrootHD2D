@@ -114,6 +114,7 @@ func _run()->void:
 	check("archive fault removed",DirAccess.remove_absolute(g.save_path+".tmp")==OK)
 	check("archive retry",g.unaa_record("annex_index"))
 	g.flags.underroot_unaa=full
+	g.flags.chests.append_array(["underroot_night_asked","underroot_night_gathered","underroot_night_round","underroot_night_stones","underroot_night_draught","underroot_night_watch","underroot_night_hatched","underroot_three_lamps","underroot_hum_named","underroot_two_voices","underroot_warm_pipes","underroot_hush_quieted","underroot_air_grates"]) # legwork: full_run_driver walks it
 	check("full fixture saved",g.save_game())
 	await go(A.REGION)
 	check("stage zero",g.vault_stage()==0)
@@ -248,7 +249,7 @@ func _run()->void:
 	check("no rewards",g.flags.bag==before.bag and g.flags.gear==before.gear and g.flags.coins==before.coins and g.player.xp==xp)
 	g.hud.close_menus()
 	check("replay choice denied",not g.vault_advance("share"))
-	check("next act hook","The Roads That Remember" in g.quest_info()[1])
+	check("next act hook",("Great Plains" if g.plains_allowed() else "The Roads That Remember") in g.quest_info()[1]) # with the plains open, the road there is the next step
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="):
 			g.player.global_position=R.CENTERS[A.REGION]+Vector3(10,0,0)

@@ -34,7 +34,7 @@ $GODOT_HEAD_INCLUDE
       <span class="brand-caption">A STORYBOOK ADVENTURE</span>
     </header>
     <h1 class="rise" style="--i:1">Bellroot</h1>
-    <p class="story">Grand Capital · Private solo playtest. Progress stays on this browser and is separate from the live game.</p>
+    <p class="story" id="preview-note">Grand Capital · Private solo playtest. Progress stays on this browser and is separate from the live game.</p>
     <p class="lead rise" style="--i:2">Explore the World Tree.<br>Hear the song of an age.</p>
     <p class="story rise" style="--i:3">Beyond the roots and branches, forgotten bells still call. Begin in Chimecross, choose your calling and follow the paths of a world waiting to be heard.</p>
     <div id="world-entry" hidden class="world-entry rise" style="--i:4" role="group" aria-label="Create your character">
@@ -105,13 +105,15 @@ $GODOT_HEAD_INCLUDE
 window.addEventListener('DOMContentLoaded', () => {
   const config = $GODOT_CONFIG;
   const threaded = $GODOT_THREADS_ENABLED;
-  // Public world-presence endpoint. The server may still gate it until ready.
-  const worldEndpoint = ''; // isolated preview: no shared-world transport
   const optionalPacks = null;
   const laterPack = null;
   // Local M25 acceptance may boot the exact exported client without touching
   // public authentication or multiplayer. Never enable this on a public origin.
+  // THE online switch: false opens accounts, server saves and the shared world.
+  // Read docs/SERVER_SAVES_AND_GOING_ONLINE.md before changing it.
   const soloQA = true; // dedicated isolated build, not a query-switch on production
+  // Public world-presence endpoint. The server may still gate it until ready.
+  const worldEndpoint = soloQA ? '' : 'wss://bellroot-coop-alpha.onrender.com/world';
   const by = id => document.getElementById(id);
   const landing = by('landing'), canvas = by('canvas'), status = by('status'), progress = by('status-progress');
   const identity = by('player-name'), entry = by('world-entry'), msg = by('name-msg'), play = by('play');
@@ -150,7 +152,7 @@ window.addEventListener('DOMContentLoaded', () => {
     entry.classList.add('editing');
     by('play-label').textContent = 'Enter Bellroot';
     identity.value = ''; setMsg(HINT); identity.focus();
-    freshAccount = false; // preserve the existing account and its characters
+    // Only the name changes: the account (and its online hero) is kept.
   });
   by('reroll').addEventListener('click', e => {
     identity.value = suggest(); setMsg(HINT);
@@ -161,10 +163,12 @@ window.addEventListener('DOMContentLoaded', () => {
   identity.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launch(); } });
 
   // ---- guest account: Supabase anonymous session (public publishable key; no password, no email) ----
-  const SB_URL = ''; // production authentication unavailable in isolated preview
+  const SB_URL = soloQA ? '' : 'https://hjsxgctwgcwrgorrkdye.supabase.co';
   const SB_KEY = 'sb_publishable_307yobz1MNEz8VFQKSdBhA_OJxCotU8';
-  const SESSION_KEY = 'bellroot-isolated-preview-session';
+  // The live key is the one players' guest accounts were stored under before the preview.
+  const SESSION_KEY = soloQA ? 'bellroot-isolated-preview-session' : 'bellroot-guest-session';
   let session = null;
+  if (!soloQA) try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch {}
   const saveSession = body => {
     if (!body || !body.access_token) return false;
     session = { access_token: body.access_token, refresh_token: body.refresh_token, expires_at: Date.now() + (body.expires_in || 3600) * 1000 };
@@ -202,11 +206,11 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!tokenFresh()) ensureSession();
     return session && session.expires_at > Date.now() ? session.access_token : '';
   };
-  let freshAccount = false;
 
   // ---- account linking: upgrade the guest to an email account (same user id, so saves carry over) ----
   const keep = by('keep'), keepEmail = by('keep-email'), keepMsg = by('keep-msg'), keepSummary = by('keep-summary');
-  keep.hidden = true; keep.style.display = 'none';
+  if (soloQA) { keep.hidden = true; keep.style.display = 'none'; }
+  else by('preview-note').hidden = true;
   const keepSay = (t, bad) => { keepMsg.textContent = t; keepMsg.classList.toggle('err', !!bad); };
   const claims = token => { try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return {}; } };
   const sbSend = async (method, path, payload, token) => {
@@ -261,6 +265,9 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     refreshKeepUi();
   }
+
+  // A browser that already had an account may hold a hero on the server even with no local save.
+  window.bellrootReturning = !soloQA && !!session;
 
   // ---- ambient fireflies (stops as soon as the game loads) ----
   const ff = by('fireflies'), ctx = ff.getContext('2d');
@@ -415,15 +422,13 @@ window.addEventListener('DOMContentLoaded', () => {
     document.documentElement.classList.add("game-active");
     status.hidden = false;
     by('status-message').textContent = 'Preparing your journey, ' + name + '…';
-    // A linked (email) account is kept: the new hero becomes another character on it.
-    if (freshAccount && !(session && claims(session.access_token).is_anonymous === false)) { session = null; try { localStorage.removeItem(SESSION_KEY); } catch {} }
     const signIn = soloQA ? Promise.resolve('') : ensureSession(); // parallel with download
     try {
       if (typeof Engine === 'undefined') throw new Error('Game loader not available');
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
-      const args = ['--world-url=off']; // the game's web default is the live server
+      const args = soloQA ? ['--world-url=off'] : ['--world-url=' + worldEndpoint, '--world-name=' + name];
       let lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
       try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
       const interruptedCapital = ["travel:lebellia:begin","travel:lebellia:stage","travel:lebellia:loaded"].includes(lastTravel);

@@ -94,6 +94,9 @@ func _ready() -> void:
 			get_tree().quit(2)
 			return
 	startup_at=Time.get_ticks_usec()
+	var light_look:GDScript=load("res://scripts/light_look.gd")  # lighter look; ?look=classic switches it off
+	if light_look.mode()!="":
+		add_child(light_look.new())
 	world_stream.setup(self)
 	room_stream.setup(self)
 	region_stream.setup(self)
@@ -119,7 +122,7 @@ func _ready() -> void:
 	startup_stages["village"]=Time.get_ticks_usec()-startup_at
 	preload("res://scripts/chimecross_walls.gd").build(self)
 	preload("res://scripts/chapter_one.gd").build(self)
-	preload("res://scripts/cloudgrove_post_road.gd").build(self)
+	load("res://scripts/cloudgrove_post_road.gd").build(self)  # already in the boot graph; load keeps main within its preload budget
 	_regions()
 	startup_stages["regions"]=Time.get_ticks_usec()-startup_at
 	RegionVistas.build(self, Lite.on())

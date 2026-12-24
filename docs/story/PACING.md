@@ -34,7 +34,7 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 **Main today (built):** Pebble home, landing kettle, tide-letters, dusk choir, Bracken's worry. Opens when Chapter I ends; no level needed. Reedlight is optional.
 
-**Main, proposed:** (1) *Seven letters*: trace the unanswered letters along the quay and marsh to see where the post stopped. (2) *Turtle count*: sit three waits with Orra, each revealing one older account of the Silence, then compare them; no account is settled. (3) *The tide crossing*: help ferry Pebble's clan across a flood by reading lantern signals.
+**Main, built (lines approved 23 Dec; round 21):** (1) *Seven letters*: trace the unanswered letters along the quay and marsh to see where the post stopped. (2) *The tide crossing*: help ferry Pebble's clan across a flood by reading lantern signals. Then the dusk choir. (3) *Turtle count*: sit three waits, each an older account of the Silence, and choose which to write first; no account is settled. An estimate of 10-20 minutes for the three together, not timed with a person.
 
 **Side:** Reedlight for the Row (built; a town change), Lilychime's memory, Pell's bottle, Orra as companion, deep marsh and Three Reflections (gear), Sedgewater.
 
@@ -58,7 +58,7 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 ## IV. Underroot (salamanders, UNAA-XII)
 
-**Main today:** six survey tasks, Rook's repair key, waking UNAA-XII, four records, three vault fights, preserve or share. The petition-to-lift chest-key beats staged in Lebellia (Marl, humming grille and so on) also lead the marker here.
+**Main today:** six survey tasks, Rook's repair key, waking UNAA-XII, four records, three vault fights, preserve or share. The Marl-to-humming-grille scenes now stand inside the Underroot (round 21).
 
 **Main, proposed:** (1) *Learn the lamps* with Tender Sallow and Marl: tend three refuges before the archive opens. (2) Each of the four records is reached by a short route with its own keeper and story, with UNAA-XII asking questions as you walk. (3) *Two copies*: before preserve or share, hear one person who wants each.
 
@@ -68,9 +68,27 @@ The gap is about 4-7 hours. It is largest in Willowmere, Lebellia and the Plains
 
 **Main today:** Outer Watch and Windgrass records, epilogue. Walk-and-talk; no challenge seen by the bot.
 
-**Main, proposed:** (1) *Watch relay*: relight three posts in sequence with Rowan, defending one. (2) *The long bridge* (built as optional) offered as the climax if the owner agrees. (3) *The hero's letter*: built from choices, written at the waystation and read by Wren.
+**Built (round 21):** *The long bridge* is the required final challenge: two waves of Discords, then the far beacon, before the waystation report. **Main, proposed:** (1) *Watch relay*: relight three posts in sequence with Rowan, defending one. (2) *The hero's letter*: built from choices, written at the waystation and read by Wren.
 
 **Side:** waystation, court proof, frontier asks.
+
+## Accounts with a choice (built 23 Dec; writing approved 23 Dec)
+
+Three short investigations in the main quest. Three people remember one thing three ways; the player then chooses what gets written down. No choice is right, nothing is settled, and each is echoed in a later line and in the ending.
+
+| Chapter | Case | When | Echoed |
+|---|---|---|---|
+| III Lebellia | Two copies of one night (both versions, or an honest blank) | after Wren's letter, before the post tunnels | Underroot voices; ending card III |
+| IV Underroot | The hum behind the grille (a name, or none) | between the first and second vault chambers | the watch relay; ending card IV |
+| V Great Plains | What the far posts saw (answer tonight, or watch) | before the watch relay | the watch relay; ending card V |
+
+Estimate, not timed with a person: 5-10 minutes each.
+
+## Side-quest rewards (built 23 Dec; approved 23 Dec)
+
+- **Gear and recipes:** the Sluice-keeper's Song, The Warm Stone and The Kite Line each teach one forge recipe (an amulet, a ring, a charm).
+- **Home:** The Kite Line, the Sluice-keeper's Song, The Warm Stone and The Ribbon Without a Name each give a free keepsake for the Chimecross cottage.
+- **Town:** every finished side quest now builds what it promised beside its post (benches, boards, lanterns, a flying kite).
 
 ## The five witness regions (side arcs, never required)
 
@@ -93,3 +111,88 @@ Owner: "Multiplayer is open always. Outer Realms open after the game completes".
 ## Build order
 
 1. The Nine Days (**built**). 2. Side-quest "!" colour and map marks. 3. Willowmere's two new main activities (largest gap). 4. Lebellia's evidence and tunnel tour. 5. Time three human playthroughs, then adjust.
+
+## Side quests built (round 21 session; names and lines approved 23 Dec)
+
+`scripts/side_tales.gd`: one three-step quest each for Chimecross, Willowmere, Cloudgrove, Underroot, Great Plains and the five witness regions. Rewards are materials, tea and one charm, plus a small visible change. `scripts/treehouse.gd`: the travelling treehouse (frame from the Cloudgrove quest, hearth from the Underroot quest, shelves from two witness quests; free rest; three clearings). Lebellia keeps The Nine Days. All optional. Side quests and offered treehouse sites show a silver-green diamond on the minimap and map. Not yet done: finale/epilogue lines for the witness quests, decorated art instead of simple posts.
+
+## Chapter III to V legwork built (names and lines approved 23 Dec)
+
+`scripts/chapter_legwork.gd`, all required, nothing timed or failable:
+
+- III: three road notices before the council hearing; Wicket's three tunnel bags before Rook; the borrowed survey's three stones, in order, before Northwatch.
+- IV: trim the refuge, landing and water lamps before UNAA-XII's chamber; hear one who would keep the record and one who would share it before choosing.
+- V: light the three relay posts in Windgrass Reach before the long bridge.
+
+Older saves already past the following beat are never asked. Playing time added is not measured with real players.
+
+## Field activities built (slice 5; names and lines approved 23 Dec)
+
+`scripts/chapter_legwork.gd`, main quest, no timers, a knockout wakes you where you stood:
+
+| Chapter | Explore | Rhyme puzzle | Hold the ground |
+|---|---|---|---|
+| II-B | | four owl perches | the old roost |
+| III | | four street bells | the night yard |
+| IV | | three warm-pipe wheels | the Hushbell chamber |
+| V | cart tracks across the plain | four field lamps | the windbreak |
+
+A wrong note in a puzzle only resets it. Saves already past the following beat are never asked.
+
+## Main-quest length, estimated (2026-12-23, after slice 5)
+
+Not a playtest. Raw figures come from `tools/full_run_driver.gd`, a bot that knows every destination and puzzle answer: 24.1 game-minutes, 7.6 km walked, 2 minutes of fighting, 7,777 words of dialog closed.
+
+| Part | Assumption for a first-time player | Minutes |
+|---|---|---|
+| Reading | those words at 150 to 200 a minute | 39 to 52 |
+| Travel and looking around | 7.6 km at 4.0 to 6.2 m/s, times 1.5 to 2.5 for finding things | 30 to 79 |
+| Fighting | 3 to 5 times the bot | 6 to 10 |
+| Narration and films | 13 clips and one film | about 5 |
+| Rhyme puzzles | four, 2 to 5 minutes each | 8 to 20 |
+| Menus, gear, shops, text the bot does not count | guess | 20 to 60 |
+
+Total: about 2 to 4 hours, probably near 3. The target is 8 to 10. Three timed human playthroughs are needed to replace the guesses.
+
+## Field activities built (slice 6; names and lines PROPOSED)
+
+Target changed by the owner to about 5 hours.
+
+| Chapter | Added |
+|---|---|
+| I | rain gauges (trail), five bell ropes (turning puzzle), orchard watch (hold) |
+| II-A | reed knots (trail), marker lamps (turning puzzle) |
+| II-B | feather trail, landing lanterns |
+| III | post tubes, chalk marks |
+| IV | air grates |
+| V | watch horns |
+
+## Main-quest length, estimated (2026-12-23, after slice 6)
+
+Not a playtest. Same model as after slice 5, on a full bot run with all campaign flags (complete, 0 knockouts): 28.8 game-minutes, 9.1 km walked, 143 seconds of fighting, 8,263 words of dialog closed.
+
+| Part | Assumption for a first-time player | Minutes |
+|---|---|---|
+| Reading | 150 to 200 words a minute | 41 to 55 |
+| Travel and looking around | 9.1 km at 4.0 to 6.2 m/s, times 1.5 to 2.5 | 37 to 95 |
+| Fighting | 3 to 5 times the bot | 7 to 12 |
+| Narration and films | as before | about 5 |
+| Puzzles | four rhymes and two turning puzzles, 2 to 5 minutes each | 12 to 30 |
+| Menus, gear, shops, text the bot does not count | guess | 20 to 60 |
+
+Total: about 2 to 4.3 hours, midpoint a little over 3. **The 5 hour target is not met**: the midpoint is short by nearly two hours. Small field activities add a few minutes each, so closing the gap needs larger quests with their own scenes, and timed human playthroughs to check the model first.
+
+## Main-quest length, estimated (2026-12-23, after the three quests with scenes)
+
+Not a playtest. Same model, on a full bot run with all campaign flags (complete, 0 knockouts): 35.6 game-minutes, 11.2 km walked, 196 seconds of fighting, 11,497 words of dialog closed. New since the last estimate: the long table (Chapter I), the night shift (Underroot), the late scout (Great Plains) and a scene after the ending.
+
+| Part | Assumption for a first-time player | Minutes |
+|---|---|---|
+| Reading | 150 to 200 words a minute | 57 to 77 |
+| Travel and looking around | 11.2 km at 4.0 to 6.2 m/s, times 1.5 to 2.5 | 45 to 117 |
+| Fighting | 3 to 5 times the bot | 10 to 16 |
+| Narration and films | as before | about 5 |
+| Puzzles | five rhymes and two turning puzzles, 2 to 5 minutes each | 14 to 35 |
+| Menus, gear, shops, text the bot does not count | guess | 20 to 60 |
+
+Total: about 2.5 to 5.2 hours, midpoint a little under 4. **The 5 hour target is still not met.** Timed human playthroughs are needed to check the model.

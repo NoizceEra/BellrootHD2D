@@ -16,7 +16,7 @@ const BellMarker := preload("res://scripts/world_bell_marker.gd")
 const HOSTED_TIMEOUT := 90.0
 ## Proximity emotes (server allowlist in world_social.js EMOTES; keep in sync).
 const EMOTE_COMMANDS := ["wave", "bow", "cheer", "clap", "laugh", "dance", "sit", "thank"]
-const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /g message (guild chat), /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /kick Name (leader), /promote Name (leader), /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes"
+const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /lfg off), /w Name message, /r message, /g message (guild chat), /mail, /invite Name, /accept, /readycheck (leader), /ready, /notready, /duel Name, /inspect Name, /title, /away note (or /back), /mark Name bell (leader), /marks, /ping help, /banner goal (leader pins it), /loot round (leader sets sharing), /roll need, /leave, /kick Name (leader), /promote Name (leader), /mute Name, /ignore Name, /note Name text, /events, /event remind N, /report Name spam, /emotes, /say phrase, /freechat on"
 ## Baked production world endpoint (free Render service bellroot-coop-alpha).
 ## Override per launch with --world-url=<wss://...> or BELLROOT_WORLD_URL;
 ## --world-url=off (or env "off") disables shared presence entirely.
@@ -103,6 +103,11 @@ var social_enabled := false
 var ignore_enabled := false # friends_ignore_v1: ignore list in the friends panel
 var friend_notes_enabled := false # friend_notes_v1: private per-friend note (/note Name text), owner-only
 var friend_notes: Dictionary = {} # handle -> own note, from last social_state, for /note Name readback
+## All-ages chat (server safety_filter.js): when the server runs safe chat,
+## typing is off until the player turns it on for this session.
+var safe_chat := false
+var free_chat := false
+var chat_phrases: Dictionary = {} # phrase id -> words, from the server
 var muted_peer_ids: Dictionary = {} # peer id -> true, from chat_mute_ack (guest/session mutes)
 var ignored_handles: Dictionary = {} # lowercased handle -> true, from social_state mutes
 var blocked_handles: Dictionary = {} # lowercased handle -> true, from social_state blocks
@@ -288,8 +293,9 @@ var character_retry_count := 0
 var save_retry_remaining := 0.0
 var save_retry_count := 0
 
-## Cloud save: the character's save follows the account. The server stores a validated checkpoint;
-## the client only ever applies it through SaveStore.valid(), and never overwrites newer local progress.
+## Cloud save: the server copy is the account's save. The device keeps its own copy only
+## when it is a continuation of the server's (offline play since the last sync); anything
+## replaced is kept beside the save as ".replaced". Only SaveStore.valid() data is applied.
 const SaveStore := preload("res://scripts/save_store.gd")
 const CLOUD_INTERVAL := 20.0
 var cloud_ready := false
@@ -300,6 +306,8 @@ var cloud_revision := 0
 var cloud_uploaded_stamp := -1
 var cloud_pending_stamp := 0
 var cloud_elapsed := 0.0
+var cloud_character := ""
+var cloud_rejected := false
 
 func _cloud_reset() -> void:
 	cloud_ready = false
@@ -308,6 +316,7 @@ func _cloud_reset() -> void:
 	cloud_revision = 0
 	cloud_uploaded_stamp = -1
 	cloud_elapsed = 0.0
+	cloud_rejected = false
 
 func _cloud_received(data: Dictionary) -> void:
 	cloud_revision = int(data.get("revision", 0))
@@ -323,20 +332,81 @@ func _cloud_received(data: Dictionary) -> void:
 		return
 	var server_stamp := int(parsed.get("saved_at", int(float(data.get("updated_at", 0)) / 1000.0)))
 	var local: Dictionary = SaveStore.read(game.save_path)
-	var local_stamp := int(local.get("saved_at", 0))
-	if game.fresh_journey() or local.is_empty():
-		if SaveStore.write(game.save_path, parsed) and game.load_game():
+	var fresh: bool = game.fresh_journey() or local.is_empty()
+	var refused := cloud_rejected
+	cloud_rejected = false
+	if not fresh and not refused:
+		if _same_save(local, parsed):
 			cloud_uploaded_stamp = server_stamp
 			cloud_ready = true
-			_warn("Cloud save loaded")
+			_mark_synced(server_stamp)
 			return
-		cloud_blocked = true
-		return
-	if local_stamp >= server_stamp:
+		if _local_is_ahead(int(local.get("saved_at", 0)), server_stamp):
+			cloud_ready = true      # offline progress: upload it and let the server judge
+			return
+	if not fresh:
+		_keep_replaced_save()
+	if SaveStore.write(game.save_path, parsed) and game.load_game():
+		cloud_uploaded_stamp = server_stamp
 		cloud_ready = true
+		_mark_synced(server_stamp)
+		if refused:
+			_warn("That progress did not match the server's copy; the saved journey was restored")
+		else:
+			_warn("Cloud save loaded")
 		return
 	cloud_blocked = true
-	_warn("A newer cloud save exists; keeping this device's progress")
+
+func _sync_path() -> String:
+	return game.save_path + ".sync"
+
+func _sync_state() -> Dictionary:
+	if not FileAccess.file_exists(_sync_path()):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(_sync_path()))
+	return parsed if parsed is Dictionary else {}
+
+## `sent` is the stamp of the last checkpoint this device pushed or applied, so a lost
+## save_ok does not make this device's own upload look like another device's.
+func _mark_synced(sent: int, revision := -1) -> void:
+	var file := FileAccess.open(_sync_path(), FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify({"character": cloud_character,
+		"revision": cloud_revision if revision < 0 else revision, "sent": sent}))
+	file.close()
+
+func _local_is_ahead(local_stamp: int, server_stamp: int) -> bool:
+	if local_stamp <= server_stamp:
+		return false
+	var sync := _sync_state()
+	if sync.is_empty():
+		return true      # a browser save from before server saves: offer it once
+	if str(sync.get("character", "")) != cloud_character:
+		return false      # another account's journey on this device
+	return int(sync.get("revision", -1)) == cloud_revision or int(sync.get("sent", -1)) == server_stamp
+
+func _same_save(local: Dictionary, server: Dictionary) -> bool:
+	var other := server.duplicate()
+	other.erase("_checksum")
+	return SaveStore._canonical(local) == SaveStore._canonical(other)
+
+func _keep_replaced_save() -> void:
+	var file := FileAccess.open(game.save_path + ".replaced", FileAccess.WRITE)
+	if file != null:
+		file.store_string(FileAccess.get_file_as_string(game.save_path))
+		file.close()
+
+func _save_rejected(data: Dictionary) -> void:
+	cloud_pending = false
+	cloud_ready = false
+	cloud_revision = int(data.get("revision", cloud_revision))
+	if cloud_revision == 0:
+		cloud_blocked = true      # nothing on the server to restore
+		_warn("This save could not be added to your account. It is still on this device.")
+		return
+	cloud_rejected = true
+	_send({"type": "save_get"})
 
 func _cloud_tick(delta: float) -> void:
 	if not cloud_ready or cloud_blocked or cloud_pending or awaiting_character or not authed:
@@ -361,6 +431,7 @@ func _cloud_tick(delta: float) -> void:
 	if socket.get_current_outbound_buffered_amount()>=8192:
 		return
 	cloud_pending_stamp=stamp
+	_mark_synced(stamp)
 	cloud_pending=socket.send_text(wire)==OK
 
 ## Server-verified rewards (Sentinel, Harmony Bell) are real progress: grant them to the
@@ -435,6 +506,8 @@ func _join_request() -> Dictionary:
 	request["companion"]=_companion_look()
 	if joined_map=="willowmere_fen":
 		request["movement_protocol"]="input_v1"
+	if free_chat:
+		request["free_chat"] = true
 	var token := _auth_token()
 	if not token.is_empty() and token.length() < 8000:
 		request["oidc_token"] = token
@@ -527,6 +600,10 @@ var joined_map := ""
 var silverwind_support := -1
 var map_check := 1.0
 
+## Shared so friends can see each other, but nothing there is server-run: doors and
+## lifts move the hero, so the client reports its position instead of being steered.
+const STORY_MAPS := ["willowmere", "underroot", "great_plains"]
+
 ## Each map is its own pool of players; the server shards a full map into instances.
 func _map_id() -> String:
 	if game == null or game.player == null:
@@ -535,7 +612,10 @@ func _map_id() -> String:
 	if preload("res://scripts/hinterland_data.gd").local_only(p) or load("res://scripts/lebellia_outskirts.gd").at(p)!="" or load("res://scripts/lebellia_ring.gd").at(p)!="":return ""
 	if preload("res://scripts/lebellia.gd").holds(p):return "lebellia"
 	if Fen.holds(p):
-		return "willowmere_fen" if fen_requested and Fen.phase(game.flags)==3 and not Fen.patrol(game.flags) else ""
+		return "willowmere_fen" if fen_requested and Fen.phase(game.flags)==3 and not Fen.patrol(game.flags) else "willowmere"
+	if preload("res://scripts/willowmere.gd").holds(p):return "willowmere"
+	if preload("res://scripts/underroot/routes.gd").at(p)!="":return "underroot"
+	if preload("res://scripts/underroot/great_plains_story.gd").holds(p) or preload("res://scripts/underroot/windgrass_story.gd").holds(p):return "great_plains"
 	if Cloudgrove.holds(p):
 		# Older backends end at Driftglass Quay. Enter the extension locally
 		# instead of repeatedly pulling players back over its bridge.
@@ -1248,6 +1328,21 @@ func _submit_chat(channel: String, message: String) -> void:
 		else:
 			_send({"type":"lfg","action":"set","note":rest})
 		return
+	if message == "/freechat" or message.begins_with("/freechat "):
+		var choice := message.trim_prefix("/freechat").strip_edges()
+		if choice in ["on", "off"]:
+			free_chat = choice == "on"
+			_send({"type":"chat_mode","free":free_chat})
+		else:
+			chat_ui.show_notice("Typed chat is off to keep everyone safe. Ask a grown-up, then use /freechat on. /freechat off turns it off again.")
+		return
+	if message == "/say" or message.begins_with("/say "):
+		var phrase := message.trim_prefix("/say").strip_edges().to_lower()
+		if chat_phrases.has(phrase):
+			_send({"type":"chat","channel":channel,"phrase":phrase})
+		else:
+			chat_ui.show_notice("Set phrases: /say " + ", /say ".join(PackedStringArray(chat_phrases.keys())) if not chat_phrases.is_empty() else "Set phrases need a newer shared-world server")
+		return
 	if message == "/emotes":
 		chat_ui.show_notice("Emotes (nearby players see them): /wave, /bow, /cheer, /clap, /laugh, /dance, /sit, /thank — or tap Emote beside Chat. Add a name to aim one, e.g. /wave Fern")
 		return
@@ -1274,6 +1369,10 @@ func _submit_chat(channel: String, message: String) -> void:
 		_send({"type":"social_guild_chat","text":message})
 		return
 	_send({"type":"chat","channel":channel,"text":message})
+
+func _on_deed_done(kind: String, discord: bool, aloft: bool) -> void:
+	if connected and party_member_count > 1:
+		_send({"type":"party_deed","kind":kind,"discord":discord,"aloft":aloft})
 
 func _refresh_social_status() -> void:
 	if connected:
@@ -1744,6 +1843,8 @@ func _attach_chat() -> void:
 	if game != null and game.hud != null:
 		game.hud.system_sink = chat_ui.add_system_line
 	chat_ui.submitted.connect(_submit_chat)
+	chat_ui.phrase_chosen.connect(func(phrase: String): _submit_chat(chat_ui.send_channel(), "/say " + phrase))
+	chat_ui.set_phrases(chat_phrases if safe_chat else {})
 	chat_ui.player_action.connect(_on_player_action)
 	chat_ui.invite_responded.connect(_on_invite_responded)
 	chat_ui.loot_roll_chosen.connect(func(choice: String): _submit_chat("nearby", "/roll " + choice))
@@ -2080,6 +2181,11 @@ func _receive(data: Dictionary) -> void:
 				reconnect_attempts=0
 				_retry_later()
 				return
+			safe_chat = bool(data.get("safe_chat", false))
+			if game != null and game.town != null and not game.town.deed_done.is_connected(_on_deed_done):
+				game.town.deed_done.connect(_on_deed_done)
+			if safe_chat:
+				_send.call_deferred({"type":"chat_mode","free":free_chat})
 			if not joined_map.is_empty() and str(data.get("map",joined_map))!=joined_map:
 				unsupported_region=joined_map
 				socket.close(1000,"region not supported")
@@ -2232,13 +2338,17 @@ func _receive(data: Dictionary) -> void:
 				last_server_position = Vector2(saved_x, saved_z)
 				var here: Vector3 = game.player.global_position
 				var destination:=Vector3(saved_x,here.y,saved_z)
-				game.world.region_stream.update(destination)
-				game.player.global_position=destination
+				# On a story map the hero stays where the story put them.
+				if joined_map not in STORY_MAPS:
+					game.world.region_stream.update(destination)
+					game.player.global_position=destination
 			if fen_active():
 				Fen.set_shared(game,true)
 			_set_link("connected", _connection_detail())
 			_warn("Signed in as %s" % identity)
 			_cloud_reset()
+			var chosen: Variant = data.get("character", {})
+			cloud_character = str(chosen.get("character_id", "")) if chosen is Dictionary else ""
 			_send({"type":"save_get"})
 		"save_state":
 			_cloud_received(data)
@@ -2246,6 +2356,9 @@ func _receive(data: Dictionary) -> void:
 			cloud_revision = int(data.get("revision", cloud_revision))
 			cloud_uploaded_stamp = cloud_pending_stamp
 			cloud_pending = false
+			_mark_synced(cloud_pending_stamp)
+		"save_rejected":
+			_save_rejected(data)
 		"save_conflict":
 			# Another device saved first: re-read and let the normal rules decide.
 			cloud_pending = false
@@ -2702,6 +2815,7 @@ func _receive(data: Dictionary) -> void:
 		"duel_started":
 			pending_duel_challenge = ""
 			pending_duel_expires_at = 0.0
+			_refresh_duel_buttons()
 			duel_opponent_name = str(data.get("opponent", "Adventurer"))
 			_refresh_duel_buttons()
 			if chat_ui != null and is_instance_valid(chat_ui):
@@ -3009,6 +3123,14 @@ func _receive(data: Dictionary) -> void:
 					chat_ui.show_notice("Your looking-for-group listing is cleared")
 				else:
 					chat_ui.show_notice("You were not listed as looking for a group")
+		"party_deed":
+			if game != null and game.town != null:
+				game.town.credit_kill(str(data.get("kind","")), bool(data.get("discord",false)), bool(data.get("aloft",false)))
+		"chat_mode":
+			chat_phrases = data.get("phrases", {})
+			if chat_ui != null and is_instance_valid(chat_ui):
+				chat_ui.set_phrases(chat_phrases if safe_chat else {})
+				chat_ui.show_notice("Typed chat is on. Never share your name, address, phone or school." if free_chat else "Typed chat is off. Tap Say for set phrases.")
 		"chat_history":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				for chat in _rows(data.get("messages")):
@@ -3110,7 +3232,7 @@ func _receive(data: Dictionary) -> void:
 				if code == "progression_save_unavailable":
 					_warn("Shared reward could not be saved. No reward was granted.")
 				elif chat_ui != null and is_instance_valid(chat_ui) and (code.begins_with("chat_") or code in ["invalid_chat", "party_required", "whisper_unavailable", "invalid_emote", "emote_target_unavailable", "mail_unavailable", "mail_target_unavailable", "mail_inbox_full", "mail_not_found", "invalid_mail", "guild_required", "who_cooldown", "invalid_who", "lfg_cooldown", "invalid_lfg", "lfg_in_party", "lfg_busy", "invalid_title", "title_not_earned", "title_cooldown", "invalid_away", "away_cooldown", "invalid_report", "report_rate_limited", "mute_cooldown"]):
-					var friendly: String = {"chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment", "invalid_report": "That report could not be sent — use /report Name spam|harassment|abuse|other (account holders stay reportable after logging off), or /mail report N reason before deleting the letter", "report_rate_limited": "Reports are capped for a little while — mute or ignore them meanwhile", "mute_cooldown": "Give mutes a breath — try again in a moment"}.get(code, "That message could not be sent")
+					var friendly: String = {"chat_phrases_only": "Typed chat is off. Tap Say for set phrases, or ask a grown-up about /freechat on", "chat_duplicate": "You just said that — give it a moment or rephrase", "chat_cooldown": "Slow down a breath — chat is cooling down", "invalid_chat": "That message could not be sent", "party_required": "Join a party before using party chat", "whisper_unavailable": "That player is not available to whisper right now", "invalid_emote": "That emote is not known — try /emotes", "emote_target_unavailable": "That player is not nearby enough for an emote", "mail_unavailable": "Mail is not available on this server", "mail_target_unavailable": "No known player by that name to mail", "mail_inbox_full": "Their mailbox is full — try again later", "mail_not_found": "That letter is no longer in your mailbox", "invalid_mail": "That letter could not be sent (keep it under 280 characters, no links)", "guild_required": "You are not in a guild yet", "who_cooldown": "Give the online list a breath — try /who again in a moment", "invalid_who": "Use /who, or /who name-or-region to filter the online list", "lfg_cooldown": "Give the group board a breath — try /lfg list again in a moment", "invalid_lfg": "Use /lfg note (under 80 characters, no links), /lfg list, /lfg panel, or /lfg off", "lfg_in_party": "You are already in a party — leave it before listing as looking for a group", "lfg_busy": "The looking-for-group board is full right now — try again in a little while", "invalid_title": "That title is not known — /title lists the ones you can wear", "title_not_earned": "You have not earned that title yet — /title shows what each one asks", "title_cooldown": "Give titles a breath — try /title again in a moment", "invalid_away": "Use /away note (under 80 characters, no links), or /back to return", "away_cooldown": "Give away status a breath — try /away again in a moment", "invalid_report": "That report could not be sent — use /report Name spam|harassment|abuse|other (account holders stay reportable after logging off), or /mail report N reason before deleting the letter", "report_rate_limited": "Reports are capped for a little while — mute or ignore them meanwhile", "mute_cooldown": "Give mutes a breath — try again in a moment"}.get(code, "That message could not be sent")
 					chat_ui.show_notice(friendly)
 					if code.begins_with("lfg") or code == "invalid_lfg":
 						if social_ui != null and is_instance_valid(social_ui) and social_ui.panel.visible and social_ui.section == "group":

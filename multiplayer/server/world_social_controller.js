@@ -3,7 +3,7 @@ const {randomUUID}=require("node:crypto");
 const {sanitizeMessage,retainContextLine,reportIdentity,warnHiddenBroadcast}=require("./world_social");
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const {createMailPresence}=require("./world_mail");
-function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null,contextStore=null,reportStore=null}){
+function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null,contextStore=null,reportStore=null,safeChat=false}){
  const social=repository?.social, rendezvous=new Map(),travel=new Map();
  // Meet-invite anti-grief (mirrors party #575 / trade #557): mute/block
  // (session peer ids + cached durable account sets) and hidden presence
@@ -178,6 +178,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     return true;
    }
    if(msg.type==="social_guild_chat"){
+    if(safeChat&&p.freeChat!==true)throw Error("chat_phrases_only");
     const content=sanitizeMessage(msg.text);
     if(!content)throw Error("invalid_chat");
     if(isDuplicateChat(p.recentChats,"guild",content,clock()))throw Error("chat_duplicate");
@@ -186,7 +187,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     const audience=[];
     for(const id of recipients){
      const entry=online(id);
-     if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(p.accountId&&(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))){
+     if(entry&&entry[1].socialEnabled&&(!safeChat||entry[1]===p||entry[1].freeChat===true)&&!entry[1].muted?.has(p.id)&&!(p.accountId&&(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))){
       send(entry[0],{type:"chat",channel:"guild",id:p.id,name:p.name,text:content,at:now});
       if(entry[1]!==p)audience.push(reportIdentity(entry[1]));
      }

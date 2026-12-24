@@ -431,6 +431,7 @@ func _run() -> void:
 	await process_frame
 	check("actual Windgrass entry",wind.holds(g.player.global_position))
 	for id in wind.ORDER:
+		if id=="waystation":g.flags.chests.append("plains_bridge_held") # required finale (round 21)
 		check("walk eastern report "+id,await walk_to(wind.CENTER+wind.SITES[id],true,18000))
 		g.interact()
 		await process_frame

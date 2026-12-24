@@ -196,7 +196,7 @@ static func valid(data: Variant) -> bool:
 			return false
 		if r.has("home") and not r.home is bool:
 			return false
-		var furniture_ids:=["lantern","planter","relic","rug","archive","chime"]
+		var furniture_ids:=["lantern","planter","relic","rug","archive","chime","kite","songboard","warmstone","ribbon"]
 		var furniture:Variant=r.get("furniture",[])
 		var stored:Variant=r.get("furniture_stored",[])
 		var layout:Variant=r.get("furniture_layout",{})

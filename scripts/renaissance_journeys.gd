@@ -18,6 +18,18 @@ const FURNISHINGS := {
 	"archive": {"name":"Keeper's Bookshelf", "cost":90, "item":"bark", "qty":4},
 	"chime": {"name":"Willow Windchime", "cost":75, "item":"mist", "qty":2}
 }
+## Keepsakes from side quests: free, but only once the quest is finished.
+const GIFTS := {
+	"kite": {"name":"Supper Kite", "from":"side_kite_line_3", "quest":"The Kite Line"},
+	"songboard": {"name":"Sluice Song Board", "from":"side_sluice_song_3", "quest":"The Sluice-keeper's Song"},
+	"warmstone": {"name":"Nurse's Warming Stone", "from":"side_warm_stone_3", "quest":"The Warm Stone"},
+	"ribbon": {"name":"Knot-wall Peg", "from":"side_ribbon_name_3", "quest":"The Ribbon Without a Name"}
+}
+static func gift_earned(flags: Dictionary, id: String) -> bool:
+	var chests: Variant = flags.get("chests", [])
+	return GIFTS.has(id) and chests is Array and str(GIFTS[id].from) in chests
+static func known(id: String) -> bool:
+	return FURNISHINGS.has(id) or GIFTS.has(id)
 const CONTRACTS := {
 	"siltvault":{"name":"Siltbound Survey","level":14,"reward":140,"modifier":"lanes"},
 	"sunken":{"name":"Marshward Survey","level":12,"reward":100,"modifier":"runes"},
@@ -41,13 +53,17 @@ static func furnishings(flags: Dictionary) -> Array:
 	var v: Variant = flags.get("renaissance", {}).get("furniture", [])
 	return v if v is Array else []
 static func furnish(flags: Dictionary, id: String) -> bool:
-	if not home_owned(flags) or not FURNISHINGS.has(id) or id in furnishings(flags):
+	if not home_owned(flags) or not known(id) or id in furnishings(flags):
 		return false
-	var d: Dictionary = FURNISHINGS[id]
-	if flags.coins < d.cost or Items.count(flags,d.item) < d.qty:
-		return false
-	flags.coins -= d.cost
-	Items.add(flags,d.item,-d.qty)
+	if GIFTS.has(id):
+		if not gift_earned(flags, id):
+			return false
+	else:
+		var d: Dictionary = FURNISHINGS[id]
+		if flags.coins < d.cost or Items.count(flags,d.item) < d.qty:
+			return false
+		flags.coins -= d.cost
+		Items.add(flags,d.item,-d.qty)
 	var installed := furnishings(flags).duplicate()
 	installed.append(id)
 	state(flags).furniture = installed
@@ -55,11 +71,11 @@ static func furnish(flags: Dictionary, id: String) -> bool:
 static func stored(flags:Dictionary)->Array:
 	return flags.get("renaissance",{}).get("furniture_stored",[])
 static func placed(flags:Dictionary)->Array:
-	return furnishings(flags).filter(func(id):return FURNISHINGS.has(id) and not id in stored(flags))
+	return furnishings(flags).filter(func(id):return known(id) and not id in stored(flags))
 static func layout_slot(flags:Dictionary,id:String)->int:
 	return int(flags.get("renaissance",{}).get("furniture_layout",{}).get(id,0))
 static func set_placed(flags:Dictionary,id:String,value:bool)->bool:
-	if not home_owned(flags) or not id in furnishings(flags) or not FURNISHINGS.has(id):
+	if not home_owned(flags) or not id in furnishings(flags) or not known(id):
 		return false
 	var rest:=stored(flags).duplicate()
 	if value:

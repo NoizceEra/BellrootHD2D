@@ -47,6 +47,7 @@ func _run() -> void:
 		check(g.nearby_prompt().contains(prompts[i]), "stage prompt %d" % i)
 		g.interact()
 		g.hud.dialog_panel.hide()
+		for foe in Bridge._foes.duplicate(): foe.take_damage(999999, "none") # quiet the wave
 		check(not Bridge.done(g.flags), "wave %d writes no state" % i)
 	check(g.nearby_prompt().contains(prompts[3]), "dawn prompt")
 	check(DirAccess.make_dir_absolute(g.save_path + ".tmp") == OK, "inject save fault")
@@ -70,8 +71,8 @@ func _run() -> void:
 		g.flags.chests.erase(key)
 	check(g.save_game(), "legacy-shaped save writes")
 	check(g.load_game(), "legacy-shaped save loads")
-	check(Bridge.INTRO.contains("other trees"), "other trees visible")
-	check(Bridge.INTRO.contains("floating realms"), "floating realms visible")
+	check(not Bridge.INTRO.contains("other trees") and not Bridge.INTRO.contains("realms"), "no other trees named before the ending")
+	check(Bridge.INTRO.contains("horizon that is all weather"), "the horizon keeps its secret")
 	check(Bridge.WAVE_ONE.contains("Quiet Chorus"), "quiet chorus ally")
 	check(Bridge.WAVE_ONE.contains("quiet bell"), "moss quiet bell oddity")
 	check(Bridge.WAVE_TWO.contains("Hollow Hand"), "hollow hand ally")

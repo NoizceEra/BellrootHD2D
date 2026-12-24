@@ -392,6 +392,8 @@ func _physics_process(delta: float) -> void:
 				break
 	if target != null and global_position.distance_to(home) > 13.0:
 		# leash: walk home and recover
+		if is_guardian() and hp < max_hp:  # say why the health bar filled up again (PROPOSED wording)
+			game.hud.banner("%s returns to its post" % title, "Whole again. Fight it close to where it stands.")
 		target = null
 		hp = max_hp
 	if not local_pocket.has_area() or (wild_timer <= 0.0 and wild_settle <= 0.0):

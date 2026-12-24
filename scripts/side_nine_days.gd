@@ -1,5 +1,5 @@
 extends RefCounted
-## Side quest "The Nine Days" (Lebellia; PROPOSED, owner review). Steward
+## Side quest "The Nine Days" (Lebellia; writing approved by the owner 2026-12-23). Steward
 ## Talla's petition tells of a caravan stuck nine days at a closed gate. The
 ## hero may find what the tunnels and the road-keepers wrote down about it.
 ## Always optional: it gates nothing and pays no coin. It pays off in the

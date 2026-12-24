@@ -195,7 +195,36 @@ func _gui_input(event: InputEvent) -> void:
 ## the Chorling diamond and blue party dots. Edge-clamped on the
 ## minimap so it always points the way; labelled with distance on
 ## the big chart.
+## Silver-green marks for the next step of each open side quest, apart
+## from the gold main-quest ring. Only those on the chart are drawn.
+func side_marks() -> Array:
+	var out: Array = []
+	var flags: Dictionary = game.flags
+	var tales: GDScript = load("res://scripts/side_tales.gd")
+	for quest in tales.QUESTS:
+		if tales.unlocked(flags, quest) and tales.stage(flags, quest) < quest.steps.size():
+			out.append(quest.steps[tales.stage(flags, quest)][0])
+	var tree: GDScript = load("res://scripts/treehouse.gd")
+	if tree.offered(flags) and not tree.raised(flags) and tree.missing(flags).is_empty():
+		for row in tree.SITES:
+			out.append(row.at)
+	return out
+
+func _draw_side_marks() -> void:
+	if whole and preload("res://scripts/underroot/routes.gd").at(game.player.global_position) != "":
+		return
+	for at in side_marks():
+		var pos := _to_map(at)
+		if not Rect2(Vector2(6, 6), size - Vector2(12, 12)).has_point(pos):
+			continue
+		var r := 6.0 if whole else 5.0
+		var points := PackedVector2Array([pos + Vector2(0, -r), pos + Vector2(r, 0), pos + Vector2(0, r), pos + Vector2(-r, 0)])
+		draw_colored_polygon(points, Color("a8d8a0"))
+		points.append(points[0])
+		draw_polyline(points, Color.BLACK, 1.5)
+
 func _draw_map_pin() -> void:
+	_draw_side_marks()
 	var pin: Variant = game.get("map_pin")
 	if not pin is Vector3 or (pin as Vector3).x == INF:
 		return

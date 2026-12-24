@@ -145,6 +145,8 @@ func _run()->void:
 		g.guardians[id].take_damage(99999,"none")
 		check_rewards_saved(id)
 	check(g.flags.bells_restored.size()==3,"three guardian defeat signals")
+	for id in preload("res://scripts/chapter_legwork.gd").CHAPTER_ONE: # Chapter I field work and quest, walked by tools/full_run_driver
+		g.flags.chests.append(preload("res://scripts/chapter_legwork.gd").ACTIVITIES[id].done)
 	verify_wren_step("chorus",1500)
 	check(g.flags.chorus and Finale.stage(g.flags)=="watch","Chorus opens crossing")
 	visit(Items.NPCS["lantern-keeper"].at)
@@ -243,6 +245,7 @@ func _run()->void:
 	await go("underroot_annex")
 	await go(Act.REGION)
 	check(g.vault_stage()==0 and g.vault_ready(),"vault ready at stage zero")
+	g.flags.chests.append_array(["underroot_night_asked","underroot_night_gathered","underroot_night_round","underroot_night_stones","underroot_night_draught","underroot_night_watch","underroot_night_hatched","underroot_three_lamps","underroot_hum_named","underroot_two_voices","underroot_warm_pipes","underroot_hush_quieted","underroot_air_grates"]) # legwork: full_run_driver walks it
 	for step in ["listen","relay","custodian"]:
 		g.player.global_position=R.CENTERS[Act.REGION]+Act.SITES[step]
 		check(g.underroot_interact(),"vault "+step+" interaction")
@@ -282,6 +285,7 @@ func _run()->void:
 		check(not Comp.complete(g.flags) and Epi.pages(g.flags).is_empty(),"no early ending "+id)
 	g.hud.close_menus()
 	g.hud.dialog_panel.hide()
+	g.flags.chests.append("plains_bridge_held") # required finale (round 21)
 	g.dungeon._move(W.CENTER+W.SITES.waystation)
 	await physics_frame
 	await process_frame

@@ -13,11 +13,9 @@ extends RefCounted
 ## Own state only in flags.chests. Prompt-only, precedent #27-#38.
 const DONE := "underroot_lantern_vault_seen"
 const SURVEY := "underroot_survey_note_seen"
-## Southeast past the survey fork (414,0,-69), where the downward
-## road levels at the vault door — clear of the chalk-hand post
-## (410,0,-66), Marl's hearth (401,0,-63) and the argument bench
-## (408,0,-55).
-const AT := Vector3(420, 0, -74)
+## Silt Accord, the old vault door (owner round 21: the scene lives in the Underroot, not in
+## Lebellia). World position; see scripts/underroot/routes.gd CENTERS.
+const AT := Vector3(944, 0, 302.5)
 const RADIUS := 2.2
 const AGAIN_RADIUS := 1.1
 
@@ -50,7 +48,7 @@ static func vault_choice(flags: Dictionary) -> String:
 
 static func objective(flags: Dictionary) -> Array:
 	if available(flags) and not done(flags):
-		return ["The Lantern Vault", "Past the survey fork, two rows of lanterns burn before a door of root and brass.", AT]
+		return ["The Lantern Vault", "Beyond the survey fork, two rows of lanterns burn before a door of root and brass.", AT]
 	return []
 
 static func reveal_line(flags: Dictionary) -> String:
