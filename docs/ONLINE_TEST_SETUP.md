@@ -67,6 +67,10 @@ Seen on the way, not fixed:
 top of the script. On Windows set `BELLROOT_GODOT` to the console `godot` binary, or
 `build_web.py` downloads the Linux one. The committed page keeps `soloQA = true`.
 
+The title screen asks the server for a returning player's hero (`join` with `save_peek`).
+An online release therefore needs the game server updated too; against an older server the
+title only says no saved hero was found.
+
 ## How the test switch works
 
 - `tools/online_test/server.js` refuses to start without `BELLROOT_ONLINE_TEST=1`, refuses when

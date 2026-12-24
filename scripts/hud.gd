@@ -13,6 +13,8 @@ const VitalsLine := preload("res://scripts/vitals_line.gd")
 const PartyRoster := preload("res://scripts/party_roster.gd")
 const FieldJournalUI := preload("res://scripts/fieldjournal_ui.gd")
 const PixelUI := preload("res://scripts/pixel_ui.gd")
+const WorldPresence := preload("res://scripts/world_presence.gd")
+const SaveProbe := preload("res://scripts/world_save_probe.gd")
 const LabelCull := preload("res://scripts/label_cull.gd")
 ## id, label, key
 const MENU := [["bag", "Inventory", "I"], ["hero", "Hero", ""], ["skills", "Skills", "K"], ["wardrobe", "Wardrobe", "V"], ["journal", "Journal", "J"], ["map", "Map", "M"], ["companions", "Chorlings", "P"], ["options", "Options", "O"]] # flip order matches nav_bar tab order
@@ -1342,12 +1344,12 @@ func _build_title() -> void:
 		saved_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		saved_label.custom_minimum_size.x = 300.0
 		continue_button.tooltip_text = "Resume %s, level %d %s%s." % [summary.name, summary.level, summary.calling, (" in " + str(summary.region)) if str(summary.region) != "" else ""]
-	# The server copy is only fetched once a hero is in the world, so say how to get it back.
-	elif OS.has_feature("web") and bool(JavaScriptBridge.eval("window.bellrootReturning === true", true)):
-		var back := _label(menu, "Played before? Choose New Journey. A hero saved online returns once you are in the world.", 14, Color("c9b68c"))
-		back.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		back.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		back.custom_minimum_size.x = 260.0
+	var search_label: Label = null
+	if summary.is_empty() and OS.has_feature("web") and bool(JavaScriptBridge.eval("window.bellrootReturning === true", true)):
+		search_label = _label(menu, "Looking for your saved hero…", 14, Color("c9b68c"))
+		search_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		search_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		search_label.custom_minimum_size.x = 260.0
 	var new_button := _button(menu, "New Journey", func(): start_journey(), 300.0)
 	new_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	new_button.set_meta("ui_nav_flat",not game.has_save())
@@ -1356,6 +1358,8 @@ func _build_title() -> void:
 	_button_skin(continue_button)
 	if not game.has_save():
 		menu.move_child(new_button,continue_button.get_index())
+	if search_label != null:
+		_find_saved_hero(search_label, new_button)
 	if not OS.has_feature("web"):
 		_button(menu, "Quit", func(): get_tree().quit(), 300.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	# First screen, first questions: how do I play, and how do I quiet it?
@@ -1372,6 +1376,40 @@ func _build_title() -> void:
 	_build_pause()
 
 ## A save may stand in a later region, whose art arrives after boot on the web.
+## A browser with an account but no local save: fetch the server's copy so
+## Continue works without first inventing a new hero.
+func _find_saved_hero(note: Label, new_button: Button) -> void:
+	# The title is built during startup, frames before the world link exists.
+	while game.shared_presence == null:
+		await get_tree().process_frame
+	var presence: Node = game.shared_presence
+	var url: String = WorldPresence.resolve_endpoint(presence._arg("world-url"), "", true)
+	if url.is_empty():
+		note.hide()
+		return
+	var probe := SaveProbe.new()
+	probe.finished.connect(func(found: bool) -> void:
+		if not is_instance_valid(note) or not is_instance_valid(continue_button):
+			return
+		var summary: Dictionary = game.save_summary() if found else {}
+		if summary.is_empty():
+			note.text = "No saved hero found online. Choose New Journey to begin."
+			return
+		var where := " · %s" % summary.region if str(summary.region) != "" else ""
+		note.text = "%s · Lv %d%s" % [summary.name, summary.level, where]
+		continue_button.disabled = false
+		continue_button.tooltip_text = "Resume %s, level %d %s." % [summary.name, summary.level, summary.calling]
+		new_button.set_meta("ui_nav_flat", false)
+		continue_button.set_meta("ui_nav_flat", true)
+		_button_skin(new_button)
+		_button_skin(continue_button)
+		var parent := continue_button.get_parent()
+		parent.move_child(continue_button, new_button.get_index())
+		parent.move_child(note, continue_button.get_index() + 1)
+		_hold_continue_for_later_pack())
+	add_child(probe)
+	probe.start(url, SaveProbe.hero_name(presence), game.save_path)
+
 func _hold_continue_for_later_pack() -> void:
 	var pack: Node = game.world.get("later_pack") if game.world != null else null
 	if pack == null or pack.mounted or continue_button.disabled:
