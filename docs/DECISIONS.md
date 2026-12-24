@@ -451,3 +451,8 @@ Also the same day: "Reedlight shouldn't be required. Lebellia is required." and 
 - The owner approved the PROPOSED writing then in staging, as is: the three witness cases, the activity puzzles and rhymes, and the new gear and keepsakes. Relayed by the coordinating session.
 - Markers were dropped from the in-game writing in staging (scripts and story/PACING.md). Design documents under docs/story and companion kit numbers keep their markers.
 - It does not cover writing added afterwards. New writing stays PROPOSED until the owner approves it.
+
+## 2026-12-23 New quests and ending scene approved (owner)
+- The owner approved the writing of the three quests with scenes (the long table, the night shift, the late scout) and the scene that follows the ending: integrate it into the game. Relayed by the coordinating session.
+- Their markers were dropped. The field activities added after the earlier approval (rain gauges through watch horns) were not named and keep their marker.
+- It does not cover writing added afterwards. New writing stays PROPOSED until the owner approves it.

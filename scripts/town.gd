@@ -1,6 +1,7 @@
 extends Node
 ## Townsfolk, quests, loot, shops, crafting and consumables.
 
+const Chain := preload("res://scripts/story_chain.gd")
 const Data := preload("res://scripts/data.gd")
 const LabelCull := preload("res://scripts/label_cull.gd")
 const LootGuide := preload("res://scripts/loot_guide.gd")
@@ -238,6 +239,8 @@ func _process(delta: float) -> void:
 	for id in marks:
 		if marks[id].visible:
 			marks[id].text = marker(id)
+			# Gold calls for the main story; side asks use the map's silver-green.
+			marks[id].modulate = Color("ffd84a") if quest_of(id) in Chain.MAIN_QUESTS else Color("c4ecc0")
 			# Wave 42: most NPCs have no mark; an empty Label3D
 			# still submits a draw. Next frame re-shows via show_actor.
 			marks[id].visible = not marks[id].text.is_empty()

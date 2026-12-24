@@ -1128,6 +1128,10 @@ func underroot() -> bool:
 	for step in ["listen", "relay", "custodian"]:
 		if step == "custodian" and not await legwork("hushers"):
 			return false
+		if step == "relay":
+			for night in ["night_ask", "night_gather", "night_round", "night_stones", "night_draught", "night_watch", "night_hatch"]:
+				if not await legwork(night):
+					return false
 		if step == "relay" and not (await legwork("valves") and await legwork("names") and await go_region(Act.REGION)):
 			return false
 		if step == "custodian" and not await legwork("grates"):
@@ -1246,7 +1250,7 @@ func legwork(id: String) -> bool:
 	return true
 
 func hold_bridge() -> bool:
-	for id in ["posts", "relay", "tracks", "beacons", "picket", "horns"]:
+	for id in ["posts", "relay", "tracks", "beacons", "picket", "horns", "scout_ask", "scout_signs", "scout_whistle", "scout_hold", "scout_found", "scout_book", "scout_fire", "scout_lamp", "scout_fires", "scout_tally", "scout_edge"]:
 		if id == "tracks" and not await talk_at(W.ARRIVAL, "back to the plains", 1.6):
 			return false
 		if id == "tracks":
@@ -1322,6 +1326,12 @@ func plains() -> bool:
 	if not credits:
 		return block("credits text not found on the epilogue")
 	note("EPILOGUE AND CREDITS SHOWN")
+	g.hud.windows.close()
+	await tick(5)
+	await settle()
+	if not "story_glimpse_seen" in g.flags.chests:
+		return block("the last scene did not play")
+	note("THE FAR TREE SEEN")
 	return true
 
 func _run() -> void:

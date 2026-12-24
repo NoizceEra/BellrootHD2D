@@ -203,7 +203,7 @@ const PAGES := [
 	{"id": "ch5_bridge", "chapter": 5, "title": "The Bridge That Held",
 		"unlock": "plains_bridge_held", "written": true, "lines": [
 		"East of the Outer Watch, where the windgrass gave up and the ground fell away into a gorge full of slow cloud, the road kept going, on a bridge.",
-		"Long and pale and patient it crossed toward other trees wearing their own weather, and the far beacon was dark, and the Discords came drifting in against the wind to hush the crossing.",
+		"Long and pale and patient it crossed toward a horizon wearing weathers of its own, and the far beacon was dark, and the Discords came drifting in against the wind to hush the crossing.",
 		"First came a singer of the Quiet Chorus, with moss in her cuffs and a quiet bell wrapped in green felt, and where her note landed, the Discords forgot which way was down.",
 		"Then a Hollow Hand engineer, chalk on her gloves and a sandwich in her other hand, minded the old switches she had marked that morning. \"A switch you have chalked,\" she said, \"is a switch you have promised to mind.\"",
 		"Last, at the hour when the sky was deciding, Rowan walked to the dark far beacon carrying a sealed letter, and rang the bridge bell twice — and from far past the gorge, a bell rang back, twice, same notes, same pause.",

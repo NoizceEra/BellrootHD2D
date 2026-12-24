@@ -234,6 +234,8 @@ func _run() -> void:
 	await _party_intact("Chapter V Underroot")
 	await _walks_together(Vector3(750, 0, 300), "Chapter V Underroot")
 	await _go("underroot", Vector3(850, 0, 300), "Chapter V a door away")
+	for id in ["night_ask", "night_gather", "night_round", "night_stones", "night_draught", "night_watch", "night_hatch"]:
+		g.flags.chests.append(L.ACTIVITIES[id].done) # walked solo in tools/story_quests_smoke
 	await _activity("valves")
 	g.flags.chests.append(L.NAMES)
 	g.flags.underroot_act.stage = 2

@@ -1172,7 +1172,7 @@ func _build_overlays() -> void:
 	dialog_label.custom_minimum_size = Vector2(570, 0)
 	dialog_label.add_theme_font_size_override("font_size", 18)
 	dialog_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialog_continue = _button(dv, "Continue  [E]", func(): dialog_panel.visible = false, 160.0)
+	dialog_continue = _button(dv, "Continue  [E]", advance_dialog, 160.0)
 	dialog_continue.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_pin(dialog_panel, 0.5, 1.0, Vector2(0, -130))
 	dialog_panel.visible = false
@@ -2223,7 +2223,33 @@ func toggle_sound() -> void:
 		game.set_audio_option("volume", pre_mute_volume if pre_mute_volume > 0.0 else 0.7)
 	_sync_sound_label()
 
+## A short scene: pages of [speaker, line] turned with Continue. `after` runs
+## only when the last page is closed, so a scene left early is simply replayed.
+var _scene_pages: Array = []
+var _scene_after := Callable()
+
+func show_scene(scene: Array, after: Callable) -> void:
+	_next_page(scene.duplicate(), after)
+
+func _next_page(rest: Array, after: Callable) -> void:
+	var page: Array = rest.pop_front()
+	show_dialog(str(page[0]), str(page[1]))
+	_scene_pages = rest
+	_scene_after = after
+
+func advance_dialog() -> void:
+	if not _scene_pages.is_empty():
+		_next_page(_scene_pages, _scene_after)
+		return
+	dialog_panel.visible = false
+	var after := _scene_after
+	_scene_after = Callable()
+	if after.is_valid():
+		after.call()
+
 func show_dialog(who: String, text: String) -> void:
+	_scene_pages = []
+	_scene_after = Callable()
 	dialog_name.text = who
 	dialog_portrait.texture=Hero.portrait("sage") if who=="Elder Wren" else _art("journal","nav")
 	for npc in Items.NPCS.values():
