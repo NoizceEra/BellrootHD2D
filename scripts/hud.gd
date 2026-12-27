@@ -1419,6 +1419,10 @@ func _hold_continue_for_later_pack() -> void:
 	var pack: Node = game.world.get("later_pack") if game.world != null else null
 	if pack == null or pack.mounted or continue_button.disabled:
 		return
+	# The browser stages background terrain for fresh players, but a saved
+	# hero must keep the existing immediate-after-boot pack priority.
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.bellrootRequestLaterPack?.()")
 	var button := continue_button
 	var label := button.text
 	button.disabled = true

@@ -107,6 +107,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const threaded = $GODOT_THREADS_ENABLED;
   const optionalPacks = null;
   const laterPack = null;
+  // A returning hero's Continue button explicitly requests the far-lands pack.
+  // Register before Engine.startGame(): Godot can ask during synchronous boot.
+  let laterPackDemanded = false;
+  window.bellrootRequestLaterPack = () => { laterPackDemanded = true; };
   // Local M25 acceptance may boot the exact exported client without touching
   // public authentication or multiplayer. Never enable this on a public origin.
   // THE online switch: false opens accounts, server saves and the shared world.
@@ -268,6 +272,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // A browser that already had an account may hold a hero on the server even with no local save.
   window.bellrootReturning = !soloQA && !!session;
+  // The online account probe can take longer than the local-save lookup. A
+  // known returning session keeps the previous early pack priority as well.
+  if (window.bellrootReturning) window.bellrootRequestLaterPack();
 
   // ---- ambient fireflies (stops as soon as the game loads) ----
   const ff = by('fireflies'), ctx = ff.getContext('2d');
@@ -466,17 +473,66 @@ window.addEventListener('DOMContentLoaded', () => {
     } catch (err) { fail(err); }
   };
   play.addEventListener('click', () => launch());
-  // Later-region art, fetched once the game is running (scripts/later_pack.gd mounts it).
+  // Keep the same far-lands pack, but don't race a cold player's first frames
+  // with an optional 39 MB transfer and synchronous Emscripten FS copy. A
+  // blocked Continue preserves the old 30-frame floor; fresh sessions get a
+  // short stable-frame window, with an eight-second foreground cap so a slow
+  // renderer does not starve later-region art. No extra period is imposed on
+  // returning players whose saved hero needs the pack.
+  function laterPackVisible() {
+    if (!document.hidden) return Promise.resolve();
+    return new Promise(resolve => {
+      const changed = () => {
+        if (!document.hidden) {
+          document.removeEventListener('visibilitychange', changed);
+          resolve();
+        }
+      };
+      document.addEventListener('visibilitychange', changed);
+      changed();
+    });
+  }
+  async function laterPackStartSlot() {
+    const start = performance.now();
+    let previous = start, drawn = 0, quiet = 0;
+    for (;;) {
+      await laterPackVisible();
+      const now = await new Promise(requestAnimationFrame);
+      if (document.hidden) { quiet = 0; previous = now; continue; }
+      const gap = now - previous;
+      previous = now;
+      drawn++;
+      quiet = gap > 0 && gap <= 50 ? quiet + 1 : 0;
+      if (drawn >= 30 && (laterPackDemanded ||
+          (now - start >= 4000 && quiet >= 8) || now - start >= 8000)) return;
+    }
+  }
+  async function laterPackCopySlot() {
+    await laterPackVisible();
+    // This is a hint, not a prerequisite. Safari has no requestIdleCallback;
+    // a bounded yield still gives the renderer one turn before the FS copy.
+    if (!laterPackDemanded) {
+      await new Promise(resolve => {
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(resolve, {timeout: 1000});
+        else setTimeout(resolve, 0);
+      });
+      await laterPackVisible();
+    }
+  }
   async function fetchLaterPack(engine) {
     if (!laterPack) return;
-    // Not while the first frames compile shaders: 30 drawn frames first.
-    for (let frame = 0; frame < 30; frame++) await new Promise(requestAnimationFrame);
+    await laterPackStartSlot();
     for (let attempt = 1; ; attempt++) {
+      // Browsers stop or throttle frames in background tabs. Don't retry a
+      // large failing download while nobody is there to use it; a foreground
+      // return wakes the existing single loop instead of starting a second.
+      await laterPackVisible();
       try {
-        const response = await fetch('packs/' + laterPack.file);
+        const response = await fetch('packs/' + laterPack.file, {priority: laterPackDemanded ? 'auto' : 'low'});
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const buffer = await response.arrayBuffer();
         if (buffer.byteLength !== laterPack.bytes) throw new Error('truncated');
+        await laterPackCopySlot();
         engine.copyToFS('/tmp/bellroot-later.pck', buffer);
         window.bellrootMark('later-pack:ready');
         return;
