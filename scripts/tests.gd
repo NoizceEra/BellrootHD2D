@@ -12,6 +12,71 @@ func check(ok: bool, what: String) -> void:
 	fails += 0 if ok else 1
 	print("PASS " if ok else "FAIL ", what)
 
+## Test-only: get_region() cannot read compressed Images. Decode a private
+## copy once, validate the exact atlas grid and then inspect all 120 frames.
+## Never mutate an imported texture or treat a failed pixel read as visible.
+static func atlas_frame_coverage(image: Image, expected_tile: int = 0) -> Dictionary:
+	var result := {"ok": false, "why": "", "checked": 0, "blank": [], "opaque": [],
+		"compressed": false, "tile": 0}
+	if image == null or image.is_empty():
+		result.why = "missing or empty image"
+		return result
+	var w := image.get_width()
+	var h := image.get_height()
+	var tile := floori(float(h) / 8.0)
+	result.tile = tile
+	if tile <= 0 or h != tile * 8 or w != tile * 15 or (expected_tile > 0 and tile != expected_tile):
+		result.why = "invalid 15-column/8-direction atlas dimensions: %dx%d" % [w, h]
+		return result
+	var decoded := image
+	result.compressed = image.is_compressed()
+	if result.compressed:
+		decoded = image.duplicate() as Image
+		if decoded == null:
+			result.why = "could not make a private decode copy"
+			return result
+		var decode_error := decoded.decompress()
+		if decode_error != OK or decoded.is_compressed():
+			result.why = "image decompression failed: %s" % error_string(decode_error)
+			return result
+	if decoded.is_empty() or decoded.get_size() != Vector2i(w, h):
+		result.why = "decoded image missing or resized"
+		return result
+	for dir in 8:
+		for col in 15:
+			var coord := Vector2i(col, dir)
+			var frame := decoded.get_region(Rect2i(coord * tile, Vector2i(tile, tile)))
+			if frame == null or frame.is_empty() or frame.get_size() != Vector2i(tile, tile):
+				result.why = "invalid image read for frame %s" % str(coord)
+				return result
+			result.checked += 1
+			if frame.is_invisible() or not frame.get_used_rect().has_area():
+				result.blank.append(coord)
+			elif frame.detect_alpha() == Image.ALPHA_NONE:
+				# These are transparent sprite sheets: an entirely opaque tile
+				# is also corrupt, even if every pixel would appear visible.
+				result.opaque.append(coord)
+	result.ok = result.checked == 120 and result.blank.is_empty() and result.opaque.is_empty()
+	result.why = "ok" if result.ok else "frames lack a visible sprite or transparent background"
+	return result
+
+static func atlas_texture_coverage(sheet: Texture2D, expected_tile: int = 0) -> Dictionary:
+	if sheet == null:
+		return atlas_frame_coverage(null, expected_tile)
+	var image := sheet.get_image()
+	var result := atlas_frame_coverage(image, expected_tile)
+	if image != null and image.get_size() != Vector2i(sheet.get_width(), sheet.get_height()):
+		result.ok = false
+		result.why = "texture dimensions differ from sampled image"
+	return result
+
+func check_atlas(path: String, id: String, expected_tile: int = 0) -> void:
+	var sheet: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path, "Texture2D") else null
+	var coverage := atlas_texture_coverage(sheet, expected_tile)
+	if not coverage.ok:
+		print("ATLAS_COVERAGE_DETAIL ", path, " ", coverage)
+	check(coverage.ok, "%s sheet has all 120 frames" % id)
+
 func wait(seconds: float) -> void:
 	await world.get_tree().create_timer(seconds).timeout
 
@@ -537,13 +602,7 @@ func run() -> void:
 	check(p.facing == 1, "diagonal input faces south-east")
 
 	for id in ["bellstaff", "bow", "blades", "hammer", "windhook", "sage"]:
-		var sheet: Texture2D = load("res://art/heroes/%s.png" % id)
-		var img := sheet.get_image()
-		var full := sheet.get_width() == 1200 and sheet.get_height() == 640
-		for dir in 8:
-			for col in 15:
-				full = full and not img.get_region(Rect2i(col * 80, dir * 80, 80, 80)).is_invisible()
-		check(full, "%s sheet has all 120 frames" % id)
+		check_atlas("res://art/heroes/%s.png" % id, id, 80)
 	p.attack_pose = 0.36
 	p.animate(0.0, false)
 	check((p.sprite.texture as AtlasTexture).region.position.x == 800.0, "attack starts on its wind-up frame")
@@ -551,14 +610,7 @@ func run() -> void:
 
 	# every ability of every class, against a passive dummy
 	for kind in Data.ENEMIES:
-		var sheet: Texture2D = load("res://art/enemies/%s.png" % kind)
-		var img := sheet.get_image()
-		var size := sheet.get_height() / 8
-		var full := sheet.get_width() == size * 15
-		for dir in 8:
-			for col in 15:
-				full = full and not img.get_region(Rect2i(col * size, dir * size, size, size)).is_invisible()
-		check(full, "%s sheet has all 120 frames" % kind)
+		check_atlas("res://art/enemies/%s.png" % kind, kind)
 	var far: Array = game.enemies.filter(func(e): return e.global_position.x > 80.0)
 	check(far.size() > 0 and far[0].level == 8, "far regions have higher level enemies")
 
