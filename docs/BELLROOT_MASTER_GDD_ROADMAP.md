@@ -93,6 +93,20 @@ No production migration or feature activation before encrypted backup, isolated 
 
 Completion vocabulary: Planned; Implemented; Local verified (relevant exact-scope local evidence); In progress; Blocked (named dependency); Accepted (all applicable original requirements, dependencies and independent/owner review); Released (exact deployment verified). Acceptance and release are distinct. Do not sum overlapping roadmap families or use test assertion totals as completion percentages.
 
+### Dec 27 evening — owner-approved saga certification, Wave 1 (draft integration)
+
+All nine owner decisions are recorded in [DECISIONS.md](DECISIONS.md#2026-12-27-owner-decisions--bellroot-120-world-tree-saga-certification). Bellroot's first goal is the whole five-chapter saga, not a new expansion. Parallel isolated lanes delivered bounded slices. The coordinator combined Wren, earned calling and QA source on exact live base `42e2545`; tested combined runtime `395b14c5ed569cb959abd98e2a1ac33794ecfdbe`. This checkpoint only changes documentation after verification. [Draft PR #839](https://github.com/NoizceEra/BellrootHD2D/pull/839), not merged.
+
+| Gate | Wave 1 evidence (local, exact scope) | Remaining |
+|---|---|---|
+| C01.3 | [Wren route handoff](C01_3_WREN_ROUTE_HANDOFF_2026_12_27.md) respects the existing Mina/Pebble/Willowmere/Cloudgrove route, capital gates and legacy city saves; live scene callback and save/reload 64/0 on integrated source. Canon-neutral connective wording is PROPOSED. | Owner writing review; reconcile Wren's Chapter V letter and Rowan/Sedge references against the already-approved reunion and existing pronouns; complete all campaign scenes. |
+| C02 / C03 | [Five calling opening matrix](C03_EARNED_CALLINGS_OPENING_2026_12_27.md), native isolated earned tests: all five level-one kits reach level two with four normal defeats, one wood and exact save/reload; 115/115 on integrated source, never seeded or granted combat/gear/XP. | All five uninterrupted browser journeys, earned middle/end-game balance, bosses, companions and finale; not a full-campaign certificate. |
+| C04.6 | [Strict native QA plan](C04_6_UI_FOUNDATION_PLAN_2026_12_27.md): version and launch profiles, isolated save/user data, reject zero-with-SKIP, script errors, missing receipt, timeouts and partial selection. Integrated Python 26/26 (21 runner + 5 earned runner); strict native UI 6 pass, 0 fail, 1 graphical SKIP, exit 1 correctly. | Actual graphical/layout and physical iOS/Android soak; retain 16 ObjectDB / 7 resources at touch-audio shutdown as open, not a memory pass. |
+| C04.3 | Separate [performance draft PR #838](https://github.com/NoizceEra/BellrootHD2D/pull/838) exact scoped candidate reaches 109.354 MiB on unchanged strict 110 MiB M25 gate, from 115.411 MiB predecessor. Actual isolated managed Chrome initial Wren text/read-art/skip progression verified on runtime 87eddc7. | Not integrated with this candidate; ~35 MB compressed goal, honest real cold/warm timings and physical frame pacing still open. |
+
+Coordinator ran the integrated pinned native 4.7.2 selftest **733 PASS / 0 failures**, focused Wren **64/0**, five earned calling smokes **115/115**, both Python suites **26/26**, strict UI plan **6 PASS/1 SKIP (exit 1)**. Existing compressed-image blit diagnostics remain known debt; no script error or production change. Browser playback cited above applies to the separate performance draft, not this combined source. C01–C06 statuses remain open/partial according to their exact acceptance contracts; no release certification or Outer Realms expansion.
+
+
 ## 7. Portfolio milestone crosswalk (historical IDs remain stable)
 | Family | ID | Recorded implementation / status |
 |---|---|---|
