@@ -7139,3 +7139,19 @@ Next QA: world_dungeon_ui _process 0.1s gate (audit
 2026-12-28: safe, mirrors world_home_ui 0.125s;
 m31_dungeon_ui_smoke orphan + gate assertion), then
 orphan batch 4.
+
+## Multiplayer claim 2026-12-28 (ember/multiplayer-broadcast-shield-20261228)
+Broadcast blockedIds session-shield parity + hidden-setter MOTD
+announce (queued residuals after #847). Audit: controller guild
+broadcasts (event post/remind, guild chat, MOTD announce) check
+session muted + durable blocked/muted accounts but NOT session
+blockedIds, so a session-only block shield (hidden/offline target,
+#758/#768) does not stop that peer's guild broadcasts, unlike
+chat/history via recipient_filter.filtered. Fix: route all four
+through recipient_filter. Hidden officer setting MOTD is named in
+announce/read/state `by` despite show_presence=false; blank `by`
+for other readers while setter hidden (text still reaches guild,
+client already renders empty by). Server-only:
+world_social_controller.js, world_social_repository.js, guild
+motd/events/chat tests, coordination. No client files (#809),
+no schema, no production flag/deploy. 2.5D unchanged.
