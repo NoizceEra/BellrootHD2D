@@ -14,44 +14,55 @@ early; merge on green (selftest 0 failures); delete merged branches.
   proximity EXP/loot + chat, recipes/crafting, AOI/stability (owner
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
-## Shared state (retro snapshot, refreshed 2026-12-22)
-- Main through #782 3a98e143 as of 2026-12-22 10:46 MST retro
-  (audit window since retro #775: #771,#776-#783, 9 merges;
-  open #774 story-wave78)
-  (snapshot retro-owned; FALLBACK: >20 PRs behind main, any
-  merging lane may refresh ONLY this block. Quote numbers with
-  as-of PR + main SHA; PR number != merge order, #782 after #783).
-  Placement 100%, interiors 83/83, thin PLAN3 37/74
-  (#783 b30; PLAN/PLAN2 complete), colour 0, smoke files
-  714 (floor 714=actual, ratchet holds verified retro;
-  b24 #778/b25 #781 self-ratcheted same PR).
-  Kit 1313 GLBs avg maxima 36926B/728 tris, total 1923
-  (b25 #781). Journal 1525 held (#774 in flight).
-  Selftest 731/0 lane-reported (#776-#783; docs-only retro,
-  lock busy story lane). Server 552/0/2skip (#779).
-  Smoke matrix: 58/714 CI-covered (8.1%), COVERED_MIN=58
-  floor (#780), 656 lane-only orphans; CI wiring BLOCKED
-  workflow-scope token, audit lane-run only.
-  Perf: Lite UNDER 200 all spots #760 (village margin 1
-  watch). Known-reds: MP live gap only (Render Dec 18/
-  schemas 012-015/two-browser, MP owns) + village Lite
-  margin-1 watch (QA) + sinkless coin ceiling 449,318
-  watch. Flake: #783 first run 1 UNNAMED failure, rerun
-  731/0 (unnamed = unknown, checklist 59).
+## Shared state (retro snapshot, refreshed 2026-12-28)
+- Main through #837 42e2545f as of 2026-12-28 retro
+  (gap audit since retro #784: 51 PRs merged #785-#837,
+  1 closed stacked #797->#798, 0 direct-to-main counted;
+  Dec 23 work landed via staging promotions #812/#819/
+  #834/#837 [deploy], solo release, online still OFF).
+  (snapshot retro-owned; FALLBACK: >20 PRs behind main,
+  any merging lane may refresh ONLY this block -- it sat
+  55 PRs stale Dec 22-28, checklist 61. Quote numbers
+  with as-of PR + main SHA; PR number != merge order.)
+  Placement 100%, interiors 83/83, thin PLAN3 42/84
+  (#794 b31; PLAN/PLAN2 complete), colour 0, smoke files
+  732 (floor tightened 718->732=actual this retro,
+  ratchet holds verified; +14 landed unratcheted).
+  Kit 1325 GLBs avg maxima 36766B/724 tris, total 1935
+  (held since b26 #795). Journal 1570 (wave80 #798);
+  Dec 23 story slices 3-7 (#815/#818/#824/#825/#829/
+  #832) uncounted -- story recount still owed.
+  Selftest 0 failures lane-reported (#830/#831; retro
+  docs-only, QA lane importing). Server 576/0/2skip
+  (#831; 577 at #828 shared maps).
+  Smoke matrix: COVERED_MIN=60, BATCH_MIN=25 (#792
+  orphan batch 1, 631 unbatched then); CI wiring still
+  workflow-scope blocked, audit lane-run only.
+  Perf: Lite village 173 (#786 HUD chrome, margin 27);
+  Lite start view 81->131 draws #836 (budget 200);
+  boot ceiling raised 9->9.25MiB in #834 release body.
+  Known-reds: MP live gap (soloQA on, online off in
+  prod #822/#834; shared maps #828 + server saves #821
+  merged, server deploy + prod two-browser owed, MP
+  owns) + stale open claim #809 wave97 (Dec 23, >90min
+  rule: recovery queue, owner scout lane) + story
+  recount. Flake: #826 two-client 3 early invite fails,
+  cause not established, then 14 passes (checklist 64).
   Board (QA denominator #580, canonical): Overall
   ~91/120 (mean of 5 rows excl. Multi), Assets ~102,
-  Placed 100, Story ~72 provisional (recount owed;
-  journal 1525), Inside 100, Perf/QA 80 held. Multi
-  ~82% est merged-not-live basis #779 (held #776/#779,
-  no % move). Lane boards quoting Overall 94/Assets
-  113/Story 86/Perf 89/Multi 92 are UNBASED -- do not
-  quote; this snapshot is canonical. Open claims: #774
-  story-wave78 (20 stale drafts <=#44 are not claims);
-  next queued: story recount, QA PR-audit automation +
-  orphan burn-down (smoke_exit_contract first) +
-  village Lite margin, MP broadcast recipient filter /
-  live-verify. Scout waves #771/#777/#782: no
-  coordination entry 3/3, Wave 80 numbering gap unnamed.
+  Placed 100, Story ~72 provisional (recount owed),
+  Inside 100, Perf/QA 80 held -- no denominator delta
+  recorded Dec 23, so no % move despite release.
+  Multi ~82% est merged-not-live basis #789 (held;
+  #816/#821/#826/#828/#830/#831 groundwork merged,
+  prod online off). Lane boards quoting Overall 94/
+  Assets 113/Story 86/Perf 89/Multi 92 are UNBASED.
+  Open claims: drafts #838 perf later-pack, #839 saga
+  cert, #840 desktop standalone (all Dec 27-28, none
+  touch coordination/ledger); #809 stale (above);
+  stale drafts <=#44 are not claims. Next queued:
+  story recount, QA PR-audit automation + orphan
+  batch 2, MP server deploy/live-verify, #809 recovery.
   gh via ~/workspace/tools/bin/gh works (system gh 401).
   Older counts below are history, not current state.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
@@ -6871,3 +6882,77 @@ Next story slice: wave 81 open-sky fifty-ninth
 twenty-ninth (Items quests 334->342, chain-gated on
 each giver's twenty-eighth from wave 79), journal/chain
 1570->1579.
+
+## Retro 2026-12-28 (main 42e2545f #837, gap audit since #784)
+Metrics: 51 merges Dec 22-23 (#785-#837), then no main
+merges Dec 24-27; duplicates 1 closed stacked (#797->
+#798 same branch) + duplicate cherry-picks across
+staging/main (#814/#815 twice in log); direct-to-main
+0 counted (6 [deploy] releases via PR); blocked 0 new
+named; flakes 1 unnamed-cause (#826); smoke floor
+718->732 (=actual, +14 unratcheted); kit 1325 held
+avg maxima 36766B/724 total 1935; journal 1525->1570
+(wave78-80) + Dec 23 story slices uncounted; server
+552->576/0/2skip; Multi ~82 held basis #789
+merged-not-live (prod solo, online off); board held
+Overall ~91 (102/100/72prov/100/80), no silent move.
+Checklist:
+61. Staging/promotion bypass: Dec 23 landed 25+ PRs
+    via staging (#810-#837) with ZERO coordination
+    entries; snapshot sat 55 PRs stale despite >20-PR
+    fallback. Promotion/[deploy] PR refreshes snapshot
+    + ledger floor, or names itself stale in body.
+62. Smoke-floor lag at scale: floor 718 vs actual 732
+    (+14) -- same-PR rule (checklist 12/35) does not
+    reach staging lanes. Promotion gate: run
+    quality_ratchet.py --json, floor=actual pre-deploy.
+    (.uid sweep ebbd76af recurred checklist 10 too.)
+63. Duplicate cherry-picks staging<->main (#814/#815
+    commits twice; #797 stacked close/reopen #798):
+    git cherry / patch-id check before re-landing a
+    slice on the other branch; stacked PRs retarget,
+    never close+reopen same branch unnamed.
+64. Unnamed flake recurred in two-client walk (#826:
+    3 invite fails, cause not established, 14 passes
+    after): save first-fail log + name step before
+    rerun verdict (checklist 59); unknown != flake.
+65. Ceiling raises in release bodies need ledger
+    history: boot 9->9.25MiB (#834) + Lite start
+    81->131 (#836) met budget but spent margin with
+    no ledger entry (rules 8/20): conscious raise =
+    math + history entry + paired shot, same PR.
+Next retro: story recount (Dec 23 slices + journal
+1570, last provisional row); MP server deploy +
+prod two-browser (soloQA flip is owner call);
+#809 recovery; QA PR-audit + orphan batch 2.
+## Multiplayer claim 2026-12-28 (ember/multiplayer-report-store-20261228)
+Report-flow hardening (queued after #597): shared in-memory report
+store across instances (was per-instance, lost on retire), dedupe
+same reporter->target within 10min, server-captured recent-chat
+context attached to each report (client-supplied context ignored),
+bounded store, ops session_reports counts the shared store once.
+Server-only: world_social.js, world_presence.js stats/wiring,
+world_moderation tests. No schema, no client files (#809 claims
+world_presence.gd/world_social_ui.gd), no production flag/deploy.
+Correction same claim: report-flow hardening already landed #601
+(local main checkout was stale vs origin/main). Slice pivots to
+audit-ranked next MP after broadcast-filter: dungeon invite
+anti-grief (open cooldown after invite-phase decline/leave,
+decline rest vs roster, accept dedupe no rebroadcast).
+Files: multiplayer/server/world_dungeons.js + m31 tests,
+coordination. Branch renamed ember/multiplayer-dungeon-invite-
+antigrief-20261228. No schema/client/production change.
+MP result: dungeon invite anti-grief landed. Invite-phase
+leave/decline (incl. opener self-leave and character switch)
+rests the opener's next dungeon_open 30s and the decliner
+against the whole roster (opener rotation inside the party
+cannot bypass; new party/strangers unaffected), error
+dungeon_invite_cooldown; repeat dungeon_accept answers only
+the sender, no party rebroadcast. Invite expiry (full TTL)
+and started/completed runs carry no rest. Tests: m31 +2
+(decline rest/rotation/accept dedupe, expiry free/self-leave
+rests); server 578 pass/0 fail/2 skip, selftest 733 PASS/
+0 failures/0 SCRIPT ERROR. Multi ~82% held merged-not-live
+basis #779 (anti-grief parity, no % move; live deploy/schemas
+012-015/two-browser still owed, not claimed). Next MP: guild
+MOTD/event-post announce throttle (audit-ranked after #779).
