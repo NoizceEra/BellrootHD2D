@@ -14,6 +14,9 @@
 #   flags the runner cannot pass yet (C04.6 runner work)
 # - underroot_stream_geometry_smoke: needs preview flags, SKIP
 # - ui_touch_audio_smoke: claimed by open PR #839
+# m31_dungeon_ui_smoke repaired + added 2026-12-28 (dungeon
+# UI refresh gate): journal single-step chains render
+# "name: 1/1" since f11e9a43, smoke expected "Complete".
 pseries_region_save_smoke
 renaissance_repeat_save_smoke
 server_save_smoke
@@ -25,3 +28,4 @@ draw_range_history_smoke
 touch_inspect_smoke
 combat_expansion_ui_save_smoke
 renaissance_input_smoke
+m31_dungeon_ui_smoke
