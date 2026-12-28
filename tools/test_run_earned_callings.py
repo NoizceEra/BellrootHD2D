@@ -103,5 +103,22 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(self.homecoming_row(suffix="SCRIPT ERROR: invalid call")["status"], "FAIL")
 
 
+    def test_otherbells_receipt(self):
+        report = self.homecoming_row()["report"]
+        report.update(stage="otherbells", objective="The Chorus", chorus=False,
+                      durable_guardians=["rimewarden", "fogwarden", "stormwarden"],
+                      guardian_casts={"rimewarden": 20, "fogwarden": 30, "stormwarden": 40},
+                      guardian_full_hp={"rimewarden": 1000, "fogwarden": 1100, "stormwarden": 1200})
+        def classify(patch):
+            return classify_case(MARKER + json.dumps(dict(report, **patch)), 0, "bow", "otherbells")["status"]
+        self.assertEqual(classify({}), "PASS")
+        for patch in ({"durable_guardians":["rimewarden", "fogwarden", "fogwarden"]},
+                      {"guardian_casts":{"rimewarden": 20, "fogwarden": 30, "stormwarden": 0}},
+                      {"guardian_casts":{"rimewarden": 20, "fogwarden": 30, "stormwarden": 1.5}},
+                      {"guardian_full_hp":{"rimewarden": 1000, "fogwarden": 1100}},
+                      {"guardian_full_hp":{"rimewarden": 1000, "fogwarden": 1100, "stormwarden": float("inf")}},
+                      {"chorus":True}, {"durable_homecoming":False}, {"objective":"The Other Bells"}):
+            self.assertEqual(classify(patch), "FAIL", patch)
+
 if __name__ == "__main__":
     unittest.main()

@@ -665,3 +665,8 @@ Three smokes (bark_caverns, hinterland_hidden_places, root_network) still assert
 ### C03.1 - earned Warden and Homecoming (Dec 28, 2026 MST)
 
 Draft-only acceptance evidence: [five fresh calling Homecoming runs](C03_EARNED_CALLINGS_HOMECOMING_2026_12_28.md), native pinned Godot 4.7.2, 5/5 cases and 821/821 checks, all actual earned progression from level one, Warden and one-time 600-XP Homecoming save/reload verified. Only test harness and receipt changed; no gameplay, art, balance or save-rule changes. Full native selftest 737 PASS / 0 FAIL; existing 3,360 compressed-blit diagnostics remain. Receipt-unit tests 11/11. This closes the bounded Homecoming slice, not C02/C03 overall: Other Bells, Chorus, Crossing, remaining chapters, matched balance and full release/device certification stay OPEN. No production promotion.
+
+
+### C03.1 - earned Other Bells (Wave 6, Dec 28, 2026 MST)
+
+[Exact five-calling native earned Other Bells receipt](C03_EARNED_CALLINGS_OTHER_BELLS_2026_12_28.md): 5/5 fresh level-one routes, 1,417/1,417 checks; all three actual full-health guardians, immediate ordered checkpoint and reload, original gear + Drizzlet, next objective The Chorus. Exact-once Homecoming reward regression strengthened to same-frame normal dialogue plus saved XP check; 12/12 strict launcher receipt tests. Test harness/receipt only, no runtime or balance change. Chorus and all eight legwork activities, 1500 XP reward, Lantern Crossing, remaining chapters and comparative balance, graphical/device/release gates still OPEN. Exploratory return path from earned Bow boss location blocked off-road; no claim of an authored navigation bug. Draft-only, no promotion.
