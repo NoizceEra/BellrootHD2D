@@ -7643,3 +7643,29 @@ shot thin_rooms_b34 (five rooms labelled). PLAN3
 Next placement: PLAN3 remaining 16 PLAN rooms
 (brewery/mill/netmender/reedwatch/amber_seedbank tier)
 or GLB record/furniture join alternate.
+## Foundry b30 claim 2026-12-28 (ember/foundry-crypt-orrery-b30-20261228)
+Population audit (bespoke rows across scripts/*props*.gd,
+83 rooms): thinnest non-Willowmere = nine bark rooms at
+6 each (thin PLAN/PLAN2/PLAN3 pairs only, no bespoke
+kit): bramble_archive, inknewt_nest, seedroot_burrow,
+shellsong_cistern, shellsong_grotto, starpip_nest,
+starweft_crypt, starweft_orrery, wickbun_nest; next
+rootways 7, willowmere six 8 (Hermes, untouched),
+bellkeeper/reeve/sunleaf 11. b30 takes the linked
+Starweft bark pair starweft_crypt (Starweft Echo Vault)
++ starweft_orrery (Starweft Sunken Orrery), 6 new
+props each, inner-flank x +-2.6 z -0.7/0.6/1.95 clear
+of foes (+-2.6,-1.6), cache (0,-3), exits, gather,
+thin south/north/side rows, pillars/shelves/centre-
+piece; wall/north/south gaps left for placement lane
+(PLAN3 b33 rooms dewdrift/cloudbell/driftglass/
+moonweave/silverwind untouched). Hook inside the bark
+early-return branch after thin props (main hook list
+never runs for bark rooms). Blank labels only, no
+weather bells, no mystery answered (missing star stays
+missing). Files: tools/build_crypt_orrery_interiors_
+b30.py, art/models/crypt_orrery_interiors_b30/,
+scripts/crypt_orrery_b30_interior_props.gd, one hook
+line scripts/interiors.gd, placement smoke + rooms
+shot, docs/CRYPT_ORRERY_INTERIORS_B30_KIT.md, quality
+ledger automated counts, this board. 2.5D set dressing.
