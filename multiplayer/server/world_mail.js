@@ -98,14 +98,43 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
   lastSeen.delete(accountId);lastSeen.set(accountId,now);
   while(lastSeen.size>MAX_LAST_SEEN)lastSeen.delete(lastSeen.keys().next().value);
  }
- function rosterView(roster,viewerAccount){
+ // Pull-view parity with the push broadcast below: a viewer who
+ // muted/blocked/ignored a member reads them as offline with no
+ // last-seen (their own shield), and a member whose live session
+ // muted/blocked the viewer is likewise not exposed to that viewer.
+ // Offline members carry no live shield sets, so the reverse check
+ // applies only while they are online; the viewer's durable account
+ // sets cover the offline case for their own shields.
+ function rosterView(roster,viewerAccount,viewerPeer=null,reverseShielded=null){
   return {name:roster.name,members:roster.members.map(m=>{
    const self=m.account_id===viewerAccount;
-   const visible=self||m.show_presence!==false;
-   const online=visible&&!!onlineEntry(m.account_id);
+   const entry=onlineEntry(m.account_id);
+   const subject=entry?entry[1]:{accountId:m.account_id};
+   const shielded=!self&&(
+    !!(reverseShielded&&reverseShielded.has(m.account_id))||
+    !!viewerPeer&&(
+    filtered(viewerPeer,subject)||
+    !!(viewerPeer.ignoreHandles&&viewerPeer.ignoreHandles.has(m.account_id))||
+    !!(entry&&filtered(entry[1],viewerPeer))));
+   const visible=self||(m.show_presence!==false&&!shielded);
+   const online=visible&&!!entry;
    return {handle:m.handle,role:m.role,online,
     last_seen:!online&&visible?(lastSeen.get(m.account_id)||null):null};
   })};
+ }
+ // Reverse durable shields for the pull view: members who blocked/
+ // muted the viewer in durable storage, including while offline
+ // (live session sets only cover online members). Directional
+ // mailFiltered(subject, viewer); absent directory check = empty.
+ async function reverseShielded(roster,viewerAccount){
+  const out=new Set();
+  if(!directory||typeof directory.mailFiltered!=="function")return out;
+  await Promise.all(roster.members.map(async m=>{
+   if(m.account_id!==viewerAccount&&
+      await directory.mailFiltered(m.account_id,viewerAccount).catch(()=>false))
+    out.add(m.account_id);
+  }));
+  return out;
  }
  async function broadcastPresence(peer,online){
   if(!directory||typeof directory.guildRoster!=="function"||!peer.accountId)return;
@@ -156,7 +185,7 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
   if(msg.type==="guild_presence"){
    const roster=typeof directory.guildRoster==="function"?await directory.guildRoster(peer.accountId):null;
    if(!roster){error("guild_required");return true}
-   send(ws,{type:"guild_presence",...rosterView(roster,peer.accountId)});
+   send(ws,{type:"guild_presence",...rosterView(roster,peer.accountId,peer,await reverseShielded(roster,peer.accountId))});
    return true;
   }
   if(msg.type==="mail_list"){
@@ -294,7 +323,7 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
   send(ws,{type:"mail_sent",handle:target.handle});
   return true;
  }
- return {handle,onJoin,onLeave,rosterView,
+ return {handle,onJoin,onLeave,rosterView,reverseShielded,
   inboxSize:accountId=>prune(accountId,clock()).length,
   lastSeenAt:accountId=>lastSeen.get(accountId)||null};
 }
