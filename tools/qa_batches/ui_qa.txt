@@ -1,0 +1,30 @@
+# UI orphan batch 4 (2026-12-28, C04.6).
+# Lane/nightly batch, NOT CI (see core_qa.txt). Run:
+# python3 tools/run_smokes.py --batch tools/qa_batches/ui_qa.txt
+# Every unbatched *_ui_smoke / panel smoke: milestone UI
+# (m28/m30/m32/m33/m34), LFG panel, pixel/hotbar, skills UI,
+# cottage home UI. smoke_matrix_audit.py ratchets this count
+# (BATCH_MIN) and rejects CI-covered dupes.
+# Verified 2026-12-28 on origin/main 42aa2427 (#863):
+# 15/15 pass, 0 failures, after w21_home_ui_smoke stale
+# repair (social panel tabbed; owner entrance now lives in
+# the "homes" section, smoke never selected it).
+# Notes: frontier_training/level100_mastery --mobile
+# variants need user args the runner cannot pass yet
+# (desktop variant runs here); ui_touch_audio_smoke claimed
+# by open PR #839, excluded.
+m28_bell_ui_smoke
+m30_combat_ui_smoke
+m30_loadout_ui_smoke
+m30_regional_ui_smoke
+m30_vitals_ui_smoke
+m32_social_ui_smoke
+m33_economy_ui_smoke
+m34_living_ui_smoke
+lfg_panel_smoke
+pixel_ui_smoke
+ren03_hotbar_ui_smoke
+briarhand_ui_smoke
+frontier_training_ui_smoke
+level100_mastery_ui_smoke
+w21_home_ui_smoke

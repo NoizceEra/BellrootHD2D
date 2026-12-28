@@ -7693,3 +7693,31 @@ labels only, no weather bells, no mystery answered.
 Next assets slice: next thinnest bark pair
 (shellsong_cistern + shellsong_grotto, 6 each) or
 seedroot/bramble; willowmere stays Hermes.
+
+## QA claim 2026-12-28 (ember/qa-orphan-batch4-ui-20261228)
+Orphan batch 4: UI family (queued by #861 next-QA line,
+retro checklist 75 burn-down must outrun smoke creation).
+Candidates: milestone UI smokes m28/m30/m32/m33/m34 +
+pixel/ren03_hotbar/lfg_panel; verify each green via
+run_smokes, repair stale test-side only, exclude any
+needing launch flags/display with reason recorded.
+Files: tools/qa_batches/ui_qa.txt (new),
+tools/smoke_matrix_audit.py BATCH_MIN/history,
+coordination; stale-smoke repairs only if proven.
+2.5D unchanged: test coverage only, no game change.
+QA batch 4 result: ui_qa.txt landed, all 15 unbatched
+UI/panel smokes (m28/m30x4/m32/m33/m34, lfg_panel,
+pixel, ren03_hotbar, briarhand, frontier_training,
+level100_mastery, w21_home) 15/15 pass via manifest,
+0 skip. w21_home was stale-red: social panel tabbed,
+owner entrance in "homes" section smoke never selected
+-- repaired test-side (show_section), no game change.
+BATCH_MIN 45->60, batch-covered 60, unbatched orphans
+627->613 after #864, matrix audit PASS, unit 8/8, ratchet holds,
+selftest 738 PASS/0 failures/0 SCRIPT ERROR.
+frontier/level100 --mobile variants still need runner
+user-arg support (desktop runs in batch); ui_touch_audio
+excluded, claimed by open PR #839.
+2.5D drift: none (QA coverage only).
+Next QA: orphan batch 5 (613 unbatched), then C04.6
+runner launch-flag/user-arg support.
