@@ -7578,3 +7578,42 @@ PASS (batch 45/45, unbatched orphans 625), unit
 Next QA: orphan batch 4 (625 unbatched; UI family
 candidate), then C04.6 runner launch-flag support
 (raw_load_resource exclusion).
+## Story claim 2026-12-28 (ember/story-wave84-opensky62-hinterland31-20261228)
+Wave 84: open-sky sixty-second asks (+2 plains /
++1 windgrass wrap, 549->558, none repeats sixty-first
+door, targets once) + hinterland thirty-first
+(270->279, third visits to twenty-third-ask doors,
+chain-gated on each giver's thirtieth from wave 82),
+journal/chain 1606->1624. Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave84 smoke, quality ledger floor.
+2.5D unchanged, canon only, no mystery answered.
+Story wave 84 result: open-sky sixty-second 549->558
+(+2 plains / +1 windgrass wrap, none repeats
+sixty-first door, targets once) + hinterland
+thirty-first (270->279, third visits to
+twenty-third-ask doors, chain-gated on each giver's
+thirtieth from wave 82), journal/chain 1606->1624
+(18 new asks). Coin ceilings consciously raised
+in-PR (chain header): errand issuance +9,576
+(open-sky 694-702 = 6,282; hinterland 362-370 =
+3,294) -> 504,281 incl. start; per-errand cap
+693 -> 702; one-time asks, materials consumed, no
+repeatable faucet. Smoke files 739 actual
+(ledger floor 738 -> 739 after rebase onto #857-#859).
+Smokes wave84 2032/0, chain 73449/0 errands=1624
+residents=97, journal 17926/0, regressions
+wave27/30/33-83 all 0, selftest 738 PASS failures 0,
+0 SCRIPT ERROR. Caveats: prior-wave current-total
+assertions updated legitimately (journal 1606->1624,
+open-sky rows 549->558, hinterland rows 270->279);
+wave83 again-talk now opens the sixty-second,
+wave82 hinterland exactly-once now expects
+thirty-first offered. No deploy tag.
+Next story slice: wave 85 open-sky sixty-third
+(+3 plains / +2 windgrass, 558->567) + core/keepers
+thirty-first (Items quests 350->358, chain-gated on
+each giver's thirtieth from wave 83), journal/chain
+1624->1633.

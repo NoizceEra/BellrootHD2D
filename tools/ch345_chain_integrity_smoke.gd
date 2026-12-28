@@ -83,8 +83,8 @@ extends SceneTree
 ## Items.QUESTS, against mostly one-time sinks. The ceilings
 ## below freeze that total: a future errand wave must raise one
 ## consciously in the same PR, with the sink that pays for it,
-## instead of minting silently. Per-errand cap 693 = today's max (wave 83 conscious
-## raise from 684: open-sky sixty-first pays 685-693).
+## instead of minting silently. Per-errand cap 702 = today's max (wave 84 conscious
+## raise from 693: open-sky sixty-second pays 694-702).
 ## Wave 58 conscious raise: +6,417 (18 one-time asks, max 468
 ## each, materials consumed on delivery) -> 330,770 incl. start;
 ## no repeatable faucet added, sinks unchanged (one-time shop/
@@ -210,6 +210,11 @@ extends SceneTree
 ## +3,760 Items.QUESTS issuance (8 one-time core/keeper asks,
 ## max 650 each) -> 100,020; materials consumed on delivery, no
 ## repeatable faucet added, sinks unchanged.
+## Wave 84 conscious raise: +9,576 (18 one-time asks: open-sky
+## 694-702 = 6,282; hinterland 362-370 = 3,294; materials
+## consumed on delivery) -> 504,281 incl. start; no repeatable
+## faucet added, sinks unchanged (one-time shop/lodge/bank
+## spends absorb one-time issuance).
 ##
 ## Tools-only; no save-format change, no mystery answered.
 ## Run: godot --headless --path . --script res://tools/ch345_chain_integrity_smoke.gd
@@ -269,7 +274,7 @@ const MODULES := [
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 56, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 72, 9],
 	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 147, 21],
-	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 549, 9],
+	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 558, 9],
 	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 380, 20],
 ]
 var checks := 0
@@ -735,6 +740,13 @@ func sixty_first_quests(m) -> Dictionary:
 	var v = m.get("SIXTY_FIRST_QUESTS")
 	return v if v is Dictionary else {}
 
+# Sixty-second asks (wave 84 open-sky): SIXTY_SECOND_QUESTS
+# with sixty_second_state()/ask62 keys, gated on the
+# sixty-first completing.
+func sixty_second_quests(m) -> Dictionary:
+	var v = m.get("SIXTY_SECOND_QUESTS")
+	return v if v is Dictionary else {}
+
 # Ask tiers in registration order: [state/key prefix, table].
 # A new tier registers here plus its accessor above, exactly as
 # it did in all_quests/state_of/keys_of before the speedup.
@@ -794,7 +806,8 @@ func _tier_tables(m) -> Array:
 		["fifty_eighth_", fifty_eighth_quests(m)],
 		["fifty_ninth_", fifty_ninth_quests(m)],
 		["sixtieth_", sixtieth_quests(m)],
-		["sixty_first_", sixty_first_quests(m)]]
+		["sixty_first_", sixty_first_quests(m)],
+		["sixty_second_", sixty_second_quests(m)]]
 
 func all_quests(m) -> Dictionary:
 	if not _quests_cache.has(m):
@@ -826,6 +839,8 @@ func hinterland_state(flags: Dictionary, quest_id: String) -> String:
 	var room := quest_id.split(":")[1]
 	if quest_id.begins_with("first:"):
 		return Hinterland.state(flags, room)
+	if quest_id.begins_with("thirty_first:"):
+		return Hinterland.thirty_first_state(flags, room)
 	if quest_id.begins_with("thirtieth:"):
 		return Hinterland.thirtieth_state(flags, room)
 	if quest_id.begins_with("twenty_ninth:"):
@@ -955,13 +970,15 @@ func _build_snapshot_index() -> void:
 			Hinterland.twenty_ninth_ask(room), Hinterland.twenty_ninth_met(room),
 			Hinterland.twenty_ninth_done(room),
 			Hinterland.thirtieth_ask(room), Hinterland.thirtieth_met(room),
-			Hinterland.thirtieth_done(room)]
+			Hinterland.thirtieth_done(room),
+			Hinterland.thirty_first_ask(room), Hinterland.thirty_first_met(room),
+			Hinterland.thirty_first_done(room)]
 		for tier in ["first", "second", "third", "fourth", "fifth",
 				"sixth", "seventh", "eighth", "ninth", "tenth", "eleventh",
 				"twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth",
 				"seventeenth", "eighteenth", "nineteenth", "twentieth",
 				"twenty_first", "twenty_second", "twenty_third", "twenty_fourth",
-				"twenty_fifth", "twenty_sixth", "twenty_seventh", "twenty_eighth", "twenty_ninth", "thirtieth"]:
+				"twenty_fifth", "twenty_sixth", "twenty_seventh", "twenty_eighth", "twenty_ninth", "thirtieth", "thirty_first"]:
 			var snap_key: String = "ch2-hinterland:" + tier + ":" + room
 			_snap_refs[snap_key] = ["ch2-hinterland", Hinterland,
 				tier + ":" + room]
@@ -1180,7 +1197,8 @@ func structural() -> void:
 			+ fifty_eighth_quests(m).size()
 			+ fifty_ninth_quests(m).size()
 			+ sixtieth_quests(m).size()
-			+ sixty_first_quests(m).size(),
+			+ sixty_first_quests(m).size()
+			+ sixty_second_quests(m).size(),
 			label + " quest ids disjoint across rounds")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],
@@ -1224,8 +1242,8 @@ func structural() -> void:
 				and not quest.material in Items.STORY_ITEMS
 				and int(quest.count) > 0 and int(quest.coins) > 0,
 				"reward real, bag-only, positive: " + at)
-			check(int(quest.coins) <= 693,
-				"errand coin cap 693: %s pays %d" % [at, int(quest.coins)])
+			check(int(quest.coins) <= 702,
+				"errand coin cap 702: %s pays %d" % [at, int(quest.coins)])
 			for field in ["name", "ask", "remind", "target_line", "done"]:
 				check(not str(quest.get(field, "")).is_empty(),
 					"field present (%s): %s" % [field, at])
@@ -1256,8 +1274,8 @@ func structural() -> void:
 	var items_coins := 0
 	for quest_id in Items.QUESTS:
 		items_coins += int(Items.QUESTS[quest_id].coins)
-		check(int(Items.QUESTS[quest_id].coins) <= 693,
-			"errand coin cap 693: items:%s" % quest_id)
+		check(int(Items.QUESTS[quest_id].coins) <= 702,
+			"errand coin cap 702: items:%s" % quest_id)
 	check(items_coins <= 100020,
 		"Items.QUESTS coin issuance ceiling 100020, got %d -- raise consciously with a sink" % items_coins)
 	# Recurring coin sink (wave 40): the four craft-only rarity-2
@@ -1332,6 +1350,8 @@ func structural() -> void:
 		"every hinterland resident has exactly one twenty-ninth ask")
 	check(Hinterland.THIRTIETH.size() == Hinterland.RESIDENTS.size(),
 		"every hinterland resident has exactly one thirtieth ask")
+	check(Hinterland.THIRTY_FIRST.size() == Hinterland.RESIDENTS.size(),
+		"every hinterland resident has exactly one thirty-first ask")
 	check(Hinterland.VOICES.size() == Hinterland.RESIDENTS.size(),
 		"every hinterland resident has exactly one voice")
 	for prefix in ["hinterland_", "ch2hr_"]:
@@ -1368,10 +1388,11 @@ func structural() -> void:
 	var twenty_eighth_targets := {}
 	var twenty_ninth_targets := {}
 	var thirtieth_targets := {}
+	var thirty_first_targets := {}
 	for room in Hinterland.RESIDENTS:
 		var first: Dictionary = Hinterland.RESIDENTS[room]
 		var at: String = "ch2-hinterland:" + room
-		total_quests += 29
+		total_quests += 30
 		total_residents += 1
 		for quest_id in [room, "hinterland_first_" + room,
 				"hinterland_second_" + room,
@@ -1402,7 +1423,8 @@ func structural() -> void:
 				"hinterland_twenty_seventh_" + room,
 				"hinterland_twenty_eighth_" + room,
 				"hinterland_twenty_ninth_" + room,
-				"hinterland_thirtieth_" + room]:
+				"hinterland_thirtieth_" + room,
+				"hinterland_thirty_first_" + room]:
 			check(not quest_owner.has(quest_id),
 				"quest id unique across chapters: " + quest_id)
 			check(not Items.QUESTS.has(quest_id),
@@ -2671,6 +2693,56 @@ func structural() -> void:
 		"thirtieth ring covers every resident")
 	for room in Hinterland.RESIDENTS:
 		var at: String = "ch2-hinterland:" + room
+		check(Hinterland.THIRTY_FIRST.has(room), "thirty_first ask exists: " + at)
+		if not Hinterland.THIRTY_FIRST.has(room):
+			continue
+		var thirty_first: Dictionary = Hinterland.THIRTY_FIRST[room]
+		check(Hinterland.RESIDENTS.has(thirty_first.target),
+			"thirty_first target is a resident: " + at)
+		check(thirty_first.target != room, "thirty_first giver != target: " + at)
+		# Third visits continue: the thirty_first returns to the
+		# twenty-third ask's door and never repeats the thirtieth.
+		check(thirty_first.target == Hinterland.TWENTY_THIRD[room].target,
+			"thirty_first pairing returns to twenty-third-ask door: " + at)
+		check(thirty_first.target != Hinterland.THIRTIETH[room].target,
+			"thirty_first pairing does not repeat thirtieth: " + at)
+		check(not thirty_first_targets.has(thirty_first.target),
+			"thirty_first ring visits target once: " + str(thirty_first.target))
+		thirty_first_targets[thirty_first.target] = room
+		for field in ["title", "ask", "remind", "target_line", "done"]:
+			check(not str(thirty_first.get(field, "")).is_empty(),
+				"field present (%s): %s" % [field, at])
+		check(Items.ITEMS.has(thirty_first.material)
+			and not thirty_first.material in Items.STORY_ITEMS
+			and int(thirty_first.count) > 0 and int(thirty_first.coins) > 0,
+			"reward real, bag-only, positive: " + at + ":thirty_first")
+		var voice: String = Hinterland.voice_id(room)
+		var thirtieth_done_flags := {"chests": [Hinterland.resolved(room),
+			Hinterland.second_done(room), Hinterland.third_done(room),
+			Hinterland.fourth_done(room), Hinterland.fifth_done(room),
+			Hinterland.sixth_done(room), Hinterland.tenth_done(room),
+			Hinterland.tenth_done(room), Hinterland.tenth_done(room),
+			Hinterland.tenth_done(room), Hinterland.twentieth_done(room),
+			Hinterland.twentieth_done(room), Hinterland.twenty_fourth_done(room),
+			Hinterland.twenty_fourth_done(room), Hinterland.thirtieth_done(room)],
+			"testimonies": [voice]}
+		check(Hinterland.thirty_first_state(thirtieth_done_flags, room) == "offer",
+			"thirty_first offers after thirtieth complete: " + at)
+		var twenty_ninth_done := {"chests": [Hinterland.resolved(room),
+			Hinterland.second_done(room), Hinterland.third_done(room),
+			Hinterland.fourth_done(room), Hinterland.fifth_done(room),
+			Hinterland.sixth_done(room), Hinterland.tenth_done(room),
+			Hinterland.tenth_done(room), Hinterland.tenth_done(room),
+			Hinterland.tenth_done(room), Hinterland.twentieth_done(room),
+			Hinterland.twentieth_done(room), Hinterland.twenty_fourth_done(room),
+			Hinterland.twenty_fourth_done(room), Hinterland.twenty_ninth_done(room)],
+			"testimonies": [voice]}
+		check(Hinterland.thirty_first_state(twenty_ninth_done, room) == "locked",
+			"thirty_first locked until thirtieth complete: " + at)
+	check(thirty_first_targets.size() == Hinterland.RESIDENTS.size(),
+		"thirty_first ring covers every resident")
+	for room in Hinterland.RESIDENTS:
+		var at: String = "ch2-hinterland:" + room
 		check(Hinterland.THIRTEENTH.has(room), "thirteenth ask exists: " + at)
 		if not Hinterland.THIRTEENTH.has(room):
 			continue
@@ -2812,7 +2884,8 @@ func structural() -> void:
 		and Hinterland.twenty_seventh_state({"chests": []}, "no_such_room") == ""
 		and Hinterland.twenty_eighth_state({"chests": []}, "no_such_room") == ""
 		and Hinterland.twenty_ninth_state({"chests": []}, "no_such_room") == ""
-		and Hinterland.thirtieth_state({"chests": []}, "no_such_room") == "",
+		and Hinterland.thirtieth_state({"chests": []}, "no_such_room") == ""
+		and Hinterland.thirty_first_state({"chests": []}, "no_such_room") == "",
 		"unknown hinterland room fails closed")
 	# Wayside voices: same disjointness ledger, adapted shape.
 	# No voices/testimony and no gating: destination rings are
@@ -3015,6 +3088,7 @@ func playthrough(reverse: bool) -> void:
 		refs.append(["ch2-hinterland", Hinterland, "twenty_eighth:" + room])
 		refs.append(["ch2-hinterland", Hinterland, "twenty_ninth:" + room])
 		refs.append(["ch2-hinterland", Hinterland, "thirtieth:" + room])
+		refs.append(["ch2-hinterland", Hinterland, "thirty_first:" + room])
 	for person in Wayside.PEOPLE:
 		refs.append(["wayside", Wayside, person])
 	states = _current_states(flags)
@@ -3048,6 +3122,8 @@ func playthrough(reverse: bool) -> void:
 				var hkey: String = ref[0] + ":" + quest_id
 				var hquest: Dictionary = Hinterland.RESIDENTS[room] \
 					if quest_id.begins_with("first:") \
+					else Hinterland.THIRTY_FIRST[room] \
+					if quest_id.begins_with("thirty_first:") \
 					else Hinterland.THIRTIETH[room] \
 					if quest_id.begins_with("thirtieth:") \
 					else Hinterland.TWENTY_NINTH[room] \
@@ -3193,8 +3269,8 @@ func playthrough(reverse: bool) -> void:
 	check(remaining == 0,
 		"%s all errands completable on one save, %d stuck" % [
 			order_label, remaining])
-	check(expected_coins <= 494705,
-		"%s errand coin issuance ceiling 494705 (incl. 40 start), got %d -- raise consciously with a sink" % [
+	check(expected_coins <= 504281,
+		"%s errand coin issuance ceiling 504281 (incl. 40 start), got %d -- raise consciously with a sink" % [
 			order_label, expected_coins])
 	states = _current_states(flags)
 	for ref in refs:
