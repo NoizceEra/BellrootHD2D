@@ -18,8 +18,11 @@ smoke into CI so the gain is locked in.
 
 Floor history:
   2026-12-22  COVERED_MIN = 58 (seed; 712 total, 654 orphan)
-  2026-12-22  COVERED_MIN = 60 (party_ping #785, ready-check #787);
-              BATCH_MIN = 25 (core_qa batch 1, orphan burn-down)
+  2026-12-22  COVERED_MIN = 67 (party_ping #785, ready-check #787);
+              BATCH_MIN = 34 (core_qa batch 1, orphan burn-down)
+  2026-12-28  COVERED_MIN = 67 (coverage landed on main since
+              Dec 22 without ratchet; proof-run now 34);
+              BATCH_MIN = 34 (save_stream_qa batch 2, +9)
 
 Usage:
   python3 tools/smoke_matrix_audit.py            # report + gate
@@ -35,13 +38,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-COVERED_MIN = 60
+COVERED_MIN = 67
 # Batch manifests (tools/qa_batches/*.txt) are the lane/nightly
 # orphan burn-down: smokes run as a named batch via
 # run_smokes.py --batch, NOT CI-covered (workflow scope blocked,
 # #780) -- counted separately, never as CI coverage. Raise
 # BATCH_MIN in the PR that adds a batch/family.
-BATCH_MIN = 25
+BATCH_MIN = 34
 
 SMOKE_REF_RE = re.compile(r"([a-z0-9_]+_smoke)\.gd")
 RUN_CASE_RE = re.compile(r"^\s*run_case\s+(\S+)\s+(\S+)", re.M)
