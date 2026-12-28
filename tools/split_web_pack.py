@@ -223,6 +223,65 @@ def late_amenity_glbs():
             for folder, ids in region.items() for id in ids}
 
 
+# Existing authored beds heard only in detached Underroot / Great Plains
+# regions. Those routes begin inside already gated Lebellia; every late
+# save/remote Continue needs the mounted pack. No audio generation or
+# conversion. Keep shared cellar/lumenwater, early cave tracks, mainland,
+# and globally openable finale music resident.
+DETACHED_AMBIENCE = {
+    "landing": "Lower Survey Landing",
+    "hushbell": "Hushbell Hollow",
+    "accord": "Silt Accord",
+    "archive": "Brass Archive",
+    "annex": "Mnemonic Annex",
+    "vault": "Lantern Vault",
+    "outerwatch": "Great Plains \u2014 Outer Watch",
+    "windgrass": "Windgrass Reach",
+    "briarwood": "Briarwood Commons",
+    "highwind": "Highwind Ridge",
+}
+
+
+def detached_ambience():
+    """Fail if the exact authored bed or its real zone/consumer changes."""
+    sfx = PROJECT / "scripts/sfx.gd"
+    body = sfx.read_text(encoding="utf-8")
+    def rows(name):
+        match = re.search(r"(?ms)^const " + name + r"\s*:?=\s*\{(.*?)^\}", body)
+        if not match:
+            raise RuntimeError(f"Detached ambience table missing: {name}")
+        return match, re.findall(r'"([^"]+)"\s*:\s*"([^"]+)"', match.group(1))
+    paths = {key: f"art/ambience/{key}_wildscape.ogg" for key in DETACHED_AMBIENCE}
+    beds_match, beds_rows = rows("SETTLEMENT_BEDS")
+    zones_match, zones_rows = rows("WORLD_BEDS")
+    chosen = set(paths)
+    authored_paths = {"res://" + p for p in paths.values()}
+    if ({(k, v) for k, v in beds_rows if k in chosen or v in authored_paths}
+            != {(k, "res://" + v) for k, v in paths.items()}
+            or len([(k, v) for k, v in beds_rows if k in chosen or v in authored_paths]) != len(paths)):
+        raise RuntimeError("Detached ambience exact path mapping changed")
+    actual_zones = [(k, v) for k, v in zones_rows if v in chosen or k in DETACHED_AMBIENCE.values()]
+    if len(actual_zones) != len(paths) or set(actual_zones) != {(v, k) for k, v in DETACHED_AMBIENCE.items()}:
+        raise RuntimeError("Detached ambience zone ownership changed")
+    # The only authored bed-key literals must be the two tables; a new
+    # direct lookup outside them would require a new travel audit.
+    remainder = body.replace(beds_match.group(), "", 1).replace(zones_match.group(), "", 1)
+    if any(f'"{key}"' in remainder for key in chosen):
+        raise RuntimeError("Detached ambience key used outside audited tables")
+    # Scan runtime scripts/content and scene/resources, not test/docs.
+    files = [* (PROJECT / "scripts").rglob("*.gd"),
+             * (PROJECT / "content").rglob("*.json"),
+             * (PROJECT / "data").rglob("*.json"),
+             * PROJECT.glob("*.tscn"), * PROJECT.glob("*.tres")]
+    for file in files:
+        text = file.read_text(encoding="utf-8")
+        for path in paths.values():
+            if Path(path).name in text:
+                if file != sfx or text.count(Path(path).name) != 1:
+                    raise RuntimeError(f"Detached ambience acquired a new consumer: {file.name}: {path}")
+    return set(paths.values())
+
+
 def read_pack(data):
     if data[:4] != b"GDPC":
         raise ValueError("Not a Godot pack")
@@ -297,7 +356,7 @@ def split(output, keep_original=False):
         raise RuntimeError(f"Missing live SideTales figures: {sorted(figure_sources - set(owners))}")
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
-    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs()
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience()
     if cloud_late & keep:
         raise RuntimeError("Audited late asset has a hard preload")
     if not cloud_late <= set(owners):
