@@ -83,7 +83,7 @@ func _run()->void:
     check(world.region_stream.live.has("cloudgrove"),"actual Cloudgrove built")
     if world.arrival.locked():world.arrival.finish()
     for alias in ALIASES:
-        var atlas_path:="res://art/enemies/"+alias+".png"
+        var atlas_path:String="res://art/enemies/"+alias+".png"
         check(ResourceLoader.exists(atlas_path),"original alias delivered "+alias)
         check(enemy.variant_for(ALIASES[alias],alias)==alias,"original requested identity restored "+alias)
         var e:Node=game._spawn(ALIASES[alias],game.player.global_position+Vector3(0,0,-1),80,alias)
