@@ -370,6 +370,10 @@ func update(pos:Vector3)->void:
 	# Keep the preparation transaction isolated from the normal position poll.
 	if capital_transition:return
 	var id:=destination(pos)
+	# Empty mainland residency is already the terminal no-op below.
+	# Never skip authorization/revocation if any scene is resident, or
+	# cleanup if the previous current destination is still nonempty.
+	if id=="" and current=="" and live.is_empty():return
 	var exterior_ids:Array=load("res://scripts/underroot/exterior_story.gd").ids()
 	# Each resident region is checked once. Reuse the destination decision
 	# within this update only, including eager QA mode.
