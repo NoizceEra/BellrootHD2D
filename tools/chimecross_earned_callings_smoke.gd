@@ -20,6 +20,8 @@ var potions_used := 0
 var potions_bought := 0
 var earned_opening := false
 var durable_bell := false
+var durable_south := false
+var durable_water := false
 var materials_verified := false
 var deadline := 0
 
@@ -54,9 +56,9 @@ func cast(i: int) -> void:
 
 func combat_tick(foe: Node, engage: bool) -> void:
 	min_hp = minf(min_hp, g.player.hp / g.player.max_hp)
-	if stage == "bellsmith" and earned_opening and calling == "bellstaff" and g.player.hp < g.player.max_hp * .72:
+	if stage in ["bellsmith", "water"] and earned_opening and calling == "bellstaff" and g.player.hp < g.player.max_hp * .72:
 		cast(1)
-	var healing_threshold := .60 if stage == "bellsmith" and earned_opening else .45
+	var healing_threshold := .60 if stage in ["bellsmith", "water"] and earned_opening else .45
 	if g.player.hp < g.player.max_hp * healing_threshold and Items.count(g.flags, "potion_red") > 0:
 		var before := Items.count(g.flags, "potion_red")
 		g.town.use("potion_red")
@@ -67,7 +69,7 @@ func combat_tick(foe: Node, engage: bool) -> void:
 	var d: float = g.player.global_position.distance_to(foe.global_position)
 	if calling == "bellstaff" and g.player.hp < g.player.max_hp * .70:
 		cast(1)
-	if calling in ["hammer", "windhook"] and d < 5.0 and g.player.shield < 5.0 and (engage or (stage == "bellsmith" and earned_opening and d < 3.5)):
+	if calling in ["hammer", "windhook"] and d < 5.0 and g.player.shield < 5.0 and (engage or (stage in ["bellsmith", "water"] and earned_opening and d < 3.5)):
 		cast(3)
 	# Do not spend move abilities while following an exploration waypoint.
 	# The dedicated engagement may use a real charge, never direct movement.
@@ -292,6 +294,44 @@ func bellsmith() -> bool:
 	durable_bell = check(g.load_game() and g.flags.rain_bell and g.flags.wood == 0 and g.flags.silver == 0 and not g.tower_open() and g.flags.sluices.is_empty() and g.quest_info()[0] == "Water Routes" and g.flags.gear == starter_gear and g.flags.companion == "drizzlet" and g.player.class_id == calling and g.player.alive and g.player.level == level and g.player.xp == xp and g.flags.kills == kills, "Rain Bell reloaded; earned stats, original gear and Chorling; sluices still locked")
 	return check(potions_bought > 0, "supplies purchased through actual merchant without a grant") and durable_bell and failures == 0
 
+# Use the existing actual-world waypoints, without relocating the hero.
+# Test both gates separately and read the interaction's own save before
+# attempting a reload. No direct flag, gear, damage or level modifications.
+func earned_sluice(id: String, at: Vector3, expected: Array) -> bool:
+	if not check(await walk(at, true), "walk to " + id + " sluice"):
+		return false
+	if not check(g.nearby_item().get("id", "") == id and g.nearby_prompt().to_lower().contains("sluice") and not id in g.flags.sluices, "actual sluice interaction " + id):
+		return false
+	g.interact()
+	await process_frame
+	var saved = Store.read(g.save_path)
+	return check(g.flags.sluices == expected and saved is Dictionary and saved.flags.sluices == expected and saved.flags.rain_bell and not saved.flags.warden and g.nearby_item().get("id", "") != id, "sluice committed once by interaction " + id)
+
+func water_routes() -> bool:
+	var gear: Dictionary = g.flags.gear.duplicate(true)
+	if not check(durable_bell and g.flags.sluices.is_empty() and not g.tower_open() and not g.flags.warden and g.quest_info()[0] == "Water Routes", "earned Water Routes start"):
+		return false
+	if not await route([Vector3(-8,0,1.2),Vector3(-1,0,1.2),Vector3(5,0,1.2),Vector3(13,0,1.2),Vector3(22,0,1.2),Vector3(22,0,12),Vector3(22,0,24),Vector3(22,0,36),Vector3(37,0,36)],true):
+		return false
+	if not await route([Vector3(36.5,0,39),Vector3(41,0,39),Vector3(48,0,38.8)],true):
+		return false
+	if not await earned_sluice("south", Vector3(52,0,38.8), ["south"]):
+		return false
+	durable_south = check(not g.tower_open() and g.quest_info()[0] == "Water Routes" and g.quest_info()[2] == g._item_pos("north"), "southern sluice alone leaves tower sealed")
+	if not durable_south:
+		return false
+	if not await route([Vector3(52,0,36),Vector3(64,0,36),Vector3(67,0,39),Vector3(78,0,39),Vector3(80,0,24),Vector3(80,0,12),Vector3(80,0,0),Vector3(80,0,-12),Vector3(87,0,-17)],true):
+		return false
+	if not await earned_sluice("north", Vector3(92,0,-17.4), ["south", "north"]):
+		return false
+	if not check(g.tower_open() and not g.flags.warden and g.quest_info()[0] == "The Bell Tower", "both earned sluices unlock only the tower"):
+		return false
+	var level: int = g.player.level
+	var xp: int = g.player.xp
+	var kills: int = g.flags.kills
+	durable_water = check(g.load_game() and g.flags.sluices == ["south", "north"] and g.tower_open() and not g.flags.warden and g.quest_info()[0] == "The Bell Tower" and g.player.alive and g.player.level == level and g.player.xp == xp and g.flags.kills == kills and g.flags.gear == gear and g.player.class_id == calling and g.flags.companion == "drizzlet", "actual water checkpoint reloaded with earned stats and original kit")
+	return durable_water and failures == 0
+
 func _run() -> void:
 	var folder := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	var env_url := OS.get_environment("BELLROOT_WORLD_URL")
@@ -307,7 +347,7 @@ func _run() -> void:
 	var requested_stage := OS.get_environment("BELLROOT_QA_STAGE")
 	if not requested_stage.is_empty():
 		stage = requested_stage
-	if folder.is_empty() or not folder.is_absolute_path() or not DirAccess.dir_exists_absolute(folder) or not calling in CALLINGS or not stage in ["opening", "bellsmith"]:
+	if folder.is_empty() or not folder.is_absolute_path() or not DirAccess.dir_exists_absolute(folder) or not calling in CALLINGS or not stage in ["opening", "bellsmith", "water"]:
 		print("CALLINGS_QA_SETUP: require disposable QA root and known calling")
 		quit(2)
 		return
@@ -343,12 +383,15 @@ func _run() -> void:
 	Engine.time_scale = 3.0
 	deadline = Time.get_ticks_msec() + 110000
 	var passed := await opening()
-	if passed and stage == "bellsmith":
+	if passed and stage in ["bellsmith", "water"]:
 		deadline = Time.get_ticks_msec() + 240000
 		passed = await bellsmith()
+	if passed and stage == "water":
+		deadline = Time.get_ticks_msec() + 240000
+		passed = await water_routes()
 	stop()
 	# Emit machine-readable outcome even when the earned route has a blocker.
-	print("CALLINGS_QA_RESULT " + JSON.stringify({"calling":calling, "stage":stage, "passed":passed and failures == 0, "checks":checks, "failures":failures, "level":g.player.level, "xp":g.player.xp, "kills":g.flags.kills, "alive":g.player.alive, "wood":g.flags.wood, "silver":g.flags.silver, "taken":g.flags.taken, "opening_verified":earned_opening, "materials_verified":materials_verified, "rain_bell":g.flags.rain_bell, "durable_bell":durable_bell, "sluices":g.flags.sluices, "casts_by_slot":casts, "min_hp_fraction":min_hp, "potions_used":potions_used, "potions_bought":potions_bought, "gear":g.flags.gear, "coins":g.flags.coins, "chorling":g.flags.companion}))
+	print("CALLINGS_QA_RESULT " + JSON.stringify({"calling":calling, "stage":stage, "passed":passed and failures == 0, "checks":checks, "failures":failures, "level":g.player.level, "xp":g.player.xp, "kills":g.flags.kills, "alive":g.player.alive, "wood":g.flags.wood, "silver":g.flags.silver, "taken":g.flags.taken, "opening_verified":earned_opening, "materials_verified":materials_verified, "rain_bell":g.flags.rain_bell, "durable_bell":durable_bell, "durable_south":durable_south, "durable_water":durable_water, "tower_open":g.tower_open(), "warden":g.flags.warden, "objective":g.quest_info()[0], "sluices":g.flags.sluices, "casts_by_slot":casts, "min_hp_fraction":min_hp, "potions_used":potions_used, "potions_bought":potions_bought, "gear":g.flags.gear, "coins":g.flags.coins, "chorling":g.flags.companion}))
 	Engine.time_scale = 1.0
 	main.process_mode = Node.PROCESS_MODE_DISABLED
 	g.sfx.music_on = false

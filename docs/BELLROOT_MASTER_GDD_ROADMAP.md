@@ -124,6 +124,10 @@ Coordinator ran the integrated pinned native 4.7.2 selftest **733 PASS / 0 failu
 [C02.4/C01.15 archive receipt](C02_4_ARCHIVE_CONTINUITY_2026_12_27.md): 47 stale name mentions and optional finale picture-book continuity corrected with unchanged save IDs. Seven focused checks total 3,319/0, combined full selftest 737/0, startup 762/0 (369/330), exact isolated Web export 109.36/110 MiB decoded. Prior 35 MB compressed target, real browser/device acceptance, full earned progression and production approval remain OPEN. No main merge or deployment.
 
 
+### Dec 27 evening — saga certification, Wave 4 (earned Water Routes)
+
+[Actual all-five Water Routes receipt](C03_EARNED_CALLINGS_WATER_ROUTES_2026_12_27.md): 641/641 native and 641/641 independently isolated combined-source assertions, fresh earned opening, Rain Bell, both sluices and durable tower-unlock checkpoint, no Warden claim. Full native 737/0 same legacy diagnostics. Exact isolated combined Web 109.36/110 MiB, real Chrome title, Continue, fresh five-calling screen, arrival skip, journal and movement observed. Pause checkbutton contrast and starter-returner pack wait remain genuine UX/performance follow-ups; 35 MB, boss/remaining campaign and real device/hosted gates OPEN. No production promotion.
+
 ## 7. Portfolio milestone crosswalk (historical IDs remain stable)
 | Family | ID | Recorded implementation / status |
 |---|---|---|

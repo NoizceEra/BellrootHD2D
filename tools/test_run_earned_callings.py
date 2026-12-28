@@ -60,6 +60,27 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(self.bellsmith_row(code=None)["status"], "FAIL")
         self.assertEqual(self.bellsmith_row(suffix="SCRIPT ERROR: invalid call")["status"], "FAIL")
 
+    def water_row(self, patch=None, code=0, suffix=""):
+        report = dict(self.report, stage="water", wood=0, silver=0, rain_bell=True,
+                      materials_verified=True, durable_bell=True, taken=list(MATERIALS),
+                      sluices=["south", "north"], potions_bought=3, durable_south=True,
+                      durable_water=True, tower_open=True, warden=False, objective="The Bell Tower")
+        return classify_case(MARKER + json.dumps(dict(report, **(patch or {}))) + "\n" + suffix,
+                             code, "bow", "water")
+
+    def test_water_requires_earned_bell_and_each_durable_sluice(self):
+        self.assertEqual(self.water_row()["status"], "PASS")
+        for patch in ({"durable_south":False}, {"durable_water":False}, {"tower_open":False},
+                      {"warden":True}, {"sluices":["north", "south"]}, {"sluices":["south"]},
+                      {"sluices":["south", "south"]}, {"durable_bell":False}, {"stage":"bellsmith"},
+                      {"objective":"Water Routes"}, {"chorling":"mossbell"}, {"potions_bought":0}):
+            self.assertEqual(self.water_row(patch)["status"], "FAIL", patch)
+
+    def test_water_no_pass_on_runtime_errors_or_timeout(self):
+        self.assertEqual(self.water_row(code=None)["status"], "FAIL")
+        self.assertEqual(self.water_row(suffix="SCRIPT ERROR: invalid call")["status"], "FAIL")
+        self.assertEqual(self.bellsmith_row(stage="water")["status"], "FAIL")
+
 
 if __name__ == "__main__":
     unittest.main()

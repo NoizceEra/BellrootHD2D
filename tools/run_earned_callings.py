@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the no-grant Chimecross opening or Rain Bell route for each calling.
+"""Run the no-grant Chimecross opening, Rain Bell or Water Routes for each calling.
 
 Each run gets a disposable, previously nonexistent save path and an isolated XDG
 profile; never use a real character or publish a result as campaign certification.
@@ -16,7 +16,7 @@ from run_smokes import FAIL_RE, STRICT_SCRIPT_ERROR_RE
 
 ROOT = Path(__file__).resolve().parents[1]
 CALLINGS = ("bellstaff", "bow", "blades", "hammer", "windhook")
-STAGES = ("opening", "bellsmith")
+STAGES = ("opening", "bellsmith", "water")
 MATERIALS = ("wood1", "wood2", "wood3", "silver1", "silver2")
 STARTER_GEAR = {
     "bellstaff": ("w_staff0", "a_light0"), "bow": ("w_bow0", "a_medium0"),
@@ -46,10 +46,17 @@ def classify_case(text, code, calling, stage="opening"):
         bellsmith_ok = (
             report.get("materials_verified") is True and report.get("durable_bell") is True
             and report.get("rain_bell") is True and integer("wood", 0) and report["wood"] == 0
-            and integer("silver", 0) and report["silver"] == 0 and report.get("sluices") == []
+            and integer("silver", 0) and report["silver"] == 0
             and isinstance(taken, list) and all(taken.count(item) == 1 for item in MATERIALS)
             and integer("potions_bought", 1)
         )
+        water_ok = (
+            report.get("durable_south") is True and report.get("durable_water") is True
+            and report.get("sluices") == ["south", "north"] and report.get("tower_open") is True
+            and report.get("warden") is False and report.get("objective") == "The Bell Tower"
+        )
+        stage_ok = (opening_ok if stage == "opening" else
+                    bellsmith_ok and (report.get("sluices") == [] if stage == "bellsmith" else water_ok))
         # A process exit or generic PASS line is insufficient; also require
         # concrete, coherent earned outcome evidence from this exact calling.
         if (code == 0 and stage in STAGES and report.get("stage") == stage
@@ -59,7 +66,7 @@ def classify_case(text, code, calling, stage="opening"):
                 and type(report.get("failures")) is int and report["failures"] == 0
                 and integer("checks", 1) and integer("level", 2)
                 and integer("kills", 4)
-                and (opening_ok if stage == "opening" else bellsmith_ok)
+                and stage_ok
                 and isinstance(casts, list) and len(casts) == 4
                 and all(type(c) is int and c >= 0 for c in casts) and casts[0] > 0
                 and isinstance(gear, dict) and (gear.get("weapon"), gear.get("armour")) == starter
@@ -104,9 +111,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", required=True, help="Pinned Godot 4.7.2 binary")
     parser.add_argument("--calling", action="append", choices=CALLINGS)
-    parser.add_argument("--stage", choices=STAGES, default="opening", help="Fresh opening only, or continue through the Rain Bell and durable reload")
+    parser.add_argument("--stage", choices=STAGES, default="opening", help="Continue a fresh opening through Rain Bell or both Water Routes sluices and durable reload")
     parser.add_argument("--output", type=Path, help="Parent directory for a new isolated run")
-    parser.add_argument("--timeout", type=int, help="Per-case timeout seconds (default opening 200, bellsmith 420)")
+    parser.add_argument("--timeout", type=int, help="Per-case timeout seconds (default opening 200, bellsmith 420, water 660)")
     args = parser.parse_args()
     godot = str(Path(args.godot).resolve())
     engine = subprocess.run([godot, "--version"], capture_output=True, text=True, check=True)
@@ -115,7 +122,7 @@ def main():
         parser.error("Pinned official Godot 4.7.2 required, got " + version)
     output = tempfile.mkdtemp(prefix="bellroot_earned_callings_", dir=args.output)
     run_dir = Path(output).resolve()
-    timeout = args.timeout if args.timeout is not None else (420 if args.stage == "bellsmith" else 200)
+    timeout = args.timeout if args.timeout is not None else ({"opening": 200, "bellsmith": 420, "water": 660}[args.stage])
     if timeout <= 0:
         parser.error("Use a positive timeout")
     rows = [run(godot, c, run_dir, timeout, args.stage) for c in dict.fromkeys(args.calling or CALLINGS)]
