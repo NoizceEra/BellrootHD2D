@@ -1,5 +1,5 @@
 extends SceneTree
-## C03 earned-opening and Bellsmithing matrix. Real starting kits, walking, targeting, casts,
+## C03 earned-opening through Homecoming matrix. Real starting kits, walking, targeting, casts,
 ## normal loot, gather, save/reload. No seeded quest flags, levels, gear,
 ## damage, refills, warps, or resurrection. This is not a full campaign run.
 const Main = preload("res://main.tscn")
@@ -22,6 +22,11 @@ var earned_opening := false
 var durable_bell := false
 var durable_south := false
 var durable_water := false
+var durable_warden := false
+var durable_homecoming := false
+var warden_casts := 0
+var mana_potions_used := 0
+var warden_start_hp := 0.0
 var materials_verified := false
 var deadline := 0
 
@@ -51,14 +56,17 @@ func within(a: Dictionary, distance: float) -> bool:
 func cast(i: int) -> void:
 	var a: Dictionary = g.player.ability(i)
 	if not a.is_empty() and g.player.cooldowns[i] <= 0.0 and g.player.mana >= float(a.cost):
+		var on_warden: bool = is_instance_valid(g.boss) and g.boss.alive and g.target == g.boss and a.has("dmg")
 		if g.cast_slot(i):
 			casts[i] += 1
+			if on_warden and (g.target == g.boss or not g.boss.alive):
+				warden_casts += 1
 
 func combat_tick(foe: Node, engage: bool) -> void:
 	min_hp = minf(min_hp, g.player.hp / g.player.max_hp)
-	if stage in ["bellsmith", "water"] and earned_opening and calling == "bellstaff" and g.player.hp < g.player.max_hp * .72:
+	if stage in ["bellsmith", "water", "homecoming"] and earned_opening and calling == "bellstaff" and g.player.hp < g.player.max_hp * .72:
 		cast(1)
-	var healing_threshold := .60 if stage in ["bellsmith", "water"] and earned_opening else .45
+	var healing_threshold := .60 if stage in ["bellsmith", "water", "homecoming"] and earned_opening else .45
 	if g.player.hp < g.player.max_hp * healing_threshold and Items.count(g.flags, "potion_red") > 0:
 		var before := Items.count(g.flags, "potion_red")
 		g.town.use("potion_red")
@@ -69,7 +77,7 @@ func combat_tick(foe: Node, engage: bool) -> void:
 	var d: float = g.player.global_position.distance_to(foe.global_position)
 	if calling == "bellstaff" and g.player.hp < g.player.max_hp * .70:
 		cast(1)
-	if calling in ["hammer", "windhook"] and d < 5.0 and g.player.shield < 5.0 and (engage or (stage in ["bellsmith", "water"] and earned_opening and d < 3.5)):
+	if calling in ["hammer", "windhook"] and d < 5.0 and g.player.shield < 5.0 and (engage or (stage in ["bellsmith", "water", "homecoming"] and earned_opening and d < 3.5)):
 		cast(3)
 	# Do not spend move abilities while following an exploration waypoint.
 	# The dedicated engagement may use a real charge, never direct movement.
@@ -332,6 +340,119 @@ func water_routes() -> bool:
 	durable_water = check(g.load_game() and g.flags.sluices == ["south", "north"] and g.tower_open() and not g.flags.warden and g.quest_info()[0] == "The Bell Tower" and g.player.alive and g.player.level == level and g.player.xp == xp and g.flags.kills == kills and g.flags.gear == gear and g.player.class_id == calling and g.flags.companion == "drizzlet", "actual water checkpoint reloaded with earned stats and original kit")
 	return durable_water and failures == 0
 
+# Continue the genuine Water Routes save. Walk through the real tower gate,
+# react to the Warden's heavy-strike animation, and take ordinary combat
+# actions using each calling's own reach. The boss's own defeat transaction
+# and Wren's own dialogue must persist without an extra manual save.
+func recover_before_tower() -> bool:
+	var end := mini(deadline, Time.get_ticks_msec() + 16000)
+	while g.player.alive and Time.get_ticks_msec() < end:
+		if not g.in_combat() and g.player.hp >= g.player.max_hp * .98 and g.player.mana >= g.player.max_mana * .95:
+			break
+		if g.in_combat():
+			combat_tick(g.nearest_foe(14.0), false)
+		await create_timer(.2).timeout
+	return check(g.player.alive and not g.in_combat() and g.player.hp > g.player.max_hp * .85, "natural recovery outside tower")
+
+func homecoming() -> bool:
+	var gear: Dictionary = g.flags.gear.duplicate(true)
+	if not check(durable_water and g.tower_open() and not g.flags.warden and not g.flags.done and g.boss.alive and g.boss.hp == g.boss.max_hp, "earned unlocked tower; Warden alive at full health"):
+		return false
+	# The old straight Fogwood x=40/z=-36 leg hits a repeatable
+	# solid obstacle. Reverse the already earned Water Routes waypoints
+	# via the actual Storm Crown road instead of bypassing any collider.
+	if not await route([Vector3(87,0,-17),Vector3(80,0,-12),Vector3(80,0,0),Vector3(80,0,12),Vector3(80,0,24),Vector3(78,0,39),Vector3(67,0,39),Vector3(64,0,36),Vector3(52,0,36),Vector3(48,0,38.8),Vector3(41,0,39),Vector3(36.5,0,39),Vector3(37,0,36),Vector3(22,0,36),Vector3(22,0,24),Vector3(22,0,12),Vector3(22,0,1.2),Vector3(38,0,1.2)], true):
+		return false
+	if not await recover_before_tower():
+		return false
+	var start_level: int = g.player.level
+	var start_xp: int = g.player.xp
+	var start_coins: int = g.flags.coins
+	warden_start_hp = g.boss.hp
+	if not check(warden_start_hp == g.boss.max_hp and g.boss.alive, "full-health Warden before crossing real gate"):
+		return false
+	var start_casts := warden_casts
+	if not check(await walk(Vector3(46,0,1.2), true), "walk through actual opened tower gate"):
+		return false
+	var end := mini(deadline, Time.get_ticks_msec() + 70000)
+	var preferred := 2.2 if calling in ["blades", "hammer"] else (3.0 if calling == "windhook" else 6.5)
+	var warning_center := Vector3.ZERO
+	var warning_seen := false
+	while g.player.alive and g.boss.alive and Time.get_ticks_msec() < end:
+		if g.input_locked():
+			break
+		var at: Vector3 = g.player.global_position
+		var away: Vector3 = at - g.boss.global_position
+		away.y = 0
+		if away.length() < .1:
+			away = Vector3.RIGHT
+		# Read the actual heavy-strike windup. Remember where its visible
+		# warning began; walk out of the marked radius, never move the unit.
+		var winding: bool = g.boss.winding > 0.0
+		if winding and not warning_seen:
+			warning_center = at
+		warning_seen = winding
+		var step: Vector3 = Vector3.ZERO
+		if winding and at.distance_to(warning_center) < 3.35:
+			step = (at - warning_center).normalized()
+			if step.length() < .1:
+				step = away.normalized()
+			var candidate := at + step * 3.5
+			if candidate.x < 44.0 or candidate.x > 66.0 or absf(candidate.z) > 15.0 or (absf(candidate.x - 55.0) < 3.2 and candidate.z < -4.0 and candidate.z > -10.5):
+				step = away.normalized().rotated(Vector3.UP, PI * .5)
+		elif away.length() > preferred + .4:
+			step = -away.normalized()
+		elif away.length() < preferred - .4:
+			step = away.normalized()
+		else:
+			# Kiting ranged callings keep moving; melee hold close until
+			# the next warning. No dash through collision and no warps.
+			step = away.normalized().rotated(Vector3.UP, PI * .5) * .65 if preferred > 4.0 else Vector3.ZERO
+		var next_at := at + step
+		if next_at.x < 44.0 or next_at.x > 66.0 or absf(next_at.z) > 15.0:
+			step = (Vector3(55.0, 0, 1.2) - at).normalized()
+		combat_tick(g.boss, true)
+		if g.player.mana < g.player.max_mana * .20 and Items.count(g.flags, "potion_blue") > 0:
+			var before := Items.count(g.flags, "potion_blue")
+			g.town.use("potion_blue")
+			mana_potions_used += before - Items.count(g.flags, "potion_blue")
+		g.player.touch_input = Vector2(step.x, step.z)
+		await physics_frame
+	stop()
+	# An ordinary level-up may restore the stats; no explicit refills.
+	print("WARDEN_RESULT hp=", g.player.hp, "/", g.player.max_hp, " boss_hp=", g.boss.hp, " start=", warden_start_hp, " casts=", warden_casts - start_casts)
+	if not check(g.player.alive and g.flags.warden and not g.boss.alive and warden_casts > start_casts and g.quest_info()[0] == "Homecoming" and not g.flags.done, "Warden defeated by actual casts; Homecoming unlocked"):
+		return false
+	var expected := Skills.advance_xp(start_level, start_xp, g.boss.xp)
+	var saved = Store.read(g.save_path)
+	durable_warden = check(saved is Dictionary and saved.flags.warden and not saved.flags.done and saved.flags.sluices == ["south", "north"] and int(saved.level) == g.player.level and int(saved.xp) == g.player.xp and (g.player.level > expected.x or (g.player.level == expected.x and g.player.xp >= expected.y)) and saved.flags.coins == g.flags.coins and g.flags.coins >= start_coins and saved.flags.gear == gear and g.world.stream_water.visible and g.world.wheel_speed > 0.0, "Warden rewards and returning rain immediately durable")
+	if not durable_warden:
+		return false
+	# Always reach the doorway at its actual narrow opening, not diagonally
+	# through the surrounding wall. Walk home before reloading.
+	if not await route([Vector3(46,0,1.2),Vector3(38,0,1.2),Vector3(23,0,1.2),Vector3(13,0,1.2),Vector3(5,0,1.2),Vector3(.6,0,1.2),Vector3(.6,0,-3),Vector3(2.8,0,-2.0)], true):
+		return false
+	if not check(g.nearby_prompt().contains("Elder Wren") and not g.flags.done, "actual Homecoming conversation target"):
+		return false
+	var reward := Skills.advance_xp(g.player.level, g.player.xp, 600)
+	g.interact()
+	await process_frame
+	saved = Store.read(g.save_path)
+	if not check(g.flags.done and g.flags.warden and not g.flags.chorus and g.hud.dialog_panel.visible and g.quest_info()[0] == "The Other Bells" and g.player.level == reward.x and g.player.xp == reward.y and saved is Dictionary and saved.flags.done and saved.flags.warden and int(saved.level) == reward.x and int(saved.xp) == reward.y and saved.flags.gear == gear, "Wren's actual Homecoming grants 600 XP once and persists"):
+		return false
+	g.interact()
+	await process_frame
+	# A second normal conversation cannot award Homecoming again.
+	g.interact()
+	await process_frame
+	if not check(g.player.level == reward.x and g.player.xp == reward.y and g.flags.done and g.flags.warden, "Homecoming reward cannot repeat"):
+		return false
+	if g.hud.dialog_panel.visible:
+		g.interact()
+		await process_frame
+	durable_homecoming = check(g.load_game() and g.flags.done and g.flags.warden and not g.boss.alive and g.flags.sluices == ["south", "north"] and not g.flags.chorus and g.player.alive and g.player.level == reward.x and g.player.xp == reward.y and g.flags.gear == gear and g.flags.companion == "drizzlet" and g.player.class_id == calling and g.quest_info()[0] == "The Other Bells", "actual Homecoming checkpoint reloaded; original kit and next goal")
+	return durable_homecoming and failures == 0
+
 func _run() -> void:
 	var folder := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	var env_url := OS.get_environment("BELLROOT_WORLD_URL")
@@ -347,7 +468,7 @@ func _run() -> void:
 	var requested_stage := OS.get_environment("BELLROOT_QA_STAGE")
 	if not requested_stage.is_empty():
 		stage = requested_stage
-	if folder.is_empty() or not folder.is_absolute_path() or not DirAccess.dir_exists_absolute(folder) or not calling in CALLINGS or not stage in ["opening", "bellsmith", "water"]:
+	if folder.is_empty() or not folder.is_absolute_path() or not DirAccess.dir_exists_absolute(folder) or not calling in CALLINGS or not stage in ["opening", "bellsmith", "water", "homecoming"]:
 		print("CALLINGS_QA_SETUP: require disposable QA root and known calling")
 		quit(2)
 		return
@@ -383,15 +504,18 @@ func _run() -> void:
 	Engine.time_scale = 3.0
 	deadline = Time.get_ticks_msec() + 110000
 	var passed := await opening()
-	if passed and stage in ["bellsmith", "water"]:
+	if passed and stage in ["bellsmith", "water", "homecoming"]:
 		deadline = Time.get_ticks_msec() + 240000
 		passed = await bellsmith()
-	if passed and stage == "water":
+	if passed and stage in ["water", "homecoming"]:
 		deadline = Time.get_ticks_msec() + 240000
 		passed = await water_routes()
+	if passed and stage == "homecoming":
+		deadline = Time.get_ticks_msec() + 240000
+		passed = await homecoming()
 	stop()
 	# Emit machine-readable outcome even when the earned route has a blocker.
-	print("CALLINGS_QA_RESULT " + JSON.stringify({"calling":calling, "stage":stage, "passed":passed and failures == 0, "checks":checks, "failures":failures, "level":g.player.level, "xp":g.player.xp, "kills":g.flags.kills, "alive":g.player.alive, "wood":g.flags.wood, "silver":g.flags.silver, "taken":g.flags.taken, "opening_verified":earned_opening, "materials_verified":materials_verified, "rain_bell":g.flags.rain_bell, "durable_bell":durable_bell, "durable_south":durable_south, "durable_water":durable_water, "tower_open":g.tower_open(), "warden":g.flags.warden, "objective":g.quest_info()[0], "sluices":g.flags.sluices, "casts_by_slot":casts, "min_hp_fraction":min_hp, "potions_used":potions_used, "potions_bought":potions_bought, "gear":g.flags.gear, "coins":g.flags.coins, "chorling":g.flags.companion}))
+	print("CALLINGS_QA_RESULT " + JSON.stringify({"calling":calling, "stage":stage, "passed":passed and failures == 0, "checks":checks, "failures":failures, "level":g.player.level, "xp":g.player.xp, "kills":g.flags.kills, "alive":g.player.alive, "wood":g.flags.wood, "silver":g.flags.silver, "taken":g.flags.taken, "opening_verified":earned_opening, "materials_verified":materials_verified, "rain_bell":g.flags.rain_bell, "durable_bell":durable_bell, "durable_south":durable_south, "durable_water":durable_water, "tower_open":g.tower_open(), "warden":g.flags.warden, "warden_casts":warden_casts, "warden_start_hp":warden_start_hp, "durable_warden":durable_warden, "durable_homecoming":durable_homecoming, "homecoming":g.flags.done, "mana_potions_used":mana_potions_used, "objective":g.quest_info()[0], "sluices":g.flags.sluices, "casts_by_slot":casts, "min_hp_fraction":min_hp, "potions_used":potions_used, "potions_bought":potions_bought, "gear":g.flags.gear, "coins":g.flags.coins, "chorling":g.flags.companion}))
 	Engine.time_scale = 1.0
 	main.process_mode = Node.PROCESS_MODE_DISABLED
 	g.sfx.music_on = false

@@ -81,6 +81,27 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(self.water_row(suffix="SCRIPT ERROR: invalid call")["status"], "FAIL")
         self.assertEqual(self.bellsmith_row(stage="water")["status"], "FAIL")
 
+    def homecoming_row(self, patch=None, code=0, suffix=""):
+        report = dict(self.report, stage="homecoming", wood=0, silver=0, rain_bell=True,
+                      materials_verified=True, durable_bell=True, taken=list(MATERIALS),
+                      sluices=["south", "north"], potions_bought=3, durable_south=True,
+                      durable_water=True, tower_open=True, warden=True, durable_warden=True,
+                      homecoming=True, durable_homecoming=True, warden_casts=10,
+                      warden_start_hp=1200.0, objective="The Other Bells")
+        return classify_case(MARKER + json.dumps(dict(report, **(patch or {}))) + "\n" + suffix,
+                             code, "bow", "homecoming")
+
+    def test_homecoming_strict_evidence(self):
+        self.assertEqual(self.homecoming_row()["status"], "PASS")
+        for patch in ({"durable_warden": False}, {"durable_homecoming": False}, {"warden": False},
+                      {"homecoming": False}, {"warden_casts": 0}, {"warden_casts": True},
+                      {"warden_start_hp": 0}, {"warden_start_hp": True},
+                      {"objective": "Homecoming"}, {"durable_water": False}, {"rain_bell": False},
+                      {"alive": False}, {"gear": {"weapon": "w_bow1", "armour": "a_medium0"}}):
+            self.assertEqual(self.homecoming_row(patch)["status"], "FAIL", patch)
+        self.assertEqual(self.homecoming_row(code=None)["status"], "FAIL")
+        self.assertEqual(self.homecoming_row(suffix="SCRIPT ERROR: invalid call")["status"], "FAIL")
+
 
 if __name__ == "__main__":
     unittest.main()
