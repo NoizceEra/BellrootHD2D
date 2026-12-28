@@ -6889,3 +6889,17 @@ decline rest vs roster, accept dedupe no rebroadcast).
 Files: multiplayer/server/world_dungeons.js + m31 tests,
 coordination. Branch renamed ember/multiplayer-dungeon-invite-
 antigrief-20261228. No schema/client/production change.
+MP result: dungeon invite anti-grief landed. Invite-phase
+leave/decline (incl. opener self-leave and character switch)
+rests the opener's next dungeon_open 30s and the decliner
+against the whole roster (opener rotation inside the party
+cannot bypass; new party/strangers unaffected), error
+dungeon_invite_cooldown; repeat dungeon_accept answers only
+the sender, no party rebroadcast. Invite expiry (full TTL)
+and started/completed runs carry no rest. Tests: m31 +2
+(decline rest/rotation/accept dedupe, expiry free/self-leave
+rests); server 578 pass/0 fail/2 skip, selftest 733 PASS/
+0 failures/0 SCRIPT ERROR. Multi ~82% held merged-not-live
+basis #779 (anti-grief parity, no % move; live deploy/schemas
+012-015/two-browser still owed, not claimed). Next MP: guild
+MOTD/event-post announce throttle (audit-ranked after #779).
