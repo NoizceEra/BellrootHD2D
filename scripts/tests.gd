@@ -28,6 +28,17 @@ func frames(count: int) -> void:
 	for i in count:
 		await world.get_tree().process_frame
 
+## Player cancel rules (manual input vs auto-run/follow) run in
+## _physics_process. Process frames can spin faster than the
+## physics tick headless, so frames(3) may contain zero physics
+## ticks -- the "manual input cancels follow" known-red flake
+## (#846/#849). Await physics_frame for physics-driven checks;
+## the signal fires before the tick, so count+1 covers `count`
+## full ticks.
+func physics_frames(count: int) -> void:
+	for i in count + 1:
+		await world.get_tree().physics_frame
+
 func pad_button(button: JoyButton) -> void:
 	for down in [true, false]:
 		var event := InputEventJoypadButton.new()
@@ -1966,7 +1977,7 @@ func run() -> void:
 	check(p.auto_run == Vector2.ZERO, "auto-run toggles off")
 	p.auto_run = Vector2.RIGHT
 	p.touch_input = Vector2.LEFT
-	await frames(3)
+	await physics_frames(3)
 	check(p.auto_run == Vector2.ZERO, "manual input cancels auto-run")
 	p.touch_input = Vector2.ZERO
 	p.auto_run = Vector2.RIGHT
@@ -1984,13 +1995,24 @@ func run() -> void:
 	check(p.follow_id == "peer-a", "follow remembers the member")
 	check(p.toggle_follow("peer-a", "Alice").begins_with("Stopped following"), "follow toggles off on the same member")
 	p.toggle_follow("peer-a", "Alice")
-	await frames(3)
+	await physics_frames(3)
 	check(p.follow_id == "", "follow ends when the member is not nearby")
+	# Seed a nearby peer so follow can only end via the manual
+	# input itself (an absent peer self-terminates on any tick,
+	# which is all the old check actually proved).
+	var follow_peer := Node3D.new()
+	follow_peer.position = p.position + Vector3(1.5, 0, 0)
+	world.add_child(follow_peer)
+	game.shared_presence.peers["peer-a"] = follow_peer
 	p.toggle_follow("peer-a", "Alice")
+	await physics_frames(3)
+	check(p.follow_id == "peer-a", "follow holds while the member is nearby")
 	p.touch_input = Vector2.LEFT
-	await frames(3)
+	await physics_frames(3)
 	check(p.follow_id == "", "manual input cancels follow")
 	p.touch_input = Vector2.ZERO
+	game.shared_presence.peers.erase("peer-a")
+	follow_peer.queue_free()
 	p.position = Vector3(6.6, 0, 1.8)
 
 	# live fight: enemy attacks, allies help, knockout and respawn

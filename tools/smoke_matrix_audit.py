@@ -25,6 +25,9 @@ Floor history:
               BATCH_MIN = 42 (save_stream_qa batch 2, +9)
   2026-12-28  BATCH_MIN = 42 (story_assets_qa batch 3, +8
               template *_story_assets_smoke, 720 checks)
+  2026-12-28  BATCH_MIN = 44 (known-red trio: repaired
+              combat_expansion_ui_save + renaissance_input
+              join save_stream_qa, retro #851 checklist 68)
 
 Usage:
   python3 tools/smoke_matrix_audit.py            # report + gate
@@ -46,7 +49,7 @@ COVERED_MIN = 67
 # run_smokes.py --batch, NOT CI-covered (workflow scope blocked,
 # #780) -- counted separately, never as CI coverage. Raise
 # BATCH_MIN in the PR that adds a batch/family.
-BATCH_MIN = 42
+BATCH_MIN = 44
 
 SMOKE_REF_RE = re.compile(r"([a-z0-9_]+_smoke)\.gd")
 RUN_CASE_RE = re.compile(r"^\s*run_case\s+(\S+)\s+(\S+)", re.M)

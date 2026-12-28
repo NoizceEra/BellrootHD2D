@@ -79,9 +79,13 @@ func _run()->void:
 		cast.position=touch.buttons()["a%d"%slot][0]
 		cast.pressed=true
 		touch._input(cast)
-		if not check(game.player.cooldowns[slot]>0.0 and touch.stick_finger==9 and game.player.touch_input.length()>0,"simultaneous touch movement and real cast slot "+str(slot)):return
+		# a/q discs are deferred: a tap casts on release, a hold
+		# inspects (touch.gd finger_down/finger_up). Press alone
+		# must not cast yet.
+		if not check(game.player.cooldowns[slot]==0.0 and touch.pending.has(slot+10),"touch cast slot "+str(slot)+" deferred until release"):return
 		cast.pressed=false
 		touch._input(cast)
+		if not check(game.player.cooldowns[slot]>0.0 and touch.stick_finger==9 and game.player.touch_input.length()>0,"simultaneous touch movement and real cast slot "+str(slot)):return
 	touch._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	if not check(game.player.touch_input==Vector2.ZERO and touch.stick_finger==-1,"application focus release"):return
 	print("RENAISSANCE_INPUT_PASS: 3 layouts, both hotbar pages, simultaneous movement and advanced casts, touch cancellation, menu/modal locks, focus loss")
