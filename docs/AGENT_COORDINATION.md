@@ -7095,3 +7095,25 @@ docs/FESTIVAL_SKYROOT_INTERIORS_B27_KIT.md, quality
 ledger automated counts. Blank labels only, no
 weather bells, no mystery answered. 2.5D set
 dressing, streamed with room, no new lights.
+Assets b27 result: festival + skyroot interiors
+landed in-PR. 12 keeper props built + placed, 6 each
+in cloudgrove_wind_festival (ribbon spool rack,
+kite-tail bench, feast tray stand, blank songsheet
+stand, perch garland frame, token basket table) and
+cloudgrove_skyroot_archive (root ring stand, blank
+survey cord table, resonator tuning bench, blank
+bark rubbing frame, seed vial cabinet, memory
+thread loom); inner-flank x +-2.6, skyroot z
+-0.85/0.2/1.9, festival south row z 2.15 nudged
+clear of benches at x +-4, z 1.4 (wide token table
+at z 1.9 would clip bench corner), wall/north/south
+gaps left free for placement lane. Avg 19.0KB/357
+tris, streamed with room, holders bake into room
+surface (#654), no net new draws, no new lights.
+Placement smoke 498/0, selftest 735 PASS/0
+failures/0 SCRIPT ERROR, ratchet holds (kit
+1325->1337, total 1935->1947, smoke 732->734, kit
+avg maxima 36766->36606B / 724->721 tris). Blank
+labels only, no weather bells, no mystery answered.
+Next assets slice: citadel pair (Cloudgrove art-kit
+remainder) / population audit.
