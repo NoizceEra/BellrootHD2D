@@ -7117,3 +7117,25 @@ avg maxima 36766->36606B / 724->721 tris). Blank
 labels only, no weather bells, no mystery answered.
 Next assets slice: citadel pair (Cloudgrove art-kit
 remainder) / population audit.
+
+## QA claim 2026-12-28 (ember/qa-orphan-batch3-20261228)
+Orphan batch 3 queued by batch 2 (#845): the 8 template
+*_story_assets_smoke (cloudgrove / great_plains /
+orchard_boughs / rimeshelf / stormcrown / underroot /
+weeping_roots / willowmere) into
+tools/qa_batches/story_assets_qa.txt, BATCH_MIN 34->42.
+Files: qa_batches/story_assets_qa.txt,
+smoke_matrix_audit.py floors/history, coordination.
+Open PRs #838/#839/#840/#809 checked, no overlap.
+QA batch 3 result: story_assets_qa.txt landed, 8/8
+template story-assets smokes pass (720 checks, 0
+failures; Dec 18 GLB pack preserved manifest geometry,
+no repairs), BATCH_MIN 34->42, batch-covered 42/734,
+unbatched orphans 633->625, audit PASS, unit 8/8,
+ratchet holds (smoke floor 734=actual), selftest
+735 PASS/0 failures/0 SCRIPT ERROR (manual-input
+flake once, clean rerun). 2.5D drift: none (QA only).
+Next QA: world_dungeon_ui _process 0.1s gate (audit
+2026-12-28: safe, mirrors world_home_ui 0.125s;
+m31_dungeon_ui_smoke orphan + gate assertion), then
+orphan batch 4.
