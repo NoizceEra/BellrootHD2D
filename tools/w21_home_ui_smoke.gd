@@ -25,6 +25,8 @@ func _run()->void:
 	presence.identity="Moss"
 	presence._attach_social()
 	var social:Variant=presence.social_ui
+	# Social panel is tabbed; owner entrance lives in homes section.
+	social.show_section("homes")
 	social.apply_state({"housing":{"available":true,"owned":true,"revision":0,"layout":{},"items":[]}})
 	var visit:Button
 	for child in social.body.get_children():
