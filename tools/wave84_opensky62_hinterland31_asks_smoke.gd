@@ -310,15 +310,15 @@ func _init() -> void:
 		check(OpenSky.sixty_second_state(os_flags, quest_id) == "complete"
 			and os_flags.coins == coins_before + int(quest.coins),
 			"open-sky sixty-second exactly-once: " + quest_id)
-	# Again-talk once the sixty-second is complete repeats
-	# the done line only, no reward twice.
+	# Again-talk once the sixty-second is complete opens
+	# the sixty-third, no reward twice.
 	var os_coins_done: int = os_flags.coins
 	var os_again: Dictionary = OpenSky.converse(os_flags,
 		os_source_of("plains-poppy"))
-	check(not os_again.changed and os_flags.coins == os_coins_done
+	check(os_again.changed and os_flags.coins == os_coins_done
 		and str(os_again.line).contains(
-			str(OpenSky.SIXTY_SECOND_QUESTS["poppy_supper_for_milestone_sixty_second"].done)),
-		"open-sky sixty-second again-talk repeats done line only")
+			str(OpenSky.SIXTY_THIRD_QUESTS["poppy_supper_for_bridgehead_sixty_third"].name)),
+		"open-sky again-talk opens sixty-third, no reward twice")
 	check(os_flags.keys() == os_keys, "open-sky sixty_second: no new save fields")
 	for key in os_flags.chests:
 		check(typeof(key) == TYPE_STRING and str(key).begins_with("ch5os_"),
@@ -431,8 +431,8 @@ func _init() -> void:
 
 	# --- Journal registration ---
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1624,
-		"journal total 1624 (1606 -> 1624), got %d" % totals.total)
+	check(totals.total == 1633,
+		"journal total 1633 (1624 -> 1633), got %d" % totals.total)
 	var os_rows := 0
 	var hl_rows := 0
 	for row in Waymarks.entries({}):
@@ -440,9 +440,9 @@ func _init() -> void:
 			os_rows += 1
 		if row.family == "hinterland":
 			hl_rows += 1
-	check(os_rows == 558, "journal open-sky rows 558, got %d" % os_rows)
+	check(os_rows == 567, "journal open-sky rows 567, got %d" % os_rows)
 	check(hl_rows == 279, "journal hinterland rows 279, got %d" % hl_rows)
-	check(Items.QUESTS.size() == 350,
+	check(Items.QUESTS.size() == 358,
 		"Items quests unchanged 350, got %d" % Items.QUESTS.size())
 
 	check(OpenSky.sixty_second_state({}, "no_such_quest") == "",
