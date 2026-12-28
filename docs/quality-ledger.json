@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 36446,
-    "kit_avg_tris_max": 718,
-    "kit_glb_count_min": 1349,
-    "smoke_file_count_min": 737,
-    "total_glb_count_min": 1959
+    "kit_avg_bytes_max": 36285,
+    "kit_avg_tris_max": 715,
+    "kit_glb_count_min": 1361,
+    "smoke_file_count_min": 738,
+    "total_glb_count_min": 1971
   },
   "budgets": {
     "draw_calls_desktop": 400,
