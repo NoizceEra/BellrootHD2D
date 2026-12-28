@@ -304,6 +304,7 @@ func _die_anim(delta: float) -> void:
 		visible = false
 
 func _physics_process(delta: float) -> void:
+	if game.get("persistent_realm") == true: return
 	if not alive:
 		if wild_timer > 0.0:
 			_wild_clear()

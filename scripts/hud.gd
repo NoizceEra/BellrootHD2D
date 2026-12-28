@@ -1348,10 +1348,13 @@ func _build_title() -> void:
 	name_label.add_theme_color_override("font_outline_color", Color("4a2408"))
 	name_label.add_theme_constant_override("outline_size", 12)
 	divider(menu)
-	_centre_text(menu, "A Bellkeeper's Tale", 17, Color("e7c990"))
+	_centre_text(menu, "Account Realm · isolated Chimecross" if game.persistent_realm else "A Bellkeeper's Tale", 17, Color("e7c990"))
+	if game.persistent_realm:
+		_centre_text(menu, "Local archive stays on this device; no import.", 14, Color("c9b68c"))
 	continue_button = _button(menu, "Continue", _continue_saved_hero, 300.0)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.disabled = not game.has_save()
+	continue_button.visible = not game.persistent_realm
 	_hold_continue_for_later_pack()
 	# A returning player should see whose journey Continue resumes —
 	# name, level and place — before pressing it, not after.
@@ -1364,12 +1367,12 @@ func _build_title() -> void:
 		saved_label.custom_minimum_size.x = 300.0
 		continue_button.tooltip_text = "Resume %s, level %d %s%s." % [summary.name, summary.level, summary.calling, (" in " + str(summary.region)) if str(summary.region) != "" else ""]
 	var search_label: Label = null
-	if summary.is_empty() and OS.has_feature("web") and bool(JavaScriptBridge.eval("window.bellrootReturning === true", true)):
+	if not game.persistent_realm and summary.is_empty() and OS.has_feature("web") and bool(JavaScriptBridge.eval("window.bellrootReturning === true", true)):
 		search_label = _label(menu, "Looking for your saved hero…", 14, Color("c9b68c"))
 		search_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		search_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		search_label.custom_minimum_size.x = 260.0
-	var new_button := _button(menu, "New Journey", func(): start_journey(), 300.0)
+	var new_button := _button(menu, "Enter Account Realm" if game.persistent_realm else "New Journey", func(): start_journey(), 300.0)
 	new_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	new_button.set_meta("ui_nav_flat",not game.has_save())
 	continue_button.set_meta("ui_nav_flat",game.has_save())
@@ -1593,6 +1596,7 @@ func _confirm_name_entry() -> void:
 # never silent: without it Continue simply would not exist next visit.
 func _start_new_journey(id: String) -> void:
 	game.new_game(id, name_entry.text)
+	if game.persistent_realm: return
 	if not game.save_game():
 		toast("Saving failed — your journey is not stored yet.")
 		add_line("Saving failed. Use pause-menu Save game before quitting.")
@@ -1644,11 +1648,12 @@ func _build_pause() -> void:
 	_button(pv, "Options", func():
 		set_paused(false)
 		open_menu("options"))
-	_button(pv, "Save game", func():
+	var save_button := _button(pv, "Save game", func():
 		var committed: bool = game.save_game(true)
 		set_paused(false)
 		toast("Game saved" if committed else "Save failed. Previous checkpoint retained."))
-	_button(pv, "I'm stuck — safe ground", func():
+	save_button.visible = not game.persistent_realm
+	var unstuck_button := _button(pv, "I'm stuck — safe ground", func():
 		var reason: String = game.unstuck()
 		if reason == "":
 			unstuck_hint.text = ""
@@ -1656,9 +1661,11 @@ func _build_pause() -> void:
 			toast("Back on safe ground.")
 		else:
 			unstuck_hint.text = reason)
+	unstuck_button.visible = not game.persistent_realm
 	unstuck_hint = _label(pv, "", 14, Color("ffb3a0"))
 	unstuck_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_button(pv, "Rename your frog", func(): _toggle_rename())
+	var rename_button := _button(pv, "Rename your frog", func(): _toggle_rename())
+	rename_button.visible = not game.persistent_realm
 	rename_row = VBoxContainer.new()
 	rename_row.add_theme_constant_override("separation", 6)
 	rename_row.visible = false
@@ -1701,7 +1708,12 @@ func _build_pause() -> void:
 			game.options[opt[0]] = on
 			game.apply_options())
 		pv.add_child(cb)
-	if not OS.has_feature("web"):
+	if game.persistent_realm:
+		_button(pv, "Leave account realm", func():
+			if OS.has_feature("web"):
+				JavaScriptBridge.eval("location.reload()")
+			else: get_tree().quit())
+	elif not OS.has_feature("web"):
 		_button(pv, "Save and quit", func():
 			if game.save_game(true):
 				get_tree().quit()
@@ -1864,6 +1876,8 @@ func show_prologue() -> void:
 	root.add_child(book)
 
 func show_select() -> void:
+	if game.persistent_realm and name_entry.text.is_empty():
+		name_entry.text = WorldPresence.launch_arg("world-name").left(16)
 	select_panel.visible = true
 	_set_title_menu(false)
 	for i in select_cards.size():
@@ -2006,6 +2020,9 @@ func close_menu_pages() -> void:
 
 func open_menu(id: String) -> void:
 	if not game.started or pause_menu.visible:
+		return
+	if game.persistent_realm and not id in ["map", "chat", "group", "friends", "guild", "mail"]:
+		toast("Local systems are separate from this realm candidate.")
 		return
 	if id in ["friends","guild","group","mail","chat"]:
 		var presence:Node=game.shared_presence
@@ -2435,13 +2452,15 @@ func refresh(delta: float) -> void:
 	_set_bar(mp_bar, p.mana, p.max_mana, "%s %d / %d" % [c.resource, int(p.mana), int(p.max_mana)])
 	me_status.text = VitalsLine.status_line(p.statuses, p.buff_time)
 	me_status.visible = me_status.text != ""
-	if p.level >= SkillPanel.Skills.LEVEL_CAP:
+	if game.persistent_realm:
+		_set_bar(xp_bar, p.xp, game.realm_next_level_xp, "Realm XP %d / %d" % [p.xp, game.realm_next_level_xp])
+	elif p.level >= SkillPanel.Skills.LEVEL_CAP:
 		_set_bar(xp_bar, 1, 1, "Level %d  -  maximum" % p.level)
 	else:
 		_set_bar(xp_bar, p.xp, p.xp_needed(), "XP %d / %d" % [p.xp, p.xp_needed()])
 	var free: int = SkillPanel.Skills.points(p.build(), p.level)
 	points_label.text = "%d skill point%s  -  %s" % [free, "" if free == 1 else "s", "open the menu" if touch.active else ("press View" if is_instance_valid(game.gamepad) and game.gamepad.pad_active else "press K")] if free > 0 and prompt.text == "" and not tooltip.visible and not blocking() and not bigmap.visible and not windows.visible and not help_panel.visible else ""
-	points_label.visible = points_label.text != ""
+	points_label.visible = not game.persistent_realm and points_label.text != ""
 	_refresh_weather()
 	var party: Array = game.allies.filter(func(a): return a.recruited)
 	for i in party_frames.size():
@@ -2510,10 +2529,14 @@ func refresh(delta: float) -> void:
 	var poll_text := text_wait <= 0.0 or delta <= 0.0
 	if poll_text:
 		text_wait = TEXT_POLL
-		quest_now = game.quest_info()
-		var main_ids: Array = preload("res://scripts/story_chain.gd").MAIN_QUESTS
-		side_now = game.town.active_quests().map(func(id): return "%s%s%s" % ["(done) " if game.town.can_finish(id) else "", "Main: " if id in main_ids else "", game.town.objective(id)])
-		game.town.poll_bring_ticks()
+		if game.persistent_realm:
+			quest_now = ["Account Realm", "Shared ledger: /gear · Party: /invite. Local campaign remains separate.", p.global_position]
+			side_now = []
+		else:
+			quest_now = game.quest_info()
+			var main_ids: Array = preload("res://scripts/story_chain.gd").MAIN_QUESTS
+			side_now = game.town.active_quests().map(func(id): return "%s%s%s" % ["(done) " if game.town.can_finish(id) else "", "Main: " if id in main_ids else "", game.town.objective(id)])
+			game.town.poll_bring_ticks()
 	var q: Array = quest_now
 	quest_title.text = q[0]
 	quest_text.text = "%s\n%s" % [q[1], Minimap.compass(p.global_position, q[2])]
