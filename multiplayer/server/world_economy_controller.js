@@ -2,6 +2,7 @@
 const {randomUUID}=require("node:crypto");
 const {items,recipes,compatible,signature,salvageYield}=require("./world_economy_catalog");
 const {bonusFor}=require("./world_provisions");
+const {filtered:shielded}=require("./recipient_filter");
 const {ANCHOR}=require("./world_settlement_repository");
 const GATE={x:.6,z:1.8},FEN_WORKSHOP={x:-100,z:-121},TTL=90000,TRADE_DECLINE_COOLDOWN_MS=30000;
 const CITY=require("./lebellia_collision.json").services;
@@ -14,10 +15,9 @@ function createEconomyController({repository,everyone,send,clock=Date.now}){
  // muting/blocking the other (session peer id or durable account sets
  // cached on the peer) or hiding presence makes the pair unavailable,
  // with no signal about which rule fired and nothing sent to the target.
- const filtered=(a,b)=>a.showPresence===false||b.showPresence===false||
-  !!a.muted?.has(b.id)||!!b.muted?.has(a.id)||
-  !!(a.accountId&&(b.blockedAccounts?.has(a.accountId)||b.mutedAccounts?.has(a.accountId)))||
-  !!(b.accountId&&(a.blockedAccounts?.has(b.accountId)||a.mutedAccounts?.has(b.accountId)));
+ // Shared recipient_filter (session mute + blockedIds shield + durable
+ // account sets), both directions; hand-rolled copy omitted blockedIds.
+ const filtered=(a,b)=>a.showPresence===false||b.showPresence===false||shielded(a,b)||shielded(b,a);
  const identity=p=>({accountId:p.accountId,characterId:p.characterId});
  const usable=p=>p?.joined&&!p.homePhase&&p.economyEnabled&&p.accountId&&p.characterId&&p.progressionCharacterId===p.characterId&&!p.pendingCharacter&&!p.inst.dungeons.locked(p);
  const near=(a,b)=>Number.isFinite(a.x)&&Number.isFinite(a.z)&&Number.isFinite(b.x)&&Number.isFinite(b.z)&&Math.hypot(a.x-b.x,a.z-b.z)<=4;

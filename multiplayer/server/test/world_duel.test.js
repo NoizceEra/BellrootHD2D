@@ -87,6 +87,8 @@ test("far, self, unknown, busy, duplicate challenges all refuse generically",()=
 test("mute/block/hidden presence are silent in both directions",()=>{
  for(const mutate of [
   s=>{s.b.p.muted=new Set(["a"])},                       // target session-muted challenger
+  s=>{s.b.p.blockedIds=new Set(["a"])},                  // target session block shield (blockedIds only)
+  s=>{s.a.p.blockedIds=new Set(["b"])},                  // challenger session block shield
   s=>{s.b.p.mutedAccounts=new Set(["acct-a"])},          // durable mute
   s=>{s.b.p.blockedAccounts=new Set(["acct-a"])},        // durable block
   s=>{s.a.p.blockedAccounts=new Set(["acct-b"])},        // challenger blocked target

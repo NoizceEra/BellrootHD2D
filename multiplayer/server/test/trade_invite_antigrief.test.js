@@ -22,6 +22,8 @@ function setup(){
 test("muted/blocked/hidden either direction: generic refusal, target hears nothing",async()=>{
  for(const mutate of [
   s=>s.everyone.get("Fern").muted.add("Moss"),               // recipient session-muted inviter
+  s=>{s.everyone.get("Fern").blockedIds=new Set(["Moss"])},  // recipient session block shield (blockedIds only)
+  s=>{s.everyone.get("Moss").blockedIds=new Set(["Fern"])},  // inviter session block shield
   s=>s.everyone.get("Fern").mutedAccounts.add("acct-Moss"),  // recipient durable-muted inviter
   s=>s.everyone.get("Fern").blockedAccounts.add("acct-Moss"),// recipient blocked inviter (cached)
   s=>s.everyone.get("Moss").muted.add("Fern"),               // inviter muted recipient
@@ -69,6 +71,7 @@ test("inviter withdraw and post-accept cancel carry no cooldown",async()=>{
 test("mute/hide after invite blocks accept and closes the trade",async()=>{
  for(const mutate of [
   s=>s.everyone.get("Fern").muted.add("Moss"),
+  s=>{s.everyone.get("Fern").blockedIds=new Set(["Moss"])},
   s=>{s.everyone.get("Moss").showPresence=false},
  ]){
   const s=setup();

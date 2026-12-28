@@ -735,7 +735,7 @@ function createWorldSocial({send,peers,near,clock=Date.now,canReceive=p=>p.joine
   return true;
  }
  function onJoin(ws,peer){
-  send(ws,{type:"chat_history",messages:history.filter(m=>sees(peer,m.event)&&!peer.muted?.has(m.event.id)&&!peer.blockedIds?.has(m.event.id)&&!(m.accountId&&(peer.blockedAccounts?.has(m.accountId)||peer.mutedAccounts?.has(m.accountId)))).slice(-15).map(m=>m.event)});
+  send(ws,{type:"chat_history",messages:history.filter(m=>sees(peer,m.event)&&!filtered(peer,{id:m.event.id,accountId:m.accountId})).slice(-15).map(m=>m.event)});
  }
  return {handle,onJoin,reportCount:()=>store.reports.length,
   reportSnapshot:()=>store.reports.map(r=>({...r,recent_lines:r.recent_lines.map(l=>({...l}))})),sanitizeMessage};

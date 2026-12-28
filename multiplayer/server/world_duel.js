@@ -13,6 +13,7 @@
 // disconnect, leaving, character switch, wandering too far apart, or the
 // 90s cap all end a duel cleanly with no penalty.
 const {randomUUID}=require("node:crypto");
+const {filtered:shielded}=require("./recipient_filter");
 const CHALLENGE_RANGE=20,TAP_RANGE=8,TARGET_TAPS=3;
 const CHALLENGE_TTL_MS=30000,DUEL_MS=90000,TAP_COOLDOWN_MS=800;
 const CHALLENGE_COOLDOWN_MS=5000,REMATCH_COOLDOWN_MS=10000,DECLINE_COOLDOWN_MS=30000;
@@ -25,12 +26,10 @@ function createWorldDuel({peers,send,near,canReceive=null,inOverworld=()=>true,c
  // Privacy filter, both directions: either side muting/blocking the other
  // (session peer id or durable account sets) or hiding presence makes the
  // pair unavailable, with no signal about which rule fired.
+ // Shared recipient_filter (session mute + blockedIds shield + durable
+ // account sets), both directions; hand-rolled copy omitted blockedIds.
  function filtered(a,b){
-  if(a.showPresence===false||b.showPresence===false)return true;
-  if(a.muted?.has(b.id)||b.muted?.has(a.id))return true;
-  if(a.accountId&&(b.blockedAccounts?.has(a.accountId)||b.mutedAccounts?.has(a.accountId)))return true;
-  if(b.accountId&&(a.blockedAccounts?.has(b.accountId)||a.mutedAccounts?.has(b.accountId)))return true;
-  return false;
+  return a.showPresence===false||b.showPresence===false||shielded(a,b)||shielded(b,a);
  }
  function busy(id){
   for(const duel of duels.values())if(duel.players.includes(id))return true;
