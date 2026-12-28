@@ -1,0 +1,24 @@
+# Save/stream/payload orphan batch 2 (2026-12-28, C04.6).
+# Lane/nightly batch, NOT CI (see core_qa.txt). Run:
+# python3 tools/run_smokes.py --batch tools/qa_batches/save_stream_qa.txt
+# Save integrity, region streaming, payload hardening, input.
+# smoke_matrix_audit.py ratchets this count (BATCH_MIN) and
+# rejects CI-covered dupes.
+# Verified 2026-12-28 on origin/main 42e2545f: 9/9 pass after
+# streamed_join_smoke stale-range repair (36/0 clamp).
+# Excluded, still orphan, needs its own slice:
+# - combat_expansion_ui_save_smoke: FAIL buy trait lumi_wayhouse
+# - renaissance_input_smoke: FAIL touch move + cast slot 4
+# - raw_load_resource_smoke: needs --qa-underroot-* launch
+#   flags the runner cannot pass yet (C04.6 runner work)
+# - underroot_stream_geometry_smoke: needs preview flags, SKIP
+# - ui_touch_audio_smoke: claimed by open PR #839
+pseries_region_save_smoke
+renaissance_repeat_save_smoke
+server_save_smoke
+pseries_stream_smoke
+streamed_join_smoke
+presence_payload_hardening_smoke
+social_payload_hardening_smoke
+draw_range_history_smoke
+touch_inspect_smoke

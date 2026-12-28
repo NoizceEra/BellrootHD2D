@@ -36,7 +36,7 @@ func run() -> void:
 	await process_frame
 	w.game.choose_class("bellstaff"); w.game.ensure_gear()
 	var ceilings := {"lebellia": [1277, 311], "cloudgrove": [826, 98],
-		"willowmere": [459, 33], "willowmere_fen": [748, 38],
+		"willowmere": [472, 33], "willowmere_fen": [748, 38],
 		"lebellia_silkterrace": [100, 13], "crown_southwest": [72, 14],
 		"dungeon:sunken": [46, 11]}
 	for id in ceilings:
@@ -91,11 +91,15 @@ func run() -> void:
 					"gather prims stamped under " + str(g.name))
 				for piece in pieces:
 					# QA 2026-12-22: low-piece height gate 2 -> 3 m, so
-					# gather prims clamp to desktop low cap 36 - margin
-					# 6 = 30 (was 58 when their tops cleared 2 m).
-					check((piece as MeshInstance3D).visibility_range_end == 30.0,
-						"gather prim range 30 under " + str(g.name)
-						+ " got " + str((piece as MeshInstance3D).visibility_range_end))
+					# gather prims clamp to desktop low cap 36. QA
+					# 2026-12-28: Dec 23 phone fix (1345db68) made the
+					# clamp one distance, margin 0 (was end 30 + margin
+					# 6, which hid walls/paving after Continue).
+					check((piece as MeshInstance3D).visibility_range_end == 36.0
+						and (piece as MeshInstance3D).visibility_range_end_margin == 0.0,
+						"gather prim range 36/0 under " + str(g.name)
+						+ " got " + str((piece as MeshInstance3D).visibility_range_end)
+						+ "/" + str((piece as MeshInstance3D).visibility_range_end_margin))
 		w.region_stream._discard(id)
 		await process_frame
 	# Gated builders (not in the native registry): same wrap ensure()
