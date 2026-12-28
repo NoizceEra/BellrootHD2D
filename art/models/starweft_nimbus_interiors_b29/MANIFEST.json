@@ -1,0 +1,259 @@
+{
+  "kit": "starweft_nimbus_interiors_b29",
+  "generator": "tools/build_starweft_nimbus_interiors_b29.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "starweft_meridian_sighting_frame",
+      "tris": 322,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 18460,
+      "description": "Meridian sighting frame, blank ring studs (starweft)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "starweft_blank_star_atlas_cabinet",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.031,
+        1.056
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.013,
+        -0.36
+      ],
+      "bytes": 18076,
+      "description": "Blank star atlas cabinet (starweft)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "starweft_lens_hood_storage_rack",
+      "tris": 438,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 21080,
+      "description": "Lens hood storage rack, blank hood tag (starweft)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "starweft_brass_eyepiece_case_bench",
+      "tris": 388,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.321,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 19628,
+      "description": "Brass eyepiece case bench (starweft)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "starweft_star_thread_weaving_loom",
+      "tris": 280,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 16012,
+      "description": "Star-thread weaving loom, blank star cloth (starweft)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "starweft_celestial_globe_cradle_stand",
+      "tris": 318,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.094
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.39
+      ],
+      "bytes": 18168,
+      "description": "Celestial globe cradle stand, blank globe (starweft)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "nimbus_blank_itinerary_board_stand",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 16880,
+      "description": "Blank itinerary board stand (nimbus)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "nimbus_tent_canvas_patch_frame",
+      "tris": 240,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 12684,
+      "description": "Tent canvas patch frame, blank patches (nimbus)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "nimbus_wayfarer_cloak_airing_rack",
+      "tris": 300,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 16132,
+      "description": "Wayfarer cloak airing rack, blank cloak tags (nimbus)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "nimbus_route_cord_measuring_bench",
+      "tris": 496,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.128,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 25720,
+      "description": "Route cord measuring bench, blank cord tag (nimbus)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "nimbus_blank_waypoint_letter_box",
+      "tris": 304,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.074
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.37
+      ],
+      "bytes": 16716,
+      "description": "Blank waypoint letter box (nimbus)",
+      "kit": "starweft_nimbus_interiors_b29"
+    },
+    {
+      "id": "nimbus_sun_shadow_sighting_staff_rack",
+      "tris": 336,
+      "meshes": 1,
+      "materials": [
+        "StarweftNimbusB29Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.031,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 17560,
+      "description": "Sun-shadow sighting staff rack, blank shadow discs (nimbus)",
+      "kit": "starweft_nimbus_interiors_b29"
+    }
+  ]
+}

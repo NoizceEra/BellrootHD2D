@@ -1154,6 +1154,7 @@ static func _room(world: Node, id: String) -> void:
 	load("res://scripts/grandmaster_aerie_b26_interior_props.gd").build(world,id,c)
 	load("res://scripts/festival_skyroot_b27_interior_props.gd").build(world,id,c)
 	load("res://scripts/citadel_aether_b28_interior_props.gd").build(world,id,c)
+	load("res://scripts/starweft_nimbus_b29_interior_props.gd").build(world,id,c)
 	load("res://scripts/chimecross_b3_interior_props.gd").build(world,id,c)
 	load("res://scripts/lodge_b2_interior_props.gd").build(world,id,c)
 	load("res://scripts/lodge_b3_interior_props.gd").build(world,id,c)

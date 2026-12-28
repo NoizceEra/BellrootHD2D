@@ -7510,7 +7510,7 @@ pair queued by b28 (#853); willowmere untouched
 (Hermes lane). Kit
 art/models/starweft_nimbus_interiors_b29/;
 inner-flank x +-2.6, z -0.85/0.2/1.9 west both
-rooms; starweft east-north narrow rack (2.35,-0.45)
+rooms; starweft east-north narrow rack (2.3,-0.55)
 clear of observatory lens (3.7,-1.7); nimbus east
 rows z -0.25/1.3/2.9 clear of home table (2.8,-1.2)
 and sky-rootway grate (3,2.15); wall/north/south
@@ -7525,3 +7525,27 @@ docs/STARWEFT_NIMBUS_INTERIORS_B29_KIT.md, quality
 ledger automated counts. Blank labels only, no
 weather bells, no mystery answered. 2.5D set
 dressing, streamed with room, no new lights.
+Assets b29 result: starweft + nimbus interiors
+landed in-PR. 12 keeper props built + placed, 6 each
+in starweft_lens (meridian sighting frame, blank
+star atlas cabinet, lens hood storage rack, brass
+eyepiece case bench, star-thread weaving loom,
+celestial globe cradle stand) and nimbus_camp
+(blank itinerary board stand, tent canvas patch
+frame, wayfarer cloak airing rack, route cord
+measuring bench, blank waypoint letter box,
+sun-shadow sighting staff rack); inner-flank
+x +-2.6 z -0.85/0.2/1.9 west, starweft east-north
+narrow rack (2.3,-0.55) clear of observatory lens,
+nimbus east rows z -0.25/1.3/2.9 clear of home
+table + sky-rootway grate, wall/north/south gaps
+left free for placement lane. Avg 18.1KB/339 tris,
+streamed with room, holders bake into room surface
+(#654), no net new draws, no new lights. Placement
+smoke 546/0, selftest 738 PASS failures 0,
+0 SCRIPT ERROR, ratchet holds (kit 1349->1361,
+total 1959->1971, smoke 737->738, kit avg maxima
+36446->36285B / 718->715 tris). Blank labels only,
+no weather bells, no mystery answered.
+Next assets slice: population audit / next thinnest
+non-Willowmere pair.
