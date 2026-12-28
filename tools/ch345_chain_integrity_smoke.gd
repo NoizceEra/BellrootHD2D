@@ -83,8 +83,8 @@ extends SceneTree
 ## Items.QUESTS, against mostly one-time sinks. The ceilings
 ## below freeze that total: a future errand wave must raise one
 ## consciously in the same PR, with the sink that pays for it,
-## instead of minting silently. Per-errand cap 666 = today's max (wave 80 conscious
-## raise from 660: open-sky fifty-eighth pays 658-666).
+## instead of minting silently. Per-errand cap 675 = today's max (wave 81 conscious
+## raise from 666: open-sky fifty-ninth pays 667-675).
 ## Wave 58 conscious raise: +6,417 (18 one-time asks, max 468
 ## each, materials consumed on delivery) -> 330,770 incl. start;
 ## no repeatable faucet added, sinks unchanged (one-time shop/
@@ -195,6 +195,11 @@ extends SceneTree
 ## consumed on delivery) -> 473,132 incl. start; no repeatable
 ## faucet added, sinks unchanged (one-time shop/lodge/bank
 ## spends absorb one-time issuance).
+## Wave 81 conscious raise: +6,039 errand issuance (9 one-time
+## open-sky asks, 667-675 each) -> 479,171 incl. start, and
+## +3,680 Items.QUESTS issuance (8 one-time core/keeper asks,
+## max 640 each) -> 96,260; materials consumed on delivery, no
+## repeatable faucet added, sinks unchanged.
 ##
 ## Tools-only; no save-format change, no mystery answered.
 ## Run: godot --headless --path . --script res://tools/ch345_chain_integrity_smoke.gd
@@ -254,7 +259,7 @@ const MODULES := [
 	["ch4-lumen-brass", preload("res://scripts/ch4_lumen_brass_depth.gd"), 56, 8],
 	["ch4-accord-annex-vault", preload("res://scripts/ch4_annex_vault_accord_depth.gd"), 72, 9],
 	["ch45-refuge-plains", preload("res://scripts/ch4_ch5_depth.gd"), 147, 21],
-	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 522, 9],
+	["ch5-open-sky", preload("res://scripts/ch5_open_sky_neighbours.gd"), 531, 9],
 	["crownland-ring", preload("res://scripts/ring_resident_depth.gd"), 380, 20],
 ]
 var checks := 0
@@ -699,6 +704,13 @@ func fifty_eighth_quests(m) -> Dictionary:
 	var v = m.get("FIFTY_EIGHTH_QUESTS")
 	return v if v is Dictionary else {}
 
+# Fifty-ninth asks (wave 81 open-sky): FIFTY_NINTH_QUESTS
+# with fifty_ninth_state()/ask59 keys, gated on the
+# fifty-eighth completing.
+func fifty_ninth_quests(m) -> Dictionary:
+	var v = m.get("FIFTY_NINTH_QUESTS")
+	return v if v is Dictionary else {}
+
 # Ask tiers in registration order: [state/key prefix, table].
 # A new tier registers here plus its accessor above, exactly as
 # it did in all_quests/state_of/keys_of before the speedup.
@@ -755,7 +767,8 @@ func _tier_tables(m) -> Array:
 		["fifty_fifth_", fifty_fifth_quests(m)],
 		["fifty_sixth_", fifty_sixth_quests(m)],
 		["fifty_seventh_", fifty_seventh_quests(m)],
-		["fifty_eighth_", fifty_eighth_quests(m)]]
+		["fifty_eighth_", fifty_eighth_quests(m)],
+		["fifty_ninth_", fifty_ninth_quests(m)]]
 
 func all_quests(m) -> Dictionary:
 	if not _quests_cache.has(m):
@@ -1134,7 +1147,8 @@ func structural() -> void:
 			+ fifty_fifth_quests(m).size()
 			+ fifty_sixth_quests(m).size()
 			+ fifty_seventh_quests(m).size()
-			+ fifty_eighth_quests(m).size(),
+			+ fifty_eighth_quests(m).size()
+			+ fifty_ninth_quests(m).size(),
 			label + " quest ids disjoint across rounds")
 		check(m.VOICE_BY_SOURCE.size() >= entry[3],
 			"%s resident floor %d, got %d" % [label, entry[3],
@@ -1178,8 +1192,8 @@ func structural() -> void:
 				and not quest.material in Items.STORY_ITEMS
 				and int(quest.count) > 0 and int(quest.coins) > 0,
 				"reward real, bag-only, positive: " + at)
-			check(int(quest.coins) <= 666,
-				"errand coin cap 666: %s pays %d" % [at, int(quest.coins)])
+			check(int(quest.coins) <= 675,
+				"errand coin cap 675: %s pays %d" % [at, int(quest.coins)])
 			for field in ["name", "ask", "remind", "target_line", "done"]:
 				check(not str(quest.get(field, "")).is_empty(),
 					"field present (%s): %s" % [field, at])
@@ -1210,10 +1224,10 @@ func structural() -> void:
 	var items_coins := 0
 	for quest_id in Items.QUESTS:
 		items_coins += int(Items.QUESTS[quest_id].coins)
-		check(int(Items.QUESTS[quest_id].coins) <= 666,
-			"errand coin cap 666: items:%s" % quest_id)
-	check(items_coins <= 92580,
-		"Items.QUESTS coin issuance ceiling 92580, got %d -- raise consciously with a sink" % items_coins)
+		check(int(Items.QUESTS[quest_id].coins) <= 675,
+			"errand coin cap 675: items:%s" % quest_id)
+	check(items_coins <= 96260,
+		"Items.QUESTS coin issuance ceiling 96260, got %d -- raise consciously with a sink" % items_coins)
 	# Recurring coin sink (wave 40): the four craft-only rarity-2
 	# consumables are stocked at Cog's tinker shop at list value.
 	# Buy > sell even at max goodwill discount (floored at sell+1),
@@ -3089,8 +3103,8 @@ func playthrough(reverse: bool) -> void:
 	check(remaining == 0,
 		"%s all errands completable on one save, %d stuck" % [
 			order_label, remaining])
-	check(expected_coins <= 473132,
-		"%s errand coin issuance ceiling 473132 (incl. 40 start), got %d -- raise consciously with a sink" % [
+	check(expected_coins <= 479171,
+		"%s errand coin issuance ceiling 479171 (incl. 40 start), got %d -- raise consciously with a sink" % [
 			order_label, expected_coins])
 	states = _current_states(flags)
 	for ref in refs:
