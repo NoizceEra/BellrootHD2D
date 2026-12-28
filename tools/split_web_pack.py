@@ -13,6 +13,8 @@ import struct
 import sys
 from pathlib import Path
 
+from export_filter_audit import side_tale_figure_sources
+
 PROJECT = Path(__file__).resolve().parents[1]
 HEADER = 112          # magic, version, flags, file_base, dir_offset, reserved
 REL_FILEBASE = 2
@@ -285,8 +287,14 @@ def split(output, keep_original=False):
     pack = output / "index.pck"
     data = pack.read_bytes()
     entries = read_pack(data)
-    keep = preloaded()
+    # SideTales globally refreshes all unlocked figures even when their
+    # remote region's pack is withheld. These actual authored sprites
+    # are boot dependencies, although dynamically resolved by Hero.
+    figure_sources = side_tale_figure_sources(PROJECT)
+    keep = preloaded() | figure_sources
     owners = sources(data, entries)
+    if not figure_sources <= set(owners):
+        raise RuntimeError(f"Missing live SideTales figures: {sorted(figure_sources - set(owners))}")
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
     cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs()
