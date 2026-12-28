@@ -134,3 +134,32 @@ test("one early hit then AFK earns no vault payout; recent contributor does",()=
  assert.equal(clears.length,1);
  assert.deepEqual(clears[0].entries.map(([_,e])=>e.id),["b"]);
 });
+
+test("invite decline rests opener and roster; accept dedupes without rebroadcast",()=>{
+ const {a,b,p,q,d,send,state,tick,out}=fixture();
+ send(a,p,"dungeon_open");assert.equal(state(b).phase,"invite");
+ // Opener already accepted: repeat accept answers only the sender.
+ const before=out.length;send(a,p,"dungeon_accept");
+ assert.equal(out.length,before+1);assert.equal(out.at(-1).ws,a);
+ // Decline (leave during invite) ends it and rests reopening.
+ send(b,q,"dungeon_leave");assert.equal(d.count(),0);
+ send(a,p,"dungeon_open");assert.equal(out.at(-1).m.code,"dungeon_invite_cooldown");
+ // Rotating the opener inside the same party cannot bypass the rest.
+ send(b,q,"dungeon_open");assert.equal(out.at(-1).m.code,"dungeon_invite_cooldown");
+ assert.equal(d.count(),0);
+ tick(30001);
+ send(a,p,"dungeon_open");assert.equal(state(a).phase,"invite");
+ send(b,q,"dungeon_accept");assert.equal(state(a).phase,"runes");
+ // A started run carries no rest: leave mid-run, reopen at once.
+ send(b,q,"dungeon_leave");assert.equal(d.count(),0);
+ send(a,p,"dungeon_open");assert.equal(state(a).phase,"invite");
+});
+test("invite expiry carries no rest; opener self-leave still rests",()=>{
+ const {a,b,p,q,d,send,state,tick,out}=fixture();
+ send(a,p,"dungeon_open");tick(60001);assert.equal(d.count(),0);
+ send(a,p,"dungeon_open");assert.equal(state(a).phase,"invite");
+ send(a,p,"dungeon_leave");assert.equal(d.count(),0);
+ send(a,p,"dungeon_open");assert.equal(out.at(-1).m.code,"dungeon_invite_cooldown");
+ send(b,q,"dungeon_open");assert.equal(out.at(-1).m.code,"dungeon_invite_cooldown");
+ tick(30001);send(b,q,"dungeon_open");assert.equal(state(b).phase,"invite");
+});

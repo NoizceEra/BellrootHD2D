@@ -6925,3 +6925,37 @@ Next retro: story recount (Dec 23 slices + journal
 1570, last provisional row); MP server deploy +
 prod two-browser (soloQA flip is owner call);
 #809 recovery; QA PR-audit + orphan batch 2.
+## Multiplayer claim 2026-12-28 (ember/multiplayer-report-store-20261228)
+Report-flow hardening (queued after #597): shared in-memory report
+store across instances (was per-instance, lost on retire), dedupe
+same reporter->target within 10min, server-captured recent-chat
+context attached to each report (client-supplied context ignored),
+bounded store, ops session_reports counts the shared store once.
+Server-only: world_social.js, world_presence.js stats/wiring,
+world_moderation tests. No schema, no client files (#809 claims
+world_presence.gd/world_social_ui.gd), no production flag/deploy.
+Correction same claim: report-flow hardening already landed #601
+(local main checkout was stale vs origin/main). Slice pivots to
+audit-ranked next MP after broadcast-filter: dungeon invite
+anti-grief (open cooldown after invite-phase decline/leave,
+decline rest vs roster, accept dedupe no rebroadcast).
+Files: multiplayer/server/world_dungeons.js + m31 tests,
+coordination. Branch renamed ember/multiplayer-dungeon-invite-
+antigrief-20261228. No schema/client/production change.
+MP result: dungeon invite anti-grief landed. Invite-phase
+leave/decline (incl. opener self-leave and character switch)
+rests the opener's next dungeon_open 30s and the decliner
+against the whole roster (opener rotation inside the party
+cannot bypass; new party/strangers unaffected), error
+dungeon_invite_cooldown; repeat dungeon_accept answers only
+the sender, no party rebroadcast. Invite expiry (full TTL)
+and started/completed runs carry no rest. Tests: m31 +2
+(decline rest/rotation/accept dedupe, expiry free/self-leave
+rests); server 578 pass/0 fail/2 skip, selftest 733 PASS/
+0 failures/0 SCRIPT ERROR. Multi ~82% held merged-not-live
+basis #779 (anti-grief parity, no % move; live deploy/schemas
+012-015/two-browser still owed, not claimed). Next MP: guild
+MOTD/event-post announce throttle (audit-ranked after #779).
+Note: PR #842 squash-merged to staging (repo default base);
+this PR lands the identical slice on main. Future lane PRs:
+gh pr create --base main explicitly.
