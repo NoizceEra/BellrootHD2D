@@ -30,6 +30,21 @@ LATER = re.compile(r"^art/(?:"
     r"eastern_|northwatch|lumenwater|open_sky|rootside|hollow_hand))")
 
 
+# These seven requested aliases are exclusive to the Cloudgrove interior
+# encounters: Forgotten Citadel, Grandmaster Sanctum and Eternal Scholars.
+# The ordinary echoburl/cloudray/starspool sheets MUST stay in boot. Sky
+# Ferry demands the far pack before departure; every late save is fenced.
+# Do not broaden this to all enemy art: mainland encounters are open-world.
+CLOUD_TRIAL_ATLASES = {
+    "art/enemies/forgotten_guardian_survey.png",
+    "art/enemies/forgotten_guardian_warden.png",
+    "art/enemies/grand_guardian_wind.png",
+    "art/enemies/grand_guardian_crown.png",
+    "art/enemies/grand_guardian_star.png",
+    "art/enemies/eternal_guardian_echo.png",
+    "art/enemies/eternal_guardian_root.png",
+}
+
 def read_pack(data):
     if data[:4] != b"GDPC":
         raise ValueError("Not a Godot pack")
@@ -95,9 +110,16 @@ def split(output, keep_original=False):
     data = pack.read_bytes()
     entries = read_pack(data)
     keep = preloaded()
+    owners = sources(data, entries)
+    # Explicit membership and preload fences: fail rather than silently
+    # shipping a missing trial atlas or narrowing a known split.
+    if CLOUD_TRIAL_ATLASES & keep:
+        raise RuntimeError("Cloud trial atlas has a hard preload")
+    if not CLOUD_TRIAL_ATLASES <= set(owners):
+        raise RuntimeError(f"Missing Cloud trial atlases: {sorted(CLOUD_TRIAL_ATLASES - set(owners))}")
     core, later = [], []
-    for entry, source in zip(entries, sources(data, entries)):
-        (later if LATER.search(source) and source not in keep else core).append(entry)
+    for entry, source in zip(entries, owners):
+        (later if (LATER.search(source) or source in CLOUD_TRIAL_ATLASES) and source not in keep else core).append(entry)
     if not later:
         raise RuntimeError("Nothing matched the later-pack rules")
     packs = output / "packs"
