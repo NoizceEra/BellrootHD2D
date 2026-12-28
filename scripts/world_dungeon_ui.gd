@@ -10,6 +10,7 @@ var received := 0
 var space_view: SubViewportContainer
 var movement: HBoxContainer
 var scroll: ScrollContainer
+var refresh_elapsed:=0.0
 
 func _ready() -> void:
 	layer = 24
@@ -105,11 +106,19 @@ func apply_state(data: Dictionary) -> void:
 	received = Time.get_ticks_msec()
 	panel.visible = true
 	space_view.apply_state(data)
+	refresh_elapsed=0.0
 	_refresh()
 
-func _process(_delta: float) -> void:
-	if not state.is_empty():
-		_refresh()
+func _process(delta: float) -> void:
+	# 0.1s gate (mirror world_living_view): _refresh rebuilds
+	# roster/detail strings and button state; 10Hz is plenty
+	# for cooldown/energy/resonance (shown to 0.1s). Server
+	# state still applies immediately via apply_state.
+	refresh_elapsed+=delta
+	if refresh_elapsed>=0.1:
+		refresh_elapsed=0.0
+		if not state.is_empty():
+			_refresh()
 
 func _refresh() -> void:
 	var phase := str(state.get("phase",""))

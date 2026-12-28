@@ -7549,3 +7549,32 @@ total 1959->1971, smoke 737->738, kit avg maxima
 no weather bells, no mystery answered.
 Next assets slice: population audit / next thinnest
 non-Willowmere pair.
+
+## QA claim 2026-12-28 (ember/qa-dungeon-ui-gate-20261228)
+world_dungeon_ui _process 0.1s refresh gate (queued
+2026-12-28 known-red trio next-QA line) +
+m31_dungeon_ui_smoke sentinel + batch assertion.
+Files: scripts/world_dungeon_ui.gd,
+tools/m31_dungeon_ui_smoke.gd, tools/qa_batches/*,
+tools/smoke_matrix_audit.py if BATCH_MIN moves,
+coordination. 2.5D unchanged: panel refresh cadence
+only, authored camera untouched.
+QA dungeon-gate result: world_dungeon_ui _process
+now 0.1s refresh_elapsed gate (world_living_view
+mirror; apply_state still refreshes immediately and
+resets the timer). _refresh string/button rebuild
+60/s -> 10/s while panel open; cooldown/energy/
+resonance are 0.1s-resolution, no visible change.
+m31_dungeon_ui_smoke was a stale orphan: journal
+single-step chains render "name: 1/1" since
+f11e9a43, smoke expected "Complete" -- repaired
+test-side, sentinel checks added (gate holds
+<0.1s, fires >=0.1s, resets, apply_state immediate,
+empty state never refreshes), joins save_stream_qa
+batch (12/12 pass), BATCH_MIN 44->45, matrix audit
+PASS (batch 45/45, unbatched orphans 625), unit
+8/8, selftest 0 failures/0 SCRIPT ERROR.
+2.5D drift: none (panel cadence only).
+Next QA: orphan batch 4 (625 unbatched; UI family
+candidate), then C04.6 runner launch-flag support
+(raw_load_resource exclusion).
