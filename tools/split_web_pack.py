@@ -45,6 +45,47 @@ CLOUD_TRIAL_ATLASES = {
     "art/enemies/eternal_guardian_root.png",
 }
 
+# Interior prop kits audited to have only Cloudgrove room consumers. Each is
+# built on demand by Interiors._room through its exclusive PLAN builder;
+# no prop or its collision is built on the mainland. Pin both room IDs
+# and 12 GLB sources per kit rather than matching all interior directories.
+CLOUD_ROOM_KITS = {
+    "aerie_windwright_interiors_b22": ("aerie_windwright_b22_interior_props", ("cloudgrove_aerie_commons", "cloudgrove_windwright_exchange")),
+    "celestial_gardens_interiors_b23": ("celestial_gardens_b23_interior_props", ("cloudgrove_celestial_harbor", "cloudgrove_hanging_gardens")),
+    "convocation_proving_interiors_b24": ("convocation_proving_b24_interior_props", ("cloudgrove_convocation", "cloudgrove_proving")),
+    "grandmaster_aerie_interiors_b26": ("grandmaster_aerie_b26_interior_props", ("cloudgrove_grandmaster", "cloudgrove_royal_aerie")),
+    "lapis_sage_interiors_b21": ("lapis_sage_b21_interior_props", ("cloudgrove_lapis_hearth", "cloudgrove_sage_house")),
+    "library_palace_interiors_b25": ("library_palace_b25_interior_props", ("cloudgrove_forbidden_library", "cloudgrove_eternal_palace")),
+    "perch_zephyr_interiors_b20": ("perch_zephyr_b20_interior_props", ("perch", "zephyr")),
+    "silverwind_kitefen_interiors_b15": ("silverwind_kitefen_b15_interior_props", ("silverwind_herbarium", "kitefen")),
+    "driftglass_moonweave_interiors_b12": ("driftglass_moonweave_b12_interior_props", ("driftglass", "moonweave_reading")),
+}
+
+
+def cloud_room_glbs():
+    """Resolve only the audited PLAN rows; refuse new consumers or room IDs."""
+    scripts = {p.relative_to(PROJECT / "scripts").as_posix(): p.read_text(encoding="utf-8")
+               for p in (PROJECT / "scripts").rglob("*.gd")}
+    interiors = scripts["interiors.gd"]
+    paths = set()
+    for kit, (builder, rooms) in CLOUD_ROOM_KITS.items():
+        name = builder + ".gd"
+        text = scripts[name]
+        plan = text.split("const PLAN := {", 1)[1].split("\n}", 1)[0]
+        room_ids = re.findall(r'(?m)^\s*"([^"]+)": \[\s*$', plan)
+        ids = re.findall(r'(?m)^\s*\["([^"]+)",', plan)
+        consumers = {script for script, body in scripts.items() if kit in body}
+        if (tuple(room_ids) != rooms or len(ids) != 12 or len(set(ids)) != 12
+                or consumers != {name}
+                or f'load("res://scripts/{name}").build(world,id,c)' not in interiors):
+            raise RuntimeError(f"Cloud room kit consumer/PLAN changed: {kit}")
+        directory = PROJECT / "art" / "models" / kit
+        if set(ids) != {p.stem for p in directory.glob("*.glb")}:
+            raise RuntimeError(f"Cloud room kit GLB set changed: {kit}")
+        paths.update(f"art/models/{kit}/{id}.glb" for id in ids)
+    return paths
+
+
 def read_pack(data):
     if data[:4] != b"GDPC":
         raise ValueError("Not a Godot pack")
@@ -113,13 +154,14 @@ def split(output, keep_original=False):
     owners = sources(data, entries)
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
-    if CLOUD_TRIAL_ATLASES & keep:
-        raise RuntimeError("Cloud trial atlas has a hard preload")
-    if not CLOUD_TRIAL_ATLASES <= set(owners):
-        raise RuntimeError(f"Missing Cloud trial atlases: {sorted(CLOUD_TRIAL_ATLASES - set(owners))}")
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs()
+    if cloud_late & keep:
+        raise RuntimeError("Cloud trial or room prop has a hard preload")
+    if not cloud_late <= set(owners):
+        raise RuntimeError(f"Missing Cloud late assets: {sorted(cloud_late - set(owners))}")
     core, later = [], []
     for entry, source in zip(entries, owners):
-        (later if (LATER.search(source) or source in CLOUD_TRIAL_ATLASES) and source not in keep else core).append(entry)
+        (later if (LATER.search(source) or source in cloud_late) and source not in keep else core).append(entry)
     if not later:
         raise RuntimeError("Nothing matched the later-pack rules")
     packs = output / "packs"
