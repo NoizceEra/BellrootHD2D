@@ -1,0 +1,259 @@
+{
+  "kit": "citadel_aether_interiors_b28",
+  "generator": "tools/build_citadel_aether_interiors_b28.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "citadel_anchor_chain_winch",
+      "tris": 456,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.174
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.47
+      ],
+      "bytes": 22372,
+      "description": "Anchor chain winch (citadel)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "citadel_blank_warden_roster_stand",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 16876,
+      "description": "Blank warden roster stand (citadel)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "citadel_driftglass_sorting_tray",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.179,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 16456,
+      "description": "Driftglass sorting tray (citadel)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "citadel_rope_bridge_splice_bench",
+      "tris": 452,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.128,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 22448,
+      "description": "Rope-bridge splice bench, blank splice tag (citadel)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "citadel_sky_anchor_counterweight_rack",
+      "tris": 378,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.031,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 18648,
+      "description": "Sky-anchor counterweight rack, blank weight tag (citadel)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "citadel_blank_survey_seal_cabinet",
+      "tris": 556,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 25276,
+      "description": "Blank survey seal cabinet (citadel)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "aether_fern_frond_press",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.054
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.35
+      ],
+      "bytes": 21492,
+      "description": "Fern frond press, blank press sheet (aether)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "aether_blank_gust_log_desk",
+      "tris": 200,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.341,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 11240,
+      "description": "Blank gust log desk (aether)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "aether_sail_patch_stitching_frame",
+      "tris": 228,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 12540,
+      "description": "Sail patch stitching frame, blank patches (aether)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "aether_copper_vane_blade_rack",
+      "tris": 276,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.031,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 15380,
+      "description": "Copper vane blade rack, blank blade tag (aether)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "aether_seed_pod_sorting_bench",
+      "tris": 400,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.359,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 22732,
+      "description": "Seed-pod sorting bench, blank basket tag (aether)",
+      "kit": "citadel_aether_interiors_b28"
+    },
+    {
+      "id": "aether_chime_tube_tuning_stand",
+      "tris": 360,
+      "meshes": 1,
+      "materials": [
+        "CitadelAetherB28Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 17928,
+      "description": "Chime-tube tuning stand, blank tuning tag (aether)",
+      "kit": "citadel_aether_interiors_b28"
+    }
+  ]
+}
