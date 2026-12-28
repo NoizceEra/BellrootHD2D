@@ -4,7 +4,7 @@
     "kit_avg_bytes_max": 36766,
     "kit_avg_tris_max": 724,
     "kit_glb_count_min": 1325,
-    "smoke_file_count_min": 718,
+    "smoke_file_count_min": 732,
     "total_glb_count_min": 1935
   },
   "budgets": {
@@ -1613,7 +1613,7 @@
       "lowest_dimension": "Smoke-matrix orphans 655/713 lane-only (#780); village Lite margin closed",
       "metrics": "Lite draws village 173/orchard 155/roots 159/fogwood 146; desktop 210/239/211/190",
       "wave": "ember/qa-hud-chrome-batch-20261222"
-    }    ,
+    },
     {
       "date": "2026-12-22",
       "improved": "Placement bark cavern art join: nine bark rooms code dressing 27-36 -> 5 meshes/room per material (earth/stone/light/entrance stone/glow), colliders/labels/trader/habitat/ecology untouched; entrance marker 3->2. New bark_cavern_join smoke.",
@@ -1627,8 +1627,14 @@
       "lowest_dimension": "Cloudgrove art-kit remainder at 4 PLAN GLBs (festival/skyroot/citadel), willowmere six Hermes lane",
       "metrics": "kit GLBs 1313->1325, total 1923->1935, smoke files 716->717, kit avg maxima 36926->36766B / 728->724 tris",
       "wave": "ember/foundry-grandmaster-aerie-b26-20261222"
+    },
+    {
+      "date": "2026-12-28",
+      "improved": "Retro gap audit since #784 (51 merges, staging promotions #812/#819/#834/#837, solo release, online off): smoke floor tightened 718->732=actual (+14 landed unratcheted via staging lanes); kit/colour/total held (1325 GLBs avg 36766B/724, colour 0, total 1935, ratchet holds verified). Checklist 61-65: promotion PR refreshes snapshot+floor, duplicate cherry-pick check, unnamed two-client flake log, ceiling-raise ledger history (boot 9->9.25MiB #834).",
+      "lowest_dimension": "MP live gap (prod solo/online off, server deploy + prod two-browser owed); story recount owed; smoke-matrix orphans unbatched",
+      "metrics": "smoke files 732, kit 1325 avg 36766B/724, total GLBs 1935, journal 1570 + Dec23 story slices uncounted, server 576/0/2skip, board Overall ~91 held, Multi ~82 merged-not-live",
+      "wave": "ember/retro-20261228"
     }
-
   ],
   "main_at_seed": "cba07ca",
   "manual": {
