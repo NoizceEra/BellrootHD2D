@@ -1,4 +1,17 @@
 extends RefCounted
+## Batch 33 (2026-12-28) extends PLAN3 to the next tier
+## five (13 GLBs each, queued by b32): dewdrift seedling
+## mist bench + conservatory watering stand, cloudbell
+## lecture bell stand + quay tide bell frame, driftglass
+## map tube rack + disputed ledger shelf, moonweave
+## marginalia lamp + bound volume cradle, silverwind
+## hanging herb rack + marsh herb drying rack. Inner
+## flanks only (dewdrift/cloudbell +-2.7,1.7 south pair;
+## driftglass/moonweave/silverwind +-2.7,-0.1 mid pair
+## between keeper rows), clear of PLAN/PLAN2 pairs,
+## b10/b11/b12/b15 keeper kits, beds/stacks/bells,
+## spots, gather boxes and entry corridor. PLAN3 52
+## rooms, 104 props, no new bytes, joins room surface.
 ## Batch 32 (2026-12-28) completes PLAN3's 10-GLB tier
 ## with the five queued by b31: aerie_commons guild banner
 ## stand + owl perch cluster (civic commons), windwright
@@ -1153,6 +1166,26 @@ const PLAN3 := {
 	"cloudgrove_eternal_palace": [
 		["cloudgrove_interiors_b8", "script_gilding_leaf_press", -4.95, 2.7, 0.0, 0.55, Vector3(1.05, 1, 0.75)],
 		["cloudgrove_interiors_b8", "academy_student_satchel_rack", 4.95, 2.7, 0.0, 0.55, Vector3(1.1, 1, 0.7)],
+	],
+	"dewdrift": [
+		["hinterland_interiors_b3", "clover_seedling_mist_bench", -2.7, 1.7, 0.0, 0.6, Vector3(1.2, 1, 0.85)],
+		["lebellia_civic_interiors_b2", "conservatory_watering_stand", 2.7, 1.7, 0.0, 0.6, Vector3(1.25, 1, 0.85)],
+	],
+	"cloudbell": [
+		["cloudgrove_interiors_b8", "academy_lecture_bell_stand", -2.7, 1.7, 0.0, 0.6, Vector3(1.2, 1, 0.8)],
+		["willowmere_interiors_b2", "quay_tide_bell_frame", 2.7, 1.7, 0.0, 0.6, Vector3(1.25, 1, 0.85)],
+	],
+	"driftglass": [
+		["lebellia_archive", "map_tube_rack", -2.7, -0.1, 0.0, 0.6, Vector3(1.35, 1, 0.75)],
+		["lebellia_civic_interiors_b4", "archive_disputed_ledger_shelf", 2.7, -0.1, 0.0, 0.6, Vector3(1.3, 1, 0.8)],
+	],
+	"moonweave_reading": [
+		["cloudgrove_interiors_b8", "script_marginalia_lamp_stand", -2.7, -0.1, 0.0, 0.6, Vector3(1.0, 1, 0.65)],
+		["cloudgrove_interiors_b8", "script_bound_volume_cradle_rack", 2.7, -0.1, 0.0, 0.6, Vector3(1.25, 1, 0.65)],
+	],
+	"silverwind_herbarium": [
+		["chimecross_interiors", "hanging_herb_rack", -2.7, -0.1, 0.0, 0.6, Vector3(1.4, 1, 0.6)],
+		["willowmere_interiors_b2", "heron_marsh_herb_drying_rack", 2.7, -0.1, 0.0, 0.6, Vector3(1.3, 1, 0.8)],
 	],
 }
 
