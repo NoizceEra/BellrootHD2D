@@ -6871,3 +6871,13 @@ Next story slice: wave 81 open-sky fifty-ninth
 twenty-ninth (Items quests 334->342, chain-gated on
 each giver's twenty-eighth from wave 79), journal/chain
 1570->1579.
+
+## Multiplayer claim 2026-12-28 (ember/multiplayer-report-store-20261228)
+Report-flow hardening (queued after #597): shared in-memory report
+store across instances (was per-instance, lost on retire), dedupe
+same reporter->target within 10min, server-captured recent-chat
+context attached to each report (client-supplied context ignored),
+bounded store, ops session_reports counts the shared store once.
+Server-only: world_social.js, world_presence.js stats/wiring,
+world_moderation tests. No schema, no client files (#809 claims
+world_presence.gd/world_social_ui.gd), no production flag/deploy.
