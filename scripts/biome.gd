@@ -70,11 +70,13 @@ static func land(p: Vector3) -> String:
 
 ## 0 at each knot, 1 halfway between two of them.
 static func _bump(v: float, knots: Array) -> float:
-	for i in knots.size() - 1:
-		if v >= knots[i] and v <= knots[i + 1]:
-			var s := sin(PI * (v - knots[i]) / (knots[i + 1] - knots[i]))
-			return s * s
-	return 0.0
+	# Every authored knot list is strictly ascending. Match the first
+	# inclusive interval at exact knots (lower bound, not upper bound).
+	if not is_finite(v) or knots.size()<2 or v<knots[0] or v>knots[-1]:
+		return 0.0
+	var i:=maxi(0,knots.bsearch(v,true)-1)
+	var s := sin(PI * (v - knots[i]) / (knots[i + 1] - knots[i]))
+	return s * s
 
 ## The two long roads; side is -1 (north) or 1 (south). They bend south only, away from the waystones.
 static func road_z(x: float, side: float) -> float:
@@ -115,9 +117,12 @@ static func roads() -> Array:
 	return out
 
 static func road_distance(p: Vector2) -> float:
-	var d := minf(absf(p.y - road_z(p.x, -1.0)), absf(p.y - road_z(p.x, 1.0)))
-	if p.x < -9.0 or p.x > 289.0:
-		d = 99.0
+	var d := 99.0
+	# Both long roads share exactly the same bend. Preserve the old
+	# operations/order for their endpoints, including non-finite inputs.
+	if not (p.x < -9.0 or p.x > 289.0):
+		var bend := 2.8 * _bump(p.x, LONG_KNOTS)
+		d = minf(absf(p.y - (-36.0 + bend)), absf(p.y - (36.0 + bend)))
 	if p.x >= 8.0 and p.x <= 43.0:
 		d = minf(d, absf(p.y - middle_z(p.x)))
 	if p.y > -37.0 and p.y < 38.0:
