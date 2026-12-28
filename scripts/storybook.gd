@@ -42,6 +42,13 @@ var done := false
 var typing := false
 var _tween: Tween
 var _show_serial := 0
+## Web Chapter I pictures and voices are optional media; text, choices and
+## progression are available immediately even when the download fails.
+var optional_chapter1_media := false
+var media_button: Button
+var media_waiting := false
+var media_failed := false
+var media_preview_only := false
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -144,6 +151,15 @@ func _ready() -> void:
 	next_button = Button.new()
 	next_button.pressed.connect(func(): _go(1))
 	row.add_child(next_button)
+	media_button = Button.new()
+	media_button.custom_minimum_size.y = 44
+	media_button.text = "Illustrations"
+	media_button.tooltip_text = "Show original artwork and narration (optional download)"
+	media_button.pressed.connect(_request_chapter1_media)
+	media_button.hide()
+	add_child(media_button)
+	media_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	media_button.position = Vector2(20, 24)
 	var skip := Button.new()
 	skip.text = "Skip"
 	skip.pressed.connect(func(): _finish(true))
@@ -184,6 +200,7 @@ func _has_choices() -> bool:
 
 func _show() -> void:
 	_show_serial += 1
+	media_preview_only = false
 	var serial := _show_serial
 	var p: Dictionary = pages[page]
 	title_label.text = p.title
@@ -191,6 +208,7 @@ func _show() -> void:
 	var path := String(p.get("art", _page_path(art_dir, page + 1)))
 	art_rect.texture = load(path) if path != "" and ResourceLoader.exists(path) else null
 	tint_rect.color = Color(p.tint.r, p.tint.g, p.tint.b, 0.0 if art_rect.texture != null else 0.94)
+	_update_media_button()
 	back_button.disabled = page == 0
 	counter.text = "%d of %d" % [page + 1, pages.size()]
 	next_button.text = String(p.get("last_label", "Continue")) if _is_last() else "Next"
@@ -251,6 +269,65 @@ func _show() -> void:
 		secs = maxf(secs, voice.stream.get_length() * 0.9)   ## the words follow the voice
 	_tween.tween_property(body_label, "visible_ratio", 1.0, secs)
 	_tween.tween_callback(func(): typing = false)
+
+func _wants_media_button(is_web: bool) -> bool:
+	return optional_chapter1_media and is_web and not done and (art_rect.texture == null or media_preview_only)
+
+func _update_media_button() -> void:
+	if media_button == null:
+		return
+	media_button.visible = _wants_media_button(OS.has_feature("web"))
+	media_button.disabled = media_waiting
+	media_button.text = "Loading art…" if media_waiting else ("Retry art" if media_failed else ("Play scene" if media_preview_only else "Illustrations"))
+
+func _request_chapter1_media() -> void:
+	if done or media_waiting or not optional_chapter1_media or not OS.has_feature("web"):
+		return
+	var old_serial := _show_serial
+	var path := String(pages[page].get("art", ""))
+	if ResourceLoader.exists(path):
+		_show() # The pack may have mounted while another page was open.
+		return
+	media_waiting = true
+	media_failed = false
+	_update_media_button()
+	JavaScriptBridge.eval("window.bellrootRequestChapter1?.()")
+	var state := str(JavaScriptBridge.eval("window.bellrootChapter1State || 'failed'"))
+	while state == "loading" and not done and is_inside_tree():
+		await get_tree().process_frame
+		state = str(JavaScriptBridge.eval("window.bellrootChapter1State || 'failed'"))
+	if done or not is_inside_tree():
+		return # Never reopen a dismissed story or replay a saved decision.
+	media_waiting = false
+	if state == "ready":
+		var mounted := ResourceLoader.exists("res://art/chapter1/wheel.jpg") or ProjectSettings.load_resource_pack("/tmp/bellroot-chapter1.pck", false)
+		if not mounted:
+			JavaScriptBridge.eval("window.bellrootChapter1State = 'failed'")
+		media_failed = not mounted or not ResourceLoader.exists(path)
+		if not media_failed:
+			_present_chapter1_media(old_serial)
+			return
+	else:
+		media_failed = true
+	_update_media_button()
+
+func _present_chapter1_media(requested_serial: int) -> void:
+	if done or not is_inside_tree() or not optional_chapter1_media:
+		return
+	if requested_serial == _show_serial:
+		_show() # Same requested page only; no advancement, flag or reward.
+		return
+	# The reader advanced during download. Keep their current paragraph,
+	# animation clock, and choice controls exactly where they left them;
+	# reveal the still without replaying text or narration. They may choose
+	# Play scene if they want the full animation and spoken page.
+	var p: Dictionary = pages[page]
+	var current_path := String(p.get("art", ""))
+	if ResourceLoader.exists(current_path):
+		art_rect.texture = load(current_path)
+		tint_rect.color.a = 0.0 if art_rect.texture != null else 0.94
+		media_preview_only = art_rect.texture != null
+	_update_media_button()
 
 func _set_frame(f: float) -> void:
 	if flip_atlas == null or flip_atlas.atlas == null:
