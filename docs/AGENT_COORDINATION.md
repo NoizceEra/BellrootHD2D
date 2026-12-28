@@ -7117,3 +7117,13 @@ avg maxima 36766->36606B / 724->721 tris). Blank
 labels only, no weather bells, no mystery answered.
 Next assets slice: citadel pair (Cloudgrove art-kit
 remainder) / population audit.
+
+## QA claim 2026-12-28 (ember/qa-orphan-batch3-20261228)
+Orphan batch 3 queued by batch 2 (#845): the 8 template
+*_story_assets_smoke (cloudgrove / great_plains /
+orchard_boughs / rimeshelf / stormcrown / underroot /
+weeping_roots / willowmere) into
+tools/qa_batches/story_assets_qa.txt, BATCH_MIN 34->42.
+Files: qa_batches/story_assets_qa.txt,
+smoke_matrix_audit.py floors/history, coordination.
+Open PRs #838/#839/#840/#809 checked, no overlap.
