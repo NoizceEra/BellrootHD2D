@@ -21,6 +21,8 @@ extends SceneTree
 const Main = preload("res://main.tscn")
 const Store = preload("res://scripts/save_store.gd")
 const Items = preload("res://scripts/items.gd")
+const Skills = preload("res://scripts/skills.gd")
+const Paths = preload("res://scripts/paths.gd")
 var checks := 0
 var failures := 0
 
@@ -225,6 +227,58 @@ func _run() -> void:
 	check(int(kept.future_build_key.x) == 1, "unknown future build key preserved")
 	check(int(kept.ranks.get("0", 0)) == 2 and kept.loadout[0] == "1",
 		"custom build survives re-save")
+
+	# Shape-valid numeric skill IDs can hide an unknown origin, a second
+	# separator, or an out-of-catalog index. Continue must never hand those
+	# IDs to the HUD/casting code. Keep real learned slots, rest of the
+	# saved build and unrelated progress; heal just the bad slots.
+	c = base.duplicate(true)
+	c["level"] = 20
+	c.flags["bag"] = {"potion_red": 3}
+	c.flags["chests"] = ["qa_wave8_kept"]
+	c["builds"] = {"bellstaff": {"loadout": ["ghost:0", "bellstaff:1:2", "2", "999", "bellstaff:51", "bow:0"],
+		"attrs": {"spirit": 24}, "talents": {}, "ranks": {"2": 2},
+		"learned": ["bow:0"], "mods": {"2": "wide"}, "future_build_key": {"x": 2}}}
+	_clear(g.save_path); g.new_game("bellstaff"); g.started = true
+	check(Store.valid(c), "malformed numeric skill IDs: store-valid input")
+	_write_raw(g.save_path, JSON.stringify(c))
+	g.hud.continue_button.pressed.emit()
+	check(g.flags.coins == 555 and g.player.level == 20 and int(g.flags.bag.potion_red) == 3
+		and g.flags.chests == ["qa_wave8_kept"], "actual Continue retains unrelated progress")
+	var recovered: Dictionary = g.player.build()
+	check(recovered.loadout == ["0", "1", "2", "3", "", "bow:0"], "only malformed hotbar IDs replaced")
+	check(recovered.learned == ["bow:0"] and int(recovered.ranks["2"]) == 2
+		and recovered.mods["2"] == "wide" and int(recovered.future_build_key.x) == 2, "valid build fields and future key preserved")
+	for i in [0, 1, 2, 3, 5]:
+		check(not g.player.ability(i).is_empty(), "repair leaves ability slot %d usable" % i)
+	check(g.player.ability(4).is_empty(), "invalid optional slot stays empty")
+	check(g.save_game(), "repaired hotbar re-saves")
+	var sanitized: Dictionary = Store.read(g.save_path)
+	check(sanitized.builds.bellstaff.loadout == ["0", "1", "2", "3", "", "bow:0"], "durable repaired loadout")
+	check(g.load_game() and g.player.build().loadout == sanitized.builds.bellstaff.loadout, "repaired checkpoint reloads")
+
+	# Explicit null is distinct from absence. Old saves without a grant
+	# array rely on earned path IDs; a null grant must behave identically,
+	# allowing the next legitimate advancement to append its grants.
+	c = base.duplicate(true)
+	c["level"] = 40
+	c["builds"] = {"bellstaff": {"loadout": ["0", "1", "2", "3", "bellstaff:6", ""],
+		"attrs": {"spirit": 45}, "talents": {}, "ranks": {}, "learned": [], "mods": {},
+		"path": "choirsage", "granted": null, "future_build_key": {"x": 3}}}
+	_clear(g.save_path); g.new_game("bellstaff"); g.started = true
+	check(Store.valid(c), "null grant record: store-valid input")
+	_write_raw(g.save_path, JSON.stringify(c))
+	check(g.load_game(), "legacy grant Continue loads")
+	check(not g.player.build().has("granted") and Skills.knows(g.player.build(), "bellstaff:6")
+		and not g.player.ability(4).is_empty(), "null grant normalized, earned first path usable")
+	check(Paths.meets("bellstaff", g.player.build(), g.player.level, "seraph_cantor"), "second path is legitimately eligible")
+	check(g.change_build(func(): return Paths.take("bellstaff", g.player.build(), g.player.level, "seraph_cantor")), "real build-change transaction chooses earned advancement")
+	check(g.player.build().get("granted") is Array and "bellstaff:9" in g.player.build().granted,
+		"new grants append to a usable array")
+	check(g.save_game(), "repaired advancement saves")
+	check(g.load_game() and g.player.build().get("path2") == "seraph_cantor"
+		and Skills.knows(g.player.build(), "bellstaff:9") and int(g.player.build().future_build_key.x) == 3,
+		"earned advancement and future metadata survive reload")
 
 	# Numeric magnitudes (QA 2026-12-21): 1e20 is whole, so Store-valid,
 	# but int(1e20) == INT64_MIN. Every counter/count/xp must clamp to

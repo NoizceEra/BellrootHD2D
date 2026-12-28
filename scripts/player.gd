@@ -101,7 +101,7 @@ static func _sanitize_build(b: Dictionary, class_id: String) -> void:
 		if b.has(field) and not b[field] is String:
 			b.erase(field)
 	var granted: Variant = b.get("granted")
-	if granted != null and not granted is Array:
+	if b.has("granted") and not granted is Array:
 		b.erase("granted")
 	elif granted is Array and granted.any(func(id): return not id is String):
 		b["granted"] = granted.filter(func(id): return id is String)
@@ -121,9 +121,28 @@ static func _sanitize_build(b: Dictionary, class_id: String) -> void:
 	if loadout is Array:
 		for slot in loadout.size():
 			var id: Variant = loadout[slot]
-			if not id is String or (id != "" and Skills.index(id) < 0):
+			if not id is String or not _valid_saved_slot(id):
 				# Fall back to the kit's starting slot, never a dead hotbar.
 				loadout[slot] = str(slot) if slot < 4 else ""
+
+## Check the saved identifier's shape before any catalogue lookup. A
+## numeric suffix alone does not prove a known calling or a real ability.
+## Keep canonical legacy own IDs and cross-trained IDs; mastery/academy
+## abilities are local IDs only. Avoid constructing skill dictionaries on
+## this hot path; these catalogue ranges are contiguous by contract.
+static func _valid_saved_slot(id: String) -> bool:
+	if id == "":
+		return true
+	var index := Skills.index(id)
+	if index < 0 or index >= Skills.AcademyArts.END_INDEX:
+		return false
+	var key := str(index)
+	if id == key:
+		return true
+	if Skills.AcademyArts.includes(index) or (index >= Skills.OuterArts.FIRST and index < Skills.OuterArts.END_INDEX):
+		return false
+	var from := Skills.origin("", id)
+	return Skills.KITS.has(from) and id == from + ":" + key
 
 func ability(slot: int) -> Dictionary:
 	if slot < 0 or slot >= Skills.SLOT_COUNT:
