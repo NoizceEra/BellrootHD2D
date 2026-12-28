@@ -126,4 +126,3 @@ func _run()->void:
 	for child in main.find_children("*","AudioStreamPlayer",true,false):child.stop();child.stream=null
 	await create_timer(.25).timeout;main.queue_free();await process_frame
 	quit(0 if passed and failures==0 else 1)
-

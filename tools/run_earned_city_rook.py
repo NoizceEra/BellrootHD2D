@@ -110,4 +110,3 @@ def main():
     print(f"{sum(r['status']=='PASS' for r in results)}/{len(results)} passed; {output}")
     return 0 if all(r["status"]=="PASS" for r in results) else 1
 if __name__=="__main__":raise SystemExit(main())
-
