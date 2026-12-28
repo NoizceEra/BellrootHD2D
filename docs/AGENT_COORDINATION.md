@@ -14,61 +14,53 @@ early; merge on green (selftest 0 failures); delete merged branches.
   proximity EXP/loot + chat, recipes/crafting, AOI/stability (owner
   mandate 2026-12-18; server-authoritative rewards only, keep 2.5D)
 
-## Shared state (retro snapshot, refreshed 2026-12-28 02:46)
-- Main through #850 e5c629a3 as of 2026-12-28 retro
-  (since retro #841: 8 merges #843-#850, 1 duplicate
-  wrong-base #842 merged to staging then relanded as
-  #844 on main, 0 direct-to-main, 0 blocked named;
-  coordination entries 7/8, #848 ledger-only).
+## Shared state (retro snapshot, refreshed 2026-12-28 04:46)
+- Main through #858 3245495a as of 2026-12-28 retro
+  (since retro #851: 7 merges #852-#858, duplicates 0,
+  direct-to-main 0, blocked/timeout 0 named, flakes 0
+  new; coordination entries 7/7, same-PR ratchet on
+  all 3 smoke-adding PRs #852/#853/#855).
   (snapshot retro-owned; FALLBACK: >20 PRs behind main,
   any merging lane may refresh ONLY this block.
   Quote numbers with as-of PR + main SHA.)
-  Placement 100%, interiors 83/83, thin PLAN3 47/94
-  (#843 b32; PLAN/PLAN2 complete), colour 0, smoke
-  files 734 (floor 732->734=actual, lanes self-
-  ratcheted same-PR #848; ratchet --json holds,
-  regressions [] this retro).
-  Kit 1337 GLBs avg maxima 36606B/721 tris, total
-  1947 (#848 b27). Journal 1579 (wave81 #846);
+  Placement 100%, interiors 83/83, thin PLAN3 52/104
+  (#857 b33; 21 PLAN rooms remain), colour 0, smoke
+  files 737 (floor 734->737=actual; ratchet --json
+  holds, regressions [] this retro).
+  Kit 1349 GLBs avg maxima 36446B/718 tris, total
+  1959 (#853 b28). Journal 1606 (wave83 #855);
   Dec 23 story slices 3-7 still uncounted -- story
   recount still owed, Story row provisional.
-  Selftest 735 PASS/0 lane-reported (#846/#849/#850).
-  Server 583/0/2skip (#850).
-  Smoke matrix: COVERED_MIN=67, BATCH_MIN=42
-  (#845 batch 2 + #849 batch 3; 625 unbatched
-  orphans, audit PASS this retro); CI wiring still
-  workflow-scope blocked, audit lane-run only.
-  Known-reds: MP live gap (prod solo/online off;
-  server deploy + prod two-browser owed, MP owns)
+  Selftest 738 PASS/0 lane-reported (#858).
+  Server 586/0/2skip (#858).
+  Smoke matrix: COVERED_MIN=67, BATCH_MIN=44
+  (#856 known-red trio into save_stream_qa; 626
+  unbatched orphans, audit PASS this retro); CI
+  wiring still workflow-scope blocked, lane-run only.
+  Known-reds CLEARED #856: manual-input follow flake
+  (physics-frame root cause) + combat_expansion_ui_
+  save + renaissance_input repaired and batched.
+  Known-reds remaining: MP live gap (prod solo/online
+  off; server deploy + prod two-browser owed, MP owns)
   + stale claim #809 wave97 (recovery queue)
-  + story recount + manual-input flake (below)
-  + 2 excluded failing orphans (below).
-  Flake KNOWN-RED: "manual input cancels follow"
-  failed once in #846 and again in #849, clean on
-  rerun both -- 2nd same-name fail = known-red
-  (checklist 59/67), QA owns root-cause; do not
-  keep dismissing as known flake.
-  Excluded failing orphans (#845 batch header):
-  combat_expansion_ui_save (buy trait) +
-  renaissance_input (touch move/cast) FAIL and are
-  in no batch -- known-reds, QA owns (checklist 68).
+  + story recount.
   Board (QA denominator #580, canonical): Overall
   ~91/120 (mean of 5 rows excl. Multi), Assets
   ~102, Placed 100, Story ~72 provisional, Inside
   100, Perf/QA 80 held -- no denominator delta
   recorded, so no % move. Multi ~82% est merged-
-  not-live basis #789 held (#844/#847/#850
-  moderation parity, prod online off). Unbased
-  lane boards (94/113/86/89/92) stay retired.
-  Open claims: drafts #838/#839/#840 (Dec 27-28);
-  #809 stale; story w82 + placement b33 branches
-  in flight locally, no PR yet at audit; stale
-  drafts <=#44 are not claims. Next queued: story
-  recount, QA manual-input root-cause + excluded-
-  orphan repair + orphan batch 4, MP deploy/live-
+  not-live basis #789 held (#854/#858 shield parity,
+  prod online off). Unbased lane boards retired.
+  Open claims: #859 foundry b29; drafts #838/#839/
+  #840 (Dec 27-28); #809 stale; story w84 + QA
+  dungeon-ui-gate branches in flight locally;
+  stale drafts <=#44 are not claims. Next queued:
+  story recount, QA orphan batch 4 + dungeon-ui
+  gate, MP pull-view shield parity + deploy/live-
   verify, #809 recovery.
   gh via ~/workspace/tools/bin/gh works (system
-  gh 401). Older counts below are history.
+  gh 401); gh pr create needs --base main explicit.
+  Older counts below are history.
 - lodge_interiors kit built AND placed in-room (#150): 12 props,
   2 per lodge (marsh/amber/glass/ember/star/root), keeper-trade
   specific; lodges no longer thin. Lean kit (avg 55.9KB/565 tris)
@@ -7462,3 +7454,49 @@ no % move; deploy/two-browser/schemas still owed).
 Audit-ranked next MP: roster/friends presence pull
 views, marker offline-setter byAccountId, guild
 pull-view session shields.
+
+## Retro 2026-12-28 04:46 MST (main 3245495a #858, since #851)
+Metrics: 7 merges/2h (#852-#858); duplicates 0;
+direct-to-main 0; blocked/timeout 0; flakes 0 new
+(known-red trio cleared #856); coordination 7/7;
+smoke floor 734->737 (=actual, self-ratcheted);
+kit 1337->1349 avg maxima 36606B/721->36446B/718
+total 1947->1959; PLAN3 47/94->52/104; journal
+1579->1606; server 583->586/0/2skip; matrix
+COVERED 67 held BATCH 42->44 orphans 625->626
+unbatched; board held Overall ~91 (102/100/72prov/
+100/80), Multi ~82 basis #789 merged-not-live.
+Ratchet --json holds regressions [], smoke_matrix
+audit PASS (retro-run).
+Checklist:
+71. Known-red queue validated end-to-end: retro
+    named trio #851, QA claimed and cleared all 3
+    next window #856 (checklist 67/68). Keep
+    owner+expiry; clearing != % move (Perf/QA 80).
+72. Frame mismatch = flake factory: manual-input
+    checks awaited process_frame for physics-
+    process logic, headless frames spin inside one
+    physics interval (#856). Await the frame the
+    subsystem runs in; seed fakes so the check can
+    only pass via the mechanism under test.
+73. Shield-parity audit chain compounds: #850 ->
+    #854 invites -> #858 async (durable mute on
+    handle invites, session shields swallow mail,
+    identical ack). Each PR ranks the next surface;
+    creation-gate only, accept = explicit consent.
+    Remaining: pull-views (roster/guild/marker).
+74. Ember-lane hygiene held full window: coord
+    7/7 + same-PR floor/maxima 3/3 (checklist
+    42/69). Automated PR audit still owed for
+    studio/staging lanes (checklist 61), not Ember.
+75. Orphan burn-down must outrun smoke creation:
+    batch +2 (#856) but new smokes +3 lane-only,
+    unbatched 625->626. New smoke joins its family
+    batch same PR when one exists, else names
+    orphan+1 (checklist 57). Coin-ceiling raises
+    #852/#855 again body-math only, no ledger
+    history (checklist 65, 3rd recurrence).
+Next retro: story recount (journal 1606 + Dec 23
+slices, last provisional row); QA batch 4 (must
+beat +3/window); MP pull-view parity + deploy/
+two-browser; #809 recovery.
