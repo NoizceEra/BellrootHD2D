@@ -7713,11 +7713,11 @@ level100_mastery, w21_home) 15/15 pass via manifest,
 owner entrance in "homes" section smoke never selected
 -- repaired test-side (show_section), no game change.
 BATCH_MIN 45->60, batch-covered 60, unbatched orphans
-627->612, matrix audit PASS, unit 8/8, ratchet holds,
+627->613 after #864, matrix audit PASS, unit 8/8, ratchet holds,
 selftest 738 PASS/0 failures/0 SCRIPT ERROR.
 frontier/level100 --mobile variants still need runner
 user-arg support (desktop runs in batch); ui_touch_audio
 excluded, claimed by open PR #839.
 2.5D drift: none (QA coverage only).
-Next QA: orphan batch 5 (612 unbatched), then C04.6
+Next QA: orphan batch 5 (613 unbatched), then C04.6
 runner launch-flag/user-arg support.
