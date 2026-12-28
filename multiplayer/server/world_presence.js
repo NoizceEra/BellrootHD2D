@@ -45,8 +45,13 @@ const CLASSES=new Set(Object.keys(content.callings));
 const AOI_RADIUS=28, AOI_EXIT=34;
 function validCoord(v){return typeof v==="number"&&Number.isFinite(v)&&Math.abs(v)<=MAX_COORD}
 function normalizeName(value){if(typeof value!=="string")return null;const name=value.trim();if(/^(admin|administrator|mod|moderator|staff|system|bellroot|grove)$/i.test(name))return null;return /^[a-zA-Z0-9 _-]{2,20}$/.test(name)&&isCleanName(name)?name:null}
-function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null,instanceCap=INSTANCE_CAP,maxTotal=MAX_TOTAL,marketplaceEnabled=false,lebelliaEnabled=false,marketMaintenanceEnabled=false,underrootCandidate=null,requireAccount=false,safeChat=false}){
+function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signingKey="",oidcVerifier=null,repository=null,instanceCap=INSTANCE_CAP,maxTotal=MAX_TOTAL,marketplaceEnabled=false,lebelliaEnabled=false,marketMaintenanceEnabled=false,underrootCandidate=null,requireAccount=false,safeChat=false,persistentRealm=false}){
  if(underrootCandidate!==null&&typeof underrootCandidate.handle!=="function")throw Error("invalid private Underroot candidate");
+ const {MODE,createPersistentReadiness}=require("./persistent_realm");
+ const realmReadiness=persistentRealm===true?createPersistentReadiness({enabled,signingKey,allowedOrigins,oidcVerifier,repository,underrootCandidate}):null;
+ // Persistent alpha is deliberately Chimecross-only and no player trading.
+ // Legacy preview and private co-op paths keep their existing flags.
+ if(realmReadiness){requireAccount=true;marketplaceEnabled=false;marketMaintenanceEnabled=false;}
  const everyone=new Map(); // ws -> peer, every open connection (joined or not)
  const lfgBoard=new Map(); // lfg_v1: one server-wide in-memory board (never persisted)
  const worldChatHistory=[]; // world chat: one server-wide history across maps/instances
@@ -70,10 +75,12 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  let homeRefresh=null,lastHomeRefresh=0;
  const instances=new Map(); // key "map#n" -> instance
  const canResume=typeof signingKey==="string"&&signingKey.length>=32;
+ let closing=false;
  const wss=new WebSocketServer({noServer:true,maxPayload:MAX_SAVE_PAYLOAD,perMessageDeflate:PER_MESSAGE_DEFLATE,verifyClient(info,done){
-  if(!enabled)return done(false,503,"Shared world unavailable");
+  if(closing||!enabled)return done(false,503,"Shared world unavailable");
   if(everyone.size>=maxTotal)return done(false,503,"Shared world capacity");
   if(allowedOrigins.size&&(!info.origin||!allowedOrigins.has(info.origin)))return done(false,403,"Origin not allowed");
+  if(realmReadiness){void realmReadiness.check().then(ok=>!closing&&ok&&everyone.size<maxTotal?done(true):done(false,503,"Shared world unavailable"));return;}
   done(true);
  }});
  function emit(ws,msg){transport.send(ws,msg)}
@@ -94,7 +101,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   // Session ignores (schema 012 unapplied) survive a block/privacy refresh.
   if(p.ignoreHandles)for(const id of p.ignoreHandles.keys())p.mutedAccounts.add(id);
  }
- function activeWorld(p){return p.joined&&!p.underrootExclusive&&!(p.accountId&&repository&&!p.characterId)}
+ function activeWorld(p){return (!realmReadiness||realmReadiness.available()&&p.realmExpiry>Date.now()/1000)&&p.joined&&!p.underrootExclusive&&!(p.accountId&&repository&&!p.characterId)}
  // Dungeon-locked peers are inside the run, not standing at their frozen
  // gate coords: like home-phase peers they leave overworld presence/AOI
  // (party/world/whisper chat still reach them; nearby/emote/inspect/duel
@@ -250,6 +257,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  }
  function checkpoint(ws,peer,inst,force=false){
   // Story maps are not saved: the character keeps its last walked-map position.
+  if(realmReadiness&&!realmReadiness.available())return;
   if(peer.underrootExclusive||!repository||!peer.accountId||!peer.characterId||!inst||isStory(inst.map))return;
   const character=peer.characterId,account=peer.accountId,epoch=peer.selectionEpoch;
   const next={x:peer.x,z:peer.z,regionId:inst.map},previous=peer.lastPosition;
@@ -259,7 +267,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   // Close/reconnect uses one serial queue per selected character; no stale
   // writes from the previous socket may land after its replacement selects.
   if(peer.positionWrite&&!force)return;
-  const task=Promise.resolve(pending).catch(()=>{}).then(()=>repository.persistPosition(account,character,next));
+  const task=Promise.resolve(pending).catch(()=>{}).then(()=>realmReadiness&&!realmReadiness.available()?false:repository.persistPosition(account,character,next));
   peer.lastSaved=Date.now();peer.positionWrite=task;positionWrites.set(character,task);ops.position_writes++;
   void task.then(ok=>{if(ok&&peer.characterId===character&&peer.selectionEpoch===epoch)peer.lastPosition=next;}).catch(()=>{
    ops.position_failures++;emit(ws,{type:"error",code:"character_save_unavailable"});
@@ -267,6 +275,18 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  }
  let lastTick=Date.now(),lastHeartbeat=lastTick;
  const ticker=setInterval(()=>{
+  if(realmReadiness){
+   // Every simulation cycle is fenced by fresh readiness. Drop the realm
+   // connection instead of accepting/falling back to ephemeral progress.
+   if(!realmReadiness.available()){
+    for(const ws of everyone.keys())ws.terminate();
+    lastTick=Date.now();return;
+   }
+   let expired=false;
+   for(const [ws,p] of everyone)if(p.joined&&p.realmExpiry<=Date.now()/1000){expired=true;ws.terminate()}
+   if(expired){lastTick=Date.now();return}
+
+  }
   marketMaintenance.tick();
   underrootCandidate?.tick?.();
   const now=Date.now(),elapsed=Math.min(150,now-lastTick);lastTick=now;
@@ -362,12 +382,21 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    let msg;try{msg=JSON.parse(String(raw))}catch{if(large)ws.close(1009,"Oversized action");return}
    if(large&&msg?.type!=="save_put"){ws.close(1009,"Oversized action");return}
    if(!msg||typeof msg!=="object"||Array.isArray(msg))return;
+   if(realmReadiness&&(!realmReadiness.available()||peer.joined&&peer.realmExpiry<=Date.now()/1000)){
+    emit(ws,{type:"error",code:"realm_unavailable"});ws.close(1013,"Realm unavailable");return;
+   }
    if(!peer.joined){
     if(msg.type!=="join"||peer.joining)return;
     peer.joining=true;peer.accountId=null;
     let reserved=null;
     try {
-    let authenticatedId=null;
+    let authenticatedId=null,realmCharacters=null;
+    if(!realmReadiness&&msg.realm_mode!==undefined){emit(ws,{type:"error",code:"realm_unavailable"});return}
+    if(realmReadiness){
+     if(msg.realm_mode!==MODE){emit(ws,{type:"error",code:"realm_mode_required"});return}
+     if(msg.map!==undefined&&msg.map!==DEFAULT_MAP){emit(ws,{type:"error",code:"realm_region_unavailable"});return}
+     if(msg.save_peek===true){emit(ws,{type:"error",code:"legacy_save_unavailable"});return}
+    }
     // Opt-in (online test): no anonymous guests or guest resumes, account token only.
     if(requireAccount&&msg.oidc_token===undefined){emit(ws,{type:"error",code:"account_required"});return;}
     if(msg.oidc_token!==undefined){
@@ -378,7 +407,15 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       const claims=await oidcVerifier.verifyToken(msg.oidc_token);
       if(ws.readyState!==WebSocket.OPEN || !everyone.has(ws))return;
       if(!canResume)throw Error("signing_key_unavailable");
-      if(repository) peer.accountId=await repository.ensureAccount(claims.issuer,claims.subject);
+      if(realmReadiness){
+       if(!Number.isSafeInteger(claims?.expiresAt)||claims.expiresAt<=Date.now()/1000)throw Error("expired_token");
+       peer.realmExpiry=claims.expiresAt;
+       peer.accountId=await repository.ensureActiveAccount(claims.issuer,claims.subject);
+       if(typeof peer.accountId!=="string"||!peer.accountId)throw Error("account_unavailable");
+       realmCharacters=await repository.listCharacters(peer.accountId);
+       if(!Array.isArray(realmCharacters))throw Error("account_storage_unavailable");
+       if(!realmReadiness.available()||peer.realmExpiry<=Date.now()/1000)throw Error("realm_unavailable");
+      }else if(repository) peer.accountId=await repository.ensureAccount(claims.issuer,claims.subject);
       // Title screen: hand back the saved hero and leave. No seat, no presence, no selection.
       if(msg.save_peek===true){
        let row=null;
@@ -397,7 +434,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       if([...everyone.values()].some(p=>p!==peer&&p.joined&&p.id===authenticatedId)){
        emit(ws,{type:"error",code:"already_online"});return;
       }
-     }catch(err){console.warn("oidc join rejected:",err&&err.message);emit(ws,{type:"error",code:"unauthorized"});return;}
+     }catch(err){if(!realmReadiness)console.warn("oidc join rejected:",err&&err.message);emit(ws,{type:"error",code:"unauthorized"});return;}
     }
     let resumed=null;
     if(msg.session!==undefined&&msg.session!==null&&msg.session!==""){
@@ -427,12 +464,18 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     peer.marketplaceEnabled=Boolean(peer.economyEnabled&&msg.marketplace===true&&await marketplaceController.ready());
     peer.housingEnabled=Boolean(homes&&peer.socialEnabled&&msg.shared_housing===true&&await repository.social.housingReady());
     peer.guildHallEnabled=Boolean(homes&&peer.socialEnabled&&msg.guild_hall===true&&typeof repository.social.guildHallAccess==="function");
+    if(realmReadiness&&((msg.social===true&&!peer.socialEnabled)||(msg.economy===true&&!peer.economyEnabled)||(msg.settlements===true&&!peer.settlementEnabled))){
+     emit(ws,{type:"error",code:"realm_unavailable"});return;
+    }
     const rendezvousInstance=peer.socialEnabled&&typeof msg.meet_ticket==="string"?await socialController.redeem(peer.accountId,msg.meet_ticket,map):null;
     if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
     let heldInstance=null;
     const mates=requestedIdentity&&!rendezvousInstance?parties.seatMates(requestedIdentity):[];
     if(mates.length)for(const cand of instances.values())
      if(cand.map===map&&[...cand.peers.values()].some(p=>mates.includes(p.id))){heldInstance=cand.key;break}
+    if(realmReadiness&&(!realmReadiness.available()||peer.realmExpiry<=Date.now()/1000)){
+     emit(ws,{type:"error",code:"realm_unavailable"});ws.close(1013,"Realm unavailable");return;
+    }
     const inst=place(map,rendezvousInstance||heldInstance||msg.instance);
     peer.inst=inst;inst.peers.set(ws,peer);peer.extendedSkills=msg.extended_skills===true;peer.batchMovement=msg.batch_movement===true;peer.fieldWardrobe=msg.field_wardrobe===true;peer.companionVisual=msg.companion_visual===true;peer.companionAuthority=msg.chorling_authority===true;peer.chorlingForms=Boolean(peer.companionAuthority&&peer.accountId&&msg.chorling_forms===true&&typeof repository?.setCompanionForm==="function");peer.companion=peer.companionVisual&&!peer.companionAuthority?companionLook(msg.companion):"";peer.tacticsEnabled=msg.tactics===true;peer.fieldGuideEnabled=msg.field_guide===true;peer.regionalCombat=map!=="lebellia"&&!isStory(map)&&msg.regional_combat===true;peer.livingWorld=map!=="lebellia"&&!isStory(map)&&msg.living_world===true;peer.spatialDungeon=msg.spatial_dungeon===true;peer.dungeonEnabled=(map===DEFAULT_MAP||map==="willowmere_fen"&&fenCap&&peer.spatialDungeon)&&msg.dungeons===true;
     const spawn=mapConfig(map).spawn;peer.x=spawn.x;peer.z=spawn.z;
@@ -449,6 +492,11 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
       movement_protocol:peer.mode,spawn:{x:peer.x,z:peer.z}};
     if(peer.underrootCandidate)welcome.features.push("underroot_qa_sidecar_v1");
     if(peer.underrootExclusive){welcome.features=["oidc_identity_v1","character_storage_v1","underroot_qa_exclusive_v1"];welcome.players=[];if(underrootCandidate.exchangeEnabled)welcome.features.push("underroot_qa_exchange_v1");if(underrootCandidate.economyEnabled)welcome.features.push("underroot_qa_economy_v1");if(underrootCandidate.encountersEnabled)welcome.features.push("underroot_qa_encounters_v1");if(underrootCandidate.companionsEnabled)welcome.features.push("underroot_qa_companions_v1");if(underrootCandidate.vaultEnabled)welcome.features.push("underroot_qa_vault_v1");}
+    if(realmReadiness){
+     welcome.realm_mode=MODE;
+     welcome.features=welcome.features.filter(f=>!["cloud_save_v1","large_cloud_save_v1","trade_v1","commission_v1"].includes(f));
+     welcome.features.push(MODE);
+    }
     if(token)welcome.guest_session=token;
     welcome.features.push("safe_chat_v1");welcome.safe_chat=safeChat;
     if(msg.meet_ticket&&(!rendezvousInstance||inst.key!==rendezvousInstance))welcome.rendezvous_unavailable=true;
@@ -467,11 +515,25 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
     if(restoredSeat)peer.seatCharacterId=restoredSeat.characterId;
     inst.progression.onJoin(ws,peer);if(activeWorld(peer)){inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);}
     if(peer.accountId && repository){
-      try {emit(ws,{type:"account_ready",characters:await repository.listCharacters(peer.accountId)})}
+      try {emit(ws,{type:"account_ready",characters:realmReadiness?realmCharacters:await repository.listCharacters(peer.accountId)})}
       catch {emit(ws,{type:"error",code:"account_storage_unavailable"})}
     }
     return;
     } catch {emit(ws,{type:"error",code:"world_join_unavailable"});} finally {if(reserved&&reservations.get(reserved)===peer)reservations.delete(reserved);peer.reserved=null;peer.joining=false;}
+   }
+   if(realmReadiness){
+    if(["save_get","save_put","save_peek"].includes(msg.type)){
+     emit(ws,{type:"error",code:"legacy_save_unavailable"});return;
+    }
+    if(typeof msg.type==="string"&&/^(trade_|commission_|market_)/.test(msg.type)){
+     emit(ws,{type:"error",code:"realm_feature_unavailable"});return;
+    }
+    // A selected character is required for all world actions, not a
+    // growing blacklist that accidentally admits an unknown future action.
+    if(peer.pendingCharacter&&!["character_create","character_select"].includes(msg.type)){emit(ws,{type:"error",code:"character_selection_required"});return}
+    if(!peer.characterId&&!["character_create","character_select"].includes(msg.type)){
+     emit(ws,{type:"error",code:"character_selection_required"});return;
+    }
    }
    if(underrootCandidate&&typeof msg.type==="string"&&msg.type.startsWith("underroot_")){
     const result=await underrootCandidate.handle(peer,msg,()=>everyone.get(ws)===peer&&ws.readyState===WebSocket.OPEN,packet=>emit(ws,packet));
@@ -672,6 +734,11 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        const pending=positionWrites.get(msg.character_id);if(pending)await pending.catch(()=>{});
        const char=await repository.characterForAccount(peer.accountId,msg.character_id);
        if(!char){emit(ws,{type:"error",code:"character_not_found"});return}
+       if(realmReadiness&&char.region_id!==DEFAULT_MAP){emit(ws,{type:"error",code:"realm_region_unavailable"});return}
+       const realmProgress=realmReadiness?await repository.progressionForAccount(peer.accountId,char.character_id):null;
+       if(realmReadiness&&(!realmProgress||!realmReadiness.available()||peer.realmExpiry<=Date.now()/1000)){
+        emit(ws,{type:"error",code:"realm_unavailable"});return;
+       }
        if(peer.underrootExclusive){
         if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
         underrootCandidate.forget?.(peer);peer.selectionEpoch=(peer.selectionEpoch||0)+1;
@@ -706,7 +773,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        // stored row: clients teleport to this position and pick their map from it.
        peer.selectionCommitted=true;peer.lastSaveGet=-Infinity;
        emit(ws,{type:"character_selected",character:{...char,region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
-       await inst.progression.onCharacterSelected(ws,peer);
+       await inst.progression.onCharacterSelected(ws,peer,realmProgress);
        inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);
        try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
        if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
@@ -784,6 +851,6 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   const byInstance={};for(const i of instances.values())byInstance[i.key]=i.peers.size;
   return {players:[...instances.values()].reduce((a,i)=>a+i.peers.size,0)+(homes?.size()||0),housing_rooms:homes?.roomCount()||0,connections:everyone.size,instanceCap,maxTotal,instances:byInstance,transport:transport.stats(),ops:{...ops,session_reports:reportStore.reports.length},pending_position_writes:positionWrites.size,market_maintenance:marketMaintenance.stats()};
  }
- return {wss,stats,close:async()=>{clearInterval(ticker);await marketMaintenance.stop();for(const ws of wss.clients)ws.terminate();await new Promise(resolve=>wss.close(resolve));await Promise.allSettled([...positionWrites.values()])}};
+ return {wss,stats,realmReadiness,close:async()=>{closing=true;clearInterval(ticker);await marketMaintenance.stop();for(const ws of wss.clients)ws.terminate();await new Promise(resolve=>wss.close(resolve));await Promise.allSettled([...positionWrites.values()]);realmReadiness?.close()}};
 }
 module.exports={startWorldPresence,normalizeName};

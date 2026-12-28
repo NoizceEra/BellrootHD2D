@@ -1,0 +1,209 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const {generateKeyPairSync,sign}=require("node:crypto");
+const fs=require("node:fs"),path=require("node:path");
+const {WebSocket}=require("ws");
+const {newDb,DataType}=require("pg-mem");
+const {createApp}=require("../index");
+const {createOidcVerifier}=require("../oidc_verify");
+const {createWorldRepository}=require("../world_repository");
+const {MODE,ACCESS,probePostgres}=require("../persistent_realm");
+const {migrations}=require("../migrate_world");
+const origin="https://realm-fixture.example.test",issuer="https://issuer.example.test",audience="bellroot-fixture";
+const signingKey="isolated-realm-fixture-signing-key-32bytes";
+const {privateKey,publicKey}=generateKeyPairSync("rsa",{modulusLength:2048});
+const jwk={...publicKey.export({format:"jwk"}),kid:"fixture",alg:"RS256",use:"sig"};
+function token(subject="alpha",extra={}){
+ const now=Math.floor(Date.now()/1000),encode=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
+ const data=encode({alg:"RS256",kid:jwk.kid})+"."+encode({iss:issuer,aud:audience,sub:subject,iat:now,exp:now+600,...extra});
+ return data+"."+sign("RSA-SHA256",Buffer.from(data),privateKey).toString("base64url");
+}
+function verifier(good=true){
+ return createOidcVerifier({issuer,audience,jwksUrl:issuer+"/jwks",fetcher:async()=>({ok:good,text:async()=>JSON.stringify({keys:[jwk]})})});
+}
+function fakeDatabase(){
+ const db=newDb();
+ db.public.registerFunction({name:"hashtextextended",args:[DataType.text,DataType.integer],returns:DataType.integer,implementation:()=>1});
+ db.public.registerFunction({name:"pg_advisory_xact_lock",args:[DataType.integer],returns:DataType.integer,implementation:()=>1});
+ db.public.none(fs.readFileSync(path.join(__dirname,"../schema/001_world_foundation.sql"),"utf8")
+  .replace(/BEGIN;/g,"").replace(/COMMIT;/g,"").replace(/CHECK\s*\(\w+ ~ '[^']+'\)/g,""));
+ const {Pool}=db.adapters.createPg(),pool=new Pool(),repo=createWorldRepository(pool);
+ // Catalog SQL is independently exercised against disposable real PG;
+ // this transport fixture controls *only* readiness to simulate outages.
+ let ready=true,probes=0;
+ repo.probePersistentRealm=async()=>{probes++;return ready};
+ return {repo,pool,setReady(v){ready=v},probes:()=>probes};
+}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn,timeout=5000){
+ const limit=Date.now()+timeout;
+ do{const value=await fn();if(value)return value;await delay(15)}while(Date.now()<limit);
+ throw Error("timed out awaiting fixture state");
+}
+async function withEnv(run){
+ const changes={BELLROOT_PUBLIC_WORLD_ENABLED:"true",BELLROOT_ALLOWED_ORIGINS:origin,BELLROOT_DATABASE_URL:undefined,DATABASE_URL:undefined,
+  BELLROOT_OIDC_ISSUER:undefined,BELLROOT_OIDC_AUDIENCE:undefined,BELLROOT_OIDC_JWKS_URL:undefined,BELLROOT_REQUIRE_ACCOUNT:undefined};
+ const prior=Object.fromEntries(Object.keys(changes).map(k=>[k,process.env[k]]));
+ for(const [k,v] of Object.entries(changes))if(v===undefined)delete process.env[k];else process.env[k]=v;
+ try{return await run()}finally{for(const [k,v] of Object.entries(prior))if(v===undefined)delete process.env[k];else process.env[k]=v}
+}
+async function appFor(repo,overrides={}){
+ const app=createApp({port:0,host:"127.0.0.1",persistentRealm:true,signingKey,oidcVerifier:verifier(),worldRepository:repo,...overrides});
+ const endpoint="127.0.0.1:"+(await app.start()).port;
+ return {app,url:"ws://"+endpoint+"/world",http:"http://"+endpoint};
+}
+async function status(http){
+ const response=await fetch(http+"/ready");
+ return [response.status,await response.json()];
+}
+function open(url,sendOrigin=origin){
+ return new Promise((resolve,reject)=>{
+  const ws=new WebSocket(url,{origin:sendOrigin});
+  const seen=[];ws.on("message",raw=>seen.push(JSON.parse(String(raw))));
+  ws.once("open",()=>resolve({ws,seen,send:m=>ws.send(JSON.stringify(m)),wait:p=>until(()=>seen.find(p))}));
+  ws.once("unexpected-response",(_,res)=>{res.resume();ws.terminate();reject(Error("HTTP "+res.statusCode))});
+  ws.on("error",reject);
+ });
+}
+const join=(oidc_token=token(),extra={})=>({type:"join",realm_mode:MODE,name:"AlphaFrog",class_id:"bow",map:"chimecross",oidc_token,...extra});
+const err=(code)=>p=>p.type==="error"&&p.code===code;
+test("strict missing URL/repository, verifier, signing, issuer, and origin never admit or claim ready; legacy remains available",()=>withEnv(async()=>{
+ const {repo}=fakeDatabase();
+ try{
+  for(const [repository,options] of [[null,{}],[repo,{oidcVerifier:null}],[repo,{signingKey:""}],[repo,{oidcVerifier:verifier(false)}]]){
+   const {app,url,http}=await appFor(repository,options);
+   try{
+    assert.deepEqual(await status(http),[503,{status:"unavailable",mode:MODE}]);
+    assert.equal((await fetch(http+"/health")).status,200);
+    await assert.rejects(open(url),/HTTP 503/);
+   }finally{await app.close()}
+  }
+  delete process.env.BELLROOT_ALLOWED_ORIGINS;
+  const absent=await appFor(repo);
+  try{assert.equal((await status(absent.http))[0],503);await assert.rejects(open(absent.url),/HTTP 503/)}finally{await absent.app.close()}
+  process.env.BELLROOT_ALLOWED_ORIGINS=origin;
+  const legacy=await appFor(null,{persistentRealm:false});
+  let c;
+  try{
+   assert.equal((await fetch(legacy.http+"/ready")).status,404);
+   c=await open(legacy.url);
+   c.send(join());await c.wait(err("realm_unavailable"));
+   c.send({type:"join",name:"Visitor",class_id:"bow"});
+   assert.equal((await c.wait(p=>p.type==="welcome")).realm_mode,undefined);
+  }finally{c?.ws.terminate();await legacy.app.close()}
+ }finally{await repo.close()}
+}));
+test("signed admission, exact mode, ownership, starter profile, durable-server movement and legacy/trade refusal",()=>withEnv(async()=>{
+ const {repo,pool}=fakeDatabase();
+ let {app,url,http}=await appFor(repo),alpha,beta;
+ try{
+  assert.deepEqual(await status(http),[200,{status:"ready",mode:MODE}]);
+  await assert.rejects(open(url,"https://other.example.test"),/HTTP 403/);
+  alpha=await open(url);
+  alpha.send({...join(),realm_mode:undefined});await alpha.wait(err("realm_mode_required"));
+  alpha.send(join(undefined,{oidc_token:undefined}));await alpha.wait(err("account_required"));
+  alpha.send(join(token("alpha",{aud:"bad"})));await alpha.wait(err("unauthorized"));
+  alpha.send(join(token("alpha",{exp:Math.floor(Date.now()/1000)-10})));await alpha.wait(p=>err("unauthorized")(p)&&alpha.seen.filter(err("unauthorized")).length===2);
+  alpha.send(join(token("alpha"),{save_peek:true}));await alpha.wait(err("legacy_save_unavailable"));
+  alpha.send(join(token("alpha"),{map:"lebellia"}));await alpha.wait(err("realm_region_unavailable"));
+  assert(!alpha.seen.some(p=>p.type==="welcome"));
+  alpha.send(join());const welcome=await alpha.wait(p=>p.type==="welcome");
+  assert.equal(welcome.realm_mode,MODE);assert.equal(welcome.movement_protocol,"input_v1");
+  assert(welcome.features.includes(MODE));assert(!welcome.guest_session);
+  assert(!welcome.features.includes("cloud_save_v1"));assert(!welcome.features.includes("trade_v1"));
+  assert.deepEqual((await alpha.wait(p=>p.type==="account_ready")).characters,[]);
+  alpha.send({type:"unknown_future_action"});await alpha.wait(err("character_selection_required"));
+  alpha.send({type:"character_create",handle:"RealmFrog",calling:"bow"});
+  const id=(await alpha.wait(p=>p.type==="character_created")).character.character_id;
+  alpha.send({type:"character_select",character_id:id});
+  await alpha.wait(p=>p.type==="character_selected");
+  const state=await alpha.wait(p=>p.type==="progression_state");
+  assert.equal(state.scope,"verified_character");assert.equal(state.level,1);assert.equal(state.coins,0);
+  alpha.send({type:"save_put",base_revision:0,data:{level:100,coins:999999}});
+  await alpha.wait(p=>err("legacy_save_unavailable")(p)&&alpha.seen.filter(err("legacy_save_unavailable")).length>=2);
+  alpha.send({type:"trade_open",target_id:"bogus"});await alpha.wait(err("realm_feature_unavailable"));
+  alpha.send({type:"input",seq:1,dx:1,dz:0});
+  await alpha.wait(p=>p.type==="position_ack"&&p.seq===1&&p.x>0.05);
+  alpha.send({type:"input",seq:2,dx:0,dz:0});
+  const pos=await alpha.wait(p=>p.type==="position_ack"&&p.seq===2);
+  assert(pos.x<2);
+  beta=await open(url);
+  beta.send(join(token("beta"),{name:"BetaFrog"}));
+  await beta.wait(p=>p.type==="account_ready");
+  beta.send({type:"character_select",character_id:id});await beta.wait(err("character_not_found"));
+  alpha.ws.terminate();beta.ws.terminate();await app.close();app=null;
+  const accountId=await repo.ensureActiveAccount(issuer,"alpha");
+  const stored=await repo.characterForAccount(accountId,id);
+  assert.equal(Number(stored.pos_x),pos.x);
+  const next=await appFor(repo);app=next.app;url=next.url;
+  alpha=await open(url);alpha.send(join());
+  const same=await alpha.wait(p=>p.type==="account_ready");
+  assert.equal(same.characters[0].character_id,id);
+  alpha.send({type:"character_select",character_id:id});
+  assert.equal((await alpha.wait(p=>p.type==="character_selected")).character.pos_x,pos.x);
+  await pool.query("UPDATE player_accounts SET status='suspended' WHERE account_id=$1",[accountId]);
+  alpha.ws.terminate();
+  await delay(100);
+  alpha=await open(url);alpha.send(join());await alpha.wait(err("unauthorized"));
+  assert(!alpha.seen.some(p=>p.type==="welcome"));
+ }finally{alpha?.ws.terminate();beta?.ws.terminate();if(app)await app.close();await repo.close()}
+}));
+test("failed probe drops current peer, refuses joins, and recovers only after fresh success",()=>withEnv(async()=>{
+ const f=fakeDatabase(),{app,url,http}=await appFor(f.repo);
+ let c;
+ try{
+  c=await open(url);c.send(join());await c.wait(p=>p.type==="account_ready");
+  const lost=new Promise(r=>c.ws.once("close",r));f.setReady(false);
+  await lost;assert.equal((await status(http))[0],503);
+  await assert.rejects(open(url),/HTTP 503/);
+  f.setReady(true);
+  await until(async()=>((await status(http))[0]===200));
+  c=await open(url);c.send(join());await c.wait(p=>p.type==="account_ready");
+  assert(f.probes()>=3);
+ }finally{c?.ws.terminate();await app.close();await f.repo.close()}
+}));
+test("catalog readiness exact table/role/policy/ledger grants and hashes fail closed",async()=>{
+ function fixture(edit){
+  const names=[...Object.keys(ACCESS),"bellroot_schema_migrations"],privs=["SELECT","INSERT","UPDATE","DELETE","TRUNCATE","REFERENCES","TRIGGER"];
+  const records={
+   role:[{name:"bellroot_server",rolsuper:false,rolbypassrls:false,rolcreaterole:false,rolcreatedb:false,rolreplication:false,schema_create:false,elevated_membership:false}],
+   tables:names.map(name=>({name,rls:true,owner:false,...Object.fromEntries(privs.map(p=>[p,(ACCESS[name]||[]).includes(p)])),...Object.fromEntries(["SELECT","INSERT","UPDATE","REFERENCES"].map(p=>["column_"+p.toLowerCase(),(ACCESS[name]||[]).includes(p)||name==="bellroot_schema_migrations"&&p==="SELECT"]))})),
+   leaked:[],
+   policies:names.map(name=>({name,policyname:name==="bellroot_schema_migrations"?"ledger_readiness":"server_all",roles:"{bellroot_server}",cmd:name==="bellroot_schema_migrations"?"SELECT":"ALL",qual:"true",with_check:name==="bellroot_schema_migrations"?null:"true",permissive:"PERMISSIVE"})),
+   ledgerAccess:[{name:true,digest:true,applied_at:false}],
+   ledger:migrations().map(({name,sha256})=>({name,sha256}))
+  };
+  edit?.(records);
+  return {query:async({text})=>({rows:text.startsWith("WITH protected_tables")?records.leaked:text.includes("FROM pg_roles")?records.role:text.includes("FROM pg_class")?records.tables:text.includes("FROM pg_policies")?records.policies:text.includes("has_column_privilege")?records.ledgerAccess:records.ledger})};
+ }
+ assert.equal(await probePostgres(fixture()),true);
+ for(const edit of [
+  x=>x.role[0].rolbypassrls=true,x=>x.role[0].schema_create=true,x=>x.role[0].elevated_membership=true,x=>x.leaked.push({exists:1}),x=>x.tables.at(-1).column_update=true,x=>x.role[0].name="postgres",x=>x.tables.pop(),
+  x=>x.tables[0].rls=false,x=>x.tables[0].owner=true,x=>x.tables[0].TRUNCATE=true,
+  x=>x.tables.find(t=>t.name==="player_characters").UPDATE=false,x=>x.policies.pop(),
+  x=>x.policies[0].roles="{public}",x=>x.ledgerAccess[0].applied_at=true,
+  x=>x.ledger.pop(),x=>x.ledger[0].sha256="bad",x=>x.ledger.push({name:"999_extra.sql",sha256:"bad"})
+ ])assert.equal(await probePostgres(fixture(edit)),false);
+});
+test("concurrent stalled probes time out once; late completion cannot advertise readiness",()=>withEnv(async()=>{
+ const f=fakeDatabase();
+ let release,count=0;
+ f.repo.probePersistentRealm=()=>{count++;return new Promise(r=>{release=r})};
+ const {app,url,http}=await appFor(f.repo);
+ try{
+  const start=Date.now(),answers=await Promise.all([status(http),status(http),status(http)]);
+  assert(answers.every(a=>a[0]===503),"a stalled database must deny every waiter");
+  assert(Date.now()-start<4000,"readiness response must be bounded");
+  assert.equal(count,1,"in-flight work is coalesced across health requests");
+  await assert.rejects(open(url),/HTTP 503/);
+  assert.equal(count,1,"timed out raw work stays single-flight until settled");
+  // A stale success cannot reopen admission after timeout; only a new probe.
+  f.repo.probePersistentRealm=async()=>{count++;return true};
+  release(true);
+  await delay(50);
+  assert.equal((await status(http))[0],503);
+  await until(async()=>(await status(http))[0]===200);
+  assert.equal(count,2);
+ }finally{release?.(false);await app.close();await f.repo.close()}
+}));

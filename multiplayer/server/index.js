@@ -533,6 +533,7 @@ function handleMessage(ws, raw, rooms, worldHistory, access) {
   }
 }
 function createApp({ port = Number(process.env.PORT || 3000), host = process.env.BELLROOT_BIND || "0.0.0.0", heartbeatMs = 30000, signingKey = process.env.BELLROOT_ALPHA_SIGNING_KEY || "", oidcVerifier = null, worldRepository = null,
+  persistentRealm = process.env.BELLROOT_PERSISTENT_REALM_ENABLED === "1",
   metricsToken = process.env.BELLROOT_METRICS_TOKEN || "",
   resumeGraceMs = Number(process.env.BELLROOT_RESUME_GRACE_MS ?? RESUME_GRACE_MS),
   drainMs = Number(process.env.BELLROOT_DRAIN_MS || 10000) } = {}) {
@@ -556,7 +557,8 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
     if (!oidcVerifier) throw new Error("Permanent character storage requires configured OIDC verifier");
     worldRepository = makePostgresRepository(databaseUrl);
     // Host only: never log credentials. Lets operators confirm which database is wired in.
-    try { const p = parseDatabaseUrl(databaseUrl); console.log("World repository enabled; database host:", p.host + ":" + p.port, "user:", p.user,
+    if(persistentRealm)console.log("World repository configured");
+    else try { const p = parseDatabaseUrl(databaseUrl); console.log("World repository enabled; database host:", p.host + ":" + p.port, "user:", p.user,
       "password_looks_like_placeholder:", /^\[.*\]$|^<.*>$|YOUR-PASSWORD|YOUR_PASSWORD/i.test(p.password), "password_empty:", !p.password); } catch { console.log("World repository enabled"); }
   }
   // Resume tokens use the signing key when one exists, otherwise an ephemeral per-process key
@@ -582,6 +584,7 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
     return { draining: access.draining, rooms: rooms.size, players: { connected, detached },
       connections: { training: wss.clients.size, world: worldClients() }, world: worldStats() };
   }
+  let realmReadiness=null;
   const releaseCommit=process.env.RENDER_GIT_COMMIT||process.env.RAILWAY_GIT_COMMIT_SHA||process.env.BELLROOT_RELEASE_SHA||"";
   const server = http.createServer((req, res) => {
     if (req.method === "GET" && req.url === "/health") {
@@ -590,6 +593,14 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
       const status = access.draining ? "draining" : "ok";
       return res.end(JSON.stringify(process.env.NODE_ENV === "production" ?
         { status, version: 1, ...(/^[a-f0-9]{40}$/i.test(releaseCommit)?{commit:releaseCommit}:{}) } : { status, version: 1, rooms: rooms.size }));
+    }
+    if (req.method === "GET" && req.url === "/ready" && realmReadiness) {
+      void realmReadiness.check().then(ready=>{
+        const ok=ready&&!access.draining;
+        res.writeHead(ok?200:503,{"content-type":"application/json","cache-control":"no-store"});
+        res.end(JSON.stringify({status:ok?"ready":"unavailable",mode:"persistent_realm_v1"}));
+      });
+      return;
     }
     if (req.method === "GET" && req.url.split("?")[0] === "/metrics") {
       // Aggregate numbers only, behind a bearer token. Without a configured token the route
@@ -618,9 +629,10 @@ function createApp({ port = Number(process.env.PORT || 3000), host = process.env
       done(true);
     }
   });
-  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey, oidcVerifier, repository: worldRepository, lebelliaEnabled: process.env.BELLROOT_LEBELLIA_ENABLED === "1", requireAccount: process.env.BELLROOT_REQUIRE_ACCOUNT === "1",
+  const worldPresence = startWorldPresence({ server, allowedOrigins, enabled: publicWorldEnabled, signingKey, oidcVerifier, repository: worldRepository, persistentRealm, lebelliaEnabled: process.env.BELLROOT_LEBELLIA_ENABLED === "1", requireAccount: process.env.BELLROOT_REQUIRE_ACCOUNT === "1",
     // All ages: hosted servers use set phrases until a player opts in to typing.
     safeChat: process.env.BELLROOT_SAFE_CHAT ? process.env.BELLROOT_SAFE_CHAT === "1" : process.env.NODE_ENV === "production", marketplaceEnabled: process.env.BELLROOT_MARKETPLACE_ENABLED === "1", marketMaintenanceEnabled: process.env.BELLROOT_MARKET_MAINTENANCE_ENABLED === "1" });
+  realmReadiness=worldPresence.realmReadiness;
   worldClients = () => worldPresence.wss.clients.size;
   worldStats = () => worldPresence.stats();
   // One upgrade router: ws WebSocketServer instances must never both attach

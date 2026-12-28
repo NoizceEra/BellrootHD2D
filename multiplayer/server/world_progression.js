@@ -70,10 +70,10 @@ function createWorldProgression({send,peers,repository=null}){
  function onJoin(ws,peer){
   if(peer.mode==="input_v1"&&!peer.accountId)send(ws,stateOf(peer));
  }
- async function onCharacterSelected(ws,peer){
+ async function onCharacterSelected(ws,peer,preloaded=null){
   if(!repository||!peer.accountId||!peer.characterId)return;
   const selected=peer.characterId,epoch=peer.selectionEpoch||0;
-  const snapshot=await repository.progressionForAccount(peer.accountId,selected);
+  const snapshot=preloaded||await repository.progressionForAccount(peer.accountId,selected);
   if(!current(ws,peer,selected,epoch))return;
   if(!snapshot)throw Error("character_not_found");
   adopt(peer,snapshot,selected,epoch);
