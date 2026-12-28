@@ -31,7 +31,7 @@ func inspect_figures(game:Node,negative:bool)->void:
         var original:bool=tx!=null and tx.atlas!=null and tx.atlas.resource_path==path
         check(not original if negative else original,("baseline missing " if negative else "actual original atlas ")+who)
         if not negative:
-            check(tx.region==Rect2(0,0,80,80) and sprite.pixel_size==.025 and sprite.texture_filter==BaseMaterial3D.TEXTURE_FILTER_NEAREST,"original figure scale, frame and filtering "+who)
+            check(tx.region==Rect2(0,0,80,80) and is_equal_approx(sprite.pixel_size,.025) and sprite.texture_filter==BaseMaterial3D.TEXTURE_FILTER_NEAREST,"original figure scale, frame and filtering "+who)
 func _run()->void:
     var args:=OS.get_cmdline_user_args()
     var negative:bool="--negative" in args
