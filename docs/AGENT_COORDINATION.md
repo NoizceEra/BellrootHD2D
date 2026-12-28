@@ -6881,3 +6881,11 @@ bounded store, ops session_reports counts the shared store once.
 Server-only: world_social.js, world_presence.js stats/wiring,
 world_moderation tests. No schema, no client files (#809 claims
 world_presence.gd/world_social_ui.gd), no production flag/deploy.
+Correction same claim: report-flow hardening already landed #601
+(local main checkout was stale vs origin/main). Slice pivots to
+audit-ranked next MP after broadcast-filter: dungeon invite
+anti-grief (open cooldown after invite-phase decline/leave,
+decline rest vs roster, accept dedupe no rebroadcast).
+Files: multiplayer/server/world_dungeons.js + m31 tests,
+coordination. Branch renamed ember/multiplayer-dungeon-invite-
+antigrief-20261228. No schema/client/production change.
