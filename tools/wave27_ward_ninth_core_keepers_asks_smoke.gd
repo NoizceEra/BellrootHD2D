@@ -208,7 +208,7 @@ func _init() -> void:
 	check(Ch3.state(empty, "no_such_quest") == "", "unknown quest state empty")
 
 	# Ch I core fifth + keepers fourth/fifth asks in Items.QUESTS.
-	check(Items.QUESTS.size() == 342,
+	check(Items.QUESTS.size() == 350,
 		"Items quests 342, got %d" % Items.QUESTS.size())
 	for quest_id in ITEM_ASKS:
 		check(Items.QUESTS.has(quest_id), quest_id + " exists")
@@ -242,12 +242,12 @@ func _init() -> void:
 		for quest_id in Items.QUESTS:
 			if str(Items.QUESTS[quest_id].giver) == giver:
 				count += 1
-		check(count == 29, giver + " gives twenty-nine asks, got %d" % count)
+		check(count == 30, giver + " gives thirty asks, got %d" % count)
 
 	# Journal gathers the whole road: 664 errands, ninth asks
 	# listed under the lebellia family (132 after ward eleventh).
 	var totals: Dictionary = Waymarks.summary({})
-	check(totals.total == 1597, "journal total 1381, got %d" % totals.total)
+	check(totals.total == 1606, "journal total 1381, got %d" % totals.total)
 	var seen := {}
 	var lebellia_rows := 0
 	for row in Waymarks.entries({}):

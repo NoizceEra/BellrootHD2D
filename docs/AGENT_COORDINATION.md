@@ -7343,3 +7343,33 @@ scripts/items.gd, scripts/journal_waymarks.gd,
 scripts/tests.gd, chain/journal/prior-wave smokes, new
 wave83 smoke, quality ledger floor. 2.5D unchanged,
 canon only, no mystery answered.
+Story wave 83 result: open-sky sixty-first 540->549
+(+1 plains wrap / +4 windgrass, none repeats sixtieth
+door, targets once) + core/keepers thirtieth
+(Items quests 342->350, chain-gated on each giver's
+twenty-ninth from wave 81), journal/chain
+1597->1606 (17 new asks; core asks live in
+Items.QUESTS outside the journal ledger). Coin
+ceilings consciously raised in-PR (chain header):
+errand issuance +6,201 (open-sky 685-693) -> 494,705
+incl. start; Items.QUESTS +3,760 -> 100,020; per-errand
+cap 684 -> 693; one-time asks, materials consumed, no
+repeatable faucet. Smoke files 737 actual (ledger
+floor 736 -> 737 after rebase onto #853). Smokes
+wave83 1274/0, chain 72673/0 errands=1606
+residents=97, journal 17728/0, regressions
+wave27/30/33-82 all 0, selftest 737 PASS failures 0,
+0 SCRIPT ERROR (key gates re-verified post-rebase).
+Caveats: prior-wave current-total assertions updated
+legitimately (journal 1597->1606, open-sky rows
+540->549, Items quests 342->350, core givers 29->30
+asks); wave82 again-talk now opens the sixty-first.
+Rotation note: plains offsets cycle +1/+2/+3 (no +4,
+would be self-door), windgrass +1..+4; the wave 82
+next-slice line's +4/+4 shorthand was not followed.
+No deploy tag.
+Next story slice: wave 84 open-sky sixty-second
+(+2 plains / +1 windgrass wrap, 549->558) + hinterland
+thirty-first (270->279, third visits to
+twenty-third-ask doors, chain-gated on each giver's
+thirtieth from wave 82), journal/chain 1606->1624.
