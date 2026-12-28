@@ -86,6 +86,60 @@ def cloud_room_glbs():
     return paths
 
 
+# Capital-only wardrobe/resident sheets. The ordinary shared civilian
+# atlases (including Lite's four fallback roam_var IDs) stay resident.
+# Keep explicit names, not all roam_* or all hero assets. Retain both
+# legacy resident-init and post-conversion baked forms in the far pack.
+CAPITAL_CIVIC_ATLASES = {
+    f"art/capital_pixel/roam_armor_{species}_{suit}.png"
+    for species in ("frog", "owl", "rat", "turtle")
+    for suit in ("aegis", "marshal", "watch")
+} | {
+    f"art/capital_pixel/roam_lebellia_guard_{species}.png"
+    for species in ("frog", "owl", "rat", "turtle")
+} | {
+    f"art/capital_pixel/roam_npc_lebellia_{resident}.png"
+    for resident in ("nella", "clove", "skip")
+} | {
+    f"art/heroes/lebellia_guard_{species}.png"
+    for species in ("frog", "owl", "turtle")
+} | {
+    f"art/heroes/npc_lebellia_{resident}.png"
+    for resident in ("nella", "clove", "skip")
+}
+
+
+def capital_civic_atlases():
+    """Fail if the audited capital-only consumers change."""
+    pattern = re.compile(r"roam_armor_|lebellia_guard_|npc_lebellia_")
+    consumers = {
+        path.relative_to(PROJECT).as_posix()
+        for root, glob in (("scripts", "*.gd"), ("content", "*.json"))
+        for path in (PROJECT / root).rglob(glob)
+        if pattern.search(path.read_text(encoding="utf-8"))
+    }
+    allowed = {
+        "content/regions/lebellia_armory.json", "content/regions/lebellia_population.json",
+        "scripts/capital_species_3d.gd", "scripts/lebellia_civic_life.gd",
+        "scripts/settlement_activity_data.gd", "scripts/town_commons.gd",
+        "scripts/town_domestic_courts.gd",
+    }
+    if consumers != allowed:
+        raise RuntimeError(f"Capital civic atlas consumer set changed: {sorted(consumers ^ allowed)}")
+    # These multi-region tables must refer to these named residents only
+    # on the capital rows (not a new mainland/Cloudgrove consumer).
+    for name in ("town_commons.gd", "town_domestic_courts.gd"):
+        body = (PROJECT / "scripts" / name).read_text(encoding="utf-8")
+        if any(not line.lstrip().startswith('"lebellia":')
+               for line in body.splitlines() if pattern.search(line)):
+            raise RuntimeError(f"Capital civic atlas used outside capital table: {name}")
+    body = (PROJECT / "scripts" / "settlement_activity_data.gd").read_text(encoding="utf-8")
+    capital_rows = body.split(' "lebellia":[')[1].split(' "willowmere":[')[0]
+    if pattern.search(body.replace(capital_rows, "", 1)):
+        raise RuntimeError("Capital civic atlas used outside capital activity rows")
+    return CAPITAL_CIVIC_ATLASES
+
+
 def read_pack(data):
     if data[:4] != b"GDPC":
         raise ValueError("Not a Godot pack")
@@ -154,11 +208,11 @@ def split(output, keep_original=False):
     owners = sources(data, entries)
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
-    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs()
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases()
     if cloud_late & keep:
-        raise RuntimeError("Cloud trial or room prop has a hard preload")
+        raise RuntimeError("Audited late asset has a hard preload")
     if not cloud_late <= set(owners):
-        raise RuntimeError(f"Missing Cloud late assets: {sorted(cloud_late - set(owners))}")
+        raise RuntimeError(f"Missing audited late assets: {sorted(cloud_late - set(owners))}")
     core, later = [], []
     for entry, source in zip(entries, owners):
         (later if (LATER.search(source) or source in cloud_late) and source not in keep else core).append(entry)
