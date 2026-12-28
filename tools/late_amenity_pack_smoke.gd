@@ -7,8 +7,9 @@ const AMENITIES:={
         "hinterland_environment":["wagon_sky","district_sail_wheel","district_star_armillary","district_cloud_mooring","station_sail","station_chart","station_parcel"],
         "storybook_courts":["court_sky"],"storybook_retreats":["retreat_wind"],
         "hospitality":["meal_sky"],"hospitality_architecture":["garden_sky","canopy_sky"]},
+    "willowmere_fen":{
+        "hinterland_environment":["wagon_fen","station_reed","station_shell","station_tea"]},
     "willowmere":{
-        "hinterland_environment":["wagon_fen","station_reed","station_shell","station_tea"],
         "storybook_courts":["court_marsh"],"storybook_retreats":["retreat_pond"],
         "hospitality":["meal_marsh","market_marsh"],"hospitality_architecture":["garden_marsh"]},
     "lebellia":{
@@ -131,7 +132,17 @@ func _run()->void:
     check(world.region_stream.live.has("willowmere"),"live Willowmere")
     if world.region_stream.live.has("willowmere"):audit(world.region_stream.live.willowmere.root,AMENITIES.willowmere,"willowmere")
     if world.arrival.locked():world.arrival.finish()
-    game.interact()
+    # The fen's hinterland wagon and waystations live in its separate
+    # streamed scene, reached through the real local skiff.
+    var fen:GDScript=load("res://scripts/willowmere_fen.gd")
+    game.dungeon._move(fen.GATE)
+    check(willow.interact(game),"real Fen skiff")
+    check(game.player.global_position.is_equal_approx(fen.landing()) and world.region_stream.live.has("willowmere_fen"),"real Fen arrival")
+    if world.region_stream.live.has("willowmere_fen"):audit(world.region_stream.live.willowmere_fen.root,AMENITIES.willowmere_fen,"willowmere_fen")
+    check(willow.interact(game),"real Fen return skiff")
+    check(game.player.global_position.is_equal_approx(fen.GATE+Vector3(0,0,1.1)),"real Fen return position")
+    game.dungeon._move(willow.landing())
+    check(willow.interact(game),"real Willowmere return ferry")
     check(game.player.global_position.is_equal_approx(willow.return_spot()),"real Willowmere return")
     # Sky Ferry and actual Perch Inn.
     game.dungeon._move(game.town.npc_position("hopper")+Vector3(0,0,.7))
