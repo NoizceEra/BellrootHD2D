@@ -1737,6 +1737,18 @@ func in_combat() -> bool:
 	return enemies.any(func(e): return e.alive and e.target != null and e.global_position.distance_to(player.global_position) < 14.0)
 
 
+## The first departure into streamed settlements must not build incomplete
+## scenery. Keep the hero at the current checkpoint and let them retry the
+## same interaction; never debit, advance a flag, or start travel on failure.
+func require_later_pack() -> bool:
+	var pack: Node = world.get("later_pack") if world != null else null
+	if pack == null or pack.mounted:
+		return true
+	var retry: bool = pack.state == "failed"
+	pack.request()
+	return _deny("Retrying the journey download. Try again when ready." if retry else "Preparing the far lands. Try again when ready.")
+
+
 ## The seed-pod between Lotte and Cloudgrove. Going up costs Chimes and needs some experience; coming down is free.
 func sky_ferry(up: bool) -> bool:
 	if world.region_stream.capital_transition:return false
@@ -1752,6 +1764,8 @@ func sky_ferry(up: bool) -> bool:
 			return _deny("Reach level %d first" % Cloudgrove.LEVEL)
 		if flags.coins < Cloudgrove.FEE:
 			return _deny("Not enough Chimes")
+		if not require_later_pack():
+			return false
 	var staged:bool=OS.has_feature("web") or "--qa-staged-cloud" in OS.get_cmdline_user_args()
 	if staged:
 		if not save_game():return _deny("Could not preserve the travel checkpoint")
@@ -3172,6 +3186,10 @@ func interact() -> void:
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
 	if load("res://scripts/lebellia_outskirts.gd").interact(self):return
 	if Lebellia.interact(self):return
+	# Willowmere is an independent content lane. Guard just its existing
+	# mainland departure here, without editing the region or its story.
+	if not Willowmere.holds(player.global_position) and player.global_position.distance_to(Willowmere.FERRY)<1.55 and Willowmere.open(flags,player.level) and not dungeon.inside() and player.alive and not in_combat():
+		if not require_later_pack():return
 	if Willowmere.interact(self):
 		return
 	if ChapterOne.interact(self):
@@ -3461,6 +3479,10 @@ static func _bounded(value: Variant, cap: int = COUNT_CAP) -> int:
 
 func load_game() -> bool:
 	if not has_save():
+		return false
+	# The title already waits for the mounted pack. This second fence also
+	# protects any direct Continue/recovery entry point before reading state.
+	if not require_later_pack():
 		return false
 	var d: Variant = SaveStore.read(save_path)
 	if not d is Dictionary:

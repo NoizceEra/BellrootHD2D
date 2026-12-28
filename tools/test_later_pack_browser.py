@@ -7,6 +7,7 @@ Pass --baseline-html with an unchanged prior release's web/playtest.html for
 an apples-to-apples request timing comparison. Uses installed Chromium.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -16,7 +17,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-ORIGIN = "http://bellroot-pack-qa.invalid/"
+ORIGIN = "http://127.0.0.1:4173/"
 PAYLOAD = b"BELLROOT" * 4096
 PACK_PATH = "/packs/later-fixture.pck"
 STUB = """
@@ -40,7 +41,7 @@ def shell(html):
         html = html.replace(token, value)
     html = re.sub(r"__BELLROOT_[A-Z_]+__", "QA", html)
     assert html.count("const laterPack = null;") == 1
-    html = html.replace("const laterPack = null;", f'const laterPack = {{"file":"later-fixture.pck","bytes":{len(PAYLOAD)}}};')
+    html = html.replace("const laterPack = null;", "const laterPack = " + json.dumps({"file":"later-fixture.pck","bytes":len(PAYLOAD),"sha256":hashlib.sha256(PAYLOAD).hexdigest()}) + ";")
     # This is an explicitly isolated fixture even if the source branch later
     # enables the online realm; the route below also aborts every external URL.
     html = re.sub(r"const soloQA = (?:true|false);", "const soloQA = true;", html)
@@ -54,7 +55,7 @@ def one(browser, html, *, demand=False, slow=False, hidden_retry=False, mobile=F
     states = {"n":0}
     def route(r):
         url = urlsplit(r.request.url)
-        if url.hostname != "bellroot-pack-qa.invalid":
+        if url.hostname != "127.0.0.1" or url.port != 4173:
             bad.append(r.request.url); r.abort(); return
         path = url.path
         if path == "/": r.fulfill(body=shell(html), content_type="text/html")

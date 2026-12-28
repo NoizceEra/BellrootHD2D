@@ -114,7 +114,22 @@ window.addEventListener('DOMContentLoaded', () => {
   // A returning hero's Continue button explicitly requests the far-lands pack.
   // Register before Engine.startGame(): Godot can ask during synchronous boot.
   let laterPackDemanded = false;
-  window.bellrootRequestLaterPack = () => { laterPackDemanded = true; };
+  // Browser state is distinct from Godot's successful resource mount.
+  window.bellrootLaterPackState = "idle";
+  let laterPackEngine = null, laterPackInFlight = false;
+  window.bellrootRequestLaterPack = () => {
+    laterPackDemanded = true;
+    if (laterPackEngine && window.bellrootLaterPackState === "failed")
+      fetchLaterPack(laterPackEngine, true);
+  };
+  window.bellrootRejectLaterPack = () => {
+    window.bellrootLaterPackState = "failed";
+    window.bellrootMark('later-pack:mount-failed');
+  };
+  window.bellrootAcceptLaterPack = () => {
+    window.bellrootLaterPackState = "mounted";
+    window.bellrootMark('later-pack:mounted');
+  };
   // Local M25 acceptance may boot the exact exported client without touching
   // public authentication or multiplayer. Never enable this on a public origin.
   // THE online switch: false opens accounts, server saves and the shared world.
@@ -575,27 +590,51 @@ window.addEventListener('DOMContentLoaded', () => {
       clearTimeout(deadline);
     }
   }
-  async function fetchLaterPack(engine) {
-    if (!laterPack) return;
-    await laterPackStartSlot();
-    for (let attempt = 1; ; attempt++) {
-      // Browsers stop or throttle frames in background tabs. Don't retry a
-      // large failing download while nobody is there to use it; a foreground
-      // return wakes the existing single loop instead of starting a second.
-      await laterPackVisible();
-      try {
-        const response = await fetch('packs/' + laterPack.file, {priority: laterPackDemanded ? 'auto' : 'low'});
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const buffer = await response.arrayBuffer();
-        if (buffer.byteLength !== laterPack.bytes) throw new Error('truncated');
-        await laterPackCopySlot();
-        engine.copyToFS('/tmp/bellroot-later.pck', buffer);
-        window.bellrootMark('later-pack:ready');
-        return;
-      } catch {
-        window.bellrootMark('later-pack:retry');
-        await new Promise(done => setTimeout(done, Math.min(30, 5 * attempt) * 1000));
+  async function fetchLaterPack(engine, explicitRetry = false) {
+    if (!laterPack || laterPackInFlight ||
+        ["staged","mounted"].includes(window.bellrootLaterPackState)) return;
+    laterPackEngine = engine;
+    laterPackInFlight = true;
+    window.bellrootLaterPackState = "loading";
+    try {
+      if (!explicitRetry) await laterPackStartSlot();
+      // At most two attempts per background or explicitly retried transfer.
+      // No perpetual background loop, and no hung response blocks Continue.
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        await laterPackVisible();
+        const controller = new AbortController();
+        const deadline = setTimeout(() => controller.abort(), 120000);
+        try {
+          const response = await fetch('packs/' + laterPack.file, {
+            priority: laterPackDemanded ? 'auto' : 'low', signal: controller.signal
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const buffer = await response.arrayBuffer();
+          if (buffer.byteLength !== laterPack.bytes) throw new Error('truncated');
+          const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)),
+            v => v.toString(16).padStart(2,"0")).join("");
+          if (digest !== laterPack.sha256) throw new Error('integrity');
+          // The timeout is for the network/integrity phase, not waiting for
+          // a background tab to become visible or for a foreground copy turn.
+          clearTimeout(deadline);
+          await laterPackCopySlot();
+          engine.copyToFS('/tmp/bellroot-later.pck', buffer);
+          window.bellrootLaterPackState = "staged";
+          window.bellrootMark('later-pack:ready'); // verified bytes, not a native mount
+          return;
+        } catch {
+          if (attempt === 1) {
+            window.bellrootMark('later-pack:retry');
+            await new Promise(done => setTimeout(done, 5000));
+          }
+        } finally {
+          clearTimeout(deadline);
+        }
       }
+      window.bellrootLaterPackState = "failed";
+      window.bellrootMark('later-pack:failed');
+    } finally {
+      laterPackInFlight = false;
     }
   }
 });

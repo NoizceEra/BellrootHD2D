@@ -7,7 +7,7 @@ No live endpoints, authentication, or real player saves. Useful where the
 browser exists separately from the Python Playwright runtime.
 """
 from pathlib import Path
-import argparse,json,re,shutil
+import argparse,hashlib,json,re,shutil
 repo=Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--baseline-html',type=Path,required=True)
@@ -18,7 +18,8 @@ base=args.baseline_html.read_text(encoding='utf-8'); cand=(repo/'web/playtest.ht
 def shell(s):
     for a,b in {'$GODOT_HEAD_INCLUDE':'','$GODOT_CONFIG':'{}','$GODOT_THREADS_ENABLED':'false'}.items():s=s.replace(a,b)
     s=re.sub(r'__BELLROOT_[A-Z_]+__','QA',s)
-    s=s.replace('const laterPack = null;', 'const laterPack = {file:"fixture.pck",bytes:32768};')
+    fixture = b"BELLROOT" + bytes(32768-8)
+    s=s.replace('const laterPack = null;', 'const laterPack = '+json.dumps({"file":"fixture.pck","bytes":len(fixture),"sha256":hashlib.sha256(fixture).hexdigest()})+';')
     s=re.sub(r'const soloQA = (?:true|false);','const soloQA = true;',s)
     s=s.replace('<script src="$GODOT_URL" defer></script>','<script>class Engine {static getMissingFeatures(){return []} startGame(opts){window.qaBoot=performance.now();opts.onProgress(10,10);if(window.qaDemand)window.bellrootRequestLaterPack?.();return Promise.resolve()} copyToFS(path,buffer){window.qaCopies.push({path,size:buffer.byteLength,at:performance.now(),head:[...new Uint8Array(buffer.slice(0,8))]})}}</script>')
     # Hosted shell CSS/data stay local. The browser parent fixture suppresses

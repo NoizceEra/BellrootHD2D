@@ -54,6 +54,8 @@ static func move(game:Node,destination:Vector3,fee:int=0)->bool:
 	if game.world.region_stream.capital_transition:return false
 	var stream=game.world.region_stream
 	var region:String=stream.destination(destination)
+	if region in ["lebellia","cloudgrove","willowmere"] and not game.require_later_pack():
+		return false
 	var staged:bool=OS.has_feature("web") or (region=="lebellia" and "--qa-staged-capital" in OS.get_cmdline_user_args()) or (region=="cloudgrove" and "--qa-staged-cloud" in OS.get_cmdline_user_args())
 	if staged and region in ["lebellia","cloudgrove"] and region!=stream.destination(game.player.global_position) and not stream.live.has(region):
 		if not game.save_game():return game._deny("Could not preserve the travel checkpoint")

@@ -1339,7 +1339,7 @@ func _build_title() -> void:
 	name_label.add_theme_constant_override("outline_size", 12)
 	divider(menu)
 	_centre_text(menu, "A Bellkeeper's Tale", 17, Color("e7c990"))
-	continue_button = _button(menu, "Continue", func(): game.load_game(), 300.0)
+	continue_button = _button(menu, "Continue", _continue_saved_hero, 300.0)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.disabled = not game.has_save()
 	_hold_continue_for_later_pack()
@@ -1419,22 +1419,41 @@ func _find_saved_hero(note: Label, new_button: Button) -> void:
 	add_child(probe)
 	probe.start(url, SaveProbe.hero_name(presence), game.save_path)
 
+func _continue_saved_hero() -> void:
+	var pack: Node = game.world.get("later_pack") if game.world != null else null
+	if pack != null and not pack.mounted:
+		# Retry is a transfer action only, never a request to load/move
+		# the saved hero with incomplete terrain.
+		pack.request()
+		return
+	game.load_game()
+
 func _hold_continue_for_later_pack() -> void:
 	var pack: Node = game.world.get("later_pack") if game.world != null else null
 	if pack == null or pack.mounted or continue_button.disabled:
 		return
-	# The browser stages background terrain for fresh players, but a saved
-	# hero must keep the existing immediate-after-boot pack priority.
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.bellrootRequestLaterPack?.()")
 	var button := continue_button
-	var label := button.text
-	button.disabled = true
-	button.text = "Continue (unpacking…)"
-	pack.arrived.connect(func() -> void:
-		if is_instance_valid(button):
-			button.text = label
-			button.disabled = false, CONNECT_ONE_SHOT)
+	var update := func(state: String) -> void:
+		if not is_instance_valid(button):
+			return
+		match state:
+			"mounted":
+				button.text = "Continue"
+				button.disabled = false
+			"failed":
+				button.text = "Retry journey download"
+				button.disabled = false
+			_:
+				button.text = "Preparing journey…"
+				button.disabled = true
+	if not button.has_meta("later_pack_watcher"):
+		button.set_meta("later_pack_watcher", true)
+		pack.state_changed.connect(update)
+	update.call(pack.state)
+	# Returners retain demand priority. A terminal failed download instead
+	# waits for the visible retry button; no automatic infinite retry.
+	if pack.state != "failed":
+		pack.request()
 
 func _build_select() -> void:
 	var sv := _screen(0.86)
