@@ -7306,3 +7306,12 @@ labels only, no weather bells, no mystery answered.
 Cloudgrove art-kit remainder now closed.
 Next assets slice: starweft_lens + nimbus_camp pair
 (next thinnest non-Willowmere) / population audit.
+## Multiplayer claim 2026-12-28 (ember/multiplayer-invite-shield-parity-20261228)
+Checklist 70 follow-up: duel/economy(trade+commission)/party invite
+filters are hand-rolled and omit session blockedIds (the shield a
+block lands as when the target was hidden/fabricated, #758); if that
+player unhides in-session their invites still pop. Route duel,
+economy, party, and meet invite filters through
+recipient_filter.filtered (both directions + presence), tests for
+blockedIds parity per surface. Server-only, no schema/deploy. 2.5D
+unchanged.
