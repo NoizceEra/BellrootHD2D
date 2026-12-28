@@ -1,14 +1,15 @@
-"""The earned-opening orchestrator must fail closed on incomplete receipts."""
+"""The earned-route orchestrator must fail closed on incomplete receipts."""
 import json
 import unittest
-from run_earned_callings import MARKER, classify_case
+from run_earned_callings import MARKER, MATERIALS, classify_case
 
 
 class ReceiptTests(unittest.TestCase):
     def setUp(self):
-        self.report = dict(calling="bow", passed=True, alive=True, failures=0,
+        self.report = dict(calling="bow", stage="opening", passed=True, alive=True, failures=0,
                            checks=18, level=2, xp=26, kills=4, wood=1,
-                           casts_by_slot=[7, 1, 2, 0], gear={"weapon":"w_bow0", "armour":"a_medium0"})
+                           opening_verified=True, rain_bell=False, chorling="drizzlet",
+                           casts_by_slot=[7, 1, 1, 0], gear={"weapon":"w_bow0", "armour":"a_medium0"})
 
     def row(self, patch=None, code=0, suffix=""):
         return classify_case(MARKER + json.dumps(dict(self.report, **(patch or {}))) + "\n" + suffix, code, "bow")
@@ -26,12 +27,38 @@ class ReceiptTests(unittest.TestCase):
 
     def test_script_error_even_with_good_receipt(self):
         self.assertEqual(self.row(suffix="SCRIPT ERROR: invalid call")["status"], "FAIL")
+        self.assertEqual(self.row(suffix="ERROR: Failed to load script from resource")["status"], "FAIL")
 
     def test_missing_actual_earned_evidence(self):
         for patch in ({"level":1}, {"kills":3}, {"wood":0}, {"casts_by_slot":[0,1,1,1]},
                       {"alive":False}, {"failures":1}, {"calling":"hammer"}, {"checks":0},
-                      {"passed":False}, {"level":"2"}, {"kills":True}, {"gear":None}):
+                      {"passed":False}, {"level":"2"}, {"kills":True}, {"gear":None},
+                      {"gear":{"weapon":"w_bow1", "armour":"a_medium0"}},
+                      {"opening_verified":False}, {"chorling":"mossbell"}, {"stage":"bellsmith"}):
             self.assertEqual(self.row(patch)["status"], "FAIL", patch)
+
+    def bellsmith_row(self, patch=None, stage="bellsmith", code=0, suffix=""):
+        report = dict(self.report, stage="bellsmith", wood=0, silver=0, rain_bell=True,
+                      materials_verified=True, durable_bell=True, taken=list(MATERIALS),
+                      sluices=[], potions_bought=3)
+        return classify_case(MARKER + json.dumps(dict(report, **(patch or {}))) + "\n" + suffix,
+                             code, "bow", stage)
+
+    def test_valid_bellsmith_and_stage_mismatch(self):
+        self.assertEqual(self.bellsmith_row()["status"], "PASS")
+        self.assertEqual(self.bellsmith_row(stage="opening")["status"], "FAIL")
+        self.assertEqual(self.bellsmith_row(patch={"stage":"opening"})["status"], "FAIL")
+
+    def test_bellsmith_requires_all_earned_materials_and_durable_craft(self):
+        for patch in ({"materials_verified":False}, {"durable_bell":False}, {"rain_bell":False},
+                      {"taken":list(MATERIALS[:-1])}, {"taken":[*MATERIALS, "wood1"]},
+                      {"wood":3}, {"silver":1}, {"silver":False}, {"sluices":["south"]},
+                      {"potions_bought":0}, {"opening_verified":False}, {"chorling":"mossbell"}):
+            self.assertEqual(self.bellsmith_row(patch)["status"], "FAIL", patch)
+
+    def test_bellsmith_no_pass_on_runtime_errors_or_timeout(self):
+        self.assertEqual(self.bellsmith_row(code=None)["status"], "FAIL")
+        self.assertEqual(self.bellsmith_row(suffix="SCRIPT ERROR: invalid call")["status"], "FAIL")
 
 
 if __name__ == "__main__":

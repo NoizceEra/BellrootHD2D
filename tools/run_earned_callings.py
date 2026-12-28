@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the no-grant Chimecross opening for each starting calling in fresh profiles.
+"""Run the no-grant Chimecross opening or Rain Bell route for each calling.
 
 Each run gets a disposable, previously nonexistent save path and an isolated XDG
 profile; never use a real character or publish a result as campaign certification.
@@ -12,16 +12,23 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from run_smokes import FAIL_RE
+from run_smokes import FAIL_RE, STRICT_SCRIPT_ERROR_RE
 
 ROOT = Path(__file__).resolve().parents[1]
 CALLINGS = ("bellstaff", "bow", "blades", "hammer", "windhook")
+STAGES = ("opening", "bellsmith")
+MATERIALS = ("wood1", "wood2", "wood3", "silver1", "silver2")
+STARTER_GEAR = {
+    "bellstaff": ("w_staff0", "a_light0"), "bow": ("w_bow0", "a_medium0"),
+    "blades": ("w_sword0", "a_medium0"), "hammer": ("w_hammer0", "a_heavy0"),
+    "windhook": ("w_hook0", "a_medium0"),
+}
 MARKER = "CALLINGS_QA_RESULT "
 
 
-def classify_case(text, code, calling):
+def classify_case(text, code, calling, stage="opening"):
     records = [line[len(MARKER):] for line in text.splitlines() if line.startswith(MARKER)]
-    result = {"calling": calling, "exit": code, "status": "FAIL"}
+    result = {"calling": calling, "stage": stage, "exit": code, "status": "FAIL"}
     try:
         report = json.loads(records[0]) if len(records) == 1 else {}
     except (ValueError, TypeError):
@@ -32,45 +39,63 @@ def classify_case(text, code, calling):
             value = report.get(key)
             return type(value) is int and value >= minimum
         casts = report.get("casts_by_slot")
+        gear = report.get("gear")
+        taken = report.get("taken")
+        starter = STARTER_GEAR.get(calling)
+        opening_ok = integer("wood", 1) and report.get("rain_bell") is False
+        bellsmith_ok = (
+            report.get("materials_verified") is True and report.get("durable_bell") is True
+            and report.get("rain_bell") is True and integer("wood", 0) and report["wood"] == 0
+            and integer("silver", 0) and report["silver"] == 0 and report.get("sluices") == []
+            and isinstance(taken, list) and all(taken.count(item) == 1 for item in MATERIALS)
+            and integer("potions_bought", 1)
+        )
         # A process exit or generic PASS line is insufficient; also require
         # concrete, coherent earned outcome evidence from this exact calling.
-        if (code == 0 and report.get("calling") == calling
+        if (code == 0 and stage in STAGES and report.get("stage") == stage
+                and starter is not None and report.get("calling") == calling
                 and report.get("passed") is True and report.get("alive") is True
+                and report.get("opening_verified") is True
                 and type(report.get("failures")) is int and report["failures"] == 0
                 and integer("checks", 1) and integer("level", 2)
-                and integer("kills", 4) and integer("wood", 1)
+                and integer("kills", 4)
+                and (opening_ok if stage == "opening" else bellsmith_ok)
                 and isinstance(casts, list) and len(casts) == 4
                 and all(type(c) is int and c >= 0 for c in casts) and casts[0] > 0
-                and isinstance(report.get("gear"), dict) and not FAIL_RE.search(text)):
+                and isinstance(gear, dict) and (gear.get("weapon"), gear.get("armour")) == starter
+                and report.get("chorling") == "drizzlet" and not FAIL_RE.search(text)
+                and not STRICT_SCRIPT_ERROR_RE.search(text)):
             result["status"] = "PASS"
     return result
 
 
-def run(godot, calling, run_dir, timeout):
+def run(godot, calling, run_dir, timeout, stage="opening"):
     scratch = run_dir / calling
     scratch.mkdir()
-    for kind in ("cache", "config", "data", "save", "appdata", "localappdata"):
+    for kind in ("home", "cache", "config", "data", "save", "appdata", "localappdata"):
         (scratch / kind).mkdir()
-    env = dict(os.environ, BELLROOT_QA_CALLING=calling,
+    env = dict(os.environ, BELLROOT_QA_CALLING=calling, BELLROOT_QA_STAGE=stage,
                BELLROOT_QA_SAVE_ROOT=str(scratch / "save"),
                XDG_CACHE_HOME=str(scratch / "cache"),
                XDG_CONFIG_HOME=str(scratch / "config"),
                XDG_DATA_HOME=str(scratch / "data"),
+               HOME=str(scratch / "home"), USERPROFILE=str(scratch / "home"),
                APPDATA=str(scratch / "appdata"),
                LOCALAPPDATA=str(scratch / "localappdata"))
     env.pop("BELLROOT_WORLD_URL", None)
-    try:
-        p = subprocess.run([godot, "--headless", "--path", str(ROOT),
-                            "--script", "res://tools/chimecross_earned_callings_smoke.gd",
-                            "--", "--lite", "--world-url=off"], capture_output=True, text=True,
-                           timeout=timeout, env=env)
-        text, code = p.stdout + p.stderr, p.returncode
-    except subprocess.TimeoutExpired as exc:
-        def decode(s):
-            return s.decode(errors="replace") if isinstance(s, bytes) else (s or "")
-        text, code = decode(exc.stdout) + decode(exc.stderr), None
-    (scratch / "run.log").write_text(text, errors="replace")
-    result = classify_case(text, code, calling)
+    # Keep chronological progress on disk even on a timeout or a long walk.
+    log = scratch / "run.log"
+    with log.open("wb") as out:
+        try:
+            p = subprocess.run([godot, "--headless", "--path", str(ROOT),
+                                "--script", "res://tools/chimecross_earned_callings_smoke.gd",
+                                "--", "--lite", "--world-url=off"], stdout=out,
+                               stderr=subprocess.STDOUT, timeout=timeout, env=env)
+            code = p.returncode
+        except subprocess.TimeoutExpired:
+            code = None
+    text = log.read_text(encoding="utf-8", errors="replace")
+    result = classify_case(text, code, calling, stage)
     print(json.dumps(result), flush=True)
     return result
 
@@ -79,8 +104,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", required=True, help="Pinned Godot 4.7.2 binary")
     parser.add_argument("--calling", action="append", choices=CALLINGS)
+    parser.add_argument("--stage", choices=STAGES, default="opening", help="Fresh opening only, or continue through the Rain Bell and durable reload")
     parser.add_argument("--output", type=Path, help="Parent directory for a new isolated run")
-    parser.add_argument("--timeout", type=int, default=200, help="Per-case timeout seconds")
+    parser.add_argument("--timeout", type=int, help="Per-case timeout seconds (default opening 200, bellsmith 420)")
     args = parser.parse_args()
     godot = str(Path(args.godot).resolve())
     engine = subprocess.run([godot, "--version"], capture_output=True, text=True, check=True)
@@ -89,8 +115,11 @@ def main():
         parser.error("Pinned official Godot 4.7.2 required, got " + version)
     output = tempfile.mkdtemp(prefix="bellroot_earned_callings_", dir=args.output)
     run_dir = Path(output).resolve()
-    rows = [run(godot, c, run_dir, args.timeout) for c in dict.fromkeys(args.calling or CALLINGS)]
-    (run_dir / "summary.json").write_text(json.dumps({"engine": version, "cases": rows}, indent=2))
+    timeout = args.timeout if args.timeout is not None else (420 if args.stage == "bellsmith" else 200)
+    if timeout <= 0:
+        parser.error("Use a positive timeout")
+    rows = [run(godot, c, run_dir, timeout, args.stage) for c in dict.fromkeys(args.calling or CALLINGS)]
+    (run_dir / "summary.json").write_text(json.dumps({"engine": version, "stage": args.stage, "cases": rows}, indent=2))
     print(f"{sum(r['status'] == 'PASS' for r in rows)}/{len(rows)} passed; {run_dir}")
     return 0 if all(r["status"] == "PASS" for r in rows) else 1
 

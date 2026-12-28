@@ -27,8 +27,15 @@
       "display": "headless",
       "args": [],
       "success": [
-        "UI_TOUCH",
+        "UI_TOUCH_RELEASE_PASS",
+        "UI_TOUCH ",
         "0 failures"
+      ],
+      "forbidden": [
+        "ObjectDB instances were leaked",
+        "ObjectDB instance was leaked",
+        "resources still in use at exit",
+        "resource still in use at exit"
       ]
     },
     {

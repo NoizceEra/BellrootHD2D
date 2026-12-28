@@ -1,19 +1,26 @@
 extends SceneTree
-## C03 earned-opening matrix. Real starting kits, walking, targeting, casts,
+## C03 earned-opening and Bellsmithing matrix. Real starting kits, walking, targeting, casts,
 ## normal loot, gather, save/reload. No seeded quest flags, levels, gear,
 ## damage, refills, warps, or resurrection. This is not a full campaign run.
 const Main = preload("res://main.tscn")
 const Store = preload("res://scripts/save_store.gd")
 const Items = preload("res://scripts/items.gd")
 const Skills = preload("res://scripts/skills.gd")
+const Data = preload("res://scripts/data.gd")
 const CALLINGS = ["bellstaff", "bow", "blades", "hammer", "windhook"]
+const MATERIALS = ["wood1", "wood2", "wood3", "silver1", "silver2"]
 var g: Node
 var calling: String
+var stage := "opening"
 var checks := 0
 var failures := 0
 var casts := [0, 0, 0, 0]
 var min_hp := 1.0
 var potions_used := 0
+var potions_bought := 0
+var earned_opening := false
+var durable_bell := false
+var materials_verified := false
 var deadline := 0
 
 func check(ok: bool, label: String) -> bool:
@@ -47,7 +54,10 @@ func cast(i: int) -> void:
 
 func combat_tick(foe: Node, engage: bool) -> void:
 	min_hp = minf(min_hp, g.player.hp / g.player.max_hp)
-	if g.player.hp < g.player.max_hp * .45 and Items.count(g.flags, "potion_red") > 0:
+	if stage == "bellsmith" and earned_opening and calling == "bellstaff" and g.player.hp < g.player.max_hp * .72:
+		cast(1)
+	var healing_threshold := .60 if stage == "bellsmith" and earned_opening else .45
+	if g.player.hp < g.player.max_hp * healing_threshold and Items.count(g.flags, "potion_red") > 0:
 		var before := Items.count(g.flags, "potion_red")
 		g.town.use("potion_red")
 		potions_used += before - Items.count(g.flags, "potion_red")
@@ -57,7 +67,7 @@ func combat_tick(foe: Node, engage: bool) -> void:
 	var d: float = g.player.global_position.distance_to(foe.global_position)
 	if calling == "bellstaff" and g.player.hp < g.player.max_hp * .70:
 		cast(1)
-	if calling in ["hammer", "windhook"] and d < 5.0 and g.player.shield < 5.0 and engage:
+	if calling in ["hammer", "windhook"] and d < 5.0 and g.player.shield < 5.0 and (engage or (stage == "bellsmith" and earned_opening and d < 3.5)):
 		cast(3)
 	# Do not spend move abilities while following an exploration waypoint.
 	# The dedicated engagement may use a real charge, never direct movement.
@@ -73,11 +83,11 @@ func combat_tick(foe: Node, engage: bool) -> void:
 	if within(g.player.ability(0), d):
 		cast(0)
 
-func walk(at: Vector3, touch := false) -> bool:
+func walk(at: Vector3, touch := false, precision := .55) -> bool:
 	var end := mini(deadline, Time.get_ticks_msec() + 16000)
 	while g.player.alive and Time.get_ticks_msec() < end:
 		var d: Vector3 = at - g.player.global_position
-		if d.length() < .55:
+		if d.length() < precision:
 			break
 		if g.input_locked():
 			stop()
@@ -90,11 +100,11 @@ func walk(at: Vector3, touch := false) -> bool:
 		await physics_frame
 	stop()
 	print("WALK target=", at, " actual=", g.player.global_position, " hp=", g.player.hp)
-	return g.player.alive and g.player.global_position.distance_to(at) < .85
+	return g.player.alive and g.player.global_position.distance_to(at) < precision + .30
 
-func route(points: Array, touch := false) -> bool:
+func route(points: Array, touch := false, precision := .55) -> bool:
 	for at in points:
-		if not check(await walk(at, touch), "walk " + str(at)):
+		if not check(await walk(at, touch, precision), "walk " + str(at)):
 			return false
 	return true
 
@@ -172,7 +182,115 @@ func opening() -> bool:
 	if not check(str(saved.get("class", "")) == calling and int(saved.level) == level and int(saved.xp) == xp and saved.flags.kills == kills and saved.flags.wood >= 1 and saved.flags.gear == starter_gear, "earned progress and gear persisted"):
 		return false
 	check(g.load_game() and g.player.class_id == calling and g.player.level == level and g.player.xp == xp and g.flags.kills == kills and g.flags.wood >= 1 and g.flags.gear == starter_gear, "earned progress reloaded")
+	earned_opening = failures == 0
 	return failures == 0
+
+func gather(id: String, approach: Vector3) -> bool:
+	if not check(await walk(approach, true), "walk to " + id):
+		return false
+	if not check(g.nearby_item().get("id", "") == id and not id in g.flags.taken, "gathering target " + id):
+		return false
+	var wood_before: int = g.flags.wood
+	var silver_before: int = g.flags.silver
+	g.interact()
+	await process_frame
+	var saved = Store.read(g.save_path)
+	# No manual save before this assertion. Gathering must have committed the
+	# correct single material from the actual interaction and location.
+	var expected_wood := wood_before + (1 if id.begins_with("wood") else 0)
+	var expected_silver := silver_before + (1 if id.begins_with("silver") else 0)
+	return check(id in g.flags.taken and g.flags.wood == expected_wood and g.flags.silver == expected_silver and saved is Dictionary and saved.flags.taken.count(id) == 1 and saved.flags.wood == expected_wood and saved.flags.silver == expected_silver, "earned and immediately saved " + id)
+
+func prepare_cold_road() -> bool:
+	if not check(g.player.alive and g.player.global_position.distance_to(g.town.npc_position("bramble")) < 4.0, "Bramble within shop range"):
+		return false
+	var before_count := Items.count(g.flags, "potion_red")
+	var before_coins: int = g.flags.coins
+	while g.flags.coins >= 30 and Items.count(g.flags, "potion_red") < 7:
+		if not g.town.buy("potion_red", "bramble"):
+			break
+		potions_bought += 1
+	var after_count := Items.count(g.flags, "potion_red")
+	# If no purchase was needed, checkpoint the already earned supplies and
+	# loot. A successful purchase, by contrast, must itself have persisted.
+	if after_count == before_count and not check(g.save_game(), "retained supplies checkpoint"):
+		return false
+	var saved = Store.read(g.save_path)
+	if not check(after_count >= before_count and g.flags.coins <= before_coins and (after_count == before_count or g.flags.coins < before_coins) and after_count >= 2 and saved is Dictionary and saved.flags.coins == g.flags.coins and Items.count(saved.flags, "potion_red") == after_count, "earned road provisions retained durably"):
+		return false
+	# A road foe can continue targeting the hero across the river without
+	# being able to reach Bramble. Walk farther along the actual village
+	# road until there is room to rest; do not clear combat state in code.
+	if not await route([Vector3(-6, 0, 1.2), Vector3(-16, 0, 1.2)], true):
+		return false
+	var end := mini(deadline, Time.get_ticks_msec() + 12000)
+	while g.player.alive and Time.get_ticks_msec() < end:
+		if not g.in_combat() and g.player.hp >= g.player.max_hp * .98 and g.player.mana >= g.player.max_mana * .95:
+			break
+		if g.in_combat():
+			combat_tick(g.nearest_foe(14.0), false)
+		await create_timer(.2).timeout
+	print("RECOVERY hp=", g.player.hp, "/", g.player.max_hp, " combat=", g.in_combat(), " pos=", g.player.global_position)
+	return check(g.player.alive and not g.in_combat() and g.player.hp > g.player.max_hp * .85, "natural recovery in village")
+
+func bellsmith() -> bool:
+	var starter_gear: Dictionary = g.flags.gear.duplicate(true)
+	if not check(earned_opening and g.flags.wood == 1 and not g.flags.rain_bell and not g.tower_open(), "continue real opening save, tower locked"):
+		return false
+	if not await route([Vector3(15, 0, 1.2), Vector3(24, 0, 5)], true):
+		return false
+	if not await gather("wood2", Vector3(25.5, 0, 6.1)):
+		return false
+	if not await route([Vector3(27, 0, 1.2), Vector3(34, 0, 1.2)], true):
+		return false
+	if not await gather("wood3", Vector3(35, 0, -2.1)):
+		return false
+	# Resupply before the first cold region, not merely after it. Every coin
+	# is from the actual fresh journey's starting purse/normal rewards.
+	if not await route([Vector3(34, 0, 1.2), Vector3(22, 0, 1.2), Vector3(13, 0, 1.2), Vector3(5, 0, 1.2), Vector3(-1, 0, 1.2), Vector3(-6, 0, 1.2), Vector3(-7, 0, 5.8)], true):
+		return false
+	if not await prepare_cold_road():
+		return false
+	if not await route([Vector3(-6, 0, 1.2), Vector3(-1, 0, 1.2), Vector3(5, 0, 1.2), Vector3(13, 0, 1.2), Vector3(23, 0, 1.2), Vector3(23, 0, -12), Vector3(23, 0, -24), Vector3(22, 0, -35)], true):
+		return false
+	if not await gather("silver1", Vector3(22, 0, -40.1)):
+		return false
+	if not await route([Vector3(22, 0, -35), Vector3(23, 0, -24), Vector3(23, 0, -12), Vector3(22, 0, 1.2), Vector3(13, 0, 1.2), Vector3(5, 0, 1.2), Vector3(-1, 0, 1.2), Vector3(-6, 0, 1.2), Vector3(-7, 0, 5.8)], true):
+		return false
+	if not await prepare_cold_road():
+		return false
+	if not await route([Vector3(-4.5, 0, 1.2), Vector3(-4.5, 0, -7), Vector3(-9, 0, -7)], true):
+		return false
+	# The old straight x=-9 leg hits the porch lantern at (-9,-14).
+	# Walk through the actual garden gate at x=-8 with precise waypoints
+	# rather than moving or disabling any scenery collider.
+	if not await route([Vector3(-8, 0, -11.5), Vector3(-8, 0, -15.5), Vector3(-8, 0, -23)], true, .25):
+		return false
+	if not await route([Vector3(-12, 0, -28), Vector3(-12, 0, -34)], true):
+		return false
+	if not await gather("silver2", Vector3(-13.2, 0, -42)):
+		return false
+	materials_verified = check(g.can_craft_rain() and g.flags.wood == Data.RAIN_BELL.wood and g.flags.silver == Data.RAIN_BELL.silver and MATERIALS.all(func(id): return g.flags.taken.count(id) == 1), "all five materials earned exactly once")
+	if not materials_verified:
+		return false
+	if not await route([Vector3(-12, 0, -34), Vector3(-12, 0, -28)], true):
+		return false
+	if not await route([Vector3(-8, 0, -23), Vector3(-8, 0, -15.5), Vector3(-8, 0, -11.5)], true, .25):
+		return false
+	if not await route([Vector3(-9, 0, -7), Vector3(-4.5, 0, -7), Vector3(-4.5, 0, 1.2), Vector3(-8, 0, 1.2), Vector3(-8, 0, -.8)], true):
+		return false
+	if not check(g.nearby_prompt().to_lower().contains("rain bell"), "Rain Bell workbench prompt"):
+		return false
+	g.interact()
+	await process_frame
+	var saved = Store.read(g.save_path)
+	if not check(g.flags.rain_bell and g.flags.wood == 0 and g.flags.silver == 0 and saved is Dictionary and saved.flags.rain_bell and saved.flags.wood == 0 and saved.flags.silver == 0 and MATERIALS.all(func(id): return saved.flags.taken.count(id) == 1), "Rain Bell crafting immediately saved and materials consumed once"):
+		return false
+	var level: int = g.player.level
+	var xp: int = g.player.xp
+	var kills: int = g.flags.kills
+	durable_bell = check(g.load_game() and g.flags.rain_bell and g.flags.wood == 0 and g.flags.silver == 0 and not g.tower_open() and g.flags.sluices.is_empty() and g.quest_info()[0] == "Water Routes" and g.flags.gear == starter_gear and g.flags.companion == "drizzlet" and g.player.class_id == calling and g.player.alive and g.player.level == level and g.player.xp == xp and g.flags.kills == kills, "Rain Bell reloaded; earned stats, original gear and Chorling; sluices still locked")
+	return check(potions_bought > 0, "supplies purchased through actual merchant without a grant") and durable_bell and failures == 0
 
 func _run() -> void:
 	var folder := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
@@ -186,7 +304,10 @@ func _run() -> void:
 		quit(2)
 		return
 	calling = OS.get_environment("BELLROOT_QA_CALLING")
-	if folder.is_empty() or not folder.is_absolute_path() or not DirAccess.dir_exists_absolute(folder) or not calling in CALLINGS:
+	var requested_stage := OS.get_environment("BELLROOT_QA_STAGE")
+	if not requested_stage.is_empty():
+		stage = requested_stage
+	if folder.is_empty() or not folder.is_absolute_path() or not DirAccess.dir_exists_absolute(folder) or not calling in CALLINGS or not stage in ["opening", "bellsmith"]:
 		print("CALLINGS_QA_SETUP: require disposable QA root and known calling")
 		quit(2)
 		return
@@ -201,7 +322,7 @@ func _run() -> void:
 		print("CALLINGS_QA_SETUP: require isolated user data and empty save directory; use the launcher")
 		quit(2)
 		return
-	var path := folder.path_join("earned-opening-" + calling + ".json")
+	var path := folder.path_join("earned-" + stage + "-" + calling + ".json")
 	if FileAccess.file_exists(path):
 		print("CALLINGS_QA_SETUP: refuse to replace existing save")
 		quit(2)
@@ -222,9 +343,12 @@ func _run() -> void:
 	Engine.time_scale = 3.0
 	deadline = Time.get_ticks_msec() + 110000
 	var passed := await opening()
+	if passed and stage == "bellsmith":
+		deadline = Time.get_ticks_msec() + 240000
+		passed = await bellsmith()
 	stop()
 	# Emit machine-readable outcome even when the earned route has a blocker.
-	print("CALLINGS_QA_RESULT " + JSON.stringify({"calling":calling, "passed":passed and failures == 0, "checks":checks, "failures":failures, "level":g.player.level, "xp":g.player.xp, "kills":g.flags.kills, "alive":g.player.alive, "wood":g.flags.wood, "casts_by_slot":casts, "min_hp_fraction":min_hp, "potions_used":potions_used, "gear":g.flags.gear, "coins":g.flags.coins, "chorling":g.flags.companion}))
+	print("CALLINGS_QA_RESULT " + JSON.stringify({"calling":calling, "stage":stage, "passed":passed and failures == 0, "checks":checks, "failures":failures, "level":g.player.level, "xp":g.player.xp, "kills":g.flags.kills, "alive":g.player.alive, "wood":g.flags.wood, "silver":g.flags.silver, "taken":g.flags.taken, "opening_verified":earned_opening, "materials_verified":materials_verified, "rain_bell":g.flags.rain_bell, "durable_bell":durable_bell, "sluices":g.flags.sluices, "casts_by_slot":casts, "min_hp_fraction":min_hp, "potions_used":potions_used, "potions_bought":potions_bought, "gear":g.flags.gear, "coins":g.flags.coins, "chorling":g.flags.companion}))
 	Engine.time_scale = 1.0
 	main.process_mode = Node.PROCESS_MODE_DISABLED
 	g.sfx.music_on = false

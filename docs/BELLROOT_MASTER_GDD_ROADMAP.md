@@ -107,6 +107,18 @@ All nine owner decisions are recorded in [DECISIONS.md](DECISIONS.md#2026-12-27-
 Coordinator ran the integrated pinned native 4.7.2 selftest **733 PASS / 0 failures**, focused Wren **64/0**, five earned calling smokes **115/115**, both Python suites **26/26**, strict UI plan **6 PASS/1 SKIP (exit 1)**. Existing compressed-image blit diagnostics remain known debt; no script error or production change. Browser playback cited above applies to the separate performance draft, not this combined source. C01–C06 statuses remain open/partial according to their exact acceptance contracts; no release certification or Outer Realms expansion.
 
 
+### Dec 27 evening — owner-approved saga certification, Wave 2 (draft integration)
+
+[Exact cross-lane integration receipt](C01_C06_WAVE2_INTEGRATION_2026_12_27.md), runtime `aba2d4dbaf0a06dc9c80e1b1eb3f6e782cd852d2`; all original assets intact. Two existing draft PRs remain staged, with no main merge or production change. C01–C06 remain partial/open.
+
+| Gate | Wave 2 evidence (local, exact scope) | Remaining |
+|---|---|---|
+| C01/C02 | [Chapter V continuity](C02_4_WREN_SEDGE_REUNION_2026_12_27.md): validated finale always honors owner-approved Wren/Sedge reunion, earned first-person letter and consistent Rowan/Sedge references. 656 focused checks across independent narrative validation, four native ending fixtures; connective prose PROPOSED. | Owner review; archival picturebook and incidental references; complete actual earned Chapters I–V, both choices and credits. |
+| C03.1 | [Fresh all-five Rain Bell route](C03_EARNED_CALLINGS_BELLSMITH_2026_12_27.md): five actual fresh saves, 486/486 independent and 486/486 coordinator assertions; ordinary earned gathering, shop costs, recovery, crafting and durable reload, original gear/Drizzlet. | Water Routes, Warden, Homecoming, Chorus, crossing and later chapters; matched encounter and companion balance. |
+| C04.3 | [Far-lands recovery draft #838](https://github.com/NoizceEra/BellrootHD2D/pull/838) bounded hash-verified download/mount retry and safe Continue/travel gates. Actual Chrome isolated return, journal and movement; exact final 109.359 MiB/110 gate, 31 unchanged pack records and 6,751 identical source asset payloads. | ~35 MB compressed, dependency-safe visual streaming, honest real cold/warm and frame timing, physical devices. |
+| C04.6 / C06 | [Strict audio drain](C04_6_AUDIO_MIXER_DRAIN_2026_12_27.md): test teardown race reproduced and corrected, actual playback references release; combined 35/0 no leak markers. Existing save backup/migration contract passes; [physics-synchronized follow checks](C04_6_FOLLOW_PHYSICS_2026_12_27.md) resolve observed 1/733 combined timing failure, 11/11 probe and 737/0 integrated selftest. | Strict UI 6 pass/1 graphical SKIP still exit1; real physical tests, recovery shutdown debt, owner playthrough, attribution and production approval open. |
+
+
 ## 7. Portfolio milestone crosswalk (historical IDs remain stable)
 | Family | ID | Recorded implementation / status |
 |---|---|---|

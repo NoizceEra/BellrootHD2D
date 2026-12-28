@@ -73,6 +73,7 @@ class Case:
     display: str = "headless"
     args: tuple = ()
     success: tuple = ()
+    forbidden: tuple = ()
 
 
 def load_plan(path, known_smokes):
@@ -88,8 +89,9 @@ def load_plan(path, known_smokes):
     cases = []
     seen = set()
     for entry in raw["cases"]:
-        if not isinstance(entry, dict) or set(entry) != {"name", "smoke", "display", "args", "success"}:
-            raise ValueError("each plan case requires name, smoke, display, args, success")
+        required = {"name", "smoke", "display", "args", "success"}
+        if not isinstance(entry, dict) or set(entry) not in (required, required | {"forbidden"}):
+            raise ValueError("each plan case requires name, smoke, display, args, success; optional forbidden")
         name, smoke = entry["name"], entry["smoke"]
         if not isinstance(name, str) or not CASE_ID_RE.fullmatch(name) or name in seen:
             raise ValueError(f"invalid or duplicate case name: {name!r}")
@@ -109,7 +111,14 @@ def load_plan(path, known_smokes):
             raise ValueError(f"missing or invalid completion evidence for {name}")
         if len(set(success)) != len(success):
             raise ValueError(f"duplicate completion evidence in {name}")
-        cases.append(Case(name, smoke, entry["display"], tuple(flags), tuple(success)))
+        forbidden = entry.get("forbidden", [])
+        if not isinstance(forbidden, list) or any(
+                not isinstance(s, str) or not s.strip() or len(s) > 160 or "\n" in s or "\r" in s
+                for s in forbidden):
+            raise ValueError(f"invalid forbidden evidence for {name}")
+        if len(set(forbidden)) != len(forbidden) or set(forbidden).intersection(success):
+            raise ValueError(f"duplicate or contradictory forbidden evidence in {name}")
+        cases.append(Case(name, smoke, entry["display"], tuple(flags), tuple(success), tuple(forbidden)))
         seen.add(name)
     return version, cases
 
@@ -308,6 +317,11 @@ def main():
                     result = "FAIL"
                     text += "\nFAIL: Godot script/load error detected\n"
                 if strict and result == "PASS":
+                    observed_forbidden = [s for s in case.forbidden if s in text]
+                    if observed_forbidden:
+                        result = "FAIL"
+                        text += f"\nFAIL: forbidden evidence observed: {observed_forbidden!r}\n"
+                if strict and result == "PASS":
                     missing = [s for s in case.success if s not in text]
                     if missing:
                         result = "FAIL"
@@ -328,6 +342,7 @@ def main():
             rows[-1].update({"case": name, "display": case.display,
                              "args": case_user_args(case, isolated=True),
                              "required_completion": list(case.success),
+                             "forbidden_evidence": list(case.forbidden),
                              "save_root": str(save_root), "log": str(log_dir / f"{name}.log")})
         print(f"{result:7} {name} ({secs}s) {rows[-1]['line']}", flush=True)
 

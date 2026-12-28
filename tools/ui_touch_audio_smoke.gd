@@ -30,9 +30,34 @@ func run()->void:
 	s.set_volume(.7);s.set_music(false)
 	index=s.next;s.play("ui");check(s.players[index].volume_db>-10.0 and s.music.volume_db<=-79.0,"music separate from UI")
 	check(s.streams.has("cast") and s.streams.has("strike") and s.streams.has("bell"),"gameplay cues preserved")
-	for player in s.players:player.stop();player.stream=null
-	s.music.stop();s.music.stream=null;s.steps.stop();s.steps.stream=null
-	s.settlement_ambience.stop();s.settlement_ambience.stream=null
-	s.region_tracks.clear();s.streams.clear();s.queue_free();await process_frame
+	# AudioServer owns playback references until its mixer processes
+	# deferred stops. Quitting on the next scene frame falsely leaked
+	# actual WAV/Ogg playback objects in this synchronous smoke.
+	s.set_process(false)
+	var playback_refs:Array[WeakRef]=[]
+	var all_players:Array[AudioStreamPlayer]=s.players.duplicate()
+	all_players.append_array([s.music,s.steps,s.settlement_ambience])
+	for player in all_players:
+		if player.has_stream_playback():
+			playback_refs.append(weakref(player.get_stream_playback()))
+		player.stop()
+		player.stream=null
+	s.region_tracks.clear();s.streams.clear()
+	var drain_start:=Time.get_ticks_msec()
+	var remaining:=playback_refs.size()
+	# Wait for observed release, not an unconditional startup delay.
+	# Bounded real time ensures a wedged mixer is a failure, not a hang.
+	while remaining>0 and Time.get_ticks_msec()-drain_start<1000:
+		await create_timer(.02,true,false,true).timeout
+		remaining=0
+		for playback_ref in playback_refs:
+			if playback_ref.get_ref()!=null:remaining+=1
+	print("UI_TOUCH_DRAIN captured=",playback_refs.size()," remaining=",remaining," elapsed_ms=",Time.get_ticks_msec()-drain_start)
+	check(playback_refs.size()>0 and remaining==0,"live playback references released by mixer")
+	s.queue_free()
+	await process_frame
+	await process_frame
+	check(not is_instance_valid(s),"audio test nodes freed")
+	if failures==0:print("UI_TOUCH_RELEASE_PASS")
 	print("UI_TOUCH ",checks," checks; ",failures," failures")
 	quit(0 if failures==0 else 1)

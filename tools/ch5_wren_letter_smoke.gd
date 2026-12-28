@@ -3,7 +3,7 @@ extends SceneTree
 ## Rowan's goodbye-and-hello, intro writes no state, commit
 ## transactional, idempotent, no reward, legacy loads, Wren
 ## reads the hero's letter at the mended crossing and lights a
-## second lantern, Sedge alive and east, Chorling present, ends
+## second lantern, Sedge's trace, Chorling present, ends
 ## on a light, no mystery answered, prompt clear of Wren/Mina.
 ## Run: BELLROOT_QA_SAVE_ROOT=<scratch> godot --headless --path . --script res://tools/ch5_wren_letter_smoke.gd
 const Main = preload("res://main.tscn")
@@ -43,6 +43,8 @@ func _run() -> void:
 	g.started = true
 	check(g.save_game(), "initial save")
 	var coins: int = int(g.flags.coins)
+	var bag: Dictionary = g.flags.bag.duplicate(true)
+	var xp: int = g.player.xp
 	g.dungeon._move(Letter.AT)
 	check(Letter.prompt(g) == "", "not offered before gate")
 	check(not Letter.interact(g), "interact refused before gate")
@@ -64,6 +66,9 @@ func _run() -> void:
 	check(DirAccess.remove_absolute(g.save_path + ".tmp") == OK, "remove save fault")
 	g.interact()
 	check(Letter.done(g.flags), "beat committed")
+	check(g.hud.dialog_label.text == Letter.main_text(g.flags), "HUD shows earned letter")
+	check(not g.hud.dialog_label.text.contains("I helped the watch join"), "no premature route-complete claim")
+	check(not g.hud.dialog_label.text.contains("Wren meets him"), "no premature reunion")
 	g.hud.dialog_panel.hide()
 	check(g.flags.chests.count(Letter.DONE) == 1, "recorded once")
 	check(Letter.objective(g.flags).is_empty(), "objective clears")
@@ -71,7 +76,13 @@ func _run() -> void:
 	g.interact()
 	g.hud.dialog_panel.hide()
 	check(g.flags.chests.count(Letter.DONE) == 1, "idempotent re-interact")
-	check(int(g.flags.coins) == coins, "no coin reward")
+	check(int(g.flags.coins) == coins and g.flags.bag == bag and g.player.xp == xp, "no reward")
+	check(g.load_game() and Letter.done(g.flags) and g.flags.chests.count(Letter.DONE) == 1, "completed letter survives reload once")
+	g.dungeon._move(Letter.AT)
+	check(Letter.prompt(g).contains("Two lanterns"), "reload preserves reread rather than repeating commit")
+	g.interact()
+	g.hud.dialog_panel.hide()
+	check(g.flags.chests.count(Letter.DONE) == 1 and int(g.flags.coins) == coins, "reload reread cannot repeat reward")
 	# Rowan again-prompt still reachable at its own site, unshadowed.
 	g.dungeon._move(Rowan.AT)
 	check(g.nearby_prompt().contains("East, then"), "rowan again prompt unshadowed")
@@ -82,20 +93,27 @@ func _run() -> void:
 	check(Letter.INTRO.contains("kept it shut"), "letter saved unopened")
 	check(Letter.INTRO.contains("mended crossing"), "at the mended crossing")
 	check(Letter.INTRO.contains("Chorling"), "chorling in intro")
-	check(Letter.MAIN.contains("reads your own words back"), "wren reads the letter")
-	check(Letter.MAIN.contains("Sedge is alive"), "sedge alive")
-	check(Letter.MAIN.contains("still lit at the eastern waystation"), "sedge lantern lit")
-	check(Letter.MAIN.contains("gone further east"), "sedge gone east")
-	check(Letter.MAIN.contains("Out, not down"), "out not down")
-	check(Letter.MAIN.contains("second lantern"), "second lantern")
-	check(Letter.MAIN.contains("lights it with her own hands"), "wren lights it herself")
-	check(Letter.MAIN.contains("one for the road home and one for the road out"), "two lights, two roads")
-	check(Letter.MAIN.contains("filed under beginnings"), "trace not ending")
-	check(Letter.MAIN.contains("milestone bell"), "wren voice, ledger callback")
+	var letter_flags := {"chests": [Letter.GATE]}
+	var words := Letter.letter_words(letter_flags)
+	var body := Letter.main_text(letter_flags)
+	check(body.contains("reads your own words back"), "wren reads the letter")
+	check(words.begins_with("I met Rowan"), "first-person letter")
+	check(words.contains("I found Sedge's lantern"), "legacy Rowan gate implies earlier lantern")
+	check(not Letter.letter_words({}).contains("I found"), "absent optional keys do not invent evidence")
+	check(not Letter.letter_words({"chests": "malformed"}).contains("I met"), "malformed keys safe")
+	check(words.split("\n").size() <= 5, "short letter")
+	check(not body.contains("gone further east") and not body.contains("If he ever walks back"), "no superseded separation")
+	check(body.contains("still lit at the eastern waystation"), "sedge lantern lit")
+	check(body.contains("Out, not down"), "out not down")
+	check(body.contains("second lantern"), "second lantern")
+	check(body.contains("lights it with her own hands"), "wren lights it herself")
+	check(body.contains("one for the road home and one for the road out"), "two lights, two roads")
+	check(body.contains("filed under beginnings"), "trace not ending")
+	check(body.contains("milestone bell"), "wren voice, ledger callback")
 	check(Letter.AGAIN.contains("East is a direction"), "again variant")
 	check(Letter.AGAIN.contains("small lights answer"), "chorling lights home")
 	for word in ["the Listener is", "Listener's name", "XII made", "energy source", "caged", "Bell maker", "wall builder", "the foxes did", "the owls did", "Sedge is dead", "never came back"]:
-		check(not Letter.INTRO.contains(word) and not Letter.MAIN.contains(word) and not Letter.AGAIN.contains(word), "no mystery answer: " + word)
+		check(not Letter.INTRO.contains(word) and not body.contains(word) and not Letter.AGAIN.contains(word), "no mystery answer: " + word)
 	print("ch5 wren letter smoke: %d checks, failures: %d" % [checks, failures])
 	main.queue_free()
 	await process_frame

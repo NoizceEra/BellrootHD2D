@@ -106,6 +106,10 @@ class StrictPlan(unittest.TestCase):
         self.assertEqual(sum(c.display == "graphical" for c in cases), 1)
         touch = [c for c in cases if c.smoke == "m15_touch_smoke"]
         self.assertEqual([c.args for c in touch], [(), ("--lite",)])
+        audio = next(c for c in cases if c.smoke == "ui_touch_audio_smoke")
+        self.assertIn("UI_TOUCH_RELEASE_PASS", audio.success)
+        self.assertEqual(audio.forbidden, ("ObjectDB instances were leaked", "ObjectDB instance was leaked",
+                                          "resources still in use at exit", "resource still in use at exit"))
         guidance = next(c for c in cases if c.smoke == "campaign_guidance_smoke")
         self.assertEqual(guidance.args, ("--qa-underroot-charter", "--qa-underroot-routes", "--qa-great-plains"))
 
@@ -121,6 +125,11 @@ class StrictPlan(unittest.TestCase):
                     [dict(self.cases[0], success=[])],
                     [dict(self.cases[0], success=["x", "x"])],
                     [dict(self.cases[0], success="PASS")],
+                    [dict(self.cases[0], forbidden="leak")],
+                    [dict(self.cases[0], forbidden=[""])],
+                    [dict(self.cases[0], forbidden=["leak", "leak"])],
+                    [dict(self.cases[0], forbidden=["TOUCH_PASS"])],
+                    [dict(self.cases[0], forbidden=[None])],
                     [dict(self.cases[0], ignored=True)]):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 load_plan(self.write(bad), self.known)
@@ -243,6 +252,29 @@ class StrictPlan(unittest.TestCase):
             with self.subTest(output=output), patch.object(sys, "argv", argv), \
                     patch("run_smokes.subprocess.run", side_effect=fake_run), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(main(), result)
+
+    def test_case_specific_shutdown_leak_is_not_a_strict_pass(self):
+        forbidden = ["ObjectDB instances were leaked", "resources still in use at exit"]
+        self.write([dict(self.cases[0], forbidden=forbidden), self.cases[1]])
+        report = self.root / "audio-reject.json"
+        argv = ["run_smokes", "--plan", str(self.path), "--godot", "fake-godot",
+                "--keep-logs", str(self.root / "logs"), "--json", str(report)]
+        for marker in forbidden:
+            # A valid completion receipt and zero process exit cannot mask
+            # explicitly forbidden engine shutdown evidence. Another case
+            # without the restriction preserves prior legacy classification.
+            def fake_run(cmd, **kwargs):
+                if "--version" in cmd:
+                    return subprocess.CompletedProcess(cmd, 0, "4.7.2.stable.official.test", "")
+                return subprocess.CompletedProcess(cmd, 0, "TOUCH_PASS", "WARNING: 16 " + marker)
+            with self.subTest(marker=marker), patch.object(sys, "argv", argv), \
+                    patch("run_smokes.subprocess.run", side_effect=fake_run), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(), 1)
+            data = json.loads(report.read_text())
+            self.assertEqual(data["counts"], {"PASS": 1, "FAIL": 1, "SKIP": 0, "TIMEOUT": 0})
+            self.assertEqual(data["rows"][0]["forbidden_evidence"], forbidden)
+            self.assertIn("forbidden evidence observed", data["rows"][0]["line"])
+            self.assertEqual(data["rows"][1]["forbidden_evidence"], [])
 
     def test_environmental_skip_and_timeout_still_fail_strict_cli(self):
         self.write([self.cases[0]])

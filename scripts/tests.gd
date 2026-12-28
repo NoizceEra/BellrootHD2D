@@ -28,6 +28,50 @@ func frames(count: int) -> void:
 	for i in count:
 		await world.get_tree().process_frame
 
+## The physics_frame signal fires *before* node physics callbacks. Waiting
+## count+1 signals guarantees count completed ticks; process_frame alone
+## may run several times between physics ticks on an uncapped renderer.
+func physics_steps(count: int) -> void:
+	for i in range(count+1):
+		await world.get_tree().physics_frame
+
+func party_follow_checks() -> void:
+	var p: Node = game.player
+	var presence: Node = game.shared_presence
+	var peer_id := "__selftest_follow_peer"
+	# A visual fixture only, never create or replace a hosted peer.
+	var isolated: bool = is_instance_valid(presence) and presence.endpoint.is_empty() and not presence.connected and not presence.connecting and not presence.peers.has(peer_id)
+	check(isolated,"follow fixture owns an unused offline peer id")
+	if not isolated:
+		return
+	check(not game.input_locked() and not game.chat_typing() and p.alive and p.forced_input == Vector2.ZERO and p.manual_input() == Vector2.ZERO, "follow fixture has unlocked hands-off input")
+	check(p.toggle_follow(peer_id, "Alice").begins_with("Following Alice"), "follow starts with a plain notice")
+	check(p.follow_id == peer_id, "follow remembers the member")
+	check(p.toggle_follow(peer_id, "Alice").begins_with("Stopped following"), "follow toggles off on the same member")
+	p.toggle_follow(peer_id, "Alice")
+	await physics_steps(2)
+	check(p.follow_id == "" and p.follow_name == "", "follow ends when the member is not nearby")
+	# The previous smoke targeted a nonexistent actor again, so _follow_input
+	# could have cleared the latch even if the manual-input branch broke.
+	var actor := preload("res://scripts/online_visual.gd").new()
+	actor.presence_only = true
+	actor.configure("Alice","bellstaff")
+	presence.add_child(actor)
+	actor.apply_snapshot({"x":p.global_position.x+1.0,"z":p.global_position.z})
+	presence.peers[peer_id]=actor
+	p.toggle_follow(peer_id,"Alice")
+	await physics_steps(2)
+	check(p.follow_id == peer_id and p.follow_name == "Alice", "nearby follow persists with no manual input")
+	p.touch_input = Vector2.LEFT
+	check(p.manual_input()==Vector2.LEFT and not game.input_locked() and not game.chat_typing(), "follow cancellation exercises manual touch, not a blocked panel")
+	await physics_steps(2)
+	check(p.follow_id == "" and p.follow_name == "" and is_instance_valid(actor) and presence.peers.get(peer_id)==actor and p.global_position.distance_to(actor.target_position)<5.0, "manual input cancels follow while the same peer is still nearby")
+	p.touch_input = Vector2.ZERO
+	p.stop_follow()
+	presence.peers.erase(peer_id)
+	actor.queue_free()
+	await frames(1)
+
 func pad_button(button: JoyButton) -> void:
 	for down in [true, false]:
 		var event := InputEventJoypadButton.new()
@@ -1960,7 +2004,7 @@ func run() -> void:
 	check(p.auto_run == Vector2.ZERO, "auto-run toggles off")
 	p.auto_run = Vector2.RIGHT
 	p.touch_input = Vector2.LEFT
-	await frames(3)
+	await physics_steps(2)
 	check(p.auto_run == Vector2.ZERO, "manual input cancels auto-run")
 	p.touch_input = Vector2.ZERO
 	p.auto_run = Vector2.RIGHT
@@ -1973,18 +2017,8 @@ func run() -> void:
 	check(p.auto_run == Vector2.ZERO, "dodge cancels auto-run")
 	p.position = Vector3(6.6, 0, 1.8)
 
-	# Wave 73 party Follow: toggle, steering, cancel rules (no peer = ends)
-	check(p.toggle_follow("peer-a", "Alice").begins_with("Following Alice"), "follow starts with a plain notice")
-	check(p.follow_id == "peer-a", "follow remembers the member")
-	check(p.toggle_follow("peer-a", "Alice").begins_with("Stopped following"), "follow toggles off on the same member")
-	p.toggle_follow("peer-a", "Alice")
-	await frames(3)
-	check(p.follow_id == "", "follow ends when the member is not nearby")
-	p.toggle_follow("peer-a", "Alice")
-	p.touch_input = Vector2.LEFT
-	await frames(3)
-	check(p.follow_id == "", "manual input cancels follow")
-	p.touch_input = Vector2.ZERO
+	# Wave 73 party Follow: toggle, steering, cancellation on real ticks.
+	await party_follow_checks()
 	p.position = Vector3(6.6, 0, 1.8)
 
 	# live fight: enemy attacks, allies help, knockout and respawn
