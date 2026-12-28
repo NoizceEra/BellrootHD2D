@@ -105,6 +105,12 @@ func prepare_capital()->bool:
 func cancel_capital()->void:
 	if live.has("lebellia") and current!="lebellia":_discard("lebellia")
 
+## A static factory keeps the last deferred build slice from retaining this
+## RefCounted RegionStream. An instance lambda stored in prep_steps that
+## captures world through self forms a cycle when a scene closes mid-prefetch.
+static func _cloud_ecosystem_step(w:Node3D)->Callable:
+	return func():load("res://scripts/settlement_ecosystem.gd").build(w,"cloudgrove")
+
 func _start_cloud()->void:
 	if prep_root!=null or live.has("cloudgrove"):
 		return
@@ -114,7 +120,7 @@ func _start_cloud()->void:
 	prep_root.visible=false
 	world.add_child(prep_root)
 	prep_steps=Cloud.build_steps(world)
-	prep_steps.append(func():load("res://scripts/settlement_ecosystem.gd").build(world,"cloudgrove"))
+	prep_steps.append(_cloud_ecosystem_step(world))
 func _cloud_step()->void:
 	var start:=Time.get_ticks_usec()
 	var first:=world.get_child_count()

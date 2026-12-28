@@ -99,7 +99,16 @@ func _run() -> void:
 	pack.request()
 	check(arrivals.size() == 1 and not pack.is_processing(), "ready request is inert")
 	check(game.load_game(), "native Continue succeeds after verified mount")
+	# Continue leaves an eligible native hero near the sky ferry. Exercise
+	# world ownership while a staged destination is only partly prepared.
+	# This is a deliberate active-prefetch shutdown, not a wait-for-ready.
+	world.region_stream.prepare_near_ferry(Vector3(-5.8, 0, 5.0), true)
+	check(world.region_stream.prep_root != null and not world.region_stream.prep_steps.is_empty()
+		and not world.region_stream.live.has("cloudgrove"), "staged prefetch pending at shutdown")
+	var stream_ref: WeakRef = weakref(world.region_stream)
 	world.queue_free()
 	await process_frame
+	check(not is_instance_valid(world) and stream_ref.get_ref() == null,
+		"active prefetch releases world and RegionStream on scene teardown")
 	print("LATER_RECOVERY ", checks, " checks; ", fails, " failures")
 	quit(0 if fails == 0 else 1)
