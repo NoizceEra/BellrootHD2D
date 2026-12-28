@@ -7419,3 +7419,16 @@ scripts/thin_room_interior_props.gd, thin smoke,
 new b33 shot, coordination. Assets b29
 starweft/nimbus, story/MP/QA untouched. 2.5D
 unchanged: picture-book room dressing, authored camera.
+Placement result: batch 33 PLAN3 next tier five +10 props
+(dewdrift mist bench/watering stand, cloudbell lecture
+bell/tide bell frame, driftglass map tubes/disputed
+ledger shelf, moonweave marginalia lamp/volume cradle,
+silverwind herb rack/herb drying rack), inner flanks
+clear of PLAN/PLAN2, keeper kits, beds/stacks/bells,
+spots and entry corridor; no new bytes, joins room
+surface (no draw rise). Smoke thin_room 12475/0,
+selftest 0 failures, shot thin_rooms_b33 (five rooms
+labelled). PLAN3 52/104, Inside 83/83, Placed 100 held.
+Next placement: PLAN3 remaining 21 PLAN rooms
+(smithy/perch/kitefen/zephyr/store tier) or GLB
+record/furniture join alternate.
