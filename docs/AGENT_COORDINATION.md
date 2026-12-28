@@ -7751,3 +7751,14 @@ parity, no % move; deploy/two-browser/schemas
 012-015 still owed). Audit-ranked next MP: guild
 activity feed actor filtering (handle-only rows),
 party loot hidden-setter byPresence.
+## Story claim 2026-12-28 (ember/story-wave85-opensky63-core31-20261228)
+Wave 85: open-sky sixty-third asks (+3 plains /
++2 windgrass, 558->567, none repeats sixty-second
+door, targets once) + core/keepers thirty-first
+(Items quests 350->358, chain-gated on each giver's
+thirtieth from wave 83), journal/chain 1624->1633.
+Files: scripts/ch5_open_sky_neighbours.gd,
+core/keepers script, scripts/journal_waymarks.gd,
+chain/journal/prior-wave smokes, new wave85 smoke,
+quality ledger floor.
+2.5D unchanged, canon only, no mystery answered.
