@@ -7444,3 +7444,21 @@ recipient_filter) with silent swallow + identical ack.
 Files: multiplayer/server/world_social_repository.js,
 world_mail.js, tests, coordination. Server-only, no
 schema/deploy. 2.5D unchanged.
+Async-shield result: handle friend_request/guild_invite
+now refuse generically (social_target_unavailable) when
+either account durably muted the other (mutedEither,
+schema-012 probe-and-degrade outside tx abort; creation
+gate only -- accept is explicit consent, pre-existing
+invites/pull-views remain queued). mail_send silently
+swallows when any online session of the recipient
+account session-shielded the sender (muted/blockedIds
+via recipient_filter, all sessions scanned; hidden
+presence alone still receives, directional). New
+test/world_async_shield 4/4; affected suites 49/0;
+full server 586 pass/2skip (pre-refinement, targeted
+re-verified after); selftest 738 PASS/0 failures.
+Multi ~82% held merged-not-live (moderation parity,
+no % move; deploy/two-browser/schemas still owed).
+Audit-ranked next MP: roster/friends presence pull
+views, marker offline-setter byAccountId, guild
+pull-view session shields.

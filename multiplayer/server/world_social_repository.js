@@ -64,6 +64,16 @@ function createSocialRepository(pool,tx,clock=Date.now){
   if(!row||row.account_id===actor)fail("social_target_unavailable");return row.account_id;
  }
  async function blocked(c,a,b){return !!await one(c,"SELECT blocker FROM social_blocks WHERE (blocker=$1 AND blocked=$2) OR (blocker=$2 AND blocked=$1)",[a,b])}
+ // Durable mute either direction (schema 012, probe-and-degrade via
+ // mutesReady on the pool so an unapplied schema never aborts the
+ // mutate transaction): async solicitation parity with the picked-id
+ // path's meetFiltered -- a handle friend/guild invite must not land
+ // in the inbox of someone who muted the inviter, nor from an inviter
+ // who muted the recipient. Generic refusal, same as blocked.
+ async function mutedEither(c,a,b){
+  if(!await mutesReady())return false;
+  return !!await one(c,"SELECT muter FROM social_mutes WHERE (muter=$1 AND muted=$2) OR (muter=$2 AND muted=$1)",[a,b]);
+ }
  async function link(c,a,b){return one(c,"SELECT * FROM social_friends WHERE a=$1 AND b=$2",[...([a,b].sort())])}
  async function member(c,a){return one(c,"SELECT guild_id,role FROM social_guild_members WHERE account_id=$1",[a])}
  async function handleFor(c,id){return (await one(c,"SELECT handle FROM player_characters WHERE account_id=$1 ORDER BY created_at ASC,character_id ASC LIMIT 1",[id]))?.handle||"Adventurer"}
@@ -250,6 +260,10 @@ function createSocialRepository(pool,tx,clock=Date.now){
      return;
     }
     if(await blocked(c,actor,other))fail("social_target_unavailable");
+    // Creation gate only: accepting a pending request is the
+    // recipient's explicit consent and supersedes an earlier mute,
+    // exactly as it clears the decline rest below.
+    if(action==="friend_request"&&await mutedEither(c,actor,other))fail("social_target_unavailable");
     const f=await link(c,actor,other);
     if(action==="friend_accept"){
      if(!f||f.requester===actor||f.accepted)fail("social_request_unavailable");
@@ -330,7 +344,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
    }else other=await target(c,data.handle,actor);
    const their=await member(c,other);
    if(action==="guild_invite"){
-    if(their||await blocked(c,actor,other))fail("social_target_unavailable");
+    if(their||await blocked(c,actor,other)||await mutedEither(c,actor,other))fail("social_target_unavailable");
     if(restUntil(guildDeclines,String(m.guild_id).toLowerCase()+"\0"+other))fail("guild_invite_cooldown");
     if(await count(c,"SELECT count(*) AS total FROM social_guild_members WHERE guild_id=$1",[m.guild_id])>=MAX_GUILD)fail("guild_full");
     await c.query("DELETE FROM social_guild_invites WHERE expires_at<=now()");
