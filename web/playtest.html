@@ -108,6 +108,8 @@ window.addEventListener('DOMContentLoaded', () => {
   const optionalPacks = null;
   const laterPack = null;
   const prologuePack = null;
+  const chapter1Pack = null;
+  window.bellrootChapter1State = "idle";
   window.bellrootPrologueState = "idle";
   // A returning hero's Continue button explicitly requests the far-lands pack.
   // Register before Engine.startGame(): Godot can ask during synchronous boot.
@@ -438,6 +440,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
       window.bellrootRequestPrologue = () => requestPrologue(engine);
+      window.bellrootRequestChapter1 = () => requestChapter1(engine);
       const args = soloQA ? ['--world-url=off'] : ['--world-url=' + worldEndpoint, '--world-name=' + name];
       let lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
       try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
@@ -522,6 +525,31 @@ window.addEventListener('DOMContentLoaded', () => {
       await laterPackVisible();
     }
   }
+  // Chapter I text and choices never depend on this cosmetic pack. Fetch only
+  // when the player explicitly requests the illustrated scene.
+  async function requestChapter1(engine) {
+    if (!chapter1Pack || ["loading","ready"].includes(window.bellrootChapter1State)) return;
+    window.bellrootChapter1State = "loading";
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 120000);
+    try {
+      const response = await fetch("packs/" + chapter1Pack.file, {signal:controller.signal});
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const buffer = await response.arrayBuffer();
+      if (buffer.byteLength !== chapter1Pack.bytes) throw new Error("truncated");
+      const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)), v => v.toString(16).padStart(2,"0")).join("");
+      if (digest !== chapter1Pack.sha256) throw new Error("integrity");
+      engine.copyToFS("/tmp/bellroot-chapter1.pck", buffer);
+      window.bellrootChapter1State = "ready";
+      window.bellrootMark("chapter1-pack:ready");
+    } catch {
+      window.bellrootChapter1State = "failed";
+      window.bellrootMark("chapter1-pack:failed");
+    } finally {
+      clearTimeout(deadline);
+    }
+  }
+
   // Explicit opt-in only. No transfer during title/character selection
   // until the player requests the book. One bounded fetch and exact integrity
   // check, manual retry on failure; no changes to save or gameplay state.

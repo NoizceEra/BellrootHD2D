@@ -152,5 +152,51 @@ def split_prologue(output):
     return {"file": target.name, "bytes": target.stat().st_size, "sha256": digest}
 
 
+# Chapter I page text and all decisions stay in scripts/story_pages.gd.
+# The optional rendered media are exclusively referenced by the story pages,
+# and share no resource paths with traversal, actor atlases or UI geometry.
+CHAPTER1_MEDIA = re.compile(
+    r"^art/(?:chapter1/(?:bell|drawer|gap|light|rain|wheel)(?:_sheet)?\.jpg|"
+    r"narration/(?:bell|drawer1|drawer2|gap|light|rain|wheel)\.ogg)$"
+)
+CHAPTER1_SOURCES = {
+    f"art/chapter1/{name}{suffix}.jpg"
+    for name in ("bell", "drawer", "gap", "light", "rain", "wheel")
+    for suffix in ("", "_sheet")
+} | {
+    f"art/narration/{name}.ogg"
+    for name in ("bell", "drawer1", "drawer2", "gap", "light", "rain", "wheel")
+}
+
+
+def split_chapter1(output):
+    """Move only exact, optional story media into a content-addressed pack."""
+    pack = output / "index.pck"
+    data = pack.read_bytes()
+    entries = read_pack(data)
+    owners = sources(data, entries)
+    if CHAPTER1_SOURCES & preloaded():
+        raise RuntimeError("Chapter I optional media has a hard script preload")
+    core, media = [], []
+    for entry, owner in zip(entries, owners):
+        (media if CHAPTER1_MEDIA.fullmatch(owner) else core).append(entry)
+    found = {owner for owner in owners if CHAPTER1_MEDIA.fullmatch(owner)}
+    if found != CHAPTER1_SOURCES:
+        raise RuntimeError(f"Chapter I media set changed: {sorted(CHAPTER1_SOURCES ^ found)}")
+    packs = output / "packs"
+    packs.mkdir(exist_ok=True)
+    temp = packs / "chapter1.tmp"
+    write_pack(temp, data, data, media)
+    digest = hashlib.sha256(temp.read_bytes()).hexdigest()
+    target = packs / f"chapter1-{digest}.pck"
+    temp.replace(target)
+    write_pack(pack, data, data, core)
+    for old in packs.glob("chapter1-*.pck"):
+        if old != target:
+            old.unlink()
+    print(f"Chapter I media pack: {target.stat().st_size} bytes, {len(media)} entries")
+    return {"file": target.name, "bytes": target.stat().st_size, "sha256": digest}
+
+
 if __name__ == "__main__":
     split(Path(sys.argv[1]), "--keep-original" in sys.argv[2:])

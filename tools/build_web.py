@@ -12,7 +12,7 @@ import urllib.request
 from urllib.parse import urlsplit
 import zipfile
 from release_identity import release_identity, stamp_release_html
-from split_web_pack import split, split_prologue
+from split_web_pack import split, split_prologue, split_chapter1
 
 VERSION = "4.7.2"
 RELEASE = f"https://github.com/godotengine/godot-builds/releases/download/{VERSION}-stable"
@@ -125,6 +125,8 @@ def main():
     manifest["later"] = later   # the package audit requires every pack to be listed
     prologue = split_prologue(output)
     manifest["prologue"] = prologue
+    chapter1 = split_chapter1(output)
+    manifest["chapter1"] = chapter1
     (packs / "manifest.json").write_text(json.dumps(manifest) + "\n", encoding="utf-8")
     check_boot_pack(godot, output / "index.pck")
     # Portable host configuration: a public WSS URL, never a credential.
@@ -167,6 +169,10 @@ def main():
     if html.count(prologue_marker) != 1:
         raise RuntimeError("Unexpected prologue pack marker")
     html = html.replace(prologue_marker, "const prologuePack = " + json.dumps(prologue) + ";")
+    chapter1_marker = "const chapter1Pack = null;"
+    if html.count(chapter1_marker) != 1:
+        raise RuntimeError("Unexpected Chapter I media pack marker")
+    html = html.replace(chapter1_marker, "const chapter1Pack = " + json.dumps(chapter1) + ";")
     html = html.replace(size_marker, f'"index.pck":{(output / "index.pck").stat().st_size}')
     entry.write_text(html if isolated else html.replace(marker, json.dumps(endpoint)), encoding="utf-8")
     # Homepage + loading screen: keep the old trailer out of the shipped Web payload.
