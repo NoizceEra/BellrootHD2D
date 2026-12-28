@@ -252,6 +252,16 @@ func _button_skin(b: Button) -> void:
 	else:
 		b.remove_theme_color_override("font_pressed_color")
 		b.remove_theme_color_override("font_disabled_color")
+	# CheckButton's stock transparent style also has a hover-pressed state.
+	# Give every toggle state readable ink on both skins without changing its icons.
+	if b is CheckButton:
+		b.add_theme_color_override("font_pressed_color", Color("254133") if light else CREAM)
+		b.add_theme_color_override("font_hover_pressed_color", Color("1f392d") if light else Color("fff4d4"))
+		b.add_theme_color_override("font_disabled_color", Color("5c4c34") if light else Color("c9b99a"))
+		var focus_ring := PixelUI.focus()
+		if light:
+			focus_ring.border_color = Color("465a40")
+		b.add_theme_stylebox_override("focus", focus_ring)
 	if b.has_meta("ui_selected_ribbon"):
 		b.add_theme_color_override("font_color", Color("fff4dc"))
 	if b.has_meta("ui_nav_flat"):
@@ -1680,6 +1690,10 @@ func _build_pause() -> void:
 		cb.text = opt[1]
 		cb.button_pressed = game.options[opt[0]]
 		cb.focus_mode = Control.FOCUS_ALL
+		cb.set_meta("readable_body", true)
+		cb.add_theme_font_override("font", readable_font if access_readable else body_font)
+		cb.set_meta("ui_button", true)
+		_button_skin(cb)
 		cb.toggled.connect(func(on):
 			if opt[0] == "music":
 				game.set_audio_option("music", on)
