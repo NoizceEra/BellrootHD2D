@@ -6925,6 +6925,38 @@ Next retro: story recount (Dec 23 slices + journal
 1570, last provisional row); MP server deploy +
 prod two-browser (soloQA flip is owner call);
 #809 recovery; QA PR-audit + orphan batch 2.
+Next story slice: wave 81 open-sky fifty-ninth
+(+2 plains / +2 windgrass, 522->531) + core/keepers
+twenty-ninth (Items quests 334->342, chain-gated on
+each giver's twenty-eighth from wave 79), journal/chain
+1570->1579.
+
+## Placement claim 2026-12-28 (ember/placement-thin-rooms-b32-20261228)
+Thin-room batch 32 PLAN3 remaining 10-GLB tier five queued
+by b31 (#794): cloudgrove_aerie_commons /
+cloudgrove_windwright_exchange / cloudgrove_proving /
+cloudgrove_forbidden_library / cloudgrove_eternal_palace
++2 second-instance area props each, south corners
+(+-4.95,2.7; inner flanks hold b22/b24/b25 keeper kits,
+south gaps left free for placement lane), no new bytes.
+Files: thin_room_interior_props, thin smoke counts, b32
+shot, coordination. Open PRs #838/#839/#840 (media split /
+saga cert / desktop) + MP/QA lanes untouched. 2.5D
+unchanged: picture-book room dressing, authored camera.
+Placement result: batch 32 PLAN3 last five +10 props
+(aerie guild banner stand/owl perch cluster, windwright
+rope splice bench/kite calibration frame, proving
+marginalia lamp/inkwell refill, library scroll endcap
+sorter/ink grinding mill, palace gilding leaf press/
+student satchel rack), south corners +-4.95,2.7 clear of
+b22/b24/b25 inner-flank kits, PLAN/PLAN2, spots, entry
+corridor, proving/palace beacons; no new bytes, joins
+room surface (no draw rise). Smoke thin_room 12166/0,
+selftest 733 PASS/0 failures/0 SCRIPT ERROR, shot
+thin_rooms_b32 (five rooms labelled). PLAN3 47/94,
+10-GLB tier complete, Inside 83/83, Placed 100 held.
+Next placement: PLAN3 next tier audit (26 PLAN rooms
+remain) or GLB record/furniture join alternate.
 ## Multiplayer claim 2026-12-28 (ember/multiplayer-report-store-20261228)
 Report-flow hardening (queued after #597): shared in-memory report
 store across instances (was per-instance, lost on retire), dedupe

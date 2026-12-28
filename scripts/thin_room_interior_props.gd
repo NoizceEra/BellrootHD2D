@@ -1,4 +1,16 @@
 extends RefCounted
+## Batch 32 (2026-12-28) completes PLAN3's 10-GLB tier
+## with the five queued by b31: aerie_commons guild banner
+## stand + owl perch cluster (civic commons), windwright
+## rope splice bench + kite calibration frame (wind trade),
+## proving marginalia lamp + inkwell refill (trial record),
+## forbidden_library scroll endcap sorter + ink grinding
+## mill (sealed volumes), eternal_palace gilding leaf press
+## + student satchel rack (scholar ceremony). South corners
+## (+-4.95,2.7): inner flanks hold b22/b24/b25 keeper kits,
+## clear of PLAN/PLAN2 pairs, benches, spots, entry corridor
+## and proving/palace fixed beacons (+-4.6,1.7). PLAN3 47
+## rooms, 94 props, no new bytes, joins room surface.
 ## Batch 31 (2026-12-22) extends PLAN3 to the 10-GLB tier
 ## five queued by bark cavern join: lapis_hearth teacup
 ## shelf + apron rail (hearthkeeper), sage_house shawl
@@ -1121,6 +1133,26 @@ const PLAN3 := {
 	"cloudgrove_convocation": [
 		["cloudgrove_interiors_b2", "guild_feather_ledger_desk", -4.95, 2.7, 0.0, 0.5, Vector3(1.15, 1, 0.85)],
 		["cloudgrove_interiors_b3", "skyhall_sky_chart_easel", 4.95, 2.7, 0.0, 0.6, Vector3(1.1, 1, 0.85)],
+	],
+	"cloudgrove_aerie_commons": [
+		["cloudgrove_interiors_b2", "guild_banner_stand", -4.95, 2.7, 0.0, 0.55, Vector3(1.15, 1, 0.65)],
+		["cloudgrove_story", "owl_perch_cluster", 4.95, 2.7, 0.0, 0.55, Vector3(1.1, 1, 0.9)],
+	],
+	"cloudgrove_windwright_exchange": [
+		["cloudgrove_interiors_b7", "guild_rope_splice_bench", -4.95, 2.7, 0.0, 0.55, Vector3(1.15, 1, 0.75)],
+		["cloudgrove_academy_interiors_b4", "lab_kite_calibration_frame", 4.95, 2.7, 0.0, 0.55, Vector3(1.1, 1, 0.8)],
+	],
+	"cloudgrove_proving": [
+		["cloudgrove_interiors_b8", "script_marginalia_lamp_stand", -4.95, 2.7, 0.0, 0.55, Vector3(1.0, 1, 0.65)],
+		["cloudgrove_interiors_b8", "academy_inkwell_refill_station", 4.95, 2.7, 0.0, 0.55, Vector3(1.05, 1, 0.7)],
+	],
+	"cloudgrove_forbidden_library": [
+		["cloudgrove_interiors_b8", "script_scroll_endcap_sorter", -4.95, 2.7, 0.0, 0.55, Vector3(1.05, 1, 0.7)],
+		["cloudgrove_interiors_b8", "script_ink_grinding_mill", 4.95, 2.7, 0.0, 0.55, Vector3(1.05, 1, 0.75)],
+	],
+	"cloudgrove_eternal_palace": [
+		["cloudgrove_interiors_b8", "script_gilding_leaf_press", -4.95, 2.7, 0.0, 0.55, Vector3(1.05, 1, 0.75)],
+		["cloudgrove_interiors_b8", "academy_student_satchel_rack", 4.95, 2.7, 0.0, 0.55, Vector3(1.1, 1, 0.7)],
 	],
 }
 
