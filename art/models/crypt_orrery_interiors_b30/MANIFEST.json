@@ -1,0 +1,259 @@
+{
+  "kit": "crypt_orrery_interiors_b30",
+  "generator": "tools/build_crypt_orrery_interiors_b30.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "crypt_echo_ring_stand",
+      "tris": 402,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 21756,
+      "description": "Echo ring stand, blank ring studs (crypt)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "crypt_broken_lens_shard_rack",
+      "tris": 396,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 19376,
+      "description": "Broken lens shard rack, blank shard tag (crypt)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "crypt_driftglass_echo_tile_board",
+      "tris": 256,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 14064,
+      "description": "Driftglass echo tile board, blank tiles (crypt)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "crypt_route_thread_spool_bench",
+      "tris": 356,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.225,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 16704,
+      "description": "Route thread spool bench, blank thread tag (crypt)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "crypt_blank_route_slate_easel",
+      "tris": 248,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 15008,
+      "description": "Blank route slate easel (crypt)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "crypt_starspool_nest_cradle",
+      "tris": 450,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.156
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.453
+      ],
+      "bytes": 23420,
+      "description": "Starspool nest cradle, blank nest tag (crypt)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "orrery_missing_star_ring_frame",
+      "tris": 392,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 23240,
+      "description": "Missing-star ring frame, gap stays blank (orrery)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "orrery_repair_hand_tool_bench",
+      "tris": 260,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.02,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 14724,
+      "description": "Three repair hands tool bench, blank tool rolls (orrery)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "orrery_kite_silk_sail_rack",
+      "tris": 264,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 13380,
+      "description": "Kite silk sail rack, blank sail tags (orrery)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "orrery_orbit_bead_counting_frame",
+      "tris": 412,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 25248,
+      "description": "Orbit bead counting frame, blank count (orrery)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "orrery_sunken_gear_cradle",
+      "tris": 460,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.374
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.67
+      ],
+      "bytes": 22596,
+      "description": "Sunken gear cradle, blank gear tag (orrery)",
+      "kit": "crypt_orrery_interiors_b30"
+    },
+    {
+      "id": "orrery_blank_repair_note_board",
+      "tris": 280,
+      "meshes": 1,
+      "materials": [
+        "CryptOrreryB30Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 16364,
+      "description": "Blank repair note board, three hands (orrery)",
+      "kit": "crypt_orrery_interiors_b30"
+    }
+  ]
+}

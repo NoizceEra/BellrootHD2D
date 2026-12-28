@@ -7669,3 +7669,27 @@ scripts/crypt_orrery_b30_interior_props.gd, one hook
 line scripts/interiors.gd, placement smoke + rooms
 shot, docs/CRYPT_ORRERY_INTERIORS_B30_KIT.md, quality
 ledger automated counts, this board. 2.5D set dressing.
+Foundry b30 result: starweft_crypt + starweft_orrery
+6 new props each (crypt echo ring stand, broken lens
+shard rack, driftglass echo tile board, route thread
+spool bench, blank route slate easel, starspool nest
+cradle; orrery missing-star ring frame with blank
+gap, three repair hands tool bench, kite silk sail
+rack, orbit bead counting frame, sunken gear cradle,
+blank repair note board). Inner-flank x +-2.6,
+z -0.7/0.35/1.95 both rooms (mid row shifted from
+0.6: gather spots are +-2.5,0.8), clear of foe spawns
++-2.6,-1.6, cache, exits, thin rows, pillars/
+shelves/centrepiece; wall/north/south gaps free for
+placement lane. Hook in bark branch after thin props
+(main hook list never runs for bark rooms). Avg
+18.8KB/348 tris, streamed with room, holders bake
+into room surface (#654), no net new draws, no new
+lights. Placement smoke 595/0, selftest 738 PASS
+failures 0, 0 SCRIPT ERROR, ratchet holds (kit
+1361->1373, total 1971->1983, smoke 739->740, kit
+avg maxima 36285->36132B / 715->711 tris). Blank
+labels only, no weather bells, no mystery answered.
+Next assets slice: next thinnest bark pair
+(shellsong_cistern + shellsong_grotto, 6 each) or
+seedroot/bramble; willowmere stays Hermes.

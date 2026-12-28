@@ -820,6 +820,7 @@ static func _room(world: Node, id: String) -> void:
 		# Thin-room props stream with bark rooms too (batch 9/10);
 		# this branch returns before the shared prop builds below.
 		preload("res://scripts/thin_room_interior_props.gd").build(world,id,c)
+		preload("res://scripts/crypt_orrery_b30_interior_props.gd").build(world,id,c)
 		return
 	if id=="willow_reedmarket":
 		var label:=Label3D.new()
