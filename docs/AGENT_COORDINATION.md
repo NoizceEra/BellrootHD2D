@@ -7373,3 +7373,37 @@ Next story slice: wave 84 open-sky sixty-second
 thirty-first (270->279, third visits to
 twenty-third-ask doors, chain-gated on each giver's
 thirtieth from wave 82), journal/chain 1606->1624.
+## QA claim 2026-12-28 (ember/qa-knownred-20261228)
+Known-red trio (retro #851 checklist 67/68): manual-input
+follow flake root-cause + 2 excluded failing orphans
+(combat_expansion_ui_save, renaissance_input) repaired
+and added to save_stream_qa batch (BATCH_MIN 42->44).
+Files: scripts/tests.gd, tools/combat_expansion_ui_save_smoke.gd,
+tools/renaissance_input_smoke.gd, tools/qa_batches/save_stream_qa.txt,
+tools/smoke_matrix_audit.py. 2.5D unchanged, QA only.
+QA known-red trio result: all three root-caused test-side,
+no production change. (1) Manual-input follow flake:
+frames() awaits process_frame but cancel runs in player
+_physics_process; headless process frames can spin inside
+one physics interval (#846/#849). New physics_frames()
+helper at the 3 physics-dependent checks (manual cancels
+auto-run, follow ends absent, manual cancels follow);
+pause check stays process-frame (game._process clears).
+Fake nearby peer seeded so follow can only end via manual
+input (absent peer self-terminated on any tick) + new
+"follow holds while nearby" check. (2)
+combat_expansion_ui_save: extras grew lvl70/90 traits
+(9a1a092f) bought at hardcoded 40; now bought at unlock
+level, counts 14->16/class, 70->80 total. (3)
+renaissance_input: touch a/q cast deferred to release
+since hold-inspect #660; smoke asserted cooldown on
+press, now pins deferred-on-press then cast-on-release
+with stick held. Both smokes join save_stream_qa batch
+(11/11 pass), BATCH_MIN 42->44, matrix audit PASS
+(batch 44/44, orphans 625 unbatched), unit 8/8,
+selftest 736 PASS/0 failures/0 SCRIPT ERROR.
+2.5D drift: none (QA only).
+Next QA: world_dungeon_ui _process 0.1s gate +
+m31_dungeon_ui_smoke batch assertion (audit done
+2026-12-28: refresh_elapsed mirror, sentinel test),
+then orphan batch 4.
