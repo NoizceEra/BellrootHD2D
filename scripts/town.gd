@@ -281,10 +281,24 @@ func nearby() -> String:
 	var best := ""
 	var nearest := REACH * REACH
 	for id in Items.NPCS:
-		if not WorldMoments.marsh_npc_available(game.flags, id):
-			continue
-		var dist := at.distance_squared_to(npc_position(id))
-		if dist < nearest:
+		# Read the actual actor transform every time (walks and same-frame
+		# edits stay live). Absent sprites use the authored position, as
+		# npc_position does. Only invalid entries need the old gated order.
+		var actor: Variant = sprites.get(id)
+		var position: Vector3
+		if is_instance_valid(actor):
+			position = actor.global_position
+		elif not sprites.has(id):
+			position = Items.NPCS[id].at
+		else:
+			if not WorldMoments.marsh_npc_available(game.flags, id):
+				continue
+			position = npc_position(id)
+		var dist := at.distance_squared_to(position)
+		# Availability only reads flags. A farther candidate cannot win,
+		# so avoid that catalogue/quest lookup unless it could be nearest.
+		# Strict reach and dictionary order leave ties with the first ID.
+		if dist < nearest and WorldMoments.marsh_npc_available(game.flags, id):
 			nearest = dist
 			best = id
 	return best
