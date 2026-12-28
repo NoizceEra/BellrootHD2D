@@ -85,21 +85,33 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
    .sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())).slice(0,100);
   const ignored=new Set(mutes.map(h=>h.toLowerCase()));
   // Account UUIDs stay on the server; the UI uses public character handles.
-  const friends=state.friends.map(f=>{
-   const entry=f.status==="friend"&&f.share_presence?online(f.account_id):null;
+  const friends=await Promise.all(state.friends.map(async f=>{
+   const live=f.status==="friend"&&f.share_presence?online(f.account_id):null;
+   // Pull-view shield parity (who/LFG/guild broadcast): presence is
+   // hidden when the viewer ignored/muted/blocked the friend (note
+   // already was) or the friend's live session shielded the viewer;
+   // the friend then reads simply offline, no region/last-seen.
+   const shielded=ignored.has(f.handle.toLowerCase())||
+    (f.status==="friend"&&f.share_presence&&
+     typeof social.mailFiltered==="function"&&
+     await social.mailFiltered(f.account_id,account).catch(()=>false))||
+    !!(p.ignoreHandles&&p.ignoreHandles.has(f.account_id))||
+    filtered(p,live?live[1]:{accountId:f.account_id})||
+    !!(live&&filtered(live[1],p));
+   const entry=shielded?null:live;
    // Last-seen only for accepted friends who share presence and are
    // offline; opt-out friends look simply offline, like guild roster.
-   const last_seen=!entry&&f.status==="friend"&&f.share_presence?mailPresence.lastSeenAt(f.account_id):null;
+   const last_seen=!entry&&!shielded&&f.status==="friend"&&f.share_presence?mailPresence.lastSeenAt(f.account_id):null;
    // Private friend note (friend_notes_v1): only ever sent to its owner,
    // and hidden while that friend is ignored, like their presence.
    const note=f.status==="friend"&&!ignored.has(f.handle.toLowerCase())?(f.note||""):"";
    return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null,last_seen,note};
-  });
+  }));
   const housing=typeof social.homeState==="function"?await social.homeState(account,character):{available:false};
   let guild=state.guild;
   if(guild&&typeof social.guildRoster==="function"){
    const roster=await social.guildRoster(account);
-   if(roster)guild={...guild,members:mailPresence.rosterView(roster,account).members};
+   if(roster)guild={...guild,members:mailPresence.rosterView(roster,account,p,await mailPresence.reverseShielded(roster,account)).members};
   }
   if(everyone.get(ws)!==p||p.accountId!==account||p.characterId!==character||(p.selectionEpoch||0)!==epoch)return;
   send(ws,{type:"social_state",...state,friends,mutes,housing,guild});

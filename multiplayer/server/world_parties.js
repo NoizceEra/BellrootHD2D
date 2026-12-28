@@ -113,7 +113,10 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
  function markerRows(party,viewer){const rows=[];
   for(const [id,m] of party.markers||[]){const live=peerById(id)?.p;if(!live||party.offline.has(id))continue;
    const setter=peerById(m.by)?.p;
-   if(setter&&viewer.id!==m.by&&filtered(viewer,setter))continue;
+   // Offline setter (away seat / left): fall back to the stored
+   // account id, mirroring bannerView, so a durable mute/block of
+   // the setter still hides their marker rows.
+   if(viewer.id!==m.by&&filtered(viewer,setter||{id:m.by,accountId:m.byAccountId}))continue;
    rows.push({id,name:live.name,marker:m.marker});}
   return rows}
  function sendMarkers(ws,viewer,party){send(ws,{type:"party_markers",markers:markerRows(party,viewer)})}
@@ -279,7 +282,7 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   p.lastPartyMarkerAt=clock();
   if(msg.action==="clear")party.markers.delete(msg.target_id);
   else{for(const [id,m] of party.markers)if(m.marker===msg.marker)party.markers.delete(id);
-   party.markers.set(msg.target_id,{marker:msg.marker,by:p.id});}
+   party.markers.set(msg.target_id,{marker:msg.marker,by:p.id,byAccountId:p.accountId||null});}
   broadcastMarkers(party);
  }
  // Dead invites must not hold anti-spam slots: purge every pending invite
