@@ -6,10 +6,13 @@ const STEWARD_LINES := ["The garden needs willing paws. Bring root fibre or iron
 const PROJECT := "chimecross_resting_garden"
 const ANCHOR := Vector3(14,0,8)
 const STAGES := ["Awaiting restoration","Planted garden beds","Communal lanterns","Harvest celebration"]
+# Shared restoration stages remain in the boot pack; offline/title startup
+# does not need to instantiate or decode them. Load the exact authored
+# scene only when an accepted snapshot actually needs that stage.
 const MODELS := [
-	preload("res://art/living_world/models/resting_garden_stage_1.glb"),
-	preload("res://art/living_world/models/resting_garden_stage_2.glb"),
-	preload("res://art/living_world/models/resting_garden_stage_3.glb")]
+	"res://art/living_world/models/resting_garden_stage_1.glb",
+	"res://art/living_world/models/resting_garden_stage_2.glb",
+	"res://art/living_world/models/resting_garden_stage_3.glb"]
 const MATERIALS := {"root_fibre":"Root Fibre","iron_bloom":"Iron Bloom"}
 var state:Dictionary={}
 var personal:Dictionary={}
@@ -199,15 +202,22 @@ func apply_state(data:Dictionary)->void:
 	state=data.duplicate(true)
 	marker.show()
 	marker.text="Shared Resting Garden • %d / 60" % points
-	if stage!=old_stage:
+	if stage!=old_stage or (stage>0 and not is_instance_valid(stage_model)):
 		if is_instance_valid(stage_model):
 			remove_child(stage_model)
 			stage_model.queue_free()
 		stage_model=null
 		if stage>0:
-			stage_model=MODELS[stage-1].instantiate()
-			add_child(stage_model)
-			stage_model.position=ANCHOR
+			var path: String=MODELS[stage-1]
+			var model: PackedScene=load(path) if ResourceLoader.exists(path,"PackedScene") else null
+			if model!=null:
+				stage_model=model.instantiate()
+				add_child(stage_model)
+				stage_model.position=ANCHOR
+			else:
+				# Authoritative project state still renders. A later valid
+				# snapshot can retry a missing visual without changing it.
+				push_warning("Shared garden stage scene unavailable: "+path)
 	_render()
 func apply_personal(data:Dictionary)->void:
 	if int(data.get("revision",-1))!=int(state.get("revision",-2)):return
