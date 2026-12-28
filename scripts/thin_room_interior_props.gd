@@ -1,4 +1,18 @@
 extends RefCounted
+## Batch 34 (2026-12-28) extends PLAN3 to the next tier
+## five queued by b33 (21 PLAN rooms remained): smithy
+## bell rope coil stand + tuning fork rack, perch
+## chorling cloak perch + chorling perch ladder, kitefen
+## kite silk rack + gust threading wheel, zephyr
+## moonphase dial stand + altitude barometer post, store
+## mitten basket + belt coil display. Smithy north-west /
+## south-east gaps, perch inner-row gaps (+-3.4,-0.8),
+## kitefen south inner pair, zephyr south corners, store
+## inner flanks; clear of PLAN/PLAN2 pairs, keeper kits
+## (b14/b15/b20, chimecross b2/b3, cloudgrove b5/b6,
+## wardrobe), fixed furniture, spots and entry corridor.
+## PLAN3 57 rooms, 114 props, no new bytes, joins room
+## surface.
 ## Batch 33 (2026-12-28) extends PLAN3 to the next tier
 ## five (13 GLBs each, queued by b32): dewdrift seedling
 ## mist bench + conservatory watering stand, cloudbell
@@ -1186,6 +1200,26 @@ const PLAN3 := {
 	"silverwind_herbarium": [
 		["chimecross_interiors", "hanging_herb_rack", -2.7, -0.1, 0.0, 0.6, Vector3(1.4, 1, 0.6)],
 		["willowmere_interiors_b2", "heron_marsh_herb_drying_rack", 2.7, -0.1, 0.0, 0.6, Vector3(1.3, 1, 0.8)],
+	],
+	"smithy": [
+		["chimecross_interiors_b3", "keeper_bell_rope_coil_stand", -2.45, -3.85, 0.0, 0.55, Vector3(1.15, 1, 0.7)],
+		["cloudgrove_interiors_b3", "cloudbell_tuning_fork_rack", 2.7, 3.85, 0.0, 0.55, Vector3(1.15, 1, 0.75)],
+	],
+	"perch": [
+		["wardrobe", "chorling_cloak_perch", -3.4, -0.8, 0.0, 0.5, Vector3(0.9, 1, 0.8)],
+		["chimecross_interiors_b3", "keeper_chorling_perch_ladder", 3.4, -0.8, 0.0, 0.5, Vector3(0.85, 1, 0.7)],
+	],
+	"kitefen": [
+		["hinterland_interiors_b2", "aether_kite_silk_rack", -2.45, 3.95, 0.0, 0.55, Vector3(1.0, 1, 0.75)],
+		["cloudgrove_interiors_b5", "aether_gust_threading_wheel", 2.45, 3.95, 0.0, 0.55, Vector3(1.15, 1, 0.8)],
+	],
+	"zephyr": [
+		["cloudgrove_interiors_b5", "starweft_moonphase_dial_stand", -4.4, 3.9, 0.0, 0.5, Vector3(1.0, 1, 0.7)],
+		["cloudgrove_interiors_b5", "nimbus_altitude_barometer_post", 4.6, 3.9, 0.0, 0.5, Vector3(0.85, 1, 0.65)],
+	],
+	"store": [
+		["wardrobe", "mitten_basket", -2.7, 0.1, 0.0, 0.55, Vector3(1.0, 1, 1.0)],
+		["wardrobe", "belt_coil_display", 2.7, 0.1, 0.0, 0.55, Vector3(1.05, 1, 1.05)],
 	],
 }
 

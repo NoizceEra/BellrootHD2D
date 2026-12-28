@@ -7629,3 +7629,17 @@ scripts/thin_room_interior_props.gd, thin smoke counts,
 new b34 shot, coordination. Assets/story/MP/QA
 untouched. 2.5D unchanged: picture-book room dressing,
 authored camera.
+Placement result: batch 34 PLAN3 next tier five +10
+props (smithy bell rope coil/tuning fork rack, perch
+chorling cloak perch/perch ladder, kitefen kite silk
+rack/gust threading wheel, zephyr moonphase dial/
+barometer post, store mitten basket/belt coil display),
+room gaps clear of PLAN/PLAN2, keeper kits, fixed
+furniture, spots and entry corridor; no new bytes,
+joins room surface (no draw rise). Smoke thin_room
+12774/0, selftest 738 PASS/0 failures/0 SCRIPT ERROR,
+shot thin_rooms_b34 (five rooms labelled). PLAN3
+57/114, Inside 83/83, Placed 100 held.
+Next placement: PLAN3 remaining 16 PLAN rooms
+(brewery/mill/netmender/reedwatch/amber_seedbank tier)
+or GLB record/furniture join alternate.
