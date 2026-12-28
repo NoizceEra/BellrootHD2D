@@ -330,6 +330,7 @@ func take_damage(amount: float, source_element: String, source: Node = null) -> 
 	return super.take_damage(amount * (1.0 - 0.06 * talent("ward")) * (1.0 - bonus("ward")), source_element, source)
 
 func dodge() -> void:
+	if game.persistent_realm: return
 	if is_instance_valid(game.shared_presence) and game.shared_presence.qa_expedition:return
 	if dodge_cd > 0.0 or not can_act():
 		return
@@ -406,6 +407,11 @@ func _follow_input() -> Vector2:
 	return step.input
 
 func _physics_process(delta: float) -> void:
+	if game.persistent_realm and not (is_instance_valid(game.shared_presence) and game.shared_presence.realm_can_play()):
+		velocity = Vector3.ZERO
+		auto_run = Vector2.ZERO
+		stop_follow()
+		return
 	game.world.region_stream.update(global_position)
 	game.world.room_stream.update(global_position)
 	for i in Skills.SLOT_COUNT:

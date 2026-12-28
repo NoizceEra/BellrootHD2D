@@ -157,6 +157,7 @@ func press(button: JoyButton) -> bool:
 	get_viewport().gui_release_focus()
 	if game.input_locked():
 		return true
+	if game.persistent_realm and button in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_RIGHT_STICK,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_B]: return true
 	match button:
 		JOY_BUTTON_A:
 			game.player.auto_run = Vector2.ZERO

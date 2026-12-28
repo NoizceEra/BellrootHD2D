@@ -21,6 +21,82 @@ const COMMANDS_NOTICE := "Commands: /who, /lfg note (or /lfg list, /lfg panel, /
 ## Override per launch with --world-url=<wss://...> or BELLROOT_WORLD_URL;
 ## --world-url=off (or env "off") disables shared presence entirely.
 const DEFAULT_WORLD_URL := "wss://bellroot-coop-alpha.onrender.com/world"
+# This explicitly selected candidate is loopback-only until actual hosted
+# auth, data recovery, device gates and owner promotion are approved.
+const REALM_MODE := "persistent_realm_v1"
+static func launch_arg(name: String) -> String:
+	var prefix := "--" + name + "="
+	for args in [OS.get_cmdline_user_args(), OS.get_cmdline_args()]:
+		for arg in args:
+			if arg.begins_with(prefix): return arg.trim_prefix(prefix)
+	return ""
+
+static func realm_requested() -> bool:
+	for args in [OS.get_cmdline_user_args(), OS.get_cmdline_args()]:
+		for arg in args:
+			if arg == "--realm-mode" or arg.begins_with("--realm-mode="): return true
+	return false
+
+static func realm_endpoint_allowed(url: String, web: bool, page_host: String = "") -> bool:
+	var re := RegEx.new()
+	re.compile("^ws://(127[.]0[.]0[.]1|localhost):([0-9]{1,5})/world$")
+	var found := re.search(url)
+	if found == null or int(found.get_string(2)) < 1 or int(found.get_string(2)) > 65535:
+		return false
+	return not web or page_host in ["127.0.0.1", "localhost"]
+
+static func realm_welcome_valid(data: Dictionary) -> bool:
+	return data.get("realm_mode") == REALM_MODE and data.get("map") == "chimecross" and data.get("movement_protocol") == "input_v1" and str(data.get("id", "")).begins_with("acct_") and not data.has("guest_session") and _feature(data, REALM_MODE) and _feature(data, "character_storage_v1") and _feature(data, "oidc_identity_v1") and not _feature(data, "cloud_save_v1")
+
+var persistent_mode := realm_requested()
+var realm_ready := false
+var realm_selected := false
+var realm_bound_account := ""
+var realm_bound_character := ""
+var realm_pending_character := ""
+var realm_stopped := false
+var realm_selected_calling := ""
+
+func _realm_token_valid(token: String) -> bool:
+	return not token.is_empty() and token.length() < 8000
+
+func _realm_stop(detail: String) -> void:
+	realm_stopped = true
+	socket.close(1000, "Persistent realm unavailable")
+	_clear()
+	retry_remaining = -1.0
+	_set_link("realm_blocked", detail)
+	_warn("Realm paused. Return to title and sign in again; local archive untouched.")
+
+func realm_can_play() -> bool:
+	return persistent_mode and realm_ready and connected and not awaiting_character and server_input_mode
+
+func realm_join_packet(token: String, name: String, calling: String) -> Dictionary:
+	if not _realm_token_valid(token):
+		return {}
+	# Only Chimecross presence, shared encounters and party/chat. No legacy
+	# saves, local appearance/bag/position or expanded economy are submitted.
+	return {"type":"join", "realm_mode":REALM_MODE, "oidc_token":token,
+		"name":name, "class_id":calling, "map":"chimecross",
+		"movement_protocol":"input_v1", "batch_movement":true,
+		"extended_skills":true}
+
+func realm_pick(rows: Array, desired: String) -> String:
+	# Reconnect must keep the exact selected character. Initial login must
+	# match the requested name, never silently enter another character.
+	var ids: Array[String] = []
+	for entry in rows:
+		if not entry is Dictionary: return ""
+		var id := str(entry.get("character_id", ""))
+		if id.is_empty() or id in ids: return ""
+		ids.append(id)
+	if not realm_bound_character.is_empty():
+		return realm_bound_character if realm_bound_character in ids else ""
+	for entry in rows:
+		if str(entry.get("handle", "")).to_lower() == desired.to_lower():
+			return str(entry.get("character_id", ""))
+	return ""
+
 
 static func resolve_endpoint(arg_url: String, env_url: String, web: bool) -> String:
 	var chosen := arg_url if not arg_url.is_empty() else env_url
@@ -319,6 +395,7 @@ func _cloud_reset() -> void:
 	cloud_rejected = false
 
 func _cloud_received(data: Dictionary) -> void:
+	if persistent_mode: return
 	cloud_revision = int(data.get("revision", 0))
 	cloud_pending = false
 	var raw: Variant = data.get("data", null)
@@ -409,6 +486,7 @@ func _save_rejected(data: Dictionary) -> void:
 	_send({"type": "save_get"})
 
 func _cloud_tick(delta: float) -> void:
+	if persistent_mode: return
 	if not cloud_ready or cloud_blocked or cloud_pending or awaiting_character or not authed:
 		return
 	cloud_elapsed += delta
@@ -440,6 +518,7 @@ func _cloud_tick(delta: float) -> void:
 var applied_rewards := {}
 
 func _apply_server_reward(data: Dictionary) -> void:
+	if persistent_mode: return # Only verified progression_state can render ledger values.
 	if joined_map=="willowmere_fen" or str(data.get("scope", "")) != "verified_character" or bool(data.get("duplicate", false)):
 		return
 	if game == null or game.player == null or not game.started:
@@ -494,6 +573,10 @@ func _equipped_look() -> String:
 	return base
 
 func _join_request() -> Dictionary:
+	if persistent_mode:
+		var packet := realm_join_packet(_auth_token(), identity, realm_selected_calling if not realm_selected_calling.is_empty() else str(game.player.class_id))
+		authed = not packet.is_empty()
+		return packet
 	var request := {"type":"join","name":identity,"class_id":str(game.player.class_id),"map":joined_map,"look":_equipped_look(),"regional_combat":true,"dungeons":true,"social":true,"shared_housing":true,"guild_hall":true,"economy":true,"living_world":true,"spatial_dungeon":true,"batch_movement":true,"field_wardrobe":true,"tactics":true,"field_guide":true}
 	request["settlements"]=true
 	request["lebellia"]=true
@@ -525,6 +608,9 @@ func _join_request() -> Dictionary:
 	return request
 
 func _fall_back_to_guest(reason: String) -> void:
+	if persistent_mode:
+		_realm_stop("Account admission unavailable")
+		return
 	# Account path failed (bad token, storage down, name conflicts…): keep playing anonymously.
 	push_warning("World account unavailable (%s); continuing as guest" % reason)
 	auth_declined = true
@@ -549,6 +635,7 @@ func _set_link(state: String, detail: String) -> void:
 		connection_ui.update_state(state, detail)
 
 func uses_authoritative_movement() -> bool:
+	if persistent_mode: return realm_can_play()
 	return connected and server_input_mode and not awaiting_character and not home_active() and not housing_pending and _map_id()==joined_map
 
 func _connection_detail() -> String:
@@ -606,6 +693,7 @@ const STORY_MAPS := ["willowmere", "underroot", "great_plains"]
 
 ## Each map is its own pool of players; the server shards a full map into instances.
 func _map_id() -> String:
+	if persistent_mode: return "chimecross"
 	if game == null or game.player == null:
 		return "chimecross"
 	var p: Vector3=game.player.global_position
@@ -631,10 +719,11 @@ func _map_id() -> String:
 func _retry_later() -> void:
 	retry_remaining = minf(RECONNECT_MAX_DELAY, 2.0 * pow(2.0, reconnect_attempts))
 	reconnect_attempts += 1
-	_set_link("reconnecting", "Retry %d · local play continues" % reconnect_attempts)
+	_set_link("realm_wait" if persistent_mode else "reconnecting", "Retry %d · realm stays paused" % reconnect_attempts if persistent_mode else "Retry %d · local play continues" % reconnect_attempts)
 const SESSION_FILE := "user://bellroot_world_guest.json"
 
 func _restore_guest() -> void:
+	if persistent_mode: return
 	guest_session = ""
 	if not FileAccess.file_exists(SESSION_FILE):
 		return
@@ -648,6 +737,7 @@ func _restore_guest() -> void:
 			guest_session = token
 
 func _store_guest(token: String) -> void:
+	if persistent_mode: return
 	if token.is_empty() or token.length() > 1024:
 		return
 	guest_session = token
@@ -656,6 +746,7 @@ func _store_guest(token: String) -> void:
 		file.store_string(JSON.stringify({"endpoint": endpoint, "token": token}))
 
 func _forget_guest() -> void:
+	if persistent_mode: return
 	guest_session = ""
 	if FileAccess.file_exists(SESSION_FILE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SESSION_FILE))
@@ -674,16 +765,30 @@ func _arg(name: String) -> String:
 	return ""
 
 func activate() -> void:
-	if connected or connecting or game == null or game.player == null:
+	if connected or connecting or game == null or game.player == null or realm_stopped:
 		return
-	endpoint = resolve_endpoint(_arg("world-url"), OS.get_environment("BELLROOT_WORLD_URL"), OS.has_feature("web"))
+	if persistent_mode:
+		endpoint = _arg("world-url")
+		if connection_ui == null or not is_instance_valid(connection_ui):
+			connection_ui = ConnectionUI.new()
+			add_child(connection_ui)
+		var page_host := str(JavaScriptBridge.eval("location.hostname", true)) if OS.has_feature("web") else ""
+		if _arg("realm-mode") != REALM_MODE or not realm_endpoint_allowed(endpoint, OS.has_feature("web"), page_host):
+			_realm_stop("Isolated realm configuration required")
+			return
+		joined_map = "chimecross"
+		if not _realm_token_valid(_auth_token()):
+			_realm_stop("Authenticated realm token required")
+			return
+	else:
+		endpoint = resolve_endpoint(_arg("world-url"), OS.get_environment("BELLROOT_WORLD_URL"), OS.has_feature("web"))
 	if endpoint.is_empty():
 		return
 	if _map_id().is_empty() or _map_id()==unsupported_region:
 		regional_suspended=true
 		return
 	regional_suspended=false
-	if OS.has_feature("web") and not endpoint.begins_with("wss://"):
+	if not persistent_mode and OS.has_feature("web") and not endpoint.begins_with("wss://"):
 		_warn("Shared world needs a secure connection")
 		return
 	if not endpoint.begins_with("wss://") and not endpoint.begins_with("ws://"):
@@ -691,17 +796,22 @@ func activate() -> void:
 	if connection_ui == null or not is_instance_valid(connection_ui):
 		connection_ui = ConnectionUI.new()
 		add_child(connection_ui)
-	_set_link("connecting", "Establishing shared-world connection")
+	_set_link("realm_wait" if persistent_mode else "connecting", "Authorizing account realm" if persistent_mode else "Establishing shared-world connection")
 	_restore_guest()
-	server_input_mode = _arg("world-movement") == "input_v1"
+	server_input_mode = persistent_mode or _arg("world-movement") == "input_v1"
 	input_sequence = 0
 	motion.reset()
-	identity = _arg("world-name")
-	if not identity.is_valid_identifier() or identity.length() > 20 or identity.length() < 2:
-		# Player-chosen name first; generated handle only as fallback.
-		identity = preload("res://scripts/player_name.gd").handle(game.flags.get("player_name", "")) if game != null else ""
-	if identity == "Bellkeeper":
-		identity = "Bellkeeper_%03d" % randi_range(100, 999)
+	if persistent_mode:
+		# Explicit name on the in-game account title wins over remembered
+		# browser preview names. Never create a random name on a refusal.
+		identity = str(game.flags.get("player_name", ""))
+	else:
+		identity = _arg("world-name")
+		if not identity.is_valid_identifier() or identity.length() > 20 or identity.length() < 2:
+			# Player-chosen name first; generated handle only as fallback.
+			identity = preload("res://scripts/player_name.gd").handle(game.flags.get("player_name", "")) if game != null else ""
+		if identity == "Bellkeeper":
+			identity = "Bellkeeper_%03d" % randi_range(100, 999)
 	socket = WebSocketPeer.new()
 	socket.inbound_buffer_size=1024*1024
 	socket.outbound_buffer_size=1024*1024
@@ -1371,12 +1481,13 @@ func _submit_chat(channel: String, message: String) -> void:
 	_send({"type":"chat","channel":channel,"text":message})
 
 func _on_deed_done(kind: String, discord: bool, aloft: bool) -> void:
+	if persistent_mode: return
 	if connected and party_member_count > 1:
 		_send({"type":"party_deed","kind":kind,"discord":discord,"aloft":aloft})
 
 func _refresh_social_status() -> void:
 	if connected:
-		_set_link("connected", _connection_detail())
+		_set_link("realm_wait" if persistent_mode and not realm_can_play() else ("realm_online" if persistent_mode else "connected"), _connection_detail())
 	if chat_ui != null and is_instance_valid(chat_ui):
 		chat_ui.set_status(peers.size(), party_member_count)
 
@@ -1397,7 +1508,7 @@ func _attach_bell() -> void:
 	add_child(bell_marker)
 
 func shared_skill_cast(slot: int) -> void:
-	if not connected or not server_input_mode or not shared_skills_enabled or slot < 0 or slot > (5 if extended_skills_enabled else 3):
+	if (persistent_mode and not realm_can_play()) or not connected or not server_input_mode or not shared_skills_enabled or slot < 0 or slot > (5 if extended_skills_enabled else 3):
 		return
 	if encounter_state.is_empty() or int(encounter_state.get("hp", 0)) <= 0:
 		return
@@ -1874,6 +1985,14 @@ func _warn(msg: String) -> void:
 		print("[Bellroot World] ", msg)
 
 func _send(payload: Dictionary) -> void:
+	if persistent_mode:
+		var kind := str(payload.get("type", ""))
+		if kind in ["save_peek", "save_put", "save_get", "position"] or kind.begins_with("trade_") or kind.begins_with("commission_") or kind.begins_with("market_"):
+			return
+		if not realm_can_play() and not kind in ["join", "character_create", "character_select"]:
+			return
+		if kind == "join" and (payload.get("realm_mode") != REALM_MODE or not payload.has("oidc_token") or payload.has("session")):
+			return
 	if (home_active() or housing_pending) and not payload.get("type","") in ["home_enter","guild_hall_enter","home_input","home_leave"]:return
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.send_text(JSON.stringify(payload))
@@ -1884,6 +2003,9 @@ func _set_mail_unread(count: int) -> void:
 		chat_ui.set_mail_unread(mail_unread)
 
 func _clear() -> void:
+	realm_ready = false
+	realm_selected = false
+	realm_pending_character = ""
 	lebellia_calendar.clear()
 	shared_collection.clear()
 	_clear_settlement()
@@ -2022,6 +2144,7 @@ func _exit_tree() -> void:
 		connection_ui = null
 
 func _process(delta: float) -> void:
+	if realm_stopped: return
 	if qa_expedition:
 		_qa_process(delta)
 		return
@@ -2059,7 +2182,7 @@ func _process(delta: float) -> void:
 		_clear()
 		_retry_later()
 		if reconnect_attempts <= 3:
-			_warn("Reconnecting to the shared world; local progress continues")
+			_warn("Realm disconnected; movement paused" if persistent_mode else "Reconnecting to the shared world; local progress continues")
 		return
 	if connecting:
 		elapsed += delta
@@ -2077,7 +2200,11 @@ func _process(delta: float) -> void:
 				_clear()
 				regional_suspended=true
 				return
-			_send(_join_request())
+			var request := _join_request()
+			if persistent_mode and request.is_empty():
+				_realm_stop("Authenticated realm token required")
+				return
+			_send(request)
 	if state == WebSocketPeer.STATE_OPEN and joined:
 		map_check -= delta
 		if map_check <= 0.0:
@@ -2098,6 +2225,7 @@ func _process(delta: float) -> void:
 		var data: Variant = JSON.parse_string(socket.get_packet().get_string_from_utf8())
 		if data is Dictionary:
 			_receive(data)
+			if realm_stopped: return
 	if housing_pending and Time.get_ticks_msec()>housing_deadline:
 		# Connection may have entered the room even if its reply was lost.
 		# Reconnect instead of resuming outdoor actions on an uncertain socket.
@@ -2131,10 +2259,10 @@ func _process(delta: float) -> void:
 	link_refresh_elapsed+=delta
 	if connected and link_refresh_elapsed>=1.0:
 		link_refresh_elapsed=0.0
-		_set_link("connected",_connection_detail())
+		_set_link("realm_wait" if persistent_mode and not realm_can_play() else ("realm_online" if persistent_mode else "connected"),_connection_detail())
 	if connected and game != null and game.player != null:
 		_cloud_tick(delta)
-		if (appearance_enabled or companion_visual_enabled) and not awaiting_character:
+		if not persistent_mode and (appearance_enabled or companion_visual_enabled) and not awaiting_character:
 			appearance_elapsed += delta
 			if appearance_elapsed >= 1.0:
 				appearance_elapsed = 0.0
@@ -2146,7 +2274,7 @@ func _process(delta: float) -> void:
 				if companion_visual_enabled and not chorling_authority and companion!=last_sent_companion:
 					last_sent_companion=companion
 					_send({"type":"companion_appearance","companion":companion})
-		if server_input_mode and not awaiting_character and _map_id()==joined_map:
+		if server_input_mode and not awaiting_character and _map_id()==joined_map and (not persistent_mode or realm_can_play()):
 			var local: Vector3=game.player.global_position
 			motion.record(Time.get_ticks_msec(),Vector2(local.x,local.z))
 			var v: Vector3=game.player.velocity if not get_tree().paused and not settlement_open() else Vector3.ZERO
@@ -2173,8 +2301,14 @@ func physics_correction(delta: float) -> void:
 			motion.commit(offset,Vector2(after.x-before.x,after.z-before.z))
 
 func _receive(data: Dictionary) -> void:
+	if persistent_mode and not connected and not str(data.get("type", "")) in ["welcome", "error"]: return
 	match str(data.get("type","")):
 		"welcome":
+			if persistent_mode:
+				if connected or not authed or not realm_welcome_valid(data) or (not realm_bound_account.is_empty() and str(data.get("id")) != realm_bound_account):
+					_realm_stop("Persistent account identity or protocol mismatch")
+					return
+				realm_bound_account = str(data.get("id"))
 			if joined_map!="" and _map_id()!=joined_map:
 				socket.close(1000,"stale region welcome")
 				_clear()
@@ -2292,11 +2426,29 @@ func _receive(data: Dictionary) -> void:
 				if entry is Dictionary:
 					_presence(entry)
 			_refresh_social_status()
-			_set_link("connected", _connection_detail())
-			_warn("Connected: other adventurers can now appear in the world")
+			_set_link("realm_wait" if persistent_mode else "connected", _connection_detail())
+			_warn("Account verified; choosing realm character" if persistent_mode else "Connected: other adventurers can now appear in the world")
 		"account_ready":
 			shared_collection.clear()
-			var characters: Array = data.get("characters", [])
+			var characters: Array = _rows(data.get("characters", []))
+			if persistent_mode:
+				if not connected or not authed or realm_selected or not data.get("characters") is Array:
+					_realm_stop("Unexpected account selection")
+					return
+				if characters.is_empty():
+					if not realm_bound_character.is_empty() or create_attempts > 0:
+						_realm_stop("Realm character unavailable")
+						return
+					create_attempts += 1
+					character_retry_packet = {"type":"character_create","handle":identity,"calling":str(game.player.class_id)}
+				else:
+					realm_pending_character = realm_pick(characters, identity)
+					if realm_pending_character.is_empty():
+						_realm_stop("Choose the exact account character name")
+						return
+					character_retry_packet = {"type":"character_select","character_id":realm_pending_character}
+				_send(character_retry_packet)
+				return
 			if characters.is_empty():
 				_create_character()
 			else:
@@ -2324,7 +2476,15 @@ func _receive(data: Dictionary) -> void:
 				economy_ui = null
 			_clear_settlement()
 			_attach_settlement()
-			var saved: Dictionary = data.get("character", {})
+			var saved: Dictionary = _dict(data.get("character", {}))
+			if persistent_mode:
+				if not connected or not authed or realm_pending_character.is_empty() or str(saved.get("character_id","")) != realm_pending_character or saved.get("region_id") != "chimecross" or not preload("res://scripts/data.gd").CLASSES.has(saved.get("calling", "")):
+					_realm_stop("Unexpected realm character selection")
+					return
+				realm_bound_character = realm_pending_character
+				realm_selected_calling = str(saved.calling)
+				realm_selected = true
+				game.realm_apply_character(realm_selected_calling, str(saved.get("handle")))
 			identity = str(saved.get("handle", identity))
 			awaiting_character = false
 			motion.reset()
@@ -2344,8 +2504,9 @@ func _receive(data: Dictionary) -> void:
 					game.player.global_position=destination
 			if fen_active():
 				Fen.set_shared(game,true)
-			_set_link("connected", _connection_detail())
+			_set_link("realm_wait" if persistent_mode else "connected", _connection_detail())
 			_warn("Signed in as %s" % identity)
+			if persistent_mode: return
 			_cloud_reset()
 			var chosen: Variant = data.get("character", {})
 			cloud_character = str(chosen.get("character_id", "")) if chosen is Dictionary else ""
@@ -2407,6 +2568,14 @@ func _receive(data: Dictionary) -> void:
 				chorling_ready_at=Time.get_ticks_msec()+int(data.get("cooldown_ms",0))
 				_warn(str(data.get("name","Chorling assist")))
 		"progression_state":
+			if persistent_mode:
+				if not realm_selected or not connected: return
+				if data.get("scope") != "verified_character" or not (data.get("level") is int or data.get("level") is float) or not (data.get("xp") is int or data.get("xp") is float) or not (data.get("coins") is int or data.get("coins") is float):
+					_realm_stop("Verified progression unavailable")
+					return
+				game.realm_apply_progression(data)
+				realm_ready = true
+				_set_link("realm_online", "Verified account realm")
 			var collection:Variant=data.get("collection",null)
 			var next_collection:Dictionary=collection.duplicate(true) if data.get("scope","")=="verified_character" and collection is Dictionary and collection.get("ready",false)==true else {}
 			var collection_changed:=next_collection!=shared_collection
@@ -3192,6 +3361,9 @@ func _receive(data: Dictionary) -> void:
 			if social_ui != null and is_instance_valid(social_ui) and (str(data.get("code","")).begins_with("social_") or str(data.get("code","")).begins_with("guild_")):
 				social_ui.notice(_social_error_text(str(data.get("code",""))))
 			var code: String = str(data.get("code", "error"))
+			if persistent_mode and (not realm_can_play() or code in ["realm_unavailable", "realm_mode_required", "realm_region_unavailable", "unauthorized", "already_online", "account_required", "character_not_found", "character_storage_unavailable", "account_storage_unavailable", "world_join_unavailable"]):
+				_realm_stop("Realm admission or identity unavailable")
+				return
 			if housing_pending and code.begins_with("social_home_"):
 				housing_pending=false
 				if is_instance_valid(social_ui):social_ui.notice("Cottage entry unavailable. Check access and doorway.")

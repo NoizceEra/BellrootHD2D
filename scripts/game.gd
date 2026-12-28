@@ -151,6 +151,59 @@ var last_discovery_zone := "Chimecross"
 
 var started := false
 var save_path := "user://save.json"
+# A realm launch is always separate from local archive and solo progression.
+# Even invalid or refused explicit realm configuration cannot fall into solo.
+var persistent_realm := WorldPresence.realm_requested()
+var realm_next_level_xp := 1
+
+func realm_apply_character(calling: String, handle: String) -> void:
+	if not persistent_realm or not Data.CLASSES.has(calling): return
+	flags.gear = {}
+	player.set_class(calling)
+	flags.player_name = handle
+	ensure_gear()
+	player.refresh_stats()
+	hud.rebuild_hotbar()
+
+func realm_apply_progression(snapshot: Dictionary) -> void:
+	if not persistent_realm or snapshot.get("scope") != "verified_character": return
+	player.level = clampi(WorldPresence._num(snapshot.get("level"), 1), 1, Skills.LEVEL_CAP)
+	player.xp = maxi(0, WorldPresence._num(snapshot.get("xp")))
+	realm_next_level_xp = maxi(1, WorldPresence._num(snapshot.get("next_level_xp"), 1))
+	flags.coins = maxi(0, WorldPresence._num(snapshot.get("coins")))
+	# The local bag, quests, builds and companion data never represent or
+	# seed the online ledger. Full server inventory UI is a later gate.
+	player.refresh_stats()
+
+func _realm_start_calling(id: String, chosen_name: String) -> void:
+	if started or not Data.CLASSES.has(id): return
+	flags = fresh_flags()
+	flags.bag = {}
+	flags.coins = 0
+	flags.player_name = chosen_name
+	waystones = ["Chimecross"]
+	player.level = 1
+	player.xp = 0
+	player.builds = {}
+	player.alive = true
+	player.global_position = HOME
+	player.set_class(id)
+	ensure_gear() # Starter visuals only, no account equipment mutation.
+	# Local quest monsters/pickups are not actors in this server-led slice.
+	for foe in enemies:
+		if is_instance_valid(foe):
+			foe.hide()
+			foe.collision_layer = 0
+			foe.collision_mask = 0
+			foe.set_physics_process(false)
+	for item in item_nodes.values():
+		if is_instance_valid(item): item.hide()
+	started = true
+	hud.close_menus()
+	hud.rebuild_hotbar()
+	hud.banner("Chimecross realm candidate", "Account progress only. Local archive unchanged.")
+	shared_presence.activate()
+
 var last_save_notice_msec := -300000
 var last_save_fail_notice_msec := -300000
 const DEFAULT_UI_SKIN := "storybook"
@@ -379,6 +432,7 @@ func _item_node(it: Dictionary) -> Node3D:
 	return n
 
 func item_available(it: Dictionary) -> bool:
+	if persistent_realm: return false
 	match it.type:
 		"dew":
 			return flags.dew==0 and Data.CHORLINGS.keys().any(func(id):return id not in flags.chorlings and chorling_available(id))
@@ -1672,6 +1726,7 @@ func chorling_aggro() -> float:
 
 ## Picks up or works one world item.
 func use_item(it: Dictionary) -> void:
+	if persistent_realm: return
 	if not item_available(it):return
 	# The companion cache has an XP reward and its own existing path.
 	if it.type=="cache":
@@ -2084,6 +2139,9 @@ func choose_class(id: String) -> void:
 		shared_presence.activate()
 
 func new_game(id: String, chosen_name: String = "") -> void:
+	if persistent_realm:
+		_realm_start_calling(id, chosen_name)
+		return
 	plains_watch_clear()
 	preload("res://scripts/chapter_legwork.gd").clear(self)
 	preload("res://scripts/plains_bridge_defence.gd").clear(self)
@@ -2315,6 +2373,7 @@ func chat_typing() -> bool:
 	return is_instance_valid(shared_presence) and shared_presence.chat_typing()
 
 func input_locked(allow_companion_menu:=false) -> bool:
+	if persistent_realm and not (is_instance_valid(shared_presence) and shared_presence.realm_can_play()): return true
 	if world.region_stream.capital_transition:return true
 	var menu_blocks:bool=hud.windows.visible and not (allow_companion_menu and hud.windows.mode in ["companions","tamer"])
 	return not started or get_tree().paused or hud.blocking() or menu_blocks or hud.bigmap.visible or hud.help_panel.visible or hud.replace_save_panel.visible or (is_instance_valid(shared_presence) and (shared_presence.home_active() or shared_presence.housing_pending or shared_presence.settlement_open() or shared_presence.social_panel_open())) or (is_instance_valid(world.arrival) and world.arrival.locked())
@@ -2441,6 +2500,10 @@ func _deny(text: String) -> bool:
 	return false
 
 func cast_slot(i: int) -> bool:
+	if persistent_realm:
+		if input_locked() or i < 0 or i > 5: return false
+		shared_presence.shared_skill_cast(i)
+		return true
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return i==0 and shared_presence.qa_attack_nearest()
 	if input_locked() or not player.can_act() or i < 0 or i >= Skills.SLOT_COUNT:
 		return false
@@ -2813,6 +2876,7 @@ func _wren_priority() -> bool:
 	return true
 
 func nearby_prompt() -> String:
+	if persistent_realm: return ""
 	if input_locked():
 		return ""
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
@@ -3120,6 +3184,10 @@ func _ally_interact() -> bool:
 	return false
 
 func interact() -> void:
+	if persistent_realm:
+		if not input_locked() and is_instance_valid(shared_presence.bell_ui) and shared_presence.bell_ui.action.visible and not shared_presence.bell_ui.action.disabled and shared_presence.bell_ui.panel.visible:
+			shared_presence.bell_ui.ring_requested.emit()
+		return
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
 		if hud.dialog_panel.visible:
 			hud.dialog_panel.hide()
@@ -3374,12 +3442,13 @@ func respawn_player() -> void:
 	say("You wake up in the village square.")
 
 func has_save() -> bool:
-	return SaveStore.available(save_path)
+	return not persistent_realm and SaveStore.available(save_path)
 
 ## Who and where Continue would resume, read without loading or mutating
 ## anything. {} when there is no valid save. The title screen and the
 ## replace-save dialog share this one reading so they never disagree.
 func save_summary() -> Dictionary:
+	if persistent_realm: return {}
 	var d: Dictionary = SaveStore.read(save_path)
 	if d.is_empty():
 		return {}
@@ -3398,6 +3467,7 @@ func fresh_journey() -> bool:
 	return player.level <= 1 and player.xp <= 0 and int(flags.get("kills", 0)) == 0 and not bool(flags.get("talked", false))
 
 func save_game(manual := false) -> bool:
+	if persistent_realm: return false
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:return false
 	if not started:
 		return false
@@ -3561,6 +3631,7 @@ func saved_hero_requires_later_pack() -> bool:
 	return not starter_resume_safe(SaveStore.read(save_path), _resume_offline())
 
 func load_game() -> bool:
+	if persistent_realm: return false
 	# Classify the exact validated snapshot about to be applied; title UI
 	# hints never authorize a changed snapshot or a remote cloud restore.
 	var d: Dictionary = SaveStore.read(save_path)
@@ -3802,6 +3873,10 @@ func tick_wren_call(delta: float) -> bool:
 	return true
 
 func _process(delta: float) -> void:
+	if persistent_realm:
+		# No local quest discovery, loot, autosave, respawn or campaign ticks.
+		hud.refresh(delta)
+		return
 	tick_wren_call(delta)
 	if world.region_stream.capital_transition:return
 	if is_instance_valid(shared_presence) and shared_presence.qa_expedition:
@@ -3904,6 +3979,18 @@ func _process(delta: float) -> void:
 	hud.refresh(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if persistent_realm and started:
+		# Movement polling remains active. Only shared actions and neutral
+		# UI are available, not local quests, teleport, training-room or gear.
+		if event is InputEventKey and event.pressed and not event.echo and not chat_typing():
+			var k: Key = event.physical_keycode
+			if k == KEY_ESCAPE: hud.escape()
+			elif k == KEY_H: hud.toggle_help()
+			elif k == KEY_M: hud.toggle_map()
+			elif k == KEY_E: interact()
+			elif k >= KEY_1 and k <= KEY_6: cast_slot(int(k - KEY_1))
+		get_viewport().set_input_as_handled()
+		return
 	if world.region_stream.capital_transition:
 		get_viewport().set_input_as_handled()
 		return

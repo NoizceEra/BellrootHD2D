@@ -148,6 +148,7 @@ func covers(at: Vector2) -> bool:
 	return active and (_controls_blocked() or button_at(at) != "" or _stick_zone(at))
 
 func press(id: String) -> void:
+	if game.persistent_realm and (id.begins_with("q") or id in ["pet","dodge","target"]): return
 	if id.begins_with("a"):
 		game.cast_slot(int(id.substr(1)))
 	elif id.begins_with("q"):
