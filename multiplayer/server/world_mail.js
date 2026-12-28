@@ -41,6 +41,7 @@ const {randomUUID}=require("node:crypto");
 const {cleanText}=require("./safety_filter");
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const {fileReport,reportIdentity,REPORT_REASONS}=require("./world_social");
+const {filtered}=require("./recipient_filter");
 const MAX_INBOX=20,MAX_BODY=280,EXPIRY_MS=14*86400000,COOLDOWN_MS=1800;
 // One sender may hold at most this many UNREAD letters in a recipient's
 // inbox, so a single account cannot fill all MAX_INBOX slots (~36s at
@@ -118,7 +119,9 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
    const entry=onlineEntry(m.account_id);if(!entry)continue;
    const [ws,other]=entry;
    if(!other.socialEnabled)continue;
-   if(other.mutedAccounts?.has(peer.accountId)||other.blockedAccounts?.has(peer.accountId))continue;
+   // Same recipient-side filter as chat/guild broadcasts: session
+   // mute + blockedIds shield + durable account sets.
+   if(filtered(other,peer))continue;
    send(ws,event);
   }
  }
