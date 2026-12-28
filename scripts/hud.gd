@@ -1421,20 +1421,25 @@ func _find_saved_hero(note: Label, new_button: Button) -> void:
 
 func _continue_saved_hero() -> void:
 	var pack: Node = game.world.get("later_pack") if game.world != null else null
-	if pack != null and not pack.mounted:
-		# Retry is a transfer action only, never a request to load/move
-		# the saved hero with incomplete terrain.
+	if pack != null and not pack.mounted and game.saved_hero_requires_later_pack():
+		# Retry is a transfer action only; re-read the current save and
+		# install the watcher even if the title initially saw a starter.
+		_hold_continue_for_later_pack()
 		pack.request()
 		return
 	game.load_game()
 
 func _hold_continue_for_later_pack() -> void:
 	var pack: Node = game.world.get("later_pack") if game.world != null else null
-	if pack == null or pack.mounted or continue_button.disabled:
+	if pack == null or pack.mounted or continue_button.disabled or not game.saved_hero_requires_later_pack():
 		return
 	var button := continue_button
 	var update := func(state: String) -> void:
 		if not is_instance_valid(button):
+			return
+		if not game.saved_hero_requires_later_pack():
+			button.text = "Continue"
+			button.disabled = false
 			return
 		match state:
 			"mounted":

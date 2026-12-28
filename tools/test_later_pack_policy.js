@@ -14,6 +14,8 @@ const baseline = baselinePath ? fs.readFileSync(baselinePath, 'utf8') : null;
 const fixtureBytes = new Uint8Array([10,20,30,40]);
 const fixtureDigest = crypto.createHash('sha256').update(fixtureBytes).digest('hex');
 function source(html) {
+  // Windows checkouts retain CRLF; exercise identical launcher code.
+  html = html.replace(/\r\n/g, "\n");
   const marker = html.includes('\n  function laterPackVisible()') ? '\n  function laterPackVisible()' : '\n  async function fetchLaterPack(engine)';
   const from = html.indexOf(marker), to = html.indexOf('\n});\n</script>',from);
   assert.ok(from >= 0 && to > from, 'launcher functions present');
@@ -134,12 +136,17 @@ async function run(html, options={}) {
   }
   const hud=fs.readFileSync(path.join(root,'scripts/hud.gd'),'utf8');
   const hold=hud.slice(hud.indexOf('func _hold_continue_for_later_pack()'),hud.indexOf('func _build_select()'));
-  assert.match(hold,/pack == null or pack.mounted or continue_button.disabled:\s*return/);
+  assert.match(hold,/pack == null or pack.mounted or continue_button.disabled or not game.saved_hero_requires_later_pack\(\):\s*return/);
   assert.match(hold,/pack.state_changed.connect/);
   assert.match(hold,/"failed":\s*button.text = "Retry journey download"\s*button.disabled = false/);
   assert.match(hold,/if pack.state != "failed":\s*pack.request\(\)/);
   const callback=hud.slice(hud.indexOf('func _continue_saved_hero()'),hud.indexOf('func _hold_continue_for_later_pack()'));
-  assert.match(callback,/not pack.mounted:[\s\S]*pack.request\(\)\s*return\s*game.load_game\(\)/);
+  assert.match(callback,/not pack.mounted and game.saved_hero_requires_later_pack\(\):[\s\S]*_hold_continue_for_later_pack\(\)\s*pack.request\(\)\s*return\s*game.load_game\(\)/);
+  // The title only hints; direct Continue rechecks the same validated
+  // snapshot before mutating player state, retaining the late-save fence.
+  const game=fs.readFileSync(path.join(root,'scripts/game.gd'),'utf8');
+  const load=game.slice(game.indexOf('func load_game()'), game.indexOf('func apply_options()'));
+  assert.match(load,/var d: Dictionary = SaveStore.read\(save_path\)[\s\S]*not pack.mounted and not starter_resume_safe\(d, _resume_offline\(\)\):\s*if not require_later_pack\(\):\s*return false/);
   const report=Object.fromEntries(Object.entries(r).map(([k,v])=>[k,{requests:v.requests.map(x=>({ms:Math.round(x.at),priority:x.priority})),copies:v.copies.map(x=>Math.round(x.at)),events:v.marks.map(m=>m.s)}]));
   console.log(JSON.stringify(report,null,2));
   console.log('LATER_PACK_POLICY_CHECK_OK');

@@ -3477,16 +3477,90 @@ const XP_CAP := 1_000_000
 static func _bounded(value: Variant, cap: int = COUNT_CAP) -> int:
 	return int(clampf(float(value), 0.0, float(cap)))
 
+## Starter snapshots are the only safe offline exception to the far-lands
+## Continue fence. Every uncertain/legacy/late snapshot takes the old wait
+## path; the saved progress is never changed to make it eligible.
+const STARTER_ZONES := ["Chimecross", "Orchard Boughs", "Weeping Roots", "Fogwood", "Rimeshelf", "Bell Tower", "Tower Gate"]
+const STARTER_BOUNDS := Rect2(-24.0, -50.0, 100.0, 100.0)
+
+func _resume_offline() -> bool:
+	# Mirror WorldPresence._arg's precedence, including the Web bootstrap.
+	var endpoint_arg := ""
+	var endpoint_arg_found := false
+	for args in [OS.get_cmdline_user_args(), OS.get_cmdline_args()]:
+		for arg in args:
+			if arg.begins_with("--world-url="):
+				endpoint_arg = arg.trim_prefix("--world-url=")
+				endpoint_arg_found = true
+				break
+		if endpoint_arg_found:
+			break
+	# Keep authenticated/ambiguous sessions on the mounted path: a later
+	# cloud save may arrive after local Continue, and must not be stranded
+	# by an in-flight pack. No cloud-sync behaviour is changed here.
+	if is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting):
+		return false
+	return WorldPresence.resolve_endpoint(endpoint_arg, OS.get_environment("BELLROOT_WORLD_URL"), OS.has_feature("web")).is_empty()
+
+static func starter_resume_safe(d: Dictionary, offline: bool) -> bool:
+	if not offline or d.is_empty() or not SaveStore.valid(d):
+		return false
+	if int(d.level) >= Cloudgrove.LEVEL or not Data.CLASSES.has(d.get("class", "")):
+		return false
+	var pos: Array = d.pos
+	var point := Vector2(float(pos[0]), float(pos[1]))
+	if not STARTER_BOUNDS.has_point(point) or zone_at(Vector3(point.x, 0.0, point.y)) not in STARTER_ZONES:
+		return false
+	if not d.get("waystones", []).all(func(id): return id in STARTER_ZONES) or not d.get("party", []).is_empty():
+		return false
+	var f: Dictionary = d.flags
+	# Unknown state can be a newly introduced or legacy progression marker.
+	var known: Array = fresh_flags().keys() + ["gear_seen", "chimecross_intro_seen", "cloudgrove_intro_seen", "lebellia_intro_seen"]
+	if not f.keys().all(func(id): return id in known):
+		return false
+	for id in ["warden", "done", "chorus", "cloudgrove_intro_seen", "lebellia_intro_seen"]:
+		if f.get(id, false) != false:
+			return false
+	if f.get("sky", "") != "" or f.get("sky_rep", 0) != 0 or f.get("belfry", 0) != 0:
+		return false
+	for id in ["bells_restored", "dungeons", "roster", "testimonies", "regional_resonance", "renaissance"]:
+		if not f.get(id, [] if id in ["bells_restored", "roster", "testimonies"] else {}).is_empty():
+			return false
+	if not f.get("discovered_regions", ["Chimecross"]).all(func(id): return id in STARTER_ZONES):
+		return false
+	# Chapter I book receipts and ordinary companion joins are safe; every
+	# other chest/quest-module receipt keeps the conservative pack fence.
+	for chest in f.get("chests", []):
+		if not chest in [DrizzletPrologue.KEY, CompanionSwap.KEY, "story_ch1_wheel", "story_ch1_bell", "story_ch1_rain"]:
+			return false
+	if not f.get("chorlings", []).all(func(id): return id in Data.CHORLINGS and id != "lilychime"):
+		return false
+	if f.get("companion", "") != "" and (not Data.CHORLINGS.has(f.companion) or f.companion == "lilychime"):
+		return false
+	# A legacy build can resolve to missing late armour layers. Require
+	# explicit known starter gear, and defer custom/unknown wardrobe choices.
+	var gear: Dictionary = f.get("gear", {})
+	if not gear.has("weapon") or not gear.has("armour") or not f.get("look", {}).is_empty():
+		return false
+	for item in gear.values():
+		var spec: Dictionary = Items.ITEMS.get(item, {})
+		if spec.get("kind", "") != "gear" or int(spec.get("tier", 99)) > 1 or str(spec.get("art", "")).begins_with("sky") or str(spec.get("art", "")).begins_with("order_"):
+			return false
+	return true
+
+func saved_hero_requires_later_pack() -> bool:
+	return not starter_resume_safe(SaveStore.read(save_path), _resume_offline())
+
 func load_game() -> bool:
-	if not has_save():
+	# Classify the exact validated snapshot about to be applied; title UI
+	# hints never authorize a changed snapshot or a remote cloud restore.
+	var d: Dictionary = SaveStore.read(save_path)
+	if d.is_empty():
 		return false
-	# The title already waits for the mounted pack. This second fence also
-	# protects any direct Continue/recovery entry point before reading state.
-	if not require_later_pack():
-		return false
-	var d: Variant = SaveStore.read(save_path)
-	if not d is Dictionary:
-		return false
+	var pack: Node = world.get("later_pack") if world != null else null
+	if pack != null and not pack.mounted and not starter_resume_safe(d, _resume_offline()):
+		if not require_later_pack():
+			return false
 	plains_watch_clear()
 	preload("res://scripts/chapter_legwork.gd").clear(self)
 	preload("res://scripts/plains_bridge_defence.gd").clear(self)
