@@ -1641,6 +1641,13 @@
       "lowest_dimension": "Cloudgrove art-kit remainder at 4 PLAN GLBs (citadel), willowmere six Hermes lane",
       "metrics": "kit GLBs 1325->1337, total 1935->1947, smoke files 732->734, kit avg maxima 36766->36606B / 724->721 tris",
       "wave": "ember/foundry-festival-skyroot-b27-20261228"
+    },
+    {
+      "date": "2026-12-28",
+      "improved": "Retro audit since #841 (8 merges #843-#850): ratchets verified =actual (smoke 734, kit 1337 avg 36606B/721, total 1947, colour 0, regressions []), smoke matrix COVERED 67/BATCH 42 PASS. Checklist 66-70: explicit --base main (#842 staging duplicate), manual-input flake x2 = known-red QA, excluded failing orphans = known-reds, same-PR ratchet held (#848), hand-rolled filter parity (#850).",
+      "lowest_dimension": "MP live gap (prod solo/online off, deploy+two-browser owed); story recount; manual-input flake + 2 excluded failing orphans",
+      "metrics": "smoke 734, kit 1337 avg 36606B/721, total 1947, journal 1579, server 583/0/2skip, board Overall ~91 held, Multi ~82 merged-not-live",
+      "wave": "ember/retro-20261228-0246"
     }
   ],
   "main_at_seed": "cba07ca",
