@@ -7407,3 +7407,15 @@ Next QA: world_dungeon_ui _process 0.1s gate +
 m31_dungeon_ui_smoke batch assertion (audit done
 2026-12-28: refresh_elapsed mirror, sentinel test),
 then orphan batch 4.
+
+## Placement claim 2026-12-28 (ember/placement-thin-rooms-b33-20261228)
+Thin-room batch 33 PLAN3 next tier five (10-GLB tier
+complete #843; 26 PLAN rooms remain): dewdrift /
+cloudbell / driftglass / moonweave_reading /
+silverwind_herbarium +2 second-instance area props
+each, south-corner / side gaps clear of PLAN/PLAN2
+pairs and b10/b11/b12/b15 keeper kits. Files:
+scripts/thin_room_interior_props.gd, thin smoke,
+new b33 shot, coordination. Assets b29
+starweft/nimbus, story/MP/QA untouched. 2.5D
+unchanged: picture-book room dressing, authored camera.
