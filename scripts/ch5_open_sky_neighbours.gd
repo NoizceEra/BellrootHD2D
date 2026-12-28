@@ -6259,6 +6259,106 @@ const SIXTY_SECOND_QUESTS := {
 	},
 }
 
+## Sixty-third asks (wave 85): one more chain-gated errand
+## per neighbour on ch5os_ask63_/ch5os_met63_/ch5os_done63_
+## keys, home-side ring offsets +3 plains / +2 windgrass
+## wrap, none repeats the giver's sixty-second door, targets
+## once. Every giver has long since visited every other
+## door, so these are home-side revisits, neighbour to
+## neighbour.
+const SIXTY_THIRD_QUESTS := {
+	"poppy_supper_for_bridgehead_sixty_third": {
+		"giver": "plains-poppy", "target": "plains-willa",
+		"after": "poppy_supper_for_milestone_sixty_second",
+		"name": "A Camp Supper for the Bridgehead, Once More",
+		"ask": "Willa sweeps her crossing until the bridge lamp thins, and supper waits at the end of her standards row. Carry her a covered bowl from my fire, a Chorling trotting at your heel, and say the fox camp feeds its bridge-keepers before the stones ask twice.",
+		"remind": "Willa Bannerkeep minds the Open Sky bridgehead. A covered supper bowl from the camp pot, whenever your road crosses her stones.",
+		"target_line": "Poppy sent supper to the bridgehead again? Then the broom rests and the crossing can wait one warm minute. Tell her the bridge lamp answers her camp fire, bowl for bowl.",
+		"done": "The bowl emptied slowly under the bridge lamp while the standards stirred quiet overhead. Poppy set the camp kettle singing for whoever came next.",
+		"material": "stew", "count": 1, "coins": 703,
+	},
+	"hollis_weather_for_camp_sixty_third": {
+		"giver": "plains-hollis", "target": "plains-poppy",
+		"after": "hollis_weather_for_bridgehead_sixty_second",
+		"name": "A Clear Evening for the Fox Camp",
+		"ask": "The slate reads clear over Poppy's camp from dusk until the small hours, with barely a breath to worry her kettle smoke. Carry her that word so the stools can stay out under an honest sky.",
+		"remind": "Poppy Ashkettle cooks at the fox camp. Word from the lookout: a clear, still evening, fine for kettle smoke and late suppers.",
+		"target_line": "Hollis promises the camp a clear evening? Then the stools stay out and the kettle sings slow. Tell him the camp fire thanks the lookout for every fair warning.",
+		"done": "Word reached the camp before dusk, and the kettle smoke rose straight in the lantern glow. Hollis trimmed the lookout light and watched the fire shine faintly home.",
+		"material": "wickthread", "count": 2, "coins": 704,
+	},
+	"marlowe_kind_miles_for_lookout_sixty_third": {
+		"giver": "plains-marlowe", "target": "plains-hollis",
+		"after": "marlowe_kind_miles_for_camp_sixty_second",
+		"name": "Kind Miles Chalked for the Lookout",
+		"ask": "I have chalked the lookout climb into the milestone reckoning, ladder rungs and slate alike. Tell Hollis the road counts every kindly kept sky-watch as miles already travelled well.",
+		"remind": "Hollis Vane tends the owl lookout. The milestone now reckons his kept sky-watch among the kind miles, whenever your road climbs there.",
+		"target_line": "Marlowe chalked my climb into the kind miles? Then the slate rests easier tonight. Tell him the lookout lamp will answer his stone, reading for reading.",
+		"done": "The chalk line dried on the milestone in the last of the light, lookout and road counted together. Marlowe left the stone's lantern warm for late walkers.",
+		"material": "feather", "count": 3, "coins": 705,
+	},
+	"willa_standard_for_milestone_sixty_third": {
+		"giver": "plains-willa", "target": "plains-marlowe",
+		"after": "willa_standard_for_lookout_sixty_second",
+		"name": "A Bridge Standard for the Milestone",
+		"ask": "The bridgehead cloth left one more small standard than the standards row needs, and Marlowe's milestone has bare ground beside the chalk. Carry it over and say the bridge sends its colours to stand with the kind miles.",
+		"remind": "Marlowe Quinn mends the lantern-road milestone. A small bridgehead standard for the bare ground by his chalk, whenever your road passes his stone.",
+		"target_line": "Willa's colours for my milestone? It will stand straight where the chalk can see it. Tell her every kind mile I mark now flies under the bridge's welcome too.",
+		"done": "The standard took root beside the milestone, colours quiet in the warm lamplight over the chalk. Willa swept the bridgehead stones once more, content.",
+		"material": "mist", "count": 2, "coins": 706,
+	},
+	"otto_strap_for_note_board_sixty_third": {
+		"giver": "windgrass-otto", "target": "windgrass-ivo",
+		"after": "otto_strap_for_signal_tower_sixty_second",
+		"name": "A Sound Strap for the Note Board",
+		"ask": "Ivo's board bundle strap has stretched where the pinned cards pull against it all day. I checked a sound replacement twice, buckle and stitching both. Carry it to the board and say the courier station trusts his pinned words with its best leather.",
+		"remind": "Ivo keeps the Eastern Waystation note board. A checked-twice strap for the board bundle, whenever your road follows the notes home.",
+		"target_line": "Otto sent board leather again? Then the bundle holds and the cards rest level. Tell him the board lamp glows toward the courier station every evening.",
+		"done": "The new strap held the board bundle true in warm lamplight, pinned cards stirring easy overhead. Otto hung the station lantern where late riders look first.",
+		"material": "lantern_amber", "count": 3, "coins": 707,
+	},
+	"nessa_line_for_kettle_sixty_third": {
+		"giver": "windgrass-nessa", "target": "windgrass-mabel",
+		"after": "nessa_line_for_note_board_sixty_second",
+		"name": "A Tower Line for the Kettle Bench",
+		"ask": "Mabel's bench frame leans a thumb's width when the Reach wind leans with it. Take her a sound tower line to guy it true, and say the signal tower reads her kettle steam before it trusts its own ropes.",
+		"remind": "Mabel tends the Eastern Waystation kettle. A sound guy line for the bench frame, whenever your road rests there.",
+		"target_line": "Nessa sent tower line for my frame? Then it stands true and the welcome reads honestly. Tell her the kettle lamp thanks the tower, evening for evening.",
+		"done": "The line drew the bench frame true against the evening sky, lamplight steady beneath the kettle steam. Nessa coiled her spare rope under the trimmed tower lantern.",
+		"material": "bark", "count": 2, "coins": 708,
+	},
+	"ivo_note_for_streamers_sixty_third": {
+		"giver": "windgrass-ivo", "target": "windgrass-sorrel",
+		"after": "ivo_note_for_kettle_sixty_second",
+		"name": "A Traveller's Note for the Streamer Poles",
+		"ask": "A traveller pinned a thank-you for Sorrel on my board and rode out before the ink dried. Carry it the last stretch to the poles, and say the board keeps her wind-reading welcome where everyone can read it.",
+		"remind": "Sorrel keeps the horizon streamer poles. A traveller's thank-you note from the board, owed to her poles, whenever you pass.",
+		"target_line": "A note for the poles, carried kindly? Then the ribbons wait while I read it twice. Tell Ivo the pole lamp thanks his board, and the welcome stands.",
+		"done": "The note rests by the pole frame in warm lamplight, read once more after the last ribbon was checked. Ivo pinned a fresh card in its place on the board.",
+		"material": "stew", "count": 1, "coins": 709,
+	},
+	"mabel_tea_for_courier_station_sixty_third": {
+		"giver": "windgrass-mabel", "target": "windgrass-otto",
+		"after": "mabel_tea_for_streamers_sixty_second",
+		"name": "Kettle Tea for the Courier Station",
+		"ask": "Otto minds his saddles through the coldest part of the evening. Take him a flask of kettle tea to the station, and say the bench thinks of the hands that keep every late rider's road warm and ready.",
+		"remind": "Otto saddles couriers at the courier station. A flask of kettle tea for the evening sorting, whenever your road passes the station.",
+		"target_line": "Mabel's tea at the station? Then the saddles can rest one warm minute. Tell her the station lamp answers her kettle lamp, evening for evening.",
+		"done": "The flask emptied slowly beside the saddle bench while the station sign stirred in the lamplight. Mabel set a second cup on the bench, just in case.",
+		"material": "wickthread", "count": 2, "coins": 710,
+	},
+	"sorrel_ribbon_for_signal_tower_sixty_third": {
+		"giver": "windgrass-sorrel", "target": "windgrass-nessa",
+		"after": "sorrel_ribbon_for_courier_station_sixty_second",
+		"name": "A Horizon Ribbon for the Signal Tower",
+		"ask": "I tied a short horizon ribbon for Nessa's tower frame, colours bright enough to find in lamplight. Carry it over and say the poles send a little of the Reach wind to stir above her ropes.",
+		"remind": "Nessa keeps the signal tower ropes. A short horizon ribbon for the tower frame, so the wind stirs above the ropes.",
+		"target_line": "Sorrel's ribbon for my frame? Then the tower reads the wind before the ropes. Tell her the tower lantern glows thanks toward her poles tonight.",
+		"done": "The ribbon stirs above the signal tower frame in warm lamplight, bright against the weathered wood. Sorrel tied one last knot and called the horizon done.",
+		"material": "feather", "count": 3, "coins": 711,
+	},
+}
+
 static func voice_for(source_id: String) -> String:
 	return str(VOICE_BY_SOURCE.get(source_id, ""))
 
@@ -8163,6 +8263,37 @@ static func sixty_second_state(flags: Dictionary, quest_id: String) -> String:
 		return "locked"
 	return "offer"
 
+static func sixty_third_ask_key(quest_id: String) -> String:
+	return "ch5os_ask63_" + quest_id
+
+static func sixty_third_met_key(quest_id: String) -> String:
+	return "ch5os_met63_" + quest_id
+
+static func sixty_third_done_key(quest_id: String) -> String:
+	return "ch5os_done63_" + quest_id
+
+static func sixty_third_quest_of_giver(voice_id: String) -> String:
+	for quest_id in SIXTY_THIRD_QUESTS:
+		if SIXTY_THIRD_QUESTS[quest_id].giver == voice_id:
+			return quest_id
+	return ""
+
+## Chain-gated: locked until the giver's sixty-second errand
+## is complete and their testimony has been heard.
+static func sixty_third_state(flags: Dictionary, quest_id: String) -> String:
+	if not SIXTY_THIRD_QUESTS.has(quest_id):
+		return ""
+	var chests: Array = flags.get("chests", [])
+	if sixty_third_done_key(quest_id) in chests:
+		return "complete"
+	if sixty_third_ask_key(quest_id) in chests:
+		return "ready" if sixty_third_met_key(quest_id) in chests else "seeking"
+	if not SIXTY_THIRD_QUESTS[quest_id].giver in flags.get("testimonies", []):
+		return "locked"
+	if sixty_second_state(flags, str(SIXTY_THIRD_QUESTS[quest_id].after)) != "complete":
+		return "locked"
+	return "offer"
+
 ## One conversation with a resident. Mutates flags in place
 ## (testimonies / chests / bag / coins only) and returns
 ## {line, changed, testimony}, mirroring the Ch IV depth modules.
@@ -8734,6 +8865,14 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 			result.changed = true
 			met_any = true
 			lines.append(str(SIXTY_SECOND_QUESTS[quest_id].target_line))
+	for quest_id in SIXTY_THIRD_QUESTS:
+		if SIXTY_THIRD_QUESTS[quest_id].target != voice_id:
+			continue
+		if sixty_third_state(flags, quest_id) == "seeking":
+			flags.chests.append(sixty_third_met_key(quest_id))
+			result.changed = true
+			met_any = true
+			lines.append(str(SIXTY_THIRD_QUESTS[quest_id].target_line))
 	if not voice_id in flags.testimonies:
 		flags.testimonies.append(voice_id)
 		result.changed = true
@@ -10173,7 +10312,36 @@ static func converse(flags: Dictionary, source_id: String) -> Dictionary:
 																																																																																																																																																																																																																																																	int(sixty_second.count), str(Items.ITEMS[sixty_second.material].name),
 																																																																																																																																																																																																																																																	int(sixty_second.coins)])
 																																																																																																																																																																																																																																															"complete":
-																																																																																																																																																																																																																																																lines.append(str(sixty_second.done))
+																																																																																																																																																																																																																																																# Sixty-third ask opens on a later talk, not the
+																																																																																																																																																																																																																																																# sixty-second-completing one.
+																																																																																																																																																																																																																																																if sixty_second_was_complete:
+																																																																																																																																																																																																																																																	var sixty_third_id := sixty_third_quest_of_giver(voice_id)
+																																																																																																																																																																																																																																																	if sixty_third_id != "":
+																																																																																																																																																																																																																																																		var sixty_third: Dictionary = SIXTY_THIRD_QUESTS[sixty_third_id]
+																																																																																																																																																																																																																																																		var sixty_third_was_complete := sixty_third_state(flags, sixty_third_id) == "complete"
+																																																																																																																																																																																																																																																		match sixty_third_state(flags, sixty_third_id):
+																																																																																																																																																																																																																																																			"offer":
+																																																																																																																																																																																																																																																				flags.chests.append(sixty_third_ask_key(sixty_third_id))
+																																																																																																																																																																																																																																																				result.changed = true
+																																																																																																																																																																																																																																																				lines.append("%s — %s" % [str(sixty_third.name), str(sixty_third.ask)])
+																																																																																																																																																																																																																																																			"seeking":
+																																																																																																																																																																																																																																																				lines.append(str(sixty_third.remind))
+																																																																																																																																																																																																																																																			"ready":
+																																																																																																																																																																																																																																																				flags.chests.append(sixty_third_done_key(sixty_third_id))
+																																																																																																																																																																																																																																																				Items.add(flags, str(sixty_third.material), int(sixty_third.count))
+																																																																																																																																																																																																																																																				flags.coins = int(flags.get("coins", 0)) + int(sixty_third.coins)
+																																																																																																																																																																																																																																																				result.changed = true
+																																																																																																																																																																																																																																																				lines.append("%s (+%d %s, +%d Chimes)" % [str(sixty_third.done),
+																																																																																																																																																																																																																																																					int(sixty_third.count), str(Items.ITEMS[sixty_third.material].name),
+																																																																																																																																																																																																																																																					int(sixty_third.coins)])
+																																																																																																																																																																																																																																																			"complete":
+																																																																																																																																																																																																																																																				lines.append(str(sixty_third.done))
+																																																																																																																																																																																																																																																			_:
+																																																																																																																																																																																																																																																				pass
+																																																																																																																																																																																																																																																	else:
+																																																																																																																																																																																																																																																		lines.append(str(sixty_second.done))
+																																																																																																																																																																																																																																																else:
+																																																																																																																																																																																																																																																	lines.append(str(sixty_second.done))
 																																																																																																																																																																																																																																															_:
 																																																																																																																																																																																																																																																pass
 																																																																																																																																																																																																																																													else:

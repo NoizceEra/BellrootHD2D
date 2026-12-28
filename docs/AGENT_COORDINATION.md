@@ -7762,3 +7762,28 @@ core/keepers script, scripts/journal_waymarks.gd,
 chain/journal/prior-wave smokes, new wave85 smoke,
 quality ledger floor.
 2.5D unchanged, canon only, no mystery answered.
+Story wave 85 result: open-sky sixty-third 558->567
+(+3 plains / +2 windgrass wrap, none repeats
+sixty-second door, targets once) + core/keepers
+thirty-first (Items quests 350->358, chain-gated on
+each giver's thirtieth from wave 83), journal/chain
+1624->1633 (17 new asks; core Items quests Story-tab,
+outside journal ledger). Coin ceilings consciously
+raised in-PR (chain header): errand issuance +6,363
+(open-sky 703-711) -> 510,644 incl. start; per-errand
+cap 702 -> 711; Items.QUESTS +3,840 (max 660) ->
+103,860; one-time asks, materials consumed, no
+repeatable faucet. Smoke files 741 actual (ledger
+floor 740 -> 741 after rebase onto #863-#866). Smokes wave85 1292/0, chain
+73861/0 errands=1633 residents=97, journal 18025/0,
+regressions wave27/30/33-84 all 0, selftest 740
+PASS failures 0, 0 SCRIPT ERROR. Caveats: prior-wave
+current-total assertions updated legitimately
+(journal 1624->1633, open-sky rows 558->567, Items
+350->358, giver asks 30->31); wave84 again-talk now
+opens the sixty-third. No deploy tag.
+Next story slice: wave 86 open-sky sixty-fourth
+(+1 plains / +3 windgrass wrap, 567->576) +
+hinterland thirty-second (279->288, chain-gated on
+each giver's thirty-first from wave 84),
+journal/chain 1633->1651.
