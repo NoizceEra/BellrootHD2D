@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the no-grant Chimecross opening, Rain Bell, Water Routes or Homecoming for each calling.
+"""Run the no-grant Chimecross route through Homecoming or the Other Bells for each calling.
 
 Each run gets a disposable, previously nonexistent save path and an isolated XDG
 profile; never use a real character or publish a result as campaign certification.
@@ -18,7 +18,8 @@ from run_smokes import FAIL_RE, STRICT_SCRIPT_ERROR_RE
 
 ROOT = Path(__file__).resolve().parents[1]
 CALLINGS = ("bellstaff", "bow", "blades", "hammer", "windhook")
-STAGES = ("opening", "bellsmith", "water", "homecoming")
+STAGES = ("opening", "bellsmith", "water", "homecoming", "otherbells")
+GUARDIANS = ("rimewarden", "fogwarden", "stormwarden")
 MATERIALS = ("wood1", "wood2", "wood3", "silver1", "silver2")
 STARTER_GEAR = {
     "bellstaff": ("w_staff0", "a_light0"), "bow": ("w_bow0", "a_medium0"),
@@ -60,9 +61,17 @@ def classify_case(text, code, calling, stage="opening"):
         homecoming_ok = (water_earned and report.get("warden") is True and report.get("durable_warden") is True
                          and report.get("homecoming") is True and report.get("durable_homecoming") is True
                          and integer("warden_casts", 1) and type(report.get("warden_start_hp")) in (float, int)
-                         and math.isfinite(report["warden_start_hp"]) and report["warden_start_hp"] > 0 and report.get("objective") == "The Other Bells")
+                         and math.isfinite(report["warden_start_hp"]) and report["warden_start_hp"] > 0)
+        guardians_ok = (homecoming_ok and report.get("durable_guardians") == list(GUARDIANS)
+                        and report.get("chorus") is False and report.get("objective") == "The Chorus"
+                        and isinstance(report.get("guardian_casts"), dict)
+                        and set(report["guardian_casts"]) == set(GUARDIANS)
+                        and all(type(v) is int and v > 0 for v in report["guardian_casts"].values())
+                        and isinstance(report.get("guardian_full_hp"), dict)
+                        and set(report["guardian_full_hp"]) == set(GUARDIANS)
+                        and all(type(v) in (int, float) and 0 < v < math.inf for v in report["guardian_full_hp"].values()))
         stage_ok = (opening_ok if stage == "opening" else
-                    bellsmith_ok and (report.get("sluices") == [] if stage == "bellsmith" else homecoming_ok if stage == "homecoming" else water_ok))
+                    bellsmith_ok and (report.get("sluices") == [] if stage == "bellsmith" else (homecoming_ok and report.get("objective") == "The Other Bells") if stage == "homecoming" else guardians_ok if stage == "otherbells" else water_ok))
         # A process exit or generic PASS line is insufficient; also require
         # concrete, coherent earned outcome evidence from this exact calling.
         if (code == 0 and stage in STAGES and report.get("stage") == stage
@@ -118,9 +127,9 @@ def main():
     parser.add_argument("--godot", required=True, help="Pinned Godot 4.7.2 binary")
     parser.add_argument("--calling", action="append", choices=CALLINGS)
     parser.add_argument("--jobs", type=int, choices=range(1, 6), default=1, help="Bounded parallel isolated profiles (default serial)")
-    parser.add_argument("--stage", choices=STAGES, default="opening", help="Continue a fresh opening through Rain Bell, both Water Routes sluices, or Warden/Homecoming and durable reload")
+    parser.add_argument("--stage", choices=STAGES, default="opening", help="Continue a fresh opening through Rain Bell, Water Routes, Warden/Homecoming, or all three Other Bells and durable reload")
     parser.add_argument("--output", type=Path, help="Parent directory for a new isolated run")
-    parser.add_argument("--timeout", type=int, help="Per-case timeout seconds (default opening 200, bellsmith 420, water 660, homecoming 900)")
+    parser.add_argument("--timeout", type=int, help="Per-case timeout seconds (defaults: opening 200, bellsmith 420, water 660, homecoming 900, otherbells 1450)")
     args = parser.parse_args()
     godot = str(Path(args.godot).resolve())
     engine = subprocess.run([godot, "--version"], capture_output=True, text=True, check=True)
@@ -129,7 +138,7 @@ def main():
         parser.error("Pinned official Godot 4.7.2 required, got " + version)
     output = tempfile.mkdtemp(prefix="bellroot_earned_callings_", dir=args.output)
     run_dir = Path(output).resolve()
-    timeout = args.timeout if args.timeout is not None else ({"opening": 200, "bellsmith": 420, "water": 660, "homecoming": 900}[args.stage])
+    timeout = args.timeout if args.timeout is not None else ({"opening": 200, "bellsmith": 420, "water": 660, "homecoming": 900, "otherbells": 1450}[args.stage])
     if timeout <= 0:
         parser.error("Use a positive timeout")
     callings = list(dict.fromkeys(args.calling or CALLINGS))
