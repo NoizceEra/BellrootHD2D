@@ -1,7 +1,7 @@
 extends RefCounted
 ## Journal waymarks (wave 18): the resident kindness errands --
 ## chain-gated asks across seven neighbour modules (count asserted
-## by tools/journal_waymarks_smoke.gd; 1606 at wave 83) -- lived
+## by tools/journal_waymarks_smoke.gd; 1624 at wave 84) -- lived
 ## only in flags.chests string keys. The journal's Story tab
 ## showed Items.QUESTS alone, so an accepted errand had no
 ## objective line, no reminder, and no count anywhere a player
@@ -63,8 +63,8 @@ static func _row(family: String, label: String, quest_id: String,
 static func entries(flags: Dictionary) -> Array:
 	var view := _view(flags)
 	var rows: Array = []
-	# Inner Roads hinterland: keyed by resident, thirty rounds.
-	# Row ids carry the round ("_ask1".."_ask30") so all 270 rows
+	# Inner Roads hinterland: keyed by resident, thirty-one rounds.
+	# Row ids carry the round ("_ask1".."_ask31") so all 279 rows
 	# are unique, like every other family; save keys are untouched.
 	for id in Hinterland.RESIDENTS:
 		var resident: Dictionary = Hinterland.RESIDENTS[id]
@@ -161,6 +161,9 @@ static func entries(flags: Dictionary) -> Array:
 	for id in Hinterland.THIRTIETH:
 		rows.append(_hinterland_row(id + "_ask30", _hinterland_quest(id, Hinterland.THIRTIETH[id]),
 			Hinterland.thirtieth_state(view, id)))
+	for id in Hinterland.THIRTY_FIRST:
+		rows.append(_hinterland_row(id + "_ask31", _hinterland_quest(id, Hinterland.THIRTY_FIRST[id]),
+			Hinterland.thirty_first_state(view, id)))
 	# Single-dictionary families (chain-gated inside QUESTS).
 	_append_family(rows, view, "lebellia", "Lebellia ward neighbours",
 		Lebellia.QUESTS, Lebellia.state)
@@ -293,6 +296,8 @@ static func entries(flags: Dictionary) -> Array:
 		OpenSky.SIXTIETH_QUESTS, OpenSky.sixtieth_state)
 	_append_family(rows, view, "open_sky", "Open-sky neighbours",
 		OpenSky.SIXTY_FIRST_QUESTS, OpenSky.sixty_first_state)
+	_append_family(rows, view, "open_sky", "Open-sky neighbours",
+		OpenSky.SIXTY_SECOND_QUESTS, OpenSky.sixty_second_state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
 		Ring.QUESTS, Ring.state)
 	_append_family(rows, view, "ring", "Crownland ring neighbours",
