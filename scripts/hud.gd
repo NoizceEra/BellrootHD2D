@@ -37,7 +37,11 @@ const REGION_ACCENTS := {
 
 const BELLSTRIKE := preload("res://art/fonts/BellrootBellstrike.ttf")
 const BRIARHAND := preload("res://art/fonts/BellrootBriarhand.ttf")
-const PrologueBook := preload("res://scripts/prologue_book.gd")
+const PROLOGUE_PATH := "res://scripts/prologue_book.gd"
+var prologue_book: Control
+var prologue_button: Button
+var prologue_waiting := false
+var prologue_mounted := false
 const StoryPages := preload("res://scripts/story_pages.gd")
 
 ## Keep original main-branch title and glyph art. The actual custom Briarhand
@@ -1507,7 +1511,12 @@ func _build_select() -> void:
 		cv.add_child(icons)
 		for a in c.abilities:
 			icons.add_child(_icon(a, el, 34))
-	_button(sv, "Back", func(): _close_select(), 140.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var journey_actions := HFlowContainer.new()
+	journey_actions.alignment = FlowContainer.ALIGNMENT_CENTER
+	journey_actions.add_theme_constant_override("h_separation", 8)
+	sv.add_child(journey_actions)
+	prologue_button = _button(journey_actions, "Read prologue (optional)", show_prologue, 230.0)
+	_button(journey_actions, "Back", func(): _close_select(), 140.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	select_panel.visible = false
 
 func _build_replace_save(summary: Dictionary) -> void:
@@ -1753,12 +1762,9 @@ func close_overlays() -> void:
 	tooltip.visible = false
 	_show_map(false)
 
-## Chapter 0 storybook, then the calling screen. Shown on the first journey, always skippable.
+## New Journey goes straight to the calling screen. Chapter 0 remains optional.
 func start_journey() -> void:
-	if PrologueBook.seen() or OS.get_environment("BELLROOT_QA_SAVE_ROOT")!="":
-		show_select()
-		return
-	show_prologue()
+	show_select()
 
 ## A picture-book interlude (story_pages.gd). Pauses the world while it is open. Headless and QA runs skip it.
 var story_book: Control = null
@@ -1783,9 +1789,39 @@ func open_story(id: String, on_done: Callable = Callable(), on_choice: Callable 
 	root.add_child(book)
 
 func show_prologue() -> void:
-	var book:=PrologueBook.new()
-	book.game=game
-	book.finished.connect(func(_skipped:bool): show_select())
+	if not select_panel.visible or is_instance_valid(prologue_book) or prologue_waiting:
+		return
+	# The browser exports the prologue art and voices as a separate optional
+	# download. Native/editor runs already have them. No chapter or save state
+	# is changed by download failure, and the calling screen remains usable.
+	if OS.has_feature("web") and not prologue_mounted and not ResourceLoader.exists("res://art/prologue/page_1.jpg"):
+		prologue_waiting = true
+		prologue_button.text = "Loading storybook…"
+		prologue_button.disabled = true
+		JavaScriptBridge.eval("window.bellrootRequestPrologue?.()")
+		var state := str(JavaScriptBridge.eval("window.bellrootPrologueState || 'failed'"))
+		while state == "loading" and select_panel.visible and not game.started:
+			await get_tree().process_frame
+			state = str(JavaScriptBridge.eval("window.bellrootPrologueState || 'failed'"))
+		prologue_waiting = false
+		prologue_button.disabled = false
+		if state == "ready":
+			prologue_mounted = ProjectSettings.load_resource_pack("/tmp/bellroot-prologue.pck", false)
+			if not prologue_mounted:
+				JavaScriptBridge.eval("window.bellrootPrologueState = 'failed'")
+		if not prologue_mounted:
+			prologue_button.text = "Read prologue (retry)"
+			return
+		prologue_button.text = "Read prologue (optional)"
+		if not select_panel.visible or game.started:
+			return
+	var book: Control = load(PROLOGUE_PATH).new()
+	prologue_book = book
+	book.game = game
+	book.finished.connect(func(_skipped: bool):
+		prologue_book = null
+		show_select())
+	select_panel.visible = false
 	_set_title_menu(false)
 	root.add_child(book)
 

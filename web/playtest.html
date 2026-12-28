@@ -107,6 +107,8 @@ window.addEventListener('DOMContentLoaded', () => {
   const threaded = $GODOT_THREADS_ENABLED;
   const optionalPacks = null;
   const laterPack = null;
+  const prologuePack = null;
+  window.bellrootPrologueState = "idle";
   // A returning hero's Continue button explicitly requests the far-lands pack.
   // Register before Engine.startGame(): Godot can ask during synchronous boot.
   let laterPackDemanded = false;
@@ -435,6 +437,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
+      window.bellrootRequestPrologue = () => requestPrologue(engine);
       const args = soloQA ? ['--world-url=off'] : ['--world-url=' + worldEndpoint, '--world-name=' + name];
       let lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
       try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
@@ -517,6 +520,31 @@ window.addEventListener('DOMContentLoaded', () => {
         else setTimeout(resolve, 0);
       });
       await laterPackVisible();
+    }
+  }
+  // Explicit opt-in only. No transfer during title/character selection
+  // until the player requests the book. One bounded fetch and exact integrity
+  // check, manual retry on failure; no changes to save or gameplay state.
+  async function requestPrologue(engine) {
+    if (!prologuePack || ["loading","ready"].includes(window.bellrootPrologueState)) return;
+    window.bellrootPrologueState = "loading";
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 120000);
+    try {
+      const response = await fetch("packs/" + prologuePack.file, {signal:controller.signal});
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const buffer = await response.arrayBuffer();
+      if (buffer.byteLength !== prologuePack.bytes) throw new Error("truncated");
+      const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)), v => v.toString(16).padStart(2,"0")).join("");
+      if (digest !== prologuePack.sha256) throw new Error("integrity");
+      engine.copyToFS("/tmp/bellroot-prologue.pck", buffer);
+      window.bellrootPrologueState = "ready";
+      window.bellrootMark("prologue-pack:ready");
+    } catch {
+      window.bellrootPrologueState = "failed";
+      window.bellrootMark("prologue-pack:failed");
+    } finally {
+      clearTimeout(deadline);
     }
   }
   async function fetchLaterPack(engine) {

@@ -1404,7 +1404,7 @@ func underroot_sync_companion_views()->void:
 	if is_instance_valid(existing) and existing.get_meta("ids",[])==ids and existing.get_meta("owned",[])==owned:return
 	if is_instance_valid(existing):existing.free()
 	if ids.is_empty():return
-	var models=preload("res://scripts/underroot/companion_view.gd")
+	var models: GDScript = load("res://scripts/underroot/companion_view.gd")  # only after a discovered regional companion exists
 	var holder:=Node3D.new()
 	holder.name="SurveyChorlings"
 	holder.set_meta("ids",ids)

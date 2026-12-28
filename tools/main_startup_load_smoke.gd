@@ -22,6 +22,9 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/main_startup_load_smoke.gd
 ##   ... -- --qa-load-test-harness   (also prove deferred tests.gd loads)
 const DEFERRED := [
+	"res://scripts/prologue_book.gd",
+	"res://scripts/underroot/companion_view.gd",
+	"res://scripts/underroot/campaign_finale_art.gd",
 	"res://scripts/tests.gd",
 	"res://art/arrivals/chimecross_painted.png",
 	"res://art/arrivals/cloudgrove_painted.png",
@@ -45,6 +48,9 @@ const EAGER := [
 ## design (chimecross_home.ogg title music via sfx._ready;
 ## lebellia_ring.gd via Weather.zone_at on the first _process).
 const PHASE2_DEFERRED := [
+	"res://scripts/prologue_book.gd",
+	"res://scripts/underroot/companion_view.gd",
+	"res://scripts/underroot/campaign_finale_art.gd",
 	"res://scripts/tests.gd",
 	"res://art/arrivals/chimecross_painted.png",
 	"res://art/arrivals/cloudgrove_painted.png",

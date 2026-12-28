@@ -12,7 +12,7 @@ import urllib.request
 from urllib.parse import urlsplit
 import zipfile
 from release_identity import release_identity, stamp_release_html
-from split_web_pack import split
+from split_web_pack import split, split_prologue
 
 VERSION = "4.7.2"
 RELEASE = f"https://github.com/godotengine/godot-builds/releases/download/{VERSION}-stable"
@@ -123,6 +123,8 @@ def main():
     exported = (output / "index.pck").stat().st_size
     later = split(output)
     manifest["later"] = later   # the package audit requires every pack to be listed
+    prologue = split_prologue(output)
+    manifest["prologue"] = prologue
     (packs / "manifest.json").write_text(json.dumps(manifest) + "\n", encoding="utf-8")
     check_boot_pack(godot, output / "index.pck")
     # Portable host configuration: a public WSS URL, never a credential.
@@ -161,6 +163,10 @@ def main():
     if html.count(later_marker) != 1 or html.count(size_marker) != 1:
         raise RuntimeError("Unexpected later pack or file size marker")
     html = html.replace(later_marker, "const laterPack = " + json.dumps(later) + ";")
+    prologue_marker = "const prologuePack = null;"
+    if html.count(prologue_marker) != 1:
+        raise RuntimeError("Unexpected prologue pack marker")
+    html = html.replace(prologue_marker, "const prologuePack = " + json.dumps(prologue) + ";")
     html = html.replace(size_marker, f'"index.pck":{(output / "index.pck").stat().st_size}')
     entry.write_text(html if isolated else html.replace(marker, json.dumps(endpoint)), encoding="utf-8")
     # Homepage + loading screen: keep the old trailer out of the shipped Web payload.
