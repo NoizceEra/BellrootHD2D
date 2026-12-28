@@ -554,10 +554,11 @@ func living_service_allowed(npc:String)->bool:
 	return started and player.alive and not in_combat() and not dungeon.inside() and not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())) and player.global_position.distance_to(town.npc_position(npc))<=3.0
 
 ## Campaign session gate (C02 flip 2026-12-18): on web the Ch IV-V campaign
-## is live for solo play; native keeps the isolated QA preview exactly.
+## is live for solo play; the tagged standalone release uses the same campaign
+## eligibility, while untagged native keeps the isolated QA preview exactly.
 ## Never grant travel or progression while shared presence is active.
 func underroot_charter_preview()->bool:
-	if OS.has_feature("web"):
+	if preload("res://scripts/underroot/campaign_policy.gd").release_enabled():
 		# Live campaign: shared presence may be auto-connected on the
 		# surface; entering IV/V regions suspends it via the existing
 		# solo-region/map-change close in world_presence, and progress
@@ -686,7 +687,7 @@ const ACT=preload("res://scripts/underroot/next_act.gd")
 const ROADS=preload("res://scripts/underroot/roads.gd")
 var navigator:=preload("res://scripts/underroot/navigator.gd").new()
 func navigator_enabled()->bool:
-	if not OS.has_feature("web") and not "--qa-underroot-navigator" in OS.get_cmdline_user_args():return false
+	if not preload("res://scripts/underroot/campaign_policy.gd").release_enabled() and not "--qa-underroot-navigator" in OS.get_cmdline_user_args():return false
 	return underroot_route_allowed() and ROADS.ready(flags.get("underroot_act",{}),flags.get("underroot_unaa",{}))
 func navigator_zone()->String:
 	if not started or not is_instance_valid(player) or not player.alive or dungeon.inside() or Interiors.at(player.global_position)!="":return ""
@@ -1303,7 +1304,7 @@ func campaign_progress_retained(f:Dictionary)->Dictionary:
 		"exterior":on and load("res://scripts/underroot/exterior_story.gd").eligible("briarwood_commons",f),
 		"services":plains_on and plains.first_contact(f)}
 func underroot_persistence_enabled()->bool:
-	if OS.has_feature("web"):return preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()
+	if preload("res://scripts/underroot/campaign_policy.gd").release_enabled():return true
 	return "--qa-underroot-persistence" in OS.get_cmdline_user_args() and underroot_route_allowed()
 func underroot_checkpoint()->bool:
 	if not underroot_persistence_enabled() or not underroot_workbench_allowed():return false
@@ -1881,7 +1882,7 @@ const PlainsWatch=preload("res://scripts/underroot/plains_watch.gd")
 var plains_watch_actors:Dictionary={}
 
 func plains_watch_enabled()->bool:
-	if OS.has_feature("web"):return plains_allowed() and not "--regional-exclusive-preview" in OS.get_cmdline_user_args()
+	if preload("res://scripts/underroot/campaign_policy.gd").release_enabled():return plains_allowed() and not "--regional-exclusive-preview" in OS.get_cmdline_user_args()
 	if not exterior_resume_profile() or not plains_allowed() or "--regional-exclusive-preview" in OS.get_cmdline_user_args():return false
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or save_path.get_base_dir().simplify_path().replace("\\","/")!=scratch.simplify_path().replace("\\","/"):return false
@@ -3424,8 +3425,8 @@ func save_game(manual := false) -> bool:
 	# must stay loadable).
 	if underroot_persistence_enabled() and preload("res://scripts/underroot/charter.gd").state(save_flags)=="accepted":
 		if deep_progress.consistent():save_flags.underroot_expedition=deep_progress.snapshot()
-		elif not OS.has_feature("web"):return false
-		# Web: an inconsistent expedition journal omits only itself; it
+		elif not preload("res://scripts/underroot/campaign_policy.gd").release_enabled():return false
+		# Released campaign: an inconsistent expedition journal omits only itself; it
 		# must never block saving the rest of the player's progress.
 	if not kept.campaign:
 		save_flags.erase("underroot_unaa")

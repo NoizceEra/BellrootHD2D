@@ -163,6 +163,9 @@ func _ready() -> void:
 	_camera()
 	var args := OS.get_cmdline_user_args()
 	game = Game.new()
+	# The premium saga must not silently load or overwrite older preview saves.
+	if OS.has_feature("standalone_saga"):
+		game.save_path = "user://world_tree_saga.json"
 	var playtest_root := OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if not campaign_path.is_empty():
 		game.save_path=campaign_path

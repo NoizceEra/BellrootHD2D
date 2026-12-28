@@ -19,6 +19,11 @@ func _init() -> void:
 	_check(Policy.plains_enabled([], true), "web plains on")
 	_check(Policy.art_enabled(true, []), "web art on")
 	_check(Policy.deep_combat_enabled(true, []), "web deep combat on")
+	_check(Policy.release_enabled(false, true), "standalone feature: released campaign")
+	_check(Policy.release_enabled(true, false), "web feature: released campaign")
+	_check(not Policy.release_enabled(false, false), "untagged native: not released campaign")
+	_check(Policy.release_enabled(true), "explicit web with omitted standalone flag")
+	_check(not Policy.release_enabled(false), "explicit native with omitted standalone flag")
 	# Native flagless: everything closed (legacy).
 	_check(not Policy.campaign_enabled(false, []), "native flagless campaign off")
 	_check(not Policy.routes_enabled(false, []), "native flagless routes off")
