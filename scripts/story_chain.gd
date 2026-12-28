@@ -59,7 +59,9 @@ static func past_lebellia(flags: Dictionary) -> bool:
 
 ## Already been to Cloudgrove (or further).
 static func past_cloudgrove(flags: Dictionary) -> bool:
-	if past_lebellia(flags) or _visited(flags, "Cloudgrove") or flags.has("cloudgrove_intro_seen"):
+	# TownArrival writes false for old/unfinished tours. Only a completed
+	# intro or actual regional progress is evidence of a previous visit.
+	if past_lebellia(flags) or _visited(flags, "Cloudgrove") or flags.get("cloudgrove_intro_seen", false) == true:
 		return true
 	if str(flags.get("sky", "")) != "" or int(flags.get("sky_rep", 0)) > 0 or _any_prefix(flags, CLOUD_PREFIXES):
 		return true
