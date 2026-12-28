@@ -147,24 +147,41 @@ static func _valid_saved_slot(id: String) -> bool:
 func ability(slot: int) -> Dictionary:
 	if slot < 0 or slot >= Skills.SLOT_COUNT:
 		return {}
-	var id: String = build().loadout[slot]
-	if id=="" or (Skills.index(id)>=Skills.OuterArts.FIRST and (not Skills.knows(build(),id) or level<Skills.unlock_level(id))):return {}
-	return scaled(id)
+	var b := build()
+	var id: String = b.loadout[slot]
+	if id == "":
+		return {}
+	# A wholly invalid attribute dictionary may become empty on its
+	# first sanitation; the legacy next read reseeded the calling.
+	if b.attrs.is_empty():
+		b = build()
+	if Skills.index(id) >= Skills.OuterArts.FIRST:
+		if not Skills.knows(b,id) or level < Skills.unlock_level(id):
+			return {}
+	return _scaled_from_build(id,b)
 
 ## A skill as this frog casts it: ranks and talents, then attributes, weapon, armour and gear.
 func scaled(id: String) -> Dictionary:
-	var a: Dictionary = Skills.effective(class_id, build(), id)
+	return _scaled_from_build(id,build())
+
+func _scaled_from_build(id: String, b: Dictionary) -> Dictionary:
+	# Only this synchronous calculation shares the sanitized dictionary.
+	# No persistent cache: edits to ranks, gear, class or saves are visible
+	# on the next call, as are current companion and underroot bonuses.
+	var a: Dictionary = Skills.effective(class_id,b,id)
 	var school := Skills.school(a)
-	var mult := 1.0 + 0.04 * attr(school)
+	if b.attrs.is_empty():
+		b = build() # preserve the old second-read repair for corrupt attrs
+	var mult := 1.0 + 0.04 * Skills.attr(b,school)
 	if Skills.WEAPONS[weapon()].suits == school:
 		mult += Skills.MATCH_BONUS
 	for key in ["dmg", "amount"]:
 		if a.has(key):
-			a[key] *= mult if key == "dmg" or school == "spirit" else 1.0 + 0.04 * attr("spirit")
+			a[key] *= mult if key == "dmg" or school == "spirit" else 1.0 + 0.04 * Skills.attr(b,"spirit")
 	a.school = school
-	a.fx_tier = 2 if str(build().get("path2", "")) != "" else (1 if str(build().get("path", "")) != "" else 0)
-	a.cost = roundi(a.cost * (1.0 - bonus("cost")))
-	a.cd *= (1.0 - bonus("haste")) * (1.0 - minf(0.3, 0.01 * attr("agility")))
+	a.fx_tier = 2 if str(b.get("path2", "")) != "" else (1 if str(b.get("path", "")) != "" else 0)
+	a.cost = roundi(a.cost * (1.0 - _bonus_with_build("cost",b)))
+	a.cd *= (1.0 - _bonus_with_build("haste",b)) * (1.0 - minf(0.3, 0.01 * Skills.attr(b,"agility")))
 	return a
 
 func attr(id: String) -> int:
@@ -238,13 +255,16 @@ func frame_tex(dir: int, col: int) -> Texture2D:
 
 ## Sum of one kind of bonus from Murmurs, worn gear and cordials.
 func bonus(key: String) -> float:
+	return _bonus_with_build(key,{})
+
+func _bonus_with_build(key: String, b: Dictionary) -> float:
 	var total: float = Skills.ARMOUR[armour()].get(key, 0.0) + Skills.WEAPONS[weapon()].get(key, 0.0)
 	if key == "power" and buff_time > 0.0:
 		total += 0.2
 	if game != null:
 		total += game.chorling_bonus(key)
 		total += Items.gear_bonus(game.flags, key) + Mastery.bonus(game.flags, weapon(), key)
-		total += Paths.bonus(class_id, build(), key)
+		total += Paths.bonus(class_id, b if not b.is_empty() else build(), key)
 		for need in Data.MURMUR_REWARDS:
 			if game.flags.get("murmurs", []).size() >= need:
 				total += Data.MURMUR_REWARDS[need].get(key, 0.0)
