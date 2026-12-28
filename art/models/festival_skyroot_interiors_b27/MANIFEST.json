@@ -1,0 +1,259 @@
+{
+  "kit": "festival_skyroot_interiors_b27",
+  "generator": "tools/build_festival_skyroot_interiors_b27.py",
+  "tri_budget": 1500,
+  "props": [
+    {
+      "id": "festival_ribbon_spool_rack",
+      "tris": 496,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 23016,
+      "description": "Ribbon spool rack (festival)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "festival_kite_tail_bench",
+      "tris": 248,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.281,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 13368,
+      "description": "Kite-tail bench (festival)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "festival_feast_tray_stand",
+      "tris": 376,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.26,
+        1.783,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.015,
+        -0.325
+      ],
+      "bytes": 22456,
+      "description": "Feast tray stand, blank tray tag (festival)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "festival_blank_songsheet_stand",
+      "tris": 324,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.882,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 18352,
+      "description": "Blank songsheet stand (festival)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "festival_perch_garland_frame",
+      "tris": 356,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.031,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 22064,
+      "description": "Perch garland frame (festival)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "festival_token_basket_table",
+      "tris": 388,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.359,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 20456,
+      "description": "Token basket table, blank basket tag (festival)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "skyroot_root_ring_stand",
+      "tris": 334,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.26,
+        2.031,
+        1.021
+      ],
+      "aabb_min_godot": [
+        -0.63,
+        -0.013,
+        -0.325
+      ],
+      "bytes": 17160,
+      "description": "Root ring stand, blank ring tag (skyroot)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "skyroot_blank_survey_cord_table",
+      "tris": 268,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.301,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 13980,
+      "description": "Blank survey cord table (skyroot)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "skyroot_resonator_tuning_bench",
+      "tris": 446,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.7,
+        1.28,
+        1.251
+      ],
+      "aabb_min_godot": [
+        -0.85,
+        0.0,
+        -0.5
+      ],
+      "bytes": 21652,
+      "description": "Resonator tuning bench, blank tuning tag (skyroot)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "skyroot_blank_bark_rubbing_frame",
+      "tris": 284,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 15196,
+      "description": "Blank bark rubbing frame (skyroot)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "skyroot_seed_vial_cabinet",
+      "tris": 508,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.064
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.36
+      ],
+      "bytes": 26412,
+      "description": "Seed vial cabinet, blank vial tag (skyroot)",
+      "kit": "festival_skyroot_interiors_b27"
+    },
+    {
+      "id": "skyroot_memory_thread_loom",
+      "tris": 260,
+      "meshes": 1,
+      "materials": [
+        "FestivalSkyrootB27Vertex"
+      ],
+      "size_m": [
+        1.86,
+        1.932,
+        1.029
+      ],
+      "aabb_min_godot": [
+        -0.93,
+        -0.014,
+        -0.325
+      ],
+      "bytes": 13840,
+      "description": "Memory thread loom, blank woven panel (skyroot)",
+      "kit": "festival_skyroot_interiors_b27"
+    }
+  ]
+}

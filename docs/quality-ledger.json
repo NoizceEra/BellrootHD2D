@@ -1,11 +1,11 @@
 {
   "automated": {
     "colour_failures_max": 0,
-    "kit_avg_bytes_max": 36766,
-    "kit_avg_tris_max": 724,
-    "kit_glb_count_min": 1325,
-    "smoke_file_count_min": 732,
-    "total_glb_count_min": 1935
+    "kit_avg_bytes_max": 36606,
+    "kit_avg_tris_max": 721,
+    "kit_glb_count_min": 1337,
+    "smoke_file_count_min": 734,
+    "total_glb_count_min": 1947
   },
   "budgets": {
     "draw_calls_desktop": 400,
@@ -1634,6 +1634,13 @@
       "lowest_dimension": "MP live gap (prod solo/online off, server deploy + prod two-browser owed); story recount owed; smoke-matrix orphans unbatched",
       "metrics": "smoke files 732, kit 1325 avg 36766B/724, total GLBs 1935, journal 1570 + Dec23 story slices uncounted, server 576/0/2skip, board Overall ~91 held, Multi ~82 merged-not-live",
       "wave": "ember/retro-20261228"
+    },
+    {
+      "date": "2026-12-28",
+      "improved": "Assets festival/skyroot interiors b27: 12 keeper props built+placed, 6 each in cloudgrove_wind_festival (ribbon spool rack, kite-tail bench, feast tray stand, blank songsheet stand, perch garland frame, token basket table) and cloudgrove_skyroot_archive (root ring stand, blank survey cord table, resonator tuning bench, blank bark rubbing frame, seed vial cabinet, memory thread loom); inner-flank only x +-2.6 (skyroot z -0.85/0.2/1.9, festival south row z 2.15 nudged clear of benches at x +-4 z 1.4), wall/north/south gaps left free; avg 19.0KB/357 tris, holders bake into room surface (#654) so no net new draws. Placement smoke 498/0, selftest 735/0/0 SCRIPT ERROR.",
+      "lowest_dimension": "Cloudgrove art-kit remainder at 4 PLAN GLBs (citadel), willowmere six Hermes lane",
+      "metrics": "kit GLBs 1325->1337, total 1935->1947, smoke files 732->734, kit avg maxima 36766->36606B / 724->721 tris",
+      "wave": "ember/foundry-festival-skyroot-b27-20261228"
     }
   ],
   "main_at_seed": "cba07ca",
@@ -1667,5 +1674,5 @@
   },
   "note": "Quality ratchet ledger. See docs/RECURSIVE_IMPROVEMENT.md. Automated metrics are measured by tools/quality_ratchet.py; manual metrics are recorded by waves from audits/dashboard and may only move in the improving direction without an explicit regression note in the PR. RETIRED Dec 21 retro: manual dashboard_*_pct_min/scenes_pct_min/dialogue_pct_min are Dec-18 seed floors (QA denominator #580 adopted; board in AGENT_COORDINATION snapshot) - no tool reads them, never quote (story seed 79 > re-based ~72). png_count_max undefined subset, do not gate on it.",
   "schema": 1,
-  "updated": "2026-12-22"
+  "updated": "2026-12-28"
 }

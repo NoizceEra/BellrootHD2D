@@ -7074,3 +7074,46 @@ move; live deploy/schemas 012-015/two-browser still owed).
 Next MP: broadcast blockedIds session-shield parity +
 hidden-setter MOTD announce (audit residuals); client
 guild_motd_cooldown string after #809 frees world_presence.gd.
+
+## Assets claim 2026-12-28 (ember/foundry-festival-skyroot-b27-20261228)
+Foundry b27 festival + skyroot interiors: 6 NEW lean
+keeper props each built + placed in-room same PR in
+cloudgrove_wind_festival (Festival of the Winds) +
+cloudgrove_skyroot_archive (Skyroot Memory Archive),
+documented next slice after b26 (#795; Cloudgrove
+art-kit remainder, then citadel). Kit
+art/models/festival_skyroot_interiors_b27/; inner-flank
+columns x +-2.6, z -0.85/0.2/1.9 (b26 pattern),
+wall/north/south gaps left for placement lane; thin
+PLAN/PLAN2/PLAN3 + furnish + spots audited clear.
+Files: tools/build_festival_skyroot_interiors_b27.py,
+scripts/festival_skyroot_b27_interior_props.gd, one
+hook line in scripts/interiors.gd after b26,
+tools/festival_skyroot_b27_placement_smoke.gd,
+tools/festival_skyroot_b27_rooms_shot.gd,
+docs/FESTIVAL_SKYROOT_INTERIORS_B27_KIT.md, quality
+ledger automated counts. Blank labels only, no
+weather bells, no mystery answered. 2.5D set
+dressing, streamed with room, no new lights.
+Assets b27 result: festival + skyroot interiors
+landed in-PR. 12 keeper props built + placed, 6 each
+in cloudgrove_wind_festival (ribbon spool rack,
+kite-tail bench, feast tray stand, blank songsheet
+stand, perch garland frame, token basket table) and
+cloudgrove_skyroot_archive (root ring stand, blank
+survey cord table, resonator tuning bench, blank
+bark rubbing frame, seed vial cabinet, memory
+thread loom); inner-flank x +-2.6, skyroot z
+-0.85/0.2/1.9, festival south row z 2.15 nudged
+clear of benches at x +-4, z 1.4 (wide token table
+at z 1.9 would clip bench corner), wall/north/south
+gaps left free for placement lane. Avg 19.0KB/357
+tris, streamed with room, holders bake into room
+surface (#654), no net new draws, no new lights.
+Placement smoke 498/0, selftest 735 PASS/0
+failures/0 SCRIPT ERROR, ratchet holds (kit
+1325->1337, total 1935->1947, smoke 732->734, kit
+avg maxima 36766->36606B / 724->721 tris). Blank
+labels only, no weather bells, no mystery answered.
+Next assets slice: citadel pair (Cloudgrove art-kit
+remainder) / population audit.
