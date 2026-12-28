@@ -7264,3 +7264,45 @@ Next story slice: wave 83 open-sky sixty-first
 thirtieth (Items quests 342->350, chain-gated on each
 giver's twenty-ninth from wave 81), journal/chain
 1597->1606.
+## Assets claim 2026-12-28 (ember/foundry-citadel-aether-b28-20261228)
+Foundry b28 citadel + aether interiors: 6 NEW lean
+keeper props each built + placed in-room same PR in
+cloudgrove_forgotten_citadel (Forgotten Citadel, last
+Cloudgrove art-kit remainder room after b27 #848) +
+aether_windhouse (Aetherfern Windhouse, thinnest
+non-Willowmere room by keeper-kit audit; willowmere
+six stays Hermes lane). Kit
+art/models/citadel_aether_interiors_b28/; inner-flank
+columns x +-2.6, z -0.85/0.2/1.9 (b27 pattern),
+wall/north/south gaps left for placement lane; thin
+PLAN/PLAN2/PLAN3 + furnish + spots audited clear.
+Files: tools/build_citadel_aether_interiors_b28.py,
+scripts/citadel_aether_b28_interior_props.gd, one
+hook line in scripts/interiors.gd after b27,
+tools/citadel_aether_b28_placement_smoke.gd,
+tools/citadel_aether_b28_rooms_shot.gd,
+docs/CITADEL_AETHER_INTERIORS_B28_KIT.md, quality
+ledger automated counts. Blank labels only, no
+weather bells, no mystery answered. 2.5D set
+dressing, streamed with room, no new lights.
+Assets b28 result: citadel + aether interiors
+landed in-PR. 12 keeper props built + placed, 6 each
+in cloudgrove_forgotten_citadel (anchor chain winch,
+blank warden roster stand, driftglass sorting tray,
+rope-bridge splice bench, sky-anchor counterweight
+rack, blank survey seal cabinet) and aether_windhouse
+(fern frond press, blank gust log desk, sail patch
+stitching frame, copper vane blade rack, seed-pod
+sorting bench, chime-tube tuning stand); inner-flank
+x +-2.6, z -0.85/0.2/1.9 both rooms, wall/north/
+south gaps left free for placement lane. Avg
+18.6KB/360 tris, streamed with room, holders bake
+into room surface (#654), no net new draws, no new
+lights. Placement smoke 456/0, selftest 0
+failures/0 SCRIPT ERROR, ratchet holds (kit
+1337->1349, total 1947->1959, smoke 735->736, kit
+avg maxima 36606->36446B / 721->718 tris). Blank
+labels only, no weather bells, no mystery answered.
+Cloudgrove art-kit remainder now closed.
+Next assets slice: starweft_lens + nimbus_camp pair
+(next thinnest non-Willowmere) / population audit.
