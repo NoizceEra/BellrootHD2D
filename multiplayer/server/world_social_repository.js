@@ -6,6 +6,7 @@ const MAX_FRIENDS=50,MAX_GUILD=20,MAX_BLOCKS=100,MAX_MUTES=100,MOTD_MAX=160,NOTE
 const EVENT_TITLE_MAX=60,EVENT_WHEN_MAX=40,EVENT_NOTE_MAX=120,EVENT_BOARD_MAX=12,EVENT_PER_MEMBER=3,EVENT_TTL_MS=7*86400000,EVENT_GUILDS_MAX=2000,EVENT_REMIND_COOLDOWN_MS=30*60000;
 const WEEK_MS=7*86400000,MONDAY_EPOCH=Date.UTC(1970,0,5);
 const DECLINE_COOLDOWN_MS=86400000,DECLINE_MEMORY_MAX=10000;
+const MOTD_SET_COOLDOWN_MS=60000,EVENT_ANNOUNCE_COOLDOWN_MS=30000,EVENT_REMIND_SENDER_COOLDOWN_MS=60000,ANNOUNCE_MEMORY_MAX=10000;
 const FESTIVALS=Object.freeze([
  {name:"Lantern Week",goal:12,theme:"Light the roads through shared vigils and victories."},
  {name:"Root & Reed Gathering",goal:16,theme:"Strengthen the kingdoms through guild expeditions."},
@@ -24,6 +25,26 @@ function createSocialRepository(pool,tx,clock=Date.now){
  // 30s. Bounded in-memory maps like the MOTD/note fallbacks: a
  // restart clears rests; a durable version needs a future schema.
  const friendDeclines=new Map(),guildDeclines=new Map();
+ // Guild announce throttle: an officer MOTD set and an event post
+ // each broadcast guild-wide, and the generic social cooldown is
+ // only 600ms -- alternating MOTD text (DB update + activity row
+ // per set) or cancel/repost event cycling could popup-spam the
+ // whole guild ~100x/min, officer/poster rotation included. Both
+ // gates are per guild, bounded in-memory like the decline rests
+ // above (restart clears; no schema). MOTD sets are refused
+ // inside the window so the stored text always matches the last
+ // broadcast; event posts still land on the board, only the
+ // announcement is held. An identical MOTD re-set is a no-op
+ // success (no write, activity row, or broadcast).
+ const guildMotdSetAt=new Map(),guildEventAnnounceAt=new Map(),guildRemindSenderAt=new Map();
+ const announceGate=(map,key,now,window)=>{
+  const last=map.get(key);
+  if(last!==undefined&&now-last<window)return false;
+  for(const [k,at] of map)if(now-at>=window)map.delete(k);
+  map.delete(key);map.set(key,now);
+  while(map.size>ANNOUNCE_MEMORY_MAX)map.delete(map.keys().next().value);
+  return true;
+ };
  const restUntil=(map,key)=>{
   const until=map.get(key);if(until===undefined)return 0;
   if(until<=clock()){map.delete(key);return 0}return until;
@@ -268,6 +289,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
     if(m.role==="owner"){
      if(await count(c,"SELECT count(*) AS total FROM social_guild_members WHERE guild_id=$1",[m.guild_id])>1)fail("guild_transfer_required");
      motdMemory.delete(m.guild_id);guildEventMemory.delete(m.guild_id);
+     guildMotdSetAt.delete(m.guild_id);guildEventAnnounceAt.delete(m.guild_id);
      await c.query("DELETE FROM social_guilds WHERE guild_id=$1",[m.guild_id]);return;
     }
     await activity(c,m.guild_id,actor,"left","Left the guild.");await c.query("DELETE FROM social_guild_members WHERE account_id=$1",[actor]);dropMemberEvents(m.guild_id,actor);return;
@@ -280,14 +302,19 @@ function createSocialRepository(pool,tx,clock=Date.now){
     if(m.role==="member")fail("guild_permission_denied");
     const text=cleanMotd(data.text);
     if(text===null)fail("guild_motd_invalid");
-    const by=text?await handleFor(c,actor):"",at=text?Date.now():null;
+    const current=await motdFor(c,m.guild_id);
+    if(current.text===text)
+     return {motd:text,motd_by:current.by,motd_at:current.at,announce:false};
+    if(!announceGate(guildMotdSetAt,m.guild_id,clock(),MOTD_SET_COOLDOWN_MS))
+     fail("guild_motd_cooldown");
+    const by=text?await handleFor(c,actor):"",at=text?clock():null;
     if(await motdReady()){
      await c.query("UPDATE social_guilds SET motd=$2,motd_by=$3,motd_set_by=$4,motd_at=$5 WHERE guild_id=$1",
       [m.guild_id,text,by,text?actor:null,at?new Date(at):null]);
     }else if(text)motdMemory.set(m.guild_id,{text,by,set_by:actor,at});
     else motdMemory.delete(m.guild_id);
     await activity(c,m.guild_id,actor,"motd",text?"Updated the message of the day.":"Cleared the message of the day.");
-    return {motd:text,motd_by:by,motd_at:at};
+    return {motd:text,motd_by:by,motd_at:at,announce:true};
    }
    if(!["guild_invite","guild_kick","guild_promote","guild_demote","guild_transfer"].includes(action))fail("social_invalid_action");
    if(m.role==="member")fail("guild_permission_denied");
@@ -572,7 +599,9 @@ function createSocialRepository(pool,tx,clock=Date.now){
     rsvps:new Set(),expires_at:now+EVENT_TTL_MS};
    board.events.push(event);
    const pref=await one(pool,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[account]);
-   posted={id:event.id,title,when,by,hidden:pref?.show_presence===false};
+   const hidden=pref?.show_presence===false;
+   posted={id:event.id,title,when,by,hidden,
+    announce:!hidden&&announceGate(guildEventAnnounceAt,m.guild_id,now,EVENT_ANNOUNCE_COOLDOWN_MS)};
   }else if(action==="cancel"||action==="rsvp"||action==="remind"){
    const board=pruneEvents(m.guild_id,now);
    const event=board&&Number.isInteger(data.id)?board.events.find(e=>e.id===data.id):null;
@@ -588,10 +617,16 @@ function createSocialRepository(pool,tx,clock=Date.now){
     if(!targets.length)fail("guild_event_no_rsvps");
     if(event.last_remind_at&&now-event.last_remind_at<EVENT_REMIND_COOLDOWN_MS)
      fail("guild_event_remind_cooldown");
+    // Per-sender gate too: the per-event cooldown alone lets one
+    // officer ping the same RSVPs once per board event back-to-back.
+    const lastRemind=guildRemindSenderAt.get(account);
+    if(lastRemind!==undefined&&now-lastRemind<EVENT_REMIND_SENDER_COOLDOWN_MS)
+     fail("guild_event_remind_cooldown");
     const recipients=[];
     for(const id of targets)if(!await hiddenFrom(id,account))recipients.push(id);
     if(!recipients.length)fail("guild_event_no_rsvps");
     event.last_remind_at=now;
+    announceGate(guildRemindSenderAt,account,now,EVENT_REMIND_SENDER_COOLDOWN_MS);
     remind={id:event.id,title:event.title,when:event.when,
      by:await handleFor(pool,account),recipients};
    }else if(event.rsvps.has(account))event.rsvps.delete(account);
@@ -718,4 +753,4 @@ function createSocialRepository(pool,tx,clock=Date.now){
  }
  return {ready,state,mutate,canMeet,canMeetAccount,guildRecipients,recordGuildReward,blockedAccounts,blockedBy,mutesReady,mutedAccounts,setMute,muteHandles,setMuteByHandle,setMuteByAccount,housingReady,homeState,homeAction,homeView,homeAccess,guildHallAccess,mailTarget,mailFiltered,guildRoster,showPresence,mailReady,mailInbox,mailInsert,mailMarkRead,mailDelete,motdReady,guildMotd,guildEvents,notesReady,setFriendNote,friendNotes};
 }
-module.exports={createSocialRepository,festivalWindow,DECLINE_COOLDOWN_MS};
+module.exports={createSocialRepository,festivalWindow,DECLINE_COOLDOWN_MS,MOTD_SET_COOLDOWN_MS,EVENT_ANNOUNCE_COOLDOWN_MS};
