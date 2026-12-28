@@ -7617,3 +7617,15 @@ Next story slice: wave 85 open-sky sixty-third
 thirty-first (Items quests 350->358, chain-gated on
 each giver's thirtieth from wave 83), journal/chain
 1624->1633.
+
+## Placement claim 2026-12-28 (ember/placement-thin-rooms-b34-20261228)
+Thin-room batch 34 PLAN3 next tier five (21 PLAN rooms
+remain after b33): smithy / perch / kitefen / zephyr /
+store +2 second-instance area props each, gaps clear of
+PLAN/PLAN2 pairs, keeper kits (b14/b15/b20, chimecross
+b2/b3, cloudgrove b5/b6, wardrobe), fixed furniture,
+spots and entry corridor, no new bytes. Files:
+scripts/thin_room_interior_props.gd, thin smoke counts,
+new b34 shot, coordination. Assets/story/MP/QA
+untouched. 2.5D unchanged: picture-book room dressing,
+authored camera.
