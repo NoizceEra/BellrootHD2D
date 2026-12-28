@@ -7139,3 +7139,40 @@ Next QA: world_dungeon_ui _process 0.1s gate (audit
 2026-12-28: safe, mirrors world_home_ui 0.125s;
 m31_dungeon_ui_smoke orphan + gate assertion), then
 orphan batch 4.
+
+## Multiplayer claim 2026-12-28 (ember/multiplayer-broadcast-shield-20261228)
+Broadcast blockedIds session-shield parity + hidden-setter MOTD
+announce (queued residuals after #847). Audit: controller guild
+broadcasts (event post/remind, guild chat, MOTD announce) check
+session muted + durable blocked/muted accounts but NOT session
+blockedIds, so a session-only block shield (hidden/offline target,
+#758/#768) does not stop that peer's guild broadcasts, unlike
+chat/history via recipient_filter.filtered. Fix: route all four
+through recipient_filter. Hidden officer setting MOTD is named in
+announce/read/state `by` despite show_presence=false; blank `by`
+for other readers while setter hidden (text still reaches guild,
+client already renders empty by). Server-only:
+world_social_controller.js, world_social_repository.js, guild
+motd/events/chat tests, coordination. No client files (#809),
+no schema, no production flag/deploy. 2.5D unchanged.
+MP result: broadcast shield parity + hidden-setter MOTD landed.
+All four controller guild broadcasts (event post/remind, guild
+chat, MOTD announce) plus guild presence (world_mail, which also
+missed session mute) now route through recipient_filter.filtered
+(session muted + blockedIds shield + durable account sets,
+same-account echo preserved). Hidden officer's MOTD text still
+reaches the guild but `by` is blank for other readers in
+announce/read/login/state (setter sees own name, told announce is
+unnamed; client already renders empty by); state() also now
+hides MOTD text/by from a durable muter/blocker of the setter,
+matching guildMotd(). Design note: audit alternative was full
+event-style hiding (text withheld, gate unconsumed); kept text
+delivery as guild business, name/presence leak closed. Tests:
++2 (motd shield+hidden setter, events shield), mail presence +
+state assertions extended; server 583 pass/0 fail/2 skip,
+selftest 735 PASS/0 failures/0 SCRIPT ERROR. Multi ~82% held
+merged-not-live (moderation parity, no % move; live deploy/
+schemas 012-015/two-browser still owed). Next MP: duel/economy/
+party inviteFiltered blockedIds parity (same hand-rolled filter
+in world_duel/world_economy_controller/world_parties); client
+guild_motd_cooldown string after #809 frees world_presence.gd.

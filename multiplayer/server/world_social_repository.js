@@ -196,7 +196,10 @@ function createSocialRepository(pool,tx,clock=Date.now){
    const g=await one(pool,"SELECT guild_id,name,renown FROM social_guilds WHERE guild_id=$1",[guildMembership.guild_id]);
    const roster=await rows(pool,"SELECT account_id,role FROM social_guild_members WHERE guild_id=$1",[g.guild_id]);
    const motd=await motdFor(pool,g.guild_id);
-   guild={...g,motd:motd.text,motd_by:motd.by,motd_at:motd.at,motd_durable:motd.durable,festival:await guildFestival(g.guild_id),activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),restoration:[{name:"Lantern Watch",goal:25},{name:"Reedgate Restoration",goal:100},{name:"Bellkeeper Order",goal:250}].map(x=>({...x,complete:Number(g.renown)>=x.goal})),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
+   // Durable mute/block of the setter hides the MOTD in state too,
+   // exactly like guildMotd() login/read (was unfiltered here).
+   const motdHidden=!!motd.set_by&&motd.set_by!==account&&await mailFiltered(account,motd.set_by);
+   guild={...g,motd:motdHidden?"":motd.text,motd_by:motdHidden?"":await motdByVisible(pool,account,motd),motd_at:motdHidden?null:motd.at,motd_durable:motd.durable,festival:await guildFestival(g.guild_id),activity:await rows(pool,"SELECT actor_handle,event_kind,detail,created_at FROM social_guild_activity WHERE guild_id=$1 ORDER BY created_at DESC,activity_id DESC LIMIT 15",[g.guild_id]),goal:100,milestone:Math.floor(Number(g.renown)/100),restoration:[{name:"Lantern Watch",goal:25},{name:"Reedgate Restoration",goal:100},{name:"Bellkeeper Order",goal:250}].map(x=>({...x,complete:Number(g.renown)>=x.goal})),role:guildMembership.role,members:await Promise.all(roster.map(async m=>({handle:await handleFor(pool,m.account_id),role:m.role})))};
   }
   const invites=await rows(pool,"SELECT i.guild_id,g.name FROM social_guild_invites i JOIN social_guilds g ON g.guild_id=i.guild_id WHERE i.account_id=$1 AND i.expires_at>now()",[account]);
   // Ignore list (account mutes) as public handles only; empty until schema
@@ -304,7 +307,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
     if(text===null)fail("guild_motd_invalid");
     const current=await motdFor(c,m.guild_id);
     if(current.text===text)
-     return {motd:text,motd_by:current.by,motd_at:current.at,announce:false};
+     return {motd:text,motd_by:await motdByVisible(c,actor,current),motd_at:current.at,announce:false};
     if(!announceGate(guildMotdSetAt,m.guild_id,clock(),MOTD_SET_COOLDOWN_MS))
      fail("guild_motd_cooldown");
     const by=text?await handleFor(c,actor):"",at=text?clock():null;
@@ -314,7 +317,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
     }else if(text)motdMemory.set(m.guild_id,{text,by,set_by:actor,at});
     else motdMemory.delete(m.guild_id);
     await activity(c,m.guild_id,actor,"motd",text?"Updated the message of the day.":"Cleared the message of the day.");
-    return {motd:text,motd_by:by,motd_at:at,announce:true};
+    return {motd:text,motd_by:await motdByVisible(c,null,{by,set_by:actor}),motd_at:at,announce:true};
    }
    if(!["guild_invite","guild_kick","guild_promote","guild_demote","guild_transfer"].includes(action))fail("social_invalid_action");
    if(m.role==="member")fail("guild_permission_denied");
@@ -506,6 +509,17 @@ function createSocialRepository(pool,tx,clock=Date.now){
   return held?{text:held.text,by:held.by,set_by:held.set_by,at:held.at,durable:false}
    :{text:"",by:"",set_by:null,at:null,durable:false};
  }
+ // Hidden-setter MOTD: the text is guild business and still reaches
+ // every member, but a setter with show_presence=false is not named
+ // to other readers (announce/read/state), exactly like a hidden
+ // event poster. The setter still sees their own name; a null reader
+ // (the announce broadcast, whose recipients are all others) never
+ // does. Client renders an empty by as no attribution.
+ async function motdByVisible(c,reader,motd){
+  if(!motd.by||!motd.set_by||reader===motd.set_by)return motd.by;
+  const pref=await one(c,"SELECT show_presence FROM social_preferences WHERE account_id=$1",[motd.set_by]);
+  return pref?.show_presence===false?"":motd.by;
+ }
  // Login / /motd read: null when guildless, no MOTD set, or the reader
  // muted/blocked the setter (silently hidden, exactly like chat).
  async function guildMotd(account){
@@ -514,7 +528,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
   if(!motd.text)return null;
   if(motd.set_by&&motd.set_by!==account&&await mailFiltered(account,motd.set_by))return null;
   const g=await one(pool,"SELECT name FROM social_guilds WHERE guild_id=$1",[m.guild_id]);
-  return {name:g?.name||"",text:motd.text,by:motd.by,at:motd.at};
+  return {name:g?.name||"",text:motd.text,by:await motdByVisible(pool,account,motd),at:motd.at};
  }
 
  // Guild event board (guild_events_v1): in-memory only like the LFG

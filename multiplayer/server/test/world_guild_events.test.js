@@ -291,3 +291,26 @@ test("remind per-sender gate: one sender cannot ping across events back-to-back"
  assert.equal(run.of(fern.ws,"guild_event_reminder").length,2,"officer remind unaffected");
  await run.repository.close();
 });
+
+test("session blockedIds shield stops event post + remind notices",async()=>{
+ const s=await setup();const run=s.first;
+ const moss=run.join("Moss"),fern=run.join("Fern"),reed=run.join("Reed");
+ // Moss session-blocked Reed (blockedIds only, no durable record):
+ // Reed's event announce and reminder must not reach Moss, while
+ // Fern (no shield) is told both times.
+ moss.peer.blockedIds=new Set([reed.peer.id]);
+ const posted=await run.events(reed,"post",{title:"Lantern run",when:"Saturday dusk"});
+ assert.deepEqual(run.errors(reed.ws),[]);
+ assert.equal(run.of(moss.ws,"guild_event_notice").length,0,
+  "session-blocked poster not announced to the blocker");
+ assert.equal(run.of(fern.ws,"guild_event_notice").length,1,"others still told");
+ const id=posted.events[0].id;
+ await run.events(moss,"rsvp",{id});
+ await run.events(fern,"rsvp",{id});
+ await run.events(reed,"remind",{id});
+ assert.equal(run.of(moss.ws,"guild_event_reminder").length,0,
+  "session-blocked reminder withheld");
+ assert.equal(run.of(fern.ws,"guild_event_reminder").length,1,
+  "reminder reaches unshielded RSVP");
+ await run.repository.close();
+});

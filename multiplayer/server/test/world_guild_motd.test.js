@@ -139,6 +139,11 @@ test("mute/block of the setter hides MOTD on login and broadcast",async()=>{
   "login MOTD hidden from a member who muted the setter");
  assert.equal((await run.repository.social.guildMotd(s.accounts.Moss)).text,"Fern was here",
   "session-only filter does not erase the stored MOTD");
+ const reedState=(await run.repository.social.state(s.accounts.Reed)).guild;
+ assert.equal(reedState.motd,"","state hides MOTD from durable muter, like login/read");
+ assert.equal(reedState.motd_by,"","state hides setter name from durable muter");
+ assert.equal((await run.repository.social.state(s.accounts.Moss)).guild.motd,"Fern was here",
+  "state still shows MOTD to unfiltered members");
  // The setter still sees their own MOTD.
  assert.equal((await run.repository.social.guildMotd(s.accounts.Fern)).text,"Fern was here");
  await run.repository.close();
@@ -196,5 +201,54 @@ test("MOTD set cooldown is per guild; identical re-set is a silent no-op",async(
  await run.act(moss,"guild_motd",{text:"Changed my mind."});
  assert.equal(run.of(reed.ws,"guild_motd_event").length,2,"set after cooldown broadcast");
  assert.equal(run.of(reed.ws,"guild_motd_event").at(-1).text,"Changed my mind.");
+ await run.repository.close();
+});
+
+test("session blockedIds shield stops guild broadcasts; hidden setter unnamed",async()=>{
+ const s=await setup();const run=s.first;
+ const moss=run.join("Moss"),fern=run.join("Fern"),reed=run.join("Reed");
+ // Reed session-blocked Fern while she was hidden/offline (#758
+ // shield: blockedIds only, no durable record). It must stop her
+ // guild broadcasts exactly like chat/history, not just durable sets.
+ reed.peer.blockedIds=new Set([fern.peer.id]);
+ await run.act(fern,"guild_motd",{text:"Fern was here"});
+ assert.equal(run.of(reed.ws,"guild_motd_event").length,0,
+  "session-blocked setter not broadcast to the blocker");
+ assert.equal(run.of(moss.ws,"guild_motd_event").length,1,"others still told");
+ assert.equal(run.of(moss.ws,"guild_motd_event")[0].by,"Fern","visible setter named");
+ // Guild chat takes the same shield; the sender's own echo survives.
+ s.advance(2000);
+ await run.controller.handle(fern.ws,fern.peer,
+  {type:"social_guild_chat",text:"Guild hello"});
+ const chats=ws=>run.of(ws,"chat").filter(m=>m.channel==="guild");
+ assert.equal(chats(reed.ws).length,0,"session-blocked guild chat withheld");
+ assert.equal(chats(moss.ws).length,1,"guild chat reaches others");
+ assert.equal(chats(fern.ws).length,1,"sender echo never filtered");
+ // Hidden officer: MOTD text still reaches the guild, but she is
+ // not named in the announce, /motd read, login, or state.
+ await run.repository.social.mutate(s.accounts.Fern,"privacy",{enabled:false});
+ fern.peer.showPresence=false;
+ s.advance(60000); // MOTD set cooldown
+ await run.act(fern,"guild_motd",{text:"Quiet lanterns."});
+ const announced=run.of(moss.ws,"guild_motd_event").at(-1);
+ assert.equal(announced.text,"Quiet lanterns.","hidden setter text still announced");
+ assert.equal(announced.by,"","hidden setter not named in announce");
+ assert.equal(run.of(reed.ws,"guild_motd_event").length,0,"shield still holds");
+ assert(run.of(fern.ws,"social_notice").some(n=>/announced without your name/.test(n.notice)),
+  "setter told the announce is unnamed");
+ const read=await run.repository.social.guildMotd(s.accounts.Moss);
+ assert.equal(read.text,"Quiet lanterns.");
+ assert.equal(read.by,"","hidden setter not named on read/login");
+ assert.equal((await run.repository.social.state(s.accounts.Moss)).guild.motd_by,"",
+  "hidden setter not named in state");
+ assert.equal((await run.repository.social.state(s.accounts.Fern)).guild.motd_by,"Fern",
+  "setter still sees their own name");
+ // Showing presence again restores attribution on the next set.
+ await run.repository.social.mutate(s.accounts.Fern,"privacy",{enabled:true});
+ fern.peer.showPresence=true;
+ s.advance(60000);
+ await run.act(fern,"guild_motd",{text:"Lanterns again."});
+ assert.equal(run.of(moss.ws,"guild_motd_event").at(-1).by,"Fern",
+  "visible setter named again");
  await run.repository.close();
 });

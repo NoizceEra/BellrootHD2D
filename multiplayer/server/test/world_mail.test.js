@@ -153,11 +153,15 @@ test("login/logout broadcasts reach online guildmates only, respecting block and
  const s=setup();const a=s.join("Alice"),c=s.join("Cara"),e=s.join("Eve"),d=s.join("Dana");
  await s.mail.onJoin(a.ws,a.peer);await s.mail.onJoin(c.ws,c.peer);
  await s.mail.onJoin(e.ws,e.peer);await s.mail.onJoin(d.ws,d.peer);
+ // Session shields count too: Alice session-muted Bob, Dana
+ // session-blocked him (blockedIds only, no durable record).
+ a.peer.muted=new Set(["id-Bob"]);d.peer.blockedIds=new Set(["id-Bob"]);
  s.seen.length=0;
  const b=s.join("Bob");await s.mail.onJoin(b.ws,b.peer);
  let events=s.seen.filter(x=>x.msg.type==="guild_presence_event");
- assert.deepEqual(events.map(x=>x.ws.name).sort(),["Alice","Cara","Dana"],
-  "online guildmates only; Eve is guildless, Bob does not hear himself");
+ assert.deepEqual(events.map(x=>x.ws.name).sort(),["Cara"],
+  "online guildmates only, session mute/block shield respected; Eve is guildless, Bob does not hear himself");
+ a.peer.muted=new Set();d.peer.blockedIds=new Set();
  assert(events.every(x=>x.msg.handle==="Bob"&&x.msg.online===true));
  // A guildmate who blocked Bob does not receive his logout.
  c.peer.blockedAccounts=new Set(["acct-b"]);

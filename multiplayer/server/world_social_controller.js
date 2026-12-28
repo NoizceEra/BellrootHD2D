@@ -3,6 +3,7 @@ const {randomUUID}=require("node:crypto");
 const {sanitizeMessage,retainContextLine,reportIdentity,warnHiddenBroadcast}=require("./world_social");
 const {isDuplicateChat,rememberChat}=require("./chat_dedupe");
 const {createMailPresence}=require("./world_mail");
+const {filtered}=require("./recipient_filter");
 function createSocialController({repository,everyone,send,clock=Date.now,onMutate=null,contextStore=null,reportStore=null,safeChat=false}){
  const social=repository?.social, rendezvous=new Map(),travel=new Map();
  // Meet-invite anti-grief (mirrors party #575 / trade #557): mute/block
@@ -144,14 +145,15 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
        ?"Event posted quietly to the guild board — guildmates were just notified of another event, /events lists yours."
        :"Event posted to the guild board — /events lists it, guildmates can /event rsvp it."});
      // Tell online guildmates now, same recipient-side mute/block
-     // filter as guild chat/MOTD; a hidden-presence poster is never
+     // filter as guild chat/MOTD (recipient_filter: session mute +
+     // blockedIds shield + durable account sets); a hidden-presence poster is never
      // announced. Title/when/handle only.
      if(!posted.hidden&&posted.announce!==false){
       const recipients=await social.guildRecipients(p.accountId).catch(()=>[]);
       for(const id of recipients){
        if(id===p.accountId)continue;
        const entry=online(id);
-       if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))
+       if(entry&&entry[1].socialEnabled&&!filtered(entry[1],p))
         send(entry[0],{type:"guild_event_notice",title:posted.title,when:posted.when,by:posted.by});
       }
      }
@@ -165,7 +167,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
      let told=0;
      for(const id of remind.recipients){
       const entry=online(id);
-      if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId))){
+      if(entry&&entry[1].socialEnabled&&!filtered(entry[1],p)){
        send(entry[0],{type:"guild_event_reminder",title:remind.title,when:remind.when,by:remind.by});told++;
       }
      }
@@ -189,7 +191,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     const audience=[];
     for(const id of recipients){
      const entry=online(id);
-     if(entry&&entry[1].socialEnabled&&(!safeChat||entry[1]===p||entry[1].freeChat===true)&&!entry[1].muted?.has(p.id)&&!(p.accountId&&(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))){
+     if(entry&&entry[1].socialEnabled&&(!safeChat||entry[1]===p||entry[1].freeChat===true)&&!filtered(entry[1],p)){
       send(entry[0],{type:"chat",channel:"guild",id:p.id,name:p.name,text:content,at:now});
       if(entry[1]!==p)audience.push(reportIdentity(entry[1]));
      }
@@ -365,7 +367,10 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
    if(onMutate)onMutate(p,action);
    await snapshot(ws,p);
    if(action==="guild_motd"&&result){
-    send(ws,{type:"social_notice",notice:result.motd?"Guild message of the day updated.":"Guild message of the day cleared."});
+    send(ws,{type:"social_notice",notice:result.motd
+     ?"Guild message of the day updated."+(p.showPresence===false&&result.announce!==false
+       ?" Your presence is hidden, so it is announced without your name.":"")
+     :"Guild message of the day cleared."});
     // Tell online guildmates now (login shows it to the rest). Same
     // recipient-side mute/block filter as guild chat; names + text
     // only, never account ids or coordinates.
@@ -376,7 +381,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
      for(const id of recipients){
       if(id===p.accountId)continue;
       const entry=online(id);
-      if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))
+      if(entry&&entry[1].socialEnabled&&!filtered(entry[1],p))
        send(entry[0],{type:"guild_motd_event",text:result.motd,by:result.motd_by,at:result.motd_at});
      }
     }
