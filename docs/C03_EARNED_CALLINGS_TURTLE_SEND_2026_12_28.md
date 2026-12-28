@@ -1,0 +1,29 @@
+# C03.1 - earned conclusion of the Turtles' Road (Wave 9, Dec 28 2026 MST)
+
+Base draft #839 `863bb63b896153c313babb96d66861511baef1e9`; exact executable test-only commit `dc7f4ea5f24d1955b2cb6012238b3f7e49e21083`, official Godot `4.7.2.stable.official.ed1daf0bf`, native Windows headless Lite 3x, separate disposable profiles. #840 independently verified at `7ee393e720abff364fa64df798b305f07799ec13` but these tests ran #839 source. No runtime, quest canon, progression or reward, player stats, collision, asset, export or save schema changes. Three QA files only.
+
+**5/5 actual earned late Willowmere continuations, 605/605 checks (121 each), all process exit 0.** Each actual prior early Willowmere output save and archived log independently revalidated by strict previous classifier; input SHA pinned and originals rehashed afterwards. Each carries its actual prior Chapter I and early Willowmere story, original calling starter equipment and Drizzlet. No repeated Pebble/Chapter I, fixture grants, forced damage, warp, levels or gear changes. Actual mainland ferry checkpoint re-ferry and ordinary in-range Fen skiff, read-only native collision sampling and actual movement via Fen causeways to Shellsong Cairn dusk choir; Cantor Lull scene persisted once and revisiting did not duplicate state, XP or coins. Real return skiff, Row/Garden bridge walks, each of the three Turtle Count seats with authentic sit/wait scenes, all three narrative choices exercised across five callings (only chosen first account persisted), all five reed knots, marker lamp clues and authored two-pull weave [2,5] lit counts. Real Bracken worried prompt sends the Turtles' Road onward exactly once and repeat Tide-letter narration does not change saved state or rewards. Normal load to documented mainland ferry checkpoint keeps all prior and new story keys exactly once. Correct next objective `II - The Owls' Post`, Cloudgrove unlocked but not yet visited; all five alive.
+
+### Exact source SHA-256
+
+- `tools/willowmere_earned_turtle_route.gd` `cad2f57071c5363f72be348986a0c625cf941bed8487c72737269f8b1a32f850`
+- `tools/run_earned_turtle.py` `36e785540d9dc070140e19fc0fa8a636818f0a5548855e7398cc5beb812fb770`
+- `tools/test_run_earned_turtle.py` `d6ecd49e3fe809e045daaef70cc9722e6586793188767e311fc4548a19000a00`
+
+| Calling | Checks | Level / XP | First account | Actual waypoints | Log SHA-256 | Output save SHA-256 |
+|---|---:|---:|---:|---:|---|---|
+| bellstaff | 121 | 20 / 502 | 1 | 48 | `fdf887a8404ce1fc34052f82f7372197e34d65f6e4c2b2145954eeef4e48514c` | `78c57a976613abcdfbf6ed89ef5d9fee594d1576af91ea8890682327dc37e7f2` |
+| bow | 121 | 25 / 603 | 2 | 48 | `f5043c25d5f772eac8ff0efd1073b61cc2663b3ca64f4f31fc83d2d2884ce408` | `b823a0a9347d6be9d33dac099aac87d276fa87ae8f281d665295a29bfcd5eb04` |
+| blades | 121 | 18 / 986 | 3 | 49 | `8e077ceb1c7ac5e6062c5c4481a9a90b97e171c0d864e1279f66f4df7203b3ed` | `c3ddfa61053547df14066b56cd0a5bfb19d8f8f57256ccc15eaba7ed033e03a5` |
+| hammer | 121 | 19 / 657 | 1 | 48 | `ade7f2463021e2f2623773aefcbb0322e67c1cd7697b96dbbf6ef9335dbc7e63` | `d7253cea3eb0fa7a9643bb0adb4edd3b5bfbd9e30670201c0abb20127e381f82` |
+| windhook | 121 | 19 / 211 | 2 | 48 | `0d624b2706c84aa02dc06c702372b993359b0f13509996c844eb282490d65a1d` | `cdc830aa4f890e737069a73c35f3ac23df02451c6f6299e3e04d6bd5fc0781d9` |
+
+Exact independent native evidence manifest SHA `0a492cb9b96b57cbcf25c18a631504bf17194fadae52865035fb809395f46eb7`; prior early Willowmere evidence manifest SHA `5669d5d55f30f57000d297c14b79b36a1f84d73196bc91d948a1474b3358972f`. Final parser revalidated every original input, final actual log and on-disk save. Five strict receipt unit tests passed (wrong/missing story receipts, duplicate choices/keys, incorrect checkpoint and visit, bad process/duplicate marker, forged prior identity). Reproduce: `python -m unittest discover -s tools -p test_run_earned_turtle.py`; `python tools/run_earned_turtle.py --godot <official-4.7.2-console-binary> --manifest <previous-exact-early-Willowmere-evidence.json> --source-root <explicit-QA-root> --jobs 3 --output <isolated-QA-parent>`. No actual save overwritten.
+
+### Actual route diagnostics (not a runtime defect)
+
+Initial Bow pilot completed actual Fen choir, return, all count/reeds and first marker lamp; second snail lamp near pond rail failed on coarse .5-cell grid with conservative .38 capsule and .7 goal radius. Broadened search over all candidate cells within 1.5 radius still found eight disconnected free pockets, not proof of an inaccessible authored interaction. Read-only diagnostic from a SHA-pinned actual partial earned output save used fine .25 grid and .29 capsule (actual player .28), found 120 clear cells and 32 reachable cells within actual authored 1.8 prompt radius. Diagnostic save and logs remained private, no world/actor writes. Diagnostic log SHA `f00197578188bf290e6e9f0e6d5235c70945f1f032478307745f6a5a84b52d76`; earlier failed Bow log SHA `cfdf1ed1b7fabebc853ffd42f3cac710628e1ba900a7050f1bc6c998e8c08dd2`. Final test-only fine grid applied during lamp route with read-only collision query and normal analog control slowed near waypoints. Actual Bow reached snail interaction from (-93.093,-66.047), second correct pull lit all five, and every exact final calling completed the same authored route. No collider removal, player transform or runtime edits.
+
+### Next open gates
+
+Cloudgrove seed-pod fare and actual first Owls' Post, later Cloudgrove, Lebellia, Underroot and Great Plains remain open. This is completion of the Turtle Road main chapter, not optional Fen quests, collecting every Willowmere secret, full campaign, matched balance, physical device/graphics or release readiness. Prior Wave 7 legacy native selftest on unchanged runtime 737 PASS/0 FAIL/0 SCRIPT ERROR with historical standalone #839 3,360 compressed-blit diagnostics; no new broad selftest claimed for these test-only changes. No main merge or public/production deployment.
