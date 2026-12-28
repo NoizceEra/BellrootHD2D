@@ -7721,3 +7721,33 @@ excluded, claimed by open PR #839.
 2.5D drift: none (QA coverage only).
 Next QA: orphan batch 5 (613 unbatched), then C04.6
 runner launch-flag/user-arg support.
+each giver's thirtieth from wave 83), journal/chain
+1624->1633.
+## Multiplayer claim 2026-12-28 (ember/multiplayer-pullview-shield-20261228)
+Pull-view shield parity (audit-ranked next after #858):
+guild roster pull view (rosterView) + friends snapshot
+presence honour viewer session/durable shields and the
+subject's live shields, like push broadcasts already do;
+party marker rows keep filtering when the setter is
+offline (byAccountId, mirroring banner). Files:
+multiplayer/server/world_mail.js,
+world_social_controller.js, world_parties.js, tests,
+coordination. Server-only, no schema/deploy. 2.5D
+unchanged.
+Pull-view shield result: guild rosterView + friends
+snapshot now hide online/region/last-seen when the
+viewer muted/blocked/ignored the subject (session +
+durable account sets) or the subject shielded the
+viewer (live session sets, plus reverse durable
+mailFiltered for offline subjects); party markers
+store byAccountId so rows stay filtered after the
+setter disconnects (banner parity). Handle/role/
+status stay; self always visible. New
+test/world_pullview_shield 3/3; full server
+590 pass/0 fail/2 skip; selftest 738 PASS/0
+failures/0 SCRIPT ERROR after warm --import.
+Multi ~82% held merged-not-live (moderation
+parity, no % move; deploy/two-browser/schemas
+012-015 still owed). Audit-ranked next MP: guild
+activity feed actor filtering (handle-only rows),
+party loot hidden-setter byPresence.
