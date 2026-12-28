@@ -119,6 +119,11 @@ Coordinator ran the integrated pinned native 4.7.2 selftest **733 PASS / 0 failu
 | C04.6 / C06 | [Strict audio drain](C04_6_AUDIO_MIXER_DRAIN_2026_12_27.md): test teardown race reproduced and corrected, actual playback references release; combined 35/0 no leak markers. Existing save backup/migration contract passes; [physics-synchronized follow checks](C04_6_FOLLOW_PHYSICS_2026_12_27.md) resolve observed 1/733 combined timing failure, 11/11 probe and 737/0 integrated selftest. | Strict UI 6 pass/1 graphical SKIP still exit1; real physical tests, recovery shutdown debt, owner playthrough, attribution and production approval open. |
 
 
+### Dec 27 evening — saga certification, Wave 3 (archive continuity)
+
+[C02.4/C01.15 archive receipt](C02_4_ARCHIVE_CONTINUITY_2026_12_27.md): 47 stale name mentions and optional finale picture-book continuity corrected with unchanged save IDs. Seven focused checks total 3,319/0, combined full selftest 737/0, startup 762/0 (369/330), exact isolated Web export 109.36/110 MiB decoded. Prior 35 MB compressed target, real browser/device acceptance, full earned progression and production approval remain OPEN. No main merge or deployment.
+
+
 ## 7. Portfolio milestone crosswalk (historical IDs remain stable)
 | Family | ID | Recorded implementation / status |
 |---|---|---|

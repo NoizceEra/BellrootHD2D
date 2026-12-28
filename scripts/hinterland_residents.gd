@@ -186,8 +186,8 @@ const SECOND := {
  "shellsong_vault": {
   "target": "oldroot_shrine",
   "title": "A Shell for the Shrine Shelf",
-  "ask": "The undated journey belongs, so carry its echo inland: ask Sedge at the Oldroot Shrine whether one smooth archive shell may rest on the shrine shelf, beside both calendars, saying nothing either way.",
-  "remind": "Sedge keeps the Oldroot Shrine and its calendar of roots. One smooth shell for the shelf, whenever your road turns inland.",
+  "ask": "The undated journey belongs, so carry its echo inland: ask Burdock at the Oldroot Shrine whether one smooth archive shell may rest on the shrine shelf, beside both calendars, saying nothing either way.",
+  "remind": "Burdock keeps the Oldroot Shrine and its calendar of roots. One smooth shell for the shelf, whenever your road turns inland.",
   "target_line": "Tallow's shell for my shelf? Gladly. Both accounts, both banks, and now the marsh's quiet between them. Tell Tallow the shrine lamp approves.",
   "done": "The shell rests between the two calendars in the shrine's warm light, and Chorlings perch nearby through the quiet hour, free to leave whenever.",
   "material": "lantern_amber", "count": 2, "coins": 80
@@ -197,7 +197,7 @@ const SECOND := {
   "title": "A Root Mark for the Travelling Map",
   "ask": "Both accounts keep their place, so one more kindness skyward: ask Lark at Nimbus Camp whether a small root mark may join the travelling map where the shrine path bends, charted only as far as we can see.",
   "remind": "Lark charts the sky roads from Nimbus Camp. A root mark for the map's bending path, whenever you climb.",
-  "target_line": "Sedge's root mark on my map? Gladly. Right side up or not, the shrine bend is drawn in warm company now. Tell Sedge the campfire thanks the shrine lamp.",
+  "target_line": "Burdock's root mark on my map? Gladly. Right side up or not, the shrine bend is drawn in warm company now. Tell Burdock the campfire thanks the shrine lamp.",
   "done": "The root mark joins Lark's map by campfire light, no claim about where the tree ends, and the road home stays drawn kindly.",
   "material": "mist", "count": 3, "coins": 50
  },
@@ -280,8 +280,8 @@ const THIRD := {
  "aether_windhouse": {
   "target": "oldroot_shrine",
   "title": "A Wind Ribbon for the Shrine Shelf",
-  "ask": "The sail patch hangs kindly, so pass one ribbon inland: ask Sedge at the Oldroot Shrine whether a wind ribbon may rest on the shrine shelf, beside both calendars and Tallow's shell.",
-  "remind": "Sedge keeps the Oldroot Shrine and its calendar of roots. A wind ribbon for the shelf, whenever your road turns inland.",
+  "ask": "The sail patch hangs kindly, so pass one ribbon inland: ask Burdock at the Oldroot Shrine whether a wind ribbon may rest on the shrine shelf, beside both calendars and Tallow's shell.",
+  "remind": "Burdock keeps the Oldroot Shrine and its calendar of roots. A wind ribbon for the shelf, whenever your road turns inland.",
   "target_line": "Cirrus's ribbon for my shelf? Gladly. Both accounts, the marsh's quiet, and now the sky's. Tell Cirrus the shrine lamp approves, and Chorlings may perch nearby.",
   "done": "The wind ribbon rests between the two calendars in the shrine's warm light, saying nothing either way, and the quiet hour stays kind.",
   "material": "kite_silk", "count": 3, "coins": 96
@@ -291,7 +291,7 @@ const THIRD := {
   "title": "A Root Calendar Copy for the Archive",
   "ask": "The root mark joins Lark's map, so one more kindness marshward: ask Tallow at the Shellsong Vault whether a copy of the root calendar may shelve in the archive, beside the star note and the undated drawing.",
   "remind": "Tallow keeps the Shellsong Vault in the marsh. A root calendar copy for the archive, whenever you descend to Willowmere.",
-  "target_line": "Sedge's calendar in my archive? Gladly. Dated, undated, and rooted, side by side in the same careful hand. Tell Sedge the archive lamp thanks the shrine.",
+  "target_line": "Burdock's calendar in my archive? Gladly. Dated, undated, and rooted, side by side in the same careful hand. Tell Burdock the archive lamp thanks the shrine.",
   "done": "The calendar copy shelves under warm lamplight, and the shells keep their echoes to themselves, mostly, while the road home stays easy to find.",
   "material": "lantern_amber", "count": 3, "coins": 66
  },
@@ -345,7 +345,7 @@ const FOURTH := {
  "aether_windhouse": {
   "target": "clover_pavilion",
   "title": "A Sail Patch for the Seed Trays",
-  "ask": "Sedge's shelf has its ribbon, so pass the kindness down: ask Pippa whether a spare sail patch would shade the seed trays on bright mornings, light as breath.",
+  "ask": "Burdock's shelf has its ribbon, so pass the kindness down: ask Pippa whether a spare sail patch would shade the seed trays on bright mornings, light as breath.",
   "remind": "Pippa tends the seed trays at the Clover Pavilion. A sail patch for tray shade, whenever your road turns homeward.",
   "target_line": "Cirrus sends sailcloth to the pavilion? Gladly. Watered soil, a kept place, and a little sky for shade. Tell Cirrus the pavilion glows green thanks.",
   "done": "The sail patch shades Pippa's trays like a small patient sail, empty tray and all, in the warm dusk light.",
@@ -390,8 +390,8 @@ const FOURTH := {
  "nimbus_camp": {
   "target": "oldroot_shrine",
   "title": "A Journey Line for the Shrine Shelf",
-  "ask": "Alder's tally has its sky line, so carry one journey inland: ask Sedge whether a sky journey may rest on the shrine shelf, beside both calendars, saying nothing either way.",
-  "remind": "Sedge keeps the Oldroot Shrine and its calendar of roots. A journey line for the shelf, whenever your road turns inland.",
+  "ask": "Alder's tally has its sky line, so carry one journey inland: ask Burdock whether a sky journey may rest on the shrine shelf, beside both calendars, saying nothing either way.",
+  "remind": "Burdock keeps the Oldroot Shrine and its calendar of roots. A journey line for the shelf, whenever your road turns inland.",
   "target_line": "Lark's journey on my shelf? Gladly. Both accounts, the marsh's quiet, the sky's, and now the road between them. Tell Lark the shrine lamp approves, and Chorlings may perch nearby.",
   "done": "The journey line rests between the two calendars in the shrine's warm light, and the quiet hour stays kind for whoever rests there.",
   "material": "sky_dew", "count": 3, "coins": 107
@@ -401,7 +401,7 @@ const FOURTH := {
   "title": "A Root Mark for the Seed Tally",
   "ask": "Tallow's archive has the calendar copy, so carry one mark home: ask Alder whether a root mark may join the seed tally, beside the windhouse line, the crossings and the sky.",
   "remind": "Alder keeps Bramble Cabin and his grandfather's seed tally. A root mark for the tally, whenever your road turns homeward.",
-  "target_line": "Sedge's root mark in my tally? Gladly. Seeds, crossings, wind, sky, and now the roots beneath them all — a promise, never a debt. Tell Sedge the cabin lamp thanks the shrine.",
+  "target_line": "Burdock's root mark in my tally? Gladly. Seeds, crossings, wind, sky, and now the roots beneath them all — a promise, never a debt. Tell Burdock the cabin lamp thanks the shrine.",
   "done": "The root mark joins the tally under warm lamplight, Chorlings hiding jokes among the lines, and the road home stays open for the next traveler.",
   "material": "bark", "count": 3, "coins": 101
  },
@@ -414,9 +414,9 @@ const FOURTH := {
 const FIFTH := {
  "bramble_cabin": {
   "target": "oldroot_shrine",
-  "title": "Tally Line for Sedge, Passed Onward",
-  "ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Sedge at the Oldroot Shrine calendars: a tally line, a promise and never a debt is theirs, with thanks and no hurry attached.",
-  "remind": "Sedge keeps the Oldroot Shrine calendars. A tally line, a promise and never a debt for them, whenever your road passes kindly.",
+  "title": "Tally Line for Burdock, Passed Onward",
+  "ask": "Kindness has been passed to me often enough; now it goes onward. Carry word to Burdock at the Oldroot Shrine calendars: a tally line, a promise and never a debt is theirs, with thanks and no hurry attached.",
+  "remind": "Burdock keeps the Oldroot Shrine calendars. A tally line, a promise and never a debt for them, whenever your road passes kindly.",
   "target_line": "Alder's gift, carried onward? Gladly. Tell Alder the lamp here glows thanks, and the kettle is already thinking about it.",
   "done": "The gift rests at the Oldroot Shrine calendars in warm lamplight, received like it was always expected. Alder left a lamp burning for the road home.",
   "material": "wickthread", "count": 2, "coins": 118
@@ -435,8 +435,8 @@ const FIFTH := {
   "title": "Root Mark for Vesper, Passed Onward",
   "ask": "The chain of small kindnesses should not stop at my door. Tell Vesper, who keeps the Starweft Lens ledger, that a root mark from the shrine shelf waits for them whenever the road is kind.",
   "remind": "Vesper keeps the Starweft Lens ledger. Word that a root mark from the shrine shelf waits, no hurry on it.",
-  "target_line": "Sedge thought of us? Then the day improves. Tell Sedge the thanks here are warm and the bench is dry.",
-  "done": "Word delivered and gift received at the Starweft Lens ledger, both readings of the day kept side by side. Sedge put the warm kettle on for whoever arrives next.",
+  "target_line": "Burdock thought of us? Then the day improves. Tell Burdock the thanks here are warm and the bench is dry.",
+  "done": "Word delivered and gift received at the Starweft Lens ledger, both readings of the day kept side by side. Burdock put the warm kettle on for whoever arrives next.",
   "material": "mist", "count": 2, "coins": 120
  },
  "aether_windhouse": {
@@ -523,8 +523,8 @@ const SIXTH := {
   "title": "Root Mark for Cirrus, Sixth Ask",
   "ask": "The chain of small kindnesses should not stop at my door. Tell Cirrus, who keeps the Aether Windhouse survey, that a root mark from the shrine shelf waits for them whenever the road is kind.",
   "remind": "Cirrus keeps the Aether Windhouse survey. Word that a root mark from the shrine shelf waits, no hurry on it.",
-  "target_line": "Passed onward from Sedge? That is the best kind. Tell Sedge it landed soft and the lamp here answers theirs.",
-  "done": "Word delivered and gift received at the Aether Windhouse survey, both readings of the day kept side by side. Sedge put the warm kettle on for whoever arrives next, by lamplight.",
+  "target_line": "Passed onward from Burdock? That is the best kind. Tell Burdock it landed soft and the lamp here answers theirs.",
+  "done": "Word delivered and gift received at the Aether Windhouse survey, both readings of the day kept side by side. Burdock put the warm kettle on for whoever arrives next, by lamplight.",
   "material": "mist", "count": 2, "coins": 134
  },
  "aether_windhouse": {
@@ -556,9 +556,9 @@ const SIXTH := {
  },
  "moonreed_hut": {
   "target": "oldroot_shrine",
-  "title": "Reed Tie for Sedge, Sixth Ask",
-  "ask": "One more kindness, then, and a glad one: carry a moonreed tie, woven high-water strong to Sedge at the Oldroot Shrine calendars, and tell them it comes with thanks and no hurry attached.",
-  "remind": "Sedge at the Oldroot Shrine calendars. A moonreed tie, woven high-water strong for them, whenever your road passes kindly.",
+  "title": "Reed Tie for Burdock, Sixth Ask",
+  "ask": "One more kindness, then, and a glad one: carry a moonreed tie, woven high-water strong to Burdock at the Oldroot Shrine calendars, and tell them it comes with thanks and no hurry attached.",
+  "remind": "Burdock at the Oldroot Shrine calendars. A moonreed tie, woven high-water strong for them, whenever your road passes kindly.",
   "target_line": "From Nerin, by your carrying? Then yes, gladly. Tell Nerin thanks travels back the same road it came, and the lamp here is lit for the walk home.",
   "done": "It rests at the Oldroot Shrine calendars in warm lamplight, received like it was always expected. Nerin left a lamp burning for the road home.",
   "material": "wickthread", "count": 2, "coins": 138
@@ -611,8 +611,8 @@ const SEVENTH := {
   "title": "Root Mark for Mallow, Seventh Ask",
   "ask": "The chain of small kindnesses should not stop at my door. Tell Mallow, who keeps the Tideglass Lodge guestbook, that a root mark from the shrine shelf waits for them whenever the road is kind.",
   "remind": "Mallow hosts the Tideglass Lodge in the marsh. Word that a root mark from the shrine shelf waits, no hurry on it.",
-  "target_line": "Sedge thought of us? Then the day improves. Journeys in the guestbook, and now roots beside them. Tell Sedge the porch lantern thanks the shrine.",
-  "done": "Word delivered and gift received at the Tideglass Lodge guestbook, both readings of the day kept side by side. Sedge put the warm kettle on by lamplight.",
+  "target_line": "Burdock thought of us? Then the day improves. Journeys in the guestbook, and now roots beside them. Tell Burdock the porch lantern thanks the shrine.",
+  "done": "Word delivered and gift received at the Tideglass Lodge guestbook, both readings of the day kept side by side. Burdock put the warm kettle on by lamplight.",
   "material": "mist", "count": 2, "coins": 148
  },
  "aether_windhouse": {
@@ -626,9 +626,9 @@ const SEVENTH := {
  },
  "starweft_lens": {
   "target": "oldroot_shrine",
-  "title": "Star Note for Sedge, Seventh Ask",
-  "ask": "One more door I have not sent you to: ask Sedge at the Oldroot Shrine whether a dated star note would serve on the shrine shelf, beside both calendars, saying nothing either way.",
-  "remind": "Sedge keeps the Oldroot Shrine and its calendar of roots. A dated star note for the shelf, whenever your road turns inland.",
+  "title": "Star Note for Burdock, Seventh Ask",
+  "ask": "One more door I have not sent you to: ask Burdock at the Oldroot Shrine whether a dated star note would serve on the shrine shelf, beside both calendars, saying nothing either way.",
+  "remind": "Burdock keeps the Oldroot Shrine and its calendar of roots. A dated star note for the shelf, whenever your road turns inland.",
   "target_line": "Vesper's star note for my shelf? Gladly. Both accounts, both banks, and now the sky's quiet between them. Tell Vesper the shrine lamp approves.",
   "done": "It serves, and then some: the shrine shelf looks kinder for it in the evening light. Vesper counts that a fair trade, tower lamp trimmed warm.",
   "material": "bark", "count": 2, "coins": 150
@@ -700,8 +700,8 @@ const EIGHTH := {
   "title": "Shrine Ribbon for Pippa, Eighth Ask",
   "ask": "The chain of small kindnesses should not stop at my door. Tell Pippa, who tends the Clover Pavilion seed trays, that a shrine ribbon waits for the trays whenever the road is kind, both calendars agreeing it is a good day for one.",
   "remind": "Pippa tends the seed trays at the Clover Pavilion. Word that a shrine ribbon waits for the trays, no hurry on it at all.",
-  "target_line": "Sedge thought of the trays? Then the day improves. Watered soil, kept places, and now a ribbon from the shrine. Tell Sedge the pavilion glows green thanks.",
-  "done": "Word delivered and ribbon received at the Clover Pavilion seed trays, both readings of the day kept side by side. Sedge put the warm kettle on by lamplight.",
+  "target_line": "Burdock thought of the trays? Then the day improves. Watered soil, kept places, and now a ribbon from the shrine. Tell Burdock the pavilion glows green thanks.",
+  "done": "Word delivered and ribbon received at the Clover Pavilion seed trays, both readings of the day kept side by side. Burdock put the warm kettle on by lamplight.",
   "material": "feather", "count": 3, "coins": 157
  },
  "aether_windhouse": {
@@ -751,9 +751,9 @@ const EIGHTH := {
  },
  "tideglass_lodge": {
   "target": "oldroot_shrine",
-  "title": "Guestbook Crossing for Sedge, Eighth Ask",
-  "ask": "The chain of small kindnesses should not stop at my door. Tell Sedge, who keeps the Oldroot Shrine shelf, that a guestbook crossing, journeys instead of years, waits for them whenever the road is kind.",
-  "remind": "Sedge keeps the Oldroot Shrine and its calendar of roots. Word that a guestbook crossing waits, written as a journey, no hurry on it.",
+  "title": "Guestbook Crossing for Burdock, Eighth Ask",
+  "ask": "The chain of small kindnesses should not stop at my door. Tell Burdock, who keeps the Oldroot Shrine shelf, that a guestbook crossing, journeys instead of years, waits for them whenever the road is kind.",
+  "remind": "Burdock keeps the Oldroot Shrine and its calendar of roots. Word that a guestbook crossing waits, written as a journey, no hurry on it.",
   "target_line": "Passed onward from Mallow? That is the best kind. Both accounts, both banks, and a crossing beside them. Tell Mallow the shrine lamp thanks the porch.",
   "done": "Word delivered and gift received at the Oldroot Shrine shelf, both readings of the day kept side by side. Mallow put the warm kettle on by lamplight.",
   "material": "mist", "count": 2, "coins": 163
@@ -778,9 +778,9 @@ const NINTH := {
  },
  "clover_pavilion": {
   "target": "oldroot_shrine",
-  "title": "Pavilion Seeds for Sedge, Ninth Ask",
-  "ask": "One last door I have not sent you to: ask Sedge at the Oldroot Shrine whether a pinch of pavilion seeds would serve along the shrine shelf edge, both calendars agreeing it is a good day for them.",
-  "remind": "Sedge keeps the Oldroot Shrine and its calendar of roots. Pavilion seeds for the shelf edge, whenever your road turns inland.",
+  "title": "Pavilion Seeds for Burdock, Ninth Ask",
+  "ask": "One last door I have not sent you to: ask Burdock at the Oldroot Shrine whether a pinch of pavilion seeds would serve along the shrine shelf edge, both calendars agreeing it is a good day for them.",
+  "remind": "Burdock keeps the Oldroot Shrine and its calendar of roots. Pavilion seeds for the shelf edge, whenever your road turns inland.",
   "target_line": "Pippa's seeds on my shelf? Gladly. Both accounts, both banks, and now a garden coming. Tell Pippa the shrine lamp glows thanks.",
   "done": "The seeds rest along the shrine shelf edge in warm light, star note and ribbon keeping them company. Pippa waters the empty tray anyway, under a steady lamp.",
   "material": "lantern_amber", "count": 3, "coins": 165
@@ -790,8 +790,8 @@ const NINTH := {
   "title": "Root Mark for Nerin, Ninth Ask",
   "ask": "The chain of small kindnesses should not stop at my door, and this is its last unvisited one: tell Nerin, who weaves reeds at the Moonreed Hut, that a root mark from the shrine shelf waits for the reed door whenever the road is kind.",
   "remind": "Nerin weaves reeds at the Moonreed Hut in the Willowmere marsh. Word that a root mark waits for the reed door, no hurry on it at all.",
-  "target_line": "Sedge thought of my door? Then the day improves. Two dates woven in, a sky journey, and now roots beside them. Tell Sedge the hut lantern thanks the shrine.",
-  "done": "Word delivered and gift received at the Moonreed Hut reed door, both readings of the day kept side by side. Sedge put the warm kettle on by lamplight.",
+  "target_line": "Burdock thought of my door? Then the day improves. Two dates woven in, a sky journey, and now roots beside them. Tell Burdock the hut lantern thanks the shrine.",
+  "done": "Word delivered and gift received at the Moonreed Hut reed door, both readings of the day kept side by side. Burdock put the warm kettle on by lamplight.",
   "material": "bark", "count": 2, "coins": 166
  },
  "aether_windhouse": {
