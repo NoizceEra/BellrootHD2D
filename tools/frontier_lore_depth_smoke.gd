@@ -17,7 +17,7 @@ var failures := 0
 const NEW_HINTERLAND := {
 	"hinterland-alder": ["bramble_cabin", "Alder"],
 	"hinterland-pippa": ["clover_pavilion", "Pippa"],
-	"hinterland-sedge": ["oldroot_shrine", "Sedge"],
+	"hinterland-sedge": ["oldroot_shrine", "Burdock"],
 	"hinterland-cirrus": ["aether_windhouse", "Cirrus"],
 	"hinterland-vesper": ["starweft_lens", "Vesper"],
 	"hinterland-lark": ["nimbus_camp", "Lark"],
@@ -97,6 +97,15 @@ func _initialize() -> void:
 	for id in Items.NPCS:
 		if id != "board":
 			check(Lore.VOICES.has(id), "items roster still complete: " + id)
+	# The old IDs remain valid on existing saves, but display names follow C01.15.
+	check(Items.NPCS["sedge"].name == "Tassel", "stable netmender NPC id")
+	check(str(Lore.voice("sedge")[1]).contains("Tassel")
+		and not str(Lore.voice("sedge")[1]).contains("Sedge"), "netmender testimony uses Tassel")
+	check(not str(Lore.voice("hinterland-sedge")[1]).contains("Sedge"),
+		"oldroot testimony does not name Wren's partner")
+	var resident_source := FileAccess.get_file_as_string("res://scripts/hinterland_residents.gd")
+	check(not RegEx.create_from_string("\\bSedge\\b").search(resident_source),
+		"oldroot resident display dialogue no longer uses Sedge")
 	check(Lore.voice("no_such_npc").is_empty(), "unknown voice empty")
 	print("frontier lore depth smoke: %d checks, failures: %d" % [checks, failures])
 	quit(0 if failures == 0 else 1)

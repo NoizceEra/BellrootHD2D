@@ -95,7 +95,8 @@ behaviour hid two things (measured 2026-12-18):
     2026-12-18): art/cloudgrove_scholars GLBs (folder literal in
     no script/content), scorpion/treant/yeti enemy sheets (no
     kind ids), turtle festival/rain hero sheets (missed twins of
-    the excluded owl ones). Now excluded; DEAD_EXCLUDED below
+    the excluded owl ones). Now excluded (except the live Hesh and
+    rain-wayfinder SideTales variants restored 2026-12-28); DEAD_EXCLUDED below
     fails if an exclusion drops or a token reappears in scripts/
     (art live again). Not excluded: art/underroot (4.07 MiB,
     Ch IV-V campaign, live on web since the C02 owner flip 2026-12-18) and
@@ -230,7 +231,6 @@ DEAD_EXCLUDED = (
     ("art/enemies/yeti.png", "yeti"),
     ("art/heroes/turtle_orra_festival.png", "turtle_orra_festival"),
     ("art/heroes/turtle_hesh_rain.png", "turtle_hesh_rain"),
-    ("art/heroes/turtle_hesh_festival.png", "turtle_hesh_festival"),
     # Unwired wearable/base variants (audit 2026-12-18): the plain
     # beetle_brindle / mouse_tuck / salamander_marl sheets are live,
     # these 10 variant stems appear in no script or content file and
@@ -379,11 +379,58 @@ def _sidecar_pinned(relative: str, sidecar: Path, tracked) -> bool:
     return tracked is None or relative + ".import" in tracked
 
 
+def side_tale_figure_sources(root: Path) -> set:
+    """Literal sheets for figures refreshed globally, not by region stream.
+
+    SideTales._figures calls Hero.sheet_frame with the values verbatim.
+    Composited look:/species: IDs have no single source atlas. Sky IDs
+    use the capital pixel atlas directory. Ordinary IDs are original
+    hero sheets and must be present at boot even for a late-region tale.
+    """
+    source = root / "scripts" / "side_tales.gd"
+    if not source.is_file():
+        return set()  # synthetic audit trees without side tales
+    text = source.read_text(encoding="utf-8")
+    maps = re.findall(r'"figures"\s*:\s*(\{[^{}]*\})', text)
+    declared = len(re.findall(r'"figures"\s*:', text))
+    if not maps or len(maps) != declared:
+        raise ValueError("SideTales figures map format changed; re-audit live sheets")
+    paths = set()
+    for block in maps:
+        figures = json.loads(block)
+        if not isinstance(figures, dict) or not figures:
+            raise ValueError("SideTales figures must name their literal sprite IDs")
+        for sheet in figures.values():
+            if not isinstance(sheet, str) or not sheet:
+                raise ValueError("SideTales figures must name their literal sprite IDs")
+            if sheet.startswith(("look:", "species:")):
+                continue
+            if sheet.startswith("sky:"):
+                paths.add(f"art/capital_pixel/{sheet[4:]}.png")
+            else:
+                paths.add(f"art/heroes/{sheet}.png")
+    return paths
+
+
 def audit(root: Path = ROOT) -> dict:
     include, exclude = _filters(root)
     tracked = _tracked_files(root)
     scripts = _scripts_text(root)
     problems = []
+
+    # Shipped-but-unreferenced is only one direction of the contract.
+    # A live SideTales sheet can be mistakenly excluded and invisible;
+    # globally refreshed figures are not region-owned. No generic fallback.
+    live_figures = set()
+    try:
+        live_figures = side_tale_figure_sources(root)
+    except (ValueError, json.JSONDecodeError) as err:
+        problems.append(str(err))
+    for path in sorted(live_figures):
+        if not (root / path).is_file():
+            problems.append(f"SideTales live figure source missing: {path}")
+        if _excluded(path, exclude):
+            problems.append(f"SideTales live figure excluded from Web: {path}")
 
     # --- include_filter: load-bearing non-resource files ship ---
     for pattern in REQUIRED_INCLUDES:
@@ -823,6 +870,7 @@ def audit(root: Path = ROOT) -> dict:
 
     return {
         "problems": problems,
+        "side_tale_figures": {"paths": sorted(live_figures), "count": len(live_figures)},
         "dead_excluded": {
             "entries": len(DEAD_EXCLUDED),
             "mib": round(dead_bytes / 1048576, 2),
@@ -941,6 +989,7 @@ def main() -> int:
     heroes = result["heroes"]
     print(f"heroes: {heroes['shipped']}/{heroes['files']} sheets "
           f"shipped, {len(heroes['dead_shipped'])} dead-but-shipped")
+    print(f"live SideTales direct sheets: {result['side_tale_figures']['count']} required")
     nonimp = result["nonimportable"]
     print(f"non-importable: {nonimp['files']} classified files "
           f"{nonimp['mib']} MiB (OGV/.res/source-only + included "

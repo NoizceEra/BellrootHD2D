@@ -93,6 +93,41 @@ No production migration or feature activation before encrypted backup, isolated 
 
 Completion vocabulary: Planned; Implemented; Local verified (relevant exact-scope local evidence); In progress; Blocked (named dependency); Accepted (all applicable original requirements, dependencies and independent/owner review); Released (exact deployment verified). Acceptance and release are distinct. Do not sum overlapping roadmap families or use test assertion totals as completion percentages.
 
+### Dec 27 evening — owner-approved saga certification, Wave 1 (draft integration)
+
+All nine owner decisions are recorded in [DECISIONS.md](DECISIONS.md#2026-12-27-owner-decisions--bellroot-120-world-tree-saga-certification). Bellroot's first goal is the whole five-chapter saga, not a new expansion. Parallel isolated lanes delivered bounded slices. The coordinator combined Wren, earned calling and QA source on exact live base `42e2545`; tested combined runtime `395b14c5ed569cb959abd98e2a1ac33794ecfdbe`. This checkpoint only changes documentation after verification. [Draft PR #839](https://github.com/NoizceEra/BellrootHD2D/pull/839), not merged.
+
+| Gate | Wave 1 evidence (local, exact scope) | Remaining |
+|---|---|---|
+| C01.3 | [Wren route handoff](C01_3_WREN_ROUTE_HANDOFF_2026_12_27.md) respects the existing Mina/Pebble/Willowmere/Cloudgrove route, capital gates and legacy city saves; live scene callback and save/reload 64/0 on integrated source. Canon-neutral connective wording is PROPOSED. | Owner writing review; reconcile Wren's Chapter V letter and Rowan/Sedge references against the already-approved reunion and existing pronouns; complete all campaign scenes. |
+| C02 / C03 | [Five calling opening matrix](C03_EARNED_CALLINGS_OPENING_2026_12_27.md), native isolated earned tests: all five level-one kits reach level two with four normal defeats, one wood and exact save/reload; 115/115 on integrated source, never seeded or granted combat/gear/XP. | All five uninterrupted browser journeys, earned middle/end-game balance, bosses, companions and finale; not a full-campaign certificate. |
+| C04.6 | [Strict native QA plan](C04_6_UI_FOUNDATION_PLAN_2026_12_27.md): version and launch profiles, isolated save/user data, reject zero-with-SKIP, script errors, missing receipt, timeouts and partial selection. Integrated Python 26/26 (21 runner + 5 earned runner); strict native UI 6 pass, 0 fail, 1 graphical SKIP, exit 1 correctly. | Actual graphical/layout and physical iOS/Android soak; retain 16 ObjectDB / 7 resources at touch-audio shutdown as open, not a memory pass. |
+| C04.3 | Separate [performance draft PR #838](https://github.com/NoizceEra/BellrootHD2D/pull/838) exact scoped candidate reaches 109.354 MiB on unchanged strict 110 MiB M25 gate, from 115.411 MiB predecessor. Actual isolated managed Chrome initial Wren text/read-art/skip progression verified on runtime 87eddc7. | Not integrated with this candidate; ~35 MB compressed goal, honest real cold/warm timings and physical frame pacing still open. |
+
+Coordinator ran the integrated pinned native 4.7.2 selftest **733 PASS / 0 failures**, focused Wren **64/0**, five earned calling smokes **115/115**, both Python suites **26/26**, strict UI plan **6 PASS/1 SKIP (exit 1)**. Existing compressed-image blit diagnostics remain known debt; no script error or production change. Browser playback cited above applies to the separate performance draft, not this combined source. C01–C06 statuses remain open/partial according to their exact acceptance contracts; no release certification or Outer Realms expansion.
+
+
+### Dec 27 evening — owner-approved saga certification, Wave 2 (draft integration)
+
+[Exact cross-lane integration receipt](C01_C06_WAVE2_INTEGRATION_2026_12_27.md), runtime `aba2d4dbaf0a06dc9c80e1b1eb3f6e782cd852d2`; all original assets intact. Two existing draft PRs remain staged, with no main merge or production change. C01–C06 remain partial/open.
+
+| Gate | Wave 2 evidence (local, exact scope) | Remaining |
+|---|---|---|
+| C01/C02 | [Chapter V continuity](C02_4_WREN_SEDGE_REUNION_2026_12_27.md): validated finale always honors owner-approved Wren/Sedge reunion, earned first-person letter and consistent Rowan/Sedge references. 656 focused checks across independent narrative validation, four native ending fixtures; connective prose PROPOSED. | Owner review; archival picturebook and incidental references; complete actual earned Chapters I–V, both choices and credits. |
+| C03.1 | [Fresh all-five Rain Bell route](C03_EARNED_CALLINGS_BELLSMITH_2026_12_27.md): five actual fresh saves, 486/486 independent and 486/486 coordinator assertions; ordinary earned gathering, shop costs, recovery, crafting and durable reload, original gear/Drizzlet. | Water Routes, Warden, Homecoming, Chorus, crossing and later chapters; matched encounter and companion balance. |
+| C04.3 | [Far-lands recovery draft #838](https://github.com/NoizceEra/BellrootHD2D/pull/838) bounded hash-verified download/mount retry and safe Continue/travel gates. Actual Chrome isolated return, journal and movement; exact final 109.359 MiB/110 gate, 31 unchanged pack records and 6,751 identical source asset payloads. | ~35 MB compressed, dependency-safe visual streaming, honest real cold/warm and frame timing, physical devices. |
+| C04.6 / C06 | [Strict audio drain](C04_6_AUDIO_MIXER_DRAIN_2026_12_27.md): test teardown race reproduced and corrected, actual playback references release; combined 35/0 no leak markers. Existing save backup/migration contract passes; [physics-synchronized follow checks](C04_6_FOLLOW_PHYSICS_2026_12_27.md) resolve observed 1/733 combined timing failure, 11/11 probe and 737/0 integrated selftest. | Strict UI 6 pass/1 graphical SKIP still exit1; real physical tests, recovery shutdown debt, owner playthrough, attribution and production approval open. |
+
+
+### Dec 27 evening — saga certification, Wave 3 (archive continuity)
+
+[C02.4/C01.15 archive receipt](C02_4_ARCHIVE_CONTINUITY_2026_12_27.md): 47 stale name mentions and optional finale picture-book continuity corrected with unchanged save IDs. Seven focused checks total 3,319/0, combined full selftest 737/0, startup 762/0 (369/330), exact isolated Web export 109.36/110 MiB decoded. Prior 35 MB compressed target, real browser/device acceptance, full earned progression and production approval remain OPEN. No main merge or deployment.
+
+
+### Dec 27 evening — saga certification, Wave 4 (earned Water Routes)
+
+[Actual all-five Water Routes receipt](C03_EARNED_CALLINGS_WATER_ROUTES_2026_12_27.md): 641/641 native and 641/641 independently isolated combined-source assertions, fresh earned opening, Rain Bell, both sluices and durable tower-unlock checkpoint, no Warden claim. Full native 737/0 same legacy diagnostics. Exact isolated combined Web 109.36/110 MiB, real Chrome title, Continue, fresh five-calling screen, arrival skip, journal and movement observed. Pause checkbutton contrast and starter-returner pack wait remain genuine UX/performance follow-ups; 35 MB, boss/remaining campaign and real device/hosted gates OPEN. No production promotion.
+
 ## 7. Portfolio milestone crosswalk (historical IDs remain stable)
 | Family | ID | Recorded implementation / status |
 |---|---|---|
@@ -625,3 +660,36 @@ Two parallel audits (dead shipped payload; C02 Ch IV-V gate). Dead: art/cloudgro
 
 ## Dec 18 — C04.6 QA: stale room-count smokes + post-flip asset audit (Ember QA lane)
 Three smokes (bark_caverns, hinterland_hidden_places, root_network) still asserted the interiors catalogue at exactly 53 rooms; it is 83 now, so all three failed on main. Assertions are now the append-only invariant (>=53, size in the failure label; exact 83 ratchet stays in interiors_finale_placement_smoke). Running them surfaced a second staleness: their MockPlayer predates the astral/grandmaster/eternal trial sync hooks, which read player.class_id on every room sync — 18/54 SCRIPT ERRORs behind 0 check failures, which run_smokes correctly classified FAIL. Mock now carries class_id/level/build. Post-C02-flip audit (parallel): every literal res:// path in scripts/ plus dynamic campaign constructions (regional wardrobe, story-kit GLBs, frontier props, ambience, content JSON) checked against the web preset — no excluded-but-needed campaign assets; DEAD_EXCLUDED still valid. One stale gate fixed: shared_encounter_view deep-foe art used the raw --qa-underroot-deep-combat flag instead of campaign_policy.deep_combat_enabled() (caller still QA-gated, no behavior change; correct if shared deep encounters web-enable). Evidence: bark 121/0, root_network 259/0, hidden_places 472/0, c02 policy 22/0, zero SCRIPT ERRORs. Draw-call re-measure cannot run headless (dummy RenderingServer reports no draws; --shot stats line needs a real Compatibility context) — opt lane census #227 is the path. C04 physical/browser QA remains open.
+
+
+### C03.1 - earned Warden and Homecoming (Dec 28, 2026 MST)
+
+Draft-only acceptance evidence: [five fresh calling Homecoming runs](C03_EARNED_CALLINGS_HOMECOMING_2026_12_28.md), native pinned Godot 4.7.2, 5/5 cases and 821/821 checks, all actual earned progression from level one, Warden and one-time 600-XP Homecoming save/reload verified. Only test harness and receipt changed; no gameplay, art, balance or save-rule changes. Full native selftest 737 PASS / 0 FAIL; existing 3,360 compressed-blit diagnostics remain. Receipt-unit tests 11/11. This closes the bounded Homecoming slice, not C02/C03 overall: Other Bells, Chorus, Crossing, remaining chapters, matched balance and full release/device certification stay OPEN. No production promotion.
+
+
+### C03.1 - earned Other Bells (Wave 6, Dec 28, 2026 MST)
+
+[Exact five-calling native earned Other Bells receipt](C03_EARNED_CALLINGS_OTHER_BELLS_2026_12_28.md): 5/5 fresh level-one routes, 1,417/1,417 checks; all three actual full-health guardians, immediate ordered checkpoint and reload, original gear + Drizzlet, next objective The Chorus. Exact-once Homecoming reward regression strengthened to same-frame normal dialogue plus saved XP check; 12/12 strict launcher receipt tests. Test harness/receipt only, no runtime or balance change. Chorus and all eight legwork activities, 1500 XP reward, Lantern Crossing, remaining chapters and comparative balance, graphical/device/release gates still OPEN. Exploratory return path from earned Bow boss location blocked off-road; no claim of an authored navigation bug. Draft-only, no promotion.
+
+
+### C03.1 - earned Chorus and Lantern Crossing (Wave 7, Dec 28, 2026 MST)
+
+[Exact five-calling earned Chapter I continuation](C03_EARNED_CALLINGS_CHORUS_CROSSING_2026_12_28.md): 5/5 immutable original Other Bells save copies, 810/810 actual checks; all eight authored activities, [2,3,3] actual orchard waves (eight unique spawn/defeat identities), exact-once Wren and both Mina rewards, durable visible Crossing and next quest A Light at the Garden Wall. Two minimal runtime fixes proven failing baseline and passing regressions: explicit false Cloudgrove intro no longer skips Willowmere; temporary authored field enemies no longer respawn mid-wave, generic respawn unchanged. Focused 11/11 + 8/8, receipt 6/6, full native legacy 737 PASS/0 FAIL/0 SCRIPT ERROR, historical standalone #839 3360 compressed-blit diagnostics (separate #840 integration not tested by this receipt). Draft only. Next earned gate Pebble rescue and Willowmere; rest of saga, device, matched balance and production gates remain OPEN.
+
+
+### C03.1 - earned Pebble and early Willowmere (Wave 8, Dec 28, 2026 MST)
+
+[Exact all-five native earned early Willowmere tide crossing](C03_EARNED_CALLINGS_WILLOW_TIDE_CROSSING_2026_12_28.md): 5/5 immutable genuine Chapter I save copies, 540/540 actual checks. Pebble seen/returned once, real ferry/discovery, kettle and Tide, four nets with 7 unanswered letters, three actual signal lanterns, saved story and proper mainland ferry checkpoint reload plus ordinary re-ferry. Original starter gear/Drizzlet; next activity choir, quest II - The Turtles' Road. Test harness and bounded receipt only; five strict unit tests PASS; no runtime edits or new full selftest claim. No genuine game issue demonstrated; initial tight proximity/reload-location QA assumptions resolved without changing runtime. Dusk choir, remaining Willowmere, further saga, matched balance, real-device/release gates OPEN. Draft only, no promotion.
+
+
+### C03.1 - earned conclusion of Turtle Road (Wave 9, Dec 28, 2026 MST)
+
+[Exact all-five earned late Willowmere Turtle send-off](C03_EARNED_CALLINGS_TURTLE_SEND_2026_12_28.md): 5/5 immutable genuine early Willowmere output copies, 605/605 native actual checks. Mainland re-ferry, actual Fen skiff + Shellsong choir and Reedgate return, three count waits and all three narrative choices, five reed knots, actual marker weave [2,5], Bracken send-off exact once and repeat no duplicate, documented reload retains prior and new progress and correct next II - The Owls' Post without Cloudgrove visit. Original starter gear/Drizzlet, five strict unit tests PASS; test harness only, no runtime changes or new full selftest claim. Coarse snail lamp route false no-path resolved by finer read-only collision sampling and normal analog movement; no game bug demonstrated. Cloudgrove fare and Owls' Post, later saga, optional quests, matched balance and real-device/release gates OPEN. Draft only.
+
+### C03.1 - earned Cloudgrove entry and Stuck Skyway (Wave 10, Dec 28, 2026 MST)
+
+[Exact all-five earned Cloudgrove Post Road](C03_EARNED_CALLINGS_CLOUD_POST_2026_12_28.md): 5/5 genuine Turtle Send output copies, 230/230 native actual checks. Lotte UI travel and exact 40 Chime fare, natural full first tour and unique discovery, actual bridge traversal, both crews, earned Drizzlet's authored cable moment, post delivery exact once and repeat with no duplicate reward, ordinary durable in-region reload. Original gear, level, XP, Drizzlet and prior flags preserved. Next three Regent prerequisite quests and choice still owed. Five strict parser unit tests passed; test-only scope, no runtime edit, no full selftest claim. Draft only; later saga, optional content, matched balance, hardware and production gates open.
+
+### C03.1 - earned Regent prerequisite quests and choice (Wave 11, Dec 28, 2026 MST)
+
+[Exact all-five earned Regent and Skyroot Undercroft](C03_EARNED_CALLINGS_REGENT_2026_12_28.md): 5/5 genuine prior Cloud Post copies, 1104/1104 native actual checks. Genuine Brisa paid supplies and actual earned attribute/talent UI, real Pip/Hale quest accept and kill counters, exact hand-ins, four authored Undercroft floors and actual Anchor guardian, earned Regent hand-in and both irreversible story variants (3 tie, 2 free), exact once reputation/cache/rewards and durable next perches. Original gear, Drizzlet and prior quest progression preserved. Four common test-route calling passes, Bellstaff-only legitimate close-resonance tactics subclass tested separately after initial timeout; final identical strict parser reclassified all five. Blades earlier exploratory death with unspent progression resolved by legitimate UI build allocation. No runtime changes, five strict unit tests PASS, no broad selftest claim. Later Cloudgrove/saga, optional content, matched balance and hardware/release gates open. Draft only.

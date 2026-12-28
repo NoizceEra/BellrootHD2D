@@ -37,7 +37,11 @@ const REGION_ACCENTS := {
 
 const BELLSTRIKE := preload("res://art/fonts/BellrootBellstrike.ttf")
 const BRIARHAND := preload("res://art/fonts/BellrootBriarhand.ttf")
-const PrologueBook := preload("res://scripts/prologue_book.gd")
+const PROLOGUE_PATH := "res://scripts/prologue_book.gd"
+var prologue_book: Control
+var prologue_button: Button
+var prologue_waiting := false
+var prologue_mounted := false
 const StoryPages := preload("res://scripts/story_pages.gd")
 
 ## Keep original main-branch title and glyph art. The actual custom Briarhand
@@ -248,6 +252,16 @@ func _button_skin(b: Button) -> void:
 	else:
 		b.remove_theme_color_override("font_pressed_color")
 		b.remove_theme_color_override("font_disabled_color")
+	# CheckButton's stock transparent style also has a hover-pressed state.
+	# Give every toggle state readable ink on both skins without changing its icons.
+	if b is CheckButton:
+		b.add_theme_color_override("font_pressed_color", Color("254133") if light else CREAM)
+		b.add_theme_color_override("font_hover_pressed_color", Color("1f392d") if light else Color("fff4d4"))
+		b.add_theme_color_override("font_disabled_color", Color("5c4c34") if light else Color("c9b99a"))
+		var focus_ring := PixelUI.focus()
+		if light:
+			focus_ring.border_color = Color("465a40")
+		b.add_theme_stylebox_override("focus", focus_ring)
 	if b.has_meta("ui_selected_ribbon"):
 		b.add_theme_color_override("font_color", Color("fff4dc"))
 	if b.has_meta("ui_nav_flat"):
@@ -1335,7 +1349,7 @@ func _build_title() -> void:
 	name_label.add_theme_constant_override("outline_size", 12)
 	divider(menu)
 	_centre_text(menu, "A Bellkeeper's Tale", 17, Color("e7c990"))
-	continue_button = _button(menu, "Continue", func(): game.load_game(), 300.0)
+	continue_button = _button(menu, "Continue", _continue_saved_hero, 300.0)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.disabled = not game.has_save()
 	_hold_continue_for_later_pack()
@@ -1415,18 +1429,46 @@ func _find_saved_hero(note: Label, new_button: Button) -> void:
 	add_child(probe)
 	probe.start(url, SaveProbe.hero_name(presence), game.save_path)
 
+func _continue_saved_hero() -> void:
+	var pack: Node = game.world.get("later_pack") if game.world != null else null
+	if pack != null and not pack.mounted and game.saved_hero_requires_later_pack():
+		# Retry is a transfer action only; re-read the current save and
+		# install the watcher even if the title initially saw a starter.
+		_hold_continue_for_later_pack()
+		pack.request()
+		return
+	game.load_game()
+
 func _hold_continue_for_later_pack() -> void:
 	var pack: Node = game.world.get("later_pack") if game.world != null else null
-	if pack == null or pack.mounted or continue_button.disabled:
+	if pack == null or pack.mounted or continue_button.disabled or not game.saved_hero_requires_later_pack():
 		return
 	var button := continue_button
-	var label := button.text
-	button.disabled = true
-	button.text = "Continue (unpacking…)"
-	pack.arrived.connect(func() -> void:
-		if is_instance_valid(button):
-			button.text = label
-			button.disabled = false, CONNECT_ONE_SHOT)
+	var update := func(state: String) -> void:
+		if not is_instance_valid(button):
+			return
+		if not game.saved_hero_requires_later_pack():
+			button.text = "Continue"
+			button.disabled = false
+			return
+		match state:
+			"mounted":
+				button.text = "Continue"
+				button.disabled = false
+			"failed":
+				button.text = "Retry journey download"
+				button.disabled = false
+			_:
+				button.text = "Preparing journey…"
+				button.disabled = true
+	if not button.has_meta("later_pack_watcher"):
+		button.set_meta("later_pack_watcher", true)
+		pack.state_changed.connect(update)
+	update.call(pack.state)
+	# Returners retain demand priority. A terminal failed download instead
+	# waits for the visible retry button; no automatic infinite retry.
+	if pack.state != "failed":
+		pack.request()
 
 func _build_select() -> void:
 	var sv := _screen(0.86)
@@ -1503,7 +1545,12 @@ func _build_select() -> void:
 		cv.add_child(icons)
 		for a in c.abilities:
 			icons.add_child(_icon(a, el, 34))
-	_button(sv, "Back", func(): _close_select(), 140.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var journey_actions := HFlowContainer.new()
+	journey_actions.alignment = FlowContainer.ALIGNMENT_CENTER
+	journey_actions.add_theme_constant_override("h_separation", 8)
+	sv.add_child(journey_actions)
+	prologue_button = _button(journey_actions, "Read prologue (optional)", show_prologue, 230.0)
+	_button(journey_actions, "Back", func(): _close_select(), 140.0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	select_panel.visible = false
 
 func _build_replace_save(summary: Dictionary) -> void:
@@ -1643,6 +1690,10 @@ func _build_pause() -> void:
 		cb.text = opt[1]
 		cb.button_pressed = game.options[opt[0]]
 		cb.focus_mode = Control.FOCUS_ALL
+		cb.set_meta("readable_body", true)
+		cb.add_theme_font_override("font", readable_font if access_readable else body_font)
+		cb.set_meta("ui_button", true)
+		_button_skin(cb)
 		cb.toggled.connect(func(on):
 			if opt[0] == "music":
 				game.set_audio_option("music", on)
@@ -1749,12 +1800,9 @@ func close_overlays() -> void:
 	tooltip.visible = false
 	_show_map(false)
 
-## Chapter 0 storybook, then the calling screen. Shown on the first journey, always skippable.
+## New Journey goes straight to the calling screen. Chapter 0 remains optional.
 func start_journey() -> void:
-	if PrologueBook.seen() or OS.get_environment("BELLROOT_QA_SAVE_ROOT")!="":
-		show_select()
-		return
-	show_prologue()
+	show_select()
 
 ## A picture-book interlude (story_pages.gd). Pauses the world while it is open. Headless and QA runs skip it.
 var story_book: Control = null
@@ -1779,9 +1827,39 @@ func open_story(id: String, on_done: Callable = Callable(), on_choice: Callable 
 	root.add_child(book)
 
 func show_prologue() -> void:
-	var book:=PrologueBook.new()
-	book.game=game
-	book.finished.connect(func(_skipped:bool): show_select())
+	if not select_panel.visible or is_instance_valid(prologue_book) or prologue_waiting:
+		return
+	# The browser exports the prologue art and voices as a separate optional
+	# download. Native/editor runs already have them. No chapter or save state
+	# is changed by download failure, and the calling screen remains usable.
+	if OS.has_feature("web") and not prologue_mounted and not ResourceLoader.exists("res://art/prologue/page_1.jpg"):
+		prologue_waiting = true
+		prologue_button.text = "Loading storybook…"
+		prologue_button.disabled = true
+		JavaScriptBridge.eval("window.bellrootRequestPrologue?.()")
+		var state := str(JavaScriptBridge.eval("window.bellrootPrologueState || 'failed'"))
+		while state == "loading" and select_panel.visible and not game.started:
+			await get_tree().process_frame
+			state = str(JavaScriptBridge.eval("window.bellrootPrologueState || 'failed'"))
+		prologue_waiting = false
+		prologue_button.disabled = false
+		if state == "ready":
+			prologue_mounted = ProjectSettings.load_resource_pack("/tmp/bellroot-prologue.pck", false)
+			if not prologue_mounted:
+				JavaScriptBridge.eval("window.bellrootPrologueState = 'failed'")
+		if not prologue_mounted:
+			prologue_button.text = "Read prologue (retry)"
+			return
+		prologue_button.text = "Read prologue (optional)"
+		if not select_panel.visible or game.started:
+			return
+	var book: Control = load(PROLOGUE_PATH).new()
+	prologue_book = book
+	book.game = game
+	book.finished.connect(func(_skipped: bool):
+		prologue_book = null
+		show_select())
+	select_panel.visible = false
 	_set_title_menu(false)
 	root.add_child(book)
 

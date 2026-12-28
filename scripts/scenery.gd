@@ -360,22 +360,32 @@ func mesh_of(id: String) -> Mesh:
 			var material:=ShaderMaterial.new()
 			material.shader=preload("res://shaders/capital_species_3d.gdshader")
 			(meshes[id] as Mesh).surface_set_material(0,material)
-		var tall: bool = (meshes[id] as Mesh).get_aabb().end.y > 1.6
-		for s in (meshes[id] as Mesh).get_surface_count():
-			# Surfaces without COLOR_0 report Nil here; assigning that to a
-			# PackedColorArray errors and aborts mesh_of, returning null to
-			# grove()/landmark() callers.
-			var colours: Variant = (meshes[id] as Mesh).surface_get_arrays(s)[Mesh.ARRAY_COLOR]
-			var surface_material := (meshes[id] as Mesh).surface_get_material(s) as BaseMaterial3D
-			# Collapsed scatter surfaces already carry a per-id vertex-colour
-			# material with authored roughness; only kit surfaces (vertex
-			# colour present but material ignoring it) get the shared one.
-			if colours != null and not colours.is_empty() and surface_material != null \
-					and not surface_material.vertex_color_use_as_albedo:
-				(meshes[id] as Mesh).surface_set_material(s, vertex_material(tall))
+		var mesh: Mesh = meshes[id]
+		var tall := mesh.get_aabb().end.y > 1.6
+		for s in mesh.get_surface_count():
+			var surface_material := mesh.surface_get_material(s) as BaseMaterial3D
+			# Collapsed scatter already has a per-id vertex-colour material.
+			# Inspect only materials that could need the shared vertex material.
+			if surface_material != null and not surface_material.vertex_color_use_as_albedo \
+					and _surface_has_vertex_colours(mesh, s):
+				mesh.surface_set_material(s, vertex_material(tall))
 		if tall:
 			see_through(meshes[id])
 	return meshes[id]
+
+## ArrayMesh stores channel presence in the surface format. Reading all
+## vertex/index arrays just to ask for COLOR_0 forces GPU-backed mesh
+## unpack/readback on native renderers. Valid nonempty ArrayMesh surfaces
+## with the colour bit set have a nonempty per-vertex colour array.
+## Other mesh implementations keep the original array-based answer.
+static func _surface_has_vertex_colours(mesh: Mesh, surface: int) -> bool:
+	if mesh is ArrayMesh:
+		return mesh.surface_get_array_len(surface)>0 and (mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR)!=0
+	var arrays := mesh.surface_get_arrays(surface)
+	if arrays.size() <= Mesh.ARRAY_COLOR:
+		return false
+	var colours: Variant = arrays[Mesh.ARRAY_COLOR]
+	return colours != null and not colours.is_empty()
 
 ## Tall things dither away when they come between the camera and the party (about 19 units off).
 static func see_through(mesh: Mesh) -> void:

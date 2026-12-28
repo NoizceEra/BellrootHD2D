@@ -2,6 +2,8 @@ config_version=5
 
 [application]
 config/name="Bellroot"
+config/use_custom_user_dir.standalone_saga=true
+config/custom_user_dir_name.standalone_saga="Bellroot/World Tree Saga"
 run/main_scene="res://main.tscn"
 run/flush_stdout_on_print=true
 

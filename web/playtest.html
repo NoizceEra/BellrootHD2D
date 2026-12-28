@@ -107,6 +107,29 @@ window.addEventListener('DOMContentLoaded', () => {
   const threaded = $GODOT_THREADS_ENABLED;
   const optionalPacks = null;
   const laterPack = null;
+  const prologuePack = null;
+  const chapter1Pack = null;
+  window.bellrootChapter1State = "idle";
+  window.bellrootPrologueState = "idle";
+  // A returning hero's Continue button explicitly requests the far-lands pack.
+  // Register before Engine.startGame(): Godot can ask during synchronous boot.
+  let laterPackDemanded = false;
+  // Browser state is distinct from Godot's successful resource mount.
+  window.bellrootLaterPackState = "idle";
+  let laterPackEngine = null, laterPackInFlight = false;
+  window.bellrootRequestLaterPack = () => {
+    laterPackDemanded = true;
+    if (laterPackEngine && window.bellrootLaterPackState === "failed")
+      fetchLaterPack(laterPackEngine, true);
+  };
+  window.bellrootRejectLaterPack = () => {
+    window.bellrootLaterPackState = "failed";
+    window.bellrootMark('later-pack:mount-failed');
+  };
+  window.bellrootAcceptLaterPack = () => {
+    window.bellrootLaterPackState = "mounted";
+    window.bellrootMark('later-pack:mounted');
+  };
   // Local M25 acceptance may boot the exact exported client without touching
   // public authentication or multiplayer. Never enable this on a public origin.
   // THE online switch: false opens accounts, server saves and the shared world.
@@ -268,6 +291,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // A browser that already had an account may hold a hero on the server even with no local save.
   window.bellrootReturning = !soloQA && !!session;
+  // The online account probe can take longer than the local-save lookup. A
+  // known returning session keeps the previous early pack priority as well.
+  if (window.bellrootReturning) window.bellrootRequestLaterPack();
 
   // ---- ambient fireflies (stops as soon as the game loads) ----
   const ff = by('fireflies'), ctx = ff.getContext('2d');
@@ -428,6 +454,8 @@ window.addEventListener('DOMContentLoaded', () => {
       const missing = Engine.getMissingFeatures({threads: threaded});
       if (missing.length) throw new Error(missing.join(', '));
       const engine = new Engine(config);
+      window.bellrootRequestPrologue = () => requestPrologue(engine);
+      window.bellrootRequestChapter1 = () => requestChapter1(engine);
       const args = soloQA ? ['--world-url=off'] : ['--world-url=' + worldEndpoint, '--world-name=' + name];
       let lastTravel = window.bellrootPreviousDiagnostics.filter(e => typeof e?.event === "string" && e.event.startsWith("travel:lebellia:")).at(-1)?.event;
       try { lastTravel = localStorage.getItem("bellroot-capital-travel-stage") || lastTravel; } catch {}
@@ -466,24 +494,147 @@ window.addEventListener('DOMContentLoaded', () => {
     } catch (err) { fail(err); }
   };
   play.addEventListener('click', () => launch());
-  // Later-region art, fetched once the game is running (scripts/later_pack.gd mounts it).
-  async function fetchLaterPack(engine) {
-    if (!laterPack) return;
-    // Not while the first frames compile shaders: 30 drawn frames first.
-    for (let frame = 0; frame < 30; frame++) await new Promise(requestAnimationFrame);
-    for (let attempt = 1; ; attempt++) {
-      try {
-        const response = await fetch('packs/' + laterPack.file);
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const buffer = await response.arrayBuffer();
-        if (buffer.byteLength !== laterPack.bytes) throw new Error('truncated');
-        engine.copyToFS('/tmp/bellroot-later.pck', buffer);
-        window.bellrootMark('later-pack:ready');
-        return;
-      } catch {
-        window.bellrootMark('later-pack:retry');
-        await new Promise(done => setTimeout(done, Math.min(30, 5 * attempt) * 1000));
+  // Keep the same far-lands pack, but don't race a cold player's first frames
+  // with an optional 39 MB transfer and synchronous Emscripten FS copy. A
+  // blocked Continue preserves the old 30-frame floor; fresh sessions get a
+  // short stable-frame window, with an eight-second foreground cap so a slow
+  // renderer does not starve later-region art. No extra period is imposed on
+  // returning players whose saved hero needs the pack.
+  function laterPackVisible() {
+    if (!document.hidden) return Promise.resolve();
+    return new Promise(resolve => {
+      const changed = () => {
+        if (!document.hidden) {
+          document.removeEventListener('visibilitychange', changed);
+          resolve();
+        }
+      };
+      document.addEventListener('visibilitychange', changed);
+      changed();
+    });
+  }
+  async function laterPackStartSlot() {
+    const start = performance.now();
+    let previous = start, drawn = 0, quiet = 0;
+    for (;;) {
+      await laterPackVisible();
+      const now = await new Promise(requestAnimationFrame);
+      if (document.hidden) { quiet = 0; previous = now; continue; }
+      const gap = now - previous;
+      previous = now;
+      drawn++;
+      quiet = gap > 0 && gap <= 50 ? quiet + 1 : 0;
+      if (drawn >= 30 && (laterPackDemanded ||
+          (now - start >= 4000 && quiet >= 8) || now - start >= 8000)) return;
+    }
+  }
+  async function laterPackCopySlot() {
+    await laterPackVisible();
+    // This is a hint, not a prerequisite. Safari has no requestIdleCallback;
+    // a bounded yield still gives the renderer one turn before the FS copy.
+    if (!laterPackDemanded) {
+      await new Promise(resolve => {
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(resolve, {timeout: 1000});
+        else setTimeout(resolve, 0);
+      });
+      await laterPackVisible();
+    }
+  }
+  // Chapter I text and choices never depend on this cosmetic pack. Fetch only
+  // when the player explicitly requests the illustrated scene.
+  async function requestChapter1(engine) {
+    if (!chapter1Pack || ["loading","ready"].includes(window.bellrootChapter1State)) return;
+    window.bellrootChapter1State = "loading";
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 120000);
+    try {
+      const response = await fetch("packs/" + chapter1Pack.file, {signal:controller.signal});
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const buffer = await response.arrayBuffer();
+      if (buffer.byteLength !== chapter1Pack.bytes) throw new Error("truncated");
+      const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)), v => v.toString(16).padStart(2,"0")).join("");
+      if (digest !== chapter1Pack.sha256) throw new Error("integrity");
+      engine.copyToFS("/tmp/bellroot-chapter1.pck", buffer);
+      window.bellrootChapter1State = "ready";
+      window.bellrootMark("chapter1-pack:ready");
+    } catch {
+      window.bellrootChapter1State = "failed";
+      window.bellrootMark("chapter1-pack:failed");
+    } finally {
+      clearTimeout(deadline);
+    }
+  }
+
+  // Explicit opt-in only. No transfer during title/character selection
+  // until the player requests the book. One bounded fetch and exact integrity
+  // check, manual retry on failure; no changes to save or gameplay state.
+  async function requestPrologue(engine) {
+    if (!prologuePack || ["loading","ready"].includes(window.bellrootPrologueState)) return;
+    window.bellrootPrologueState = "loading";
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 120000);
+    try {
+      const response = await fetch("packs/" + prologuePack.file, {signal:controller.signal});
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const buffer = await response.arrayBuffer();
+      if (buffer.byteLength !== prologuePack.bytes) throw new Error("truncated");
+      const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)), v => v.toString(16).padStart(2,"0")).join("");
+      if (digest !== prologuePack.sha256) throw new Error("integrity");
+      engine.copyToFS("/tmp/bellroot-prologue.pck", buffer);
+      window.bellrootPrologueState = "ready";
+      window.bellrootMark("prologue-pack:ready");
+    } catch {
+      window.bellrootPrologueState = "failed";
+      window.bellrootMark("prologue-pack:failed");
+    } finally {
+      clearTimeout(deadline);
+    }
+  }
+  async function fetchLaterPack(engine, explicitRetry = false) {
+    if (!laterPack || laterPackInFlight ||
+        ["staged","mounted"].includes(window.bellrootLaterPackState)) return;
+    laterPackEngine = engine;
+    laterPackInFlight = true;
+    window.bellrootLaterPackState = "loading";
+    try {
+      if (!explicitRetry) await laterPackStartSlot();
+      // At most two attempts per background or explicitly retried transfer.
+      // No perpetual background loop, and no hung response blocks Continue.
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        await laterPackVisible();
+        const controller = new AbortController();
+        const deadline = setTimeout(() => controller.abort(), 120000);
+        try {
+          const response = await fetch('packs/' + laterPack.file, {
+            priority: laterPackDemanded ? 'auto' : 'low', signal: controller.signal
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const buffer = await response.arrayBuffer();
+          if (buffer.byteLength !== laterPack.bytes) throw new Error('truncated');
+          const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)),
+            v => v.toString(16).padStart(2,"0")).join("");
+          if (digest !== laterPack.sha256) throw new Error('integrity');
+          // The timeout is for the network/integrity phase, not waiting for
+          // a background tab to become visible or for a foreground copy turn.
+          clearTimeout(deadline);
+          await laterPackCopySlot();
+          engine.copyToFS('/tmp/bellroot-later.pck', buffer);
+          window.bellrootLaterPackState = "staged";
+          window.bellrootMark('later-pack:ready'); // verified bytes, not a native mount
+          return;
+        } catch {
+          if (attempt === 1) {
+            window.bellrootMark('later-pack:retry');
+            await new Promise(done => setTimeout(done, 5000));
+          }
+        } finally {
+          clearTimeout(deadline);
+        }
       }
+      window.bellrootLaterPackState = "failed";
+      window.bellrootMark('later-pack:failed');
+    } finally {
+      laterPackInFlight = false;
     }
   }
 });

@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "godot_version": "4.7.2",
+  "cases": [
+    {
+      "name": "field-journal-components",
+      "smoke": "ui_fieldjournal_smoke",
+      "display": "headless",
+      "args": [],
+      "success": [
+        "FIELD_JOURNAL_UI_PASS"
+      ]
+    },
+    {
+      "name": "touch-inspection-contract",
+      "smoke": "touch_inspect_smoke",
+      "display": "headless",
+      "args": [],
+      "success": [
+        "TOUCH_INSPECT_SMOKE",
+        "failures=0"
+      ]
+    },
+    {
+      "name": "touch-audio-controls",
+      "smoke": "ui_touch_audio_smoke",
+      "display": "headless",
+      "args": [],
+      "success": [
+        "UI_TOUCH_RELEASE_PASS",
+        "UI_TOUCH ",
+        "0 failures"
+      ],
+      "forbidden": [
+        "ObjectDB instances were leaked",
+        "ObjectDB instance was leaked",
+        "resources still in use at exit",
+        "resource still in use at exit"
+      ]
+    },
+    {
+      "name": "touch-input-standard",
+      "smoke": "m15_touch_smoke",
+      "display": "headless",
+      "args": [],
+      "success": [
+        "TOUCH_PASS"
+      ]
+    },
+    {
+      "name": "touch-input-lite",
+      "smoke": "m15_touch_smoke",
+      "display": "headless",
+      "args": [
+        "--lite"
+      ],
+      "success": [
+        "TOUCH_PASS"
+      ]
+    },
+    {
+      "name": "campaign-journal-guidance",
+      "smoke": "campaign_guidance_smoke",
+      "display": "headless",
+      "args": [
+        "--qa-underroot-charter",
+        "--qa-underroot-routes",
+        "--qa-great-plains"
+      ],
+      "success": [
+        "CAMPAIGN_GUIDANCE",
+        "0 failures"
+      ]
+    },
+    {
+      "name": "title-calling-layout",
+      "smoke": "m25_ui_layout_smoke",
+      "display": "graphical",
+      "args": [],
+      "success": [
+        "M25_MOBILE_CALLINGS_PASS",
+        "M25_LAYOUT width=390"
+      ]
+    }
+  ]
+}

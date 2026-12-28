@@ -216,11 +216,11 @@ Five chapters, Chimecross to the Great Plains. The chapter list and boundaries a
 ### Chapter V · The Open Sky (Great Plains)
 - **Built content:** Outer Watch (four first contacts), Windgrass Reach (three route reports), the waystation report, the choice-aware epilogue and credits.
 - **Story job (CANON):** humility before the unknown; the road-home promise reaches beyond the Tree.
-- **PROPOSED climax:** at the eastern waystation the hero finds Sedge's lantern hung on the watch post, still lit, and a note: Sedge made it out, joined the outer watch and has gone further east. The hero files the final report, and Rowan's watch adds a standing promise: any traveller from the Tree will find a lit road home. The hero sends word back to Wren.
+- **CANON ending (owner, 20 December, [DECISIONS](DECISIONS.md#2026-12-20-sedge-ending-settled-owner)):** Sedge is alive; the lit lantern at the eastern waystation is the first sign of him, and Wren and Sedge reunite in the finale. This supersedes the earlier proposed ending in which Sedge went further east and they never met. **PROPOSED connective presentation:** the hero files the final report, and Rowan's watch keeps its promise of a lit road home. The hero sends word back to Wren. Existing clues, including Sedge's working note, establish a route rather than explain the Tree or Bell.
 - **Why this works:** it gives the campaign a real emotional ending (Wren's lost friend is safe, the promise is kept) while leaving every cosmic question (the Bell's maker, the crack, XII, the Unrung) open for Outer Realms.
 
-### Epilogue (BUILT, one PROPOSED line)
-The five epilogue cards already exist. **PROPOSED:** add Wren reading the hero's letter at the mended crossing, and lighting a second lantern.
+### Epilogue (BUILT, connective presentation PROPOSED)
+The five epilogue cards already exist. **CANON (owner, 20 and 22 December; DECISIONS):** Wren reads the hero's letter in the finale, in short first-person lines built from what the player did and whom they helped. Wren and Sedge reunite; the second lantern may stay. **PROPOSED connective wording:** the validated campaign ending recalls the earned survey and reunion for every completed save, while the optional crossing scene retains its own two-lantern echo. Optional discoveries are never made into new finale requirements.
 
 ---
 

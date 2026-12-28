@@ -2,6 +2,7 @@ extends RefCounted
 ## Chapter I extras (owner-approved 16 Dec 2026): the look-through gap in the hedge, the crooked Rain Bell, Wren's drawer.
 ## State lives in flags.chests as string keys, so no new save flags are needed.
 const StoryPages := preload("res://scripts/story_pages.gd")
+const StoryChain := preload("res://scripts/story_chain.gd")
 const PEEK := Vector3(-14.5, 0.0, -15.3)     ## inside the north wall, west of the Rimeshelf Gate
 const TOUCH := 2.0
 const DRAWER_KEYS := ["wren_drawer_walk", "wren_drawer_sorry", "wren_drawer_sit"]
@@ -94,11 +95,23 @@ static func echo(flags: Dictionary) -> String:
 	var c := drawer_choice(flags)
 	return "" if c < 0 else DRAWER_ECHO[c]
 
+## The drawer is optional and may be heard long after Chapter I. Its spoken
+## handoff follows the existing story gates rather than creating another
+## gate or sending a new Bellkeeper to the still-locked capital.
+## PROPOSED connective wording uses the established road-home promise and
+## existing quest directions; no new story fact or reveal.
+static func drawer_reply(flags: Dictionary) -> String:
+	if StoryChain.past_lebellia(flags):
+		return "Not yet. Lebellia keeps a charter of open roads, and a good chart. Follow the road you have opened. And Bellkeeper... take a friend."
+	if StoryChain.lebellia_open(flags):
+		return DRAWER_REPLY
+	return "Not yet. A bell is no use to a traveller who cannot get home. " + StoryChain.next_line(flags) + " And Bellkeeper... take a friend."
+
 ## The whole scene: the drawer pages, the choice, the closing page, then Wren's reply.
 static func play_drawer(game) -> void:
 	var hud = game.hud
 	var reply := func():
-		hud.show_dialog("Elder Wren", DRAWER_REPLY)
+		hud.show_dialog("Elder Wren", drawer_reply(game.flags))
 	var light := func():
 		if drawer_choice(game.flags) < 0:
 			choose_drawer(game, 2)      # skipping the book is the same as sitting with her in silence

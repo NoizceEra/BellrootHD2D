@@ -99,6 +99,9 @@ func _run()->void:
 	check(C.complete(Store.read(g.save_path).flags),"completion committed before presentation")
 	check(g.hud.windows.visible and g.hud.windows.mode=="campaign_epilogue","real epilogue opens")
 	check(has_text("THE WORLD TREE SAGA") and has_text("Campaign complete"),"title and completion visible")
+	check(has_text("Wren meets him at the crossing"),"owner-approved reunion visible without optional letter")
+	check(has_text("I helped the watch join the western and eastern roads."),"earned first-person report visible")
+	check(not has_text("I found Sedge's lantern") and not has_text("Wren has lit a second lantern"),"unseen optional beats not claimed")
 	check(has_text("second copy" if chosen=="share" else "entrusted"),"choice-aware reflection")
 	check(has_text("Credits") and has_text("Godot Engine"),"credits visible")
 	check(g.hud.windows.body.has_node("FinalePlate"),"static illustrated plate")
@@ -161,6 +164,7 @@ func _run()->void:
 	await process_frame
 	await process_frame
 	check(g.hud.windows.mode=="campaign_epilogue" and has_text("Credits"),"actual ending replay")
+	check(has_text("Wren meets him at the crossing"),"recovered completed save retains reunion")
 	check(g.sfx.finale_music,"replay selects ending theme")
 	g.hud.windows.open("journal","",3)
 	check(not g.sfx.finale_music,"switching window restores music")

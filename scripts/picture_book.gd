@@ -10,7 +10,9 @@ extends RefCounted
 ## All twenty-four pages are written, six per chapter II-V. The final
 ## two Chapter V pages share the Wren-letter beat key (the road home
 ## and the closing page it makes possible), so they are offered in
-## reading order after that beat and never before it. No reward, no
+## reading order after that beat and never before it. The closing page
+## reflects the bridge beacon only after its own optional event key.
+## No reward, no
 ## gate, no save-format change,
 ## no mystery answered; every written page ends on a light, and
 ## Chorlings listen from the open perch, never caged or owned.
@@ -211,16 +213,16 @@ const PAGES := [
 	{"id": "ch5_road_home", "chapter": 5, "title": "The Road Home",
 		"unlock": "chimecross_wren_letter_seen", "written": true, "lines": [
 		"Elder Wren was standing at the mended crossing with a letter in both hands, unopened, which told the Bellkeeper she had been saving it.",
-		"\"Your letter arrived three days before you did,\" she said. \"Rat post, owl relay, and the last mile by Chorling, who charged one dewberry and considered it a bargain. Some letters are read where the road can hear them.\"",
-		"She read the Bellkeeper's own words back in her own voice, which made them sound braver than remembered: the open sky, the watch posts answering, Rowan walking the road as its guard.",
-		"And then, twice, the second time slower: Sedge is alive, the waystation lantern still lit and half-full, the road east watched and promised. Out, not down.",
+		"\"Your letter arrived before you did,\" she said. \"Rat post, owl relay, and the last mile by Chorling, who charged one dewberry and considered it a bargain. Some letters are read where the road can hear them.\"",
+		"She read the Bellkeeper's own words aloud: \"I met Rowan beyond the Tree. I heard Rowan hand the watch to the next keeper.\"",
+		"And then, twice, the second time slower: \"I found Sedge's lantern still lit at the eastern waystation. His note said: Out, not down.\"",
 		"\"Out, not down,\" said Wren, and folded the letter exactly along its creases, like a thing filed under beginnings.",
 		"Then she filled and trimmed and lit a second lantern with her own hands and hung it beside the first — one light for the road home, one for the road out, and neither apologising for the other."]},
 	{"id": "ch5_last_page", "chapter": 5, "title": "The Last Page (For Now)",
 		"unlock": "chimecross_wren_letter_seen", "written": true, "lines": [
 		"This is the last page of the picture book, for now, and it is not an ending. Endings are for roads that stop, and this one has not.",
 		"Behind the Bellkeeper: a kettle that waited, an owl who said it plainly, a petition heard in full, a lift going down and a voice that preserves first and understands at leisure.",
-		"Ahead: grass running east, a lantern half-full at a waystation, a fox with a pack and a reason, and a bridge whose far beacon is lit.",
+		"Ahead: grass running east, a lantern half-full at a waystation, a fox with a pack and a reason, and the promise of a light on the far side of the bridge.",
 		"Some questions in this book are still questions, and the book is not ashamed of them. A page can hold a question the way a shelf holds a lantern: trimmed, labelled, and ready.",
 		"The Chorling settles on the open perch beside the story circle — nobody's, everyone's friend, free to come and free to go — and hums three notes now, where once it hummed two.",
 		"And the reading lantern is lit, and the cushions are warm, and there are dewberries in a bowl for listeners, and the next page, whenever it is written, already has a light to be written by."]},
@@ -282,8 +284,10 @@ static func latest_read(flags: Dictionary) -> Dictionary:
 			found = page
 	return found
 
-static func narration(page: Dictionary) -> String:
-	var parts: Array = page.get("lines", [])
+static func narration(page: Dictionary, flags: Dictionary = {}) -> String:
+	var parts: Array = page.get("lines", []).duplicate()
+	if page.get("id", "") == "ch5_last_page" and "plains_bridge_held" in _chests(flags):
+		parts[2] = "Ahead: grass running east, a lantern half-full at a waystation, a fox with a pack and a reason, and a bridge whose far beacon is lit."
 	return "\n\n".join(PackedStringArray(parts))
 
 static func _near(game: Node) -> bool:
@@ -318,14 +322,14 @@ static func interact(game: Node) -> bool:
 	if not page.is_empty():
 		if _commit(game, page):
 			game.sfx.play("quest")
-			var text := narration(page)
+			var text := narration(page, game.flags)
 			if all_read(game.flags):
 				text += "\n\n" + COMPLETE_LINE
 			game.hud.show_dialog("Picture Book — " + str(page.title), text)
 		return true
 	var again := latest_read(game.flags)
 	if not again.is_empty():
-		var text := narration(again)
+		var text := narration(again, game.flags)
 		if all_read(game.flags):
 			text += "\n\n" + COMPLETE_LINE
 		game.hud.show_dialog("Picture Book — " + str(again.title), text)

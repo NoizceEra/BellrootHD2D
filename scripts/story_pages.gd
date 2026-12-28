@@ -52,5 +52,6 @@ static func make(id: String, game = null) -> Control:
 	var b: Control = Book.new()
 	b.pages = s.pages
 	b.chapter_label = String(s.chapter)
+	b.optional_chapter1_media = true
 	b.game = game
 	return b
