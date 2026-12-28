@@ -6957,3 +6957,15 @@ thin_rooms_b32 (five rooms labelled). PLAN3 47/94,
 10-GLB tier complete, Inside 83/83, Placed 100 held.
 Next placement: PLAN3 next tier audit (26 PLAN rooms
 remain) or GLB record/furniture join alternate.
+
+## Story claim 2026-12-28 (ember/story-wave81-opensky59-core29-20261228)
+Wave 81: open-sky fifty-ninth asks (+2 plains /
++2 windgrass, 522->531, none repeats fifty-eighth door,
+targets once) + core/keepers twenty-ninth (Items
+quests 334->342, chain-gated on each giver's
+twenty-eighth from wave 79), journal/chain
+1570->1579. Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/journal_waymarks.gd,
+scripts/tests.gd, chain/journal/prior-wave smokes, new
+wave81 smoke, quality ledger floor. 2.5D unchanged,
+canon only, no mystery answered.
