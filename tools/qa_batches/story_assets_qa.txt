@@ -1,0 +1,17 @@
+# Story-assets template orphan batch 3 (2026-12-28, C04.6).
+# Lane/nightly batch, NOT CI (see core_qa.txt). Run:
+# python3 tools/run_smokes.py --batch tools/qa_batches/story_assets_qa.txt
+# The 8 template *_story_assets_smoke: each loads its kit
+# MANIFEST.json, asserts exactly 12 props, GLB tri budget.
+# smoke_matrix_audit.py ratchets this count (BATCH_MIN) and
+# rejects CI-covered dupes.
+# Verified 2026-12-28 on origin/main 02cabcf3 (#848):
+# 8/8 pass, 720 checks, 0 failures, no repairs needed.
+cloudgrove_story_assets_smoke
+great_plains_story_assets_smoke
+orchard_boughs_story_assets_smoke
+rimeshelf_story_assets_smoke
+stormcrown_story_assets_smoke
+underroot_story_assets_smoke
+weeping_roots_story_assets_smoke
+willowmere_story_assets_smoke
