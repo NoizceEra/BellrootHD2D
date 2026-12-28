@@ -2326,7 +2326,15 @@ func party_count() -> int:
 	return frogs().size() - 1
 
 func enemies_near(at: Vector3) -> Array:
-	return enemies.filter(func(e): return absf(e.global_position.x - at.x) < 3.0 and absf(e.global_position.z - at.z) < 3.0)
+	# Separation reads live enemy positions in list order. Avoid a
+	# per-entry lambda and a second transform lookup, not a spatial
+	# cache: earlier enemies in this physics tick may have just moved.
+	var nearby: Array = []
+	for enemy in enemies:
+		var pos: Vector3 = enemy.global_position
+		if absf(pos.x - at.x) < 3.0 and absf(pos.z - at.z) < 3.0:
+			nearby.append(enemy)
+	return nearby
 
 func most_wounded() -> Node:
 	var best: Node = null
