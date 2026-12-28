@@ -7500,3 +7500,28 @@ Next retro: story recount (journal 1606 + Dec 23
 slices, last provisional row); QA batch 4 (must
 beat +3/window); MP pull-view parity + deploy/
 two-browser; #809 recovery.
+## Assets claim 2026-12-28 (ember/foundry-starweft-nimbus-b29-20261228)
+Foundry b29 starweft + nimbus interiors: 6 NEW lean
+keeper props each built + placed in-room same PR in
+starweft_lens (Starweft Lens Tower, Vesper sky
+observer) + nimbus_camp (Nimbus Wayfarer's Camp,
+Lark cartographer), next thinnest non-Willowmere
+pair queued by b28 (#853); willowmere untouched
+(Hermes lane). Kit
+art/models/starweft_nimbus_interiors_b29/;
+inner-flank x +-2.6, z -0.85/0.2/1.9 west both
+rooms; starweft east-north narrow rack (2.35,-0.45)
+clear of observatory lens (3.7,-1.7); nimbus east
+rows z -0.25/1.3/2.9 clear of home table (2.8,-1.2)
+and sky-rootway grate (3,2.15); wall/north/south
+gaps left for placement lane; b2/b5/b9/b10 kits,
+furnish, resident (-3.55,2.65) + spots audited.
+Files: tools/build_starweft_nimbus_interiors_b29.py,
+scripts/starweft_nimbus_b29_interior_props.gd, one
+hook line in scripts/interiors.gd after b28,
+tools/starweft_nimbus_b29_placement_smoke.gd,
+tools/starweft_nimbus_b29_rooms_shot.gd,
+docs/STARWEFT_NIMBUS_INTERIORS_B29_KIT.md, quality
+ledger automated counts. Blank labels only, no
+weather bells, no mystery answered. 2.5D set
+dressing, streamed with room, no new lights.
