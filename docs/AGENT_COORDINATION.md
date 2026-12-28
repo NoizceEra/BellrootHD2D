@@ -7432,3 +7432,15 @@ labelled). PLAN3 52/104, Inside 83/83, Placed 100 held.
 Next placement: PLAN3 remaining 21 PLAN rooms
 (smithy/perch/kitefen/zephyr/store tier) or GLB
 record/furniture join alternate.
+
+## Multiplayer claim 2026-12-28 (ember/multiplayer-async-shield-20261228)
+Async solicitation parity (audit-ranked next after #854):
+friend/guild handle invites + accept revalidation honour
+durable mute either direction in repository mutate (was
+block only; id path already meetFiltered), generic
+social_target_unavailable; mail_send honours online
+recipient session shields (muted/blockedIds via
+recipient_filter) with silent swallow + identical ack.
+Files: multiplayer/server/world_social_repository.js,
+world_mail.js, tests, coordination. Server-only, no
+schema/deploy. 2.5D unchanged.
