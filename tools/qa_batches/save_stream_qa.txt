@@ -6,9 +6,10 @@
 # rejects CI-covered dupes.
 # Verified 2026-12-28 on origin/main 42e2545f: 9/9 pass after
 # streamed_join_smoke stale-range repair (36/0 clamp).
-# Excluded, still orphan, needs its own slice:
-# - combat_expansion_ui_save_smoke: FAIL buy trait lumi_wayhouse
-# - renaissance_input_smoke: FAIL touch move + cast slot 4
+# combat_expansion_ui_save + renaissance_input repaired and
+# added 2026-12-28 (known-red trio, retro #851 checklist 68):
+# lvl70/90 traits bought at unlock level; touch cast deferred
+# to release. Still excluded, needs its own slice:
 # - raw_load_resource_smoke: needs --qa-underroot-* launch
 #   flags the runner cannot pass yet (C04.6 runner work)
 # - underroot_stream_geometry_smoke: needs preview flags, SKIP
@@ -22,3 +23,5 @@ presence_payload_hardening_smoke
 social_payload_hardening_smoke
 draw_range_history_smoke
 touch_inspect_smoke
+combat_expansion_ui_save_smoke
+renaissance_input_smoke

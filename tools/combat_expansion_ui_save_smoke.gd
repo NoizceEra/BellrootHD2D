@@ -47,12 +47,13 @@ func _run() -> void:
 			if Skills.talent(build, id) != 1:
 				fail(cls + ": trait rank not reflected in panel")
 				return
-		# After 40, test three newly added innate traits and all eight
-		# mastery choices on the first+final selected advancement.
+		# After 40, test the extra innate traits (levels 1/8/24/70/90,
+		# so buy each at its own unlock level) and all eight mastery
+		# choices on the first+final selected advancement.
 		var expanded: Dictionary = game.player.build()
 		var first_path: Dictionary = Paths.LIST[cls][0]
 		for extra in Traits.all_for(cls).slice(3):
-			if not Skills.add_talent(expanded, 40, str(extra.id), cls):
+			if not Skills.add_talent(expanded, maxi(40, int(extra.level)), str(extra.id), cls):
 				fail(cls + ": could not buy new innate trait " + str(extra.id))
 				return
 		var branch_traits: Array = Mastery.all_for(cls, expanded)
@@ -97,10 +98,10 @@ func _run() -> void:
 		if str(loaded.loadout[0]) != Paths.skill_ids(cls, str(loaded_first.then[0].id))[3] or str(loaded.loadout[1]) != "24":
 			fail(cls + ": new skill loadout lost after save/reload")
 			return
-		print("COMBAT_EXPANSION_UI_CLASS_PASS: " + cls + " 14 paid traits, four-skill advancement, saved loadout")
+		print("COMBAT_EXPANSION_UI_CLASS_PASS: " + cls + " 16 paid traits, four-skill advancement, saved loadout")
 
 	for suffix in ["", ".bak", ".tmp", ".bak.tmp"]:
 		if FileAccess.file_exists(game.save_path + suffix):
 			DirAccess.remove_absolute(game.save_path + suffix)
-	print("COMBAT_EXPANSION_UI_PASS: 5 callings, expanded SkillPanel, 70 talent purchases, real save/Continue roundtrip")
+	print("COMBAT_EXPANSION_UI_PASS: 5 callings, expanded SkillPanel, 80 talent purchases, real save/Continue roundtrip")
 	quit(0)
