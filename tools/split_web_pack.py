@@ -140,6 +140,87 @@ def capital_civic_atlases():
     return CAPITAL_CIVIC_ATLASES
 
 
+# Exact room/region-owned amenity art behind existing disconnected
+# travel gates. Shared mainland/marsh lodging, generic lanterns and
+# early district assets deliberately remain resident.
+LATE_AMENITY_GLBS = {
+    "cloudgrove": {
+        "cloudfall_gardens": ("cloudfall_cascade", "cloudfall_garden", "cloudfall_rill"),
+        "hinterland_environment": ("wagon_sky", "district_sail_wheel", "district_star_armillary", "district_cloud_mooring", "station_sail", "station_chart", "station_parcel"),
+        "storybook_courts": ("court_sky",),
+        "storybook_retreats": ("retreat_wind",),
+        "hospitality": ("inn_sky", "meal_sky"),
+        "hospitality_architecture": ("shelf_sky", "panel_sky", "garden_sky", "canopy_sky"),
+        "hospitality_lodgings": ("bed_sky", "window_arched"),
+    },
+    "willowmere": {
+        "hinterland_environment": ("wagon_fen", "station_reed", "station_shell", "station_tea"),
+        "storybook_courts": ("court_marsh",),
+        "storybook_retreats": ("retreat_pond",),
+        "hospitality": ("meal_marsh", "market_marsh"),
+        "hospitality_architecture": ("garden_marsh",),
+    },
+    "lebellia": {
+        "storybook_courts": ("court_royal",),
+        "storybook_retreats": ("retreat_reading",),
+        "hospitality": ("inn_royal", "market_royal", "poetry_table"),
+        "hospitality_architecture": ("shelf_royal", "panel_royal", "garden_royal", "canopy_royal", "hearth_royal"),
+        "hospitality_lodgings": ("bed_royal",),
+    },
+}
+
+
+def late_amenity_glbs():
+    """Check named consumers and data mappings before relocating exact art."""
+    scripts = {p.relative_to(PROJECT / "scripts").as_posix(): p.read_text(encoding="utf-8")
+               for p in (PROJECT / "scripts").rglob("*.gd")}
+    # Folder literals are centralized in these audited builders. Disallow
+    # a new direct consumer (including a new mainland art caller).
+    readers = {
+        "cloudfall_gardens": {"cloudfall_gardens.gd", "cloudgrove.gd"},
+        "hinterland_environment": {"hinterland_environment.gd", "hinterland_merchants.gd", "hinterland_scenery.gd", "hinterland_waystations.gd"},
+        "storybook_courts": {"town_domestic_courts.gd"},
+        "storybook_retreats": {"settlement_quiet_corner.gd"},
+        "hospitality": {"hospitality_detail.gd", "town_commons.gd"},
+        "hospitality_architecture": {"hospitality_detail.gd"},
+        "hospitality_lodgings": {"hospitality_detail.gd", "lebellia_outer_recipes.gd"},
+    }
+    for folder, known in readers.items():
+        seen = {name for name, body in scripts.items() if ('"' + folder + '"') in body or ('/' + folder + '/') in body}
+        # Explicit script path references in cloudgrove and hinterland
+        # builders are also accepted; do not mistake documentation for a new consumer.
+        seen |= {name for name, body in scripts.items() if ("res://scripts/" + folder + ".gd") in body}
+        if seen != known:
+            raise RuntimeError(f"Late amenity consumer set changed: {folder}: {sorted(seen ^ known)}")
+    def table(script, constant):
+        body = scripts[script]
+        match = re.search(r"(?m)^const " + constant + r"(?::=|=)(\{.*\})$", body)
+        if not match:
+            raise RuntimeError(f"Late amenity table missing: {script}:{constant}")
+        return json.loads(match.group(1))
+    detail = "hospitality_detail.gd"
+    rooms = table(detail, "ROOMS")
+    gardens = table(detail, "GARDEN_THEME")
+    commons = table(detail, "COMMONS")
+    wagons = table("hinterland_environment.gd", "WAGONS")
+    districts = table("hinterland_environment.gd", "DISTRICTS")
+    if (rooms != {"inn":"woodland","perch":"sky","willow_reedmarket":"marsh","lebellia_hearth":"royal",
+                  "lodge_marsh":"marsh","lodge_amber":"amber","lodge_glass":"glass","lodge_ember":"ember","lodge_star":"star","lodge_root":"root"}
+            or gardens != {"chimecross":"woodland","lebellia":"royal","cloudgrove":"sky","willowmere":"marsh","underroot":"root"}
+            or commons != {"chimecross":{"produce":"market_woodland","porch":"meal_woodland"},
+                           "lebellia":{"salon":"poetry_table","bazaar":"market_royal"},
+                           "cloudgrove":{"netters":"meal_sky","ribbons":"meal_sky"},
+                           "willowmere":{"tea":"meal_marsh","garden":"market_marsh"},
+                           "underroot":{"supper":"meal_root","lights":"lantern_pair"}}
+            or wagons != {"chimecross":"home","cloudgrove":"sky","willowmere":"fen"}
+            or districts != {"chimecross":["root_bell","seed_press","root_bench"],
+                             "cloudgrove":["sail_wheel","star_armillary","cloud_mooring"],
+                             "willowmere":["reed_basin","shell_fountain","tide_tea"]}):
+        raise RuntimeError("Late amenity region/room mapping changed")
+    return {f"art/{folder}/{id}.glb" for region in LATE_AMENITY_GLBS.values()
+            for folder, ids in region.items() for id in ids}
+
+
 def read_pack(data):
     if data[:4] != b"GDPC":
         raise ValueError("Not a Godot pack")
@@ -208,7 +289,7 @@ def split(output, keep_original=False):
     owners = sources(data, entries)
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
-    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases()
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs()
     if cloud_late & keep:
         raise RuntimeError("Audited late asset has a hard preload")
     if not cloud_late <= set(owners):
