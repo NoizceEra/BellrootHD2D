@@ -236,8 +236,20 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
   if(isDuplicateChat(peer.recentChats,dedupeChannel,body,now)){error("chat_duplicate");return true}
   if(now-(peer.lastChatAt||0)<COOLDOWN_MS){error("chat_cooldown");return true}
   // Mute/block: ack identically, store nothing, signal nothing.
-  const filtered=typeof directory.mailFiltered==="function"&&await directory.mailFiltered(target.account_id,peer.accountId);
-  if(!filtered){
+  // Durable recipient block/mute via the directory, plus the online
+  // recipient's session shields (session mute / blockedIds from an
+  // unresolved picked-id block, #758) via recipient_filter -- a
+  // session-only shield must swallow mail exactly like chat, or the
+  // letter (and its notice) leaks past it. Directional: only the
+  // recipient's shields silence delivery.
+  // Scan every session of the recipient account (the inbox is
+  // account-shared; a shield on any session protects it), not just
+  // the first onlineEntry match.
+  const sessionShielded=[...everyone.values()].some(other=>
+   other.joined&&other.characterId&&other.accountId===target.account_id&&filtered(other,peer));
+  const silenced=(typeof directory.mailFiltered==="function"&&await directory.mailFiltered(target.account_id,peer.accountId))
+   ||sessionShielded;
+  if(!silenced){
    // Per-sender unread cap is checked before the total cap and, like
    // mute/block, swallowed silently: an explicit refusal would let the
    // sender probe whether the recipient has read their letters.
