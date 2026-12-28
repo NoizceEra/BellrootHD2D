@@ -35,6 +35,11 @@ func _run()->void:
 		fail("Prefetch incomplete")
 		return
 	var root_before:Node=s.live.cloudgrove.root
+	# The last deferred build slice must still create the original local
+	# citizens and particles after the callable ownership fix.
+	if root_before.get_node_or_null("cloudgrove_ecosystem_00")==null or root_before.get_node_or_null("cloudgrove_ecosystem_motes")==null:
+		fail("Completed prefetch lost the settlement ecosystem slice")
+		return
 	var n:int=root_before.get_child_count()
 	var before:int=s.prepared_steps
 	var start:=Time.get_ticks_usec()
@@ -53,6 +58,9 @@ func _run()->void:
 	world.game.dungeon._move(Cloud.landing())
 	if not s.live.has("cloudgrove") or s.prep_root!=null:
 		fail("Immediate transfer did not finish pending work")
+		return
+	if s.live.cloudgrove.root.get_node_or_null("cloudgrove_ecosystem_00")==null or s.live.cloudgrove.root.get_node_or_null("cloudgrove_ecosystem_motes")==null:
+		fail("Immediate transfer lost the settlement ecosystem slice")
 		return
 	world.game.dungeon._move(home)
 	await process_frame

@@ -13,6 +13,8 @@ import struct
 import sys
 from pathlib import Path
 
+from export_filter_audit import side_tale_figure_sources
+
 PROJECT = Path(__file__).resolve().parents[1]
 HEADER = 112          # magic, version, flags, file_base, dir_offset, reserved
 REL_FILEBASE = 2
@@ -28,6 +30,197 @@ LATER = re.compile(r"^art/(?:"
     r"ambience/(?:cloudgrove|lebellia|underroot|willowmere|root_|plains|crownlands)|"
     r"models/(?:cloudgrove|lebellia|underroot|willowmere_interiors|great_plains|plains_|royal|capital|"
     r"eastern_|northwatch|lumenwater|open_sky|rootside|hollow_hand))")
+
+
+# These seven requested aliases are exclusive to the Cloudgrove interior
+# encounters: Forgotten Citadel, Grandmaster Sanctum and Eternal Scholars.
+# The ordinary echoburl/cloudray/starspool sheets MUST stay in boot. Sky
+# Ferry demands the far pack before departure; every late save is fenced.
+# Do not broaden this to all enemy art: mainland encounters are open-world.
+CLOUD_TRIAL_ATLASES = {
+    "art/enemies/forgotten_guardian_survey.png",
+    "art/enemies/forgotten_guardian_warden.png",
+    "art/enemies/grand_guardian_wind.png",
+    "art/enemies/grand_guardian_crown.png",
+    "art/enemies/grand_guardian_star.png",
+    "art/enemies/eternal_guardian_echo.png",
+    "art/enemies/eternal_guardian_root.png",
+}
+
+# Interior prop kits audited to have only Cloudgrove room consumers. Each is
+# built on demand by Interiors._room through its exclusive PLAN builder;
+# no prop or its collision is built on the mainland. Pin both room IDs
+# and 12 GLB sources per kit rather than matching all interior directories.
+CLOUD_ROOM_KITS = {
+    "aerie_windwright_interiors_b22": ("aerie_windwright_b22_interior_props", ("cloudgrove_aerie_commons", "cloudgrove_windwright_exchange")),
+    "celestial_gardens_interiors_b23": ("celestial_gardens_b23_interior_props", ("cloudgrove_celestial_harbor", "cloudgrove_hanging_gardens")),
+    "convocation_proving_interiors_b24": ("convocation_proving_b24_interior_props", ("cloudgrove_convocation", "cloudgrove_proving")),
+    "grandmaster_aerie_interiors_b26": ("grandmaster_aerie_b26_interior_props", ("cloudgrove_grandmaster", "cloudgrove_royal_aerie")),
+    "lapis_sage_interiors_b21": ("lapis_sage_b21_interior_props", ("cloudgrove_lapis_hearth", "cloudgrove_sage_house")),
+    "library_palace_interiors_b25": ("library_palace_b25_interior_props", ("cloudgrove_forbidden_library", "cloudgrove_eternal_palace")),
+    "perch_zephyr_interiors_b20": ("perch_zephyr_b20_interior_props", ("perch", "zephyr")),
+    "silverwind_kitefen_interiors_b15": ("silverwind_kitefen_b15_interior_props", ("silverwind_herbarium", "kitefen")),
+    "driftglass_moonweave_interiors_b12": ("driftglass_moonweave_b12_interior_props", ("driftglass", "moonweave_reading")),
+}
+
+
+def cloud_room_glbs():
+    """Resolve only the audited PLAN rows; refuse new consumers or room IDs."""
+    scripts = {p.relative_to(PROJECT / "scripts").as_posix(): p.read_text(encoding="utf-8")
+               for p in (PROJECT / "scripts").rglob("*.gd")}
+    interiors = scripts["interiors.gd"]
+    paths = set()
+    for kit, (builder, rooms) in CLOUD_ROOM_KITS.items():
+        name = builder + ".gd"
+        text = scripts[name]
+        plan = text.split("const PLAN := {", 1)[1].split("\n}", 1)[0]
+        room_ids = re.findall(r'(?m)^\s*"([^"]+)": \[\s*$', plan)
+        ids = re.findall(r'(?m)^\s*\["([^"]+)",', plan)
+        consumers = {script for script, body in scripts.items() if kit in body}
+        if (tuple(room_ids) != rooms or len(ids) != 12 or len(set(ids)) != 12
+                or consumers != {name}
+                or f'load("res://scripts/{name}").build(world,id,c)' not in interiors):
+            raise RuntimeError(f"Cloud room kit consumer/PLAN changed: {kit}")
+        directory = PROJECT / "art" / "models" / kit
+        if set(ids) != {p.stem for p in directory.glob("*.glb")}:
+            raise RuntimeError(f"Cloud room kit GLB set changed: {kit}")
+        paths.update(f"art/models/{kit}/{id}.glb" for id in ids)
+    return paths
+
+
+# Capital-only wardrobe/resident sheets. The ordinary shared civilian
+# atlases (including Lite's four fallback roam_var IDs) stay resident.
+# Keep explicit names, not all roam_* or all hero assets. Retain both
+# legacy resident-init and post-conversion baked forms in the far pack.
+CAPITAL_CIVIC_ATLASES = {
+    f"art/capital_pixel/roam_armor_{species}_{suit}.png"
+    for species in ("frog", "owl", "rat", "turtle")
+    for suit in ("aegis", "marshal", "watch")
+} | {
+    f"art/capital_pixel/roam_lebellia_guard_{species}.png"
+    for species in ("frog", "owl", "rat", "turtle")
+} | {
+    f"art/capital_pixel/roam_npc_lebellia_{resident}.png"
+    for resident in ("nella", "clove", "skip")
+} | {
+    f"art/heroes/lebellia_guard_{species}.png"
+    for species in ("frog", "owl", "turtle")
+} | {
+    f"art/heroes/npc_lebellia_{resident}.png"
+    for resident in ("nella", "clove", "skip")
+}
+
+
+def capital_civic_atlases():
+    """Fail if the audited capital-only consumers change."""
+    pattern = re.compile(r"roam_armor_|lebellia_guard_|npc_lebellia_")
+    consumers = {
+        path.relative_to(PROJECT).as_posix()
+        for root, glob in (("scripts", "*.gd"), ("content", "*.json"))
+        for path in (PROJECT / root).rglob(glob)
+        if pattern.search(path.read_text(encoding="utf-8"))
+    }
+    allowed = {
+        "content/regions/lebellia_armory.json", "content/regions/lebellia_population.json",
+        "scripts/capital_species_3d.gd", "scripts/lebellia_civic_life.gd",
+        "scripts/settlement_activity_data.gd", "scripts/town_commons.gd",
+        "scripts/town_domestic_courts.gd",
+    }
+    if consumers != allowed:
+        raise RuntimeError(f"Capital civic atlas consumer set changed: {sorted(consumers ^ allowed)}")
+    # These multi-region tables must refer to these named residents only
+    # on the capital rows (not a new mainland/Cloudgrove consumer).
+    for name in ("town_commons.gd", "town_domestic_courts.gd"):
+        body = (PROJECT / "scripts" / name).read_text(encoding="utf-8")
+        if any(not line.lstrip().startswith('"lebellia":')
+               for line in body.splitlines() if pattern.search(line)):
+            raise RuntimeError(f"Capital civic atlas used outside capital table: {name}")
+    body = (PROJECT / "scripts" / "settlement_activity_data.gd").read_text(encoding="utf-8")
+    capital_rows = body.split(' "lebellia":[')[1].split(' "willowmere":[')[0]
+    if pattern.search(body.replace(capital_rows, "", 1)):
+        raise RuntimeError("Capital civic atlas used outside capital activity rows")
+    return CAPITAL_CIVIC_ATLASES
+
+
+# Exact room/region-owned amenity art behind existing disconnected
+# travel gates. Shared mainland/marsh lodging, generic lanterns and
+# early district assets deliberately remain resident.
+LATE_AMENITY_GLBS = {
+    "cloudgrove": {
+        "cloudfall_gardens": ("cloudfall_cascade", "cloudfall_garden", "cloudfall_rill"),
+        "hinterland_environment": ("wagon_sky", "district_sail_wheel", "district_star_armillary", "district_cloud_mooring", "station_sail", "station_chart", "station_parcel"),
+        "storybook_courts": ("court_sky",),
+        "storybook_retreats": ("retreat_wind",),
+        "hospitality": ("inn_sky", "meal_sky"),
+        "hospitality_architecture": ("shelf_sky", "panel_sky", "garden_sky", "canopy_sky"),
+        "hospitality_lodgings": ("bed_sky", "window_arched"),
+    },
+    "willowmere": {
+        "hinterland_environment": ("wagon_fen", "station_reed", "station_shell", "station_tea"),
+        "storybook_courts": ("court_marsh",),
+        "storybook_retreats": ("retreat_pond",),
+        "hospitality": ("meal_marsh", "market_marsh"),
+        "hospitality_architecture": ("garden_marsh",),
+    },
+    "lebellia": {
+        "storybook_courts": ("court_royal",),
+        "storybook_retreats": ("retreat_reading",),
+        "hospitality": ("inn_royal", "market_royal", "poetry_table"),
+        "hospitality_architecture": ("shelf_royal", "panel_royal", "garden_royal", "canopy_royal", "hearth_royal"),
+        "hospitality_lodgings": ("bed_royal",),
+    },
+}
+
+
+def late_amenity_glbs():
+    """Check named consumers and data mappings before relocating exact art."""
+    scripts = {p.relative_to(PROJECT / "scripts").as_posix(): p.read_text(encoding="utf-8")
+               for p in (PROJECT / "scripts").rglob("*.gd")}
+    # Folder literals are centralized in these audited builders. Disallow
+    # a new direct consumer (including a new mainland art caller).
+    readers = {
+        "cloudfall_gardens": {"cloudfall_gardens.gd", "cloudgrove.gd"},
+        "hinterland_environment": {"hinterland_environment.gd", "hinterland_merchants.gd", "hinterland_scenery.gd", "hinterland_waystations.gd"},
+        "storybook_courts": {"town_domestic_courts.gd"},
+        "storybook_retreats": {"settlement_quiet_corner.gd"},
+        "hospitality": {"hospitality_detail.gd", "town_commons.gd"},
+        "hospitality_architecture": {"hospitality_detail.gd"},
+        "hospitality_lodgings": {"hospitality_detail.gd", "lebellia_outer_recipes.gd"},
+    }
+    for folder, known in readers.items():
+        seen = {name for name, body in scripts.items() if ('"' + folder + '"') in body or ('/' + folder + '/') in body}
+        # Explicit script path references in cloudgrove and hinterland
+        # builders are also accepted; do not mistake documentation for a new consumer.
+        seen |= {name for name, body in scripts.items() if ("res://scripts/" + folder + ".gd") in body}
+        if seen != known:
+            raise RuntimeError(f"Late amenity consumer set changed: {folder}: {sorted(seen ^ known)}")
+    def table(script, constant):
+        body = scripts[script]
+        match = re.search(r"(?m)^const " + constant + r"(?::=|=)(\{.*\})$", body)
+        if not match:
+            raise RuntimeError(f"Late amenity table missing: {script}:{constant}")
+        return json.loads(match.group(1))
+    detail = "hospitality_detail.gd"
+    rooms = table(detail, "ROOMS")
+    gardens = table(detail, "GARDEN_THEME")
+    commons = table(detail, "COMMONS")
+    wagons = table("hinterland_environment.gd", "WAGONS")
+    districts = table("hinterland_environment.gd", "DISTRICTS")
+    if (rooms != {"inn":"woodland","perch":"sky","willow_reedmarket":"marsh","lebellia_hearth":"royal",
+                  "lodge_marsh":"marsh","lodge_amber":"amber","lodge_glass":"glass","lodge_ember":"ember","lodge_star":"star","lodge_root":"root"}
+            or gardens != {"chimecross":"woodland","lebellia":"royal","cloudgrove":"sky","willowmere":"marsh","underroot":"root"}
+            or commons != {"chimecross":{"produce":"market_woodland","porch":"meal_woodland"},
+                           "lebellia":{"salon":"poetry_table","bazaar":"market_royal"},
+                           "cloudgrove":{"netters":"meal_sky","ribbons":"meal_sky"},
+                           "willowmere":{"tea":"meal_marsh","garden":"market_marsh"},
+                           "underroot":{"supper":"meal_root","lights":"lantern_pair"}}
+            or wagons != {"chimecross":"home","cloudgrove":"sky","willowmere":"fen"}
+            or districts != {"chimecross":["root_bell","seed_press","root_bench"],
+                             "cloudgrove":["sail_wheel","star_armillary","cloud_mooring"],
+                             "willowmere":["reed_basin","shell_fountain","tide_tea"]}):
+        raise RuntimeError("Late amenity region/room mapping changed")
+    return {f"art/{folder}/{id}.glb" for region in LATE_AMENITY_GLBS.values()
+            for folder, ids in region.items() for id in ids}
 
 
 def read_pack(data):
@@ -94,10 +287,24 @@ def split(output, keep_original=False):
     pack = output / "index.pck"
     data = pack.read_bytes()
     entries = read_pack(data)
-    keep = preloaded()
+    # SideTales globally refreshes all unlocked figures even when their
+    # remote region's pack is withheld. These actual authored sprites
+    # are boot dependencies, although dynamically resolved by Hero.
+    figure_sources = side_tale_figure_sources(PROJECT)
+    keep = preloaded() | figure_sources
+    owners = sources(data, entries)
+    if not figure_sources <= set(owners):
+        raise RuntimeError(f"Missing live SideTales figures: {sorted(figure_sources - set(owners))}")
+    # Explicit membership and preload fences: fail rather than silently
+    # shipping a missing trial atlas or narrowing a known split.
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs()
+    if cloud_late & keep:
+        raise RuntimeError("Audited late asset has a hard preload")
+    if not cloud_late <= set(owners):
+        raise RuntimeError(f"Missing audited late assets: {sorted(cloud_late - set(owners))}")
     core, later = [], []
-    for entry, source in zip(entries, sources(data, entries)):
-        (later if LATER.search(source) and source not in keep else core).append(entry)
+    for entry, source in zip(entries, owners):
+        (later if (LATER.search(source) or source in cloud_late) and source not in keep else core).append(entry)
     if not later:
         raise RuntimeError("Nothing matched the later-pack rules")
     packs = output / "packs"
@@ -116,6 +323,86 @@ def split(output, keep_original=False):
     print(f"Split pack: boot {pack.stat().st_size} bytes, later {record['bytes']} bytes "
           f"({len(later)} of {len(entries)} files)")
     return record
+
+
+# Only resources exclusive to the optional six-page Chapter 0 storybook.
+# Shared beds, chapter 1 interludes, UI, geometry and all scripts stay put.
+PROLOGUE = re.compile(r"^art/(?:prologue/(?:page|sheet)_[1-6]\.jpg|narration/p[1-6]\.ogg)$")
+
+
+def split_prologue(output):
+    pack = output / "index.pck"
+    data = pack.read_bytes()
+    entries = read_pack(data)
+    keep = preloaded()
+    core, optional = [], []
+    for entry, source in zip(entries, sources(data, entries)):
+        (optional if PROLOGUE.fullmatch(source) and source not in keep else core).append(entry)
+    # Files may have both a remap and imported payload, so derive membership
+    # from the full path map rather than a raw count of packed entries.
+    optional_entries = set(optional)
+    owners = {source for entry, source in zip(entries, sources(data, entries)) if entry in optional_entries}
+    required = {f"art/prologue/{kind}_{n}.jpg" for kind in ("page", "sheet") for n in range(1, 7)} | {f"art/narration/p{n}.ogg" for n in range(1, 7)}
+    if not required <= owners:
+        raise RuntimeError(f"Missing prologue media: {sorted(required - owners)}")
+    packs = output / "packs"
+    packs.mkdir(exist_ok=True)
+    for old in packs.glob("prologue-*.pck"):
+        old.unlink()
+    temp = packs / "prologue.tmp"
+    write_pack(temp, data, data, optional)
+    digest = hashlib.sha256(temp.read_bytes()).hexdigest()
+    target = packs / f"prologue-{digest}.pck"
+    temp.replace(target)
+    write_pack(pack, data, data, core)
+    print(f"Prologue pack: {target.stat().st_size} bytes, {len(optional)} entries")
+    return {"file": target.name, "bytes": target.stat().st_size, "sha256": digest}
+
+
+# Chapter I page text and all decisions stay in scripts/story_pages.gd.
+# The optional rendered media are exclusively referenced by the story pages,
+# and share no resource paths with traversal, actor atlases or UI geometry.
+CHAPTER1_MEDIA = re.compile(
+    r"^art/(?:chapter1/(?:bell|drawer|gap|light|rain|wheel)(?:_sheet)?\.jpg|"
+    r"narration/(?:bell|drawer1|drawer2|gap|light|rain|wheel)\.ogg)$"
+)
+CHAPTER1_SOURCES = {
+    f"art/chapter1/{name}{suffix}.jpg"
+    for name in ("bell", "drawer", "gap", "light", "rain", "wheel")
+    for suffix in ("", "_sheet")
+} | {
+    f"art/narration/{name}.ogg"
+    for name in ("bell", "drawer1", "drawer2", "gap", "light", "rain", "wheel")
+}
+
+
+def split_chapter1(output):
+    """Move only exact, optional story media into a content-addressed pack."""
+    pack = output / "index.pck"
+    data = pack.read_bytes()
+    entries = read_pack(data)
+    owners = sources(data, entries)
+    if CHAPTER1_SOURCES & preloaded():
+        raise RuntimeError("Chapter I optional media has a hard script preload")
+    core, media = [], []
+    for entry, owner in zip(entries, owners):
+        (media if CHAPTER1_MEDIA.fullmatch(owner) else core).append(entry)
+    found = {owner for owner in owners if CHAPTER1_MEDIA.fullmatch(owner)}
+    if found != CHAPTER1_SOURCES:
+        raise RuntimeError(f"Chapter I media set changed: {sorted(CHAPTER1_SOURCES ^ found)}")
+    packs = output / "packs"
+    packs.mkdir(exist_ok=True)
+    temp = packs / "chapter1.tmp"
+    write_pack(temp, data, data, media)
+    digest = hashlib.sha256(temp.read_bytes()).hexdigest()
+    target = packs / f"chapter1-{digest}.pck"
+    temp.replace(target)
+    write_pack(pack, data, data, core)
+    for old in packs.glob("chapter1-*.pck"):
+        if old != target:
+            old.unlink()
+    print(f"Chapter I media pack: {target.stat().st_size} bytes, {len(media)} entries")
+    return {"file": target.name, "bytes": target.stat().st_size, "sha256": digest}
 
 
 if __name__ == "__main__":

@@ -65,7 +65,55 @@ static func _script(path: String) -> GDScript:
 		_scripts[path] = load(path)
 	return _scripts[path]
 
+## The full standalone Windows export has immutable core geography and
+## resident region catalog. Never reuse a classification across a different
+## exact Vector3 or in browser/deferred-pack sessions. This is not a rounded
+## spatial cache: arbitrarily close points at a boundary remain distinct.
+const ZONE_CACHE_LIMIT := 512
+static var _zone_cache: Dictionary = {}
+static var _zone_cache_keys: Array[Vector3] = []
+static var _zone_cache_next := 0
+static var _zone_cache_policy_checked := false
+static var _zone_cache_allowed := false
+
+static func _can_use_zone_cache() -> bool:
+	if _zone_cache_policy_checked:
+		return _zone_cache_allowed
+	_zone_cache_policy_checked = true
+	if not OS.has_feature("standalone_saga") or OS.has_feature("web"):
+		return false
+	# A native QA deferred mount can introduce a not-yet-resident resource.
+	# Stay on the uncached source path for the entire such process.
+	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg.begins_with("--later-pack=") or arg.begins_with("--optional-packs="):
+			return false
+	var exterior = _script("res://scripts/underroot/exterior_story.gd")
+	_zone_cache_allowed = not exterior.catalog().is_empty()
+	return _zone_cache_allowed
+
 static func zone_at(p: Vector3) -> String:
+	if _can_use_zone_cache():
+		return _zone_at_cached(p)
+	return _zone_at_uncached(p)
+
+static func _zone_at_cached(p: Vector3) -> String:
+	if not p.is_finite():
+		return _zone_at_uncached(p)
+	if _zone_cache.has(p):
+		return _zone_cache[p]
+	var result := _zone_at_uncached(p)
+	# Bounded FIFO eviction: a walk cannot grow a session-wide position map.
+	# Stationary actors retain exact hits; eviction changes performance only.
+	if _zone_cache_keys.size() < ZONE_CACHE_LIMIT:
+		_zone_cache_keys.append(p)
+	else:
+		_zone_cache.erase(_zone_cache_keys[_zone_cache_next])
+		_zone_cache_keys[_zone_cache_next] = p
+		_zone_cache_next = (_zone_cache_next + 1) % ZONE_CACHE_LIMIT
+	_zone_cache[p] = result
+	return result
+
+static func _zone_at_uncached(p: Vector3) -> String:
 	var plains=_script("res://scripts/underroot/great_plains_story.gd")
 	var exterior=_script("res://scripts/underroot/exterior_story.gd")
 	var beyond:String=exterior.at(p)
@@ -96,7 +144,27 @@ static func zone_at(p: Vector3) -> String:
 	return Biome.land(p)
 
 ## `restored` is true once the Parched Warden has fallen: the drought ends.
+## of_zone is pure: map names/catalogue are static, and restored is the
+## complete gameplay input. Separate caches keep the drought/rain transition
+## immediate and save/profile independent. Unknown names retain the fallback.
+const OF_ZONE_CACHE_LIMIT := 128
+static var _weather_before: Dictionary = {}
+static var _weather_after: Dictionary = {}
+
 static func of_zone(zone: String, restored: bool) -> String:
+	# Game-generated labels are short. Do not retain arbitrary oversized keys.
+	if zone.length() > 128:
+		return _of_zone_uncached(zone, restored)
+	var cache: Dictionary = _weather_after if restored else _weather_before
+	if cache.has(zone):
+		return cache[zone]
+	var result := _of_zone_uncached(zone, restored)
+	if cache.size() >= OF_ZONE_CACHE_LIMIT:
+		cache.clear()
+	cache[zone] = result
+	return result
+
+static func _of_zone_uncached(zone: String, restored: bool) -> String:
 	if Interiors.named(zone):
 		return "clear"
 	var far := Zones.named(zone)

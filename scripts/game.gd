@@ -554,10 +554,11 @@ func living_service_allowed(npc:String)->bool:
 	return started and player.alive and not in_combat() and not dungeon.inside() and not (is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting or shared_presence.home_active())) and player.global_position.distance_to(town.npc_position(npc))<=3.0
 
 ## Campaign session gate (C02 flip 2026-12-18): on web the Ch IV-V campaign
-## is live for solo play; native keeps the isolated QA preview exactly.
+## is live for solo play; the tagged standalone release uses the same campaign
+## eligibility, while untagged native keeps the isolated QA preview exactly.
 ## Never grant travel or progression while shared presence is active.
 func underroot_charter_preview()->bool:
-	if OS.has_feature("web"):
+	if preload("res://scripts/underroot/campaign_policy.gd").release_enabled():
 		# Live campaign: shared presence may be auto-connected on the
 		# surface; entering IV/V regions suspends it via the existing
 		# solo-region/map-change close in world_presence, and progress
@@ -686,7 +687,7 @@ const ACT=preload("res://scripts/underroot/next_act.gd")
 const ROADS=preload("res://scripts/underroot/roads.gd")
 var navigator:=preload("res://scripts/underroot/navigator.gd").new()
 func navigator_enabled()->bool:
-	if not OS.has_feature("web") and not "--qa-underroot-navigator" in OS.get_cmdline_user_args():return false
+	if not preload("res://scripts/underroot/campaign_policy.gd").release_enabled() and not "--qa-underroot-navigator" in OS.get_cmdline_user_args():return false
 	return underroot_route_allowed() and ROADS.ready(flags.get("underroot_act",{}),flags.get("underroot_unaa",{}))
 func navigator_zone()->String:
 	if not started or not is_instance_valid(player) or not player.alive or dungeon.inside() or Interiors.at(player.global_position)!="":return ""
@@ -1303,7 +1304,7 @@ func campaign_progress_retained(f:Dictionary)->Dictionary:
 		"exterior":on and load("res://scripts/underroot/exterior_story.gd").eligible("briarwood_commons",f),
 		"services":plains_on and plains.first_contact(f)}
 func underroot_persistence_enabled()->bool:
-	if OS.has_feature("web"):return preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()
+	if preload("res://scripts/underroot/campaign_policy.gd").release_enabled():return true
 	return "--qa-underroot-persistence" in OS.get_cmdline_user_args() and underroot_route_allowed()
 func underroot_checkpoint()->bool:
 	if not underroot_persistence_enabled() or not underroot_workbench_allowed():return false
@@ -1404,7 +1405,7 @@ func underroot_sync_companion_views()->void:
 	if is_instance_valid(existing) and existing.get_meta("ids",[])==ids and existing.get_meta("owned",[])==owned:return
 	if is_instance_valid(existing):existing.free()
 	if ids.is_empty():return
-	var models=preload("res://scripts/underroot/companion_view.gd")
+	var models: GDScript = load("res://scripts/underroot/companion_view.gd")  # only after a discovered regional companion exists
 	var holder:=Node3D.new()
 	holder.name="SurveyChorlings"
 	holder.set_meta("ids",ids)
@@ -1737,6 +1738,18 @@ func in_combat() -> bool:
 	return enemies.any(func(e): return e.alive and e.target != null and e.global_position.distance_to(player.global_position) < 14.0)
 
 
+## The first departure into streamed settlements must not build incomplete
+## scenery. Keep the hero at the current checkpoint and let them retry the
+## same interaction; never debit, advance a flag, or start travel on failure.
+func require_later_pack() -> bool:
+	var pack: Node = world.get("later_pack") if world != null else null
+	if pack == null or pack.mounted:
+		return true
+	var retry: bool = pack.state == "failed"
+	pack.request()
+	return _deny("Retrying the journey download. Try again when ready." if retry else "Preparing the far lands. Try again when ready.")
+
+
 ## The seed-pod between Lotte and Cloudgrove. Going up costs Chimes and needs some experience; coming down is free.
 func sky_ferry(up: bool) -> bool:
 	if world.region_stream.capital_transition:return false
@@ -1752,6 +1765,8 @@ func sky_ferry(up: bool) -> bool:
 			return _deny("Reach level %d first" % Cloudgrove.LEVEL)
 		if flags.coins < Cloudgrove.FEE:
 			return _deny("Not enough Chimes")
+		if not require_later_pack():
+			return false
 	var staged:bool=OS.has_feature("web") or "--qa-staged-cloud" in OS.get_cmdline_user_args()
 	if staged:
 		if not save_game():return _deny("Could not preserve the travel checkpoint")
@@ -1867,7 +1882,7 @@ const PlainsWatch=preload("res://scripts/underroot/plains_watch.gd")
 var plains_watch_actors:Dictionary={}
 
 func plains_watch_enabled()->bool:
-	if OS.has_feature("web"):return plains_allowed() and not "--regional-exclusive-preview" in OS.get_cmdline_user_args()
+	if preload("res://scripts/underroot/campaign_policy.gd").release_enabled():return plains_allowed() and not "--regional-exclusive-preview" in OS.get_cmdline_user_args()
 	if not exterior_resume_profile() or not plains_allowed() or "--regional-exclusive-preview" in OS.get_cmdline_user_args():return false
 	var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
 	if scratch.is_empty() or save_path.get_base_dir().simplify_path().replace("\\","/")!=scratch.simplify_path().replace("\\","/"):return false
@@ -2311,7 +2326,15 @@ func party_count() -> int:
 	return frogs().size() - 1
 
 func enemies_near(at: Vector3) -> Array:
-	return enemies.filter(func(e): return absf(e.global_position.x - at.x) < 3.0 and absf(e.global_position.z - at.z) < 3.0)
+	# Separation reads live enemy positions in list order. Avoid a
+	# per-entry lambda and a second transform lookup, not a spatial
+	# cache: earlier enemies in this physics tick may have just moved.
+	var nearby: Array = []
+	for enemy in enemies:
+		var pos: Vector3 = enemy.global_position
+		if absf(pos.x - at.x) < 3.0 and absf(pos.z - at.z) < 3.0:
+			nearby.append(enemy)
+	return nearby
 
 func most_wounded() -> Node:
 	var best: Node = null
@@ -3172,6 +3195,10 @@ func interact() -> void:
 	if load("res://scripts/lebellia_ring.gd").interact(self):return
 	if load("res://scripts/lebellia_outskirts.gd").interact(self):return
 	if Lebellia.interact(self):return
+	# Willowmere is an independent content lane. Guard just its existing
+	# mainland departure here, without editing the region or its story.
+	if not Willowmere.holds(player.global_position) and player.global_position.distance_to(Willowmere.FERRY)<1.55 and Willowmere.open(flags,player.level) and not dungeon.inside() and player.alive and not in_combat():
+		if not require_later_pack():return
 	if Willowmere.interact(self):
 		return
 	if ChapterOne.interact(self):
@@ -3406,8 +3433,8 @@ func save_game(manual := false) -> bool:
 	# must stay loadable).
 	if underroot_persistence_enabled() and preload("res://scripts/underroot/charter.gd").state(save_flags)=="accepted":
 		if deep_progress.consistent():save_flags.underroot_expedition=deep_progress.snapshot()
-		elif not OS.has_feature("web"):return false
-		# Web: an inconsistent expedition journal omits only itself; it
+		elif not preload("res://scripts/underroot/campaign_policy.gd").release_enabled():return false
+		# Released campaign: an inconsistent expedition journal omits only itself; it
 		# must never block saving the rest of the player's progress.
 	if not kept.campaign:
 		save_flags.erase("underroot_unaa")
@@ -3459,12 +3486,90 @@ const XP_CAP := 1_000_000
 static func _bounded(value: Variant, cap: int = COUNT_CAP) -> int:
 	return int(clampf(float(value), 0.0, float(cap)))
 
+## Starter snapshots are the only safe offline exception to the far-lands
+## Continue fence. Every uncertain/legacy/late snapshot takes the old wait
+## path; the saved progress is never changed to make it eligible.
+const STARTER_ZONES := ["Chimecross", "Orchard Boughs", "Weeping Roots", "Fogwood", "Rimeshelf", "Bell Tower", "Tower Gate"]
+const STARTER_BOUNDS := Rect2(-24.0, -50.0, 100.0, 100.0)
+
+func _resume_offline() -> bool:
+	# Mirror WorldPresence._arg's precedence, including the Web bootstrap.
+	var endpoint_arg := ""
+	var endpoint_arg_found := false
+	for args in [OS.get_cmdline_user_args(), OS.get_cmdline_args()]:
+		for arg in args:
+			if arg.begins_with("--world-url="):
+				endpoint_arg = arg.trim_prefix("--world-url=")
+				endpoint_arg_found = true
+				break
+		if endpoint_arg_found:
+			break
+	# Keep authenticated/ambiguous sessions on the mounted path: a later
+	# cloud save may arrive after local Continue, and must not be stranded
+	# by an in-flight pack. No cloud-sync behaviour is changed here.
+	if is_instance_valid(shared_presence) and (shared_presence.connected or shared_presence.connecting):
+		return false
+	return WorldPresence.resolve_endpoint(endpoint_arg, OS.get_environment("BELLROOT_WORLD_URL"), OS.has_feature("web")).is_empty()
+
+static func starter_resume_safe(d: Dictionary, offline: bool) -> bool:
+	if not offline or d.is_empty() or not SaveStore.valid(d):
+		return false
+	if int(d.level) >= Cloudgrove.LEVEL or not Data.CLASSES.has(d.get("class", "")):
+		return false
+	var pos: Array = d.pos
+	var point := Vector2(float(pos[0]), float(pos[1]))
+	if not STARTER_BOUNDS.has_point(point) or zone_at(Vector3(point.x, 0.0, point.y)) not in STARTER_ZONES:
+		return false
+	if not d.get("waystones", []).all(func(id): return id in STARTER_ZONES) or not d.get("party", []).is_empty():
+		return false
+	var f: Dictionary = d.flags
+	# Unknown state can be a newly introduced or legacy progression marker.
+	var known: Array = fresh_flags().keys() + ["gear_seen", "chimecross_intro_seen", "cloudgrove_intro_seen", "lebellia_intro_seen"]
+	if not f.keys().all(func(id): return id in known):
+		return false
+	for id in ["warden", "done", "chorus", "cloudgrove_intro_seen", "lebellia_intro_seen"]:
+		if f.get(id, false) != false:
+			return false
+	if f.get("sky", "") != "" or f.get("sky_rep", 0) != 0 or f.get("belfry", 0) != 0:
+		return false
+	for id in ["bells_restored", "dungeons", "roster", "testimonies", "regional_resonance", "renaissance"]:
+		if not f.get(id, [] if id in ["bells_restored", "roster", "testimonies"] else {}).is_empty():
+			return false
+	if not f.get("discovered_regions", ["Chimecross"]).all(func(id): return id in STARTER_ZONES):
+		return false
+	# Chapter I book receipts and ordinary companion joins are safe; every
+	# other chest/quest-module receipt keeps the conservative pack fence.
+	for chest in f.get("chests", []):
+		if not chest in [DrizzletPrologue.KEY, CompanionSwap.KEY, "story_ch1_wheel", "story_ch1_bell", "story_ch1_rain"]:
+			return false
+	if not f.get("chorlings", []).all(func(id): return id in Data.CHORLINGS and id != "lilychime"):
+		return false
+	if f.get("companion", "") != "" and (not Data.CHORLINGS.has(f.companion) or f.companion == "lilychime"):
+		return false
+	# A legacy build can resolve to missing late armour layers. Require
+	# explicit known starter gear, and defer custom/unknown wardrobe choices.
+	var gear: Dictionary = f.get("gear", {})
+	if not gear.has("weapon") or not gear.has("armour") or not f.get("look", {}).is_empty():
+		return false
+	for item in gear.values():
+		var spec: Dictionary = Items.ITEMS.get(item, {})
+		if spec.get("kind", "") != "gear" or int(spec.get("tier", 99)) > 1 or str(spec.get("art", "")).begins_with("sky") or str(spec.get("art", "")).begins_with("order_"):
+			return false
+	return true
+
+func saved_hero_requires_later_pack() -> bool:
+	return not starter_resume_safe(SaveStore.read(save_path), _resume_offline())
+
 func load_game() -> bool:
-	if not has_save():
+	# Classify the exact validated snapshot about to be applied; title UI
+	# hints never authorize a changed snapshot or a remote cloud restore.
+	var d: Dictionary = SaveStore.read(save_path)
+	if d.is_empty():
 		return false
-	var d: Variant = SaveStore.read(save_path)
-	if not d is Dictionary:
-		return false
+	var pack: Node = world.get("later_pack") if world != null else null
+	if pack != null and not pack.mounted and not starter_resume_safe(d, _resume_offline()):
+		if not require_later_pack():
+			return false
 	plains_watch_clear()
 	preload("res://scripts/chapter_legwork.gd").clear(self)
 	preload("res://scripts/plains_bridge_defence.gd").clear(self)

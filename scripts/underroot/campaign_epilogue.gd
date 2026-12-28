@@ -6,10 +6,12 @@ extends RefCounted
 ## epilogue") and Wren's second lantern at the mended crossing
 ## (#44, key chimecross_wren_letter_seen). Reads existing
 ## flags.chests keys only; no new save fields, no gate, no reward.
-## Saves without those beats read exactly as before.
+## Saves without the optional letter still get the owner-approved reunion.
+## Existing earned optional beats retain their own distinct echoes.
 const Plains=preload("res://scripts/underroot/great_plains_story.gd")
 const BRIDGE_HELD:="plains_bridge_held"
 const Legwork=preload("res://scripts/chapter_legwork.gd")
+const Letter=preload("res://scripts/chimecross_wren_letter.gd")
 const SECOND_LANTERN:="chimecross_wren_letter_seen"
 ## The last scene of the first release, shown once after the ending is closed:
 ## a first sight of a tree nobody knew was there. It explains nothing.
@@ -49,9 +51,13 @@ static func pages(flags:Dictionary)->Dictionary:
 		inner+=" In Cloudgrove the tethers hold by choice, and the sky towns keep their anchor with open eyes."
 	elif flags.get("sky","")=="free":
 		inner+=" In Cloudgrove the sails are loosed by choice, and the sky towns choose their own road through the fixed sky."
-	var closing:="The western and eastern lanterns agree. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. The morning is not quite finished with you."
+	var closing:="The western and eastern lanterns agree. Far behind you, at the mended crossing in Chimecross, Wren reads your letter aloud:\n\n\"" + Letter.letter_words(flags) + "\"\n\n"
 	if SECOND_LANTERN in chests:
-		closing="The western and eastern lanterns agree. And far behind you, at the mended crossing in Chimecross, Wren has lit a second lantern beside the first — one for the road home, one for the road out — so whoever is still out there, being listened for kindly and from far away, has a light to walk toward. And one morning, out of the east, Sedge walks back down that lit road — older, slower, grinning like a sentence that refused to end — and Wren meets him at the crossing with two cups and no questions she has not already forgiven. Old friends again, they do what old friends who kept the lights do: they teach the young ones where the road bends, hand them the spare lanterns, and stand watch together so the next generation can walk further, braver, and never unwatched. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. The morning is not quite finished with you."
+		closing+="Wren has lit a second lantern beside the first — one for the road home, one for the road out — so whoever is still out there, being listened for kindly and from far away, has a light to walk toward. "
+	# The owner settled the reunion on 2026-12-20. This existing ending
+	# belongs to every validated campaign, including older saves that
+	# completed the route but missed the optional letter scene.
+	closing+="And one morning, out of the east, Sedge walks back down that lit road — older, slower, grinning like a sentence that refused to end — and Wren meets him at the crossing with two cups and no questions she has not already forgiven. Old friends again, they do what old friends who kept the lights do: they teach the young ones where the road bends, hand them the spare lanterns, and stand watch together so the next generation can walk further, braver, and never unwatched. Your World Tree Saga is complete. Beyond this waystation, the Outer Realms await. The morning is not quite finished with you."
 	# Owner-approved 2026-12-20 (W19 gap 1, landed #513):
 	# acknowledge the companion who walked all five chapters. Read-only
 	# existing flags; absent-companion saves read exactly as before.

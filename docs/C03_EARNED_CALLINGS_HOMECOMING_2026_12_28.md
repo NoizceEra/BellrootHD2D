@@ -1,0 +1,19 @@
+# C03.1 Warden and Homecoming: accelerated native evidence (Dec 28 2026 MST)
+
+Base PR #839: `86f9cdf31a829077bb9b1f53d1455bf9320c529d` (remote verified at start). Pinned Godot 4.7.2.stable.official.ed1daf0bf native Windows on DEFIANT; isolated clean-source clone and fresh import exit 0. Only three test harness files edited; no runtime, art, collision, save or combat balance change. Imported cache/generated UID metadata was not staged. Each of five cases uses a different fresh isolated profile/save folder and starts at level one; actual movement vectors, normal casts, actual loot/gather/merchant purchases, Rain Bell craft and both sluices, no QA level/flag/gear grants, teleports, forced damage, manual refills or resurrection. Standard existing checkpoint reload and earned level-ups restore health naturally. Headless Lite 3x simulation (not real-device graphical, cold-load or performance certificate).
+
+All five cases defeated the same full-health 2352-HP Parched Warden through ordinary casts, proved the Warden's own immediate save contains the earned level/XP/coins, restored rain/wheel, walked back through the real gate to Wren, verified the 600-XP Homecoming dialogue writes its own immediate checkpoint and cannot award XP twice, then loaded the checkpoint with original starter kit, Drizzlet, living hero, Warden still fallen, ordered south/north sluices, and next objective The Other Bells. No Chorus or later campaign claim.
+
+| Calling | Checks | Level | XP | Warden casts | min HP fraction | Red | Blue | Log SHA-256 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| bellstaff | 164/0 | 7 | 258 | 74 | 0.7143 | 0 | 0 | `2487f5acddbf185fd3b542744e2361bb4557963853eb67b5fc47c070d4fbd3be` |
+| bow | 165/0 | 11 | 713 | 38 | 0.8143 | 0 | 0 | `b998b05897b1e7cbb0e2acb69cfc7d7362c291aa0b0181470e0fafef06ecaa23` |
+| blades | 164/0 | 7 | 74 | 72 | 0.3347 | 4 | 1 | `7fd6da4bca7bcdaf5bb79e2e50d338a7274e965ce99dbe34618dfd8bce907b52` |
+| hammer | 164/0 | 7 | 300 | 38 | 0.9216 | 0 | 1 | `74d72c5b8ea07ab0b16690acec7880161d10356b861d3f2ccad1d1cf5a87a096` |
+| windhook | 164/0 | 7 | 284 | 68 | 0.8788 | 0 | 0 | `2ba4b42f72f4571dbb3c625f8afd6527102b8a45efd1386c339a3d50f7c11149` |
+
+5/5 runner PASS, 821/0 earned assertions; every process exit 0. Summary SHA-256 `2c77e820ec427a10f5d47a062dac8cd732fd822625e98fb8a73622c3ac6b5380`. Independent native full selftest 737 PASS, 0 FAIL, exit 0, zero SCRIPT ERROR; pre-existing 3360 compressed-format blit diagnostics, log SHA-256 `5df5c261759b263796fcc0dc08b5b029b406e0d351fa160dddc7f3c482cdd687`. Python strict receipt tests 11 PASS, including negative missing/completed-stage/HP/cast evidence checks and malformed exits. Levels/gear progression differ naturally; this is a viability slice, not matched-level comparative balance testing.
+
+First run on the previous fixed straight Fogwood route hit the identical obstruction for all five classes after successfully re-earning Water Routes: hero center x40.44371..40.44384, z≈-36 approaching (35,-36). A separate read-only diagnostic ray query reproduced the box at center (39.80866,.5,-35.98488), extents (.709883,.887354,.709883), ray hit x40.1636; adjacent sampled z=-35/-37 rays clear. Authored road bends south here (Biome.road_z ~-33.68), so the old constant z=-36 QA route left the road. Reversed actual already-proven Water Routes waypoints instead, preserving all scenery and colliders; complete matrix rerun was fresh for all five. This is not a claim that all roads or navigation are now certified.
+
+Reproduction: `python -m unittest discover -s tools -p test_run_earned_callings.py`, `python tools/run_earned_callings.py --godot <official-4.7.2-console-exe> --stage homecoming --jobs 3 --output <isolated-qa-parent>`. New bounded jobs option defaults serial, all profiles separate; no live deployment, no main merge. Next earned gates: Other Bells/Chorus, Lantern Crossing, remaining chapters and actual matched-play balance.

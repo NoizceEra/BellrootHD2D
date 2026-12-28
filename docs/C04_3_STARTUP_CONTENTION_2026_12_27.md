@@ -1,0 +1,35 @@
+# C04.3 — late-region startup contention (candidate, 27 December)
+
+Owner feedback: several weekend playtesters reported Bellroot taking too long to load; movement, frame pacing, and reliability need attention before expansion work. This is a bounded performance patch, not C04.3 completion, not a new milestone, and not a claim about production FPS.
+
+## Baseline and failure mode
+
+Public `www.bellroot.fun` / Vercel READY build `42e2545fa655ba41065a95523fbed81c0576bbf3`, main branch. The independent audit measured 86,786,724 bytes decoded in `index.pck` (83,444,931 B Brotli wire), 39,514,754 B decoded WASM (9,550,647 B wire), and a deferred far-lands PCK of 39,292,616 B decoded (37,899,953 B wire). The initial pair is **92,995,578 wire bytes**; at 10 Mbps that transfer alone is roughly 74 seconds before engine setup/rendering. This is not a measured device startup time. The title CSS, JS, cover, and lore script combined are small by comparison. Current public build is soloQA; authentication is not the primary current load bottleneck.
+
+Actual production `index.pck` inspected via existing `tools/split_web_pack.py` parser: 5,436 entries, 86,166,047 payload bytes, 86,786,724 packaged bytes. Largest source groups (decimal MB): models 18.75, layers 11.01, VFX 7.27, enemies 6.65, heroes 6.06, chapter-one art 5.27, ambience 4.81, prologue art 4.71, capital pixel 4.11, narration 2.73. These are decoded on-disk groups, not GPU allocation. The source inspection found mainland scenery is still built synchronously and includes multiple later-looking kits; moving these wholesale out of the boot package would lose art/collisions. Storybook, equipment, saved hero and dynamic resource dependencies also prevent arbitrary asset removal.
+
+The existing shell requests the full later pack after 30 RAFs (~500 ms at 60Hz), at the same time as first scene frames and a new player's title/selection. After `arrayBuffer()`, a synchronous Emscripten `copyToFS()` adds additional work. The retry loop previously started fresh attempts while the page was hidden. A returning hero's Continue button is already intentionally gated on the later pack; a blanket delay would regress that path.
+
+## Candidate behavior
+
+- Same filenames, byte count, retry interval, mount path `/tmp/bellroot-later.pck`, Godot `arrived` signal, assets, travel logic, save gates and online endpoint contract. No changes to `split_web_pack.py`, export filters, world geometry, or simulation.
+- Fresh visits: at least 30 rendered bootstrap callbacks as before, then 8 consecutive ≤50 ms frame gaps and at least 4 seconds after boot. Fallback at 8 seconds (after the 30-callback floor) so a slow foreground renderer cannot keep postponing it indefinitely. `fetch` low-priority hint, then bounded idle callback (1s) before the FS copy; Safari/timeouts have a one-turn fallback. This is scheduling, not a claim to increase FPS or decrease critical wire bytes.
+- The original Godot saved-hero gate now calls the already-registered browser demand bridge before disabling Continue. Known returning online sessions also set demand before the account probe. Demand bypasses the extra quiet window/copy delay and preserves original 30-frame floor. One existing fetch loop still owns copy/ready. Truncated downloads remain rejected and retried; no duplicate writes. A hidden tab waits before initiating new attempts or copying; an already in-flight fetch is not aborted, avoiding downloaded-byte waste.
+- Late demand upgrades the pending start and copy gate, not an already executing network request. Active visible retries retain original capped backoff and may continue until recovery; a separate bounded/manual retry design would require explicit route gates and is not bundled here.
+- `tools/startup_pack_inventory.py` provides an actual-package audit and optional decoded-byte budget for future build gates. It never contacts production or modifies an archive.
+
+## Candidate receipts and remaining gates
+
+Controlled Node scheduler runs the actual functions extracted from the production/candidate shell: baseline 500 ms, fresh 4,001 ms, returning 500 ms unchanged, late demand at 1,200 ms starts 1,200 ms, 80ms loaded cadence fallback 8,000 ms, Safari no-idle path works, hide at boot/while copying/on retry resumes only in foreground; truncated negative control copies no bytes and retry commits exactly once. `WEB_SHARED_ENTRY_CHECK_OK`; `LATER_PACK_POLICY_CHECK_OK`. These are deterministic scheduling observations with a four-byte fixture, not real bandwidth/FPS measurements.
+
+A real Chromium fixture is provided by `tools/test_later_pack_browser.py` (the actual entry, synthetic Engine and fixed pack, no live account). Its browser acceptance and exact native regression are separate gates; see attached build receipts from the reviewer. Full actual Web export and physical device first-playable timings remain necessary before production release. Do not check C04.3 complete on this change.
+
+## Next narrowly scoped wave
+
+1. Audit startup scene dependency and make a true starter-region boot package with independently mounted regional scenery/equipment/story assets. Target a first playable transfer under 30 seconds at 10 Mbps (roughly ≤35 MB compressed total with engine setup headroom). Preserve art and authored geometry, use actual export/boot tests with late-pack withholding and route transitions, no wholesale texture downscale. A small initial cinematic pack could be triggered by New Journey only if its skippable/fallback and saved-hero flows remain coherent.
+2. Measure `_ready()` stage timings and WebGL frame p95/p99 on physical Android and iPhone, separate network bytes, compile costs, initial scene construction, and later-pack mount from steady-state FPS. Keep no new decoration increasing draw calls until C04.7 evidence.
+3. Instrument Continue wait, new character, first movement, first NPC and travel with real disposable save, collect 3 cold/3 repeat runs; retain user-visible progress and never reload on a transient graphics context loss. Review current C04.2–C04.8 gates and test artifacts before any change to main.
+
+Parallel ownership: exact isolated branch off production, no DEFIANT active checkout or lease touched. Open PRs #42, #36, #32, #29 touch HUD/shell elsewhere; checked patches and no overlapping laterPack/Continue-hold code. Merge review must reconcile those branches' adjacent identity/launch context and preserve production soloQA contract. Nothing pushed or deployed without owner yes.
+
+**Pinned export review update:** see [full QA receipts](C04_3_QA_RECEIPTS_2026_12_27.md) for 733 native passes, 0 native failures (unchanged compressed-image test warning reproduced), successful exact Web export/boot-only smoke, failing default 110 MiB payload gate, pre-existing 372/333 preload gate overruns, and real browser fixture with correct bytes/path but failing contaminated timing. The exported implementation is commit `914c665`; these additional documentation-only receipts do not change its runtime source. Not production-ready or signed off.

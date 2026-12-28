@@ -308,7 +308,9 @@ func _physics_process(delta: float) -> void:
 		if wild_timer > 0.0:
 			_wild_clear()
 		_die_anim(delta)
-		if not is_guardian():
+		# Authored field hold waves own their temporary foes until clear().
+		# A slow fight must not revive a previously defeated wave member.
+		if not is_guardian() and not has_meta("field_wave"):
 			respawn -= delta
 			if respawn <= 0.0:
 				reset()

@@ -1575,16 +1575,31 @@ static func _append_join_entry(acc: Dictionary, entry: Array,
 		normals.append((normal_xform * n).normalized())
 	var src_tangents: Variant = arrays[Mesh.ARRAY_TANGENT]
 	var vert_count := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	# Reserve one contiguous tangent block per surface. The old loop
+	# allocated one temporary PackedFloat32Array (four floats) per vertex.
+	# Indexed writes preserve the exact transform, handedness and float32
+	# values without those hundreds of thousands of tiny allocations.
+	var tangent_base := tangents.size()
+	tangents.resize(tangent_base + vert_count * 4)
 	if src_tangents != null and src_tangents.size() >= vert_count * 4:
+		var authored: PackedFloat32Array = src_tangents
 		var flip := place.basis.determinant() < 0.0
 		for i in vert_count:
-			var t := (place.basis * Vector3(src_tangents[i * 4],
-				src_tangents[i * 4 + 1], src_tangents[i * 4 + 2])).normalized()
-			tangents.append_array(PackedFloat32Array([t.x, t.y, t.z,
-				-src_tangents[i * 4 + 3] if flip else src_tangents[i * 4 + 3]]))
+			var j := i * 4
+			var at := tangent_base + j
+			var t := (place.basis * Vector3(authored[j],
+				authored[j + 1], authored[j + 2])).normalized()
+			tangents[at] = t.x
+			tangents[at + 1] = t.y
+			tangents[at + 2] = t.z
+			tangents[at + 3] = -authored[j + 3] if flip else authored[j + 3]
 	else:
 		for i in vert_count:
-			tangents.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+			var at := tangent_base + i * 4
+			tangents[at] = 1.0
+			tangents[at + 1] = 0.0
+			tangents[at + 2] = 0.0
+			tangents[at + 3] = 1.0
 	var src_uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
 	if src_uvs != null and src_uvs.size() == vert_count:
 		uvs.append_array(src_uvs)

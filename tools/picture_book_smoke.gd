@@ -88,6 +88,25 @@ func _run() -> void:
 	check(str(Book.next_unread(all_beats).id) == "ch4_lift",
 		"ch4/ch5 beats offer ch4 lift first in reading order")
 
+	# C02.4: legacy letter-only saves may have never witnessed the optional bridge scene.
+	var last_page := Book.page_by_id("ch5_last_page")
+	var letter_page := Book.page_by_id("ch5_road_home")
+	var letter_flags := {"chests": ["chimecross_wren_letter_seen"]}
+	var bridge_flags := {"chests": ["chimecross_wren_letter_seen", "plains_bridge_held"]}
+	check(Book.narration(letter_page).contains("I met Rowan beyond the Tree.")
+		and Book.narration(letter_page).contains("I found Sedge's lantern still lit"),
+		"archive letter uses earned first-person lines")
+	check(not Book.narration(last_page, letter_flags).contains("whose far beacon is lit"),
+		"legacy letter-only closing page does not claim the bridge held")
+	check(Book.narration(last_page, bridge_flags).contains("whose far beacon is lit"),
+		"bridge witness receives the earned beacon line")
+	check(not Book.narration(last_page, letter_flags).contains("whose far beacon is lit"),
+		"rendering the witnessed variant did not mutate the shared page")
+	check(Book.narration(last_page, {}) == Book.narration(last_page, letter_flags),
+		"unknown flag context remains conservative")
+	check(letter_flags.chests.size() == 1 and bridge_flags.chests.size() == 2,
+		"presentation leaves progression untouched")
+
 	# Ch III gating: each page locked pre-beat, unlocked by its own
 	# key alone, and ordered after every Ch II page.
 	var ch3_keys := {
@@ -343,6 +362,8 @@ func _run() -> void:
 		"ch5 last page read marked")
 	check(g.hud.dialog_name.text.contains("Last Page"),
 		"ch5 last page title shown")
+	check(not g.hud.dialog_label.text.contains("whose far beacon is lit"),
+		"actual legacy last-page HUD has no false bridge claim")
 	g.hud.dialog_panel.hide()
 	check(g.flags.chests.count(Book.read_key("ch5_last_page")) == 1,
 		"no duplicate last-page read key")
@@ -357,6 +378,19 @@ func _run() -> void:
 	g.hud.dialog_panel.hide()
 	check(g.flags.chests.size() == chest_count_v,
 		"ch5 reread commits nothing")
+	# Same read key, later earned bridge scene: rereading updates presentation only.
+	g.flags.chests.append("plains_bridge_held")
+	g.flags.chests.append(Book.read_key("ch5_bridge"))
+	var bridge_read_count: int = g.flags.chests.size()
+	g.interact()
+	check(g.hud.dialog_label.text.contains("whose far beacon is lit"),
+		"actual last-page reread reflects earned bridge witness")
+	check(g.flags.chests.size() == bridge_read_count,
+		"bridge variant does not add progression or read keys")
+	g.hud.dialog_panel.hide()
+	g.flags.chests.erase("plains_bridge_held")
+	g.flags.chests.erase(Book.read_key("ch5_bridge"))
+
 
 	# Completion beat: 23/24 read is not complete; reading the last
 	# page in game appends the coda, prompt reports completion, and

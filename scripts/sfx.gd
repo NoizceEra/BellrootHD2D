@@ -112,30 +112,44 @@ func _ready() -> void:
 		p.bus = "SFX"
 		add_child(p)
 		players.append(p)
+	# Select shipped samples first; constructing their procedural fallbacks
+	# and immediately overwriting them used to cost CPU before the title.
+	# Keep the exact authored fallback parameters and key order. An absent
+	# sample still takes the old fallback; a present resource follows the
+	# identical loader path, never a replacement sound.
 	streams = {
-		"cast": _tone(520, 880, 0.14, 0.25, 0.0), "arrow": _tone(900, 300, 0.1, 0.1, 0.5),
-		"bell_cast": _bell(523.0, 0.42, 0.19), "frost_cast": _tone(860, 340, 0.25, 0.16, 0.42),
-		"wind_cast": _tone(420, 1080, 0.21, 0.15, 0.58), "spark_cast": _tone(1120, 210, 0.12, 0.19, 0.60),
-		"earth_cast": _tone(190, 75, 0.24, 0.30, 0.44), "root_cast": _tone(340, 560, 0.22, 0.18, 0.32),
-		"frost_hit": _tone(930, 175, 0.18, 0.20, 0.51), "spark_hit": _tone(1150, 95, 0.11, 0.23, 0.70),
-		"earth_hit": _tone(150, 48, 0.22, 0.28, 0.58),
-		"strike": _tone(300, 90, 0.12, 0.2, 0.7), "hit": _tone(220, 70, 0.1, 0.3, 0.45),
-		"hurt": _tone(160, 60, 0.18, 0.35, 0.3), "boom": _tone(120, 35, 0.45, 0.5, 0.6),
-		"heal": _tone(440, 1050, 0.35, 0.22, 0.0), "shield": _tone(300, 600, 0.3, 0.22, 0.05),
-		"dash": _tone(200, 700, 0.14, 0.15, 0.4), "die": _tone(400, 60, 0.35, 0.3, 0.2),
-		"level": _notes([523, 659, 784, 1047], 0.11, 0.25), "quest": _notes([659, 784, 988], 0.14, 0.22),
-		"ui": _bell(659.25, 0.095, 0.075), "ui_page": _tone(340, 480, 0.13, 0.055, 0.42), "bell": _bell(392.0, 1.4, 0.3), "deny": _tone(180, 150, 0.1, 0.2, 0.0),
+		"cast": _adventure_startup_cue("cast", func(): return _tone(520, 880, 0.14, 0.25, 0.0)),
+		"arrow": _adventure_startup_cue("arrow", func(): return _tone(900, 300, 0.1, 0.1, 0.5)),
+		"bell_cast": _adventure_startup_cue("bell_cast", func(): return _bell(523.0, 0.42, 0.19)),
+		"frost_cast": _adventure_startup_cue("frost_cast", func(): return _tone(860, 340, 0.25, 0.16, 0.42)),
+		"wind_cast": _adventure_startup_cue("wind_cast", func(): return _tone(420, 1080, 0.21, 0.15, 0.58)),
+		"spark_cast": _adventure_startup_cue("spark_cast", func(): return _tone(1120, 210, 0.12, 0.19, 0.60)),
+		"earth_cast": _adventure_startup_cue("earth_cast", func(): return _tone(190, 75, 0.24, 0.30, 0.44)),
+		"root_cast": _adventure_startup_cue("root_cast", func(): return _tone(340, 560, 0.22, 0.18, 0.32)),
+		"frost_hit": _adventure_startup_cue("frost_hit", func(): return _tone(930, 175, 0.18, 0.20, 0.51)),
+		"spark_hit": _adventure_startup_cue("spark_hit", func(): return _tone(1150, 95, 0.11, 0.23, 0.70)),
+		"earth_hit": _adventure_startup_cue("earth_hit", func(): return _tone(150, 48, 0.22, 0.28, 0.58)),
+		"strike": _adventure_startup_cue("strike", func(): return _tone(300, 90, 0.12, 0.2, 0.7)),
+		"hit": _adventure_startup_cue("hit", func(): return _tone(220, 70, 0.1, 0.3, 0.45)),
+		"hurt": _adventure_startup_cue("hurt", func(): return _tone(160, 60, 0.18, 0.35, 0.3)),
+		"boom": _adventure_startup_cue("boom", func(): return _tone(120, 35, 0.45, 0.5, 0.6)),
+		"heal": _adventure_startup_cue("heal", func(): return _tone(440, 1050, 0.35, 0.22, 0.0)),
+		"shield": _adventure_startup_cue("shield", func(): return _tone(300, 600, 0.3, 0.22, 0.05)),
+		"dash": _adventure_startup_cue("dash", func(): return _tone(200, 700, 0.14, 0.15, 0.4)),
+		"die": _adventure_startup_cue("die", func(): return _tone(400, 60, 0.35, 0.3, 0.2)),
+		"level": _notes([523, 659, 784, 1047], 0.11, 0.25),
+		"quest": _notes([659, 784, 988], 0.14, 0.22),
+		"ui": _startup_cue("res://art/ui_audio/press.wav", func(): return _bell(659.25, 0.095, 0.075)),
+		"ui_page": _startup_cue("res://art/ui_audio/page.wav", func(): return _tone(340, 480, 0.13, 0.055, 0.42)),
+		"bell": _bell(392.0, 1.4, 0.3),
+		"deny": _startup_cue("res://art/ui_audio/deny.wav", func(): return _tone(180, 150, 0.1, 0.2, 0.0)),
 	}
-	# Original soft-touch samples replace harsh synthetic UI feedback.
-	for cue in {"ui":"press","ui_page":"page","ui_confirm":"confirm","ui_interact":"interact","deny":"deny"}:
-		var file:String={"ui":"press","ui_page":"page","ui_confirm":"confirm","ui_interact":"interact","deny":"deny"}[cue]
-		var path:="res://art/ui_audio/"+file+".wav"
-		if ResourceLoader.exists(path):streams[cue]=load(path)
-		if not streams.has(cue):streams[cue]=_bell(392.0,.12,.065)
+	streams.ui_confirm = _startup_cue("res://art/ui_audio/confirm.wav", func(): return _bell(392.0,.12,.065))
+	streams.ui_interact = _startup_cue("res://art/ui_audio/interact.wav", func(): return _bell(392.0,.12,.065))
+	# Additional adventure cues retain their identical generic fallback.
 	for cue in ADVENTURE_CUES:
-		var path:="res://art/adventure_audio/"+str(cue)+".wav"
-		if ResourceLoader.exists(path):streams[cue]=load(path)
-		elif not streams.has(cue):streams[cue]=_bell(392.0,.14,.07)
+		if not streams.has(cue):
+			streams[cue]=_adventure_startup_cue(str(cue),func(): return _bell(392.0,.14,.07))
 	add_child(music)
 	add_child(steps)
 	add_child(settlement_ambience)
@@ -146,6 +160,14 @@ func _ready() -> void:
 	_apply()
 	_apply_buses()
 	music.play()
+
+func _startup_cue(path:String,fallback:Callable)->AudioStream:
+	if ResourceLoader.exists(path):
+		return load(path)
+	return fallback.call()
+
+func _adventure_startup_cue(cue:String,fallback:Callable)->AudioStream:
+	return _startup_cue("res://art/adventure_audio/"+cue+".wav",fallback)
 
 func _wav(samples: PackedFloat32Array, loop := false) -> AudioStreamWAV:
 	var data := PackedByteArray()

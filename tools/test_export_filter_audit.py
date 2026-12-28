@@ -75,6 +75,43 @@ class ExportFilterAudit(unittest.TestCase):
                          ["art/vfx/ice/newfx/newfx.png"])
         self.assertTrue(result["problems"])
 
+    def _side_tale_figures(self):
+        _write(self.root, "scripts/side_tales.gd", (
+            'const QUESTS := [{"figures": {"Pebble\'s aunt": "turtle_hesh_festival", '
+            '"Lamplighter owl": "owl_wayfinder_rain", "Cook": "species:fox.courier.cap.none"}}]\n'
+        ).encode())
+        for name in ("turtle_hesh_festival", "owl_wayfinder_rain"):
+            _write(self.root, f"art/heroes/{name}.png")
+            _write(self.root, f"art/heroes/{name}.png.import",
+                   b"compress/mode=0\nmipmaps/generate=false\n")
+
+    def test_side_tale_live_figures_ship(self):
+        self._side_tale_figures()
+        result = audit_mod.audit(self.root)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["side_tale_figures"]["paths"], [
+            "art/heroes/owl_wayfinder_rain.png",
+            "art/heroes/turtle_hesh_festival.png"])
+
+    def test_side_tale_excluded_live_figures_fail(self):
+        self._side_tale_figures()
+        cfg = self.root / "export_presets.cfg"
+        cfg.write_text(cfg.read_text().replace(
+            'art/ambience/dead.ogg"',
+            'art/ambience/dead.ogg, art/heroes/owl_wayfinder_rain.png, '
+            'art/heroes/turtle_hesh_festival.png"'))
+        problems = audit_mod.audit(self.root)["problems"]
+        for name in ("owl_wayfinder_rain", "turtle_hesh_festival"):
+            self.assertTrue(any("SideTales live figure excluded" in p and name in p
+                                for p in problems), problems)
+
+    def test_side_tale_missing_authored_source_fails(self):
+        self._side_tale_figures()
+        (self.root / "art/heroes/owl_wayfinder_rain.png").unlink()
+        problems = audit_mod.audit(self.root)["problems"]
+        self.assertTrue(any("SideTales live figure source missing" in p
+                            and "owl_wayfinder_rain" in p for p in problems), problems)
+
     def test_unreferenced_ambience_shipping_fails(self):
         _write(self.root, "art/ambience/orphan.ogg")
         result = audit_mod.audit(self.root)

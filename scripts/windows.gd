@@ -270,7 +270,7 @@ func _campaign_epilogue()->void:
 		_button(body,"Close",close,160.0)
 		return
 	var width:=clampf(get_viewport_rect().size.x-120.0,180.0,440.0)
-	var plate:=preload("res://scripts/underroot/campaign_finale_art.gd").new()
+	var plate: Control = load("res://scripts/underroot/campaign_finale_art.gd").new()  # only after earned finale
 	plate.name="FinalePlate"
 	plate.custom_minimum_size=Vector2(width,width*156.0/440.0)
 	body.add_child(plate)
