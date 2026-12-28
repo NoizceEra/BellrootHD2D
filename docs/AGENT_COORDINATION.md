@@ -7331,3 +7331,15 @@ handle invites ignore durable mute (repository mutate checks
 block only), mail_send ignores online recipient session shields;
 then roster/friends presence pull views, marker offline-setter
 byAccountId, guild pull-view session shields.
+
+## Story claim 2026-12-28 (ember/story-wave83-opensky61-core30-20261228)
+Wave 83: open-sky sixty-first asks (+1 plains wrap /
++4 windgrass, 540->549, none repeats sixtieth door,
+targets once) + core/keepers thirtieth (Items
+quests 342->350, chain-gated on each giver's
+twenty-ninth from wave 81), journal/chain
+1597->1606. Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/items.gd, scripts/journal_waymarks.gd,
+scripts/tests.gd, chain/journal/prior-wave smokes, new
+wave83 smoke, quality ledger floor. 2.5D unchanged,
+canon only, no mystery answered.
