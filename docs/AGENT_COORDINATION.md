@@ -7226,3 +7226,15 @@ Checklist:
 Next retro: story recount (journal 1579 + Dec 23
 slices, last provisional row); QA manual-input +
 excluded orphans; MP deploy/two-browser; #809.
+
+## Story claim 2026-12-28 (ember/story-wave82-opensky60-hinterland30-20261228)
+Wave 82: open-sky sixtieth asks (+3 plains /
++3 windgrass, 531->540, none repeats fifty-ninth door,
+targets once) + hinterland thirtieth (261->270, third
+visits to twenty-second-ask doors, chain-gated on each
+giver's twenty-ninth from wave 80), journal/chain
+1579->1597. Files: scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave82 smoke, quality ledger floor. 2.5D
+unchanged, canon only, no mystery answered.
