@@ -108,6 +108,7 @@ test("commission session: invite, accept, requester terms, both confirm settles 
 test("commission invite anti-grief: filtered pairs refused silently, decline rests the pair, workshop bound",async()=>{
  for(const mutate of [
   s=>s.everyone.get("Fern").muted.add("Moss"),
+  s=>{s.everyone.get("Fern").blockedIds=new Set(["Moss"])}, // session block shield
   s=>s.everyone.get("Fern").blockedAccounts.add("acct-Moss"),
   s=>{s.everyone.get("Fern").showPresence=false},
   s=>{s.everyone.get("Fern").x=40},

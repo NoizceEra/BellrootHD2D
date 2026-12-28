@@ -15,10 +15,8 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  const meetCooldowns=new Map(); // sorted account pair -> until
  const MEET_DECLINE_COOLDOWN_MS=30000, MEET_PENDING_PER_SOURCE=3;
  const meetPairKey=(a,b)=>a<b?a+"\0"+b:b+"\0"+a;
- const meetFiltered=(a,b)=>{
-  const one=(x,y)=>x.muted?.has(y.id)||x.blockedIds?.has(y.id)||!!y.accountId&&(!!x.blockedAccounts?.has(y.accountId)||!!x.mutedAccounts?.has(y.accountId));
-  return a.showPresence===false||b.showPresence===false||one(a,b)||one(b,a);
- };
+ // Shared recipient_filter, both directions (was a hand-rolled copy).
+ const meetFiltered=(a,b)=>a.showPresence===false||b.showPresence===false||filtered(a,b)||filtered(b,a);
  const mailPresence=createMailPresence({send,everyone,clock,directory:social||null,reportStore});
  const online=id=>[...everyone].find(([ws,p])=>p.joined&&!p.homePhase&&p.characterId&&p.accountId===id);
  const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;

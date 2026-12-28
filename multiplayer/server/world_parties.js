@@ -77,6 +77,7 @@
 // 3s; the freed slot still serves other targets at once.
 const {randomUUID}=require("node:crypto");
 const {cleanText}=require("./safety_filter");
+const {filtered}=require("./recipient_filter");
 const MAX_MEMBERS=4, INVITE_TTL_MS=30000, PARTY_GRACE_MS=120000;
 // Walking to another map closes the connection too. Story chapters played away
 // from the shared maps take a while, so that seat is held much longer.
@@ -289,10 +290,10 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
  // the peer no longer belongs to must not wedge the peer out of
  // inviting/accepting forever, nor share rewards with a party they left.
  function normalize(p){if(p.partyId&&!parties.get(p.partyId)?.members.has(p.id))p.partyId=null}
- function filtered(other,sender){
-  if(other.muted?.has(sender.id))return true;
-  return !!sender.accountId&&(!!other.blockedAccounts?.has(sender.accountId)||!!other.mutedAccounts?.has(sender.accountId));
- }
+ // Recipient filtering is the shared recipient_filter.filtered (session
+ // mute + blockedIds shield + durable account sets); the hand-rolled
+ // copy omitted blockedIds, so banner/loot/ping/invite leaked past a
+ // session block shield.
  // Invite privacy, both directions (like duel): either side muting/
  // blocking the other or hiding presence makes the pair unavailable,
  // with no signal about which rule fired.

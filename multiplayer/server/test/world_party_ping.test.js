@@ -68,7 +68,11 @@ test("mute/block and presence opt-out are respected silently",()=>{
  s.ping(s.b,"look");
  assert.equal(s.of(s.c.ws,"party_ping").length,0,"muted sender skipped");
  assert.equal(s.of(s.a.ws,"party_ping").length,1,"others still hear it");
- s.c.p.muted.clear();s.c.p.blockedAccounts=new Set(["acct-b"]);
+ s.c.p.muted.clear();s.c.p.blockedIds=new Set(["b"]);
+ s.advance(PING_DEDUPE_MS);
+ s.ping(s.b,"look");
+ assert.equal(s.of(s.c.ws,"party_ping").length,0,"session-blocked sender skipped");
+ s.c.p.blockedIds.clear();s.c.p.blockedAccounts=new Set(["acct-b"]);
  s.advance(PING_DEDUPE_MS);
  s.ping(s.b,"look");
  assert.equal(s.of(s.c.ws,"party_ping").length,0,"blocked sender skipped");

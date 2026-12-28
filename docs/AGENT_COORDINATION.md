@@ -7306,3 +7306,28 @@ labels only, no weather bells, no mystery answered.
 Cloudgrove art-kit remainder now closed.
 Next assets slice: starweft_lens + nimbus_camp pair
 (next thinnest non-Willowmere) / population audit.
+## Multiplayer claim 2026-12-28 (ember/multiplayer-invite-shield-parity-20261228)
+Checklist 70 follow-up: duel/economy(trade+commission)/party invite
+filters are hand-rolled and omit session blockedIds (the shield a
+block lands as when the target was hidden/fabricated, #758); if that
+player unhides in-session their invites still pop. Route duel,
+economy, party, and meet invite filters through
+recipient_filter.filtered (both directions + presence), tests for
+blockedIds parity per surface. Server-only, no schema/deploy. 2.5D
+unchanged.
+Multiplayer invite-shield parity result: duel, economy
+(trade+commission), party (invite/accept + ping/banner/loot/
+marker/ready-check recipient filtering), meet, and chat_history
+now all route through recipient_filter.filtered; session
+blockedIds shield (block landed while target hidden/home, #758)
+stops invites/popups both directions and at accept revalidation,
+generic refusal, target hears nothing. blockedIds rows added to
+duel/trade/commission/party-invite matrices + party ping case.
+Server 583/0/2skip, targeted 30/0, selftest 735 PASS/0 failures/
+0 SCRIPT ERROR. Multi ~82% held merged-not-live (moderation
+parity, no % move; deploy/two-browser/schemas still owed).
+Audit-ranked next MP: async solicitation parity — friend/guild
+handle invites ignore durable mute (repository mutate checks
+block only), mail_send ignores online recipient session shields;
+then roster/friends presence pull views, marker offline-setter
+byAccountId, guild pull-view session shields.

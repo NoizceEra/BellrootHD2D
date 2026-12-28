@@ -22,6 +22,8 @@ function setup(){
 test("muted/blocked/hidden either direction: generic refusal, target hears nothing",()=>{
  for(const mutate of [
   s=>s.b.p.muted.add("a"),                    // recipient session-muted inviter
+  s=>{s.b.p.blockedIds=new Set(["a"])},       // recipient session block shield (blockedIds only)
+  s=>{s.a.p.blockedIds=new Set(["b"])},       // inviter session block shield
   s=>s.b.p.mutedAccounts.add("acct-a"),       // recipient durable-muted inviter
   s=>s.b.p.blockedAccounts.add("acct-a"),     // recipient blocked inviter (cached)
   s=>s.a.p.muted.add("b"),                    // inviter muted recipient
@@ -62,6 +64,7 @@ test("declined invite rests the pair both directions, then re-invite works",()=>
 test("accept re-validates mute/hidden that landed after the invite",()=>{
  for(const mutate of [
   s=>s.b.p.muted.add("a"),
+  s=>{s.b.p.blockedIds=new Set(["a"])},
   s=>{s.a.p.showPresence=false},
   s=>s.a.p.blockedAccounts.add("acct-b"),
  ]){
