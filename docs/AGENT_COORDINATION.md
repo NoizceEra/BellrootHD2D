@@ -6957,6 +6957,21 @@ thin_rooms_b32 (five rooms labelled). PLAN3 47/94,
 10-GLB tier complete, Inside 83/83, Placed 100 held.
 Next placement: PLAN3 next tier audit (26 PLAN rooms
 remain) or GLB record/furniture join alternate.
+
+## QA claim 2026-12-28 (ember/qa-orphan-batch2-20261228)
+C04.6 orphan burn-down batch 2: tools/qa_batches/
+save_stream_qa.txt (+9 save/stream/payload/input smokes,
+batch-covered 25->34, BATCH_MIN ratcheted), COVERED_MIN
+60->67 (coverage landed on main unratcheted), and
+streamed_join_smoke stale repair: gather prims expect
+clamp end 36/margin 0 (Dec 23 phone fix 1345db68; was
+30+6), willowmere ceiling 459->472 (measured 467 after
+Dec 23 main-path content). Files: batch manifest,
+tools/smoke_matrix_audit.py, tools/streamed_join_smoke.gd.
+Excluded orphans documented in batch header (combat UI
+save trait, renaissance input, flag-needing raw_load /
+underroot_stream_geometry). No overlap with #838/#839/#840.
+2.5D unchanged (test-only slice).
 ## Multiplayer claim 2026-12-28 (ember/multiplayer-report-store-20261228)
 Report-flow hardening (queued after #597): shared in-memory report
 store across instances (was per-instance, lost on retire), dedupe
