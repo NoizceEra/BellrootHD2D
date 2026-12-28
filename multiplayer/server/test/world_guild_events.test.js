@@ -26,7 +26,7 @@ async function setup(){
  let now=1000000;
  const accounts={};
  async function boot(){
-  const repository=createWorldRepository(new Pool());
+  const repository=createWorldRepository(new Pool(),{clock:()=>now});
   const seen=[],everyone=new Map();
   const controller=createSocialController({repository,everyone,
    send:(ws,msg)=>seen.push({ws,msg}),clock:()=>now});
@@ -236,9 +236,58 @@ test("setting or clearing the MOTD does not wipe the event board",async()=>{
  let view=await run.events(moss,"list");
  assert.equal(view.events.length,1,"board survives MOTD set");
  assert.deepEqual(view.events[0].rsvps,["Fern"],"RSVPs survive MOTD set");
+ s.advance(60000); // MOTD set cooldown (per guild)
  await run.repository.social.mutate(s.accounts.Moss,"guild_motd",{text:""});
  view=await run.events(moss,"list");
  assert.equal(view.events.length,1,"board survives MOTD clear");
  assert.deepEqual(view.events[0].rsvps,["Fern"],"RSVPs survive MOTD clear");
+ await run.repository.close();
+});
+
+test("event announce throttle: cancel/repost and rotation stay quiet, board still updates",async()=>{
+ const s=await setup();const run=s.first;
+ const moss=run.join("Moss"),fern=run.join("Fern"),reed=run.join("Reed");
+ const first=await run.events(reed,"post",{title:"Lantern run",when:"dusk"});
+ assert.equal(run.of(moss.ws,"guild_event_notice").length,1,"first post announced");
+ // Cancel/repost cycling inside the window: posting still lands on
+ // the board, but guildmates are not popup-spammed again.
+ await run.events(reed,"cancel",{id:first.events[0].id});
+ const repost=await run.events(reed,"post",{title:"Lantern run again",when:"dusk"});
+ assert(repost.events.some(e=>e.title==="Lantern run again"),"repost lands on board");
+ assert.equal(run.of(moss.ws,"guild_event_notice").length,1,"repost not re-announced");
+ assert(run.of(reed.ws,"social_notice").some(n=>/posted quietly/.test(n.notice)),
+  "poster told it posted quietly");
+ // A different member posting inside the window is quiet too
+ // (per guild, rotation-proof).
+ const other=await run.events(fern,"post",{title:"Fern walk",when:"dawn"});
+ assert(other.events.some(e=>e.title==="Fern walk"));
+ assert.equal(run.of(moss.ws,"guild_event_notice").length,1,"rotation does not announce");
+ // After the window the next post announces again.
+ s.advance(30000);
+ await run.events(fern,"post",{title:"Fern walk two",when:"dawn"});
+ assert.equal(run.of(moss.ws,"guild_event_notice").length,2,"post after window announced");
+ assert.equal(run.of(moss.ws,"guild_event_notice").at(-1).title,"Fern walk two");
+ await run.repository.close();
+});
+
+test("remind per-sender gate: one sender cannot ping across events back-to-back",async()=>{
+ const s=await setup();const run=s.first;
+ const moss=run.join("Moss"),fern=run.join("Fern"),reed=run.join("Reed");
+ const a=await run.events(reed,"post",{title:"Tea one",when:"dusk"});
+ const b=await run.events(reed,"post",{title:"Tea two",when:"dusk"});
+ const aid=a.events.find(e=>e.title==="Tea one").id;
+ const bid=b.events.find(e=>e.title==="Tea two").id;
+ await run.events(fern,"rsvp",{id:aid});
+ await run.events(fern,"rsvp",{id:bid});
+ await run.events(reed,"remind",{id:aid});
+ assert.equal(run.of(fern.ws,"guild_event_reminder").length,1,"first remind pinged");
+ // Second event, same sender, inside a minute: refused even though
+ // that event itself was never reminded.
+ await run.events(reed,"remind",{id:bid});
+ assert.equal(run.errors(reed.ws).at(-1),"guild_event_remind_cooldown");
+ assert.equal(run.of(fern.ws,"guild_event_reminder").length,1,"no second ping");
+ // A different sender (officer) is not held by Reed's gate.
+ await run.events(moss,"remind",{id:bid});
+ assert.equal(run.of(fern.ws,"guild_event_reminder").length,2,"officer remind unaffected");
  await run.repository.close();
 });

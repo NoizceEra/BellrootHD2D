@@ -25,7 +25,7 @@ async function setup({durable=true}={}){
  let now=1000000;
  const accounts={};
  async function boot(){
-  const repository=createWorldRepository(new Pool());
+  const repository=createWorldRepository(new Pool(),{clock:()=>now});
   const seen=[],everyone=new Map();
   const controller=createSocialController({repository,everyone,
    send:(ws,msg)=>seen.push({ws,msg}),clock:()=>now});
@@ -109,6 +109,7 @@ test("member cannot set, invalid text refused, clear works, guildless read is fr
  assert.equal((await run.repository.social.state(s.accounts.Moss)).guild.motd,"",
   "refused text never stored");
  await run.act(moss,"guild_motd",{text:"Roots remember."});
+ s.advance(60000); // MOTD set cooldown (per guild)
  await run.act(moss,"guild_motd",{text:""});
  const cleared=run.of(reed.ws,"guild_motd_event").at(-1);
  assert.equal(cleared.text,"","clear broadcast to online guildmates");
@@ -166,5 +167,34 @@ test("durable MOTD survives restart; in-memory MOTD clears on restart",async()=>
  run=await s.restart(run);
  assert.equal((await run.repository.social.state(s.accounts.Moss)).guild.motd,"",
   "in-memory MOTD cleared by restart until 014 is applied");
+ await run.repository.close();
+});
+
+test("MOTD set cooldown is per guild; identical re-set is a silent no-op",async()=>{
+ const s=await setup();const run=s.first;
+ const moss=run.join("Moss"),fern=run.join("Fern"),reed=run.join("Reed");
+ await run.act(fern,"guild_motd",{text:"Lanterns at dusk."});
+ assert.equal(run.of(reed.ws,"guild_motd_event").length,1,"first set broadcast");
+ const activity=(await run.repository.social.state(s.accounts.Moss)).guild.activity.length;
+ // A different officer inside the window is still cooled: rotation
+ // cannot multiply the guild-wide popup/DB/activity rate.
+ await run.act(moss,"guild_motd",{text:"Changed my mind."});
+ assert.deepEqual(run.errors(moss.ws),["guild_motd_cooldown"]);
+ assert.equal((await run.repository.social.state(s.accounts.Reed)).guild.motd,
+  "Lanterns at dusk.","refused set never stored");
+ assert.equal(run.of(reed.ws,"guild_motd_event").length,1,"no second broadcast");
+ assert.equal((await run.repository.social.state(s.accounts.Moss)).guild.activity.length,
+  activity,"refused set writes no activity row");
+ // Identical re-set succeeds as a no-op: no broadcast, no activity.
+ await run.act(moss,"guild_motd",{text:"Lanterns at dusk."});
+ assert.deepEqual(run.errors(moss.ws),["guild_motd_cooldown"],"no new error");
+ assert.equal(run.of(reed.ws,"guild_motd_event").length,1,"identical re-set not re-broadcast");
+ assert.equal((await run.repository.social.state(s.accounts.Moss)).guild.activity.length,
+  activity,"identical re-set writes no activity row");
+ // After the window the next real change lands and broadcasts.
+ s.advance(60000);
+ await run.act(moss,"guild_motd",{text:"Changed my mind."});
+ assert.equal(run.of(reed.ws,"guild_motd_event").length,2,"set after cooldown broadcast");
+ assert.equal(run.of(reed.ws,"guild_motd_event").at(-1).text,"Changed my mind.");
  await run.repository.close();
 });

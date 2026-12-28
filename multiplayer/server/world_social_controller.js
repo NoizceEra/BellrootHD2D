@@ -140,11 +140,13 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     if(action==="post"&&posted){
      send(ws,{type:"social_notice",notice:posted.hidden
       ?"Event posted — but your presence is hidden, so guildmates will not see it until you show presence again."
-      :"Event posted to the guild board — /events lists it, guildmates can /event rsvp it."});
+      :posted.announce===false
+       ?"Event posted quietly to the guild board — guildmates were just notified of another event, /events lists yours."
+       :"Event posted to the guild board — /events lists it, guildmates can /event rsvp it."});
      // Tell online guildmates now, same recipient-side mute/block
      // filter as guild chat/MOTD; a hidden-presence poster is never
      // announced. Title/when/handle only.
-     if(!posted.hidden){
+     if(!posted.hidden&&posted.announce!==false){
       const recipients=await social.guildRecipients(p.accountId).catch(()=>[]);
       for(const id of recipients){
        if(id===p.accountId)continue;
@@ -367,12 +369,16 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     // Tell online guildmates now (login shows it to the rest). Same
     // recipient-side mute/block filter as guild chat; names + text
     // only, never account ids or coordinates.
-    const recipients=await social.guildRecipients(p.accountId).catch(()=>[]);
-    for(const id of recipients){
-     if(id===p.accountId)continue;
-     const entry=online(id);
-     if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))
-      send(entry[0],{type:"guild_motd_event",text:result.motd,by:result.motd_by,at:result.motd_at});
+    // Identical re-set is a repository no-op (announce:false):
+    // nothing changed, so guildmates are not re-notified.
+    if(result.announce!==false){
+     const recipients=await social.guildRecipients(p.accountId).catch(()=>[]);
+     for(const id of recipients){
+      if(id===p.accountId)continue;
+      const entry=online(id);
+      if(entry&&entry[1].socialEnabled&&!entry[1].muted?.has(p.id)&&!(entry[1].blockedAccounts?.has(p.accountId)||entry[1].mutedAccounts?.has(p.accountId)))
+       send(entry[0],{type:"guild_motd_event",text:result.motd,by:result.motd_by,at:result.motd_at});
+     }
     }
    }else send(ws,{type:"social_notice",notice:"Social records updated."});
   }catch(e){error(ws,/^(social_|guild_|mail_|invalid_chat$|invalid_mail$|chat_cooldown$|chat_duplicate$)/.test(e.message)?e.message:"social_storage_unavailable")}

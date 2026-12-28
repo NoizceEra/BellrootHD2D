@@ -7043,3 +7043,34 @@ Next story slice: wave 82 open-sky sixtieth
 thirtieth (261->270, third visits to twenty-second-ask
 doors, chain-gated on each giver's twenty-ninth from
 wave 80), journal/chain 1579->1597.
+## Multiplayer claim 2026-12-28 (ember/multiplayer-guild-announce-throttle-20261228)
+Guild MOTD/event-post announce throttle (queued after #844):
+officer MOTD set and event post broadcast guild-wide on the
+600ms generic social cooldown, with a DB update + activity
+row per MOTD set; cancel/repost resets event announce.
+Server-only: world_social_repository.js (per-guild announce
+throttle + MOTD set cooldown, bounded in-memory, no schema),
+world_social_controller.js broadcast gate, guild motd/event
+tests, coordination. No client files (#809 claims
+world_presence.gd), no production flag/deploy. 2.5D unchanged.
+MP result: guild announce throttle landed. Audit: only brake
+was the 600ms per-connection social gate -- one officer
+could broadcast MOTD ~100x/min (DB update + activity row
+each, 30-row log evicted in <30 sets), any member ~50
+event announces/min via cancel/repost, officer could ping
+same RSVPs once per board event. Now per-guild bounded
+in-memory gates (restart clears, no schema): MOTD set/clear
+60s (guild_motd_cooldown, stored text always matches last
+broadcast; identical re-set silent no-op, no write/activity/
+broadcast), event post announce 30s (post still lands,
+poster told it posted quietly; hidden poster never consumes
+the gate), remind per-sender 60s beside per-event 30min.
+Rotation/reconnect cannot bypass (guild-scoped, repository).
+Tests: +3 (motd cooldown/rotation/no-op, event announce
+cancel-repost/rotation, remind sender gate); server 581
+pass/0 fail/2 skip, selftest 0 failures/0 SCRIPT ERROR.
+Multi ~82% held merged-not-live (anti-grief parity, no %
+move; live deploy/schemas 012-015/two-browser still owed).
+Next MP: broadcast blockedIds session-shield parity +
+hidden-setter MOTD announce (audit residuals); client
+guild_motd_cooldown string after #809 frees world_presence.gd.
