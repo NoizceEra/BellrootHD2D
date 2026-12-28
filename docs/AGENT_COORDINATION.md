@@ -7578,3 +7578,15 @@ PASS (batch 45/45, unbatched orphans 625), unit
 Next QA: orphan batch 4 (625 unbatched; UI family
 candidate), then C04.6 runner launch-flag support
 (raw_load_resource exclusion).
+## Story claim 2026-12-28 (ember/story-wave84-opensky62-hinterland31-20261228)
+Wave 84: open-sky sixty-second asks (+2 plains /
++1 windgrass wrap, 549->558, none repeats sixty-first
+door, targets once) + hinterland thirty-first
+(270->279, third visits to twenty-third-ask doors,
+chain-gated on each giver's thirtieth from wave 82),
+journal/chain 1606->1624. Files:
+scripts/ch5_open_sky_neighbours.gd,
+scripts/hinterland_residents.gd,
+scripts/journal_waymarks.gd, chain/journal/prior-wave
+smokes, new wave84 smoke, quality ledger floor.
+2.5D unchanged, canon only, no mystery answered.
