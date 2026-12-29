@@ -32,3 +32,17 @@ Current browser launcher requires those flags in its environment, a fresh loopba
   python tools/online_test/persistent_realm_partybrowser_qa.py --web PATH --variant candidate --out UNIQUE_PRIVATE_DIR --tag 19403 --delay 80 --render-scale .5 --separate-processes --freeze-first --renderer d3d11 --lifecycle --verify-revoke
 
 Run independent verification with tools/online_test/verify_party_lifecycle_receipt.py. Stop owned fixture when done. No main/production push or hosted setting change.
+
+## Exact integrated Wave 19 Web validation
+
+Source and official Web build ec01f6f2ebde9e4285a39c257121de2568f88ce2 (tree 43a3e2312f815b0b766c6e7bc84d3205d560ed3f). Exact boot PCK 63072572 bytes SHA256 0349af8360034aa5047b19e534de5c4d847798dc34c82a13a7412143b2c57a68; WASM SHA256 fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0. The staged public release manifest has a blank shared-world endpoint. Loopback fixture slot six real PG16; two distinct actual D3D11 Edge browsers, signed synthetic identities, ordinary chat and pointer UI, 160ms round-trip test delay.
+
+All 24/24 actual runner checks, 13/13 independent packet and database checks, and 7/7 exact identity/transport checks passed. Raw receipt SHA256 e38756c5800d2cc305483217598f9a60b9bb9df6c31e717123bb4a24bd706720. The candidate uses the actual combined client and server changes, with no artificial gameplay packet injection.
+
+- A sent /invite through chat, followed by /leave 1486ms after B received the invitation. B clicked stale Accept 1705ms after the cancellation; authoritative invalid_party_invite arrived 195ms later. No party formed. Actual screenshot displays “That party invitation is no longer valid” and party count zero.
+- A fresh invite was declined through ordinary /decline; the candidate immediately hides its popup, unlike the prior actual baseline. Actual screenshot visibly shows the unobstructed Harmony Bell and chat's “Party invitation declined.” Clicking the previous dialog location did not send another decline.
+- An immediate repeat was refused by the actual decline cooldown. The next fresh invite came 35530ms after decline, pointer acceptance after 1345ms.
+- Clicking real roster Leave Party returned acknowledgement after 202ms, and the other member's roster shrank. Both rejoined with the same owned characters and no stale held membership restoration.
+- Exact XP/coins/inventory/quests/mutation receipts/legacy saves and offline archive remained unchanged. No off-origin/page/network/engine errors or legacy save packets. Both browser processes and disposable database stopped.
+
+The measured 38.137s and 53.3s isolated cold hardware-renderer browser boots are not real-device FPS or CDN timing certification. Hosted persistent realm not deployed. Remaining owner approval and physical-device tests are separate. Exact independent verifier: tools/online_test/verify_wave19_integrated_lifecycle_exact.py RECEIPT_JSON. Final QA-only child adds this receipt and verifier without changing any tested runtime/build input.
