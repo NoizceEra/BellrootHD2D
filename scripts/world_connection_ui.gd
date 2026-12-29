@@ -59,6 +59,8 @@ func update_state(state: String, message: String) -> void:
 			title.text = "● Account Realm"
 		"realm_wait":
 			title.text = "◌ Realm paused / authorizing"
+		"realm_retry":
+			title.text = "Realm paused / reconnecting"
 		"realm_blocked":
 			title.text = "○ Realm locked · no local fallback"
 		"reconnecting":
@@ -71,7 +73,7 @@ func update_state(state: String, message: String) -> void:
 	match state:
 		"connected", "realm_online":
 			panel.modulate = Color(0.75, 1.0, 0.78, 0.96)
-		"reconnecting", "realm_wait":
+		"reconnecting", "realm_wait", "realm_retry":
 			panel.modulate = Color(1.0, 0.85, 0.52, 0.96)
 		"offline", "realm_blocked":
 			panel.modulate = Color(1.0, 0.67, 0.65, 0.96)

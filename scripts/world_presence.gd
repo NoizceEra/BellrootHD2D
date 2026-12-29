@@ -24,6 +24,11 @@ const DEFAULT_WORLD_URL := "wss://bellroot-coop-alpha.onrender.com/world"
 # This explicitly selected candidate is loopback-only until actual hosted
 # auth, data recovery, device gates and owner promotion are approved.
 const REALM_MODE := "persistent_realm_v1"
+# Persistent admission is bounded separately from hosted guest behavior. ACKs
+# must advance the actual sent input sequence (idle input is sent every 0.5s).
+# Monotonic wall time also protects resumes after a suspended/background tab.
+const REALM_ADMISSION_TIMEOUT_MS := 15000
+const REALM_ACK_TIMEOUT_MS := 6000
 static func launch_arg(name: String) -> String:
 	var prefix := "--" + name + "="
 	for args in [OS.get_cmdline_user_args(), OS.get_cmdline_args()]:
@@ -56,6 +61,8 @@ var realm_bound_character := ""
 var realm_pending_character := ""
 var realm_stopped := false
 var realm_selected_calling := ""
+var realm_watchdog_deadline_msec := 0
+var realm_watchdog_ack_seq := -1
 
 func _realm_token_valid(token: String) -> bool:
 	return not token.is_empty() and token.length() < 8000
@@ -68,8 +75,28 @@ func _realm_stop(detail: String) -> void:
 	_set_link("realm_blocked", detail)
 	_warn("Realm paused. Return to title and sign in again; local archive untouched.")
 
+func realm_watchdog_expired(now_msec: int) -> bool:
+	return persistent_mode and realm_watchdog_deadline_msec > 0 and now_msec >= realm_watchdog_deadline_msec
+
 func realm_can_play() -> bool:
-	return persistent_mode and realm_ready and connected and not awaiting_character and server_input_mode
+	return persistent_mode and realm_ready and connected and not awaiting_character and server_input_mode and not realm_watchdog_expired(Time.get_ticks_msec())
+
+func _realm_record_ack(seq: int, now_msec: int) -> void:
+	# Repeated, future, or pre-admission ACKs must not keep a stalled link alive.
+	if not persistent_mode or not realm_ready or realm_watchdog_expired(now_msec):
+		return
+	if seq <= realm_watchdog_ack_seq or seq < 1 or seq > input_sequence:
+		return
+	realm_watchdog_ack_seq = seq
+	realm_watchdog_deadline_msec = now_msec + REALM_ACK_TIMEOUT_MS
+
+func _realm_retry_timeout() -> void:
+	var message := "Realm sync stopped; reconnecting" if realm_ready else "Realm admission timed out; reconnecting"
+	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		socket.close(1000, "Persistent realm timeout")
+	_clear()
+	_retry_later()
+	_warn(message + ". Movement paused; local archive untouched.")
 
 func realm_join_packet(token: String, name: String, calling: String) -> Dictionary:
 	if not _realm_token_valid(token):
@@ -719,7 +746,7 @@ func _map_id() -> String:
 func _retry_later() -> void:
 	retry_remaining = minf(RECONNECT_MAX_DELAY, 2.0 * pow(2.0, reconnect_attempts))
 	reconnect_attempts += 1
-	_set_link("realm_wait" if persistent_mode else "reconnecting", "Retry %d · realm stays paused" % reconnect_attempts if persistent_mode else "Retry %d · local play continues" % reconnect_attempts)
+	_set_link("realm_retry" if persistent_mode else "reconnecting", "Retry %d · realm stays paused" % reconnect_attempts if persistent_mode else "Retry %d · local play continues" % reconnect_attempts)
 const SESSION_FILE := "user://bellroot_world_guest.json"
 
 func _restore_guest() -> void:
@@ -823,6 +850,9 @@ func activate() -> void:
 	connecting = true
 	joined = false
 	elapsed = 0.0
+	if persistent_mode:
+		realm_watchdog_deadline_msec = Time.get_ticks_msec() + REALM_ADMISSION_TIMEOUT_MS
+		realm_watchdog_ack_seq = -1
 
 # /report packet: the handle always rides along, so if they logged
 # off (or log off before the packet lands) the server resolves the
@@ -2003,6 +2033,8 @@ func _set_mail_unread(count: int) -> void:
 		chat_ui.set_mail_unread(mail_unread)
 
 func _clear() -> void:
+	realm_watchdog_deadline_msec = 0
+	realm_watchdog_ack_seq = -1
 	realm_ready = false
 	realm_selected = false
 	realm_pending_character = ""
@@ -2178,6 +2210,11 @@ func _process(delta: float) -> void:
 		return
 	socket.poll()
 	var state := socket.get_ready_state()
+	# Before consuming a potentially stale queue, stop this generation and
+	# reselect the pinned character. No local prediction/actions after timeout.
+	if realm_watchdog_expired(Time.get_ticks_msec()):
+		_realm_retry_timeout()
+		return
 	if state == WebSocketPeer.STATE_CLOSED:
 		_clear()
 		_retry_later()
@@ -2301,6 +2338,7 @@ func physics_correction(delta: float) -> void:
 			motion.commit(offset,Vector2(after.x-before.x,after.z-before.z))
 
 func _receive(data: Dictionary) -> void:
+	if realm_watchdog_expired(Time.get_ticks_msec()): return
 	if persistent_mode and not connected and not str(data.get("type", "")) in ["welcome", "error"]: return
 	match str(data.get("type","")):
 		"welcome":
@@ -2418,7 +2456,7 @@ func _receive(data: Dictionary) -> void:
 				game.player.global_position=destination
 			if fen_active():
 				Fen.set_shared(game,true)
-			reconnect_attempts = 0
+			if not persistent_mode: reconnect_attempts = 0
 			retry_remaining = -1.0
 			if data.get("guest_session", "") is String:
 				_store_guest(str(data.get("guest_session", "")))
@@ -2552,14 +2590,24 @@ func _receive(data: Dictionary) -> void:
 			if server_input_mode and not awaiting_character and not home_active() and not housing_pending and game!=null and game.player!=null:
 				if joined_map!="" and _map_id()!=joined_map:
 					return
+				if persistent_mode:
+					var seq_value: Variant = data.get("seq")
+					var x_value: Variant = data.get("x")
+					var z_value: Variant = data.get("z")
+					if not (seq_value is int or seq_value is float) or not (x_value is int or x_value is float) or not (z_value is int or z_value is float):
+						return
+					if not is_finite(float(seq_value)) or not is_finite(float(x_value)) or not is_finite(float(z_value)) or float(seq_value) != floorf(float(seq_value)) or float(seq_value) < -1.0 or float(seq_value) > float(input_sequence):
+						return
 				var ack_seq:=int(data.get("seq",-1))
 				var server_pos:=Vector2(float(data.get("x",0.0)),float(data.get("z",0.0)))
 				var here: Vector3=game.player.global_position
 				var v: Vector3=game.player.velocity
-				if motion.acknowledge(ack_seq,Time.get_ticks_msec(),server_pos,Vector2(here.x,here.z),Vector2(v.x,v.z).length()>0.05,int(data.get("input_age_ms",-1))):
+				var age_ms := _num(data.get("input_age_ms", -1), -1) if persistent_mode else int(data.get("input_age_ms", -1))
+				if motion.acknowledge(ack_seq,Time.get_ticks_msec(),server_pos,Vector2(here.x,here.z),Vector2(v.x,v.z).length()>0.05,age_ms):
 					last_ack_seq=ack_seq
 					last_ack_msec=Time.get_ticks_msec()
 					last_server_position=server_pos
+					_realm_record_ack(ack_seq, last_ack_msec)
 		"companion_state":
 			if chorling_authority:
 				_shared_chorling_state(data)
@@ -2574,6 +2622,10 @@ func _receive(data: Dictionary) -> void:
 					_realm_stop("Verified progression unavailable")
 					return
 				game.realm_apply_progression(data)
+				if not realm_ready:
+					reconnect_attempts = 0
+					realm_watchdog_ack_seq = -1
+					realm_watchdog_deadline_msec = Time.get_ticks_msec() + REALM_ACK_TIMEOUT_MS
 				realm_ready = true
 				_set_link("realm_online", "Verified account realm")
 			var collection:Variant=data.get("collection",null)

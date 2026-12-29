@@ -80,6 +80,23 @@ function createWorldProgression({send,peers,repository=null}){
   if(peer.companionAuthority)peer.companion=Chorlings.owned(peer,snapshot.companionSelection)?snapshot.companionSelection:"";
   send(ws,stateOf(peer,true));
  }
+ // Immutable completion-time identity and proximity. Peers is a live Map:
+ // awaiting the first durable transaction may permit character selection,
+ // travel, disconnect, or a new socket to join. Never iterate that live Map
+ // after an await, and never re-read another recipient's identity for the
+ // transaction. A committed earned award belongs to the original character;
+ // only the same still-selected socket may receive its refreshed UI state.
+ function completionRoster(){
+  return [...peers].map(([ws,peer])=>({ws,peer,id:peer.id,account:peer.accountId||null,
+   character:peer.characterId||null,epoch:peer.selectionEpoch||0,
+   active:peer.joined&&peer.mode==="input_v1",x:peer.x,z:peer.z,
+   partyId:peer.partyId||null,blocked:blockedFromOverworld(peer)}));
+ }
+ function sameRecipient(t){
+  const p=t.peer;
+  return peers.get(t.ws)===p&&p.joined&&p.id===t.id&&p.mode==="input_v1"&&
+   (p.accountId||null)===t.account&&(p.characterId||null)===t.character&&(p.selectionEpoch||0)===t.epoch;
+ }
  async function awardDefeat(contributors,revision,source="grove_sentinel",defeat){
   if(!["grove_sentinel","sky_warden"].includes(source))throw Error("invalid_reward_source");
   // Defeat context is required: without the server-side defeat point/time
@@ -88,56 +105,40 @@ function createWorldProgression({send,peers,repository=null}){
   if(!defeat||!Number.isFinite(defeat.x)||!Number.isFinite(defeat.z)||!Number.isFinite(defeat.at))
    throw Error("invalid_defeat_context");
   const reward=source==="sky_warden"?SKY_REWARD:REWARD;
-  // Snapshot positions/party synchronously, before any DB await, so moving
-  // during payout cannot change eligibility either way.
-  const snapshot=new Map([...peers].map(([ws,peer])=>[ws,
-   {x:peer.x,z:peer.z,partyId:peer.partyId||null,blocked:blockedFromOverworld(peer)}]));
-  const nearDefeat=snap=>Number.isFinite(snap.x)&&Number.isFinite(snap.z)&&
-   Math.hypot(snap.x-defeat.x,snap.z-defeat.z)<=PARTY_SHARE_RADIUS;
-  const recentContributor=(peer)=>{
-   const c=contributors.get(peer.id);
-   if(!c||!((c.damage||0)>0||(c.support||0)>0))return false;
-   if((c.accountId||null)!==(peer.accountId||null)||
-      (c.characterId||null)!==(peer.characterId||null))return false;
-   const last=Math.max(c.lastHit||0,c.lastSupport||0);
-   return last>0&&defeat.at-last<=CONTRIBUTION_WINDOW_MS;
+  const roster=completionRoster();
+  const recentContributor=t=>{
+   const c=contributors.get(t.id);
+   return (c?.accountId||null)===t.account&&(c?.characterId||null)===t.character&&
+    defeatEligible(c,t.x,t.z,defeat);
   };
-  // Parties (max 4, enforced at invite/accept) anchored by a recent,
-  // nearby contributor share the reward with their nearby members.
-  const sharingParties=new Set();
-  for(const [ws,peer] of peers){
-   const snap=snapshot.get(ws);
-   if(peer.joined&&peer.mode==="input_v1"&&snap.partyId&&!snap.blocked&&nearDefeat(snap)&&recentContributor(peer))
-    sharingParties.add(snap.partyId);
-  }
+  // Evaluate the whole event's eligibility synchronously, including the
+  // party anchors and their members, before the first database await.
+  const sharingParties=new Set(roster.filter(t=>t.active&&t.partyId&&!t.blocked&&recentContributor(t)).map(t=>t.partyId));
+  const targets=roster.filter(t=>t.active&&!t.blocked&&nearDefeat(t.x,t.z,defeat)&&
+   (recentContributor(t)||sharingParties.has(t.partyId)));
   const results=[];
-  for(const [ws,peer] of peers){
-   const snap=snapshot.get(ws);
-   if(!peer.joined||peer.mode!=="input_v1"||snap.blocked||!nearDefeat(snap))continue;
-   const shared=snap.partyId&&sharingParties.has(snap.partyId);
-   if(!recentContributor(peer)&&!shared)continue;
-   if(peer.accountId&&repository){
-    if(!peer.characterId)continue;
+  for(const t of targets){
+   const {ws,peer,account,character,epoch,id}=t;
+   const shared=Boolean(t.partyId&&sharingParties.has(t.partyId));
+   if(account&&repository){
+    if(!character)continue;
     try{
-     const selected=peer.characterId,epoch=peer.selectionEpoch||0;
-     const mutationId=rewardId(source==="grove_sentinel"?instanceId:"sky-"+instanceId,revision,selected);
-     const receipt=await repository.applyEarnedReward({accountId:peer.accountId,
-      characterId:selected,mutationId,
-      xp:reward.xp,coins:reward.coins,items:{[reward.item]:reward.quantity},quests:{[reward.quest]:1}});
-     // Selecting a different character during the DB await cannot redirect the payout.
-     if(!current(ws,peer,selected,epoch))continue;
-     const snapshot=await repository.progressionForAccount(peer.accountId,selected);
-     if(!current(ws,peer,selected,epoch))continue;
+     const mutationId=rewardId(source==="grove_sentinel"?instanceId:"sky-"+instanceId,revision,character);
+     const receipt=await repository.applyEarnedReward({accountId:account,
+      characterId:character,mutationId,xp:reward.xp,coins:reward.coins,items:{[reward.item]:reward.quantity},quests:{[reward.quest]:1}});
+     if(!sameRecipient(t))continue;
+     const snapshot=await repository.progressionForAccount(account,character);
+     if(!sameRecipient(t))continue;
      if(!snapshot)throw Error("character_not_found");
-     adopt(peer,snapshot,selected,epoch);
+     adopt(peer,snapshot,character,epoch);
      send(ws,{type:"progression_reward",scope:"verified_character",source,
       earned:{xp:reward.xp,coins:reward.coins,[reward.item]:1},duplicate:!!receipt.duplicate,receipt_id:mutationId,revision});
      send(ws,stateOf(peer,true));
-     results.push({id:peer.id,scope:"verified_character",shared:!!shared});
+     results.push({id,scope:"verified_character",shared});
     }catch{
-     send(ws,{type:"error",code:"progression_save_unavailable"});
+     if(sameRecipient(t))send(ws,{type:"error",code:"progression_save_unavailable"});
     }
-   }else if(!peer.accountId){
+   }else if(!account&&sameRecipient(t)){
     if(!guestOnce(peer,source,revision))continue;
     const current=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
     const raised=advanceXp(current.level,current.xp,reward.xp);
@@ -149,48 +150,40 @@ function createWorldProgression({send,peers,repository=null}){
     send(ws,{type:"progression_reward",scope:"session_only",source,
      earned:{xp:reward.xp,coins:reward.coins,[reward.item]:1},revision});
     send(ws,stateOf(peer));
-    results.push({id:peer.id,scope:"session_only",shared:!!shared});
+    results.push({id,scope:"session_only",shared});
    }
   }
   return results;
  }
  async function awardBellActivation(participants,revision,context){
-  // Ringing requires standing at the bell, but completion can come up to
-  // WINDOW_MS later: without a payout-time proximity check a ringer could
-  // leave (or be carried across the map) and still collect. Require the
-  // server-side completion point and pay only participants still within
-  // PARTY_SHARE_RADIUS of it, positions snapshotted before any DB await.
-  // Fail closed without context, same rule as awardDefeat.
+  // Only ringers still near the server-side completion point qualify.
   if(!context||!Number.isFinite(context.x)||!Number.isFinite(context.z)||!Number.isFinite(context.at))
    throw Error("invalid_bell_context");
-  const positions=new Map([...peers].map(([ws,peer])=>[ws,{x:peer.x,z:peer.z,blocked:blockedFromOverworld(peer)}]));
+  const targets=completionRoster().filter(t=>{
+   const entry=participants.get(t.id);
+   return entry&&t.active&&!t.blocked&&nearDefeat(t.x,t.z,context)&&
+    (entry.accountId||null)===t.account&&(entry.characterId||null)===t.character;
+  });
   const results=[];
-  for(const [ws,peer] of peers){
-   const entry=participants.get(peer.id);
-   if(!entry||!peer.joined||peers.get(ws)!==peer||peer.mode!=="input_v1")continue;
-   const pos=positions.get(ws);
-   if(pos.blocked||!nearDefeat(pos.x,pos.z,context))continue;
-   if((entry.accountId||null)!==(peer.accountId||null)||
-      (entry.characterId||null)!==(peer.characterId||null))continue;
-   if(peer.accountId&&repository){
-    if(!peer.characterId)continue;
-    const selected=peer.characterId,epoch=peer.selectionEpoch||0;
-    const mutationId=rewardId("bell-"+instanceId,revision,selected);
+  for(const t of targets){
+   const {ws,peer,account,character,epoch,id}=t;
+   if(account&&repository){
+    if(!character)continue;
+    const mutationId=rewardId("bell-"+instanceId,revision,character);
     try{
-     const receipt=await repository.applyEarnedReward({accountId:peer.accountId,
-      characterId:selected,mutationId,
-      xp:BELL_REWARD.xp,coins:BELL_REWARD.coins,items:{},quests:{harmony_vigil:1}});
-     if(!current(ws,peer,selected,epoch))continue;
-     const snapshot=await repository.progressionForAccount(peer.accountId,selected);
-     if(!current(ws,peer,selected,epoch))continue;
+     const receipt=await repository.applyEarnedReward({accountId:account,
+      characterId:character,mutationId,xp:BELL_REWARD.xp,coins:BELL_REWARD.coins,items:{},quests:{harmony_vigil:1}});
+     if(!sameRecipient(t))continue;
+     const snapshot=await repository.progressionForAccount(account,character);
+     if(!sameRecipient(t))continue;
      if(!snapshot)throw Error("character_not_found");
-     adopt(peer,snapshot,selected,epoch);
+     adopt(peer,snapshot,character,epoch);
      send(ws,{type:"progression_reward",scope:"verified_character",source:"chimecross_harmony_bell",
       earned:{...BELL_REWARD},duplicate:!!receipt.duplicate,receipt_id:mutationId,revision});
      send(ws,stateOf(peer,true));
-     results.push({id:peer.id,scope:"verified_character"});
-    }catch{send(ws,{type:"error",code:"progression_save_unavailable"})}
-   }else if(!peer.accountId){
+     results.push({id,scope:"verified_character"});
+    }catch{if(sameRecipient(t))send(ws,{type:"error",code:"progression_save_unavailable"})}
+   }else if(!account&&sameRecipient(t)){
     if(!guestOnce(peer,"bell",revision))continue;
     const current=peer.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
     const raised=advanceXp(current.level,current.xp,BELL_REWARD.xp);
@@ -199,7 +192,7 @@ function createWorldProgression({send,peers,repository=null}){
     peer.trialProgress=current;
     send(ws,{type:"progression_reward",scope:"session_only",source:"chimecross_harmony_bell",
      earned:{...BELL_REWARD},revision});
-    send(ws,stateOf(peer));results.push({id:peer.id,scope:"session_only"});
+    send(ws,stateOf(peer));results.push({id,scope:"session_only"});
    }
   }
   return results;

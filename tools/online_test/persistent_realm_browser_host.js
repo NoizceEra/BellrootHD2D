@@ -9,9 +9,10 @@ const {run}=require("../../multiplayer/server/migrate_world");
 const {createApp}=require("../../multiplayer/server/index");
 const {createWorldRepository}=require("../../multiplayer/server/world_repository");
 const {createOidcVerifier}=require("../../multiplayer/server/oidc_verify");
-const MARKER="bellroot-wave15-browserqa-disposable-20261228", MODE="persistent_realm_v1";
+const WATCHDOG_QA=process.env.BELLROOT_REALM_WATCHDOG_QA==="1";
+const MARKER=WATCHDOG_QA?"bellroot-wave16-watchdogqa-disposable-20261228":"bellroot-wave15-browserqa-disposable-20261228", MODE="persistent_realm_v1";
 const ISSUER="https://bellroot-browserqa.invalid",AUD="bellroot-browserqa";
-const pg=user=>({host:"127.0.0.1",port:55492,user,database:"realmqa_browser",connectionTimeoutMillis:5000,statement_timeout:12000});
+const pg=user=>({host:"127.0.0.1",port:WATCHDOG_QA?55493:55492,user,database:"realmqa_browser",connectionTimeoutMillis:5000,statement_timeout:12000});
 function guard(env=process.env) {
  if(env.BELLROOT_PERSISTENT_REALM_QA!=="1"||env.NODE_ENV==="production"||env.RENDER||env.VERCEL||env.RAILWAY_ENVIRONMENT) throw Error("Disposable browser realm test only");
  for(const name of ["BELLROOT_DATABASE_URL","DATABASE_URL","BELLROOT_OIDC_ISSUER","BELLROOT_OIDC_AUDIENCE","BELLROOT_OIDC_JWKS_URL"]) if(env[name]) throw Error("Refuse hosted/ambient setting "+name);
@@ -63,6 +64,7 @@ async function start({webDir,variant="baseline",delayMs=80,pageTransform=null}) 
  let origin="",app=null,backend=null;
  const peers=new Set(),timers=new Set(),wss=new WebSocketServer({noServer:true,maxPayload:200000});
  const counts={authSignups:0,authRefresh:0,connections:0};
+ if(WATCHDOG_QA)Object.assign(counts,{withheldAcks:0,stalledSocketsClosed:0});
  const json=(res,status,data)=>{res.writeHead(status,{"content-type":"application/json","cache-control":"no-store"});res.end(JSON.stringify(data));};
  const mime={".html":"text/html; charset=utf-8",".wasm":"application/wasm",".js":"text/javascript; charset=utf-8",".css":"text/css",".png":"image/png",".webp":"image/webp",".ico":"image/x-icon",".svg":"image/svg+xml",".ttf":"font/ttf",".json":"application/json",".pck":"application/octet-stream"};
  const front=http.createServer(async(req,res)=>{
@@ -74,6 +76,10 @@ async function start({webDir,variant="baseline",delayMs=80,pageTransform=null}) 
     const rows=(await admin.query("SELECT handle,level,xp,coins,pos_x,pos_z FROM player_characters ORDER BY handle")).rows;
     const count=async table=>Number((await admin.query("SELECT count(*)::int AS n FROM public."+table)).rows[0].n);
     return json(res,200,{migrations,counts,characters:rows,legacySaves:await count("character_saves"),receipts:await count("mutation_receipts")});
+   }
+   if(WATCHDOG_QA&&req.method==="POST"&&url.pathname==="/qa/stall_acks"){
+    let target=0;for(const pair of peers)if(pair.front.readyState===WebSocket.OPEN&&pair.back.readyState===WebSocket.OPEN){pair.stallAcks=true;target++;}
+    return json(res,200,{target});
    }
    if(req.method==="POST"&&url.pathname==="/qa/drop"){
     for(const pair of peers){pair.front.close(1012,"Fixture reconnect");pair.back.close(1012,"Fixture reconnect");}
@@ -107,9 +113,16 @@ async function start({webDir,variant="baseline",delayMs=80,pageTransform=null}) 
    const send=(ws,data,isBinary)=>{if(ws.readyState===WebSocket.OPEN)ws.send(data,{binary:isBinary})};
    client.on("message",(data,isBinary)=>{if(upstream.readyState===WebSocket.CONNECTING)pending.push([data,isBinary]);else defer(()=>send(upstream,data,isBinary));});
    upstream.on("open",()=>{for(const [d,b] of pending)defer(()=>send(upstream,d,b));pending.length=0;});
-   upstream.on("message",(data,isBinary)=>defer(()=>send(client,data,isBinary)));
+   upstream.on("message",(data,isBinary)=>defer(()=>{
+    // Test-only blackhole: never close the socket, never withhold other
+    // traffic; newly connected generations are not stalled.
+    if(WATCHDOG_QA&&pair.stallAcks&&!isBinary){
+     try{if(JSON.parse(data.toString()).type==="position_ack"){counts.withheldAcks++;return}}catch{}
+    }
+    send(client,data,isBinary)
+   }));
    const finish=()=>{peers.delete(pair);if(client.readyState===WebSocket.OPEN)client.close();if(upstream.readyState===WebSocket.OPEN)upstream.close();};
-   client.on("close",finish);upstream.on("close",finish);client.on("error",finish);upstream.on("error",finish);
+   client.on("close",()=>{if(WATCHDOG_QA&&pair.stallAcks)counts.stalledSocketsClosed++;finish()});upstream.on("close",finish);client.on("error",finish);upstream.on("error",finish);
   });
  });
  try {

@@ -229,9 +229,32 @@ async def run(args,origin):
                     report["movement"]={"before":old,"after":moved,"packets":one["packets"][start_idx:]}
                     report["checks"]["actual_authoritative_movement"]=any(p["type"]=="position_ack" and p["direction"]=="rx" for p in one["packets"][start_idx:]) and any(p["type"]=="input" and p["direction"]=="tx" and (abs(p.get("dx",0))>0.1 or abs(p.get("dz",0))>0.1) for p in one["packets"][start_idx:]) and abs(float(moved["pos_x"])-float(old["pos_x"]))+abs(float(moved["pos_z"])-float(old["pos_z"]))>0.05
                     first=(packet(one,"character_selected") or {}).get("character",{})
-                    start_idx=len(one["packets"]);drop=await ctx1.request.post(origin+"/qa/drop");assert drop.ok
+                    start_idx=len(one["packets"])
+                    if args.watchdog:
+                        # Do not force a disconnect. Drop only authoritative
+                        # ACK frames for the old WebSocket generation.
+                        started=time.monotonic()
+                        dropped_before=await status(ctx1,origin)
+                        stall=await ctx1.request.post(origin+"/qa/stall_acks");assert stall.ok
+                        stall_data=await stall.json()
+                        report["checks"]["single_live_socket_stalled"]=stall_data.get("target")==1
+                    else:
+                        drop=await ctx1.request.post(origin+"/qa/drop");assert drop.ok
                     joined=await wait_pred(a,lambda:any(p["type"]=="character_selected" and (p.get("character") or {}).get("character_id")==first.get("character_id") for p in one["packets"][start_idx:]),args.budget)
                     report["checks"]["same_character_reconnect"]=bool(joined and first.get("character_id"))
+                    if args.watchdog:
+                        watchdog_db=await status(ctx1,origin)
+                        report["watchdog"]={"elapsed_seconds":round(time.monotonic()-started,3),"before":dropped_before["counts"],"after":watchdog_db["counts"]}
+                        report["checks"]["ack_blackhole_not_manual_drop"]=watchdog_db["counts"].get("withheldAcks",0)>dropped_before["counts"].get("withheldAcks",0) and watchdog_db["counts"].get("stalledSocketsClosed",0)==dropped_before["counts"].get("stalledSocketsClosed",0)+1 and watchdog_db["counts"]["connections"]==dropped_before["counts"]["connections"]+1
+                        report["checks"]["bounded_watchdog_reconnect"]=bool(joined and 4.0<=report["watchdog"]["elapsed_seconds"]<=args.budget)
+                        # A new generation must acknowledge a newly sent
+                        # input, not merely return character_selected.
+                        selected_idx=next((i for i,p in enumerate(one["packets"][start_idx:],start_idx) if p["type"]=="character_selected" and (p.get("character") or {}).get("character_id")==first.get("character_id")),None)
+                        ready=bool(selected_idx is not None and await wait_pred(a,lambda:any(p["type"]=="position_ack" and p["direction"]=="rx" and p.get("seq",-1)>=1 for p in one["packets"][selected_idx+1:]),20))
+                        report["checks"]["new_generation_ack_restored"]=ready
+                        first_account=(packet(one,"welcome") or {}).get("id")
+                        report["checks"]["same_realm_account_on_recovery"]=bool(first_account and any(p["type"]=="welcome" and p["id"]==first_account and p.get("realm_mode")==MODE for p in one["packets"][start_idx:]))
+                        report["checks"]["watchdog_no_extra_reward_or_legacy"]=watchdog_db["legacySaves"]==dropped_before["legacySaves"] and watchdog_db["receipts"]==dropped_before["receipts"]
                     fresh=next((p["character"] for p in one["packets"][start_idx:] if p["type"]=="character_selected"),{})
                     report["checks"]["durable_position_reconnect"]=bool(fresh and abs(float(fresh["pos_x"])-float(moved["pos_x"]))+abs(float(fresh["pos_z"])-float(moved["pos_z"]))<0.1)
                     one["archive_after_reconnect"]=await archive_digest(a)
@@ -318,11 +341,12 @@ async def run(args,origin):
     return 0 if report["passed"] else 1
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument("--web",type=pathlib.Path,required=True);ap.add_argument("--variant",choices=("baseline","candidate"),required=True);ap.add_argument("--out",type=pathlib.Path,required=True);ap.add_argument("--budget",type=int,default=60);ap.add_argument("--tag",default=str(int(time.time()))[-5:]);ap.add_argument("--delay",type=int,default=80);ap.add_argument("--render-scale",type=float,default=0.5,choices=(0.5,1.0));ap.add_argument("--boot-timeout",type=int,default=240);ap.add_argument("--separate-processes",action="store_true");ap.add_argument("--freeze-first",action="store_true");ap.add_argument("--single",action="store_true");ap.add_argument("--new-x",type=int,default=320);ap.add_argument("--new-y",type=int);ap.add_argument("--class-x",type=int,default=390);ap.add_argument("--class-y",type=int,default=380)
+    ap=argparse.ArgumentParser();ap.add_argument("--web",type=pathlib.Path,required=True);ap.add_argument("--variant",choices=("baseline","candidate"),required=True);ap.add_argument("--out",type=pathlib.Path,required=True);ap.add_argument("--budget",type=int,default=60);ap.add_argument("--tag",default=str(int(time.time()))[-5:]);ap.add_argument("--delay",type=int,default=80);ap.add_argument("--render-scale",type=float,default=0.5,choices=(0.5,1.0));ap.add_argument("--boot-timeout",type=int,default=240);ap.add_argument("--separate-processes",action="store_true");ap.add_argument("--freeze-first",action="store_true");ap.add_argument("--single",action="store_true");ap.add_argument("--watchdog",action="store_true");ap.add_argument("--new-x",type=int,default=320);ap.add_argument("--new-y",type=int);ap.add_argument("--class-x",type=int,default=390);ap.add_argument("--class-y",type=int,default=380)
     args=ap.parse_args()
     if args.new_y is None:args.new_y=378 if args.variant=="candidate" else 334
-    if not args.tag.isdigit() or len(args.tag)>8:raise SystemExit("numeric isolated tag only")
+    if not args.tag.isdigit() or len(args.tag)>5:raise SystemExit("numeric isolated tag only (1-5 digits; avoid phone-like fixture handle)")
     if os.environ.get("BELLROOT_PERSISTENT_REALM_QA")!="1":raise SystemExit("explicit QA opt-in required")
+    if args.watchdog and (args.variant!="candidate" or not args.single or os.environ.get("BELLROOT_REALM_WATCHDOG_QA")!="1"):raise SystemExit("watchdog requires dedicated synthetic single-client fixture opt-in")
     host=subprocess.Popen(["node",str(ROOT/"tools/online_test/persistent_realm_browser_host.js"),str(args.web.resolve()),args.variant,str(args.delay)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     try:
         origin=""

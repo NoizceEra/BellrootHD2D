@@ -207,3 +207,95 @@ test("concurrent stalled probes time out once; late completion cannot advertise 
   assert.equal(count,2);
  }finally{release?.(false);await app.close();await f.repo.close()}
 }));
+
+test("persistent Sentinel: signed party earn normal loot, character switch during DB payout is isolated, late join and forged or replayed hits cannot mint",()=>withEnv(async()=>{
+ const f=fakeDatabase(),repo=f.repo;
+ const originalReward=repo.applyEarnedReward.bind(repo),issued=[];
+ let blocked=false,releaseFirst,observeFirst;
+ const release=new Promise(r=>releaseFirst=r),firstReached=new Promise(r=>observeFirst=r);
+ repo.applyEarnedReward=async args=>{
+  if(args.quests?.grove_vigil===1){
+   issued.push({accountId:args.accountId,characterId:args.characterId,mutationId:args.mutationId});
+   if(!blocked){blocked=true;observeFirst();await release}
+  }
+  return originalReward(args);
+ };
+ const {app,url}=await appFor(repo);let a,b,c;
+ async function select(client,subject,handle,calling){
+  client.send(join(token(subject),{name:handle,class_id:calling}));const welcome=await client.wait(m=>m.type==="welcome");
+  await client.wait(m=>m.type==="account_ready");
+  client.send({type:"character_create",handle,calling});
+  const id=(await client.wait(m=>m.type==="character_created"&&m.character.handle===handle)).character.character_id;
+  client.send({type:"character_select",character_id:id});
+  await client.wait(m=>m.type==="character_selected"&&m.character.character_id===id);
+  await client.wait(m=>m.type==="progression_state"&&m.scope==="verified_character");
+  return {id,peer:welcome.id};
+ }
+ try{
+  a=await open(url);b=await open(url);
+  const aInfo=await select(a,"combat-alpha","RealmHammer","hammer");
+  const bInfo=await select(b,"combat-beta","RealmBow","bow");
+  b.send({type:"character_create",handle:"RealmAlt",calling:"blades"});
+  const alt=(await b.wait(m=>m.type==="character_created"&&m.character.handle==="RealmAlt")).character.character_id;
+  a.send({type:"party_invite",target_id:bInfo.peer});
+  const invite=await b.wait(m=>m.type==="party_invite");
+  b.send({type:"party_accept",invite_id:invite.invite_id});
+  await a.wait(m=>m.type==="party_state"&&m.members.length===2);
+  a.send({type:"encounter_strike",target_id:"grove_sentinel",damage:99999});
+  await a.wait(err("invalid_encounter_action"));
+  a.send({type:"encounter_strike",target_id:"grove_sentinel"});
+  await a.wait(err("encounter_out_of_range"));
+  assert.equal(issued.length,0);
+  a.send({type:"input",seq:1,dx:1,dz:0});
+  await a.wait(m=>m.type==="position_ack"&&m.seq===1&&m.x>=1.5);
+  a.send({type:"input",seq:2,dx:0,dz:0});
+  const stop=await a.wait(m=>m.type==="position_ack"&&m.seq===2);
+  assert(Math.hypot(stop.x-5,stop.z-4)<4.5);
+  assert(Math.hypot(stop.x-5,stop.z-4)>3.8);
+  // Eleven real hammer strikes, all server-timed and damage-derived.
+  for(let n=0;n<11;n++){
+   const prior=a.seen.filter(m=>m.type==="encounter_hit"&&m.id==="grove_sentinel").length;
+   a.send({type:"encounter_strike",target_id:"grove_sentinel"});
+   const hit=await until(()=>a.seen.filter(m=>m.type==="encounter_hit"&&m.id==="grove_sentinel")[prior],3000);
+   assert.equal(hit.damage,Math.min(17,180-n*17));
+   if(n===0){a.send({type:"encounter_strike",target_id:"grove_sentinel"});await a.wait(err("encounter_cooldown"))}
+   if(n<10)await delay(1140);
+  }
+  await Promise.race([firstReached,delay(3000).then(()=>{throw Error("first authoritative payout did not start")})]);
+  assert.equal(issued.length,1);
+  assert.equal(issued[0].characterId,aInfo.id);
+  // Switch the *next* party recipient while the first receipt waits for
+  // storage. The real server removes the prior party seat during selection.
+  b.send({type:"character_select",character_id:alt});
+  await b.wait(m=>m.type==="character_selected"&&m.character.character_id===alt);
+  await until(()=>b.seen.filter(m=>m.type==="progression_state").length>=2);
+  c=await open(url);const cInfo=await select(c,"combat-late","RealmLate","bow");
+  releaseFirst();
+  const earned=await a.wait(m=>m.type==="progression_reward"&&m.source==="grove_sentinel");
+  assert.deepEqual(earned.earned,{xp:30,coins:6,sentinel_leaf:1});
+  const aAccount=await repo.ensureActiveAccount(issuer,"combat-alpha"),bAccount=await repo.ensureActiveAccount(issuer,"combat-beta"),cAccount=await repo.ensureActiveAccount(issuer,"combat-late");
+  await until(async()=> (await repo.progressionForAccount(bAccount,bInfo.id)).inventory.sentinel_leaf===1);
+  assert.deepEqual(issued.map(x=>x.characterId),[aInfo.id,bInfo.id]);
+  assert.notEqual(issued[0].mutationId,issued[1].mutationId);
+  for(const [accountId,id] of [[aAccount,aInfo.id],[bAccount,bInfo.id]]){
+   const s=await repo.progressionForAccount(accountId,id);
+   assert.equal(s.xp,30);assert.equal(s.coins,6);assert.equal(s.inventory.sentinel_leaf,1);assert.equal(s.quests.grove_vigil,1);
+  }
+  for(const [accountId,id] of [[bAccount,alt],[cAccount,cInfo.id]]){
+   const s=await repo.progressionForAccount(accountId,id);
+   assert.equal(s.xp,0);assert.equal(s.coins,0);assert.equal(s.inventory.sentinel_leaf,undefined);
+  }
+  assert(!b.seen.some(m=>m.type==="progression_reward"&&m.source==="grove_sentinel"),"switched UI must not receive old award");
+  a.send({type:"encounter_strike",target_id:"grove_sentinel"});await a.wait(err("encounter_resting"));
+  assert.equal(issued.length,2);
+  c.send({type:"character_select",character_id:bInfo.id});await c.wait(err("character_not_found"));
+  const receipts=(await f.pool.query("SELECT character_id FROM mutation_receipts WHERE kind='server_reward'")).rows;
+  assert.deepEqual(receipts.map(r=>r.character_id).sort(),[aInfo.id,bInfo.id].sort());
+  // Re-select original owned character and independently verify its durable
+  // reward projection. No save upload or local progression injection.
+  b.send({type:"character_select",character_id:bInfo.id});
+  await b.wait(m=>m.type==="character_selected"&&m.character.character_id===bInfo.id&&b.seen.filter(x=>x.type==="character_selected"&&x.character.character_id===bInfo.id).length===2);
+  const restored=await b.wait(m=>m.type==="progression_state"&&m.inventory?.sentinel_leaf===1);
+  assert.equal(restored.scope,"verified_character");assert.equal(restored.xp,30);assert.equal(restored.coins,6);
+ }finally{releaseFirst();for(const client of [a,b,c])client?.ws.terminate();await app.close();await repo.close()}
+}));
