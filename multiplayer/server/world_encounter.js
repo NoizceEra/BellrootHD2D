@@ -25,11 +25,11 @@ function skillFor(peer,slot){
  if(!peer.extendedSkills||!name||!Number.isSafeInteger(level)||level<(slot===4?5:10))return null;
  return {slot,name,cost:COSTS[slot],cooldown_ms:slot===4?8500:15000};
 }
-function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=null,tacticCooldowns=createTacticCooldowns(clock),chorlingCooldowns=createTacticCooldowns(clock)}){
+function createWorldEncounter({send,peers,clock=Date.now,onDefeat=null,config=null,tacticCooldowns=createTacticCooldowns(clock),chorlingCooldowns=createTacticCooldowns(clock),sharedBudget=null}){
  const ai=config?createEnemyAI(config):null,pos=ai?ai.pos:POSITION,maximum=config?.hp||MAX_HP,id=config?.id||"grove_sentinel",name=config?.name||"Grove Sentinel";
  let lastAIState=0;
  let hp=maximum,downUntil=0,revision=0,pulse=null,nextPulseAt=0;
- const resources=createCombatResources(clock),vitals=createVitals(clock),contributors=new Map(),lastVitals=new Map();
+ const resources=sharedBudget?.resources||createCombatResources(clock),vitals=sharedBudget?.vitals||createVitals(clock),contributors=new Map(),lastVitals=new Map();
  let lastPrune=0,mark=null;
  function tacticFor(p){
   const t=p.tacticsEnabled&&combat.callings[p.classId]?.tactic;

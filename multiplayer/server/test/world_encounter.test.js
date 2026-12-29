@@ -167,3 +167,39 @@ test("encounter broadcasts are AOI-gated with 28/34 hysteresis and entry resync"
  b.x=POSITION.x+30;peers.set(wsB,b);now+=1000;encounter.update();
  assert.equal(forB("encounter_state"),statesBefore,"pruned socket at 30u gets no resync");
 });
+
+test("persistent shards share player cooldown, energy and recovery vitals but never enemy or contribution state",()=>{
+ let now=10000;
+ const {createCombatResources}=require("../world_combat_resources"),{createVitals}=require("../world_combat_vitals");
+ const sharedBudget={resources:createCombatResources(()=>now),vitals:createVitals(()=>now)};
+ const a={},b={},c={},out=[];
+ const peer={id:"same-signed-account",accountId:"account",characterId:"owned",joined:true,mode:"input_v1",classId:"hammer",x:POSITION.x,z:POSITION.z};
+ const stranger={...peer,id:"other-signed-account",accountId:"other",characterId:"other_owned"};
+ const p1=new Map([[a,peer]]),p2=new Map([[c,stranger]]);
+ const one=createWorldEncounter({peers:p1,send:(ws,msg)=>out.push({ws,msg}),clock:()=>now,sharedBudget});
+ const two=createWorldEncounter({peers:p2,send:(ws,msg)=>out.push({ws,msg}),clock:()=>now,sharedBudget});
+ const skill={type:"encounter_skill",target_id:"grove_sentinel",slot:1};
+ one.handle(a,peer,skill);assert(one.state().hp<MAX_HP);assert.equal(two.state().hp,MAX_HP);
+ const spent=sharedBudget.resources.snapshot(peer);
+ sharedBudget.vitals.damage(peer,80);
+ one.onDisconnect(peer);p1.delete(a);
+ const rejoined={...peer};p2.set(b,rejoined);now+=250;
+ two.onJoin(b);
+ const budget=out.findLast(x=>x.ws===b&&x.msg.type==="encounter_resources").msg;
+ assert.equal(budget.vitals.hp,20);
+ assert.equal(budget.slot_ms[1],spent.slot_ms[1]-250);
+ assert(budget.energy<100);
+ two.handle(b,rejoined,skill);
+ assert.equal(out.at(-1).msg.code,"encounter_cooldown");
+ assert.equal(two.state().hp,MAX_HP);
+ assert.equal(two.state().contributor_count,0);
+ two.onJoin(c);
+ const other=out.findLast(x=>x.ws===c&&x.msg.type==="encounter_resources").msg;
+ assert.equal(other.vitals.hp,100);assert.equal(other.slot_ms[1],0);assert.equal(other.energy,100);
+ now+=7000;two.handle(b,rejoined,skill);
+ assert(two.state().hp<MAX_HP);assert.equal(two.state().contributor_count,1);
+ // Unshared legacy encounter remains a fresh independent budget.
+ const legacy=createWorldEncounter({peers:p2,send:(ws,msg)=>out.push({ws,msg}),clock:()=>now});
+ legacy.onJoin(b);const legacyBudget=out.findLast(x=>x.ws===b&&x.msg.type==="encounter_resources").msg;
+ assert.equal(legacyBudget.energy,100);assert.equal(legacyBudget.vitals.hp,100);assert.equal(legacyBudget.slot_ms[1],0);
+});
