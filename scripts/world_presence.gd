@@ -2387,7 +2387,8 @@ func _receive(data: Dictionary) -> void:
 			safe_chat = bool(data.get("safe_chat", false))
 			if game != null and game.town != null and not game.town.deed_done.is_connected(_on_deed_done):
 				game.town.deed_done.connect(_on_deed_done)
-			if safe_chat:
+			# Strict realm sends are gated until verified character progression.
+			if safe_chat and not persistent_mode:
 				_send.call_deferred({"type":"chat_mode","free":free_chat})
 			if not joined_map.is_empty() and str(data.get("map",joined_map))!=joined_map:
 				unsupported_region=joined_map
@@ -2653,12 +2654,15 @@ func _receive(data: Dictionary) -> void:
 					_realm_stop("Verified progression unavailable")
 					return
 				game.realm_apply_progression(data)
-				if not realm_ready:
+				var first_realm_ready := not realm_ready
+				if first_realm_ready:
 					reconnect_attempts = 0
 					realm_watchdog_ack_seq = -1
 					realm_watchdog_deadline_msec = Time.get_ticks_msec() + REALM_ACK_TIMEOUT_MS
 				realm_ready = true
 				_set_link("realm_online", "Verified account realm")
+				if first_realm_ready and safe_chat:
+					_send({"type":"chat_mode","free":free_chat})
 			var collection:Variant=data.get("collection",null)
 			var next_collection:Dictionary=collection.duplicate(true) if data.get("scope","")=="verified_character" and collection is Dictionary and collection.get("ready",false)==true else {}
 			var collection_changed:=next_collection!=shared_collection

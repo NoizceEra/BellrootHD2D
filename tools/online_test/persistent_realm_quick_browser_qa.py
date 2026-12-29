@@ -13,10 +13,13 @@ def scrub(raw,direction):
     try:
         m=json.loads(raw); k=m.get("type")
         q=prior_scrub(raw,direction)
-        if q is None and k not in {"living_get","living_state","living_gather","economy_get","economy_state","encounter_strike","encounter_support","lfg","lfg_list","lfg_state","social_get","social_state","title","title_event","emote","chat","party_ping"}:return None
+        if q is None and k not in {"living_get","living_state","living_gather","economy_get","economy_state","encounter_strike","encounter_support","lfg","lfg_list","lfg_state","social_get","social_state","title","title_event","emote","chat","party_ping","chat_mode"}:return None
         if q is None:q={"type":k,"direction":direction}
         for key in ("site_id","region","material","hint","shared","action","title","selected","emote","phrase","kind","channel","text"):
             if isinstance(m.get(key),(str,bool)):q[key]=m[key]
+        if k=="chat_mode":
+            if isinstance(m.get("free"),bool):q["free"]=m["free"]
+            if isinstance(m.get("phrases"),dict):q["phrases"]=sorted(x for x in m["phrases"] if isinstance(x,str))
         if k=="living_state":
             q["sites"]=[{key:s.get(key) for key in ("id","name","item","x","z","claimed")} for s in m.get("sites",[]) if isinstance(s,dict)]
         if k=="title" and isinstance(m.get("titles"),list): q["titles"]=[{"id":v.get("id"),"earned":v.get("earned")} for v in m["titles"]]
@@ -96,6 +99,12 @@ async def run(args,origin):
             await page.mouse.click(630,174,delay=200);await page.keyboard.press("Control+a");await page.keyboard.type(name,delay=40)
             await page.mouse.click(880,380,delay=400)
             ck("signed_selected",await wait_pred(page,lambda:latest("character_selected") and latest("progression_state",pred=lambda p:p.get("scope")=="verified_character"),60))
+            if not args.baseline:
+                ck("safe_chat_mode_initial",await wait_pred(page,lambda:latest("chat_mode",direction="tx",pred=lambda p:p.get("free") is False) and latest("chat_mode",pred=lambda p:"hello" in p.get("phrases",[])),10))
+                packets=entry["packets"]
+                verified=next(i for i,p in enumerate(packets) if p["type"]=="progression_state" and p["direction"]=="rx" and p.get("scope")=="verified_character")
+                sent=[i for i,p in enumerate(packets) if p["type"]=="chat_mode" and p["direction"]=="tx"]
+                ck("safe_chat_mode_after_verified_progression",len(sent)==1 and sent[0]>verified)
             ck("signed_no_guest",latest("join",direction="tx",pred=lambda p:p.get("signed") and p.get("realm_mode")==MODE and not p.get("has_guest")))
             welcome=latest("welcome");ck("existing_realm_capability_boundary",welcome and "exploration_discovery_v1" in welcome["features"] and "living_world_v1" not in welcome["features"] and "economy_v1" not in welcome["features"])
             selected=latest("character_selected")["character"]["character_id"]
@@ -197,6 +206,11 @@ async def run(args,origin):
                 mark=len(entry["packets"])
                 response=await ctx.request.post(origin+"/qa/drop");assert response.ok
                 ck("same_character_rejoin",await wait_pred(page,lambda:latest("character_selected",mark,pred=lambda p:p.get("character",{}).get("character_id")==selected) and latest("progression_state",mark,pred=lambda p:p.get("scope")=="verified_character"),60))
+                ck("safe_chat_mode_rejoin",await wait_pred(page,lambda:latest("chat_mode",mark,direction="tx",pred=lambda p:p.get("free") is False) and latest("chat_mode",mark,pred=lambda p:"hello" in p.get("phrases",[])),10))
+                tail=entry["packets"][mark:]
+                verified=next(i for i,p in enumerate(tail) if p["type"]=="progression_state" and p["direction"]=="rx" and p.get("scope")=="verified_character")
+                sent=[i for i,p in enumerate(tail) if p["type"]=="chat_mode" and p["direction"]=="tx"]
+                ck("safe_chat_mode_rejoin_after_verified",len(sent)==1 and sent[0]>verified)
                 report["final"]=await status(ctx,origin)
                 joined=latest("character_selected",mark)["character"];checkpoint=report["checkpoint_before_drop"]
                 ck("acknowledged_position_durable",math.hypot(float(joined["pos_x"])-checkpoint["x"],float(joined["pos_z"])-checkpoint["z"])<.15 and math.hypot(float(report["final"]["characters"][0]["pos_x"])-checkpoint["x"],float(report["final"]["characters"][0]["pos_z"])-checkpoint["z"])<.15)
@@ -218,7 +232,7 @@ async def run(args,origin):
     return 0 if report["passed"] else 1
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument("--web",type=pathlib.Path,required=True);ap.add_argument("--out",type=pathlib.Path,required=True);ap.add_argument("--tag",required=True);ap.add_argument("--render-scale",type=float,default=.5);ap.add_argument("--compact",action="store_true");ap.add_argument("--baseline",action="store_true");ap.add_argument("--choose-x",type=int,default=540);ap.add_argument("--choose-y",type=int,default=300);ap.add_argument("--phrase-x",type=int,default=540);ap.add_argument("--phrase-y",type=int,default=220);ap.add_argument("--say-toggle-x",type=int,default=406);args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument("--web",type=pathlib.Path,required=True);ap.add_argument("--out",type=pathlib.Path,required=True);ap.add_argument("--tag",required=True);ap.add_argument("--render-scale",type=float,default=.5);ap.add_argument("--compact",action="store_true");ap.add_argument("--baseline",action="store_true");ap.add_argument("--choose-x",type=int,default=540);ap.add_argument("--choose-y",type=int,default=300);ap.add_argument("--phrase-x",type=int,default=540);ap.add_argument("--phrase-y",type=int,default=220);ap.add_argument("--say-toggle-x",type=int,default=450);args=ap.parse_args()
     if not args.tag.isdigit() or len(args.tag)>5:raise SystemExit("short numeric synthetic tag only")
     if os.environ.get("BELLROOT_PERSISTENT_REALM_QA")!="1" or os.environ.get("BELLROOT_REALM_BROWSERCOMBAT_QA")!="1" or os.environ.get("BELLROOT_REALM_PARTYBROWSER_SLOT") not in {"thirtynine","forty","fortyone","fortytwo"}:raise SystemExit("explicit new disposable fixture opt-in required")
     host=subprocess.Popen(["node",str(ROOT/"tools/online_test/persistent_realm_partybrowser_host.js"),str(args.web.resolve()),"candidate","80"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)

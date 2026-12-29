@@ -21,6 +21,15 @@ def main():
         ck('baseline_observed_unintended_movement',any(x.get('type')=='input' and abs(x.get('dx',0))+abs(x.get('dz',0))>.1 for x in d.get('quick_gesture_packets',[])))
     else:
         ck('live_pass',d.get('passed') and all(d['checks'].values()))
+        selected_idx=[i for i,p in enumerate(pack) if p.get('type')=='character_selected' and p.get('direction')=='rx']
+        mode_tx=[i for i,p in enumerate(pack) if p.get('type')=='chat_mode' and p.get('direction')=='tx']
+        def correct_mode(start,end):
+            window=pack[start:end]
+            progress=[i for i,p in enumerate(window) if p.get('type')=='progression_state' and p.get('direction')=='rx' and p.get('scope')=='verified_character']
+            sends=[i for i,p in enumerate(window) if p.get('type')=='chat_mode' and p.get('direction')=='tx' and p.get('free') is False]
+            responses=[i for i,p in enumerate(window) if p.get('type')=='chat_mode' and p.get('direction')=='rx' and 'hello' in p.get('phrases',[])]
+            return bool(progress and len(sends)==1 and responses and progress[0]<sends[0]<responses[0])
+        ck('verified_initial_and_rejoin_safe_chat',len(selected_idx)==2 and len(mode_tx)==2 and correct_mode(selected_idx[0],selected_idx[1]) and correct_mode(selected_idx[1],len(pack)))
         ck('modal_zero_world_actions',not d['quick_gesture_packets'] and not d['escape_world_packets'])
         ck('one_exact_emote',len(packets('emote','tx'))==1 and packets('emote','tx')[0].get('emote')=='wave')
         ck('server_emote_echo',any(x.get('emote')=='wave' for x in packets('emote','rx')))
