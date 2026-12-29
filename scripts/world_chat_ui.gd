@@ -873,6 +873,8 @@ func show_panel()->void:
 # opening the pause menu. _input runs before GUI focus handling, so
 # the focused entry cannot swallow it; unfocused Esc is untouched.
 func _input(event: InputEvent) -> void:
+	if not visible:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
 		if entry != null and entry.has_focus():
 			entry.release_focus()
@@ -882,7 +884,7 @@ func _input(event: InputEvent) -> void:
 # after GUI input, so Enter on a focused button or text field (name
 # entry, dialog Continue) is already consumed and never reaches here.
 func _unhandled_input(event: InputEvent) -> void:
-	if get_tree().paused:
+	if not visible or get_tree().paused:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		if entry != null and not entry.has_focus():
@@ -919,7 +921,12 @@ func _send(value: String) -> void:
 	var channel: String = ["world", "nearby", "party", "guild"][clampi(channels.selected, 0, 3)]
 	submitted.emit(channel, message)
 	entry.text = ""
-	entry.grab_focus()
+	# Commands can synchronously open a higher-level modal, which hides
+	# this layer. Do not reclaim keyboard focus from that new owner.
+	if visible and panel.visible:
+		entry.grab_focus()
+	else:
+		entry.release_focus()
 
 func _on_filter_selected(index: int) -> void:
 	set_chat_filter(FILTER_CHANNELS[clampi(index, 0, FILTER_CHANNELS.size() - 1)])

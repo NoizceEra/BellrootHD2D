@@ -33,6 +33,14 @@ function fakeDatabase(){
  // this transport fixture controls *only* readiness to simulate outages.
  let ready=true,probes=0;
  repo.probePersistentRealm=async()=>{probes++;return ready};
+ // This pg-mem fixture intentionally has only the foundation migration.
+ // Explicitly model the already-probed empty moderation policy; actual
+ // social tables/locks and strict admission are covered by real PG16 QA.
+ repo.social.ready=async()=>true;
+ repo.social.showPresence=async()=>true;
+ repo.social.blockedBy=async()=>new Set();
+ repo.social.mutedAccounts=async()=>new Set();
+ repo.social.blockedAccounts=async()=>new Set();
  return {repo,pool,setReady(v){ready=v},probes:()=>probes};
 }
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -344,4 +352,44 @@ test("persistent selection checkpoints unsaved authoritative movement, refreshes
   assert.equal((await repo.characterForAccount(account,a)).pos_x,move3.x);
   assert.equal((await repo.characterForAccount(account,b)).pos_x,second.pos_x);
  }finally{c?.ws.terminate();await app.close();await repo.close()}
+}));
+
+test("persistent selection never exposes a hidden actor or clears durable recipient shields while filters load",()=>withEnv(async()=>{
+ const {repo}=fakeDatabase(),{app,url}=await appFor(repo);let a,b,release;
+ const aa=await repo.ensureActiveAccount(issuer,"privacy-alpha"),ba=await repo.ensureActiveAccount(issuer,"privacy-beta");
+ let block=false,fail=false,reached;
+ repo.social.showPresence=async id=>{
+  if(id!==aa)return true;
+  if(block){await new Promise(r=>{release=r;reached=true});if(fail)throw Error("isolated privacy read failure")}
+  return false;
+ };
+ repo.social.blockedBy=async id=>new Set(id===aa?[ba]:[]);
+ const next=(c,from,p)=>until(()=>c.seen.slice(from).find(p));
+ async function admit(subject,handle){
+  const c=await open(url);c.send(join(token(subject),{name:handle}));const w=await c.wait(m=>m.type==="welcome");
+  await c.wait(m=>m.type==="account_ready");c.send({type:"character_create",handle,calling:"bow"});
+  const id=(await c.wait(m=>m.type==="character_created")).character.character_id;
+  return {c,id,peer:w.id};
+ }
+ async function who(observer,peer){const from=observer.seen.length;observer.send({type:"who"});const w=await next(observer,from,m=>m.type==="who");return w.players.some(p=>p.id===peer)}
+ try{
+  const A=await admit("privacy-alpha","PrivateFrog"),B=await admit("privacy-beta","ObserverFrog");a=A.c;b=B.c;
+  b.send({type:"character_select",character_id:B.id});await b.wait(m=>m.type==="encounter_state");
+  block=true;reached=false;
+  const init=a.seen.length;a.send({type:"character_select",character_id:A.id});await until(()=>reached);
+  assert(!a.seen.slice(init).some(m=>m.type==="character_selected"));
+  assert.equal(await who(b,A.peer),false,"first selection must not publish before durable privacy load");
+  release();await next(a,init,m=>m.type==="encounter_state");await delay(2100);
+  block=true;fail=true;reached=false;
+  const from=a.seen.length;a.send({type:"character_select",character_id:A.id});await until(()=>reached);
+  assert(!a.seen.slice(from).some(m=>m.type==="character_selected"));
+  assert.equal(await who(b,A.peer),false,"previous privacy remains while reload is pending");
+  const start=a.seen.length,echo=b.seen.length;b.send({type:"chat",channel:"world",text:"Fixture shield check"});
+  await next(b,echo,m=>m.type==="chat"&&m.text==="Fixture shield check");await delay(30);
+  assert(!a.seen.slice(start).some(m=>m.type==="chat"&&m.text==="Fixture shield check"));
+  release();await next(a,from,err("social_storage_unavailable"));
+  assert(!a.seen.slice(from).some(m=>m.type==="character_selected"));
+  const motion=a.seen.length;a.send({type:"input",seq:1,dx:1,dz:0});
+  await next(a,motion,m=>m.type==="position_ack"&&m.seq===1);
+ }finally{release?.();a?.ws.terminate();b?.ws.terminate();await app.close();await repo.close()}
 }));

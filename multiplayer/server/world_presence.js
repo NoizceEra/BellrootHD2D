@@ -92,14 +92,22 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  // durable account mutes, loaded at join/character-select and refreshed
  // after block/unblock so delivery needs no per-message DB query and never
  // depends on the sender's lookup succeeding.
- async function refreshSocialFilters(p){
-  p.blockedAccounts=new Set();p.mutedAccounts=new Set();p.showPresence=true;
-  if(!p.accountId||!repository?.social||!await repository.social.ready())return;
-  if(typeof repository.social.showPresence==="function")p.showPresence=await repository.social.showPresence(p.accountId);
-  if(typeof repository.social.blockedBy==="function")p.blockedAccounts=await repository.social.blockedBy(p.accountId);
-  if(typeof repository.social.mutedAccounts==="function")p.mutedAccounts=await repository.social.mutedAccounts(p.accountId);
+ async function refreshSocialFilters(p,required=false){
+  // Do not clear a live recipient's moderation/presence policy before an
+  // asynchronous database read. A blocked/stalled query used to expose hidden
+  // characters in /who and deliver blocked chat during a character refresh.
+  const account=p.accountId,social=repository?.social;
+  const version=(p.socialFiltersVersion||0)+1;p.socialFiltersVersion=version;
+  if(!account||!social||!await social.ready())return !required;
+  if(required&&["showPresence","blockedBy","mutedAccounts"].some(k=>typeof social[k]!=="function"))return false;
+  const showPresence=typeof social.showPresence==="function"?await social.showPresence(account):true;
+  const blocked=typeof social.blockedBy==="function"?await social.blockedBy(account):new Set();
+  const muted=typeof social.mutedAccounts==="function"?await social.mutedAccounts(account):new Set();
+  if(p.accountId!==account||p.socialFiltersVersion!==version)return false;
   // Session ignores (schema 012 unapplied) survive a block/privacy refresh.
-  if(p.ignoreHandles)for(const id of p.ignoreHandles.keys())p.mutedAccounts.add(id);
+  if(p.ignoreHandles)for(const id of p.ignoreHandles.keys())muted.add(id);
+  p.blockedAccounts=blocked;p.mutedAccounts=muted;p.showPresence=showPresence;
+  return true;
  }
  function activeWorld(p){return (!realmReadiness||realmReadiness.available()&&p.realmExpiry>Date.now()/1000)&&p.joined&&!p.underrootExclusive&&!(p.accountId&&repository&&!p.characterId)}
  // Dungeon-locked peers are inside the run, not standing at their frozen
@@ -780,6 +788,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        else if(!standable(cfg,savedX,savedZ)){
         emit(ws,{type:"error",code:"character_region_unavailable"});return;
        }
+       // For the strict persistent realm, establish the durable privacy policy
+       // before committing/publishing a selected actor. A failed read cannot
+       // replace a previous selection or expose a newly selected character.
+       if(realmReadiness){
+        try{if(!await refreshSocialFilters(peer,true))throw Error("social_storage_unavailable")}
+        catch{emit(ws,{type:"error",code:"social_storage_unavailable"});return;}
+        if(!realmReadiness.available()||peer.realmExpiry<=Date.now()/1000){emit(ws,{type:"error",code:"realm_unavailable"});return;}
+       }
        if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
        const inst=peer.inst;
        const previouslySelected=Boolean(peer.characterId);
@@ -801,7 +817,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        emit(ws,{type:"character_selected",character:{...char,region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
        await inst.progression.onCharacterSelected(ws,peer,realmProgress);
        inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);
-       try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
+       try{if(!realmReadiness)await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
        if(everyone.get(ws)!==peer||ws.readyState!==WebSocket.OPEN)return;
        if(!previouslySelected)inst.parties.restore(ws,peer);
        if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);

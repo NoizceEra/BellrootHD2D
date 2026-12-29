@@ -1584,10 +1584,19 @@ func open_social_section(section:String="friends")->bool:
 		return false
 	_attach_social()
 	social_ui.show_section(section)
+	# /lfg panel and /friends open here while the chat submit callback
+	# is still running; relinquish the previous screen synchronously.
+	if is_instance_valid(game) and is_instance_valid(game.hud):
+		game.hud.touch.release()
+		get_viewport().gui_release_focus()
+		game.hud._process(0.0)
 	return true
 
 func close_social_panel()->void:
-	if social_panel_open():social_ui.panel.hide()
+	if social_panel_open():
+		social_ui.panel.hide()
+		if is_instance_valid(game) and is_instance_valid(game.hud):
+			game.hud._process(0.0)
 
 func _attach_social() -> void:
 	if social_ui != null and is_instance_valid(social_ui):
@@ -1604,7 +1613,7 @@ func _attach_social() -> void:
 	social_ui.own_handle=identity
 	social_ui.requested.connect(func(packet:Dictionary):
 		if packet.get("type","") == "_whisper_arm":
-			social_ui.panel.hide()
+			close_social_panel()
 			_attach_chat()
 			chat_ui.prefill("/w "+str(packet.get("handle",""))+" ")
 		elif packet.get("type","") in ["home_enter","guild_hall_enter"]:
@@ -1625,10 +1634,12 @@ func _attach_encounter() -> void:
 	encounter_ui = EncounterUI.new()
 	add_child(encounter_ui)
 	encounter_ui.strike_requested.connect(func():
-		_send({"type":"encounter_strike","target_id":str(encounter_state.get("id", "grove_sentinel"))}))
-	encounter_ui.skill_requested.connect(func(slot: int): shared_skill_cast(slot))
+		if is_instance_valid(game) and not game.input_locked():
+			_send({"type":"encounter_strike","target_id":str(encounter_state.get("id", "grove_sentinel"))}))
+	encounter_ui.skill_requested.connect(func(slot: int):
+		if is_instance_valid(game) and not game.input_locked(): shared_skill_cast(slot))
 	encounter_ui.support_requested.connect(func(action: String):
-		if connected and server_input_mode and not awaiting_character:
+		if is_instance_valid(game) and not game.input_locked() and connected and server_input_mode and not awaiting_character:
 			_send({"type":"encounter_support","action":action}))
 
 ## Click/tap a nearby player or their nameplate -> context menu
