@@ -18,7 +18,15 @@ def run(out):
     for k,v in {"$GODOT_HEAD_INCLUDE":"","$GODOT_URL":"stub.js","$GODOT_CONFIG":"{}","$GODOT_THREADS_ENABLED":"false"}.items():html=html.replace(k,v)
     html=re.sub(r"__BELLROOT_[A-Z_]+__","QA",html)
     (site/"index.html").write_text(html,encoding="utf8")
-    (site/"stub.js").write_text("class Engine {static getMissingFeatures(){return []} startGame(opts){window.qaProgress=opts.onProgress;return new Promise(r=>window.qaFinishBoot=r)}}",encoding="utf8")
+    (site/"stub.js").write_text("""let qaFrames=0, qaShownAt=null;
+    function qaFrame(){qaFrames++;requestAnimationFrame(qaFrame)} requestAnimationFrame(qaFrame);
+    addEventListener('DOMContentLoaded',()=>new MutationObserver(()=>{
+      if(qaShownAt===null && !document.querySelector('#status').hidden) qaShownAt=qaFrames;
+    }).observe(document.querySelector('#status'),{attributes:true,attributeFilter:['hidden']}));
+    class Engine {static getMissingFeatures(){return []} startGame(opts){
+      window.qaLoadingPainted=qaShownAt!==null && qaFrames-qaShownAt>=2 && !document.querySelector('#status').hidden;
+      window.qaProgress=opts.onProgress;return new Promise(r=>window.qaFinishBoot=r)
+    }}""",encoding="utf8")
     server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(QuietHandler,directory=str(site)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
     origin=f"http://127.0.0.1:{server.server_port}"
@@ -28,7 +36,7 @@ def run(out):
         checks+=1;assert ok,label;print("PASS",label,flush=True)
     try:
         with sync_playwright() as pw:
-            browser=pw.chromium.launch(executable_path=r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",headless=True)
+            browser=pw.chromium.launch(executable_path=shutil.which('chromium') or r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",headless=True)
             for profile,w,h,mobile,reduced in [("desktop",1280,720,False,"no-preference"),("landscape",844,390,True,"no-preference"),("portrait",390,844,True,"reduce")]:
                 ctx=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=1,is_mobile=mobile,has_touch=mobile,reduced_motion=reduced)
                 ctx.route("**/*",lambda route:route.continue_() if urlsplit(route.request.url).netloc==urlsplit(origin).netloc else route.abort())
@@ -41,6 +49,7 @@ def run(out):
                 if mobile:page.locator("#quality").select_option("lite")
                 page.locator("#play").click()
                 page.wait_for_function("()=>typeof window.qaFinishBoot==='function'&&document.querySelector('#atlas-art').naturalWidth>0")
+                check(page.evaluate('window.qaLoadingPainted') is True,profile+" loading card painted before engine boot")
                 check(page.locator("#atlas-name").inner_text() in ["Chimecross","Cloudgrove","Lebellia","Willowmere","Underroot","Great Plains"],profile+" region title")
                 check(page.locator("#atlas-art").evaluate("(a)=>a.naturalWidth")== (640 if mobile else 960),profile+" asset resolution")
                 page.evaluate("window.qaProgress(37,100)")
