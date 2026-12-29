@@ -193,7 +193,7 @@ async def run(args,origin):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--web",type=pathlib.Path,required=True);ap.add_argument("--out",type=pathlib.Path,required=True);ap.add_argument("--tag",required=True);ap.add_argument("--render-scale",type=float,default=.5);ap.add_argument("--compact",action="store_true");args=ap.parse_args()
     if not args.tag.isdigit() or len(args.tag)>5:raise SystemExit("short numeric synthetic tag only")
-    if os.environ.get("BELLROOT_PERSISTENT_REALM_QA")!="1" or os.environ.get("BELLROOT_REALM_BROWSERCOMBAT_QA")!="1" or os.environ.get("BELLROOT_REALM_PARTYBROWSER_SLOT") not in {"thirteen","fourteen","fifteen"}:raise SystemExit("explicit new disposable fixture opt-in required")
+    if os.environ.get("BELLROOT_PERSISTENT_REALM_QA")!="1" or os.environ.get("BELLROOT_REALM_BROWSERCOMBAT_QA")!="1" or os.environ.get("BELLROOT_REALM_PARTYBROWSER_SLOT") not in {"thirteen","fourteen","fifteen","sixteen"}:raise SystemExit("explicit new disposable fixture opt-in required")
     host=subprocess.Popen(["node",str(ROOT/"tools/online_test/persistent_realm_partybrowser_host.js"),str(args.web.resolve()),"candidate","80"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     try:
         origin=""
