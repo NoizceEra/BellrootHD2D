@@ -10,9 +10,11 @@ behaviour hid two things (measured 2026-12-18):
     is referenced by scripts/combat.gd SKILL_FX or scripts/calling_vfx.gd
     candidate pairs, and PixelFX.pick() falls through to them on web when
     the first candidate is excluded. Excluding them would remove all
-    desktop-web combat PixelFX, so they are the explicit essential set
-    below -- and any *new* effect must be classified here or excluded in
-    the preset, never defaulted in.
+    desktop-web combat PixelFX, so they are the explicit exported set
+    below. Wave 19 moves seven proven never-selected ordered fallbacks
+    to the existing far pack after export, without changing these source
+    filters or any original art. Any *new* effect must be classified here
+    or excluded in the preset, never defaulted in.
   * 11 ambience OGGs (2.36 MiB) no script references (superseded base
     tracks and *_settlement beds), now excluded in export_presets.cfg.
     Any ambience OGG that is neither referenced from scripts/ nor excluded
@@ -152,8 +154,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Combat PixelFX sheets that intentionally ship in the essential web
-# bundle (desktop web; Lite spawns none). Keep in sync with
+# Combat PixelFX sheets intentionally retained in the initial Godot export
+# prior to pack splitting (desktop web; Lite spawns none). Keep in sync with
 # scripts/combat.gd SKILL_FX and scripts/calling_vfx.gd candidates: the
 # audit fails if an entry here stops being referenced from scripts/.
 ESSENTIAL_VFX = (

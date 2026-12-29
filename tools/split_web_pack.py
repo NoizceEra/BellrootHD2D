@@ -538,6 +538,102 @@ def exclusive_encounter_atlases():
     return {f"art/enemies/{id}.png" for id in owners}
 
 
+
+# Ordered, already-authored combat VFX fallback rows. A fallback only moves
+# when every occurrence is in a literal list whose first sheet is retained
+# together with its exact metadata/import. The native build retains all art;
+# Web eventually mounts these same original bytes with its ordinary far pack.
+# Never move a selected effect, even if it is high-level or rarely used.
+COMBAT_FALLBACK_ROWS = {
+    "scripts/combat.gd": (
+        ('"fire": ["fire/fireball", "fire/flame-pillar", "fire/fire-ring"],', "fire/fireball", ("fire/flame-pillar", "fire/fire-ring")),
+        ('"ice": ["ice/frost-nova", "ice/ice-spikes", "ice/snowflake-burst"],', "ice/frost-nova", ("ice/ice-spikes", "ice/snowflake-burst")),
+        ('"steel": ["impacts/hit-spark", "melee/sword-slash", "nature/quake"],', "impacts/hit-spark", ("melee/sword-slash",)),
+        ('"earth": ["nature/quake", "nature/earth-spike"],', "nature/quake", ("nature/earth-spike",)),
+        ('"none": ["arcane/mana-burst", "arcane/arcane-orb"],', "arcane/mana-burst", ("arcane/arcane-orb",)),
+    ),
+    "scripts/calling_vfx.gd": (
+        ('["nature/tornado", "ice/ice-spikes"],', "nature/tornado", ("ice/ice-spikes",)),
+    ),
+}
+
+
+def combat_sheet_sources(ids):
+    return {f"art/vfx/{id}/{id.rsplit('/', 1)[1]}.{ext}"
+            for id in ids for ext in ("png", "json")}
+
+
+def combat_fallback_sources(owners):
+    """Fail closed when ordered fallback dominance or package closure changes."""
+    files = {p.relative_to(PROJECT).as_posix(): p.read_text(encoding="utf-8")
+             for folder, glob in (("scripts", "*.gd"), ("content", "*.json"), ("data", "*.json"), (".", "*.tscn"), (".", "*.tres"))
+             for p in ((PROJECT / folder).glob(glob) if folder == "." else (PROJECT / folder).rglob(glob))}
+    moved_ids = set()
+    primary_ids = set()
+    expected = {}
+    for path, rows in COMBAT_FALLBACK_ROWS.items():
+        body = files[path]
+        for row, first, ids in rows:
+            if sum(line.strip() == row for line in body.splitlines()) != 1:
+                raise RuntimeError(f"Ordered combat fallback row changed: {path}: {row}")
+            primary_ids.add(first)
+            moved_ids.update(ids)
+            for id in ids:
+                expected.setdefault(id, []).append((path, row))
+    # Match every runtime mention, including a full resource path, to one
+    # of the exact guarded rows. New direct references must re-audit the split.
+    for id in moved_ids:
+        leaf = id.rsplit("/", 1)[1]
+        actual = [(path, line.strip()) for path, body in files.items()
+                  for line in body.splitlines() if leaf in line]
+        if sorted(actual) != sorted(expected[id]):
+            raise RuntimeError(f"Combat fallback acquired new consumer: {id}: {actual}")
+    # Known dynamic API consumers must be explicitly re-audited if new
+    # callers appear (e.g. constructing an effect ID from a data table).
+    call_counts = {"scripts/calling_vfx.gd": 3, "scripts/combat.gd": 8,
+                   "scripts/main.gd": 3, "scripts/pixelfx.gd": 1}
+    actual_call_counts = {}
+    call = re.compile(r"\bPixelFX\.(?:spawn|resolve|has_sheet|pick|texture_path|sheet_path|metadata)\s*\(")
+    for path, text in files.items():
+        count = sum(bool(call.search(line)) for line in text.splitlines()
+                    if not line.strip().startswith("#"))
+        if count:
+            actual_call_counts[path] = count
+    if actual_call_counts != call_counts:
+        raise RuntimeError("Combat fallback dynamic selector consumers changed")
+    script_readers = {path for path, text in files.items() if "res://scripts/pixelfx.gd" in text}
+    if script_readers != {"scripts/calling_vfx.gd", "scripts/combat.gd", "scripts/main.gd"}:
+        raise RuntimeError("Combat fallback PixelFX script consumer changed")
+    if moved_ids & primary_ids:
+        raise RuntimeError("Combat fallback also selected as retained primary")
+    # Selection is an ordered pick, including the tier-specific CallingVFX row.
+    # Do not silently retain this optimization if the selectors become random,
+    # direct indexing, or a post-load alternative selection mechanism.
+    pick = files["scripts/pixelfx.gd"]
+    calling = files["scripts/calling_vfx.gd"]
+    combat = files["scripts/combat.gd"]
+    for body, fragment in (
+        (pick, 'static func pick(candidates: Array) -> String:\n\tfor id in candidates:\n\t\tif has_sheet(id):\n\t\t\treturn resolve(id)\n\treturn ""'),
+        (pick, 'static func resolve(fx_id: String) -> String:\n\tif fx_id.begins_with("optional/"):'),
+        (pick, 'if ResourceLoader.exists(ROOT + fx_id + ".png"):\n\t\treturn fx_id\n\tvar doubled := fx_id + "/" + fx_id.get_file()\n\tif ResourceLoader.exists(ROOT + doubled + ".png"):\n\t\treturn doubled'),
+        (calling, 'return data[index]'),
+        (calling, 'return PixelFX.pick(candidates(cls, tier, kind))'),
+        (combat, 'id = PixelFX.pick(SKILL_FX.get(element, []))'),
+    ):
+        if fragment not in body:
+            raise RuntimeError("Combat fallback selector changed")
+    # Both actual packed imported texture and its .import must be present,
+    # plus the raw frame JSON. A source file on disk alone does not prove it
+    # was exported. All six dominant alternatives stay in boot.
+    moved = combat_sheet_sources(moved_ids)
+    primary = combat_sheet_sources(primary_ids)
+    for source in sorted(moved | primary):
+        expected_count = 2 if source.endswith(".png") else 1
+        if owners.count(source) != expected_count:
+            raise RuntimeError(f"Combat fallback pack closure changed: {source}")
+    return moved, primary
+
+
 def read_pack(data):
     if data[:4] != b"GDPC":
         raise ValueError("Not a Godot pack")
@@ -613,6 +709,10 @@ def split(output, keep_original=False):
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
     cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | exclusive_encounter_atlases() | detached_room_glbs()
+    fallback_late, fallback_primary = combat_fallback_sources(owners)
+    cloud_late |= fallback_late
+    if fallback_primary & cloud_late or any(LATER.search(source) and source not in keep for source in fallback_primary):
+        raise RuntimeError("Combat fallback dominant alternative would leave boot")
     if cloud_late & keep:
         raise RuntimeError("Audited late asset has a hard preload")
     if not cloud_late <= set(owners):
