@@ -72,6 +72,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const reservations=new Map();
  const positionWrites=new Map();
  const rewardFence=createRewardFence();
+ const muteFence=realmReadiness?require("./world_mute_fence").createMuteFence((account,target,want)=>repository.social.setMute(account,target,want)):null;
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
  const socialController=createSocialController({safeChat,repository,everyone,send:emit,contextStore:chatContextStore,reportStore,onMutate:(p,action)=>{
   // A mid-session block/unblock must filter chat without a reconnect.
@@ -110,6 +111,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   const version=(p.socialFiltersVersion||0)+1;p.socialFiltersVersion=version;
   if(!account||!social||!await social.ready())return !required;
   if(required&&["showPresence","blockedBy","mutedAccounts"].some(k=>typeof social[k]!=="function"))return false;
+  if(muteFence&&!await muteFence.settle(account))return false;
   const showPresence=typeof social.showPresence==="function"?await social.showPresence(account):true;
   const blocked=typeof social.blockedBy==="function"?await social.blockedBy(account):new Set();
   const muted=typeof social.mutedAccounts==="function"?await social.mutedAccounts(account):new Set();
@@ -678,8 +680,15 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
      // Either set changing counts: session/account mismatch repair
      // (best-effort persist failed earlier) must still persist.
      const muteChanged=msg.type==="chat_mute"&&muteState().some((v,i)=>v!==muteWas[i]);
-     if(muteChanged&&muteTarget?.accountId&&peer.accountId&&typeof repository?.social?.setMute==="function")
-      void repository.social.setMute(peer.accountId,muteTarget.accountId,msg.muted!==false).catch(()=>{});
+     if(muteChanged&&muteTarget?.accountId&&peer.accountId&&typeof repository?.social?.setMute==="function"){
+      if(muteFence){
+       // Do not let an earlier in-flight privacy refresh overwrite the
+       // immediately acknowledged session mute. Strict selection waits
+       // for the account-keyed durable write without altering the uniform ACK.
+       peer.socialFiltersVersion=(peer.socialFiltersVersion||0)+1;
+       void muteFence.queue(peer.accountId,muteTarget.accountId,msg.muted!==false);
+      }else void repository.social.setMute(peer.accountId,muteTarget.accountId,msg.muted!==false).catch(()=>{});
+     }
      // Keep the panel ignore list in step with /mute and /unmute.
      if(muteChanged&&muteTarget?.accountId){
       if(!peer.ignoreHandles)peer.ignoreHandles=new Map();

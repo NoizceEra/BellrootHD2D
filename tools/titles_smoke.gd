@@ -62,11 +62,11 @@ func _run() -> void:
 	_check(world.chat_ui.title_panel.visible, "picker opens on list reply")
 	_check(world.chat_ui.title_heading.text.contains("Bell Friend"), "picker heading names worn title")
 	var rows: Array = world.chat_ui.title_buttons
-	_check(rows.size() == 5, "picker rows: 3 titles + clear + close")
+	_check(rows.size() == 3 and is_instance_valid(world.chat_ui.title_clear) and is_instance_valid(world.chat_ui.title_close), "picker rows: 3 titles + fixed clear + close")
 	_check(not rows[0].disabled and rows[0].text.contains("Sprout"), "earned row tappable")
 	_check(rows[1].disabled and rows[1].text.contains("(wearing)"), "wearing row marked, not re-tappable")
 	_check(rows[2].disabled and rows[2].text.contains("Rootkeeper"), "unearned row disabled with requirement")
-	_check(not rows[3].disabled and rows[3].text == "Clear Title", "clear row tappable while wearing")
+	_check(not world.chat_ui.title_clear.disabled and world.chat_ui.title_clear.text == "Clear", "fixed clear tappable while wearing")
 	rows[0].pressed.emit()
 	_check(world.chat_ui.title_panel.visible, "picking keeps picker open (cooldown retry / reply refresh)")
 	world.titles_enabled = false

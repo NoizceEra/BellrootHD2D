@@ -3287,6 +3287,9 @@ func _receive(data: Dictionary) -> void:
 						chat_ui.show_notice(row)
 				chat_ui.show_notice("Wear one with /title bell friend, the Title button in chat, or /title clear")
 				chat_ui.show_title_picker(data.get("titles", []), str(data.get("selected", "")), worn)
+				if is_instance_valid(game) and is_instance_valid(game.hud):
+					game.hud.touch.release()
+					game.hud._process(0.0)
 		"title_event":
 			var title_id := str(data.get("id", ""))
 			var title_text := str(data.get("title", ""))

@@ -103,6 +103,11 @@ var title_button: Button
 var title_panel: PanelContainer
 var title_box: VBoxContainer
 var title_heading: Label
+var title_scroll: ScrollContainer
+var title_previous: Button
+var title_more: Button
+var title_close: Button
+var title_clear: Button
 var title_buttons: Array[Button] = []
 var chat_filter := "all"
 var player_menu: PanelContainer
@@ -592,6 +597,8 @@ func _build_invite_popup() -> void:
 ## Mouse click or touch tap on a player/nameplate opens this menu at
 ## the pointer, clamped on screen. Big buttons for touch.
 func show_player_menu(player_name: String, at: Vector2, state: Dictionary = {}) -> void:
+	if is_instance_valid(title_panel):
+		title_panel.hide()
 	player_menu_name = player_name
 	player_menu_state = state
 	player_menu_at = at
@@ -784,76 +791,127 @@ func set_title_visible(on: bool) -> void:
 	if not on and title_panel != null:
 		title_panel.visible = false
 
-## Title picker panel above the dock (wave 93), in the emote bar's
-## slot so it never covers the log. Rows are rebuilt from each
-## server list reply; picking keeps it open (the list reply spends
-## the server title cooldown, so a fast first pick may be refused —
-## the picker stays for a second tap, and the set/clear reply
-## refreshes the rows with the new wearing mark).
+## Titles belong to an independent, bounded reading/selection surface.
+## The server still owns eligibility and selection; reopening only rebuilds
+## presentation. Paging buttons provide touch access even when drag does not scroll.
 func _build_title_panel() -> void:
 	title_panel = PanelContainer.new()
-	title_panel.anchor_left = 0.0
-	title_panel.anchor_right = 0.0
-	title_panel.anchor_top = 1.0
-	title_panel.anchor_bottom = 1.0
-	title_panel.offset_left = DOCK_LEFT
-	title_panel.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 268.0
-	title_panel.offset_right = DOCK_LEFT + DOCK_WIDTH
-	title_panel.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 32.0
 	title_panel.visible = false
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color(0.12, 0.16, 0.15, 0.97)
+	frame.border_color = Color(0.72, 0.58, 0.34, 0.90)
+	frame.set_border_width_all(2)
+	frame.set_corner_radius_all(8)
+	frame.set_content_margin_all(8)
+	title_panel.add_theme_stylebox_override("panel", frame)
 	root.add_child(title_panel)
-	var scroll := ScrollContainer.new()
-	title_panel.add_child(scroll)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	title_panel.add_child(column)
+	var header := HBoxContainer.new()
+	column.add_child(header)
+	title_heading = Label.new()
+	title_heading.text = "Your title"
+	title_heading.clip_text = true
+	title_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title_heading)
+	title_close = Button.new()
+	title_close.text = "Close"
+	title_close.custom_minimum_size = Vector2(66, 44)
+	title_close.pressed.connect(func(): title_panel.hide())
+	header.add_child(title_close)
+	var hint := Label.new()
+	hint.text = "Choose an earned title. Titles last for this session."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 12)
+	column.add_child(hint)
+	title_scroll = ScrollContainer.new()
+	title_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	title_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	title_scroll.follow_focus = true
+	title_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(title_scroll)
 	title_box = VBoxContainer.new()
 	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_box.add_theme_constant_override("separation", 4)
-	scroll.add_child(title_box)
-	title_heading = Label.new()
-	title_heading.text = "Your title"
-	title_box.add_child(title_heading)
+	title_scroll.add_child(title_box)
+	var footer := HBoxContainer.new()
+	column.add_child(footer)
+	title_previous = Button.new()
+	title_previous.text = "Previous"
+	title_previous.custom_minimum_size.y = 40
+	title_previous.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_previous.pressed.connect(func(): _page_titles(-1))
+	footer.add_child(title_previous)
+	title_more = Button.new()
+	title_more.text = "More"
+	title_more.custom_minimum_size.y = 40
+	title_more.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_more.pressed.connect(func(): _page_titles(1))
+	footer.add_child(title_more)
+	title_clear = Button.new()
+	title_clear.text = "Clear"
+	title_clear.custom_minimum_size.y = 40
+	title_clear.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_clear.tooltip_text = "Wear no title"
+	title_clear.pressed.connect(func(): title_chosen.emit("clear"))
+	footer.add_child(title_clear)
+	var bar := title_scroll.get_v_scroll_bar()
+	bar.changed.connect(_refresh_title_pages)
+	bar.value_changed.connect(func(_value): _refresh_title_pages())
+	root.get_viewport().size_changed.connect(_resize_title_panel)
+
+func _resize_title_panel() -> void:
+	if not is_instance_valid(title_panel) or not title_panel.visible:
+		return
+	var view := root.get_viewport_rect().size
+	title_panel.size = Vector2(minf(430, maxf(180, view.x - 16)), minf(420, maxf(180, view.y - 16)))
+	title_panel.position = (view - title_panel.size) * 0.5
+
+func _refresh_title_pages() -> void:
+	var bar := title_scroll.get_v_scroll_bar()
+	title_previous.disabled = bar.value <= bar.min_value + 1
+	title_more.disabled = bar.value >= bar.max_value - bar.page - 1
+
+func _page_titles(direction: int) -> void:
+	var bar := title_scroll.get_v_scroll_bar()
+	title_scroll.scroll_vertical += direction * roundi(maxf(52, bar.page - 24))
+	_refresh_title_pages()
 
 func show_title_picker(titles: Array, selected: String, worn: String) -> void:
 	if title_panel == null:
 		return
+	player_menu.hide()
+	get_viewport().gui_release_focus()
 	for b in title_buttons:
+		title_box.remove_child(b)
 		b.queue_free()
 	title_buttons.clear()
 	title_heading.text = "Your title: " + (worn if not worn.is_empty() else "none")
+	var is_wearing := false
 	for entry in titles:
 		if not (entry is Dictionary):
 			continue
 		var tid := str(entry.get("id", ""))
 		var earned := bool(entry.get("earned", false))
+		is_wearing = is_wearing or (tid == selected and not selected.is_empty())
 		var row := Button.new()
-		row.text = ("\u25cf " if earned else "\u25cb ") + str(entry.get("label", "")) + " \u2014 " + str(entry.get("requirement", ""))
-		if tid == selected and not selected.is_empty():
-			row.text += " (wearing)"
+		row.text = ("%s%s%s\n%s" % ["Earned: " if earned else "Locked: ", str(entry.get("label", "")), " (wearing)" if tid == selected else "", str(entry.get("requirement", ""))])
 		row.tooltip_text = "Wear this title" if earned else "Not earned yet"
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.custom_minimum_size = Vector2(0, 34)
-		row.focus_mode = Control.FOCUS_NONE
+		row.custom_minimum_size = Vector2(0, 58)
+		row.clip_text = true
 		row.disabled = not earned or tid == selected
 		if earned and tid != selected:
 			row.pressed.connect(func(): title_chosen.emit(tid))
 		title_box.add_child(row)
 		title_buttons.append(row)
-	var clear_btn := Button.new()
-	clear_btn.text = "Clear Title"
-	clear_btn.tooltip_text = "Wear no title (same as /title clear)"
-	clear_btn.custom_minimum_size = Vector2(0, 34)
-	clear_btn.focus_mode = Control.FOCUS_NONE
-	clear_btn.disabled = selected.is_empty()
-	clear_btn.pressed.connect(func(): title_chosen.emit("clear"))
-	title_box.add_child(clear_btn)
-	title_buttons.append(clear_btn)
-	var close_btn := Button.new()
-	close_btn.text = "Close"
-	close_btn.custom_minimum_size = Vector2(0, 34)
-	close_btn.focus_mode = Control.FOCUS_NONE
-	close_btn.pressed.connect(func(): title_panel.visible = false)
-	title_box.add_child(close_btn)
-	title_buttons.append(close_btn)
-	title_panel.visible = true
+	title_clear.disabled = not is_wearing
+	title_panel.show()
+	title_scroll.scroll_vertical = 0
+	_resize_title_panel()
+	_resize_title_panel.call_deferred()
+	_refresh_title_pages.call_deferred()
 
 ## Ready / Not Ready bar above the emote/ping slot (wave 83), so it
 ## never overlaps the loot bar or an open emote/ping bar and stays
@@ -973,6 +1031,10 @@ func _input(event: InputEvent) -> void:
 		if is_instance_valid(player_menu) and player_menu.visible:
 			player_menu.hide()
 			get_viewport().set_input_as_handled()
+		elif is_instance_valid(title_panel) and title_panel.visible:
+			title_panel.hide()
+			get_viewport().gui_release_focus()
+			get_viewport().set_input_as_handled()
 		elif entry != null and entry.has_focus():
 			entry.release_focus()
 			get_viewport().set_input_as_handled()
@@ -981,7 +1043,7 @@ func _input(event: InputEvent) -> void:
 # after GUI input, so Enter on a focused button or text field (name
 # entry, dialog Continue) is already consumed and never reaches here.
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or get_tree().paused:
+	if not visible or get_tree().paused or (is_instance_valid(title_panel) and title_panel.visible):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		if entry != null and not entry.has_focus():

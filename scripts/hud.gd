@@ -2289,22 +2289,25 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(presence.chat_ui):
 		if covered and is_instance_valid(presence.chat_ui.player_menu):
 			presence.chat_ui.player_menu.hide()
+		if not show_shared and is_instance_valid(presence.chat_ui.title_panel):
+			presence.chat_ui.title_panel.hide()
 		presence.chat_ui.visible = show_shared
 		# A hidden chat entry must never eat Escape or shortcuts intended
 		# for the current modal. Preserve its text; release only focus.
 		if not show_shared and is_instance_valid(presence.chat_ui.entry):
 			presence.chat_ui.entry.release_focus()
+	var title_open := _title_picker_open()
 	if is_instance_valid(presence.bell_ui):
-		presence.bell_ui.visible = show_shared
+		presence.bell_ui.visible = show_shared and not title_open
 	if is_instance_valid(presence.living_view) and is_instance_valid(presence.living_view.overlay):
-		presence.living_view.overlay.visible = show_shared
+		presence.living_view.overlay.visible = show_shared and not title_open
 	if is_instance_valid(presence.progression_ui):
-		presence.progression_ui.visible = show_shared
+		presence.progression_ui.visible = show_shared and not title_open
 	# Encounter buttons live on CanvasLayer 19, above the travel chart. Hide
 	# the layer (not the state-driven near-target panel) so combat packets
 	# cannot be accidentally fired by a click intended for the chart.
 	if is_instance_valid(presence.encounter_ui):
-		presence.encounter_ui.visible = show_shared and not _peer_menu_open()
+		presence.encounter_ui.visible = show_shared and not _peer_menu_open() and not title_open
 
 # The peer list is a scrollable interaction surface, not a world joystick.
 # Keep the chat canvas visible (the menu belongs to it), but lock movement
@@ -2315,8 +2318,14 @@ func _peer_menu_open() -> bool:
 	var presence: Variant = game.shared_presence
 	return is_instance_valid(presence.chat_ui) and presence.chat_ui.visible and is_instance_valid(presence.chat_ui.player_menu) and presence.chat_ui.player_menu.visible
 
+func _title_picker_open() -> bool:
+	if not is_instance_valid(game) or not is_instance_valid(game.shared_presence):
+		return false
+	var presence: Variant = game.shared_presence
+	return is_instance_valid(presence.chat_ui) and presence.chat_ui.visible and is_instance_valid(presence.chat_ui.title_panel) and presence.chat_ui.title_panel.visible
+
 func blocking() -> bool:
-	return _peer_menu_open() or is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
+	return _peer_menu_open() or _title_picker_open() or is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
 
 func set_paused(on: bool) -> void:
 	if game.persistent_realm and on:
@@ -2352,6 +2361,11 @@ func _confirm_rename() -> void:
 	toast("You are %s now." % game.hero_name() if game.save_game(true) else "Name set. Save failed, previous checkpoint kept.")
 
 func escape() -> void:
+	if _title_picker_open():
+		game.shared_presence.chat_ui.title_panel.hide()
+		get_viewport().gui_release_focus()
+		_process(0.0)
+		return
 	if _peer_menu_open():
 		game.shared_presence.chat_ui.player_menu.hide()
 		_process(0.0)
