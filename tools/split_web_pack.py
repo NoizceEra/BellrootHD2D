@@ -466,6 +466,111 @@ def detached_ambience():
     return set(paths.values())
 
 
+# Two bark-cavern music beds belong to disconnected kingdoms only. Seedroot
+# Burrow and its linked seedways rooms are reachable on the mainland; the
+# finale can be opened globally from the journal. Keep those in boot, and
+# keep the lumenwater bed shared by Siltbound Vault. Pin exact cave links
+# and the owning exterior sites before moving any original stream bytes.
+DETACHED_CAVERN_BEDS = {
+    "celestial_works": ("cloudgrove", {
+        "starweft_crypt": ("Starweft Echo Vault", ("starweft_lens", "sky_rootway", "starweft_orrery", "starpip_nest")),
+        "starweft_orrery": ("Starweft Sunken Orrery", ("starweft_crypt", "starpip_nest")),
+        "starpip_nest": ("Starpip Observatory Nest", ("starweft_crypt", "starweft_orrery")),
+    }, "starweft_lens", "sky_rootway", ("aether_windhouse", "nimbus_camp")),
+    "submerged_histories": ("willowmere", {
+        "shellsong_grotto": ("Shellsong Flood Grotto", ("shellsong_vault", "fen_rootway", "shellsong_cistern", "inknewt_nest")),
+        "shellsong_cistern": ("Shellsong Ancient Cistern", ("shellsong_grotto", "inknewt_nest")),
+        "inknewt_nest": ("Inknewt Quiet Pool", ("shellsong_grotto", "shellsong_cistern")),
+    }, "shellsong_vault", "fen_rootway", ("moonreed_hut", "tideglass_lodge")),
+}
+
+
+def detached_cavern_ambience():
+    """Audit lazy bed ownership and the entire authored inbound cave graph."""
+    def read(name):
+        return (PROJECT / "scripts" / (name + ".gd")).read_text(encoding="utf-8")
+    sfx = read("sfx")
+    def table(body, constant):
+        match = re.search(r"(?ms)^const " + constant + r"\s*:?=\s*\{(.*?)^\}", body)
+        if not match:
+            raise RuntimeError(f"Detached cavern table missing: {constant}")
+        return match
+    beds = table(sfx, "SETTLEMENT_BEDS")
+    zones = table(sfx, "WORLD_BEDS")
+    bed_rows = re.findall(r'"([^"]+)"\s*:\s*"([^"]+)"', beds[1])
+    zone_rows = re.findall(r'"([^"]+)"\s*:\s*"([^"]+)"', zones[1])
+    bark = table(read("bark_caverns"), "ROOMS")[1]
+    cavities = {}
+    for m in re.finditer(r'(?m)^\s*"([^"]+)"\s*:\s*\{\s*"name"\s*:\s*"([^"]+)"\s*,\s*"links"\s*:\s*(\[[^\]]*\])', bark):
+        if m[1] in cavities:
+            raise RuntimeError("Duplicate bark cavern room")
+        cavities[m[1]] = (m[2], tuple(json.loads(m[3])))
+    if len(cavities) != len(re.findall(r'(?m)^\s*"[^"]+"\s*:\s*\{', bark)):
+        raise RuntimeError("Unclassified bark cavern room")
+    sites = {m[1]: m[2] for m in re.finditer(r'(?m)^\s*"([^"]+)"\s*:\s*\{[^\n]*?"region"\s*:\s*"([^"]+)"', table(read("hinterland_sites"), "SITES")[1])}
+    passages_match = re.search(r'(?m)^const PASSAGES\s*:?=\s*(\{[^\n]*\})', read("hinterland_sites"))
+    if not passages_match:
+        raise RuntimeError("Detached cavern root passages missing")
+    passages = json.loads(passages_match[1])
+    desired = {key: f"art/ambience/{key}_rootscape.ogg" for key in DETACHED_CAVERN_BEDS}
+    for key, (region, rooms, hub_site, root, linked_sites) in DETACHED_CAVERN_BEDS.items():
+        path = "res://" + desired[key]
+        if [(k, v) for k, v in bed_rows if k == key or v == path] != [(key, path)]:
+            raise RuntimeError(f"Detached cavern bed mapping changed: {key}")
+        names = {name for name, _ in rooms.values()}
+        actual = [(name, v) for name, v in zone_rows if v == key or name in names]
+        if len(actual) != len(names) or set(actual) != {(name, key) for name in names}:
+            raise RuntimeError(f"Detached cavern audio-zone ownership changed: {key}")
+        if any(cavities.get(id) != row for id, row in rooms.items()):
+            raise RuntimeError(f"Detached cavern route changed: {key}")
+        if any(id not in rooms and set(links) & (set(rooms) | {hub_site, root} | set(linked_sites))
+               for id, (_, links) in cavities.items()):
+            raise RuntimeError(f"Detached cavern gained an inbound link: {key}")
+        if tuple(passages.get(root, ())) != linked_sites or any(sites.get(id) != region for id in (hub_site, *linked_sites)):
+            raise RuntimeError(f"Detached cavern entrance region changed: {key}")
+        if any(id != root and set(links) & ({hub_site} | set(linked_sites)) for id, links in passages.items()):
+            raise RuntimeError(f"Detached cavern passage gained an inbound link: {key}")
+    # Doors must remain at their audited disconnected locations. The cave
+    # graph has no cross-kingdom portal, and individual rooms are lazy.
+    doors = {
+        "starweft_lens": "190,0,-213", "sky_rootway": "151,0,-214", "aether_windhouse": "151,0,-214", "nimbus_camp": "183,0,-164",
+        "starweft_crypt": "190,0,-213", "starweft_orrery": "190,0,-213", "starpip_nest": "190,0,-213",
+        "shellsong_vault": "-45,0,-153", "fen_rootway": "-65,0,-153", "moonreed_hut": "-65,0,-153", "tideglass_lodge": "-43,0,-124",
+        "shellsong_grotto": "-45,0,-153", "shellsong_cistern": "-45,0,-153", "inknewt_nest": "-45,0,-153",
+    }
+    interiors = read("interiors")
+    names = {id: name for _, rooms, _, _, _ in DETACHED_CAVERN_BEDS.values() for id, (name, _) in rooms.items()}
+    if "if HiddenSites.PASSAGES.has(id) or Bark.ROOMS.has(id):continue" not in interiors:
+        raise RuntimeError("Detached cavern outside-door gate changed")
+    for id, door in doors.items():
+        match = re.search(r'(?m)^\s*"' + id + r'"\s*:\s*\{[^\n]*?"door"\s*:\s*Vector3\(([^)]+)\)', interiors)
+        if (not match or re.sub(r"\s+", "", match[1]) != door
+                or (id in names and not re.search(r'"name"\s*:\s*"' + re.escape(names[id]) + r'"', match.group()))):
+            raise RuntimeError(f"Detached cavern exterior door/name changed: {id}")
+    # All ordinary external routes and late restores already honor the same
+    # far-pack fence used by detached room art. Web prefetch is prohibited.
+    game = read("game")
+    sky = game.split("func sky_ferry(up: bool) -> bool:", 1)[-1].split("\nfunc ", 1)[0]
+    if ('if not require_later_pack():' not in sky
+            or 'if not Willowmere.holds(player.global_position) and player.global_position.distance_to(Willowmere.FERRY)<1.55 and Willowmere.open(flags,player.level) and not dungeon.inside() and player.alive and not in_combat():\n\t\tif not require_later_pack():return' not in game
+            or 'if pack != null and not pack.mounted and not starter_resume_safe(d, _resume_offline()):\n\t\tif not require_later_pack():' not in game
+            or 'if region in ["lebellia","cloudgrove","willowmere"] and not game.require_later_pack():' not in read("lebellia")
+            or 'if eager or capital_transition or current!="" or OS.has_feature("web"):' not in read("region_stream")):
+        raise RuntimeError("Detached cavern pack route fence changed")
+    rest = sfx.replace(beds.group(), "", 1).replace(zones.group(), "", 1)
+    if any(f'"{key}"' in rest for key in desired):
+        raise RuntimeError("Detached cavern ambience key used outside audited tables")
+    for file in [*(PROJECT / "scripts").rglob("*.gd"), *(PROJECT / "content").rglob("*.json"),
+                 *(PROJECT / "data").rglob("*.json"), *PROJECT.glob("*.tscn"), *PROJECT.glob("*.tres")]:
+        text = file.read_text(encoding="utf-8")
+        for key, path in desired.items():
+            if Path(path).name in text and (file != PROJECT / "scripts/sfx.gd" or text.count(Path(path).name) != 1):
+                raise RuntimeError(f"Detached cavern ambience acquired a new consumer: {file.name}: {path}")
+            if file != PROJECT / "scripts/sfx.gd" and f'"{key}"' in text:
+                raise RuntimeError(f"Detached cavern ambience acquired new key consumer: {file.name}: {key}")
+    return set(desired.values())
+
+
 # These authored sheets serve native-only optional preview profiles and, for
 # three named profiles, the existing detached Great Plains watch duty. No
 # active starter/shared foe, Data.ENEMIES atlas, Deep Catalog or Fen alias
@@ -813,7 +918,7 @@ def split(output, keep_original=False):
         raise RuntimeError(f"Missing live SideTales figures: {sorted(figure_sources - set(owners))}")
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
-    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | exclusive_encounter_atlases() | detached_room_glbs()
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | detached_cavern_ambience() | exclusive_encounter_atlases() | detached_room_glbs()
     fallback_late, fallback_primary = combat_fallback_sources(owners)
     cloud_late |= fallback_late
     civilian_late, civilian_keep = civilian_variant_atlases(owners)

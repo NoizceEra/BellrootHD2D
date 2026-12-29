@@ -2291,12 +2291,14 @@ func _process(_delta: float) -> void:
 			presence.chat_ui.player_menu.hide()
 		if not show_shared and is_instance_valid(presence.chat_ui.title_panel):
 			presence.chat_ui.title_panel.hide()
+		if not show_shared:
+			presence.chat_ui.close_quick_actions()
 		presence.chat_ui.visible = show_shared
 		# A hidden chat entry must never eat Escape or shortcuts intended
 		# for the current modal. Preserve its text; release only focus.
 		if not show_shared and is_instance_valid(presence.chat_ui.entry):
 			presence.chat_ui.entry.release_focus()
-	var title_open := _title_picker_open()
+	var title_open := _title_picker_open() or _quick_actions_open()
 	if is_instance_valid(presence.bell_ui):
 		presence.bell_ui.visible = show_shared and not title_open
 	if is_instance_valid(presence.living_view) and is_instance_valid(presence.living_view.overlay):
@@ -2324,8 +2326,20 @@ func _title_picker_open() -> bool:
 	var presence: Variant = game.shared_presence
 	return is_instance_valid(presence.chat_ui) and presence.chat_ui.visible and is_instance_valid(presence.chat_ui.title_panel) and presence.chat_ui.title_panel.visible
 
+func _quick_actions_open() -> bool:
+	if not is_instance_valid(game) or not is_instance_valid(game.shared_presence):
+		return false
+	var presence: Variant = game.shared_presence
+	return is_instance_valid(presence.chat_ui) and presence.chat_ui.quick_actions_open()
+
+func shared_quick_control_at(at: Vector2) -> bool:
+	if not is_instance_valid(game) or not is_instance_valid(game.shared_presence):
+		return false
+	var presence: Variant = game.shared_presence
+	return is_instance_valid(presence.chat_ui) and presence.chat_ui.quick_control_at(at)
+
 func blocking() -> bool:
-	return _peer_menu_open() or _title_picker_open() or is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
+	return _peer_menu_open() or _title_picker_open() or _quick_actions_open() or is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
 
 func set_paused(on: bool) -> void:
 	if game.persistent_realm and on:
@@ -2361,6 +2375,10 @@ func _confirm_rename() -> void:
 	toast("You are %s now." % game.hero_name() if game.save_game(true) else "Name set. Save failed, previous checkpoint kept.")
 
 func escape() -> void:
+	if _quick_actions_open():
+		game.shared_presence.chat_ui.close_quick_actions()
+		_process(0.0)
+		return
 	if _title_picker_open():
 		game.shared_presence.chat_ui.title_panel.hide()
 		get_viewport().gui_release_focus()

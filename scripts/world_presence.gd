@@ -2010,6 +2010,10 @@ func _attach_chat() -> void:
 	if game != null and game.hud != null:
 		game.hud.system_sink = chat_ui.add_system_line
 	chat_ui.submitted.connect(_submit_chat)
+	chat_ui.quick_actions_opened.connect(func():
+		if is_instance_valid(game) and is_instance_valid(game.hud):
+			game.hud.touch.release()
+			game.hud._process(0.0))
 	chat_ui.phrase_chosen.connect(func(phrase: String): _submit_chat(chat_ui.send_channel(), "/say " + phrase))
 	chat_ui.set_phrases(chat_phrases if safe_chat else {})
 	chat_ui.player_action.connect(_on_player_action)

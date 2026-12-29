@@ -354,6 +354,48 @@ test("persistent selection checkpoints unsaved authoritative movement, refreshes
  }finally{c?.ws.terminate();await app.close();await repo.close()}
 }));
 
+test("persistent reconnect retries failed disconnect movement before publishing a selected actor",()=>withEnv(async()=>{
+ const {repo}=fakeDatabase(),{app,url}=await appFor(repo);let a,b;
+ const originalWrite=repo.persistPosition.bind(repo);
+ const attempts=[];
+ let fail=true;
+ repo.persistPosition=async(account,id,next)=>{
+  attempts.push({account,id,...next});
+  if(fail)return false;
+  return originalWrite(account,id,next);
+ };
+ try{
+  a=await open(url);a.send(join());await a.wait(m=>m.type==="account_ready");
+  a.send({type:"character_create",handle:"RecoveryFrog",calling:"bow"});
+  const id=(await a.wait(m=>m.type==="character_created")).character.character_id;
+  const account=await repo.ensureActiveAccount(issuer,"alpha");
+  a.send({type:"character_select",character_id:id});
+  const selected=(await a.wait(m=>m.type==="character_selected")).character;
+  await a.wait(m=>m.type==="encounter_state");
+  a.send({type:"input",seq:1,dx:1,dz:0});
+  await a.wait(m=>m.type==="position_ack"&&m.seq===1);
+  await delay(150);
+  a.send({type:"input",seq:2,dx:0,dz:0});
+  const walked=await a.wait(m=>m.type==="position_ack"&&m.seq===2);
+  assert(walked.x>selected.pos_x);
+  assert.equal((await repo.characterForAccount(account,id)).pos_x,selected.pos_x);
+  a.ws.terminate();await until(()=>attempts.length===1);
+  b=await open(url);b.send(join());await b.wait(m=>m.type==="account_ready");
+  b.send({type:"character_select",character_id:id});
+  await b.wait(err("character_save_unavailable"));
+  assert.equal(attempts.length,2);
+  assert(!b.seen.some(m=>m.type==="character_selected"));
+  assert.equal((await repo.characterForAccount(account,id)).pos_x,selected.pos_x);
+  fail=false;
+  b.send({type:"character_select",character_id:id});
+  const resumed=(await b.wait(m=>m.type==="character_selected")).character;
+  assert.equal(resumed.pos_x,walked.x);assert.equal(resumed.pos_z,walked.z);
+  assert.equal((await repo.characterForAccount(account,id)).pos_x,walked.x);
+  assert.deepEqual(attempts.map(x=>({id:x.id,x:x.x,z:x.z})),Array(3).fill({id,x:walked.x,z:walked.z}));
+  await b.wait(m=>m.type==="progression_state");
+ }finally{a?.ws.terminate();b?.ws.terminate();await app.close();await repo.close()}
+}));
+
 test("persistent selection never exposes a hidden actor or clears durable recipient shields while filters load",()=>withEnv(async()=>{
  const {repo}=fakeDatabase(),{app,url}=await appFor(repo);let a,b,release;
  const aa=await repo.ensureActiveAccount(issuer,"privacy-alpha"),ba=await repo.ensureActiveAccount(issuer,"privacy-beta");

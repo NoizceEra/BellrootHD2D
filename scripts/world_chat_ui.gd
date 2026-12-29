@@ -30,6 +30,12 @@ signal loot_roll_chosen(choice: String)
 signal emote_chosen(emote: String)
 ## Set phrases (all-ages safe chat): id only, the server writes the words.
 signal phrase_chosen(phrase: String)
+# A deliberate quick-action palette takes input ownership like the peer picker.
+signal quick_actions_opened
+var quick_backdrop: ColorRect
+var quick_sections: Dictionary = {}
+var quick_dock_was_visible := false
+var quick_active: PanelContainer
 var phrase_button: Button
 var phrase_bar: PanelContainer
 var phrase_grid: GridContainer
@@ -214,10 +220,7 @@ func _ready() -> void:
 	emote_button.offset_right = DOCK_LEFT + 212.0
 	emote_button.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 4.0
 	emote_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
-	emote_button.pressed.connect(func():
-		ping_bar.visible = false
-		phrase_bar.visible = false
-		emote_bar.visible = not emote_bar.visible)
+	emote_button.pressed.connect(func(): _toggle_quick(emote_bar))
 	root.add_child(emote_button)
 
 	# Ping toggle beside Emote (wave 82): hidden until the world layer
@@ -236,10 +239,7 @@ func _ready() -> void:
 	ping_button.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 4.0
 	ping_button.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
 	ping_button.visible = false
-	ping_button.pressed.connect(func():
-		emote_bar.visible = false
-		phrase_bar.visible = false
-		ping_bar.visible = not ping_bar.visible)
+	ping_button.pressed.connect(func(): _toggle_quick(ping_bar))
 	root.add_child(ping_button)
 
 	# Away toggle beside Ping (wave 90): hidden until the world layer
@@ -268,10 +268,7 @@ func _ready() -> void:
 	phrase_button.offset_left = DOCK_LEFT + 352.0
 	phrase_button.offset_right = DOCK_LEFT + 416.0
 	phrase_button.visible = false
-	phrase_button.pressed.connect(func():
-		emote_bar.visible = false
-		ping_bar.visible = false
-		phrase_bar.visible = not phrase_bar.visible)
+	phrase_button.pressed.connect(func(): _toggle_quick(phrase_bar))
 	root.add_child(phrase_button)
 
 	panel = PanelContainer.new()
@@ -382,12 +379,19 @@ func _ready() -> void:
 	_build_player_menu()
 	_build_invite_popup()
 	_build_loot_roll_bar()
+	quick_backdrop = ColorRect.new()
+	quick_backdrop.color = Color(0.0, 0.0, 0.0, 0.24)
+	quick_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	quick_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	quick_backdrop.hide()
+	root.add_child(quick_backdrop)
 	_build_emote_bar()
 	_build_phrase_bar()
 	_build_ping_bar()
 	_build_ready_bar()
 	_build_duel_bar()
 	_build_title_panel()
+	root.get_viewport().size_changed.connect(_resize_quick)
 
 const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Follow", "follow"], ["Add Friend", "friend"], ["Guild Invite", "guild_invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
 # Same reason vocabulary as /report and the server's chat_report gate.
@@ -597,6 +601,7 @@ func _build_invite_popup() -> void:
 ## Mouse click or touch tap on a player/nameplate opens this menu at
 ## the pointer, clamped on screen. Big buttons for touch.
 func show_player_menu(player_name: String, at: Vector2, state: Dictionary = {}) -> void:
+	close_quick_actions()
 	if is_instance_valid(title_panel):
 		title_panel.hide()
 	player_menu_name = player_name
@@ -672,39 +677,172 @@ func set_loot_roll_visible(on: bool) -> void:
 	if loot_roll_bar != null:
 		loot_roll_bar.visible = on
 
+## Buttons beside the chat dock are below the touch joystick boundary.
+## Reserve only the visible button rectangles before the touch controller
+## acquires a finger; ordinary world gestures elsewhere remain unchanged.
+func quick_control_at(at: Vector2) -> bool:
+	if not visible:
+		return false
+	for button in [toggle_button, mail_badge, emote_button, ping_button, away_button, phrase_button]:
+		if is_instance_valid(button) and button.is_visible_in_tree() and button.get_global_rect().has_point(at):
+			return true
+	return false
+
+func quick_actions_open() -> bool:
+	return visible and is_instance_valid(quick_active) and quick_active.visible
+
+func close_quick_actions() -> void:
+	var was_open := is_instance_valid(quick_active) and quick_active.visible
+	for surface in [phrase_bar, emote_bar, ping_bar]:
+		if is_instance_valid(surface):
+			surface.hide()
+	quick_active = null
+	if is_instance_valid(quick_backdrop):
+		quick_backdrop.hide()
+	if was_open and is_instance_valid(panel):
+		panel.visible = quick_dock_was_visible
+		get_viewport().gui_release_focus()
+
+func _toggle_quick(surface: PanelContainer) -> void:
+	if not is_instance_valid(surface):
+		return
+	if surface.visible:
+		close_quick_actions()
+		return
+	close_quick_actions()
+	if is_instance_valid(player_menu): player_menu.hide()
+	if is_instance_valid(title_panel): title_panel.hide()
+	quick_dock_was_visible = panel.visible
+	panel.hide()
+	get_viewport().gui_release_focus()
+	quick_active = surface
+	quick_backdrop.show()
+	# Other shared cards/notifications remain intact, but neither a click
+	# outside nor an underlying button may fire through this palette.
+	root.move_child(quick_backdrop, -1)
+	root.move_child(surface, -1)
+	surface.show()
+	var scroll: ScrollContainer = quick_sections[surface].scroll
+	scroll.scroll_vertical = 0
+	_resize_quick()
+	_resize_quick.call_deferred()
+	quick_actions_opened.emit()
+
+func _new_quick_panel(heading: String) -> PanelContainer:
+	var surface := PanelContainer.new()
+	surface.hide()
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color(0.12, 0.16, 0.15, 0.97)
+	frame.border_color = Color(0.72, 0.58, 0.34, 0.90)
+	frame.set_border_width_all(2)
+	frame.set_corner_radius_all(8)
+	frame.set_content_margin_all(8)
+	surface.add_theme_stylebox_override("panel", frame)
+	root.add_child(surface)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	surface.add_child(column)
+	var header := HBoxContainer.new()
+	column.add_child(header)
+	var label := Label.new()
+	label.text = heading
+	label.clip_text = true
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(label)
+	var close := Button.new()
+	close.text = "Close"
+	close.custom_minimum_size = Vector2(66, 44)
+	close.pressed.connect(close_quick_actions)
+	header.add_child(close)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 4)
+	scroll.add_child(grid)
+	var footer := HBoxContainer.new()
+	column.add_child(footer)
+	var previous := Button.new()
+	previous.text = "Previous"
+	previous.custom_minimum_size.y = 40
+	previous.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	previous.pressed.connect(func(): _page_quick(surface, -1))
+	footer.add_child(previous)
+	var more := Button.new()
+	more.text = "More"
+	more.custom_minimum_size.y = 40
+	more.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	more.pressed.connect(func(): _page_quick(surface, 1))
+	footer.add_child(more)
+	quick_sections[surface] = {"scroll":scroll, "grid":grid, "close":close, "footer":footer, "previous":previous, "more":more}
+	var bar := scroll.get_v_scroll_bar()
+	bar.changed.connect(func(): _refresh_quick_pages(surface))
+	bar.value_changed.connect(func(_value): _refresh_quick_pages(surface))
+	return surface
+
+func _resize_quick() -> void:
+	if not quick_actions_open():
+		return
+	var view := root.get_viewport_rect().size
+	var section: Dictionary = quick_sections[quick_active]
+	var grid: GridContainer = section.grid
+	grid.columns = 1 if view.x < 380 else 2
+	var rows := ceili(float(grid.get_child_count()) / float(grid.columns))
+	var desired := 64.0 + rows * 48.0
+	var height := minf(420.0, maxf(100.0, view.y - 16.0))
+	section.footer.visible = desired > height
+	quick_active.size = Vector2(minf(440.0, maxf(120.0, view.x - 16.0)), minf(desired + (44.0 if section.footer.visible else 0.0), height))
+	quick_active.position = (view - quick_active.size) * 0.5
+
+func _refresh_quick_pages(surface: PanelContainer) -> void:
+	var section: Dictionary = quick_sections[surface]
+	var scroll: ScrollContainer = section.scroll
+	var bar := scroll.get_v_scroll_bar()
+	section.previous.disabled = bar.value <= bar.min_value + 1.0
+	section.more.disabled = bar.value >= bar.max_value - bar.page - 1.0
+
+func _page_quick(surface: PanelContainer, direction: int) -> void:
+	var scroll: ScrollContainer = quick_sections[surface].scroll
+	var bar := scroll.get_v_scroll_bar()
+	scroll.scroll_vertical += direction * roundi(maxf(48.0, bar.page - 24.0))
+	_refresh_quick_pages(surface)
+
+func _quick_row(text: String, detail: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.tooltip_text = detail
+	button.custom_minimum_size = Vector2(0, 44)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.clip_text = true
+	button.focus_mode = Control.FOCUS_NONE
+	return button
+
 func _build_phrase_bar() -> void:
-	phrase_bar = PanelContainer.new()
-	phrase_bar.anchor_top = 1.0
-	phrase_bar.anchor_bottom = 1.0
-	phrase_bar.offset_left = DOCK_LEFT
-	phrase_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 420.0
-	phrase_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
-	phrase_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 84.0
-	phrase_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	phrase_bar.visible = false
-	root.add_child(phrase_bar)
-	phrase_grid = GridContainer.new()
-	phrase_grid.columns = 2
-	phrase_bar.add_child(phrase_grid)
+	phrase_bar = _new_quick_panel("Say a phrase")
+	phrase_grid = quick_sections[phrase_bar].grid
 
 ## Empty dictionary hides the Say button (server without safe chat).
 func set_phrases(phrases: Dictionary) -> void:
 	phrase_button.visible = not phrases.is_empty()
 	if phrases.is_empty():
-		phrase_bar.visible = false
+		if quick_active == phrase_bar: close_quick_actions()
+		else: phrase_bar.hide()
 	for child in phrase_grid.get_children():
 		phrase_grid.remove_child(child)
 		child.queue_free()
 	for id in phrases:
-		var b := Button.new()
-		b.text = str(phrases[id])
-		b.custom_minimum_size = Vector2(150, 40)
-		b.focus_mode = Control.FOCUS_NONE
+		var b := _quick_row(str(phrases[id]), str(phrases[id]))
 		var phrase := str(id)
 		b.pressed.connect(func():
-			phrase_bar.visible = false
+			close_quick_actions()
 			phrase_chosen.emit(phrase))
 		phrase_grid.add_child(b)
+	if quick_active == phrase_bar: _resize_quick.call_deferred()
 
 func send_channel() -> String:
 	return "party" if channels.selected == 2 else ("nearby" if channels.selected == 1 else "world")
@@ -712,29 +850,13 @@ func send_channel() -> String:
 ## Emote bar above the loot bar (wave 78), hidden until the Emote
 ## toggle is tapped; picking one closes it so it never covers play.
 func _build_emote_bar() -> void:
-	emote_bar = PanelContainer.new()
-	emote_bar.anchor_left = 0.0
-	emote_bar.anchor_right = 0.0
-	emote_bar.anchor_top = 1.0
-	emote_bar.anchor_bottom = 1.0
-	emote_bar.offset_left = DOCK_LEFT
-	emote_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 188.0
-	emote_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
-	emote_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 84.0
-	emote_bar.visible = false
-	root.add_child(emote_bar)
-	var grid := GridContainer.new()
-	grid.columns = 4
-	emote_bar.add_child(grid)
+	emote_bar = _new_quick_panel("Emotes")
+	var grid: GridContainer = quick_sections[emote_bar].grid
 	for word in EMOTE_WORDS:
-		var b := Button.new()
-		b.text = word.capitalize()
-		b.tooltip_text = "%s nearby players (same as /%s)" % [word.capitalize(), word]
-		b.custom_minimum_size = Vector2(84, 44)
-		b.focus_mode = Control.FOCUS_NONE
+		var b := _quick_row(word.capitalize(), "%s nearby players (same as /%s)" % [word.capitalize(), word])
 		var emote: String = word
 		b.pressed.connect(func():
-			emote_bar.visible = false
+			close_quick_actions()
 			emote_chosen.emit(emote))
 		grid.add_child(b)
 		emote_buttons.append(b)
@@ -743,29 +865,13 @@ func _build_emote_bar() -> void:
 ## mutually exclusive so they never stack over play. Picking a signal
 ## closes it, like emotes.
 func _build_ping_bar() -> void:
-	ping_bar = PanelContainer.new()
-	ping_bar.anchor_left = 0.0
-	ping_bar.anchor_right = 0.0
-	ping_bar.anchor_top = 1.0
-	ping_bar.anchor_bottom = 1.0
-	ping_bar.offset_left = DOCK_LEFT
-	ping_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 188.0
-	ping_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
-	ping_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 84.0
-	ping_bar.visible = false
-	root.add_child(ping_bar)
-	var grid := GridContainer.new()
-	grid.columns = 3
-	ping_bar.add_child(grid)
+	ping_bar = _new_quick_panel("Signal your party")
+	var grid: GridContainer = quick_sections[ping_bar].grid
 	for word in PING_WORDS:
-		var b := Button.new()
-		b.text = word.capitalize()
-		b.tooltip_text = "Ping your party: %s (same as /ping %s)" % [word, word]
-		b.custom_minimum_size = Vector2(84, 44)
-		b.focus_mode = Control.FOCUS_NONE
+		var b := _quick_row(word.capitalize(), "Ping your party: %s (same as /ping %s)" % [word, word])
 		var kind: String = word
 		b.pressed.connect(func():
-			ping_bar.visible = false
+			close_quick_actions()
 			ping_chosen.emit(kind))
 		grid.add_child(b)
 		ping_buttons.append(b)
@@ -774,7 +880,8 @@ func set_ping_visible(on: bool) -> void:
 	if ping_button != null:
 		ping_button.visible = on
 	if not on and ping_bar != null:
-		ping_bar.visible = false
+		if quick_active == ping_bar: close_quick_actions()
+		else: ping_bar.hide()
 
 func set_away_visible(on: bool, is_away: bool) -> void:
 	if away_button != null:
@@ -881,6 +988,7 @@ func _page_titles(direction: int) -> void:
 func show_title_picker(titles: Array, selected: String, worn: String) -> void:
 	if title_panel == null:
 		return
+	close_quick_actions()
 	player_menu.hide()
 	get_viewport().gui_release_focus()
 	for b in title_buttons:
@@ -1028,7 +1136,10 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
-		if is_instance_valid(player_menu) and player_menu.visible:
+		if quick_actions_open():
+			close_quick_actions()
+			get_viewport().set_input_as_handled()
+		elif is_instance_valid(player_menu) and player_menu.visible:
 			player_menu.hide()
 			get_viewport().set_input_as_handled()
 		elif is_instance_valid(title_panel) and title_panel.visible:
@@ -1043,7 +1154,7 @@ func _input(event: InputEvent) -> void:
 # after GUI input, so Enter on a focused button or text field (name
 # entry, dialog Continue) is already consumed and never reaches here.
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or get_tree().paused or (is_instance_valid(title_panel) and title_panel.visible):
+	if not visible or get_tree().paused or quick_actions_open() or (is_instance_valid(title_panel) and title_panel.visible):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		if entry != null and not entry.has_focus():

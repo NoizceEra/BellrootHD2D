@@ -3,7 +3,7 @@
 set -eu
 [ "${BELLROOT_PERSISTENT_REALM_QA:-}" = 1 ] || { echo 'Explicit opt-in required'; exit 2; }
 [ "${NODE_ENV:-}" != production ] && [ -z "${RENDER:-}${VERCEL:-}${RAILWAY_ENVIRONMENT:-}${BELLROOT_DATABASE_URL:-}${DATABASE_URL:-}" ] || { echo 'Hosted configuration refused'; exit 2; }
-B=/usr/lib/postgresql/16/bin
+B=${BELLROOT_QA_PG_BIN:-/usr/lib/postgresql/16/bin}
 case "${BELLROOT_REALM_PARTYBROWSER_SLOT:-one}" in
  one) D="$HOME/bellroot-wave18-partybrowser-20261228"; P=55519; MARKER=bellroot-wave18-partybrowser-disposable-20261228;;
  two) D="$HOME/bellroot-wave18-partybrowser-hardware-20261228"; P=55520; MARKER=bellroot-wave18-partybrowser-hardware-disposable-20261228;;
@@ -43,6 +43,10 @@ case "${BELLROOT_REALM_PARTYBROWSER_SLOT:-one}" in
  thirtysix) D="$HOME/bellroot-wave26-title-candidate-20261229"; P=55568; MARKER=bellroot-wave26-title-candidate-disposable-20261229;;
  thirtyseven) D="$HOME/bellroot-wave26-title-integrated-20261229"; P=55569; MARKER=bellroot-wave26-title-integrated-disposable-20261229;;
  thirtyeight) D="$HOME/bellroot-wave26-title-retry-20261229"; P=55570; MARKER=bellroot-wave26-title-retry-disposable-20261229;;
+ thirtynine) D="${BELLROOT_QA_SCRATCH:-$HOME}/bellroot-wave27-quick-base-20261229"; P=55571; MARKER=bellroot-wave27-quick-base-disposable-20261229;;
+ forty) D="${BELLROOT_QA_SCRATCH:-$HOME}/bellroot-wave27-quick-candidate-20261229"; P=55572; MARKER=bellroot-wave27-quick-candidate-disposable-20261229;;
+ fortyone) D="${BELLROOT_QA_SCRATCH:-$HOME}/bellroot-wave27-quick-integrated-20261229"; P=55573; MARKER=bellroot-wave27-quick-integrated-disposable-20261229;;
+ fortytwo) D="${BELLROOT_QA_SCRATCH:-$HOME}/bellroot-wave27-quick-retry-20261229"; P=55574; MARKER=bellroot-wave27-quick-retry-disposable-20261229;;
  *) echo 'Unknown disposable party fixture slot'; exit 2;;
 esac
 [ "${BELLROOT_REALM_BROWSERCOMBAT_QA:-}" = 1 ] || { echo 'Browser combat opt-in required'; exit 2; }
@@ -54,7 +58,8 @@ case "${1:-}" in
   if ss -ltn | grep -q ":$P "; then echo 'Fixture port occupied'; exit 2; fi
   "$B/initdb" -D "$D" -U qa_admin --auth=trust -E UTF8 >/dev/null
   printf '%s\n' "$MARKER" > "$MARK"
-  "$B/pg_ctl" -D "$D" -w -l "$D/server.log" -o "-p $P -c listen_addresses=127.0.0.1 -c unix_socket_directories=$D" start
+  case "$MARKER" in bellroot-wave27-*) SOCKETS='' ;; *) SOCKETS="$D" ;; esac
+  "$B/pg_ctl" -D "$D" -w -l "$D/server.log" -o "-p $P -c listen_addresses=127.0.0.1 -c unix_socket_directories='$SOCKETS'" start
   psql_admin -d postgres <<'SQL'
 CREATE ROLE bellroot_server LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT;
 CREATE ROLE anon LOGIN NOINHERIT;

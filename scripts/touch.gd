@@ -343,6 +343,10 @@ func _input(event: InputEvent) -> void:
 		if not event.pressed:
 			finger_up(event.index)
 		elif is_visible_in_tree():
+			# Visible chat-row controls are foreground GUI, not joystick.
+			# Do not mark handled: the regular Control receives this same touch.
+			if is_instance_valid(hud) and hud.has_method("shared_quick_control_at") and hud.shared_quick_control_at(event.position):
+				return
 			# the first finger also clicks, which picks targets; later fingers do not
 			if finger_down(event.index,event.position):
 				owned_fingers[event.index]=true

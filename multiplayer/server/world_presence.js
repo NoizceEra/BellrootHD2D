@@ -71,6 +71,10 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  }:null;
  const reservations=new Map();
  const positionWrites=new Map();
+ // Strict-realm recovery only: keep the latest authoritative checkpoint
+ // when a disconnected actor's database write fails. In-process retry,
+ // not a crash-durable queue; never publish known stale saved coordinates.
+ const failedPositions=new Map();
  const rewardFence=createRewardFence();
  const muteFence=realmReadiness?require("./world_mute_fence").createMuteFence((account,target,want)=>repository.social.setMute(account,target,want)):null;
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
@@ -276,22 +280,42 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    emit(ws,{type:"error",code:e.message==="social_home_capacity"?"social_home_capacity":"social_home_unavailable"});
   }
  }
+ function queueStrictPosition(account,character,next){
+  const prior=positionWrites.get(character);
+  let task;
+  task=Promise.resolve(prior).catch(()=>{}).then(async()=>{
+   let ok=false;
+   try{if(realmReadiness.available())ok=await repository.persistPosition(account,character,next)===true}catch{}
+   if(!ok)ops.position_failures++;
+   // A queued newer checkpoint supersedes the old one regardless of its
+   // result. Publish recovery state before the promise settles so a
+   // selecting socket cannot observe the old row between failure and retry.
+   if(positionWrites.get(character)===task){
+    if(ok)failedPositions.delete(character);
+    else failedPositions.set(character,{account,next});
+   }
+   return ok;
+  }).finally(()=>{if(positionWrites.get(character)===task)positionWrites.delete(character)});
+  positionWrites.set(character,task);ops.position_writes++;
+  return task;
+ }
  function checkpoint(ws,peer,inst,force=false,reportError=true){
   // Story maps are not saved: the character keeps its last walked-map position.
-  if(realmReadiness&&!realmReadiness.available())return false;
   if(peer.underrootExclusive||!repository||!peer.accountId||!peer.characterId||!inst||isStory(inst.map))return false;
   const character=peer.characterId,account=peer.accountId,epoch=peer.selectionEpoch;
   const next={x:peer.x,z:peer.z,regionId:inst.map},previous=peer.lastPosition;
   if(!force&&peer.positionWrite)return false;
-  if(!peer.positionWrite&&previous&&previous.x===next.x&&previous.z===next.z&&previous.regionId===next.regionId){ops.position_idle_skips++;return true;}
+  if(!peer.positionWrite&&!failedPositions.has(character)&&previous&&previous.x===next.x&&previous.z===next.z&&previous.regionId===next.regionId){ops.position_idle_skips++;return true;}
   const pending=positionWrites.get(character);
   // Close/reconnect uses one serial queue per selected character; no stale
   // writes from the previous socket may land after its replacement selects.
   if(peer.positionWrite&&!force)return false;
-  const task=Promise.resolve(pending).catch(()=>{}).then(()=>realmReadiness&&!realmReadiness.available()?false:repository.persistPosition(account,character,next));
-  peer.lastSaved=Date.now();peer.positionWrite=task;positionWrites.set(character,task);ops.position_writes++;
+  const task=realmReadiness?queueStrictPosition(account,character,next):Promise.resolve(pending).catch(()=>{}).then(()=>repository.persistPosition(account,character,next));
+  peer.lastSaved=Date.now();peer.positionWrite=task;
+  if(!realmReadiness){positionWrites.set(character,task);ops.position_writes++}
   return task.then(ok=>{
    if(ok&&peer.accountId===account&&peer.characterId===character&&peer.selectionEpoch===epoch)peer.lastPosition=next;
+   if(realmReadiness&&!ok&&reportError)emit(ws,{type:"error",code:"character_save_unavailable"});
    return ok===true;
   }).catch(()=>{
    ops.position_failures++;if(reportError)emit(ws,{type:"error",code:"character_save_unavailable"});
@@ -787,8 +811,20 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
         }
        }else if(peer.positionWrite)await peer.positionWrite.catch(()=>{});
        const pending=positionWrites.get(msg.character_id);if(pending)await pending.catch(()=>{});
-       const char=await repository.characterForAccount(peer.accountId,msg.character_id);
+       let char=await repository.characterForAccount(peer.accountId,msg.character_id);
        if(!char){emit(ws,{type:"error",code:"character_not_found"});return}
+       // The last acknowledged movement may belong to a socket whose final
+       // UPDATE was canceled or failed. Retry that exact server-owned
+       // checkpoint only after verifying ownership; an unrelated account
+       // cannot trigger it. A second failure leaves the actor unselected.
+       const recovery=realmReadiness&&!peer.underrootExclusive&&failedPositions.get(char.character_id);
+       if(recovery){
+        if(recovery.account!==peer.accountId||!await queueStrictPosition(recovery.account,char.character_id,recovery.next)){
+         emit(ws,{type:"error",code:"character_save_unavailable"});return;
+        }
+        char=await repository.characterForAccount(peer.accountId,msg.character_id);
+        if(!char){emit(ws,{type:"error",code:"character_not_found"});return}
+       }
        if(realmReadiness&&char.region_id!==DEFAULT_MAP){emit(ws,{type:"error",code:"realm_region_unavailable"});return}
        let realmProgress=null;
        if(peer.underrootExclusive){
