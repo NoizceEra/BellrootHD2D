@@ -31,9 +31,7 @@ func _ready() -> void:
 	panel.offset_top = 34.0
 	panel.offset_bottom = 34.0
 	panel.grow_vertical = Control.GROW_DIRECTION_END
-	if get_viewport().get_visible_rect().size.x < 620.0:
-		panel.offset_left = -40.0
-		panel.offset_right = 200.0
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.visible = false
 	var parchment := StyleBoxFlat.new()
 	parchment.bg_color = Color(0.12, 0.16, 0.15, 0.93)
@@ -44,6 +42,8 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", parchment)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
+	get_viewport().size_changed.connect(_resize_panel)
+	_resize_panel()
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_theme_constant_override("separation", 3)
@@ -54,6 +54,7 @@ func _ready() -> void:
 	heading.add_theme_color_override("font_color", Color("eecf8a"))
 	v.add_child(heading)
 	stats = Label.new()
+	stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stats.text = "Loading shared-world rewards…"
 	v.add_child(stats)
 	xp_bar = ProgressBar.new()
@@ -64,6 +65,7 @@ func _ready() -> void:
 	inventory.text = "Sentinel Leaves: 0"
 	v.add_child(inventory)
 	sky_inventory = Label.new()
+	sky_inventory.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sky_inventory.add_theme_font_size_override("font_size", 12)
 	v.add_child(sky_inventory)
 	journal_label = Label.new()
@@ -76,6 +78,7 @@ func _ready() -> void:
 	loadout_label.visible = false
 	v.add_child(loadout_label)
 	quest = Label.new()
+	quest.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quest.text = "Grove Vigil  ·  0 / 5 Sentinel victories"
 	v.add_child(quest)
 	quest_bar = ProgressBar.new()
@@ -94,6 +97,14 @@ func _ready() -> void:
 	event_label.add_theme_color_override("font_color", Color("e9bf68"))
 	event_label.add_theme_font_size_override("font_size", 12)
 	v.add_child(event_label)
+
+func _resize_panel() -> void:
+	# Keep the ledger centred through orientation changes. The old narrow
+	# offset pushed even a 313px ledger past the right edge of the viewport.
+	var width := get_viewport().get_visible_rect().size.x
+	var half := minf(160.0, maxf(0.0, (width - 24.0) / 2.0))
+	panel.offset_left = -half
+	panel.offset_right = half
 
 func apply_state(data: Dictionary) -> void:
 	if stats == null:
