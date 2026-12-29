@@ -38,6 +38,7 @@ def main():
     checks["absent_checkpoint"]=classify(a.source,a.output,text.replace("PASS durable memory annex_index","not recorded"),0)["criteria"]["checkpoint_and_repeat"] is False
     checks["missing_prompt"]=classify(a.source,a.output,text.replace("PASS matching Vault rest prompt","not recorded"),0)["criteria"]["vault_prompts"] is False
     checks["missing_memory_ui"]=classify(a.source,a.output,text.replace("PASS four actual records visible with uncertainty","not recorded"),0)["criteria"]["actual_archive_ui"] is False
+    checks["missing_prerequisite_dialog"]=classify(a.source,a.output,text.replace("PASS real chamber interaction explains the actual three-lamp prerequisite","not recorded"),0)["criteria"]["prerequisite_dialog"] is False
     print(json.dumps({"passed":all(checks.values()),"checks":checks},indent=2))
     return 0 if all(checks.values()) else 1
 

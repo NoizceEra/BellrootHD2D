@@ -44,7 +44,8 @@ def classify(source,output,text,code):
         "actual_archive_ui":"PASS four actual records visible with uncertainty" in text and "PASS close actual archive button" in text,
         "checkpoint_and_repeat":"PASS durable memory memorial_register" in text and "PASS durable memory annex_index" in text and "PASS repeat does not duplicate memorial_register" in text and "PASS repeat does not duplicate annex_index" in text,
         "vault_prompts":"PASS matching Vault rest prompt" in text and "PASS matching Vault listening prompt" in text,
-        "no_combat_or_choice_grant":report.get("vault_ready") is True and report.get("vault_stage")==0 and not b.get("underroot_act") and "PASS ordinary interaction cannot bypass undefeated listener" in text and "PASS real chamber interaction explains the actual three-lamp prerequisite" in text,
+        "no_combat_or_choice_grant":report.get("vault_ready") is True and report.get("vault_stage")==0 and not b.get("underroot_act") and "PASS ordinary interaction cannot bypass undefeated listener" in text,
+        "prerequisite_dialog":"PASS real chamber interaction explains the actual three-lamp prerequisite" in text,
     }
     return {"status":"PASS" if all(criteria.values()) else "FAIL","exit":code,"criteria":criteria,"report":report,"input_sha256":digest(source),"output_sha256":digest(output),"changed_save_fields":sorted(changes),"changed_flag_fields":sorted(flag_changes)}
 def run(args):
