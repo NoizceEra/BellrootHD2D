@@ -255,22 +255,26 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    emit(ws,{type:"error",code:e.message==="social_home_capacity"?"social_home_capacity":"social_home_unavailable"});
   }
  }
- function checkpoint(ws,peer,inst,force=false){
+ function checkpoint(ws,peer,inst,force=false,reportError=true){
   // Story maps are not saved: the character keeps its last walked-map position.
-  if(realmReadiness&&!realmReadiness.available())return;
-  if(peer.underrootExclusive||!repository||!peer.accountId||!peer.characterId||!inst||isStory(inst.map))return;
+  if(realmReadiness&&!realmReadiness.available())return false;
+  if(peer.underrootExclusive||!repository||!peer.accountId||!peer.characterId||!inst||isStory(inst.map))return false;
   const character=peer.characterId,account=peer.accountId,epoch=peer.selectionEpoch;
   const next={x:peer.x,z:peer.z,regionId:inst.map},previous=peer.lastPosition;
-  if(!force&&peer.positionWrite)return;
-  if(!peer.positionWrite&&previous&&previous.x===next.x&&previous.z===next.z&&previous.regionId===next.regionId){ops.position_idle_skips++;return;}
+  if(!force&&peer.positionWrite)return false;
+  if(!peer.positionWrite&&previous&&previous.x===next.x&&previous.z===next.z&&previous.regionId===next.regionId){ops.position_idle_skips++;return true;}
   const pending=positionWrites.get(character);
   // Close/reconnect uses one serial queue per selected character; no stale
   // writes from the previous socket may land after its replacement selects.
-  if(peer.positionWrite&&!force)return;
+  if(peer.positionWrite&&!force)return false;
   const task=Promise.resolve(pending).catch(()=>{}).then(()=>realmReadiness&&!realmReadiness.available()?false:repository.persistPosition(account,character,next));
   peer.lastSaved=Date.now();peer.positionWrite=task;positionWrites.set(character,task);ops.position_writes++;
-  void task.then(ok=>{if(ok&&peer.characterId===character&&peer.selectionEpoch===epoch)peer.lastPosition=next;}).catch(()=>{
-   ops.position_failures++;emit(ws,{type:"error",code:"character_save_unavailable"});
+  return task.then(ok=>{
+   if(ok&&peer.accountId===account&&peer.characterId===character&&peer.selectionEpoch===epoch)peer.lastPosition=next;
+   return ok===true;
+  }).catch(()=>{
+   ops.position_failures++;if(reportError)emit(ws,{type:"error",code:"character_save_unavailable"});
+   return false;
   }).finally(()=>{if(peer.positionWrite===task)peer.positionWrite=null;if(positionWrites.get(character)===task)positionWrites.delete(character);});
  }
  let lastTick=Date.now(),lastHeartbeat=lastTick;
@@ -744,7 +748,16 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        emit(ws,{type:"character_created",character:char});
        emit(ws,{type:"account_ready",characters:await repository.listCharacters(peer.accountId)});
       }else{
-       if(peer.positionWrite)await peer.positionWrite.catch(()=>{});
+       // Selection freezes movement above. Persist the outgoing character's
+       // last authoritative position before reading any replacement row,
+       // including a same-character refresh. A failed write leaves the
+       // current selection intact instead of silently discarding movement.
+       // The forced checkpoint queues behind any older in-flight write.
+       if(realmReadiness&&peer.characterId&&!peer.underrootExclusive){
+        if(!await checkpoint(ws,peer,peer.inst,true,false)){
+         emit(ws,{type:"error",code:"character_save_unavailable"});return;
+        }
+       }else if(peer.positionWrite)await peer.positionWrite.catch(()=>{});
        const pending=positionWrites.get(msg.character_id);if(pending)await pending.catch(()=>{});
        const char=await repository.characterForAccount(peer.accountId,msg.character_id);
        if(!char){emit(ws,{type:"error",code:"character_not_found"});return}
