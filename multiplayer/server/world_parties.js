@@ -88,11 +88,11 @@ const PING_KINDS=["here","help","look","ready","wait","go"], PING_COOLDOWN_MS=30
 const BANNER_MAX=80, BANNER_COOLDOWN_MS=2000;
 const LOOT_RULES=["free_for_all","round_robin","need_greed"], LOOT_COOLDOWN_MS=2000, LOOT_NEXT_COOLDOWN_MS=1000, ROLL_COOLDOWN_MS=3000;
 const DECLINE_COOLDOWN_MS=30000;
-function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
+function createWorldParties({peers,send,near,canReceive=p=>p.joined,clock=Date.now,rng=Math.random}){
  const parties=new Map(),invites=new Map();
  const pairCooldowns=new Map(); // sorted peer-id pair -> until; decline anti-spam
  function pairKey(a,b){return a<b?a+"\0"+b:b+"\0"+a}
- function peerById(id){for(const [ws,p]of peers)if(p.joined&&p.id===id)return {ws,p};return null}
+ function peerById(id){for(const [ws,p]of peers)if(canReceive(p)&&p.id===id)return {ws,p};return null}
  function members(party){return [...party.members].map(id=>{
   // The departing peer is still in the peers map when the away roster
   // broadcasts, so a held seat wins over a live lookup.
@@ -505,6 +505,12 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   send(ws,{type:"party_promote_sent",target:msg.target_id,name:target.p.name});
  }
  function leave(ws,p){
+  // A departure withdraws outstanding party consent, including invites
+  // sent from a solo/no-party state. Otherwise accepting an old invitation
+  // after the inviter has left silently puts that character in a new party.
+  // The epoch also invalidates consent lookups already waiting on storage.
+  p.partyConsentEpoch=(p.partyConsentEpoch||0)+1;
+  purgeInvitesFor(p.id);
   if(!p.partyId)return;
   if(!parties.has(p.partyId)){p.partyId=null;if(ws)send(ws,{type:"party_left"});return}
   const party=parties.get(p.partyId);p.partyId=null;
@@ -550,9 +556,19 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
   const held=heldSeatFor(p.id);
   if(!held||p.partyId)return null;
   const party=parties.get(held.partyId);
+  // Authenticated seats belong to the selected hero, not merely the account.
+  if(held.characterId && held.characterId!==p.characterId){
+   if(!p.characterId)return null;
+   purgeInvitesFor(p.id);removeMember(party,p.id);return null;
+  }
   party.offline.delete(p.id);p.partyId=party.id;purgeInvitesFor(p.id);
   broadcastParty(party);
   return held;
+ }
+ function onCharacterSwitch(ws,p){
+  // A pending invitation is consent for the old character, even when the
+  // character has not joined a party yet.
+  purgeInvitesFor(p.id);leave(ws,p);
  }
  function handle(ws,p,msg,blockedAccounts=new Set()){
   if(!["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot","party_ping","party_banner"].includes(msg.type))return false;
@@ -576,6 +592,6 @@ function createWorldParties({peers,send,near,clock=Date.now,rng=Math.random}){
  }
  function memberPeers(peer){const party=peer?.partyId?parties.get(peer.partyId):null;
   return party&&party.members.has(peer.id)?[...party.members].map(id=>peerById(id)?.p).filter(Boolean):[]}
- return {handle,onDisconnect,leave,restore,heldSeatFor,seatMates,tick,partyCount:()=>parties.size,memberPeers};
+ return {handle,onDisconnect,onCharacterSwitch,leave,restore,heldSeatFor,seatMates,tick,partyCount:()=>parties.size,memberPeers};
 }
 module.exports={createWorldParties,MAX_MEMBERS,DECLINE_COOLDOWN_MS,PARTY_GRACE_MS,TRAVEL_GRACE_MS,READY_TTL_MS,READY_COOLDOWN_MS,MARKERS,MARKER_COOLDOWN_MS,LOOT_RULES,LOOT_COOLDOWN_MS,ROLL_COOLDOWN_MS,PING_KINDS,PING_COOLDOWN_MS,PING_DEDUPE_MS,BANNER_MAX,BANNER_COOLDOWN_MS};

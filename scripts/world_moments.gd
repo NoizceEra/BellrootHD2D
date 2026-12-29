@@ -260,9 +260,17 @@ static func next_clue(flags: Dictionary, region: String) -> Dictionary:
 
 static func near_clue(position: Vector3, flags: Dictionary, reach: float = 1.65) -> Array:
 	for region in TRAILS:
-		var step := next_clue(flags, region)
-		if not step.is_empty() and position.distance_to(step.at) <= reach:
-			return [region, clue_count(flags, region)]
+		var steps: Array = TRAILS[region].steps
+		# Most frames are nowhere near a trail. Reject from authored geometry
+		# before scanning the growing live chests list. Preserve trail order,
+		# exact reach and the existing count semantics (including sparse saves).
+		for step in steps:
+			if not (position.distance_to(step.at) <= reach):
+				continue
+			var index := clue_count(flags, region)
+			if index < steps.size() and position.distance_to(steps[index].at) <= reach:
+				return [region, index]
+			break
 	return []
 
 static func take_clue(flags: Dictionary, region: String, index: int) -> Dictionary:
@@ -335,7 +343,7 @@ static func witness_response(flags: Dictionary, npc: String) -> String:
 static func near_recollection(position: Vector3, flags: Dictionary, reach: float = 1.65) -> String:
 	for region in TRAILS:
 		var steps: Array = TRAILS[region].steps
-		if clue_count(flags, region) == steps.size() and position.distance_to(steps[-1].at) <= reach:
+		if position.distance_to(steps[-1].at) <= reach and clue_count(flags, region) == steps.size():
 			return region
 	return ""
 
@@ -381,7 +389,7 @@ static func fieldwork_unlocked(flags: Dictionary, region: String) -> bool:
 
 static func near_fieldwork(position: Vector3, flags: Dictionary, reach: float = 1.9) -> String:
 	for region in FIELDWORK:
-		if fieldwork_unlocked(flags, region) and position.distance_to(FIELDWORK[region].at) <= reach:
+		if position.distance_to(FIELDWORK[region].at) <= reach and fieldwork_unlocked(flags, region):
 			return region
 	return ""
 

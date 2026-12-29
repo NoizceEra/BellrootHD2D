@@ -23,10 +23,26 @@ const DUNGEON_NAMES={"crown_north":"Frostbell Spire","crown_northeast":"Silvervi
 static func bounds(id:String)->Rect2:
 	var c:Vector3=DATA[id][1]
 	return Rect2(Vector2(c.x,c.z)-SIZE/2,SIZE)
+# Layout IDs and coordinates are immutable authored constants. Cache only
+# rectangles, never the result for a player or a quest/stream state. The
+# original ordered has_point predicate decides every inside-fence query.
+static var _at_rects: Array[Rect2] = []
+static var _at_union := Rect2()
+static func _ensure_at_rects()->void:
+	if not _at_rects.is_empty():return
+	for id in IDS:
+		var box:=bounds(id)
+		_at_union=box if _at_rects.is_empty() else _at_union.merge(box)
+		_at_rects.append(box)
+	# Grow outward solely for rejection safety (including float edge rounding).
+	_at_union=_at_union.grow(1.0)
 static func at(p:Vector3)->String:
 	if not p.is_finite():return ""
-	for id in IDS:
-		if bounds(id).has_point(Vector2(p.x,p.z)):return id
+	if _at_rects.is_empty():_ensure_at_rects()
+	var point:=Vector2(p.x,p.z)
+	if not _at_union.has_point(point):return ""
+	for i in _at_rects.size():
+		if _at_rects[i].has_point(point):return IDS[i]
 	return ""
 static func name_of(id:String)->String:return DATA[id][0]
 static func gate(id:String,side:int)->Vector3:

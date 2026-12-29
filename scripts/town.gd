@@ -79,6 +79,18 @@ var distant_elapsed:=0.0
 var finale_light: OmniLight3D
 var finale_sign: Label3D
 var finale_beacon: Node3D
+# The catalogue is authored const data. Keep only its insertion-ordered giver
+# index; quest eligibility and marker progress are still evaluated on live flags.
+static var _quests_by_giver: Dictionary = {}
+
+static func _index_quest_givers() -> void:
+	if not _quests_by_giver.is_empty():
+		return
+	for q in Items.QUESTS:
+		var giver: String = Items.QUESTS[q].giver
+		if not _quests_by_giver.has(giver):
+			_quests_by_giver[giver] = []
+		_quests_by_giver[giver].append(q)
 
 func setup(g: Node) -> void:
 	game = g
@@ -238,9 +250,10 @@ func _process(delta: float) -> void:
 			marks[id].global_position = actor.global_position + Vector3(0, 2.7, 0)
 	for id in marks:
 		if marks[id].visible:
-			marks[id].text = marker(id)
+			var quest := quest_of(id)
+			marks[id].text = _marker_for_quest(quest)
 			# Gold calls for the main story; side asks use the map's silver-green.
-			marks[id].modulate = Color("ffd84a") if quest_of(id) in Chain.MAIN_QUESTS else Color("c4ecc0")
+			marks[id].modulate = Color("ffd84a") if quest in Chain.MAIN_QUESTS else Color("c4ecc0")
 			# Wave 42: most NPCs have no mark; an empty Label3D
 			# still submits a draw. Next frame re-shows via show_actor.
 			marks[id].visible = not marks[id].text.is_empty()
@@ -269,7 +282,9 @@ func npc_position(id: String) -> Vector3:
 
 ## "?" when something can be handed in, "!" when there is a new quest.
 func marker(npc: String) -> String:
-	var q := quest_of(npc)
+	return _marker_for_quest(quest_of(npc))
+
+func _marker_for_quest(q: String) -> String:
 	if q == "":
 		return ""
 	if not game.flags.quests.has(q):
@@ -333,10 +348,13 @@ func quest_of(npc: String) -> String:
 		return ""
 	if npc == "nima" and WorldMoments.clue_count(game.flags, "silent_root") < 3:
 		return ""
-	for q in Items.QUESTS:
+	_index_quest_givers()
+	if not _quests_by_giver.has(npc):
+		return ""
+	for q in _quests_by_giver[npc]:
 		if str(q).begins_with("m24_") and not M24.unlocked(game.flags):
 			continue
-		if Items.QUESTS[q].giver == npc and not game.flags.quests.get(q, {}).get("done", false) \
+		if not game.flags.quests.get(q, {}).get("done", false) \
 				and Items.QUESTS[q].get("after", []).all(func(p): return game.flags.quests.get(p, {}).get("done", false)):
 			return q
 	return ""

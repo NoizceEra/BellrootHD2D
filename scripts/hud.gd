@@ -79,6 +79,7 @@ var zone_label: Label
 var minimap: Control
 var bigmap: Control
 var map_legend: PanelContainer
+var map_filters: GridContainer
 var log_label: Label
 var lines: Array = []
 # When the shared-world chat dock is attached, system/combat log lines
@@ -107,6 +108,12 @@ var death_plaque := false
 var help_keys: Label
 var help_pad: Label
 var help_panel: PanelContainer
+var realm_help_scroll: ScrollContainer
+var realm_help_actions: HBoxContainer
+var realm_pause_scroll: ScrollContainer
+var realm_pause_body: VBoxContainer
+var realm_options_panel: VBoxContainer
+var realm_options_button: Button
 var skill_panel: PanelContainer
 var windows: PanelContainer
 var touch: Control
@@ -822,6 +829,22 @@ func _on_leave_party_pressed() -> void:
 	if is_instance_valid(presence) and presence.has_method("leave_party"):
 		presence.leave_party()
 
+# Roster rows sit on parchment in storybook mode. Their live tone must
+# not overwrite the dark button ink with pale cream each frame.
+static func roster_row_ink(tone: String, storybook: bool) -> Color:
+	if storybook:
+		return Color("684517") if tone == "leader" else (Color("584e41") if tone == "away" else Color("38291e"))
+	return GOLD if tone == "leader" else (Color("8a8a8a") if tone == "away" else CREAM)
+
+func _apply_roster_row_ink(row_btn: Button, tone: String) -> void:
+	var light := ui_skin == "storybook"
+	var ink := roster_row_ink(tone, light)
+	var hover_ink := Color("1f392d") if light else Color("fff4d4")
+	for state in ["font_color", "font_pressed_color", "font_disabled_color", "font_focus_color", "font_hover_color"]:
+		var color := hover_ink if state == "font_hover_color" else ink
+		if row_btn.get_theme_color(state) != color:
+			row_btn.add_theme_color_override(state, color)
+
 func _on_roster_row_pressed(row_btn: Button) -> void:
 	var member_id := str(row_btn.get_meta("member_id", ""))
 	var member_name := str(row_btn.get_meta("member_name", ""))
@@ -1119,6 +1142,7 @@ func _build_bottom() -> void:
 	corner.add_child(purse)
 	dodge_label = _label(corner, "", 13)
 	dodge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	dodge_label.visible = not game.persistent_realm
 	var menu := GridContainer.new()
 	menu.columns = 2
 	menu.add_theme_constant_override("h_separation", 4)
@@ -1134,6 +1158,8 @@ func _build_bottom() -> void:
 		b.custom_minimum_size.y = 38
 		b.add_theme_font_size_override("font_size", 14)
 		b.tooltip_text = entry[1]
+		if game.persistent_realm and not str(entry[1]) in ["World map (M)", "Pause menu (Esc)", "Controls (H)"]:
+			b.hide()
 	_pin(corner, 1.0, 1.0, Vector2(-8, -6))
 	corner_chrome = _chrome("corner")
 	corner_chrome.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1195,17 +1221,20 @@ func _build_overlays() -> void:
 	_pin(dialog_panel, 0.5, 1.0, Vector2(0, -130))
 	dialog_panel.visible = false
 	help_panel = _panel(22)
-	var help_row := HBoxContainer.new()
-	help_row.add_theme_constant_override("separation", 28)
-	help_panel.add_child(help_row)
-	help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, duel, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who (or the Who button in chat), /title (or the Title button in chat to pick the title under your name), /emotes (or the Emote button beside Chat), /say (or the Say button for ready-made phrases), /away note, /back (or the Away button beside Chat) — type /help in chat for every command\nParty    Leave Party button under the party list (or /leave); leader clicks a member to Kick or Make Leader or Mark them with a bell/leaf/star tag (or /kick Name, /promote Name, /mark Name bell); leader taps Ready Check under the party list (or /readycheck; tap Ready / Not Ready when asked), leader sets Loot sharing Free / Round / Need-Greed under the party list (or /loot round; Next Pick passes a round-robin pick), leader pins the party goal with Set Banner under the party list (or /banner goal; Clear Banner takes it down), /ping help (or the Ping button beside Chat)\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest and the quest notes show paces + compass direction; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
-	help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
-	help_pad.visible = false
-	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
-	help_panel.visible = false
-	help_panel.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.pressed:
-			help_panel.visible = false)
+	if game.persistent_realm:
+		_build_realm_help()
+	else:
+		var help_row := HBoxContainer.new()
+		help_row.add_theme_constant_override("separation", 28)
+		help_panel.add_child(help_row)
+		help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, duel, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who (or the Who button in chat), /title (or the Title button in chat to pick the title under your name), /emotes (or the Emote button beside Chat), /say (or the Say button for ready-made phrases), /away note, /back (or the Away button beside Chat) — type /help in chat for every command\nParty    Leave Party button under the party list (or /leave); leader clicks a member to Kick or Make Leader or Mark them with a bell/leaf/star tag (or /kick Name, /promote Name, /mark Name bell); leader taps Ready Check under the party list (or /readycheck; tap Ready / Not Ready when asked), leader sets Loot sharing Free / Round / Need-Greed under the party list (or /loot round; Next Pick passes a round-robin pick), leader pins the party goal with Set Banner under the party list (or /banner goal; Clear Banner takes it down), /ping help (or the Ping button beside Chat)\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest and the quest notes show paces + compass direction; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+		help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
+		help_pad.visible = false
+		_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
+		help_panel.visible = false
+		help_panel.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.pressed:
+				help_panel.visible = false)
 	dimmer = ColorRect.new()
 	dimmer.color = Color(0.02, 0.01, 0.06, 0.55)
 	dimmer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1228,7 +1257,9 @@ func _build_overlays() -> void:
 	map_legend.add_child(legend)
 	atlas_note = _ink(_label(legend, "TRAVEL CHART", 15), Color("3b513c"))
 	atlas_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var filters:=HBoxContainer.new()
+	var filters:=GridContainer.new()
+	filters.columns=5
+	map_filters=filters
 	legend.add_child(filters)
 	for entry in [["all","All"],["services","Services"],["travel","Waystones"],["danger","Dangers"]]:
 		var id:String=entry[0]
@@ -1244,6 +1275,8 @@ func _build_overlays() -> void:
 	scope.custom_minimum_size.y=44
 	var key:=_ink(_label(legend,"North is up · pink pin: yours (click chart to set, right-click to clear) · gold ring: quest · white dot: you · red: foes · green: folk & services · purple: waystones",14),Color("3b513c"))
 	key.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	key.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	key.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_pin(map_legend, 0.5, 0.5, Vector2(0, 132))
 	map_legend.visible = false
 	map_close = _button(null, "X", func(): _show_map(false), 56.0)
@@ -1630,6 +1663,84 @@ func resolve_new_journey(start_new: bool) -> void:
 	else:
 		show_select()
 
+## The account realm exposes a different contract from the offline campaign.
+## Keep help useful on short displays and settings reachable without a keyboard.
+func _build_realm_help() -> void:
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 8)
+	help_panel.add_child(body)
+	_heading(body, "Account Realm controls", 24)
+	realm_help_scroll = ScrollContainer.new()
+	realm_help_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(realm_help_scroll)
+	help_keys = _label(realm_help_scroll, "Move: WASD / arrows or the touch stick. Shared travel keeps an even pace.\n\nSkills: 1–6 when offered, or the visible ability discs near the Sentinel. Hold a disc to read it; release to use it.\n\nUse: E or the Use disc near the Harmony Bell.\n\nShared chart: M, minimap or Map disc. Tap to place a pin.\n\nChat: Enter or the chat dock. /help lists available realm commands; /gear shows the shared ledger.\n\nParty and social: select a nearby player or use the chat commands. The available actions depend on server capabilities.\n\nEsc closes a panel or opens Bellkeeper’s Rest. Tap ? for this guide, or Settings below for presentation controls and leaving the realm.\n\nThe local campaign, its inventory, crafting, travel and save are separate. Shared progress is stored by the account realm.", 17)
+	help_keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help_keys.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	help_pad = Label.new()
+	help_pad.hide()
+	body.add_child(help_pad)
+	realm_help_actions = HBoxContainer.new()
+	body.add_child(realm_help_actions)
+	_button(realm_help_actions, "Close", func():
+		help_panel.hide()
+		_process(0.0), 100.0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(realm_help_actions, "Settings / leave", func():
+		help_panel.hide()
+		set_paused(true), 140.0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
+	help_panel.hide()
+
+func _size_realm_cards() -> void:
+	if not game.persistent_realm:
+		return
+	var view := root.get_viewport_rect().size
+	var width := clampf(view.x - 84.0, 260.0, 520.0)
+	if is_instance_valid(realm_help_scroll):
+		help_keys.custom_minimum_size.x = maxf(240.0, width - 20.0)
+		realm_help_scroll.custom_minimum_size = Vector2(width, clampf(view.y - 158.0, 110.0, 400.0))
+		if help_panel.visible:
+			_center_realm_help.call_deferred()
+	if is_instance_valid(realm_pause_scroll):
+		realm_pause_scroll.custom_minimum_size = Vector2(minf(width, 350.0), clampf(view.y - 86.0, 180.0, 520.0))
+
+## Reparenting the help card from the gameplay root to the top canvas can
+## retain its former anchors/offsets. Center it explicitly after container
+## minimum sizes settle, including after the first touch changes UI scale.
+func _center_realm_help() -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(realm_help_scroll) or not help_panel.visible:
+		return
+	var view := root.get_viewport_rect().size
+	help_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	help_panel.grow_horizontal = Control.GROW_DIRECTION_END
+	help_panel.grow_vertical = Control.GROW_DIRECTION_END
+	help_panel.size = help_panel.get_combined_minimum_size()
+	help_panel.position = (view - help_panel.size) * 0.5
+
+func _realm_option_choice(parent: Node, key: String, title: String, values: Array) -> void:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	_label(row, title, 15).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var picker := OptionButton.new()
+	picker.custom_minimum_size = Vector2(105, 42)
+	picker.set_meta("readable_body", true)
+	picker.add_theme_font_override("font", readable_font if access_readable else body_font)
+	for value in values:
+		picker.add_item(str(value).capitalize())
+	picker.select(maxi(0, values.find(game.options.get(key))))
+	style_character_picker.call_deferred(picker)
+	row.add_child(picker)
+	picker.item_selected.connect(func(index: int):
+		game.options[key] = values[index]
+		game.apply_options())
+
+func _toggle_realm_options() -> void:
+	realm_options_panel.visible = not realm_options_panel.visible
+	realm_options_button.text = "Fewer settings" if realm_options_panel.visible else "Options"
+	if realm_options_panel.visible:
+		realm_pause_scroll.ensure_control_visible.call_deferred(realm_options_panel.get_child(0))
+	_size_realm_cards()
+
 func _build_pause() -> void:
 	var outer := _screen(0.65)
 	pause_menu = outer.get_meta("screen")
@@ -1637,17 +1748,48 @@ func _build_pause() -> void:
 	outer.add_child(card)
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 10)
-	card.add_child(pv)
-	_heading(pv, "Bellkeeper's Rest", 34, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_centre_text(pv, "Your journey waits here.", 15, Color("e6d5b1"))
+	if game.persistent_realm:
+		realm_pause_scroll = ScrollContainer.new()
+		realm_pause_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		card.add_child(realm_pause_scroll)
+		pv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		realm_pause_scroll.add_child(pv)
+		realm_pause_body = pv
+	else:
+		card.add_child(pv)
+	_heading(pv, "Bellkeeper's Rest", 28 if game.persistent_realm else 34, Color("ffe08a")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var rest_note := _label(pv, "The shared world continues." if game.persistent_realm else "Your journey waits here.", 15, Color("e6d5b1"))
+	rest_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	divider(pv)
 	_button(pv, "Resume", func(): set_paused(false))
 	_button(pv, "Controls / Help", func():
 		set_paused(false)
 		toggle_help())
-	_button(pv, "Options", func():
-		set_paused(false)
-		open_menu("options"))
+	if game.persistent_realm:
+		realm_options_button = _button(pv, "Options", _toggle_realm_options)
+		realm_options_panel = VBoxContainer.new()
+		pv.add_child(realm_options_panel)
+		for opt in [["readable_text", "Readable text"], ["reduced_motion", "Reduced motion"]]:
+			var cb := CheckButton.new()
+			cb.text = opt[1]
+			cb.button_pressed = bool(game.options.get(opt[0], false))
+			cb.set_meta("readable_body", true)
+			cb.add_theme_font_override("font", readable_font if access_readable else body_font)
+			cb.set_meta("ui_button", true)
+			_button_skin(cb)
+			realm_options_panel.add_child(cb)
+			cb.toggled.connect(func(on):
+				game.options[opt[0]] = on
+				game.apply_options())
+		_realm_option_choice(realm_options_panel, "touch_hand", "Control side", ["right", "left"])
+		_realm_option_choice(realm_options_panel, "touch_size", "Touch size", ["small", "normal", "large"])
+		_realm_option_choice(realm_options_panel, "touch_opacity", "Touch visibility", ["soft", "full"])
+		_label(realm_options_panel, "Presentation settings for this session.", 14)
+		realm_options_panel.hide()
+	else:
+		_button(pv, "Options", func():
+			set_paused(false)
+			open_menu("options"))
 	var save_button := _button(pv, "Save game", func():
 		var committed: bool = game.save_game(true)
 		set_paused(false)
@@ -2100,7 +2242,7 @@ func apply_layout() -> void:
 	if is_instance_valid(title_center):
 		title_center.anchor_right = 1.0 if physical.x < physical.y and physical.x < 800 else 0.5
 	get_window().content_scale_factor = float(game.options.ui) * (1.15 if on else 1.0)
-	dock.visible = not on
+	dock.visible = not on and not game.persistent_realm
 	corner_box.visible = not on
 	log_label.visible = not on and not narrow and not system_sink.is_valid()
 	weather_tip.visible = not on and not narrow
@@ -2108,6 +2250,7 @@ func apply_layout() -> void:
 	right_box.scale = Vector2.ONE * (0.72 if on else (0.81 if narrow else 1.0))
 	help_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_size_cards()
+	_size_realm_cards()
 	if bigmap.visible:_show_map(true)
 
 func close_menus() -> void:
@@ -2141,22 +2284,76 @@ func _process(_delta: float) -> void:
 	var presence: Variant = game.shared_presence if is_instance_valid(game) else null
 	if not is_instance_valid(presence):
 		return
-	var covered: bool = skill_panel.visible or bigmap.visible or windows.visible or pause_menu.visible
+	var covered: bool = skill_panel.visible or bigmap.visible or windows.visible or pause_menu.visible or help_panel.visible or dialog_panel.visible or presence.social_panel_open()
+	var show_shared := not covered and not hud_hidden
 	if is_instance_valid(presence.chat_ui):
-		presence.chat_ui.visible = not covered and not hud_hidden
+		if covered and is_instance_valid(presence.chat_ui.player_menu):
+			presence.chat_ui.player_menu.hide()
+		if not show_shared and is_instance_valid(presence.chat_ui.title_panel):
+			presence.chat_ui.title_panel.hide()
+		if not show_shared:
+			presence.chat_ui.close_quick_actions()
+		presence.chat_ui.visible = show_shared
+		# A hidden chat entry must never eat Escape or shortcuts intended
+		# for the current modal. Preserve its text; release only focus.
+		if not show_shared and is_instance_valid(presence.chat_ui.entry):
+			presence.chat_ui.entry.release_focus()
+	var title_open := _title_picker_open() or _quick_actions_open()
 	if is_instance_valid(presence.bell_ui):
-		presence.bell_ui.visible = not covered
+		presence.bell_ui.visible = show_shared and not title_open
 	if is_instance_valid(presence.living_view) and is_instance_valid(presence.living_view.overlay):
-		presence.living_view.overlay.visible = not covered
+		presence.living_view.overlay.visible = show_shared and not title_open
 	if is_instance_valid(presence.progression_ui):
-		presence.progression_ui.visible = not covered
+		presence.progression_ui.visible = show_shared and not title_open
+	# Encounter buttons live on CanvasLayer 19, above the travel chart. Hide
+	# the layer (not the state-driven near-target panel) so combat packets
+	# cannot be accidentally fired by a click intended for the chart.
+	if is_instance_valid(presence.encounter_ui):
+		presence.encounter_ui.visible = show_shared and not _peer_menu_open() and not title_open
+
+# The peer list is a scrollable interaction surface, not a world joystick.
+# Keep the chat canvas visible (the menu belongs to it), but lock movement
+# and direct encounter casts while the user operates this menu.
+func _peer_menu_open() -> bool:
+	if not is_instance_valid(game) or not is_instance_valid(game.shared_presence):
+		return false
+	var presence: Variant = game.shared_presence
+	return is_instance_valid(presence.chat_ui) and presence.chat_ui.visible and is_instance_valid(presence.chat_ui.player_menu) and presence.chat_ui.player_menu.visible
+
+func _title_picker_open() -> bool:
+	if not is_instance_valid(game) or not is_instance_valid(game.shared_presence):
+		return false
+	var presence: Variant = game.shared_presence
+	return is_instance_valid(presence.chat_ui) and presence.chat_ui.visible and is_instance_valid(presence.chat_ui.title_panel) and presence.chat_ui.title_panel.visible
+
+func _quick_actions_open() -> bool:
+	if not is_instance_valid(game) or not is_instance_valid(game.shared_presence):
+		return false
+	var presence: Variant = game.shared_presence
+	return is_instance_valid(presence.chat_ui) and presence.chat_ui.quick_actions_open()
+
+func shared_quick_control_at(at: Vector2) -> bool:
+	if not is_instance_valid(game) or not is_instance_valid(game.shared_presence):
+		return false
+	var presence: Variant = game.shared_presence
+	return is_instance_valid(presence.chat_ui) and presence.chat_ui.quick_control_at(at)
 
 func blocking() -> bool:
-	return is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
+	return _peer_menu_open() or _title_picker_open() or _quick_actions_open() or is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
 
 func set_paused(on: bool) -> void:
+	if game.persistent_realm and on:
+		help_panel.hide()
+		_show_map(false)
+		if is_instance_valid(game.shared_presence):
+			game.shared_presence.close_social_panel()
+		touch.release()
+		get_viewport().gui_release_focus()
+		_size_realm_cards()
 	pause_menu.visible = on
 	get_tree().paused = on
+	if game.persistent_realm:
+		_process(0.0)
 	if rename_row != null:
 		rename_row.visible = false
 
@@ -2178,6 +2375,19 @@ func _confirm_rename() -> void:
 	toast("You are %s now." % game.hero_name() if game.save_game(true) else "Name set. Save failed, previous checkpoint kept.")
 
 func escape() -> void:
+	if _quick_actions_open():
+		game.shared_presence.chat_ui.close_quick_actions()
+		_process(0.0)
+		return
+	if _title_picker_open():
+		game.shared_presence.chat_ui.title_panel.hide()
+		get_viewport().gui_release_focus()
+		_process(0.0)
+		return
+	if _peer_menu_open():
+		game.shared_presence.chat_ui.player_menu.hide()
+		_process(0.0)
+		return
 	if is_instance_valid(game.shared_presence) and game.shared_presence.social_panel_open():
 		game.shared_presence.close_social_panel()
 		return
@@ -2220,17 +2430,27 @@ func toggle_skills(initial_tab: int = -1) -> void:
 	skill_panel.open(initial_tab)
 
 func _show_map(on: bool) -> void:
+	var opening := on and not bigmap.visible
 	bigmap.visible = on
 	map_close.visible = on
 	map_legend.visible = on
 	map_nav.visible = on
+	if game.persistent_realm:
+		map_nav.hide() # The realm exposes only its supported chart, not local pages.
+	if opening:
+		touch.release()
+		get_viewport().gui_release_focus()
+	# Immediate visibility update; normal presence ticks continue while reading.
+	_process(0.0)
 	if not on:
 		return
 	for child in map_nav.get_children():
 		map_nav.remove_child(child)
 		child.queue_free()
-	nav_bar(map_nav, "map")
+	if not game.persistent_realm:
+		nav_bar(map_nav, "map")
 	var view := root.get_viewport_rect().size
+	map_filters.columns = 3 if view.x < 610.0 else 5
 	atlas_note.text="Travel chart • "+str(bigmap.atlas_filter).capitalize()
 	var shape := Minimap.Lebellia.SIZE.y/Minimap.Lebellia.SIZE.x if Minimap.Lebellia.holds(game.player.global_position) else Minimap.BOUNDS.size.y / Minimap.BOUNDS.size.x
 	if preload("res://scripts/underroot/routes.gd").at(game.player.global_position)!="" and game.underroot_route_allowed():
@@ -2238,7 +2458,7 @@ func _show_map(on: bool) -> void:
 		atlas_note.text="Underroot survey chart"
 	var nav_cols := 4 if view.x < 610.0 else (6 if view.x < 1150.0 else 11)
 	var nav_rows := int(ceil(11.0 / nav_cols))
-	var nav_h := nav_rows * (64.0 if touch.active else 44.0) + (nav_rows - 1) * 4.0
+	var nav_h := 0.0 if game.persistent_realm else float(nav_rows * (64.0 if touch.active else 44.0) + (nav_rows - 1) * 4.0)
 	var wide := minf(minf(980.0, view.x - 60.0), (view.y - 190.0 - nav_h - 8.0) / shape)
 	var tall:=wide*shape
 	bigmap.custom_minimum_size = Vector2(wide,tall)
@@ -2246,11 +2466,16 @@ func _show_map(on: bool) -> void:
 	bigmap.offset_right=wide/2.0
 	bigmap.offset_top=-tall/2.0-38.0
 	bigmap.offset_bottom=tall/2.0-38.0
-	var legend_size:=map_legend.get_combined_minimum_size()
-	map_legend.offset_left=-legend_size.x/2.0
-	map_legend.offset_right=legend_size.x/2.0
+	var legend_width := minf(980.0, view.x - 40.0)
+	map_legend.offset_left=-legend_width/2.0
+	map_legend.offset_right=legend_width/2.0
 	map_legend.offset_top=bigmap.offset_bottom+8.0
-	map_legend.offset_bottom=map_legend.offset_top+legend_size.y
+	map_legend.grow_vertical=Control.GROW_DIRECTION_END
+	map_legend.offset_bottom=map_legend.offset_top
+	# The first touch chart changes scale and wraps the key in the same
+	# frame. Let the container settle before fitting height; do not keep the
+	# previous narrow text height and clip the parchment below the viewport.
+	_settle_map_legend.call_deferred()
 	map_close.offset_left=wide/2.0-56.0
 	map_close.offset_right=wide/2.0
 	map_close.offset_top=view.y/2.0+bigmap.offset_top+8.0
@@ -2261,20 +2486,34 @@ func _show_map(on: bool) -> void:
 	map_nav.offset_bottom=bigmap.offset_top-8.0
 	map_nav.offset_top=map_nav.offset_bottom-nav_h
 
+func _settle_map_legend() -> void:
+	await get_tree().process_frame
+	if not bigmap.visible:
+		return
+	map_legend.size=Vector2(minf(980.0, root.get_viewport_rect().size.x-40.0),0.0)
+
 func toggle_map() -> void:
 	if skill_panel.visible:
 		return
+	if is_instance_valid(game.shared_presence):
+		game.shared_presence.close_social_panel()
 	windows.close()
 	_show_map(not bigmap.visible)
 	help_panel.visible = false
 
 func toggle_help() -> void:
+	if is_instance_valid(game.shared_presence):
+		game.shared_presence.close_social_panel()
 	# Help lives in hud_root, title/select screens are later root children:
 	# raise it or it opens invisibly behind the title card.
 	if help_panel.get_parent() != root:
 		help_panel.reparent(root)
 	root.move_child(help_panel, -1)
 	help_panel.visible = not help_panel.visible
+	if game.persistent_realm and help_panel.visible:
+		touch.release()
+		get_viewport().gui_release_focus()
+		_size_realm_cards()
 	_show_map(false)
 
 ## Screenshot mode (wave 76): Alt+Z hides every gameplay surface so the
@@ -2438,10 +2677,15 @@ func refresh(delta: float) -> void:
 	# both while inactive (zero visual change, HUD is the Lite
 	# draw-budget term).
 	vignette.visible = vignette_strength > 0.001
-	touch.visible = touch.active and game.started and not hud_hidden and not (blocking() or windows.visible or bigmap.visible or help_panel.visible)
+	var social_open: bool = is_instance_valid(game.shared_presence) and game.shared_presence.social_panel_open()
+	touch.visible = touch.active and game.started and not hud_hidden and not (blocking() or windows.visible or bigmap.visible or help_panel.visible or social_open)
 	if not game.started:
 		return
-	dimmer.visible = windows.visible or skill_panel.visible or bigmap.visible or help_panel.visible
+	dimmer.visible = windows.visible or skill_panel.visible or bigmap.visible or help_panel.visible or social_open
+	# The centered Shared Grove board is on a higher canvas. Its backdrop
+	# owns pointer input outside the board so the local dock cannot open
+	# another menu underneath it.
+	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP if social_open else Control.MOUSE_FILTER_IGNORE
 	right_box.pivot_offset = Vector2(right_box.size.x, 0)
 	var c: Dictionary = Data.CLASSES[p.class_id]
 	me_name.text = game.hero_name()
@@ -2509,7 +2753,7 @@ func refresh(delta: float) -> void:
 			row_btn.disabled = true
 			row_btn.text = "+%d more in party" % (rows.size() - i)
 			row_btn.set_meta("member_id", "")
-			row_btn.add_theme_color_override("font_disabled_color", CREAM)
+			_apply_roster_row_ink(row_btn, "away")
 		elif i < rows.size():
 			row_btn.visible = true
 			row_btn.disabled = false
@@ -2517,10 +2761,7 @@ func refresh(delta: float) -> void:
 			row_btn.text = rows[i].text + ("  · following" if following else "")
 			row_btn.set_meta("member_id", rows[i].id)
 			row_btn.set_meta("member_name", rows[i].name)
-			var ink: Color = GOLD if rows[i].tone == "leader" else (Color("8a8a8a") if rows[i].tone == "away" else CREAM)
-			row_btn.add_theme_color_override("font_color", ink)
-			row_btn.add_theme_color_override("font_hover_color", Color("fff4d4"))
-			row_btn.add_theme_color_override("font_pressed_color", ink)
+			_apply_roster_row_ink(row_btn, str(rows[i].tone))
 		else:
 			row_btn.visible = false
 	# Quest and prompt text walk long story chains: poll them like the minimap.
@@ -2566,7 +2807,8 @@ func refresh(delta: float) -> void:
 	bag_label.visible = not side.is_empty()
 	objective_panel.visible = not immersive
 	location_panel.visible = not immersive
-	dock.visible = not touch.active and not immersive
+	dock.visible = not touch.active and not immersive and not social_open and not game.persistent_realm
+	corner_box.visible = not touch.active and not social_open
 	# Fresh lines (quest accepted, loot, rewards) must be seen even on
 	# the default adaptive HUD / touch / narrow windows; the label hides
 	# again once they age out. Immersive stays decluttered by choice,
@@ -2646,9 +2888,9 @@ func refresh(delta: float) -> void:
 			points_label.text = ""  # same spot as the prompt panel; health wins
 			points_label.visible = false
 	if prompt.text == "" and not blocking() and not windows.visible and not bigmap.visible and not help_panel.visible:
-		prompt.text = onboarding_hint(bool(game.flags.get("talked", false)), int(game.flags.get("kills", 0)), touch.active, pad)
-	help_keys.visible = not pad
-	help_pad.visible = pad
+		prompt.text = ("Touch stick moves · Map and ? controls" if touch.active else "WASD moves · E uses · H controls") if game.persistent_realm else onboarding_hint(bool(game.flags.get("talked", false)), int(game.flags.get("kills", 0)), touch.active, pad)
+	help_keys.visible = game.persistent_realm or not pad
+	help_pad.visible = pad and not game.persistent_realm
 	for i in slots.size():
 		slots[i].cap.text = game.gamepad.SLOT_GLYPHS[i] if pad else slots[i].key
 	for i in quick_slots.size():

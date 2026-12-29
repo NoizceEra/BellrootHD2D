@@ -89,6 +89,189 @@ def cloud_room_glbs():
     return paths
 
 
+# Bespoke mixed-region room kits: select only audited detached destination
+# rows. The sibling mainland rooms share each kit and MUST stay in boot.
+# No changes to source art, room placement, collision or gameplay.
+DETACHED_ROOM_KITS = {
+    "amber_dewdrift_interiors_b11": ("amber_dewdrift_b11_interior_props.gd", {
+        "amber_seedbank": (
+            "amber_possible_season_log_stand",
+            "amber_seed_drawer_label_press",
+            "amber_chorling_seed_tray",
+            "amber_latecomer_lamp_shelf",
+            "amber_seed_packet_sealing_bench",
+            "amber_sprout_counting_frame",
+        ),
+        "dewdrift": (
+            "dewdrift_spring_count_bead_frame",
+            "dewdrift_sky_dew_jar_shelf",
+            "dewdrift_seedling_shade_frame",
+            "dewdrift_bell_chime_garden_rail",
+            "dewdrift_root_basket_hanger",
+            "dewdrift_watering_can_stand",
+        ),
+    }, ('dewdrift',)),
+    "netmender_reedwatch_interiors_b13": ("netmender_reedwatch_b13_interior_props.gd", {
+        "netmender": (
+            "netmender_cloudcatch_sorting_trays",
+            "netmender_chorling_nap_hammock",
+            "netmender_throwback_chute",
+            "netmender_float_sinker_cabinet",
+            "netmender_knot_practice_board",
+            "netmender_strawhat_peg_rail",
+        ),
+        "reedwatch_house": (
+            "reedwatch_fourth_bell_cradle",
+            "reedwatch_runner_path_board",
+            "reedwatch_runner_gear_stand",
+            "reedwatch_shallows_splash_basin",
+            "reedwatch_reed_rattle_listener",
+            "reedwatch_traveller_home_board",
+        ),
+    }, ('netmender',)),
+    "smithy_throne_interiors_b14": ("smithy_throne_b14_interior_props.gd", {
+        "smithy": (
+            "smithy_tuning_fork_bench",
+            "smithy_quench_trough_lilies",
+            "smithy_hammer_tong_rack",
+            "smithy_bell_pattern_board",
+            "smithy_apron_glove_rail",
+            "smithy_order_tag_board",
+        ),
+        "throne": (
+            "skyhall_petition_scroll_table",
+            "skyhall_decree_seal_press",
+            "skyhall_regional_gift_table",
+            "skyhall_year_bead_counter",
+            "skyhall_regent_cloak_rail",
+            "skyhall_audience_request_board",
+        ),
+    }, ('throne',)),
+    "hearth_marsh_interiors_b16": ("hearth_marsh_b16_interior_props.gd", {
+        "lebellia_hearth": (
+            "hearth_lantern_ladder_stand",
+            "hearth_soup_tureen_warmer",
+            "hearth_boot_warming_rail",
+            "hearth_cider_barrel_cradle",
+            "hearth_mending_basket_stand",
+            "hearth_key_board_cabinet",
+        ),
+        "lodge_marsh": (
+            "marsh_plank_float_gauge",
+            "marsh_stew_spice_bench",
+            "marsh_footbridge_brace_rack",
+            "marsh_rain_barrel_dipper",
+            "marsh_cattail_candle_stand",
+            "marsh_tide_chart_easel",
+        ),
+    }, ('lebellia_hearth',)),
+    "oldroot_moonreed_interiors_b18": ("oldroot_moonreed_b18_interior_props.gd", {
+        "oldroot_shrine": (
+            "oldroot_twin_root_bell_arch",
+            "oldroot_departure_reunion_tokens",
+            "oldroot_mist_offering_bowls",
+            "oldroot_pilgrim_staff_rack",
+            "oldroot_pebblebeak_nest_shelf",
+            "oldroot_wayside_ledger_stand",
+        ),
+        "moonreed_hut": (
+            "moonreed_tide_door_sample_frame",
+            "moonreed_two_dates_weaving_bench",
+            "moonreed_wickthread_dye_crocks",
+            "moonreed_tie_bundle_stand",
+            "moonreed_siltwhisk_reed_perch",
+            "moonreed_crescent_reed_screen",
+        ),
+    }, ('moonreed_hut',)),
+    "shellsong_tideglass_interiors_b19": ("shellsong_tideglass_b19_interior_props.gd", {
+        "shellsong_vault": (
+            "shellsong_journey_tablet_sorter",
+            "shellsong_same_crossing_pair",
+            "shellsong_amber_listening_stand",
+            "shellsong_undated_tablet_cradle",
+            "shellsong_thimblecrab_ink_desk",
+            "shellsong_flood_line_reed_gauge",
+        ),
+        "tideglass_lodge": (
+            "tideglass_both_sides_ledger_desk",
+            "tideglass_passage_drawing_bench",
+            "tideglass_mist_tea_trolley",
+            "tideglass_stilt_tide_staff_rack",
+            "tideglass_guest_slipper_bench",
+            "tideglass_mooring_lantern_stand",
+        ),
+    }, ('shellsong_vault', 'tideglass_lodge')),
+}
+
+# These are the detached doors whose actual region/pack gates were tested.
+DETACHED_ROOM_DOORS = {
+    "dewdrift": "-20,0,-176.5",
+    "netmender": "6,0,-176.5",
+    "throne": "30,0,-198.6",
+    "lebellia_hearth": "448,0,31.9",
+    "moonreed_hut": "-65,0,-153",
+    "shellsong_vault": "-45,0,-153",
+    "tideglass_lodge": "-43,0,-124",
+}
+
+def detached_room_glbs():
+    """Pin room ownership, all consumers, and disconnected route fences.
+
+    Keep complete mixed-kit PLAN membership explicit so a new mainland
+    reference, moved door or changed route cannot silently drop an asset.
+    """
+    scripts = {p.relative_to(PROJECT).as_posix(): p.read_text(encoding="utf-8")
+               for p in (PROJECT / "scripts").rglob("*.gd")}
+    files = dict(scripts)
+    for root, glob in (("content", "*.json"), ("data", "*.json"), (".", "*.tscn"), (".", "*.tres")):
+        for p in (PROJECT / root).glob(glob) if root == "." else (PROJECT / root).rglob(glob):
+            files[p.relative_to(PROJECT).as_posix()] = p.read_text(encoding="utf-8")
+    interiors = scripts["scripts/interiors.gd"]
+    game = scripts["scripts/game.gd"]
+    city = scripts["scripts/lebellia.gd"]
+    # Current ferry/Continue routes all refuse travel until the far pack
+    # is mounted; do not assume the same after a route refactor.
+    for fragment in (
+        'if not require_later_pack():',
+        'if not Willowmere.holds(player.global_position) and player.global_position.distance_to(Willowmere.FERRY)<1.55 and Willowmere.open(flags,player.level) and not dungeon.inside() and player.alive and not in_combat():\n\t\tif not require_later_pack():return',
+        'if pack != null and not pack.mounted and not starter_resume_safe(d, _resume_offline()):\n\t\tif not require_later_pack():',
+    ):
+        if fragment not in game:
+            raise RuntimeError("Detached room travel/Continue fence changed")
+    sky = game.split("func sky_ferry(up: bool) -> bool:", 1)[-1].split("\nfunc ", 1)[0]
+    if 'if not require_later_pack():' not in sky or 'if region in ["lebellia","cloudgrove","willowmere"] and not game.require_later_pack():' not in city:
+        raise RuntimeError("Detached room route fence changed")
+    for room, door in DETACHED_ROOM_DOORS.items():
+        match = re.search(r'(?m)^\s*"' + room + r'"\s*:\s*\{.*?"door"\s*:\s*Vector3\(([^)]+)\)', interiors)
+        if not match or re.sub(r"\s+", "", match[1]) != door:
+            raise RuntimeError(f"Detached room door changed: {room}")
+    paths = set()
+    for kit, (builder, expected, late) in DETACHED_ROOM_KITS.items():
+        name = "scripts/" + builder
+        body = scripts[name]
+        consumers = {file for file, text in files.items() if kit in text}
+        callers = {file for file, text in files.items() if ("res://" + name) in text}
+        plan = body.split("const PLAN := {", 1)[-1].split("\n}", 1)[0]
+        rows = {m[1]: tuple(re.findall(r'(?m)^\s*\["([^"]+)",', m[2]))
+                for m in re.finditer(r'(?ms)^\s*"([^"]+)": \[\s*\n(.*?)^\s*\],$', plan)}
+        all_ids = [kind for props in rows.values() for kind in props]
+        call = f'load("res://{name}").build(world,id,c)'
+        path_template = f'"res://art/models/{kit}/%s.glb" % row[0]'
+        caller = interiors.split("static func _room(world: Node, id: String) -> void:", 1)[-1]
+        if (rows != expected or len(all_ids) != 12 or len(set(all_ids)) != 12
+                or consumers != {name} or callers != {"scripts/interiors.gd"}
+                or interiors.count(call) != 1 or call not in caller
+                or 'if not PLAN.has(id):' not in body or 'for row in PLAN[id]:' not in body
+                or body.count(path_template) != 1 or body.count('load(path)') != 1):
+            raise RuntimeError(f"Detached room mixed-kit ownership changed: {kit}")
+        if set(all_ids) != {p.stem for p in (PROJECT / "art/models" / kit).glob("*.glb")}:
+            raise RuntimeError(f"Detached room kit GLB set changed: {kit}")
+        paths.update(f"art/models/{kit}/{id}.glb" for room in late for id in rows[room])
+    if len(paths) != 42:
+        raise RuntimeError("Detached room membership changed")
+    return paths
+
+
 # Capital-only wardrobe/resident sheets. The ordinary shared civilian
 # atlases (including Lite's four fallback roam_var IDs) stay resident.
 # Keep explicit names, not all roam_* or all hero assets. Retain both
@@ -283,6 +466,111 @@ def detached_ambience():
     return set(paths.values())
 
 
+# Two bark-cavern music beds belong to disconnected kingdoms only. Seedroot
+# Burrow and its linked seedways rooms are reachable on the mainland; the
+# finale can be opened globally from the journal. Keep those in boot, and
+# keep the lumenwater bed shared by Siltbound Vault. Pin exact cave links
+# and the owning exterior sites before moving any original stream bytes.
+DETACHED_CAVERN_BEDS = {
+    "celestial_works": ("cloudgrove", {
+        "starweft_crypt": ("Starweft Echo Vault", ("starweft_lens", "sky_rootway", "starweft_orrery", "starpip_nest")),
+        "starweft_orrery": ("Starweft Sunken Orrery", ("starweft_crypt", "starpip_nest")),
+        "starpip_nest": ("Starpip Observatory Nest", ("starweft_crypt", "starweft_orrery")),
+    }, "starweft_lens", "sky_rootway", ("aether_windhouse", "nimbus_camp")),
+    "submerged_histories": ("willowmere", {
+        "shellsong_grotto": ("Shellsong Flood Grotto", ("shellsong_vault", "fen_rootway", "shellsong_cistern", "inknewt_nest")),
+        "shellsong_cistern": ("Shellsong Ancient Cistern", ("shellsong_grotto", "inknewt_nest")),
+        "inknewt_nest": ("Inknewt Quiet Pool", ("shellsong_grotto", "shellsong_cistern")),
+    }, "shellsong_vault", "fen_rootway", ("moonreed_hut", "tideglass_lodge")),
+}
+
+
+def detached_cavern_ambience():
+    """Audit lazy bed ownership and the entire authored inbound cave graph."""
+    def read(name):
+        return (PROJECT / "scripts" / (name + ".gd")).read_text(encoding="utf-8")
+    sfx = read("sfx")
+    def table(body, constant):
+        match = re.search(r"(?ms)^const " + constant + r"\s*:?=\s*\{(.*?)^\}", body)
+        if not match:
+            raise RuntimeError(f"Detached cavern table missing: {constant}")
+        return match
+    beds = table(sfx, "SETTLEMENT_BEDS")
+    zones = table(sfx, "WORLD_BEDS")
+    bed_rows = re.findall(r'"([^"]+)"\s*:\s*"([^"]+)"', beds[1])
+    zone_rows = re.findall(r'"([^"]+)"\s*:\s*"([^"]+)"', zones[1])
+    bark = table(read("bark_caverns"), "ROOMS")[1]
+    cavities = {}
+    for m in re.finditer(r'(?m)^\s*"([^"]+)"\s*:\s*\{\s*"name"\s*:\s*"([^"]+)"\s*,\s*"links"\s*:\s*(\[[^\]]*\])', bark):
+        if m[1] in cavities:
+            raise RuntimeError("Duplicate bark cavern room")
+        cavities[m[1]] = (m[2], tuple(json.loads(m[3])))
+    if len(cavities) != len(re.findall(r'(?m)^\s*"[^"]+"\s*:\s*\{', bark)):
+        raise RuntimeError("Unclassified bark cavern room")
+    sites = {m[1]: m[2] for m in re.finditer(r'(?m)^\s*"([^"]+)"\s*:\s*\{[^\n]*?"region"\s*:\s*"([^"]+)"', table(read("hinterland_sites"), "SITES")[1])}
+    passages_match = re.search(r'(?m)^const PASSAGES\s*:?=\s*(\{[^\n]*\})', read("hinterland_sites"))
+    if not passages_match:
+        raise RuntimeError("Detached cavern root passages missing")
+    passages = json.loads(passages_match[1])
+    desired = {key: f"art/ambience/{key}_rootscape.ogg" for key in DETACHED_CAVERN_BEDS}
+    for key, (region, rooms, hub_site, root, linked_sites) in DETACHED_CAVERN_BEDS.items():
+        path = "res://" + desired[key]
+        if [(k, v) for k, v in bed_rows if k == key or v == path] != [(key, path)]:
+            raise RuntimeError(f"Detached cavern bed mapping changed: {key}")
+        names = {name for name, _ in rooms.values()}
+        actual = [(name, v) for name, v in zone_rows if v == key or name in names]
+        if len(actual) != len(names) or set(actual) != {(name, key) for name in names}:
+            raise RuntimeError(f"Detached cavern audio-zone ownership changed: {key}")
+        if any(cavities.get(id) != row for id, row in rooms.items()):
+            raise RuntimeError(f"Detached cavern route changed: {key}")
+        if any(id not in rooms and set(links) & (set(rooms) | {hub_site, root} | set(linked_sites))
+               for id, (_, links) in cavities.items()):
+            raise RuntimeError(f"Detached cavern gained an inbound link: {key}")
+        if tuple(passages.get(root, ())) != linked_sites or any(sites.get(id) != region for id in (hub_site, *linked_sites)):
+            raise RuntimeError(f"Detached cavern entrance region changed: {key}")
+        if any(id != root and set(links) & ({hub_site} | set(linked_sites)) for id, links in passages.items()):
+            raise RuntimeError(f"Detached cavern passage gained an inbound link: {key}")
+    # Doors must remain at their audited disconnected locations. The cave
+    # graph has no cross-kingdom portal, and individual rooms are lazy.
+    doors = {
+        "starweft_lens": "190,0,-213", "sky_rootway": "151,0,-214", "aether_windhouse": "151,0,-214", "nimbus_camp": "183,0,-164",
+        "starweft_crypt": "190,0,-213", "starweft_orrery": "190,0,-213", "starpip_nest": "190,0,-213",
+        "shellsong_vault": "-45,0,-153", "fen_rootway": "-65,0,-153", "moonreed_hut": "-65,0,-153", "tideglass_lodge": "-43,0,-124",
+        "shellsong_grotto": "-45,0,-153", "shellsong_cistern": "-45,0,-153", "inknewt_nest": "-45,0,-153",
+    }
+    interiors = read("interiors")
+    names = {id: name for _, rooms, _, _, _ in DETACHED_CAVERN_BEDS.values() for id, (name, _) in rooms.items()}
+    if "if HiddenSites.PASSAGES.has(id) or Bark.ROOMS.has(id):continue" not in interiors:
+        raise RuntimeError("Detached cavern outside-door gate changed")
+    for id, door in doors.items():
+        match = re.search(r'(?m)^\s*"' + id + r'"\s*:\s*\{[^\n]*?"door"\s*:\s*Vector3\(([^)]+)\)', interiors)
+        if (not match or re.sub(r"\s+", "", match[1]) != door
+                or (id in names and not re.search(r'"name"\s*:\s*"' + re.escape(names[id]) + r'"', match.group()))):
+            raise RuntimeError(f"Detached cavern exterior door/name changed: {id}")
+    # All ordinary external routes and late restores already honor the same
+    # far-pack fence used by detached room art. Web prefetch is prohibited.
+    game = read("game")
+    sky = game.split("func sky_ferry(up: bool) -> bool:", 1)[-1].split("\nfunc ", 1)[0]
+    if ('if not require_later_pack():' not in sky
+            or 'if not Willowmere.holds(player.global_position) and player.global_position.distance_to(Willowmere.FERRY)<1.55 and Willowmere.open(flags,player.level) and not dungeon.inside() and player.alive and not in_combat():\n\t\tif not require_later_pack():return' not in game
+            or 'if pack != null and not pack.mounted and not starter_resume_safe(d, _resume_offline()):\n\t\tif not require_later_pack():' not in game
+            or 'if region in ["lebellia","cloudgrove","willowmere"] and not game.require_later_pack():' not in read("lebellia")
+            or 'if eager or capital_transition or current!="" or OS.has_feature("web"):' not in read("region_stream")):
+        raise RuntimeError("Detached cavern pack route fence changed")
+    rest = sfx.replace(beds.group(), "", 1).replace(zones.group(), "", 1)
+    if any(f'"{key}"' in rest for key in desired):
+        raise RuntimeError("Detached cavern ambience key used outside audited tables")
+    for file in [*(PROJECT / "scripts").rglob("*.gd"), *(PROJECT / "content").rglob("*.json"),
+                 *(PROJECT / "data").rglob("*.json"), *PROJECT.glob("*.tscn"), *PROJECT.glob("*.tres")]:
+        text = file.read_text(encoding="utf-8")
+        for key, path in desired.items():
+            if Path(path).name in text and (file != PROJECT / "scripts/sfx.gd" or text.count(Path(path).name) != 1):
+                raise RuntimeError(f"Detached cavern ambience acquired a new consumer: {file.name}: {path}")
+            if file != PROJECT / "scripts/sfx.gd" and f'"{key}"' in text:
+                raise RuntimeError(f"Detached cavern ambience acquired new key consumer: {file.name}: {key}")
+    return set(desired.values())
+
+
 # These authored sheets serve native-only optional preview profiles and, for
 # three named profiles, the existing detached Great Plains watch duty. No
 # active starter/shared foe, Data.ENEMIES atlas, Deep Catalog or Fen alias
@@ -353,6 +641,207 @@ def exclusive_encounter_atlases():
     if init_readers != {"scripts/game.gd"} or game.count(".init_regional(") != 2:
         raise RuntimeError("Exclusive encounter visual initialization acquired another caller")
     return {f"art/enemies/{id}.png" for id in owners}
+
+
+
+# Ordered, already-authored combat VFX fallback rows. A fallback only moves
+# when every occurrence is in a literal list whose first sheet is retained
+# together with its exact metadata/import. The native build retains all art;
+# Web eventually mounts these same original bytes with its ordinary far pack.
+# Never move a selected effect, even if it is high-level or rarely used.
+COMBAT_FALLBACK_ROWS = {
+    "scripts/combat.gd": (
+        ('"fire": ["fire/fireball", "fire/flame-pillar", "fire/fire-ring"],', "fire/fireball", ("fire/flame-pillar", "fire/fire-ring")),
+        ('"ice": ["ice/frost-nova", "ice/ice-spikes", "ice/snowflake-burst"],', "ice/frost-nova", ("ice/ice-spikes", "ice/snowflake-burst")),
+        ('"steel": ["impacts/hit-spark", "melee/sword-slash", "nature/quake"],', "impacts/hit-spark", ("melee/sword-slash",)),
+        ('"earth": ["nature/quake", "nature/earth-spike"],', "nature/quake", ("nature/earth-spike",)),
+        ('"none": ["arcane/mana-burst", "arcane/arcane-orb"],', "arcane/mana-burst", ("arcane/arcane-orb",)),
+    ),
+    "scripts/calling_vfx.gd": (
+        ('["nature/tornado", "ice/ice-spikes"],', "nature/tornado", ("ice/ice-spikes",)),
+    ),
+}
+
+
+def combat_sheet_sources(ids):
+    return {f"art/vfx/{id}/{id.rsplit('/', 1)[1]}.{ext}"
+            for id in ids for ext in ("png", "json")}
+
+
+def combat_fallback_sources(owners):
+    """Fail closed when ordered fallback dominance or package closure changes."""
+    files = {p.relative_to(PROJECT).as_posix(): p.read_text(encoding="utf-8")
+             for folder, glob in (("scripts", "*.gd"), ("content", "*.json"), ("data", "*.json"), (".", "*.tscn"), (".", "*.tres"))
+             for p in ((PROJECT / folder).glob(glob) if folder == "." else (PROJECT / folder).rglob(glob))}
+    moved_ids = set()
+    primary_ids = set()
+    expected = {}
+    for path, rows in COMBAT_FALLBACK_ROWS.items():
+        body = files[path]
+        for row, first, ids in rows:
+            if sum(line.strip() == row for line in body.splitlines()) != 1:
+                raise RuntimeError(f"Ordered combat fallback row changed: {path}: {row}")
+            primary_ids.add(first)
+            moved_ids.update(ids)
+            for id in ids:
+                expected.setdefault(id, []).append((path, row))
+    # Match every runtime mention, including a full resource path, to one
+    # of the exact guarded rows. New direct references must re-audit the split.
+    for id in moved_ids:
+        leaf = id.rsplit("/", 1)[1]
+        actual = [(path, line.strip()) for path, body in files.items()
+                  for line in body.splitlines() if leaf in line]
+        if sorted(actual) != sorted(expected[id]):
+            raise RuntimeError(f"Combat fallback acquired new consumer: {id}: {actual}")
+    # Known dynamic API consumers must be explicitly re-audited if new
+    # callers appear (e.g. constructing an effect ID from a data table).
+    call_counts = {"scripts/calling_vfx.gd": 3, "scripts/combat.gd": 8,
+                   "scripts/main.gd": 3, "scripts/pixelfx.gd": 1}
+    actual_call_counts = {}
+    call = re.compile(r"\bPixelFX\.(?:spawn|resolve|has_sheet|pick|texture_path|sheet_path|metadata)\s*\(")
+    for path, text in files.items():
+        count = sum(bool(call.search(line)) for line in text.splitlines()
+                    if not line.strip().startswith("#"))
+        if count:
+            actual_call_counts[path] = count
+    if actual_call_counts != call_counts:
+        raise RuntimeError("Combat fallback dynamic selector consumers changed")
+    script_readers = {path for path, text in files.items() if "res://scripts/pixelfx.gd" in text}
+    if script_readers != {"scripts/calling_vfx.gd", "scripts/combat.gd", "scripts/main.gd"}:
+        raise RuntimeError("Combat fallback PixelFX script consumer changed")
+    if moved_ids & primary_ids:
+        raise RuntimeError("Combat fallback also selected as retained primary")
+    # Selection is an ordered pick, including the tier-specific CallingVFX row.
+    # Do not silently retain this optimization if the selectors become random,
+    # direct indexing, or a post-load alternative selection mechanism.
+    pick = files["scripts/pixelfx.gd"]
+    calling = files["scripts/calling_vfx.gd"]
+    combat = files["scripts/combat.gd"]
+    for body, fragment in (
+        (pick, 'static func pick(candidates: Array) -> String:\n\tfor id in candidates:\n\t\tif has_sheet(id):\n\t\t\treturn resolve(id)\n\treturn ""'),
+        (pick, 'static func resolve(fx_id: String) -> String:\n\tif fx_id.begins_with("optional/"):'),
+        (pick, 'if ResourceLoader.exists(ROOT + fx_id + ".png"):\n\t\treturn fx_id\n\tvar doubled := fx_id + "/" + fx_id.get_file()\n\tif ResourceLoader.exists(ROOT + doubled + ".png"):\n\t\treturn doubled'),
+        (calling, 'return data[index]'),
+        (calling, 'return PixelFX.pick(candidates(cls, tier, kind))'),
+        (combat, 'id = PixelFX.pick(SKILL_FX.get(element, []))'),
+    ):
+        if fragment not in body:
+            raise RuntimeError("Combat fallback selector changed")
+    # Both actual packed imported texture and its .import must be present,
+    # plus the raw frame JSON. A source file on disk alone does not prove it
+    # was exported. All six dominant alternatives stay in boot.
+    moved = combat_sheet_sources(moved_ids)
+    primary = combat_sheet_sources(primary_ids)
+    for source in sorted(moved | primary):
+        expected_count = 2 if source.endswith(".png") else 1
+        if owners.count(source) != expected_count:
+            raise RuntimeError(f"Combat fallback pack closure changed: {source}")
+    return moved, primary
+
+
+
+# Only 17 specific regional civilian variants. The four Lite defaults, the
+# eagerly constructed Rook companion, and Willowmere's two variants remain.
+# This is a relocation of original imported bytes, not an artwork reduction.
+DETACHED_CIVILIAN_VARIANTS = {
+    "frog_amber", "frog_azure", "frog_moss", "frog_plum", "frog_rose",
+    "owl_ash", "owl_barn", "owl_dusk", "owl_russet", "owl_umber",
+    "rat_blue", "rat_charcoal", "rat_cocoa", "rat_cream",
+    "turtle_ivory", "turtle_ochre", "turtle_slate",
+}
+RESIDENT_CIVILIAN_VARIANTS = {
+    "frog_jade", "owl_snow", "rat_silver", "turtle_jade",
+    "rat_russet", "turtle_coral", "turtle_olive",
+}
+
+
+def civilian_variant_atlases(owners):
+    """Audit exact static consumers, region rows, fallbacks and travel gates."""
+    files = {}
+    for folder in ("scripts", "content", "data", "web", "multiplayer/server"):
+        for directory, dirs, names in os.walk(PROJECT / folder):
+            dirs[:] = [d for d in dirs if d not in {"node_modules", "build", ".git"}]
+            for name in names:
+                p = Path(directory) / name
+                if p.suffix in {".gd", ".json", ".ts", ".js", ".html", ".mjs", ".tres", ".tscn"} and name != "package-lock.json":
+                    files[p.relative_to(PROJECT).as_posix()] = p.read_text(encoding="utf-8")
+    for p in (*PROJECT.glob("*.tscn"), *PROJECT.glob("*.tres")):
+        files[p.name] = p.read_text(encoding="utf-8")
+    detached = {"roam_var_" + x for x in DETACHED_CIVILIAN_VARIANTS}
+    retained = {"roam_var_" + x for x in RESIDENT_CIVILIAN_VARIANTS}
+    all_ids = detached | retained
+    data_paths = {"content/regions/lebellia_population.json", "content/regions/lebellia_citizen_variants.json"}
+    for path in data_paths:
+        rows = json.loads(files[path])
+        if len(rows) != 24 or {r["id"] for r in rows} != all_ids:
+            raise RuntimeError("Civilian variant authored catalogue changed: " + path)
+    # Exact consumers of the generated ID prefix, including dynamic selection.
+    expected = data_paths | {
+        "scripts/capital_species_3d.gd", "scripts/cloudgrove_celestial.gd",
+        "scripts/cloudgrove_life_wave2.gd", "scripts/data.gd",
+        "scripts/town_commons.gd", "scripts/town_domestic_courts.gd",
+    }
+    if {p for p, body in files.items() if "roam_var_" in body} != expected:
+        raise RuntimeError("Civilian variant acquired a new source reader")
+    for path in ("scripts/data.gd", "scripts/capital_species_3d.gd"):
+        if any(id in files[path] for id in detached):
+            raise RuntimeError("Civilian variant reached an eager actor or fallback: " + path)
+    for path in ("scripts/town_commons.gd", "scripts/town_domestic_courts.gd"):
+        for line in files[path].splitlines():
+            if any(id in line for id in detached) and not line.lstrip().startswith(('"lebellia":', '"cloudgrove":', '"underroot":')):
+                raise RuntimeError("Civilian variant moved to an ungated settlement: " + path)
+    # The only dynamic population data reader is the actual gated city builder.
+    if {p for p, body in files.items() if any(x.rsplit("/", 1)[1] in body for x in data_paths)} != {"scripts/lebellia_population.gd"}:
+        raise RuntimeError("Civilian population data acquired a new consumer")
+    # A new caller of the common model resolver needs an explicit dependency
+    # review instead of quietly inheriting this optimization.
+    model_readers = {
+        "civic_performance", "cloudgrove_celestial", "cloudgrove_life_wave2",
+        "hero", "interiors", "lebellia", "lebellia_civic_interiors",
+        "lebellia_civic_life", "lebellia_outskirts", "lebellia_population",
+        "lebellia_ring", "lebellia_ring_community", "lebellia_small_life",
+        "lebellia_ward_life", "lodging_patrons", "region_stream",
+        "regional_festivals", "town_commons", "town_daily_life",
+        "town_domestic_courts", "willow_resident", "willowmere",
+    }
+    if {p for p, body in files.items() if "res://scripts/capital_species_3d.gd" in body} != {"scripts/" + p + ".gd" for p in model_readers}:
+        raise RuntimeError("Civilian model resolver consumer graph changed")
+    for builder, callers in {
+        "cloudgrove_celestial": {"cloudgrove", "cloudgrove_celestial"},
+        "cloudgrove_life_wave2": {"settlement_ecosystem", "cloudgrove_life_wave2"},
+        "town_commons": {"settlement_ecosystem", "underroot/refuge_life", "town_commons"},
+        "town_domestic_courts": {"settlement_ecosystem", "underroot/refuge_life", "town_domestic_courts"},
+    }.items():
+        needle = "res://scripts/" + builder + ".gd"
+        actual = {p for p, body in files.items() if needle in body}
+        if actual != {"scripts/" + name + ".gd" for name in callers}:
+            raise RuntimeError("Civilian variant region builder consumer changed: " + builder)
+
+    # Guard the actual resolver, Rook's atlas, region dispatch and admission.
+    for path, snippet in (
+        ("scripts/capital_species_3d.gd", 'const LITE_CIVILIANS={"frog":"roam_var_frog_jade","owl":"roam_var_owl_snow","rat":"roam_var_rat_silver","turtle":"roam_var_turtle_jade"}'),
+        ("scripts/capital_species_3d.gd", 'var backup:="roam_var_rat_silver" if rat.begins_with("roam_var_rat_") else "roam_lebellia_guard_rat"'),
+        ("scripts/data.gd", '"sheet": "roam_var_rat_russet"'),
+        ("scripts/lebellia.gd", 'if region in ["lebellia","cloudgrove","willowmere"] and not game.require_later_pack():'),
+        ("scripts/lebellia.gd", 'load("res://scripts/lebellia_population.gd").build(world,data)'),
+        ("scripts/game.gd", 'if not require_later_pack():\n\t\t\treturn false\n\tvar staged:bool=OS.has_feature("web")'),
+        ("scripts/game.gd", 'if pack != null and not pack.mounted and not starter_resume_safe(d, _resume_offline()):'),
+        ("scripts/region_stream.gd", 'if eager or capital_transition or current!="" or OS.has_feature("web"):'),
+        ("scripts/settlement_ecosystem.gd", 'if id=="cloudgrove":preload("res://scripts/cloudgrove_life_wave2.gd").attach'),
+        ("scripts/underroot/refuge_life.gd", 'load("res://scripts/town_commons.gd").attach(parent,"underroot",lite)'),
+        ("scripts/underroot/refuge_life.gd", 'load("res://scripts/town_domestic_courts.gd").attach(parent,"underroot",lite)'),
+    ):
+        if snippet not in files[path]:
+            raise RuntimeError("Civilian variant travel or resolver guard changed: " + path)
+    move = {"art/capital_pixel/" + id + ".png" for id in detached}
+    keep = {"art/capital_pixel/" + id + ".png" for id in retained}
+    if len(move) != 17 or len(keep) != 7 or move & keep:
+        raise RuntimeError("Civilian variant split membership changed")
+    for source in move | keep:
+        if owners.count(source) != 2:
+            raise RuntimeError("Civilian variant import/remap closure changed: " + source)
+    return move, keep
+
 
 
 def read_pack(data):
@@ -429,7 +918,15 @@ def split(output, keep_original=False):
         raise RuntimeError(f"Missing live SideTales figures: {sorted(figure_sources - set(owners))}")
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
-    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | exclusive_encounter_atlases()
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | detached_cavern_ambience() | exclusive_encounter_atlases() | detached_room_glbs()
+    fallback_late, fallback_primary = combat_fallback_sources(owners)
+    cloud_late |= fallback_late
+    civilian_late, civilian_keep = civilian_variant_atlases(owners)
+    cloud_late |= civilian_late
+    if civilian_keep & cloud_late or any(LATER.search(source) and source not in keep for source in civilian_keep):
+        raise RuntimeError("Civilian variant fallback would leave boot")
+    if fallback_primary & cloud_late or any(LATER.search(source) and source not in keep for source in fallback_primary):
+        raise RuntimeError("Combat fallback dominant alternative would leave boot")
     if cloud_late & keep:
         raise RuntimeError("Audited late asset has a hard preload")
     if not cloud_late <= set(owners):

@@ -33,6 +33,14 @@ function fakeDatabase(){
  // this transport fixture controls *only* readiness to simulate outages.
  let ready=true,probes=0;
  repo.probePersistentRealm=async()=>{probes++;return ready};
+ // This pg-mem fixture intentionally has only the foundation migration.
+ // Explicitly model the already-probed empty moderation policy; actual
+ // social tables/locks and strict admission are covered by real PG16 QA.
+ repo.social.ready=async()=>true;
+ repo.social.showPresence=async()=>true;
+ repo.social.blockedBy=async()=>new Set();
+ repo.social.mutedAccounts=async()=>new Set();
+ repo.social.blockedAccounts=async()=>new Set();
  return {repo,pool,setReady(v){ready=v},probes:()=>probes};
 }
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -298,4 +306,132 @@ test("persistent Sentinel: signed party earn normal loot, character switch durin
   const restored=await b.wait(m=>m.type==="progression_state"&&m.inventory?.sentinel_leaf===1);
   assert.equal(restored.scope,"verified_character");assert.equal(restored.xp,30);assert.equal(restored.coins,6);
  }finally{releaseFirst();for(const client of [a,b,c])client?.ws.terminate();await app.close();await repo.close()}
+}));
+
+test("persistent selection checkpoints unsaved authoritative movement, refreshes in place, and fails closed on write failure",()=>withEnv(async()=>{
+ const f=fakeDatabase(),{repo}=f,{app,url}=await appFor(repo);let c;
+ try{
+  c=await open(url);c.send(join());await c.wait(p=>p.type==="account_ready");
+  const next=(from,p)=>until(()=>c.seen.slice(from).find(p));
+  const create=async(handle,calling)=>{
+   const from=c.seen.length;c.send({type:"character_create",handle,calling});
+   return (await next(from,p=>p.type==="character_created"&&p.character.handle===handle)).character.character_id;
+  };
+  const select=async id=>{
+   const from=c.seen.length;c.send({type:"character_select",character_id:id});
+   const selected=await next(from,p=>p.type==="character_selected"&&p.character.character_id===id);
+   await next(from,p=>p.type==="progression_state"&&p.scope==="verified_character");
+   return selected.character;
+  };
+  const a=await create("CheckpointA","bow"),b=await create("CheckpointB","hammer");
+  const account=await repo.ensureActiveAccount(issuer,"alpha");
+  const move=async()=>{
+   let from=c.seen.length;c.send({type:"input",seq:1,dx:1,dz:0});
+   await next(from,p=>p.type==="position_ack"&&p.seq===1);
+   await delay(170);
+   from=c.seen.length;c.send({type:"input",seq:2,dx:0,dz:0});
+   return next(from,p=>p.type==="position_ack"&&p.seq===2);
+  };
+  const init=await select(a),move1=await move();
+  assert(move1.x>init.pos_x);
+  assert.equal((await repo.characterForAccount(account,a)).pos_x,init.pos_x);
+  const second=await select(b);assert.equal(second.pos_x,init.pos_x);
+  assert.equal((await repo.characterForAccount(account,a)).pos_x,move1.x);
+  assert.equal((await select(a)).pos_x,move1.x);
+  const move2=await move();assert(move2.x>move1.x);
+  assert.equal((await select(a)).pos_x,move2.x);
+  const move3=await move();assert(move3.x>move2.x);
+  const old=repo.persistPosition.bind(repo);
+  repo.persistPosition=async()=>{throw Error("isolated failure")};
+  const from=c.seen.length;c.send({type:"character_select",character_id:b});
+  await next(from,err("character_save_unavailable"));
+  assert(!c.seen.slice(from).some(p=>p.type==="character_selected"));
+  const still=await next(c.seen.length,p=>p.type==="position_ack");assert.equal(still.x,move3.x);
+  repo.persistPosition=old;
+  await select(b);
+  assert.equal((await repo.characterForAccount(account,a)).pos_x,move3.x);
+  assert.equal((await repo.characterForAccount(account,b)).pos_x,second.pos_x);
+ }finally{c?.ws.terminate();await app.close();await repo.close()}
+}));
+
+test("persistent reconnect retries failed disconnect movement before publishing a selected actor",()=>withEnv(async()=>{
+ const {repo}=fakeDatabase(),{app,url}=await appFor(repo);let a,b;
+ const originalWrite=repo.persistPosition.bind(repo);
+ const attempts=[];
+ let fail=true;
+ repo.persistPosition=async(account,id,next)=>{
+  attempts.push({account,id,...next});
+  if(fail)return false;
+  return originalWrite(account,id,next);
+ };
+ try{
+  a=await open(url);a.send(join());await a.wait(m=>m.type==="account_ready");
+  a.send({type:"character_create",handle:"RecoveryFrog",calling:"bow"});
+  const id=(await a.wait(m=>m.type==="character_created")).character.character_id;
+  const account=await repo.ensureActiveAccount(issuer,"alpha");
+  a.send({type:"character_select",character_id:id});
+  const selected=(await a.wait(m=>m.type==="character_selected")).character;
+  await a.wait(m=>m.type==="encounter_state");
+  a.send({type:"input",seq:1,dx:1,dz:0});
+  await a.wait(m=>m.type==="position_ack"&&m.seq===1);
+  await delay(150);
+  a.send({type:"input",seq:2,dx:0,dz:0});
+  const walked=await a.wait(m=>m.type==="position_ack"&&m.seq===2);
+  assert(walked.x>selected.pos_x);
+  assert.equal((await repo.characterForAccount(account,id)).pos_x,selected.pos_x);
+  a.ws.terminate();await until(()=>attempts.length===1);
+  b=await open(url);b.send(join());await b.wait(m=>m.type==="account_ready");
+  b.send({type:"character_select",character_id:id});
+  await b.wait(err("character_save_unavailable"));
+  assert.equal(attempts.length,2);
+  assert(!b.seen.some(m=>m.type==="character_selected"));
+  assert.equal((await repo.characterForAccount(account,id)).pos_x,selected.pos_x);
+  fail=false;
+  b.send({type:"character_select",character_id:id});
+  const resumed=(await b.wait(m=>m.type==="character_selected")).character;
+  assert.equal(resumed.pos_x,walked.x);assert.equal(resumed.pos_z,walked.z);
+  assert.equal((await repo.characterForAccount(account,id)).pos_x,walked.x);
+  assert.deepEqual(attempts.map(x=>({id:x.id,x:x.x,z:x.z})),Array(3).fill({id,x:walked.x,z:walked.z}));
+  await b.wait(m=>m.type==="progression_state");
+ }finally{a?.ws.terminate();b?.ws.terminate();await app.close();await repo.close()}
+}));
+
+test("persistent selection never exposes a hidden actor or clears durable recipient shields while filters load",()=>withEnv(async()=>{
+ const {repo}=fakeDatabase(),{app,url}=await appFor(repo);let a,b,release;
+ const aa=await repo.ensureActiveAccount(issuer,"privacy-alpha"),ba=await repo.ensureActiveAccount(issuer,"privacy-beta");
+ let block=false,fail=false,reached;
+ repo.social.showPresence=async id=>{
+  if(id!==aa)return true;
+  if(block){await new Promise(r=>{release=r;reached=true});if(fail)throw Error("isolated privacy read failure")}
+  return false;
+ };
+ repo.social.blockedBy=async id=>new Set(id===aa?[ba]:[]);
+ const next=(c,from,p)=>until(()=>c.seen.slice(from).find(p));
+ async function admit(subject,handle){
+  const c=await open(url);c.send(join(token(subject),{name:handle}));const w=await c.wait(m=>m.type==="welcome");
+  await c.wait(m=>m.type==="account_ready");c.send({type:"character_create",handle,calling:"bow"});
+  const id=(await c.wait(m=>m.type==="character_created")).character.character_id;
+  return {c,id,peer:w.id};
+ }
+ async function who(observer,peer){const from=observer.seen.length;observer.send({type:"who"});const w=await next(observer,from,m=>m.type==="who");return w.players.some(p=>p.id===peer)}
+ try{
+  const A=await admit("privacy-alpha","PrivateFrog"),B=await admit("privacy-beta","ObserverFrog");a=A.c;b=B.c;
+  b.send({type:"character_select",character_id:B.id});await b.wait(m=>m.type==="encounter_state");
+  block=true;reached=false;
+  const init=a.seen.length;a.send({type:"character_select",character_id:A.id});await until(()=>reached);
+  assert(!a.seen.slice(init).some(m=>m.type==="character_selected"));
+  assert.equal(await who(b,A.peer),false,"first selection must not publish before durable privacy load");
+  release();await next(a,init,m=>m.type==="encounter_state");await delay(2100);
+  block=true;fail=true;reached=false;
+  const from=a.seen.length;a.send({type:"character_select",character_id:A.id});await until(()=>reached);
+  assert(!a.seen.slice(from).some(m=>m.type==="character_selected"));
+  assert.equal(await who(b,A.peer),false,"previous privacy remains while reload is pending");
+  const start=a.seen.length,echo=b.seen.length;b.send({type:"chat",channel:"world",text:"Fixture shield check"});
+  await next(b,echo,m=>m.type==="chat"&&m.text==="Fixture shield check");await delay(30);
+  assert(!a.seen.slice(start).some(m=>m.type==="chat"&&m.text==="Fixture shield check"));
+  release();await next(a,from,err("social_storage_unavailable"));
+  assert(!a.seen.slice(from).some(m=>m.type==="character_selected"));
+  const motion=a.seen.length;a.send({type:"input",seq:1,dx:1,dz:0});
+  await next(a,motion,m=>m.type==="position_ack"&&m.seq===1);
+ }finally{release?.();a?.ws.terminate();b?.ws.terminate();await app.close();await repo.close()}
 }));

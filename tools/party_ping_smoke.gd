@@ -66,9 +66,10 @@ func _run() -> void:
 	_check(world.chat_ui.lines.size() == before, "valid ping commands send without notice")
 	# Incoming ping: notice line + nameplate flash on the roster actor.
 	var actor := Visual.new()
-	root.add_child(actor)
+	# Match real peer construction: configure owns both sprite and plate.
 	actor.presence_only = true
-	actor.label_name = "Alice"
+	actor.configure("Alice", "bellstaff")
+	root.add_child(actor)
 	world.peers = {"a": actor}
 	world._receive({"type": "party_ping", "name": "Alice", "kind": "help"})
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Party ping: Alice — help, please")), "ping notice line")
@@ -87,4 +88,10 @@ func _run() -> void:
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Pings ring your party")), "unavailable notice")
 	_check(world.chat_ui.lines.any(func(l): return l.contains("Give pings a breath")), "cooldown notice")
 	print("PARTY_PING_SMOKE: %d checks, %d failures" % [checks, failures])
+	# Release the fixture-owned peer visual and chat tree before renderer shutdown.
+	world.peers.clear()
+	actor.queue_free()
+	world.queue_free()
+	await process_frame
+	await process_frame
 	quit(1 if failures > 0 else 0)

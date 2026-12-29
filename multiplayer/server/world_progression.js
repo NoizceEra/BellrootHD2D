@@ -47,7 +47,43 @@ function rewardId(instanceId,revision,characterId){
  // Deterministic UUID, safe for the repository's receipt primary key.
  return hex.slice(0,8)+"-"+hex.slice(8,12)+"-4"+hex.slice(13,16)+"-8"+hex.slice(17,20)+"-"+hex.slice(20,32);
 }
-function createWorldProgression({send,peers,repository=null}){
+// Register completion-time earned writes for all recipients before starting the
+// first transaction. A new socket may otherwise select a later recipient while
+// the first recipient is blocked, then display stale progression indefinitely.
+// Fences are per character across instances; they track only in-flight awards,
+// never change the original recipient, and settle on both success and failure.
+function createRewardFence(){
+ const pending=new Map();
+ function entry(key){let state=pending.get(key);if(!state)pending.set(key,state={tasks:new Set(),revision:0,readers:0});return state}
+ function cleanup(key,state){if(!state.tasks.size&&!state.readers&&pending.get(key)===state)pending.delete(key)}
+ function track(targets,work){
+  const keys=new Set(targets.filter(t=>t.account&&t.character).map(t=>t.character));
+  let resolve,reject;const task=new Promise((ok,fail)=>{resolve=ok;reject=fail});
+  for(const key of keys){const state=entry(key);state.tasks.add(task);state.revision++}
+  const done=()=>{for(const key of keys){const state=pending.get(key);if(state){state.tasks.delete(task);cleanup(key,state)}}};
+  task.then(done,done);
+  try{resolve(work())}catch(error){reject(error)}
+  return task;
+ }
+ async function wait(character){
+  while(pending.get(character)?.tasks.size)await Promise.allSettled([...pending.get(character).tasks]);
+ }
+ // A reward may also start while the database snapshot itself is awaiting.
+ // Retain a version only for live readers/writers and retry that read if so.
+ async function snapshot(character,read){
+  const state=entry(character);state.readers++;
+  try{
+   for(;;){
+    await wait(character);
+    const revision=state.revision;
+    const value=await read();
+    if(revision===state.revision&&!state.tasks.size)return value;
+   }
+  }finally{state.readers--;cleanup(character,state)}
+ }
+ return {track,wait,snapshot};
+}
+function createWorldProgression({send,peers,repository=null,rewardFence=createRewardFence()}){
  const instanceId=randomUUID();
  const current=(ws,peer,selected,epoch)=>peers.get(ws)===peer&&peer.joined&&peer.characterId===selected&&(peer.selectionEpoch||0)===epoch;
  const adopt=(peer,snapshot,selected,epoch)=>{
@@ -86,12 +122,13 @@ function createWorldProgression({send,peers,repository=null}){
  // after an await, and never re-read another recipient's identity for the
  // transaction. A committed earned award belongs to the original character;
  // only the same still-selected socket may receive its refreshed UI state.
- function completionRoster(){
-  return [...peers].map(([ws,peer])=>({ws,peer,id:peer.id,account:peer.accountId||null,
+ function captureRecipient(ws,peer){
+  return {ws,peer,id:peer.id,account:peer.accountId||null,
    character:peer.characterId||null,epoch:peer.selectionEpoch||0,
    active:peer.joined&&peer.mode==="input_v1",x:peer.x,z:peer.z,
-   partyId:peer.partyId||null,blocked:blockedFromOverworld(peer)}));
+   partyId:peer.partyId||null,blocked:blockedFromOverworld(peer)};
  }
+ function completionRoster(){return [...peers].map(([ws,peer])=>captureRecipient(ws,peer))}
  function sameRecipient(t){
   const p=t.peer;
   return peers.get(t.ws)===p&&p.joined&&p.id===t.id&&p.mode==="input_v1"&&
@@ -116,6 +153,7 @@ function createWorldProgression({send,peers,repository=null}){
   const sharingParties=new Set(roster.filter(t=>t.active&&t.partyId&&!t.blocked&&recentContributor(t)).map(t=>t.partyId));
   const targets=roster.filter(t=>t.active&&!t.blocked&&nearDefeat(t.x,t.z,defeat)&&
    (recentContributor(t)||sharingParties.has(t.partyId)));
+  return rewardFence.track(targets,async()=>{
   const results=[];
   for(const t of targets){
    const {ws,peer,account,character,epoch,id}=t;
@@ -154,6 +192,7 @@ function createWorldProgression({send,peers,repository=null}){
    }
   }
   return results;
+  });
  }
  async function awardBellActivation(participants,revision,context){
   // Only ringers still near the server-side completion point qualify.
@@ -164,6 +203,7 @@ function createWorldProgression({send,peers,repository=null}){
    return entry&&t.active&&!t.blocked&&nearDefeat(t.x,t.z,context)&&
     (entry.accountId||null)===t.account&&(entry.characterId||null)===t.character;
   });
+  return rewardFence.track(targets,async()=>{
   const results=[];
   for(const t of targets){
    const {ws,peer,account,character,epoch,id}=t;
@@ -196,10 +236,12 @@ function createWorldProgression({send,peers,repository=null}){
    }
   }
   return results;
+  });
  }
  async function awardDungeon(runId,entries){
   // Capture identities before any await; never redirect a payout on character switch.
   const targets=entries.map(([ws,p])=>({ws,p,account:p.accountId,character:p.characterId,epoch:p.selectionEpoch||0}));
+  return rewardFence.track(targets,async()=>{
   const results=await Promise.allSettled(targets.map(async({ws,p,account,character,epoch})=>{
    if(account&&repository&&character){
     // Per-run receipt and first-clear bonus commit together in the repository.
@@ -223,6 +265,7 @@ function createWorldProgression({send,peers,repository=null}){
    }
   }));
   if(results.some(r=>r.status==="rejected"))throw Error("dungeon_reward_unavailable");
+  });
  }
  async function awardFenVault(runId,entries){
   const results=await Promise.allSettled(entries.map(([ws,p])=>awardLiving(ws,p,{source:"siltbound_vault",key:"dungeon:willowmere_fen:"+runId,xp:90,coins:18,item:"vault_shard",quest:"fen_vault_clear"})));
@@ -230,6 +273,7 @@ function createWorldProgression({send,peers,repository=null}){
  }
  async function awardLiving(ws,p,reward){
   const character=p.characterId,epoch=p.selectionEpoch||0,account=p.accountId;
+  return rewardFence.track([{account,character}],async()=>{
   const earned={xp:reward.xp,coins:reward.coins,[reward.item]:1};
   if(account&&repository&&character){
    const mutationId=rewardId("living:"+reward.key,0,character);
@@ -253,84 +297,79 @@ function createWorldProgression({send,peers,repository=null}){
    send(ws,{type:"progression_reward",scope:"session_only",source:reward.source,earned,receipt_id:reward.key});
    send(ws,stateOf(p));
   }
+  });
  }
- async function awardExploration(ws,p,landmark,sharedBy=null){
-  // Once per character, ever: the deterministic receipt id makes reconnects,
-  // restarts and re-entries idempotent in the repository. A duplicate
-  // receipt means a previous session already discovered it — mark seen and
-  // stay silent instead of re-toasting. Guests are session-only.
-  if(!p.joined||p.mode!=="input_v1"||blockedFromOverworld(p))return false;
-  // Party exploration sharing (owner mandate 2026-12-18): a fresh discovery
-  // shares with party members (max 4) the server places within
-  // PARTY_SHARE_RADIUS of the landmark at the discovery moment — exploring
-  // together levels together, but no AFK leeching across the map. Snapshot
-  // candidates synchronously, before any DB await; shared awards never
-  // re-share, and each recipient's own once-ever receipt still applies.
-  const shareCandidates=[];
-  if(!sharedBy&&p.partyId&&Number.isFinite(landmark.x)&&Number.isFinite(landmark.z)){
-   for(const [otherWs,other] of peers){
-    if(other===p||!other.joined||other.mode!=="input_v1"||blockedFromOverworld(other))continue;
-    if(other.partyId!==p.partyId)continue;
-    if(!Number.isFinite(other.x)||!Number.isFinite(other.z))continue;
-    if(Math.hypot(other.x-landmark.x,other.z-landmark.z)<=PARTY_SHARE_RADIUS)
-     shareCandidates.push([otherWs,other]);
-    if(shareCandidates.length>=3)break;
-   }
-  }
-  const shareWithParty=async()=>{
-   for(const [otherWs,other] of shareCandidates){
-    if(!other.joined||other.partyId!==p.partyId||peers.get(otherWs)!==other)continue;
-    await awardExploration(otherWs,other,landmark,p.name||"A party member").catch(()=>false);
-   }
+ async function awardExploration(ws,p,landmark){
+  // The actor and all eligible party recipients are captured synchronously
+  // at the discovery moment. A committed discovery belongs to the selected
+  // character then, not a character selected while storage is awaiting.
+  if(peers.get(ws)!==p||!p.joined||p.mode!=="input_v1"||blockedFromOverworld(p))return false;
+  if(p.accountId&&!p.characterId)return false;
+  if(p.explorationSeen?.has((p.characterId||"guest")+":"+landmark.id)||Date.now()<(p.explorationRetryAt||0))return false;
+  const source=captureRecipient(ws,p);
+  const name=p.name||"A party member";
+  const candidates=source.partyId&&Number.isFinite(landmark.x)&&Number.isFinite(landmark.z)?
+   completionRoster().filter(t=>t.peer!==p&&t.active&&!t.blocked&&t.partyId===source.partyId&&
+    (!t.account||t.character)&&nearDefeat(t.x,t.z,landmark)).slice(0,3):[];
+  const share=async()=>{
+   // Never re-read live party IDs (two departed parties would both be
+   // null), current character, or sender name after the first await.
+   // As with encounter payouts, original earned verified recipients can
+   // receive a durable receipt after switching or disconnecting; UI
+   // updates and guest session rewards require the same live selection.
+   for(const target of candidates)await earnExploration(target,landmark,name).catch(()=>false);
   };
-  const key=(p.characterId||"guest")+":"+landmark.id;
+  return rewardFence.track([source,...candidates],()=>earnExploration(source,landmark,null,share));
+ }
+ async function earnExploration(t,landmark,sharedBy,share=null){
+  const {ws,peer:p,account,character,epoch}=t;
+  const key=(character||"guest")+":"+landmark.id;
   const seen=p.explorationSeen||(p.explorationSeen=new Set());
   if(seen.has(key))return false;
-  if(Date.now()<(p.explorationRetryAt||0))return false;
+  if(sameRecipient(t)&&Date.now()<(p.explorationRetryAt||0))return false;
+  if(account&&(!repository||!character)||!account&&!sameRecipient(t))return false;
   seen.add(key);
   const earned={xp:landmark.xp,coins:0};
   const packet=scope=>({type:"progression_reward",scope,
    source:"exploration:"+landmark.id,name:landmark.name,earned,
    ...(sharedBy?{shared:true,discovered_by:sharedBy}:{}),
    ...(landmark.hint?{hint:landmark.hint,material:landmark.material}:{})});
-  if(p.accountId&&repository){
-   if(!p.characterId){seen.delete(key);return false}
-   const selected=p.characterId,epoch=p.selectionEpoch||0;
-   const mutationId=rewardId("explore:"+landmark.id,0,selected);
+  if(account){
+   const mutationId=rewardId("explore:"+landmark.id,0,character);
    try{
-    const receipt=await repository.applyEarnedReward({accountId:p.accountId,
-     characterId:selected,mutationId,xp:landmark.xp,coins:0,items:{},quests:{}});
+    const receipt=await repository.applyEarnedReward({accountId:account,
+     characterId:character,mutationId,xp:landmark.xp,coins:0,items:{},quests:{}});
     if(receipt.duplicate)return false;
-    // Fresh discovery is committed; share even if the discoverer switched
-    // character during the await (candidates were snapshotted up front).
-    await shareWithParty();
-    if(!current(ws,p,selected,epoch))return true;
-    const snapshot=await repository.progressionForAccount(p.accountId,selected);
-    if(!current(ws,p,selected,epoch))return true;
+    if(share)await share();
+    if(!sameRecipient(t))return true;
+    const snapshot=await repository.progressionForAccount(account,character);
+    if(!sameRecipient(t))return true;
     if(!snapshot)throw Error("character_not_found");
-    adopt(p,snapshot,selected,epoch);
+    adopt(p,snapshot,character,epoch);
     send(ws,{...packet("verified_character"),receipt_id:mutationId});
     send(ws,stateOf(p,true));
     return true;
    }catch{
-    // Transient save failure: un-mark so a later tick retries; never fall
-    // back to guest rewards for a verified character.
+    // Never send an error or apply a retry backoff to a newly selected
+    // character because an old selection's reward failed.
     seen.delete(key);
-    p.explorationRetryAt=Date.now()+10000;
-    send(ws,{type:"error",code:"progression_save_unavailable"});
+    if(sameRecipient(t)){
+     p.explorationRetryAt=Date.now()+10000;
+     send(ws,{type:"error",code:"progression_save_unavailable"});
+    }
     return false;
    }
   }
-  if(p.accountId){seen.delete(key);return false}
   const state=p.trialProgress||{level:1,xp:0,coins:0,inventory:{},quests:{}};
   const raised=advanceXp(state.level,state.xp,landmark.xp);
   state.level=raised.level;state.xp=raised.xp;
   p.trialProgress=state;
   send(ws,packet("session_only"));
   send(ws,stateOf(p));
-  await shareWithParty();
+  if(share)await share();
   return true;
  }
+
  return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardFenVault,awardLiving,awardExploration,stateOf};
 }
-module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD,PARTY_SHARE_RADIUS,CONTRIBUTION_WINDOW_MS,defeatEligible,nearDefeat,blockedFromOverworld};
+module.exports={createWorldProgression,createRewardFence,rewardId,REWARD,BELL_REWARD,PARTY_SHARE_RADIUS,CONTRIBUTION_WINDOW_MS,defeatEligible,nearDefeat,blockedFromOverworld};

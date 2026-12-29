@@ -51,7 +51,7 @@ func _run()->void:
 	# Shared and contiguous routes deliberately remain present.
 	for key in ["lumenwater","orchard","rimeshelf","weeping","fogwood","tower","storm","reedmarsh","amber","glasswater","emberdeep","starfall","silent"]:
 		check(ResourceLoader.exists(bed_path(key),"AudioStreamOggVorbis"),"shared/early original retained "+key)
-	for path in ["res://art/ambience/campaign_finale.ogg","res://art/ambience/seedways_rootscape.ogg","res://art/ambience/celestial_works_rootscape.ogg","res://art/ambience/submerged_histories_rootscape.ogg"]:
+	for path in ["res://art/ambience/campaign_finale.ogg","res://art/ambience/seedways_rootscape.ogg"]:
 		check(ResourceLoader.exists(path,"AudioStreamOggVorbis"),"shared/finale/early cave original retained "+path)
 	world=load("res://main.tscn").instantiate()
 	root.add_child(world)
@@ -103,6 +103,8 @@ func _run()->void:
 	pack._process(0.2)
 	check(pack.mounted,"actual far PCK mounted")
 	for key in BEDS.values():check(ResourceLoader.exists(bed_path(key),"AudioStreamOggVorbis"),"original detached OGG delivered "+key)
+	for path in ["res://art/ambience/celestial_works_rootscape.ogg","res://art/ambience/submerged_histories_rootscape.ogg"]:
+		check(ResourceLoader.exists(path,"AudioStreamOggVorbis"),"original later cave track available after mounting "+path)
 	check(FileAccess.get_sha256(save_path)==hash and g.load_game(),"mount did not change checkpoint; late Continue succeeds")
 	close_ui()
 	check(g.player.global_position.is_equal_approx(city.ARRIVAL) and g.flags.coins==fees,"actual late Continue preserved capital and coins")

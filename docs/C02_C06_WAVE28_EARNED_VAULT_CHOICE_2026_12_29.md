@@ -1,0 +1,15 @@
+# C02/C06 Wave 28: earned Vault choice and Outer Watch
+
+Tested prior Wave 27 official tagged Windows Standalone export (Godot 4.7.2, pack SHA 5cd5d62f76fdba39ed4ff5c6c502956466d66616617e23a0b5ebf4beaa9266ee); exact base #877 a42141d508f855655b828444edf6c960433805d8, tree 085e314b5ba48397ffa2c7ff9a2b90315c876aec. Between tested Wave27 runtime and #877 there are only excluded QA/doc changes. Input SHA e8aed91c7c18a4bd726644bd89f5d6d8dcfe9c2353378c46a2a0b24539da332d is the genuine previously earned Bow checkpoint (no new level, flag, grant, or teleport). Two byte-identical copies independently followed collision-compliant walks, ordinary gate/interaction and button actions, and actual checkpoint reload. In both, Decide later before the Vault decision preserves stage three; actual Preserve/Share advances stage four once; subsequent conversation cannot re-select. Both unlock equivalent onward route and powers, travel legitimately into Great Plains Outer Watch, speak in order to Rowan, Owl Liaison, Automaton Watch and Sable, acquire four oral testimonies and four record keys, then unlock Windgrass Reach. Actual Automaton dialogue differs by choice. No Windgrass interaction, final choice rewrite, or finale claim. Both save [3,8.5] safe mainland coordinate plus exterior camp; both successfully reload complete choice and frontier records. Both retain level35 XP1606, chimes9138, equipment, build, Drizzlet, UNAA, prior chests, existing expedition and all other prior flags. Only exact change scope is underroot_act, underroot_plains, exterior_camp and four new testimonies. No gameplay runtime changes.
+
+- Preserve: 60/60 actual checks; 23/23 independent; save c0a0b592b0339a2b0ec2e32034b19debe06aaf41edc19f16c9dd0938a9468d52; raw 718b8dcb5bb575b50203029e028dfa4e1df9ab25020e340380ca73fec4edb439.
+- Share: 60/60 actual checks; 23/23 independent; save 151cb9e587a1cd8a2ff5741068c4bba3d534e1907e8fd0402346212a4165fe22; raw 17ccd41b638dff0cac21ccb02ffa498c3eff77673e1ed23c83e8b49b6b5fb6a6.
+- Independent copy-only verifier: 36/36 controls; pair identical except choice, checksum, saved_at.
+- Initial fixture pilot ordinary route reached four records. First failed QA-only conditions used strict mixed numeric array comparison and ignored four earned testimonies; second passed safe reload but improperly referenced runtime flags for the separate expedition object. Explicit numeric comparison, recorded testimony expectation and original expedition snapshot corrected in QA only; both final isolated reruns passed without diagnostics.
+
+The final integrated wave should rerun the same two actual branches with its fresh exported tagged pack. Both genuine checkpoints preserved separately; neither is the user's personal save. Next legitimate objective is windgrass travel and authored contacts; no campaign completion or hosted/physical-device claims.
+
+```
+python tools/run_earned_vault_choice_route.py --exe <pinned-4.7.2-console> --pack <untouched-tagged-native-pck> --save <exact-stage3-json> --evidence <new-empty-dir>
+python tools/test_earned_vault_choice_receipt.py --evidence <new-empty-dir>
+```

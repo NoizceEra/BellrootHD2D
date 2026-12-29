@@ -70,20 +70,34 @@ var _batch_points := PackedVector2Array()
 var _batch_colors := PackedColorArray()
 var _batch_indices := PackedInt32Array()
 
+# Reuse the same authored 14-vertex unit ring for every dot. Keep the
+# original vector-precision conversion, multiply/add order and triangle fan.
+# Only immutable shape geometry is cached; centres, colors and sizes stay live.
+var _disc_unit := PackedVector2Array()
+
+func _append_fan(base: int, count: int) -> void:
+	for i in range(1, count - 1):
+		_batch_indices.append(base)
+		_batch_indices.append(base + i)
+		_batch_indices.append(base + i + 1)
+
 func _batch_poly(pts: PackedVector2Array, c: Color) -> void:
 	var base := _batch_points.size()
 	for pt in pts:
 		_batch_points.append(pt)
 		_batch_colors.append(c)
-	for i in range(1, pts.size() - 1):
-		_batch_indices.append_array(PackedInt32Array([base, base + i, base + i + 1]))
+	_append_fan(base, pts.size())
 
 func _batch_disc(centre: Vector2, r: float, c: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 14:
-		var a := TAU * float(i) / 14.0
-		pts.append(centre + Vector2(cos(a), sin(a)) * r)
-	_batch_poly(pts, c)
+	if _disc_unit.is_empty():
+		for i in 14:
+			var a := TAU * float(i) / 14.0
+			_disc_unit.append(Vector2(cos(a), sin(a)))
+	var base := _batch_points.size()
+	for unit in _disc_unit:
+		_batch_points.append(centre + unit * r)
+		_batch_colors.append(c)
+	_append_fan(base, _disc_unit.size())
 
 func _flush_batch() -> void:
 	if _batch_indices.is_empty():
@@ -98,29 +112,56 @@ func _realm_id()->String:
 	if id=="chimecross" and not local_atlas and not RealmAtlas.H.home_holds(game.player.global_position):return ""
 	return id
 
+# A whole chart projects many static areas and dynamic dots per redraw.
+# Its immutable atlas transform depends only on the live player position,
+# viewport size and local-chart toggle. Recompute on any key change so map
+# input and a region/resize transition never reuse a stale transform.
+var _projection_valid := false
+var _projection_pos := Vector3.ZERO
+var _projection_size := Vector2.ZERO
+var _projection_local := false
+var _projection_bounds := Rect2()
+var _projection_fit := Rect2()
+var _projection_uses_fit := false
+
+func _whole_projection() -> void:
+	var c: Vector3 = game.player.global_position
+	if _projection_valid and c == _projection_pos and size == _projection_size and local_atlas == _projection_local:
+		return
+	_projection_pos = c
+	_projection_size = size
+	_projection_local = local_atlas
+	_projection_valid = true
+	_projection_uses_fit = false
+	var ring = load("res://scripts/lebellia_ring.gd")
+	var rid: String = ring.at(c)
+	if rid != "":
+		_projection_bounds = ring.bounds(rid)
+		return
+	var outer = load("res://scripts/lebellia_outskirts.gd")
+	var oid: String = outer.at(c)
+	if oid != "":
+		_projection_bounds = outer.bounds(oid)
+		return
+	var realm_id := _realm_id()
+	if realm_id != "":
+		_projection_bounds = RealmAtlas.bounds(realm_id)
+		_projection_fit = RealmAtlas.fit(realm_id, size)
+		_projection_uses_fit = true
+		return
+	_projection_bounds = Rect2(Vector2(Lebellia.CENTER.x, Lebellia.CENTER.z) - Lebellia.SIZE / 2, Lebellia.SIZE) if Lebellia.holds(c) else BOUNDS
+
 func _to_map(p: Vector3) -> Vector2:
-	# The HUD redraws this player-centred map at 10 Hz and projects each
-	# area/dot separately. Local projection does not depend on the capital
-	# ring/outskirts/realm, so skip their script loads and region scans.
-	# Read the current position and span on every call; no stale cache.
+	# Small map projection reads live position, span and size.
 	if not whole:
 		var c: Vector3 = game.player.global_position
 		return size / 2.0 + Vector2(p.x - c.x, p.z - c.z) * (size.x / span)
-	var ring=load("res://scripts/lebellia_ring.gd")
-	var rid:String=ring.at(game.player.global_position)
-	if rid!="":
-		var rb:Rect2=ring.bounds(rid)
-		return (Vector2(p.x,p.z)-rb.position)/rb.size*size
-	var outer=load("res://scripts/lebellia_outskirts.gd")
-	var oid:String=outer.at(game.player.global_position)
-	if oid!="":
-		var bounds:Rect2=outer.bounds(oid)
-		return (Vector2(p.x,p.z)-bounds.position)/bounds.size*size
-	var realm_id := _realm_id()
-	if realm_id!="":
-		return RealmAtlas.project(realm_id,p,size)
-	var bounds:=Rect2(Vector2(Lebellia.CENTER.x,Lebellia.CENTER.z)-Lebellia.SIZE/2,Lebellia.SIZE) if Lebellia.holds(game.player.global_position) else BOUNDS
-	return (Vector2(p.x, p.z) - bounds.position) / bounds.size * size
+	_whole_projection()
+	# Match the uncached expression's arithmetic order, including fitted
+	# realm padding. Keep inverse click projection on its existing live path.
+	if _projection_uses_fit:
+		return _projection_fit.position + (Vector2(p.x, p.z) - _projection_bounds.position) / _projection_bounds.size * _projection_fit.size
+	return (Vector2(p.x, p.z) - _projection_bounds.position) / _projection_bounds.size * size
 
 ## Inverse of _to_map for dropping a pin: chart point -> world spot.
 ## The whole Underroot chart is schematic, so it refuses (INF) rather

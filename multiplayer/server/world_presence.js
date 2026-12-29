@@ -25,7 +25,7 @@ const {loadoutFor}=require("./world_loadout");
 const Chorlings=require("./world_chorlings");
 const { createWorldParties,TRAVEL_GRACE_MS }=require("./world_parties");
 const { createWorldDuel }=require("./world_duel");
-const { createWorldProgression }=require("./world_progression");
+const { createWorldProgression,createRewardFence }=require("./world_progression");
 const { createWorldInteractables }=require("./world_interactables");
 const { discoveriesAt }=require("./world_exploration");
 const INSTANCE_CAP=Math.max(2,Number(process.env.BELLROOT_WORLD_INSTANCE_CAP)||30);
@@ -60,8 +60,23 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const transport=createTransport();
  const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const chorlingCooldowns=require("./world_combat_resources").createTacticCooldowns();
+ // Persistent Chimecross instances are alternative shards of the same region,
+ // not a way to replenish combat energy, cooldowns or recovery health. Keep
+ // the account-scoped player budget for the lifetime of this realm process,
+ // including reconnects and instance retirement. The enemy, contributions
+ // and rewards remain separate per instance. Legacy preview is unchanged.
+ const persistentEncounterBudget=realmReadiness?{
+  resources:require("./world_combat_resources").createCombatResources(),
+  vitals:require("./world_combat_vitals").createVitals()
+ }:null;
  const reservations=new Map();
  const positionWrites=new Map();
+ // Strict-realm recovery only: keep the latest authoritative checkpoint
+ // when a disconnected actor's database write fails. In-process retry,
+ // not a crash-durable queue; never publish known stale saved coordinates.
+ const failedPositions=new Map();
+ const rewardFence=createRewardFence();
+ const muteFence=realmReadiness?require("./world_mute_fence").createMuteFence((account,target,want)=>repository.social.setMute(account,target,want)):null;
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
  const socialController=createSocialController({safeChat,repository,everyone,send:emit,contextStore:chatContextStore,reportStore,onMutate:(p,action)=>{
   // A mid-session block/unblock must filter chat without a reconnect.
@@ -92,14 +107,23 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  // durable account mutes, loaded at join/character-select and refreshed
  // after block/unblock so delivery needs no per-message DB query and never
  // depends on the sender's lookup succeeding.
- async function refreshSocialFilters(p){
-  p.blockedAccounts=new Set();p.mutedAccounts=new Set();p.showPresence=true;
-  if(!p.accountId||!repository?.social||!await repository.social.ready())return;
-  if(typeof repository.social.showPresence==="function")p.showPresence=await repository.social.showPresence(p.accountId);
-  if(typeof repository.social.blockedBy==="function")p.blockedAccounts=await repository.social.blockedBy(p.accountId);
-  if(typeof repository.social.mutedAccounts==="function")p.mutedAccounts=await repository.social.mutedAccounts(p.accountId);
+ async function refreshSocialFilters(p,required=false){
+  // Do not clear a live recipient's moderation/presence policy before an
+  // asynchronous database read. A blocked/stalled query used to expose hidden
+  // characters in /who and deliver blocked chat during a character refresh.
+  const account=p.accountId,social=repository?.social;
+  const version=(p.socialFiltersVersion||0)+1;p.socialFiltersVersion=version;
+  if(!account||!social||!await social.ready())return !required;
+  if(required&&["showPresence","blockedBy","mutedAccounts"].some(k=>typeof social[k]!=="function"))return false;
+  if(muteFence&&!await muteFence.settle(account))return false;
+  const showPresence=typeof social.showPresence==="function"?await social.showPresence(account):true;
+  const blocked=typeof social.blockedBy==="function"?await social.blockedBy(account):new Set();
+  const muted=typeof social.mutedAccounts==="function"?await social.mutedAccounts(account):new Set();
+  if(p.accountId!==account||p.socialFiltersVersion!==version)return false;
   // Session ignores (schema 012 unapplied) survive a block/privacy refresh.
-  if(p.ignoreHandles)for(const id of p.ignoreHandles.keys())p.mutedAccounts.add(id);
+  if(p.ignoreHandles)for(const id of p.ignoreHandles.keys())muted.add(id);
+  p.blockedAccounts=blocked;p.mutedAccounts=muted;p.showPresence=showPresence;
+  return true;
  }
  function activeWorld(p){return (!realmReadiness||realmReadiness.available()&&p.realmExpiry>Date.now()/1000)&&p.joined&&!p.underrootExclusive&&!(p.accountId&&repository&&!p.characterId)}
  // Dungeon-locked peers are inside the run, not standing at their frozen
@@ -117,14 +141,15 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function occupants(of){return [...of.inst.peers.values()].filter(p=>presentInOverworld(p)&&p!==of&&near(of,p)).map(p=>summary(p,of))}
  // One party list for the whole server: a group stays together across maps.
  // Invites still need both players near each other in the same overworld.
- const parties=createWorldParties({send:emit,peers:everyone,near:(a,b,radius)=>a.inst===b.inst&&!a.homePhase&&!b.homePhase&&near(a,b,radius)});
+ const parties=createWorldParties({send:emit,peers:everyone,canReceive:activeWorld,near:(a,b,radius)=>a.inst===b.inst&&!a.homePhase&&!b.homePhase&&!a.pendingCharacter&&!b.pendingCharacter&&near(a,b,radius)});
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
   inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,inOverworld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore,contextStore:chatContextStore,directory:repository?.social||null,safeChat});
-  inst.progression=createWorldProgression({send:emit,peers,repository});
+  inst.progression=createWorldProgression({send:emit,peers,repository,rewardFence});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
+   sharedBudget:map===DEFAULT_MAP?persistentEncounterBudget:null,
    onDefeat:(contributors,revision,source,defeat)=>inst.progression.awardDefeat(contributors,revision,source,defeat)});
   inst.parties=parties;
   inst.duel=createWorldDuel({send:emit,peers,near,canReceive:activeWorld,inOverworld});
@@ -255,22 +280,46 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    emit(ws,{type:"error",code:e.message==="social_home_capacity"?"social_home_capacity":"social_home_unavailable"});
   }
  }
- function checkpoint(ws,peer,inst,force=false){
+ function queueStrictPosition(account,character,next){
+  const prior=positionWrites.get(character);
+  let task;
+  task=Promise.resolve(prior).catch(()=>{}).then(async()=>{
+   let ok=false;
+   try{if(realmReadiness.available())ok=await repository.persistPosition(account,character,next)===true}catch{}
+   if(!ok)ops.position_failures++;
+   // A queued newer checkpoint supersedes the old one regardless of its
+   // result. Publish recovery state before the promise settles so a
+   // selecting socket cannot observe the old row between failure and retry.
+   if(positionWrites.get(character)===task){
+    if(ok)failedPositions.delete(character);
+    else failedPositions.set(character,{account,next});
+   }
+   return ok;
+  }).finally(()=>{if(positionWrites.get(character)===task)positionWrites.delete(character)});
+  positionWrites.set(character,task);ops.position_writes++;
+  return task;
+ }
+ function checkpoint(ws,peer,inst,force=false,reportError=true){
   // Story maps are not saved: the character keeps its last walked-map position.
-  if(realmReadiness&&!realmReadiness.available())return;
-  if(peer.underrootExclusive||!repository||!peer.accountId||!peer.characterId||!inst||isStory(inst.map))return;
+  if(peer.underrootExclusive||!repository||!peer.accountId||!peer.characterId||!inst||isStory(inst.map))return false;
   const character=peer.characterId,account=peer.accountId,epoch=peer.selectionEpoch;
   const next={x:peer.x,z:peer.z,regionId:inst.map},previous=peer.lastPosition;
-  if(!force&&peer.positionWrite)return;
-  if(!peer.positionWrite&&previous&&previous.x===next.x&&previous.z===next.z&&previous.regionId===next.regionId){ops.position_idle_skips++;return;}
+  if(!force&&peer.positionWrite)return false;
+  if(!peer.positionWrite&&!failedPositions.has(character)&&previous&&previous.x===next.x&&previous.z===next.z&&previous.regionId===next.regionId){ops.position_idle_skips++;return true;}
   const pending=positionWrites.get(character);
   // Close/reconnect uses one serial queue per selected character; no stale
   // writes from the previous socket may land after its replacement selects.
-  if(peer.positionWrite&&!force)return;
-  const task=Promise.resolve(pending).catch(()=>{}).then(()=>realmReadiness&&!realmReadiness.available()?false:repository.persistPosition(account,character,next));
-  peer.lastSaved=Date.now();peer.positionWrite=task;positionWrites.set(character,task);ops.position_writes++;
-  void task.then(ok=>{if(ok&&peer.characterId===character&&peer.selectionEpoch===epoch)peer.lastPosition=next;}).catch(()=>{
-   ops.position_failures++;emit(ws,{type:"error",code:"character_save_unavailable"});
+  if(peer.positionWrite&&!force)return false;
+  const task=realmReadiness?queueStrictPosition(account,character,next):Promise.resolve(pending).catch(()=>{}).then(()=>repository.persistPosition(account,character,next));
+  peer.lastSaved=Date.now();peer.positionWrite=task;
+  if(!realmReadiness){positionWrites.set(character,task);ops.position_writes++}
+  return task.then(ok=>{
+   if(ok&&peer.accountId===account&&peer.characterId===character&&peer.selectionEpoch===epoch)peer.lastPosition=next;
+   if(realmReadiness&&!ok&&reportError)emit(ws,{type:"error",code:"character_save_unavailable"});
+   return ok===true;
+  }).catch(()=>{
+   ops.position_failures++;if(reportError)emit(ws,{type:"error",code:"character_save_unavailable"});
+   return false;
   }).finally(()=>{if(peer.positionWrite===task)peer.positionWrite=null;if(positionWrites.get(character)===task)positionWrites.delete(character);});
  }
  let lastTick=Date.now(),lastHeartbeat=lastTick;
@@ -511,8 +560,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
      try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
      if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
     }
-    const restoredSeat=inst.parties.restore(ws,peer);
-    if(restoredSeat)peer.seatCharacterId=restoredSeat.characterId;
+    // Guest identity has no character selection. For an authenticated
+    // account, retain the away seat until an owned character is verified.
+    if(!peer.accountId||!repository)inst.parties.restore(ws,peer);
     inst.progression.onJoin(ws,peer);if(activeWorld(peer)){inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);}
     if(peer.accountId && repository){
       try {emit(ws,{type:"account_ready",characters:realmReadiness?realmCharacters:await repository.listCharacters(peer.accountId)})}
@@ -654,8 +704,15 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
      // Either set changing counts: session/account mismatch repair
      // (best-effort persist failed earlier) must still persist.
      const muteChanged=msg.type==="chat_mute"&&muteState().some((v,i)=>v!==muteWas[i]);
-     if(muteChanged&&muteTarget?.accountId&&peer.accountId&&typeof repository?.social?.setMute==="function")
-      void repository.social.setMute(peer.accountId,muteTarget.accountId,msg.muted!==false).catch(()=>{});
+     if(muteChanged&&muteTarget?.accountId&&peer.accountId&&typeof repository?.social?.setMute==="function"){
+      if(muteFence){
+       // Do not let an earlier in-flight privacy refresh overwrite the
+       // immediately acknowledged session mute. Strict selection waits
+       // for the account-keyed durable write without altering the uniform ACK.
+       peer.socialFiltersVersion=(peer.socialFiltersVersion||0)+1;
+       void muteFence.queue(peer.accountId,muteTarget.accountId,msg.muted!==false);
+      }else void repository.social.setMute(peer.accountId,muteTarget.accountId,msg.muted!==false).catch(()=>{});
+     }
      // Keep the panel ignore list in step with /mute and /unmute.
      if(muteChanged&&muteTarget?.accountId){
       if(!peer.ignoreHandles)peer.ignoreHandles=new Map();
@@ -672,7 +729,20 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(["encounter_strike","encounter_skill","encounter_support"].includes(msg.type) && peer.inst.encounter.handle(ws,peer,msg))return;
    if(msg.type==="world_interact" && peer.inst.interactables.handle(ws,peer,msg))return;
    if(["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot","party_ping","party_banner"].includes(msg.type)){
-    try{if(peer.inst.parties.handle(ws,peer,msg,["party_invite","party_accept"].includes(msg.type)?await socialBlocks(peer):new Set())){
+    try{
+     const epoch=peer.selectionEpoch,consentEpoch=peer.partyConsentEpoch||0;
+     const target=msg.type==="party_invite"?[...everyone.values()].find(p=>p.id===msg.target_id&&activeWorld(p)):null;
+     const targetEpoch=target?.selectionEpoch,targetConsentEpoch=target?.partyConsentEpoch||0;
+     const blocks=["party_invite","party_accept"].includes(msg.type)?await socialBlocks(peer):new Set();
+     if(everyone.get(ws)!==peer||ws.readyState!==WebSocket.OPEN)return;
+     if(peer.pendingCharacter||peer.selectionEpoch!==epoch){emit(ws,{type:"error",code:"character_selection_required"});return;}
+     if((msg.type==="party_invite"||msg.type==="party_accept")&&(peer.partyConsentEpoch||0)!==consentEpoch){
+      emit(ws,{type:"error",code:msg.type==="party_invite"?"party_target_unavailable":"invalid_party_invite"});return;
+     }
+     if(msg.type==="party_invite"&&(!target||!activeWorld(target)||target.pendingCharacter||target.selectionEpoch!==targetEpoch||(target.partyConsentEpoch||0)!==targetConsentEpoch||![...everyone.values()].includes(target))){
+      emit(ws,{type:"error",code:"party_target_unavailable"});return;
+     }
+     if(peer.inst.parties.handle(ws,peer,msg,blocks)){
      if(peer.partyId)lfgBoard.delete(peer.id); // joining a party ends the search
      return}}
     catch{emit(ws,{type:"error",code:"social_storage_unavailable"});return}
@@ -730,15 +800,33 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        emit(ws,{type:"character_created",character:char});
        emit(ws,{type:"account_ready",characters:await repository.listCharacters(peer.accountId)});
       }else{
-       if(peer.positionWrite)await peer.positionWrite.catch(()=>{});
+       // Selection freezes movement above. Persist the outgoing character's
+       // last authoritative position before reading any replacement row,
+       // including a same-character refresh. A failed write leaves the
+       // current selection intact instead of silently discarding movement.
+       // The forced checkpoint queues behind any older in-flight write.
+       if(realmReadiness&&peer.characterId&&!peer.underrootExclusive){
+        if(!await checkpoint(ws,peer,peer.inst,true,false)){
+         emit(ws,{type:"error",code:"character_save_unavailable"});return;
+        }
+       }else if(peer.positionWrite)await peer.positionWrite.catch(()=>{});
        const pending=positionWrites.get(msg.character_id);if(pending)await pending.catch(()=>{});
-       const char=await repository.characterForAccount(peer.accountId,msg.character_id);
+       let char=await repository.characterForAccount(peer.accountId,msg.character_id);
        if(!char){emit(ws,{type:"error",code:"character_not_found"});return}
-       if(realmReadiness&&char.region_id!==DEFAULT_MAP){emit(ws,{type:"error",code:"realm_region_unavailable"});return}
-       const realmProgress=realmReadiness?await repository.progressionForAccount(peer.accountId,char.character_id):null;
-       if(realmReadiness&&(!realmProgress||!realmReadiness.available()||peer.realmExpiry<=Date.now()/1000)){
-        emit(ws,{type:"error",code:"realm_unavailable"});return;
+       // The last acknowledged movement may belong to a socket whose final
+       // UPDATE was canceled or failed. Retry that exact server-owned
+       // checkpoint only after verifying ownership; an unrelated account
+       // cannot trigger it. A second failure leaves the actor unselected.
+       const recovery=realmReadiness&&!peer.underrootExclusive&&failedPositions.get(char.character_id);
+       if(recovery){
+        if(recovery.account!==peer.accountId||!await queueStrictPosition(recovery.account,char.character_id,recovery.next)){
+         emit(ws,{type:"error",code:"character_save_unavailable"});return;
+        }
+        char=await repository.characterForAccount(peer.accountId,msg.character_id);
+        if(!char){emit(ws,{type:"error",code:"character_not_found"});return}
        }
+       if(realmReadiness&&char.region_id!==DEFAULT_MAP){emit(ws,{type:"error",code:"realm_region_unavailable"});return}
+       let realmProgress=null;
        if(peer.underrootExclusive){
         if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
         underrootCandidate.forget?.(peer);peer.selectionEpoch=(peer.selectionEpoch||0)+1;
@@ -753,12 +841,24 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        else if(!standable(cfg,savedX,savedZ)){
         emit(ws,{type:"error",code:"character_region_unavailable"});return;
        }
+       // For the strict persistent realm, establish the durable privacy policy
+       // before committing/publishing a selected actor. A failed read cannot
+       // replace a previous selection or expose a newly selected character.
+       if(realmReadiness){
+        try{if(!await refreshSocialFilters(peer,true))throw Error("social_storage_unavailable")}
+        catch{emit(ws,{type:"error",code:"social_storage_unavailable"});return;}
+        // A reconnect can overtake a queued party reward whose first recipient
+        // is blocked in storage. Read the final progression only after this
+        // character's already-earned writes settle, retrying if another begins
+        // during the read. Do this after other asynchronous selection work.
+        realmProgress=await rewardFence.snapshot(char.character_id,()=>repository.progressionForAccount(peer.accountId,char.character_id));
+        if(!realmProgress||!realmReadiness.available()||peer.realmExpiry<=Date.now()/1000){emit(ws,{type:"error",code:"realm_unavailable"});return;}
+       }
        if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
        const inst=peer.inst;
        const previouslySelected=Boolean(peer.characterId);
-       if(peer.partyId&&(previouslySelected&&peer.characterId!==char.character_id||peer.seatCharacterId&&peer.seatCharacterId!==char.character_id))
-        peer.inst.parties.leave(ws,peer);
-       peer.seatCharacterId=null;lfgBoard.delete(peer.id);
+       if(previouslySelected&&peer.characterId!==char.character_id)peer.inst.parties.onCharacterSwitch(ws,peer);
+       lfgBoard.delete(peer.id);
        economyController.disconnect(peer);inst.duel.onCharacterSwitch(peer);
        inst.interactables.onCharacterSwitch(peer);
        inst.encounter.onCharacterSwitch(peer);inst.living.remove(peer);if(previouslySelected&&peer.characterId!==char.character_id)inst.dungeons.onSwitch(peer);
@@ -772,10 +872,12 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        // Report where the server actually placed the player on THIS map, not the stale
        // stored row: clients teleport to this position and pick their map from it.
        peer.selectionCommitted=true;peer.lastSaveGet=-Infinity;
-       emit(ws,{type:"character_selected",character:{...char,region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
+       emit(ws,{type:"character_selected",character:{...char,...(realmProgress?{level:realmProgress.level,xp:String(realmProgress.xp),coins:String(realmProgress.coins),revision:realmProgress.revision??char.revision}:{}),region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
        await inst.progression.onCharacterSelected(ws,peer,realmProgress);
        inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);
-       try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
+       try{if(!realmReadiness)await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
+       if(everyone.get(ws)!==peer||ws.readyState!==WebSocket.OPEN)return;
+       if(!previouslySelected)inst.parties.restore(ws,peer);
        if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
        socialController.presenceJoin(ws,peer);
        peer.settlementRevision=-1;

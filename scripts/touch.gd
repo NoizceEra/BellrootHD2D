@@ -23,13 +23,64 @@ var pending := {}     # finger -> {id, held_for, inspected} for deferred skill/p
 var art := {}
 var skill_page := 0
 var redraw_timer := 0.0
+# Godot's Web template maps touchend and touchcancel to the same release
+# callback. Capture browser release dispositions per finger before Godot's
+# handler receives them; let the engine still process its own release.
+var web_release_dispositions: Dictionary = {}
+var web_release_callback: JavaScriptObject
+var web_touch_canvas: JavaScriptObject
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	process_mode = PROCESS_MODE_ALWAYS
 	visibility_changed.connect(release)
+	_install_web_release_capture()
 	apply_mode()
+
+func _install_web_release_capture() -> void:
+	if not OS.has_feature("web"): return
+	var doc: JavaScriptObject = JavaScriptBridge.get_interface("document")
+	if doc == null: return
+	web_touch_canvas = doc.getElementById("canvas")
+	if web_touch_canvas == null: return
+	web_release_callback = JavaScriptBridge.create_callback(_on_web_touch_release)
+	web_touch_canvas.addEventListener("touchend", web_release_callback, true)
+	web_touch_canvas.addEventListener("touchcancel", web_release_callback, true)
+
+func _exit_tree() -> void:
+	if web_touch_canvas != null and web_release_callback != null:
+		web_touch_canvas.removeEventListener("touchend", web_release_callback, true)
+		web_touch_canvas.removeEventListener("touchcancel", web_release_callback, true)
+	web_release_callback = null
+	web_touch_canvas = null
+	web_release_dispositions.clear()
+
+func _on_web_touch_release(args: Array) -> void:
+	if args.is_empty(): return
+	var evt: JavaScriptObject = args[0]
+	var changed: JavaScriptObject = evt.changedTouches
+	var canceled: bool = str(evt.type) == "touchcancel"
+	for i in range(int(changed.length)):
+		var finger: JavaScriptObject = changed.item(i)
+		_remember_web_release(int(finger.identifier), canceled)
+
+func _remember_web_release(finger: int, canceled: bool) -> void:
+	# A short per-finger FIFO also handles two events arriving within a frame.
+	# Bounded defensively if a browser stops delivering corresponding events.
+	if web_release_dispositions.size() >= 64 and not web_release_dispositions.has(finger):
+		web_release_dispositions.erase(web_release_dispositions.keys()[0])
+	var entries: Array = web_release_dispositions.get(finger, [])
+	if entries.size() >= 8: entries.pop_front()
+	entries.append(canceled)
+	web_release_dispositions[finger] = entries
+
+func _consume_web_release(finger: int) -> bool:
+	var entries: Array = web_release_dispositions.get(finger, [])
+	if entries.is_empty(): return false
+	var canceled: bool = bool(entries.pop_front())
+	if entries.is_empty(): web_release_dispositions.erase(finger)
+	return canceled
 
 ## "auto" shows the controls on phones, or from the first finger until a key is pressed.
 func apply_mode() -> void:
@@ -62,6 +113,7 @@ func _controls_blocked() -> bool:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		owned_fingers.clear()
+		web_release_dispositions.clear()
 		release()
 
 func _stick_radius() -> float:
@@ -74,6 +126,13 @@ func left_handed()->bool:
 	return game.options.get("touch_hand","right")=="left"
 
 ## id -> [centre, radius] in screen units, anchored to the corners.
+func _realm_feature(property: String) -> bool:
+	var presence: Node = game.shared_presence
+	return is_instance_valid(presence) and presence.get(property) == true
+
+func _visible_skill_page() -> int:
+	return skill_page if not game.persistent_realm or _realm_feature("extended_skills_enabled") else 0
+
 func buttons() -> Dictionary:
 	var s := size
 	var compact: bool = s.x < 800.0
@@ -105,7 +164,7 @@ func buttons() -> Dictionary:
 	if companion in game.flags.chorlings and PetProfiles.stance(game.flags)=="manual" and game.chorlings.has(companion):
 		if not (is_instance_valid(game.shared_presence) and game.shared_presence.uses_authoritative_movement()):
 			out["pet"]=[out.help[0]+Vector2(-70,0),25.0]
-	if skill_page == 1:
+	if _visible_skill_page() == 1:
 		out["a4"] = out.a0
 		out["a5"] = out.a1
 		for i in 4:
@@ -113,8 +172,24 @@ func buttons() -> Dictionary:
 	for i in 3:
 		var pos: Vector2 = Vector2(s.x / 2.0 - 60.0 + i * 60.0, 132.0) if compact else Vector2(s.x / 2.0 - 70.0 + i * 70.0, s.y - 46.0)
 		out["q%d" % i] = [pos, 26.0 if compact else 30.0]
-	if game.nearby_prompt() != "":
+	var show_use: bool = game.nearby_prompt() != ""
+	if game.persistent_realm:
+		var presence: Node = game.shared_presence
+		var bell: Node = presence.bell_ui if is_instance_valid(presence) else null
+		show_use = is_instance_valid(bell) and bell.panel.visible and bell.action.visible and not bell.action.disabled
+	if show_use:
 		out["use"] = [main + (Vector2(-125, -198) if compact else Vector2(-44, -200)), 34.0 if compact else 40.0]
+	if game.persistent_realm:
+		# Local-only controls are not usable on the verified account realm.
+		# Remove their hit targets as well as icons; do not intercept touches.
+		for id in ["q0", "q1", "q2", "pet", "dodge", "target"]:
+			out.erase(id)
+		if not _realm_feature("shared_skills_enabled"):
+			for i in 6:
+				out.erase("a%d" % i)
+			out.erase("page")
+		elif not _realm_feature("extended_skills_enabled"):
+			out.erase("page")
 	var factor:=size_factor()
 	for id in out:
 		var b:Array=out[id]
@@ -165,7 +240,7 @@ func press(id: String) -> void:
 	elif id == "use":
 		game.interact()
 	elif id == "menu":
-		hud.open_menu("bag")
+		hud.open_menu("map" if game.persistent_realm else "bag")
 	elif id == "help":
 		hud.toggle_help()
 
@@ -208,6 +283,19 @@ func finger_move(finger: int, at: Vector2) -> void:
 	game.player.touch_input = Vector2.ZERO if push.length() < 0.18 else push
 	queue_redraw()
 
+func finger_cancel(finger: int) -> void:
+	# A browser/OS gesture cancellation is not a deliberate tap release.
+	# Cancel only that finger: other held fingers may still be moving.
+	if pending.has(finger):
+		pending.erase(finger)
+		hud.hide_tip()
+	held.erase(finger)
+	if finger == stick_finger:
+		stick_finger = -1
+		stick_at = Vector2.ZERO
+		game.player.touch_input = Vector2.ZERO
+	queue_redraw()
+
 func finger_up(finger: int) -> void:
 	if pending.has(finger):
 		var entry: Dictionary = pending[finger]
@@ -223,13 +311,18 @@ func finger_up(finger: int) -> void:
 		game.player.touch_input = Vector2.ZERO
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and event.canceled:
+	var web_canceled := false
+	if event is InputEventScreenTouch and not event.pressed:
+		web_canceled = _consume_web_release(event.index)
+	if event is InputEventScreenTouch and (event.canceled or web_canceled):
 		var owned:=owned_fingers.has(event.index)
 		owned_fingers.erase(event.index)
-		finger_up(event.index)
+		finger_cancel(event.index)
 		if owned:get_viewport().set_input_as_handled()
 		return
 	if event is InputEventScreenTouch and event.pressed:
+		if owned_fingers.has(event.index):
+			finger_cancel(event.index)
 		owned_fingers.erase(event.index)
 	if event is InputEventScreenTouch and not event.pressed and owned_fingers.has(event.index):
 		owned_fingers.erase(event.index)
@@ -250,6 +343,10 @@ func _input(event: InputEvent) -> void:
 		if not event.pressed:
 			finger_up(event.index)
 		elif is_visible_in_tree():
+			# Visible chat-row controls are foreground GUI, not joystick.
+			# Do not mark handled: the regular Control receives this same touch.
+			if is_instance_valid(hud) and hud.has_method("shared_quick_control_at") and hud.shared_quick_control_at(event.position):
+				return
 			# the first finger also clicks, which picks targets; later fingers do not
 			if finger_down(event.index,event.position):
 				owned_fingers[event.index]=true
@@ -314,8 +411,9 @@ func _draw() -> void:
 	var p: Node = game.player
 	var build: Dictionary = p.build()
 	var all := buttons()
-	for i in range(0 if skill_page == 0 else 4, 4 if skill_page == 0 else 6):
+	for i in 6:
 		var id := "a%d" % i
+		if not all.has(id): continue
 		var a: Dictionary = p.ability(i)
 		if a.is_empty():
 			_disc(id, all[id])
@@ -330,6 +428,7 @@ func _draw() -> void:
 			_text(all[id][0], "%d" % ceili(p.cooldowns[i]), 24)
 	for i in 3:
 		var id := "q%d" % i
+		if not all.has(id): continue
 		var have := 0
 		for item in [["potion_red", "stew"], ["potion_blue", "stew"], ["tonic"]][i]:
 			have += Items.count(game.flags, item)
@@ -347,15 +446,21 @@ func _draw() -> void:
 			_text(all.pet[0],str(ceili(cd)),18)
 	_disc("help", all.help)
 	_text(all.help[0], "?", 20)
-	_disc("page", all.page)
-	_text(all.page[0], "5-6" if skill_page == 0 else "1-4", 15)
-	_disc("dodge", all.dodge, p.dodge_cd / 1.4)
-	_text(all.dodge[0], "Dodge", 15)
-	_disc("target", all.target)
-	_text(all.target[0], "Foe", 15)
+	if all.has("page"):
+		_disc("page", all.page)
+		_text(all.page[0], "5-6" if _visible_skill_page() == 0 else "1-4", 15)
+	if all.has("dodge"):
+		_disc("dodge", all.dodge, p.dodge_cd / 1.4)
+		_text(all.dodge[0], "Dodge", 15)
+	if all.has("target"):
+		_disc("target", all.target)
+		_text(all.target[0], "Foe", 15)
 	_disc("menu", all.menu)
-	for y in [-9.0, 0.0, 9.0]:
-		draw_line(all.menu[0] + Vector2(-12, y), all.menu[0] + Vector2(12, y), Color("ffe08a"), 3.0)
+	if game.persistent_realm:
+		_text(all.menu[0], "Map", 14)
+	else:
+		for y in [-9.0, 0.0, 9.0]:
+			draw_line(all.menu[0] + Vector2(-12, y), all.menu[0] + Vector2(12, y), Color("ffe08a"), 3.0)
 	if all.has("use"):
 		_disc("use", all.use)
 		_text(all.use[0], "Use", 18, Color("ffe9a8"))

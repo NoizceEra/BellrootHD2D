@@ -20,6 +20,13 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  const mailPresence=createMailPresence({send,everyone,clock,directory:social||null,reportStore});
  const online=id=>[...everyone].find(([ws,p])=>p.joined&&!p.homePhase&&p.characterId&&p.accountId===id);
  const usable=p=>p.joined&&p.accountId&&p.characterId&&p.socialEnabled;
+ // Rendezvous consent belongs to the selected actors, not whichever
+ // socket/character happens to represent an account when a DB read returns.
+ const meetActor=(ws,p)=>({ws,p,account:p.accountId,character:p.characterId,epoch:p.selectionEpoch||0,inst:p.inst});
+ const meetActorCurrent=a=>!!a&&everyone.get(a.ws)===a.p&&usable(a.p)&&
+  !a.p.pendingCharacter&&!a.p.homePhase&&a.p.accountId===a.account&&a.p.characterId===a.character&&
+  (a.p.selectionEpoch||0)===a.epoch&&a.p.inst===a.inst&&!a.p.inst.dungeons.locked(a.p);
+ const meetInviteCurrent=r=>meetActorCurrent(r.sourceActor)&&meetActorCurrent(r.targetActor)&&!meetFiltered(r.sourceActor.p,r.targetActor.p);
  // Exact social targeting: block/unblock/mute/unmute, friend and
  // guild invites and friend_meet may carry the
  // picked online peer's session id; the account behind it is resolved
@@ -227,13 +234,19 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     // Picked-peer target_id resolves the exact friend account (a guest
     // sharing their display name cannot redirect the rendezvous);
     // stale target_id refuses, handle stays the friends-panel path.
+    const sourceActor=meetActor(ws,p);
+    const picked=findTargetPeer(p,msg);
+    const pickedActor=picked?meetActor(online(picked.accountId)?.[0],picked):null;
     const meetAccount=resolveTargetAccount(p,msg);
     const id=meetAccount&&typeof social.canMeetAccount==="function"
      ?await social.canMeetAccount(p.accountId,meetAccount)
      :await social.canMeet(p.accountId,msg.handle),entry=online(id);
-    if(!entry||!entry[1].socialEnabled||entry[1].inst.dungeons.locked(entry[1])||p.inst.dungeons.locked(p)||meetFiltered(p,entry[1]))throw Error("social_target_unavailable");
+    if(!meetActorCurrent(sourceActor)||!entry||
+      (pickedActor&&(!meetActorCurrent(pickedActor)||entry[1]!==pickedActor.p)))throw Error("social_target_unavailable");
+    const targetActor=meetActor(entry[0],entry[1]);
+    if(!meetActorCurrent(targetActor)||meetFiltered(p,entry[1]))throw Error("social_target_unavailable");
     // Consent is an ephemeral, expiring invitation, not a teleport.
-    for(const [key,r]of rendezvous)if(r.expires<=clock())rendezvous.delete(key);
+    for(const [key,r]of rendezvous)if(r.expires<=clock()||!meetInviteCurrent(r))rendezvous.delete(key);
     for(const [key,until]of meetCooldowns)if(until<=clock())meetCooldowns.delete(key);
     let pendingFromSource=0;
     for(const r of rendezvous.values()){
@@ -243,14 +256,14 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     }
     if((meetCooldowns.get(meetPairKey(p.accountId,id))||0)>clock())throw Error("social_meet_cooldown");
     if(pendingFromSource>=MEET_PENDING_PER_SOURCE||rendezvous.size>=200)throw Error("social_busy");
-    const token=randomUUID();rendezvous.set(token,{source:p.accountId,target:id,expires:clock()+30000,sourceHandle:p.name});
+    const token=randomUUID();rendezvous.set(token,{source:p.accountId,target:id,expires:clock()+30000,sourceActor,targetActor});
     send(entry[0],{type:"social_meet_invite",invite_id:token,handle:p.name});send(ws,{type:"social_notice",notice:"Rendezvous request sent."});return true;
    }
    if(action==="meet_decline"){
     const r=rendezvous.get(msg.invite_id);
     // Stale/foreign decline is harmless: same refusal as a stale
     // accept, and it never deletes another peer's pending invite.
-    if(!r||r.target!==p.accountId||r.expires<=clock())throw Error("social_target_unavailable");
+    if(!r||r.target!==p.accountId||r.expires<=clock()||r.targetActor.ws!==ws||!meetInviteCurrent(r))throw Error("social_target_unavailable");
     rendezvous.delete(msg.invite_id);
     meetCooldowns.set(meetPairKey(r.source,p.accountId),clock()+MEET_DECLINE_COOLDOWN_MS);
     const src=online(r.source);
@@ -259,10 +272,9 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
    }
    if(action==="meet_accept"){
     const r=rendezvous.get(msg.invite_id);
-    if(!r||r.target!==p.accountId||r.expires<=clock())throw Error("social_target_unavailable");
+    if(!r||r.target!==p.accountId||r.expires<=clock()||r.targetActor.ws!==ws||!meetInviteCurrent(r))throw Error("social_target_unavailable");
     rendezvous.delete(msg.invite_id);
-    const src=online(r.source);
-    if(!src||src[1].inst.dungeons.locked(src[1])||p.inst.dungeons.locked(p)||meetFiltered(src[1],p))throw Error("social_target_unavailable");
+    const src=[r.sourceActor.ws,r.sourceActor.p];
     if(typeof social.canMeetAccount==="function"){
      await social.canMeetAccount(r.source,p.accountId);
      await social.canMeetAccount(p.accountId,r.source);
@@ -270,9 +282,12 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
      await social.canMeet(r.source,p.name);
      await social.canMeet(p.accountId,src[1].name);
     }
-    for(const [key,t]of travel)if(t.expires<=clock())travel.delete(key);
+    // A second endpoint may disconnect, switch or revoke consent while
+    // either durable friendship/presence validation is blocked.
+    if(!meetInviteCurrent(r)||r.expires<=clock())throw Error("social_target_unavailable");
+    for(const [key,t]of travel)if(t.expires<=clock()||!meetActorCurrent(t.targetActor))travel.delete(key);
     if(travel.size>=200)throw Error("social_busy");
-    const ticket=randomUUID();travel.set(ticket,{source:r.source,target:p.accountId,expires:clock()+120000});
+    const ticket=randomUUID();travel.set(ticket,{source:r.source,target:p.accountId,targetActor:r.targetActor,sourcePeerId:r.sourceActor.p.id,expires:clock()+120000});
     send(src[0],{type:"social_rendezvous",handle:p.name,region:p.inst.map,instance:p.inst.key,ticket});
     return true;
    }
@@ -403,13 +418,17 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
  async function redeem(account,ticket,map){
   const t=travel.get(ticket);
   if(!t||t.source!==account||t.expires<=clock())return null;
-  const target=online(t.target);if(!target||target[1].inst.map!==map||target[1].inst.dungeons.locked(target[1]))return null;
+  // Source must reconnect to use the ticket, but consent from the original
+  // target actor must still exist; a replacement target cannot inherit it.
+  const targetCurrent=()=>meetActorCurrent(t.targetActor)&&t.targetActor.inst.map===map&&
+   t.targetActor.p.showPresence!==false&&!filtered(t.targetActor.p,{accountId:account,id:t.sourcePeerId});
+  if(!targetCurrent())return null;
   try{
    if(typeof social.canMeetAccount==="function")await social.canMeetAccount(account,t.target);
-   else await social.canMeet(account,target[1].name);
+   else await social.canMeet(account,t.targetActor.p.name);
   }catch{return null}
-  if(online(t.target)?.[1]!==target[1])return null;
-  travel.delete(ticket);return target[1].inst.key;
+  if(travel.get(ticket)!==t||t.expires<=clock()||!targetCurrent())return null;
+  travel.delete(ticket);return t.targetActor.inst.key;
  }
  // Login/logout hooks for mail delivery + guild presence broadcast;
  // fire-and-forget from world_presence, never block join/close on them.

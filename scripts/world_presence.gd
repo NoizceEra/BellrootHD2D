@@ -1157,27 +1157,19 @@ func _submit_chat(channel: String, message: String) -> void:
 			return
 		# Server invites live 30s; don't spend a round-trip (and a confusing
 		# generic error) accepting one that has already lapsed.
-		if pending_party_invite_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_party_invite_expires_at:
-			pending_party_invite = ""
-			pending_party_invite_expires_at = 0.0
-			chat_ui.show_notice("That party invitation has expired")
+		if _expire_party_invite():
 			return
 		_send({"type":"party_accept","invite_id":pending_party_invite})
-		pending_party_invite = ""
-		pending_party_invite_expires_at = 0.0
+		_clear_party_invite()
 		return
 	if message == "/decline":
 		if pending_party_invite.is_empty():
 			chat_ui.show_notice("No pending party invitation")
 			return
-		if pending_party_invite_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_party_invite_expires_at:
-			pending_party_invite = ""
-			pending_party_invite_expires_at = 0.0
-			chat_ui.show_notice("That party invitation has expired")
+		if _expire_party_invite():
 			return
 		_send({"type":"party_decline","invite_id":pending_party_invite})
-		pending_party_invite = ""
-		pending_party_invite_expires_at = 0.0
+		_clear_party_invite()
 		chat_ui.show_notice("Party invitation declined")
 		return
 	if message.begins_with("/kick ") or message.begins_with("/promote "):
@@ -1215,12 +1207,10 @@ func _submit_chat(channel: String, message: String) -> void:
 		elif duel_rest.is_empty() or duel_rest == "help":
 			chat_ui.show_notice("Friendly tap-sparring (no harm, no loot — first to 3 gentle taps): /duel Name to challenge a nearby player, /duel accept or /duel decline, /duel tap up close, /duel leave to stop")
 		elif duel_rest == "accept" or duel_rest == "decline":
+			if _expire_duel_challenge():
+				return
 			if pending_duel_challenge.is_empty():
 				chat_ui.show_notice("No duel challenge is waiting — challenge a nearby player with /duel Name")
-			elif pending_duel_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_duel_expires_at:
-				pending_duel_challenge = ""
-				pending_duel_expires_at = 0.0
-				chat_ui.show_notice("That duel challenge has expired")
 			else:
 				_send({"type":"duel","action":duel_rest,"challenge_id":pending_duel_challenge})
 				pending_duel_challenge = ""
@@ -1592,10 +1582,19 @@ func open_social_section(section:String="friends")->bool:
 		return false
 	_attach_social()
 	social_ui.show_section(section)
+	# /lfg panel and /friends open here while the chat submit callback
+	# is still running; relinquish the previous screen synchronously.
+	if is_instance_valid(game) and is_instance_valid(game.hud):
+		game.hud.touch.release()
+		get_viewport().gui_release_focus()
+		game.hud._process(0.0)
 	return true
 
 func close_social_panel()->void:
-	if social_panel_open():social_ui.panel.hide()
+	if social_panel_open():
+		social_ui.panel.hide()
+		if is_instance_valid(game) and is_instance_valid(game.hud):
+			game.hud._process(0.0)
 
 func _attach_social() -> void:
 	if social_ui != null and is_instance_valid(social_ui):
@@ -1612,7 +1611,7 @@ func _attach_social() -> void:
 	social_ui.own_handle=identity
 	social_ui.requested.connect(func(packet:Dictionary):
 		if packet.get("type","") == "_whisper_arm":
-			social_ui.panel.hide()
+			close_social_panel()
 			_attach_chat()
 			chat_ui.prefill("/w "+str(packet.get("handle",""))+" ")
 		elif packet.get("type","") in ["home_enter","guild_hall_enter"]:
@@ -1633,10 +1632,12 @@ func _attach_encounter() -> void:
 	encounter_ui = EncounterUI.new()
 	add_child(encounter_ui)
 	encounter_ui.strike_requested.connect(func():
-		_send({"type":"encounter_strike","target_id":str(encounter_state.get("id", "grove_sentinel"))}))
-	encounter_ui.skill_requested.connect(func(slot: int): shared_skill_cast(slot))
+		if is_instance_valid(game) and not game.input_locked():
+			_send({"type":"encounter_strike","target_id":str(encounter_state.get("id", "grove_sentinel"))}))
+	encounter_ui.skill_requested.connect(func(slot: int):
+		if is_instance_valid(game) and not game.input_locked(): shared_skill_cast(slot))
 	encounter_ui.support_requested.connect(func(action: String):
-		if connected and server_input_mode and not awaiting_character:
+		if is_instance_valid(game) and not game.input_locked() and connected and server_input_mode and not awaiting_character:
 			_send({"type":"encounter_support","action":action}))
 
 ## Click/tap a nearby player or their nameplate -> context menu
@@ -1677,6 +1678,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	picked_peer_id = best_id
 	var picked_name := str(peer_names.get(best_id, "Adventurer"))
 	chat_ui.show_player_menu(picked_name, event.position, _player_menu_state(best_id, picked_name))
+	game.hud.touch.release()
+	game.hud._process(0.0)
 	get_viewport().set_input_as_handled()
 
 func _player_menu_state(peer_id_: String, peer_name: String) -> Dictionary:
@@ -1691,7 +1694,7 @@ func _player_menu_state(peer_id_: String, peer_name: String) -> Dictionary:
 	# server looking at an online member (the server refuses away
 	# targets, so an away roster row gets no dead button).
 	var mark_row := party_leader and markers_enabled and party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == peer_id_ and _flag(m.get("online"), true))
-	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != "", "party_leader": party_leader, "duel": duel_row, "party_mark": mark_row, "marker": str(party_markers.get(peer_id_, ""))}
+	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "trade": economy_enabled, "commission": economy_enabled and commission_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != "", "party_leader": party_leader, "duel": duel_row, "party_mark": mark_row, "marker": str(party_markers.get(peer_id_, ""))}
 
 ## Wave 85: roster Leave Party button; same packet as /leave.
 func leave_party() -> void:
@@ -1750,6 +1753,9 @@ func open_roster_menu(member_id: String, member_name: String, at: Vector2) -> vo
 		return
 	picked_peer_id = member_id
 	chat_ui.show_player_menu(member_name, at, _player_menu_state(member_id, member_name))
+	if is_instance_valid(game) and is_instance_valid(game.hud):
+		game.hud.touch.release()
+		game.hud._process(0.0)
 
 ## Player-menu buttons send the same packets as /invite, /inspect,
 ## /trade and /report, addressed by the picked peer id. Whisper is
@@ -1898,6 +1904,24 @@ func _on_player_action(action: String, player_name: String) -> void:
 		_:
 			pass # whisper: chat entry already prefilled "/w Name "
 
+## The same pending state owns the keyboard and popup lifecycle. A
+## consumed or expired invitation must never leave an actionable prompt.
+func _clear_party_invite() -> void:
+	pending_party_invite = ""
+	pending_party_invite_expires_at = 0.0
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.hide_party_invite()
+
+func _expire_party_invite() -> bool:
+	if pending_party_invite.is_empty() or pending_party_invite_expires_at <= 0.0:
+		return false
+	if Time.get_unix_time_from_system() * 1000.0 <= pending_party_invite_expires_at:
+		return false
+	_clear_party_invite()
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.show_notice("That party invitation has expired")
+	return true
+
 ## Invite popup Accept/Decline reuses the /accept and /decline paths,
 ## including the 30s expiry check.
 func _on_invite_responded(accepted: bool) -> void:
@@ -1951,6 +1975,22 @@ func _refresh_ready_buttons(from_name: String = "") -> void:
 		chat_ui.set_ready_visible(ready_check_enabled and not pending_ready_check.is_empty(), from_name)
 	_refresh_duel_buttons()
 
+## The server discards expired offers without a recipient packet. Match
+## the party-invite prompt lifecycle: retire the local challenge once when
+## its issued deadline passes, even while the player never touches the UI.
+## An active tap-spar is separate; only the incoming offer is cleared here.
+func _expire_duel_challenge() -> bool:
+	if pending_duel_challenge.is_empty() or pending_duel_expires_at <= 0.0:
+		return false
+	if Time.get_unix_time_from_system() * 1000.0 < pending_duel_expires_at:
+		return false
+	pending_duel_challenge = ""
+	pending_duel_expires_at = 0.0
+	_refresh_duel_buttons()
+	if is_instance_valid(chat_ui):
+		chat_ui.show_notice("That duel challenge has expired")
+	return true
+
 ## Accept / Decline buttons mirror /duel accept + /duel decline
 ## exactly; the bar only shows while a challenge is pending on a
 ## duel server. Wave 87: while a duel runs the same bar relabels to
@@ -1984,6 +2024,10 @@ func _attach_chat() -> void:
 	if game != null and game.hud != null:
 		game.hud.system_sink = chat_ui.add_system_line
 	chat_ui.submitted.connect(_submit_chat)
+	chat_ui.quick_actions_opened.connect(func():
+		if is_instance_valid(game) and is_instance_valid(game.hud):
+			game.hud.touch.release()
+			game.hud._process(0.0))
 	chat_ui.phrase_chosen.connect(func(phrase: String): _submit_chat(chat_ui.send_channel(), "/say " + phrase))
 	chat_ui.set_phrases(chat_phrases if safe_chat else {})
 	chat_ui.player_action.connect(_on_player_action)
@@ -2177,6 +2221,8 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	if realm_stopped: return
+	_expire_party_invite()
+	_expire_duel_challenge()
 	if qa_expedition:
 		_qa_process(delta)
 		return
@@ -2356,7 +2402,8 @@ func _receive(data: Dictionary) -> void:
 			safe_chat = bool(data.get("safe_chat", false))
 			if game != null and game.town != null and not game.town.deed_done.is_connected(_on_deed_done):
 				game.town.deed_done.connect(_on_deed_done)
-			if safe_chat:
+			# Strict realm sends are gated until verified character progression.
+			if safe_chat and not persistent_mode:
 				_send.call_deferred({"type":"chat_mode","free":free_chat})
 			if not joined_map.is_empty() and str(data.get("map",joined_map))!=joined_map:
 				unsupported_region=joined_map
@@ -2622,12 +2669,15 @@ func _receive(data: Dictionary) -> void:
 					_realm_stop("Verified progression unavailable")
 					return
 				game.realm_apply_progression(data)
-				if not realm_ready:
+				var first_realm_ready := not realm_ready
+				if first_realm_ready:
 					reconnect_attempts = 0
 					realm_watchdog_ack_seq = -1
 					realm_watchdog_deadline_msec = Time.get_ticks_msec() + REALM_ACK_TIMEOUT_MS
 				realm_ready = true
 				_set_link("realm_online", "Verified account realm")
+				if first_realm_ready and safe_chat:
+					_send({"type":"chat_mode","free":free_chat})
 			var collection:Variant=data.get("collection",null)
 			var next_collection:Dictionary=collection.duplicate(true) if data.get("scope","")=="verified_character" and collection is Dictionary and collection.get("ready",false)==true else {}
 			var collection_changed:=next_collection!=shared_collection
@@ -2862,7 +2912,7 @@ func _receive(data: Dictionary) -> void:
 			pending_party_invite_expires_at = float(data.get("expires_at", 0.0))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_party_invite(str(data.get("name", "Adventurer")))
-				chat_ui.show_notice("%s invited you to a party." % str(data.get("name", "Adventurer")))
+				chat_ui.show_notice("%s invited you to a party. Tap Accept or Decline, or type /accept or /decline." % str(data.get("name", "Adventurer")))
 		"party_invite_sent":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Party invitation sent")
@@ -3260,6 +3310,9 @@ func _receive(data: Dictionary) -> void:
 						chat_ui.show_notice(row)
 				chat_ui.show_notice("Wear one with /title bell friend, the Title button in chat, or /title clear")
 				chat_ui.show_title_picker(data.get("titles", []), str(data.get("selected", "")), worn)
+				if is_instance_valid(game) and is_instance_valid(game.hud):
+					game.hud.touch.release()
+					game.hud._process(0.0)
 		"title_event":
 			var title_id := str(data.get("id", ""))
 			var title_text := str(data.get("title", ""))

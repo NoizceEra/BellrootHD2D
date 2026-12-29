@@ -1,6 +1,6 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict");
-const {createWorldProgression,rewardId,REWARD}=require("../world_progression");
+const {createWorldProgression,createRewardFence,rewardId,REWARD}=require("../world_progression");
 const {createWorldEncounter,POSITION}=require("../world_encounter");
 test("defeat credits contributors with session-only XP, coins and leaf without trusting client rewards",async()=>{
  let now=10000;
@@ -99,4 +99,35 @@ test("Harmony Bell pays only ringers still near the bell at completion, fail-clo
  assert.deepEqual(paid.map(r=>r.id),["near"]);
  assert.equal(near.trialProgress.xp,12);
  assert.equal(far.trialProgress,undefined);
+});
+
+// Completion-time registration is shared across instance coordinators. A later
+// recipient must be fenced even before its first SQL transaction has started.
+test("reward fence holds later eligible recipient across instances and releases failed writes",async()=>{
+ const fence=createRewardFence(),a={},b={},out=[],calls=[];
+ const p1={id:"first",joined:true,mode:"input_v1",accountId:"owner1",characterId:"first-char",selectionEpoch:1,x:5,z:4};
+ const p2={id:"second",joined:true,mode:"input_v1",accountId:"owner2",characterId:"second-char",selectionEpoch:1,x:5,z:4};
+ let unlock;const gate=new Promise(r=>unlock=r);
+ const xp=new Map();
+ const repository={applyEarnedReward:async args=>{calls.push(args.characterId);if(args.characterId==="first-char")await gate;xp.set(args.characterId,args.xp);return {duplicate:false}},progressionForAccount:async(account,char)=>({level:1,xp:xp.get(char)||0,coins:0,inventory:{},quests:{}})};
+ const peers=new Map([[a,p1],[b,p2]]),prog=createWorldProgression({send:(ws,msg)=>out.push({ws,msg}),peers,repository,rewardFence:fence});
+ const contributors=new Map([[p1.id,{damage:10,lastHit:10000,accountId:p1.accountId,characterId:p1.characterId}],[p2.id,{damage:10,lastHit:10000,accountId:p2.accountId,characterId:p2.characterId}]]);
+ const award=prog.awardDefeat(contributors,4,"grove_sentinel",{x:5,z:4,at:10000});
+ assert.deepEqual(calls,["first-char"]);
+ peers.delete(b);
+ let published=false;const selection=fence.wait("second-char").then(async()=>{published=true;return repository.progressionForAccount("owner2","second-char")});
+ await fence.wait("alternate-char");assert.equal(published,false,"unrelated selection must not wait");
+ unlock();await award;assert.equal((await selection).xp,30);assert.deepEqual(calls,["first-char","second-char"]);
+ assert(!out.some(e=>e.ws===b),"no packets to disconnected selection");
+ const rejected=fence.track([{account:"owner2",character:"second-char"}],()=>Promise.reject(Error("failed write")));
+ await assert.rejects(rejected,/failed write/);await fence.wait("second-char");
+ assert.equal((await repository.progressionForAccount("owner2","second-char")).xp,30);
+});
+
+test("reward fence retries an in-flight snapshot overtaken by a new award",async()=>{
+ const fence=createRewardFence();let open;const readGate=new Promise(r=>open=r);let value=0,reads=0;
+ const snapshot=fence.snapshot("hero",async()=>{const captured=value;if(++reads===1)await readGate;return captured});
+ await Promise.resolve();assert.equal(reads,1);
+ await fence.track([{account:"owner",character:"hero"}],()=>{value=12});
+ open();assert.equal(await snapshot,12);assert.equal(reads,2);
 });

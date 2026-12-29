@@ -1243,7 +1243,9 @@ func plains_sync_exit()->void:
 func vault_goal(current:String)->Array:
 	var stage:=vault_stage()
 	var owed:String=preload("res://scripts/chapter_legwork.gd").current(self)
-	if owed=="lamps" or owed=="voices":
+	# Match chapter_legwork.vault_wait: route players toward the actual prerequisite,
+	# not a chamber whose interaction is still locked.
+	if owed.begins_with("night_") or owed in ["lamps","valves","names","hushers","grates","voices"]:
 		var spot:Dictionary=preload("res://scripts/chapter_legwork.gd").next_spot(flags,owed)
 		return underroot_goal(current,spot.region,spot.at-preload("res://scripts/underroot/routes.gd").CENTERS[spot.region],preload("res://scripts/chapter_legwork.gd").next_line(flags,owed))
 	if stage==4:
@@ -2956,9 +2958,57 @@ func nearby_prompt() -> String:
 			if resident=="provisions":return "[E]  Tiller Moss - supplies"
 			if resident!="":return "[E]  Speak to "+str(life.PEOPLE[resident].name)
 			return preload("res://scripts/regional_festivals.gd").prompt(self)
-		if r.at(player.global_position)==field.REGION:
-			var record:=field.nearby(player.global_position-r.CENTERS[field.REGION])
-			if record!="":return "[E]  Examine "+field.RECORDS[record].name
+		# Mirror the solo Underroot interaction order: story scenes above,
+		# allies first, then nearby gates and the authored survey sites.
+		var deep_region:=r.at(player.global_position)
+		if deep_region!="" and deep_region!="underroot_refuge" and underroot_region_allowed(deep_region) and player.alive and not in_combat() and not preload("res://scripts/underroot/story_scenes.gd").ally_near(self):
+			var deep_local:Vector3=player.global_position-r.CENTERS[deep_region]
+			var deep_gate:=r.next_at(player.global_position)
+			if deep_gate!="":
+				if deep_gate=="lebellia_trade":
+					return "[E]  Old trade stair" if deep_progress.done.has("report") else "Old trade stair - complete the Accord survey"
+				if deep_gate in r.IDS and not underroot_region_allowed(deep_gate):
+					return "Survey destination locked: "+str(r.NAMES[deep_gate])
+				return "[E]  Travel to "+str(r.NAMES.get(deep_gate,"Lebellia"))
+			if deep_region=="underroot_hushbell":
+				var hollow=preload("res://scripts/underroot/hushbell.gd")
+				var keeper:=hollow.resident(deep_local)
+				if keeper!="":return "[E]  Speak to "+str(hollow.KEEPERS[keeper].name)
+			if deep_region==field.REGION:
+				var record:=field.nearby(deep_local)
+				if record!="":return "[E]  Examine "+field.RECORDS[record].name
+			if deep_region in ["underroot_lumenwater","underroot_archive"]:
+				var depth=preload("res://scripts/ch4_lumen_brass_depth.gd")
+				var resident_id:=depth.nearby(deep_region,deep_local)
+				if resident_id!="":return "[E]  Speak to "+str(depth.RESIDENTS[resident_id].name)
+			if deep_region in ["underroot_accord","underroot_annex",ACT.REGION]:
+				var depth=preload("res://scripts/ch4_annex_vault_accord_depth.gd")
+				var resident_id:=depth.nearby(deep_region,deep_local)
+				if resident_id!="":return "[E]  Speak to "+str(depth.RESIDENTS[resident_id].name)
+			# The Vault uses its own authored sites, not the survey catalogue.
+			# Match underroot_interact: residents, shelter, then the chamber.
+			if deep_region==ACT.REGION:
+				if ACT.rest_at(deep_local):return "[E]  Rest at the Vault shelter"
+				var chamber:=vault_site()
+				if chamber!="":
+					var stage:=vault_stage()
+					var legwork=preload("res://scripts/chapter_legwork.gd")
+					if legwork.vault_wait(self)!="":
+						return "[E]  Before the chamber: "+str(legwork.ACTIVITIES[legwork.current(self)].title)
+					if stage==4:return "[E]  Speak to UNAA-XII"
+					if vault_choice_allowed():return "[E]  Choose how to preserve the transcription"
+					if stage>=0 and stage<4 and chamber==["listen","relay","custodian","custodian"][stage]:
+						var required:=ACT.encounter(stage)
+						if preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled() and required!="" and not deep_progress.defeated.has(required):
+							return "Resolve "+preload("res://scripts/underroot/deep_catalog.gd").FOES[required].name+" first"
+						return "[E]  "+ACT.objective(stage)
+				return ""
+			var catalog=preload("res://scripts/underroot/deep_catalog.gd")
+			var site:=catalog.site_at(deep_region,deep_local)
+			if site!="":
+				if site=="machine" and unaa_awake():return "[E]  Open UNAA-XII archive"
+				if site=="forge":return "[E]  Accord workbench"
+				return "[E]  "+("Speak to " if str(catalog.SITES[deep_region][site].species)!="" else "Examine ")+str(catalog.SITES[deep_region][site].name)
 	var festival_prompt:String=preload("res://scripts/regional_festivals.gd").prompt(self)
 	if festival_prompt!="":return festival_prompt
 	var garden_prompt:String=preload("res://scripts/hamlet_gardens.gd").prompt(self)
