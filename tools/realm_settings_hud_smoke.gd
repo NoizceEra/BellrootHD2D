@@ -32,6 +32,12 @@ func _run()->void:
  hud.toggle_help()
  await process_frame
  check(hud.help_panel.visible and is_instance_valid(hud.realm_help_scroll),"realm help scroll available")
+ await process_frame
+ await process_frame
+ var rect:Rect2=hud.help_panel.get_global_rect()
+ check(hud.root.get_viewport_rect().encloses(rect),"help card fits actual viewport after reparent")
+ check(rect.get_center().distance_to(hud.root.get_viewport_rect().get_center())<2,"help card centered")
+ print("HELP_RECT ",rect," VIEW ",hud.root.get_viewport_rect())
  check(hud.help_keys.text.contains("Local campaign") or hud.help_keys.text.contains("local campaign"),"help distinguishes local and realm")
  check(not hud.help_keys.text.contains("R F G"),"no unsupported potion hotkeys")
  check(not presence.encounter_ui.visible,"help hides encounter")

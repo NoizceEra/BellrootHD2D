@@ -1682,9 +1682,24 @@ func _size_realm_cards() -> void:
 	if is_instance_valid(realm_help_scroll):
 		help_keys.custom_minimum_size.x = maxf(240.0, width - 20.0)
 		realm_help_scroll.custom_minimum_size = Vector2(width, clampf(view.y - 158.0, 110.0, 400.0))
-		help_panel.size = Vector2.ZERO
+		if help_panel.visible:
+			_center_realm_help.call_deferred()
 	if is_instance_valid(realm_pause_scroll):
 		realm_pause_scroll.custom_minimum_size = Vector2(minf(width, 350.0), clampf(view.y - 86.0, 180.0, 520.0))
+
+## Reparenting the help card from the gameplay root to the top canvas can
+## retain its former anchors/offsets. Center it explicitly after container
+## minimum sizes settle, including after the first touch changes UI scale.
+func _center_realm_help() -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(realm_help_scroll) or not help_panel.visible:
+		return
+	var view := root.get_viewport_rect().size
+	help_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	help_panel.grow_horizontal = Control.GROW_DIRECTION_END
+	help_panel.grow_vertical = Control.GROW_DIRECTION_END
+	help_panel.size = help_panel.get_combined_minimum_size()
+	help_panel.position = (view - help_panel.size) * 0.5
 
 func _realm_option_choice(parent: Node, key: String, title: String, values: Array) -> void:
 	var row := HBoxContainer.new()
