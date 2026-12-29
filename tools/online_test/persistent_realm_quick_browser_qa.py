@@ -131,7 +131,7 @@ async def run(args,origin):
             async def touch(kind,points=[]):
                 await cdp.send("Input.dispatchTouchEvent",{"type":kind,"touchPoints":[{"x":x,"y":y,"id":i} for i,x,y in points]})
             # First benign touch enables auto controls on desktop browser.
-            await touch("touchStart",[(0,400,360)]);await touch("touchEnd");await page.wait_for_timeout(250)
+            await touch("touchStart",[(0,800,560)]);await touch("touchEnd");await page.wait_for_timeout(250)
             await screenshot(page,out,"touch_controls")
             before=len(entry["packets"])
             await touch("touchStart",[(0,1192,632)]);await page.wait_for_timeout(85)
@@ -194,7 +194,7 @@ async def run(args,origin):
                 await screenshot(page,out,"phrase_selected")
             if not args.baseline:
                 # Normal closed picker must restore world controls.
-                await touch("touchStart",[(0,400,360)]);await touch("touchEnd");await page.wait_for_timeout(250)
+                await touch("touchStart",[(0,800,560)]);await touch("touchEnd");await page.wait_for_timeout(250)
                 # Drag and cancel: movement reaches authoritative server, then stops.
                 before=len(entry["packets"])
                 await touch("touchStart",[(0,118,600)]);await touch("touchMove",[(0,190,600)]);await page.wait_for_timeout(500)
