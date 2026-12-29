@@ -2267,12 +2267,16 @@ func _show_map(on: bool) -> void:
 	bigmap.offset_right=wide/2.0
 	bigmap.offset_top=-tall/2.0-38.0
 	bigmap.offset_bottom=tall/2.0-38.0
-	var legend_size:=map_legend.get_combined_minimum_size()
 	var legend_width := minf(980.0, view.x - 40.0)
 	map_legend.offset_left=-legend_width/2.0
 	map_legend.offset_right=legend_width/2.0
 	map_legend.offset_top=bigmap.offset_bottom+8.0
-	map_legend.offset_bottom=map_legend.offset_top+legend_size.y
+	map_legend.grow_vertical=Control.GROW_DIRECTION_END
+	map_legend.offset_bottom=map_legend.offset_top
+	# The first touch chart changes scale and wraps the key in the same
+	# frame. Let the container settle before fitting height; do not keep the
+	# previous narrow text height and clip the parchment below the viewport.
+	_settle_map_legend.call_deferred()
 	map_close.offset_left=wide/2.0-56.0
 	map_close.offset_right=wide/2.0
 	map_close.offset_top=view.y/2.0+bigmap.offset_top+8.0
@@ -2282,6 +2286,12 @@ func _show_map(on: bool) -> void:
 	map_nav.offset_right=nav_w/2.0
 	map_nav.offset_bottom=bigmap.offset_top-8.0
 	map_nav.offset_top=map_nav.offset_bottom-nav_h
+
+func _settle_map_legend() -> void:
+	await get_tree().process_frame
+	if not bigmap.visible:
+		return
+	map_legend.size=Vector2(minf(980.0, root.get_viewport_rect().size.x-40.0),0.0)
 
 func toggle_map() -> void:
 	if skill_panel.visible:
