@@ -99,56 +99,62 @@ func _realm_id()->String:
 	return id
 
 func _to_map(p: Vector3) -> Vector2:
+	# The HUD redraws this player-centred map at 10 Hz and projects each
+	# area/dot separately. Local projection does not depend on the capital
+	# ring/outskirts/realm, so skip their script loads and region scans.
+	# Read the current position and span on every call; no stale cache.
+	if not whole:
+		var c: Vector3 = game.player.global_position
+		return size / 2.0 + Vector2(p.x - c.x, p.z - c.z) * (size.x / span)
 	var ring=load("res://scripts/lebellia_ring.gd")
 	var rid:String=ring.at(game.player.global_position)
-	if whole and rid!="":
+	if rid!="":
 		var rb:Rect2=ring.bounds(rid)
 		return (Vector2(p.x,p.z)-rb.position)/rb.size*size
 	var outer=load("res://scripts/lebellia_outskirts.gd")
 	var oid:String=outer.at(game.player.global_position)
-	if whole and oid!="":
+	if oid!="":
 		var bounds:Rect2=outer.bounds(oid)
 		return (Vector2(p.x,p.z)-bounds.position)/bounds.size*size
-	if whole and _realm_id()!="":
-		return RealmAtlas.project(_realm_id(),p,size)
-	if whole:
-		var bounds:=Rect2(Vector2(Lebellia.CENTER.x,Lebellia.CENTER.z)-Lebellia.SIZE/2,Lebellia.SIZE) if Lebellia.holds(game.player.global_position) else BOUNDS
-		return (Vector2(p.x, p.z) - bounds.position) / bounds.size * size
-	var c: Vector3 = game.player.global_position
-	return size / 2.0 + Vector2(p.x - c.x, p.z - c.z) * (size.x / span)
+	var realm_id := _realm_id()
+	if realm_id!="":
+		return RealmAtlas.project(realm_id,p,size)
+	var bounds:=Rect2(Vector2(Lebellia.CENTER.x,Lebellia.CENTER.z)-Lebellia.SIZE/2,Lebellia.SIZE) if Lebellia.holds(game.player.global_position) else BOUNDS
+	return (Vector2(p.x, p.z) - bounds.position) / bounds.size * size
 
 ## Inverse of _to_map for dropping a pin: chart point -> world spot.
 ## The whole Underroot chart is schematic, so it refuses (INF) rather
 ## than misplacing a pin in world coordinates.
 func _from_map(pos: Vector2) -> Vector3:
-	if whole and preload("res://scripts/underroot/routes.gd").at(game.player.global_position) != "":
+	if not whole:
+		var c: Vector3 = game.player.global_position
+		var d := (pos - size / 2.0) / (size.x / span)
+		return Vector3(c.x + d.x, 0, c.z + d.y)
+	if preload("res://scripts/underroot/routes.gd").at(game.player.global_position) != "":
 		return Vector3.INF
 	var ring = load("res://scripts/lebellia_ring.gd")
 	var rid: String = ring.at(game.player.global_position)
-	if whole and rid != "":
+	if rid != "":
 		var rb: Rect2 = ring.bounds(rid)
 		var w := rb.position + pos / size * rb.size
 		return Vector3(w.x, 0, w.y)
 	var outer = load("res://scripts/lebellia_outskirts.gd")
 	var oid: String = outer.at(game.player.global_position)
-	if whole and oid != "":
+	if oid != "":
 		var bounds: Rect2 = outer.bounds(oid)
 		var w := bounds.position + pos / size * bounds.size
 		return Vector3(w.x, 0, w.y)
-	if whole and _realm_id() != "":
-		var f := RealmAtlas.fit(_realm_id(), size)
+	var realm_id := _realm_id()
+	if realm_id != "":
+		var f := RealmAtlas.fit(realm_id, size)
 		if not f.has_point(pos):
 			return Vector3.INF
-		var b := RealmAtlas.bounds(_realm_id())
+		var b := RealmAtlas.bounds(realm_id)
 		var w := b.position + (pos - f.position) / f.size * b.size
 		return Vector3(w.x, 0, w.y)
-	if whole:
-		var bounds := Rect2(Vector2(Lebellia.CENTER.x, Lebellia.CENTER.z) - Lebellia.SIZE / 2, Lebellia.SIZE) if Lebellia.holds(game.player.global_position) else BOUNDS
-		var w := bounds.position + pos / size * bounds.size
-		return Vector3(w.x, 0, w.y)
-	var c: Vector3 = game.player.global_position
-	var d := (pos - size / 2.0) / (size.x / span)
-	return Vector3(c.x + d.x, 0, c.z + d.y)
+	var bounds := Rect2(Vector2(Lebellia.CENTER.x, Lebellia.CENTER.z) - Lebellia.SIZE / 2, Lebellia.SIZE) if Lebellia.holds(game.player.global_position) else BOUNDS
+	var w := bounds.position + pos / size * bounds.size
+	return Vector3(w.x, 0, w.y)
 
 ## Click/tap the big chart to drop your pin; click the pin again or
 ## right-click anywhere on the chart to clear it. The small minimap

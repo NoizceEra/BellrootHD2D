@@ -1,0 +1,43 @@
+# C04 — Wave 15: exact streamed-region routing and mainland no-op
+
+2026-12-28. Private performance lane, exact input #840 `d7f8bdcc78beebdb6edb473a1fd4344243bb63e4` (tree `d574148ca69285c19fb4aa5b5f2fd20df5b8e555`). Runtime implementation and actual tested source commit `ab2a203a0303bc3956564f1983263a964425f2dc`, tree `fbd21a7fa05d541d1296232f40230ab50291eae2`. No production, main, origin refs, hosted identity, server, DB, player records, save format, art/geometry/content, rendering quality or navigation changes.
+
+The real world process calls RegionStream.update every frame. RegionRegistry.destination repeatedly resolved five core script resource paths and checked the three outer capital districts and seven crownlands even for ordinary mainland movement. The registry now retains the same lazily loaded immutable core scripts per instance, not a global result cache. During its existing enumeration of the two authored constant layouts, it derives conservative union rectangles (grown outward one meter) and rejects the expensive original boundary scans only when a point lies outside their fences. Inside the fence, the original classifiers and order remain exact, including different finite-coordinate checks. Late region registrations and dynamic membership are consulted on every query (no stale destination or story-authorization cache). The stream update returns early only for an empty new/current destination AND no live streamed region; the original path would already do nothing. A nonempty stale current, any resident (even on an empty destination), or staged-capital transaction keeps the original authorization/eviction rules. Existing prefetch state remains undisturbed on the mainland.
+
+## Exact equivalence and localized timing
+
+Pinned official Godot **4.7.2** Linux, engine SHA fingerprint `ed1daf0bf`; official export toolchain checksum verified by the current repository builder. Both actual source versions and both actual freshly built Web boot PCKs were tested with the same independent frozen reference script, fresh disposable HOME/XDG/QA saves, explicitly offline, real authored registry data. Nonfinite coordinates, all actual room/region boundaries, multiple heights, live registration/removal/re-registration at the exact same coordinates, geometry ordering, seeded random points, and explicit preview registrations checked. Additional targeted guard fixture covers both ordinary and eager modes: actual code evicts a stale revoked resident even when current and requested destinations are both empty, leaves a staged capital transaction isolated, clears stale nonempty current and prefetch state, and preserves legitimate background preparation on the idle path. Actual real title `main.tscn` scene runs the unmodified entrypoint and stream object for 12,800 varying mainland coordinates per trial, checking exact unchanged flags, streamed-scene statistics, no live region, and the same 2,575 world-child nodes. These are synthetic/offline QA checks, not earned story or a live account.
+
+**177,728/177,728 checks, zero failures and no engine diagnostics in each of four runs**; 88,833 fixture samples (many authored boundary samples, not necessarily unique positions), exact digest `176199ef6369a393bcbac891840fd26ae0a940978b77d508a4688b186097a9f8` identical across baseline/candidate and source/export.
+
+Five sequential trials per mode, 12,800 changing queries (milliseconds, medians):
+
+| Actual path | Source baseline | Source candidate | Web-PCK baseline | Web-PCK candidate |
+|---|---:|---:|---:|---:|
+| Registry ordinary | 267.411 | 118.949 | 272.619 | 88.692 |
+| Registry explicit preview | 237.833 | 108.328 | 217.432 | 103.804 |
+| Actual world stream idle-update | 290.457 | 86.185 | 273.772 | 88.547 |
+
+The actual main-stream idle comparison is approximately **70.3% lower localized wall-clock CPU work** in source and **67.7%** in the exported-pack native-engine run (about 22.69→6.73 µs/call in source). Registry's within-process old-reference/new comparison corroborates the algorithmic reduction despite cloud CPU variance: source ordinary 252.788→118.949 ms, preview 277.510→108.328 ms; Web archive ordinary 201.569→88.692 ms, preview 220.239→103.804 ms. These are aggregate test overhead-inclusive timings, not isolated CPU cycle or full-frame/physical-device measurements. No global 60 FPS / p95 / real-world/browser network speed claim. Raw per-trial logs preserved with the coordinator.
+
+## Actual export and existing travel gates
+
+Actual fresh `tools/build_web.py` Web exports, strict `m25_package_audit.py` gate unchanged: baseline **102.942/110 MiB essential**, candidate **102.943/110 MiB essential**, full 215.917→215.918 MiB / 68 files. Boot PCK 68,102,108→68,103,100 B (992 bytes added; SHA-256 `9f39a31fdc13aa40d86b74c90eea5d74a2507b7d1f5a0cd59082bf9652188adc` → `f5dac8716b61bb9ef7d5fecccd3929b99a67b370f8d64540f9bec0eb04c1d4b6`). Exact 4,986 path keys and each entry payload digest/flags compared; only `scripts/region_registry.gdc`, `scripts/region_stream.gdc` and serialization order of two generated caches differ. All **3,769 UID path→ID mappings** and all three global-script-class records exact; all original other source, art/audio/scene payloads and **31 optional/far packs** byte-identical. WASM exact SHA `fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0`, 39,514,754 B. Both exports' actual real boot test clean. Local Brotli Q5 PCK+WASM (not actual transfer) 72,894,644→72,895,630 B, **35 MB compressed goal still open**; this is region-work optimization rather than transfer savings. These Linux builds are compared internally, not to older Windows export sizes.
+
+Existing actual gating fixture source and compiled Web boot **225/225 each**: still precisely one decision per resident/revocation, direct ensure denies, denied absent regions not constructed, missing game denies, stale gated residents removed, valid ungated stays. Actual Standard + Lite full source traversal fixture 14/14 each through Cloudgrove, inside a real room, and each arena; one live region during visit, complete eviction/lamps restoration on return. Starter resume with withheld real later resources 70/70 including intentional mount-failure warning; both Standard/Lite Web far-pack mount and actual travel/return **163/163 each**, original assets absent from boot but live exact models after mount, no fee, position or checkpoint mutation on pre-mount refusals. Source export-filter audit PASS and tests 54/54. Full actual native source selftest **737/737 PASS, zero failures, zero engine errors/warnings, exit 0**; exact raw log SHA-256 `a8497a22ed98b4e77eabad75463cc776fc1d59de88d12e4066ff9fda331e1e6e`, byte-identical to Wave 14. Both actual release manifests identify exact respective source commit and retain empty world endpoint; both HTML files retain `soloQA=true`. No hosted setting or identity change.
+
+Pinned importer recreated 28 tracked GLB .import sidecars by dropping exactly one unused legacy `mesh_library/create_categories_from_hierarchy=false` line in both local builds. The generated local sidecars and UID cache remain isolated and were **not staged**. Asset payload parity independent; only the two runtime GDScript files and focused QA fixture/UID/receipt belong to this candidate.
+
+## Repeat privately
+
+```sh
+# unique absolute BELLROOT_QA_SAVE_ROOT, HOME, XDG_DATA_HOME,
+# XDG_CONFIG_HOME, XDG_CACHE_HOME under a disposable folder
+godot --headless --path . --script res://tools/region_registry_lookup_smoke.gd -- --world-url=off --chimecross-playtest --qa-underroot-charter --qa-underroot-routes --qa-great-plains
+# From an empty private cwd; external QA script, actual compiled boot:
+godot --headless --main-pack /absolute/build/web/index.pck --script /absolute/tools/region_registry_lookup_smoke.gd -- --world-url=off --chimecross-playtest --qa-underroot-charter --qa-underroot-routes --qa-great-plains
+godot --headless --path . --script res://tools/region_gate_contract_smoke.gd -- --world-url=off --chimecross-playtest
+godot --headless --path . --script res://tools/pseries_region_smoke.gd -- --world-url=off --chimecross-playtest
+```
+
+Still open: physical device FPS/latency, 35 MB compressed download target, real signed browser realm and saga certification. The actual baseline boot inventory is dominated by art/models 17.56 MB, layers 11.01 MB, VFX 7.27 MB, heroes 5.85 MB, enemies 5.28 MB; transfer reduction needs an independently certified starter dependency/stream ownership design, not arbitrary texture cuts or deferring shared combat/wardrobe/connected mainland art. No release promotion requested or performed.

@@ -77,6 +77,9 @@ function createOidcVerifier({issuer,audience,jwksUrl,fetcher=fetch,clock=()=>Dat
    throw Error("invalid_claims");
   return Object.freeze({issuer:c.iss,subject:c.sub,expiresAt:c.exp});
  }
- return {verifyToken,refresh};
+ // Real issuer readiness checks share the verifier's pinned cache; periodic
+ // realm probes do not refetch a valid JWKS on every game tick.
+ async function ready(){try{return (clock()<expires?keys:await refresh()).length>0}catch{return false}}
+ return {verifyToken,refresh,ready};
 }
 module.exports={createOidcVerifier,validConfig};

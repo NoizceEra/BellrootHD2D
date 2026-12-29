@@ -95,6 +95,13 @@ function createWorldRepository(pool,options={}){
    return id;
   });
  }
+ // Persistent admission never treats a suspended/deleting account as active.
+ async function ensureActiveAccount(issuer,subject){
+  const accountId=await ensureAccount(issuer,subject);
+  const row=(await pool.query("SELECT status FROM player_accounts WHERE account_id=$1",[accountId])).rows[0];
+  if(row?.status!=="active")throw Error("account_unavailable");
+  return accountId;
+ }
  async function listCharacters(accountId){
   checkId(accountId);
   const result=await pool.query("SELECT character_id,handle,calling,level,xp,coins,region_id,pos_x,pos_z,revision FROM player_characters WHERE account_id=$1 ORDER BY created_at ASC",[accountId]);
@@ -254,7 +261,7 @@ function createWorldRepository(pool,options={}){
    return {revision:have+1};
   });
  }
- return {social,economy,settlement,marketplace,festival,boss,equipCompanion,setCompanionForm,ensureAccount,listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
+ return {social,economy,settlement,marketplace,festival,boss,equipCompanion,setCompanionForm,ensureAccount,ensureActiveAccount,probePersistentRealm:()=>require("./persistent_realm").probePostgres(pool),listCharacters,createCharacter,characterForAccount,persistPosition,progressionForAccount,applyEarnedReward,getSave,putSave,close:()=>pool.end()};
 }
 // Tolerant Postgres URL parser. Hosts hand out URLs whose passwords often contain raw @ # / ? %,
 // which WHATWG URL parsing rejects. The password runs to the LAST "@" before the host.
