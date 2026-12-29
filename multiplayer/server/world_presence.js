@@ -25,7 +25,7 @@ const {loadoutFor}=require("./world_loadout");
 const Chorlings=require("./world_chorlings");
 const { createWorldParties,TRAVEL_GRACE_MS }=require("./world_parties");
 const { createWorldDuel }=require("./world_duel");
-const { createWorldProgression }=require("./world_progression");
+const { createWorldProgression,createRewardFence }=require("./world_progression");
 const { createWorldInteractables }=require("./world_interactables");
 const { discoveriesAt }=require("./world_exploration");
 const INSTANCE_CAP=Math.max(2,Number(process.env.BELLROOT_WORLD_INSTANCE_CAP)||30);
@@ -62,6 +62,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const chorlingCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const reservations=new Map();
  const positionWrites=new Map();
+ const rewardFence=createRewardFence();
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
  const socialController=createSocialController({safeChat,repository,everyone,send:emit,contextStore:chatContextStore,reportStore,onMutate:(p,action)=>{
   // A mid-session block/unblock must filter chat without a reconnect.
@@ -130,7 +131,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
   inst.social=createWorldSocial({send:emit,peers,near,canReceive:activeWorld,inOverworld,everyone,lfgBoard,worldHistory:worldChatHistory,reportStore,contextStore:chatContextStore,directory:repository?.social||null,safeChat});
-  inst.progression=createWorldProgression({send:emit,peers,repository});
+  inst.progression=createWorldProgression({send:emit,peers,repository,rewardFence});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
    onDefeat:(contributors,revision,source,defeat)=>inst.progression.awardDefeat(contributors,revision,source,defeat)});
@@ -770,10 +771,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        const char=await repository.characterForAccount(peer.accountId,msg.character_id);
        if(!char){emit(ws,{type:"error",code:"character_not_found"});return}
        if(realmReadiness&&char.region_id!==DEFAULT_MAP){emit(ws,{type:"error",code:"realm_region_unavailable"});return}
-       const realmProgress=realmReadiness?await repository.progressionForAccount(peer.accountId,char.character_id):null;
-       if(realmReadiness&&(!realmProgress||!realmReadiness.available()||peer.realmExpiry<=Date.now()/1000)){
-        emit(ws,{type:"error",code:"realm_unavailable"});return;
-       }
+       let realmProgress=null;
        if(peer.underrootExclusive){
         if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
         underrootCandidate.forget?.(peer);peer.selectionEpoch=(peer.selectionEpoch||0)+1;
@@ -794,7 +792,12 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        if(realmReadiness){
         try{if(!await refreshSocialFilters(peer,true))throw Error("social_storage_unavailable")}
         catch{emit(ws,{type:"error",code:"social_storage_unavailable"});return;}
-        if(!realmReadiness.available()||peer.realmExpiry<=Date.now()/1000){emit(ws,{type:"error",code:"realm_unavailable"});return;}
+        // A reconnect can overtake a queued party reward whose first recipient
+        // is blocked in storage. Read the final progression only after this
+        // character's already-earned writes settle, retrying if another begins
+        // during the read. Do this after other asynchronous selection work.
+        realmProgress=await rewardFence.snapshot(char.character_id,()=>repository.progressionForAccount(peer.accountId,char.character_id));
+        if(!realmProgress||!realmReadiness.available()||peer.realmExpiry<=Date.now()/1000){emit(ws,{type:"error",code:"realm_unavailable"});return;}
        }
        if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
        const inst=peer.inst;
@@ -814,7 +817,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        // Report where the server actually placed the player on THIS map, not the stale
        // stored row: clients teleport to this position and pick their map from it.
        peer.selectionCommitted=true;peer.lastSaveGet=-Infinity;
-       emit(ws,{type:"character_selected",character:{...char,region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
+       emit(ws,{type:"character_selected",character:{...char,...(realmProgress?{level:realmProgress.level,xp:String(realmProgress.xp),coins:String(realmProgress.coins),revision:realmProgress.revision??char.revision}:{}),region_id:inst.map,pos_x:savedX,pos_z:savedZ}});
        await inst.progression.onCharacterSelected(ws,peer,realmProgress);
        inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);
        try{if(!realmReadiness)await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}

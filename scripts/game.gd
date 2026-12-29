@@ -1243,7 +1243,9 @@ func plains_sync_exit()->void:
 func vault_goal(current:String)->Array:
 	var stage:=vault_stage()
 	var owed:String=preload("res://scripts/chapter_legwork.gd").current(self)
-	if owed=="lamps" or owed=="voices":
+	# Match chapter_legwork.vault_wait: route players toward the actual prerequisite,
+	# not a chamber whose interaction is still locked.
+	if owed.begins_with("night_") or owed in ["lamps","valves","names","hushers","grates","voices"]:
 		var spot:Dictionary=preload("res://scripts/chapter_legwork.gd").next_spot(flags,owed)
 		return underroot_goal(current,spot.region,spot.at-preload("res://scripts/underroot/routes.gd").CENTERS[spot.region],preload("res://scripts/chapter_legwork.gd").next_line(flags,owed))
 	if stage==4:
