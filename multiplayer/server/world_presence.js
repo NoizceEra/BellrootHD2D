@@ -674,13 +674,16 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(msg.type==="world_interact" && peer.inst.interactables.handle(ws,peer,msg))return;
    if(["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot","party_ping","party_banner"].includes(msg.type)){
     try{
-     const epoch=peer.selectionEpoch;
+     const epoch=peer.selectionEpoch,consentEpoch=peer.partyConsentEpoch||0;
      const target=msg.type==="party_invite"?[...everyone.values()].find(p=>p.id===msg.target_id&&activeWorld(p)):null;
-     const targetEpoch=target?.selectionEpoch;
+     const targetEpoch=target?.selectionEpoch,targetConsentEpoch=target?.partyConsentEpoch||0;
      const blocks=["party_invite","party_accept"].includes(msg.type)?await socialBlocks(peer):new Set();
      if(everyone.get(ws)!==peer||ws.readyState!==WebSocket.OPEN)return;
      if(peer.pendingCharacter||peer.selectionEpoch!==epoch){emit(ws,{type:"error",code:"character_selection_required"});return;}
-     if(msg.type==="party_invite"&&(!target||!activeWorld(target)||target.pendingCharacter||target.selectionEpoch!==targetEpoch||![...everyone.values()].includes(target))){
+     if((msg.type==="party_invite"||msg.type==="party_accept")&&(peer.partyConsentEpoch||0)!==consentEpoch){
+      emit(ws,{type:"error",code:msg.type==="party_invite"?"party_target_unavailable":"invalid_party_invite"});return;
+     }
+     if(msg.type==="party_invite"&&(!target||!activeWorld(target)||target.pendingCharacter||target.selectionEpoch!==targetEpoch||(target.partyConsentEpoch||0)!==targetConsentEpoch||![...everyone.values()].includes(target))){
       emit(ws,{type:"error",code:"party_target_unavailable"});return;
      }
      if(peer.inst.parties.handle(ws,peer,msg,blocks)){
