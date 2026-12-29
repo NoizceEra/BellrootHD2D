@@ -11,10 +11,10 @@ const {createWorldRepository}=require("../../multiplayer/server/world_repository
 const {createOidcVerifier}=require("../../multiplayer/server/oidc_verify");
 const WATCHDOG_QA=false;
 const slot=process.env.BELLROOT_REALM_PARTYBROWSER_SLOT||"one";
-assert(["one","two","three","four","five","six"].includes(slot),"Unknown disposable party fixture slot");
-const MARKER=slot==="six"?"bellroot-wave19-party-lifecycle-integrated-disposable-20261228":slot==="five"?"bellroot-wave19-party-lifecycle-retry-disposable-20261228":slot==="four"?"bellroot-wave19-party-lifecycle-disposable-20261228":slot==="three"?"bellroot-wave18-partybrowser-integrated-disposable-20261228":slot==="two"?"bellroot-wave18-partybrowser-hardware-disposable-20261228":"bellroot-wave18-partybrowser-disposable-20261228", MODE="persistent_realm_v1";
+assert(["one","two","three","four","five","six","seven","eight","nine"].includes(slot),"Unknown disposable party fixture slot");
+const MARKER=slot==="nine"?"bellroot-wave20-exploration-integrated-disposable-20261228":slot==="eight"?"bellroot-wave20-gather-integrated-disposable-20261228":slot==="seven"?"bellroot-wave20-gather-disposable-20261228":slot==="six"?"bellroot-wave19-party-lifecycle-integrated-disposable-20261228":slot==="five"?"bellroot-wave19-party-lifecycle-retry-disposable-20261228":slot==="four"?"bellroot-wave19-party-lifecycle-disposable-20261228":slot==="three"?"bellroot-wave18-partybrowser-integrated-disposable-20261228":slot==="two"?"bellroot-wave18-partybrowser-hardware-disposable-20261228":"bellroot-wave18-partybrowser-disposable-20261228", MODE="persistent_realm_v1";
 const ISSUER="https://bellroot-browserqa.invalid",AUD="bellroot-browserqa";
-const pg=user=>({host:"127.0.0.1",port:slot==="six"?55531:slot==="five"?55530:slot==="four"?55529:slot==="three"?55521:slot==="two"?55520:55519,user,database:"realmqa_browser",connectionTimeoutMillis:5000,statement_timeout:12000});
+const pg=user=>({host:"127.0.0.1",port:slot==="nine"?55541:slot==="eight"?55540:slot==="seven"?55539:slot==="six"?55531:slot==="five"?55530:slot==="four"?55529:slot==="three"?55521:slot==="two"?55520:55519,user,database:"realmqa_browser",connectionTimeoutMillis:5000,statement_timeout:12000});
 function guard(env=process.env) {
  if(env.BELLROOT_PERSISTENT_REALM_QA!=="1"||env.BELLROOT_REALM_BROWSERCOMBAT_QA!=="1"||env.NODE_ENV==="production"||env.RENDER||env.VERCEL||env.RAILWAY_ENVIRONMENT) throw Error("Disposable browser realm test only");
  for(const name of ["BELLROOT_DATABASE_URL","DATABASE_URL","BELLROOT_OIDC_ISSUER","BELLROOT_OIDC_AUDIENCE","BELLROOT_OIDC_JWKS_URL"]) if(env[name]) throw Error("Refuse hosted/ambient setting "+name);
