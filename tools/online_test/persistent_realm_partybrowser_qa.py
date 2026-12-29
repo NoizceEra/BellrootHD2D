@@ -97,7 +97,7 @@ def packet(entry,t,direction="rx",pred=lambda _:True):
     return next((p for p in entry["packets"] if p["type"]==t and p["direction"]==direction and pred(p)),None)
 async def run(args,origin):
     out=args.out;out.mkdir(parents=True,exist_ok=False)
-    report={"variant":args.variant,"origin":origin,"delay_per_direction_ms":args.delay,"physical_device":False,"render_scale":args.render_scale,"separate_processes":args.separate_processes,"freeze_first":args.freeze_first,"single_client_only":args.single,"renderer":args.renderer,"fixture_slot":os.environ.get("BELLROOT_REALM_PARTYBROWSER_SLOT","one"),"clients":[],"checks":{}}
+    report={"artifact_release":json.loads((args.web/"release.json").read_bytes()),"artifact_boot_sha256":hashlib.sha256((args.web/"index.pck").read_bytes()).hexdigest(),"artifact_wasm_sha256":hashlib.sha256((args.web/"index.wasm").read_bytes()).hexdigest(),"server_source_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),"variant":args.variant,"origin":origin,"delay_per_direction_ms":args.delay,"physical_device":False,"render_scale":args.render_scale,"separate_processes":args.separate_processes,"freeze_first":args.freeze_first,"single_client_only":args.single,"renderer":args.renderer,"fixture_slot":os.environ.get("BELLROOT_REALM_PARTYBROWSER_SLOT","one"),"clients":[],"checks":{}}
     async with async_playwright() as pw:
         exe=pathlib.Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
         renderer_args=["--use-angle=d3d11","--enable-webgl"] if args.renderer=="d3d11" else ["--enable-unsafe-swiftshader","--use-angle=swiftshader"]
@@ -323,7 +323,8 @@ async def run(args,origin):
                     await a.keyboard.press("Enter");await a.wait_for_timeout(500)
                     await a.keyboard.type("/invite "+two["name"],delay=75)
                     await a.keyboard.press("Enter");await a.wait_for_timeout(700)
-                    if not packet(one,"party_invite","tx"):
+                    report["invite_via_chat"]=bool(packet(one,"party_invite","tx"))
+                    if not report["invite_via_chat"]:
                         await a.keyboard.press("Escape")
                         for x,y in ((640,386),(640,370),(640,408),(625,386),(660,386)):
                             await a.mouse.click(x,y,delay=350);await a.wait_for_timeout(600)
@@ -356,6 +357,17 @@ async def run(args,origin):
                     print("PARTY_FORMED",report["checks"]["actual_party_formed"],report["accept_elapsed_ms"],flush=True)
                     await screenshot(a,out,"party_a");await screenshot(b,out,"party_b")
                     assert report["checks"]["actual_party_formed"],"party formation not observed"
+                    # The slash command leaves Godot's LineEdit focused. The
+                    # game intentionally suppresses movement while typing.
+                    # Use the ordinary Escape gesture only on the inviter
+                    # who actually typed the invite; don't inject focus state.
+                    if report["invite_via_chat"]:
+                        await a.bring_to_front();await a.keyboard.press("Escape");await a.wait_for_timeout(450)
+                        report["inviter_escape_after_chat"]=True
+                        await screenshot(a,out,"inviter_after_escape")
+                    if report["accept_via_keyboard_fallback"]:
+                        await b.bring_to_front();await b.keyboard.press("Escape");await b.wait_for_timeout(450)
+                        await screenshot(b,out,"acceptor_after_escape")
                     # Step each signed character into the safe strike annulus
                     # using only ordinary keys, confirmed by real server ACK.
                     report["combat_positions"]=[]
@@ -374,6 +386,8 @@ async def run(args,origin):
                             key="d" if pos["x"]<1.6 else "a"
                             await page.keyboard.down(key);await page.wait_for_timeout(160);await page.keyboard.up(key)
                         pos=recent_ack();report["combat_positions"].append(pos)
+                        if not (pos and 3.3<=((pos["x"]-5)**2+(pos["z"]-4)**2)**.5<=4.1):
+                            await screenshot(page,out,entry["name"]+"_movement_stuck")
                         assert pos and 3.3<=((pos["x"]-5)**2+(pos["z"]-4)**2)**.5<=4.1,"ordinary keys did not reach safe annulus"
                         assert any(p["type"]=="input" and p["direction"]=="tx" and abs(p.get("dx",0))>.1 for p in entry["packets"][idx:]),"no actual movement inputs"
                         await screenshot(page,out,entry["name"]+"_in_range")

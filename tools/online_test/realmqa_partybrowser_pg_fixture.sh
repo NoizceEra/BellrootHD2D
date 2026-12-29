@@ -7,6 +7,7 @@ B=/usr/lib/postgresql/16/bin
 case "${BELLROOT_REALM_PARTYBROWSER_SLOT:-one}" in
  one) D="$HOME/bellroot-wave18-partybrowser-20261228"; P=55519; MARKER=bellroot-wave18-partybrowser-disposable-20261228;;
  two) D="$HOME/bellroot-wave18-partybrowser-hardware-20261228"; P=55520; MARKER=bellroot-wave18-partybrowser-hardware-disposable-20261228;;
+ three) D="$HOME/bellroot-wave18-partybrowser-integrated-20261228"; P=55521; MARKER=bellroot-wave18-partybrowser-integrated-disposable-20261228;;
  *) echo 'Unknown disposable party fixture slot'; exit 2;;
 esac
 [ "${BELLROOT_REALM_BROWSERCOMBAT_QA:-}" = 1 ] || { echo 'Browser combat opt-in required'; exit 2; }
