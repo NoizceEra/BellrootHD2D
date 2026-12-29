@@ -2979,10 +2979,28 @@ func nearby_prompt() -> String:
 				var depth=preload("res://scripts/ch4_lumen_brass_depth.gd")
 				var resident_id:=depth.nearby(deep_region,deep_local)
 				if resident_id!="":return "[E]  Speak to "+str(depth.RESIDENTS[resident_id].name)
-			if deep_region in ["underroot_accord","underroot_annex"]:
+			if deep_region in ["underroot_accord","underroot_annex",ACT.REGION]:
 				var depth=preload("res://scripts/ch4_annex_vault_accord_depth.gd")
 				var resident_id:=depth.nearby(deep_region,deep_local)
 				if resident_id!="":return "[E]  Speak to "+str(depth.RESIDENTS[resident_id].name)
+			# The Vault uses its own authored sites, not the survey catalogue.
+			# Match underroot_interact: residents, shelter, then the chamber.
+			if deep_region==ACT.REGION:
+				if ACT.rest_at(deep_local):return "[E]  Rest at the Vault shelter"
+				var chamber:=vault_site()
+				if chamber!="":
+					var stage:=vault_stage()
+					var legwork=preload("res://scripts/chapter_legwork.gd")
+					if legwork.vault_wait(self)!="":
+						return "[E]  Before the chamber: "+str(legwork.ACTIVITIES[legwork.current(self)].title)
+					if stage==4:return "[E]  Speak to UNAA-XII"
+					if vault_choice_allowed():return "[E]  Choose how to preserve the transcription"
+					if stage>=0 and stage<4 and chamber==["listen","relay","custodian","custodian"][stage]:
+						var required:=ACT.encounter(stage)
+						if preload("res://scripts/underroot/campaign_policy.gd").deep_combat_enabled() and required!="" and not deep_progress.defeated.has(required):
+							return "Resolve "+preload("res://scripts/underroot/deep_catalog.gd").FOES[required].name+" first"
+						return "[E]  "+ACT.objective(stage)
+				return ""
 			var catalog=preload("res://scripts/underroot/deep_catalog.gd")
 			var site:=catalog.site_at(deep_region,deep_local)
 			if site!="":
