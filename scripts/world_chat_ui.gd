@@ -111,6 +111,9 @@ var player_menu_box: VBoxContainer
 var player_menu_title: Label
 var player_menu_scroll: ScrollContainer
 var player_menu_close: Button
+var player_menu_pages: HBoxContainer
+var player_menu_previous: Button
+var player_menu_more: Button
 var player_menu_at := Vector2.ZERO
 var player_menu_mode := "main" # main | report | safety | block_confirm | mark (pickers)
 var player_menu_state := {} # {muted, blocked, social} from the world layer, labels only
@@ -423,6 +426,25 @@ func _build_player_menu() -> void:
 	player_menu_box.add_theme_constant_override("separation", 4)
 	player_menu_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	player_menu_scroll.add_child(player_menu_box)
+	# Some touch browsers deliver button taps but not ScrollContainer's
+	# touch drag. Keep explicit paged access to every row in either case.
+	player_menu_pages = HBoxContainer.new()
+	column.add_child(player_menu_pages)
+	player_menu_previous = Button.new()
+	player_menu_previous.text = "Previous"
+	player_menu_previous.custom_minimum_size.y = 40.0
+	player_menu_previous.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player_menu_previous.pressed.connect(func(): _page_player_menu(-1))
+	player_menu_pages.add_child(player_menu_previous)
+	player_menu_more = Button.new()
+	player_menu_more.text = "More"
+	player_menu_more.custom_minimum_size.y = 40.0
+	player_menu_more.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player_menu_more.pressed.connect(func(): _page_player_menu(1))
+	player_menu_pages.add_child(player_menu_more)
+	var scroll_bar := player_menu_scroll.get_v_scroll_bar()
+	scroll_bar.changed.connect(_refresh_player_menu_pages)
+	scroll_bar.value_changed.connect(func(_value): _refresh_player_menu_pages())
 	root.get_viewport().size_changed.connect(_resize_player_menu)
 	_fill_player_menu("main")
 
@@ -435,9 +457,23 @@ func _resize_player_menu() -> void:
 	var view := root.get_viewport_rect().size
 	var width := minf(284.0, maxf(100.0, view.x - 16.0))
 	var desired := 58.0 + player_menu_box.get_child_count() * 48.0
-	var height := minf(desired, minf(view.y - 16.0, maxf(100.0, view.y * 0.55)))
+	var max_height := minf(view.y - 16.0, maxf(140.0, view.y * 0.55))
+	# Short confirmation pickers fit without paging; longer menus keep their
+	# fixed navigation visible even if the native scrollbar is tiny.
+	player_menu_pages.visible = desired > max_height
+	var height := minf(desired + (44.0 if player_menu_pages.visible else 0.0), max_height)
 	player_menu.size = Vector2(width, height)
 	player_menu.position = Vector2(clampf(player_menu_at.x, 8.0, maxf(8.0, view.x - width - 8.0)), clampf(player_menu_at.y, 8.0, maxf(8.0, view.y - height - 8.0)))
+
+func _refresh_player_menu_pages() -> void:
+	var scrollbar := player_menu_scroll.get_v_scroll_bar()
+	player_menu_previous.disabled = scrollbar.value <= scrollbar.min_value + 1.0
+	player_menu_more.disabled = scrollbar.value >= scrollbar.max_value - scrollbar.page - 1.0
+
+func _page_player_menu(direction: int) -> void:
+	var scrollbar := player_menu_scroll.get_v_scroll_bar()
+	player_menu_scroll.scroll_vertical += direction * roundi(maxf(48.0, scrollbar.page - 32.0))
+	_refresh_player_menu_pages()
 
 ## Swap the menu buttons between the main actions and the report
 ## reason picker, in place, so touch targets stay big and the panel

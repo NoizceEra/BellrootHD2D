@@ -504,6 +504,11 @@ async def run(args,origin):
                                 await a.wait_for_timeout(250)
                             await cdp.detach()
                             await screenshot(a,out,"compact_touch_scroll")
+                            # Fixed touch page controls cover engines/browsers
+                            # that do not scroll the list via native drag.
+                            await a.touchscreen.tap(201,260);await a.wait_for_timeout(450)
+                            await screenshot(a,out,"compact_touch_page")
+                            await a.touchscreen.tap(201,260);await a.wait_for_timeout(300)
                             report["checks"]["touch_scroll_no_world_movement"]=not any(p["direction"]=="tx" and p["type"]=="input" and (abs(p.get("dx",0))>.1 or abs(p.get("dz",0))>.1) for p in one["packets"][oldtouch:])
                             report["checks"]["touch_scroll_no_combat_or_moderation"]=not any(p["direction"]=="tx" and p["type"] in {"encounter_strike","encounter_skill","party_kick","party_promote","party_marker","chat_report","social_action","chat_mute"} for p in one["packets"][oldtouch:])
                             # Confirm independent mouse wheel path too.
@@ -521,7 +526,7 @@ async def run(args,origin):
                                 report["checks"]["safety_open_no_action"]=not any(p["direction"]=="tx" and p["type"] in {"social_action","chat_mute","chat_report","party_kick","party_promote","party_marker"} for p in one["packets"][old:])
                                 if args.mute_x is not None:
                                     await a.touchscreen.tap(args.mute_x,args.mute_y)
-                                    mute=await wait_pred(a,lambda:any(p["type"]=="social_action" and p["direction"]=="tx" and p.get("action")=="mute" and p.get("handle")==two["name"] for p in one["packets"][old:]),8)
+                                    mute=await wait_pred(a,lambda:any(p["direction"]=="tx" and ((p["type"]=="social_action" and p.get("action")=="mute" and p.get("handle")==two["name"]) or (p["type"]=="chat_mute" and p.get("muted") is True and p.get("target_id")==packet(two,"welcome").get("id"))) for p in one["packets"][old:]),8)
                                     report["checks"]["exact_peer_mute_action"]=bool(mute)
                                     await screenshot(a,out,"mute_result")
                             # Actual candidate button positions selected from
@@ -550,11 +555,26 @@ async def run(args,origin):
                         before=await status(ctx1,origin)
                         report["before_drop"]=before
                         report["checks"]["menu_does_not_move_character"]=all(abs(float(x["pos_x"])-.6)<.15 and abs(float(x["pos_z"])-1.8)<.15 for x in before["characters"])
+                        # After the explicit close, ordinary movement must work
+                        # again. Remain in the starter area and verify durable ACK.
+                        if not args.menu_baseline:
+                            move_mark=len(one["packets"])
+                            await a.bring_to_front();await a.locator("#canvas").focus()
+                            await a.keyboard.down("d");await a.wait_for_timeout(250);await a.keyboard.up("d")
+                            moved=await wait_pred(a,lambda:any(p["type"]=="position_ack" and p["direction"]=="rx" and p.get("x",0)>.8 for p in one["packets"][move_mark:]),6)
+                            report["checks"]["movement_restored_after_close"]=bool(moved)
+                            await a.wait_for_timeout(900)
+                            checkpoint=next((p for p in reversed(one["packets"][move_mark:]) if p["type"]=="position_ack" and p["direction"]=="rx" and "x" in p),None)
+                            report["movement_checkpoint"]=checkpoint
                         a_mark=len(one["packets"]);b_mark=len(two["packets"])
                         await ctx1.request.post(origin+"/qa/drop")
                         same=await wait_pred(a,lambda:any(p["type"]=="character_selected" and p.get("character",{}).get("character_id")==first_id for p in one["packets"][a_mark:]),60)
                         report["checks"]["same_character_rejoin"]=bool(same)
                         final=await status(ctx1,origin);report["database"]=final
+                        if not args.menu_baseline:
+                            after=next((x for x in final["characters"] if x["character_id"]==first_id),None)
+                            cp=report.get("movement_checkpoint")
+                            report["checks"]["rejoined_position_durable"]=bool(after and cp and abs(after["pos_x"]-cp["x"])<.15 and abs(after["pos_z"]-cp["z"])<.15)
                         report["checks"]["no_reward_or_legacy"]=final["receipts"]==before["receipts"]==0 and final["inventory"]==before["inventory"] and final["legacySaves"]==before["legacySaves"]
                         one["archive_after_rejoin"]=await archive_digest(a)
                         report["checks"]["archive_unchanged_after_rejoin"]=one["archive_before"]==one["archive_after_rejoin"]
@@ -587,7 +607,7 @@ def main():
     if args.new_y is None:args.new_y=378 if args.variant=="candidate" else 334
     if not args.tag.isdigit() or len(args.tag)>5:raise SystemExit("numeric isolated tag only (1-5 digits; avoid phone-like fixture handle)")
     if os.environ.get("BELLROOT_PERSISTENT_REALM_QA")!="1":raise SystemExit("explicit QA opt-in required")
-    if os.environ.get("BELLROOT_REALM_PARTYBROWSER_SLOT") not in {"twentyseven","twentyeight","twentynine","thirty","thirtyone","thirtytwo"}:raise SystemExit("dedicated Wave25 slot required")
+    if os.environ.get("BELLROOT_REALM_PARTYBROWSER_SLOT") not in {"twentyseven","twentyeight","twentynine","thirty","thirtyone","thirtytwo","thirtythree","thirtyfour"}:raise SystemExit("dedicated Wave25 slot required")
     if args.variant!="candidate" or args.watchdog or args.single or (not args.separate_processes or not args.freeze_first) or os.environ.get("BELLROOT_REALM_BROWSERCOMBAT_QA")!="1":raise SystemExit("dedicated browser combat only")
     if args.watchdog and (args.variant!="candidate" or not args.single or os.environ.get("BELLROOT_REALM_WATCHDOG_QA")!="1"):raise SystemExit("watchdog requires dedicated synthetic single-client fixture opt-in")
     host=subprocess.Popen(["node",str(ROOT/"tools/online_test/persistent_realm_partybrowser_host.js"),str(args.web.resolve()),args.variant,str(args.delay)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)

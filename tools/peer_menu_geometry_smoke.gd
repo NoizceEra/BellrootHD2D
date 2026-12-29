@@ -27,6 +27,13 @@ func _run()->void:
  check(ui.player_menu_close.visible and r.encloses(ui.player_menu_close.get_global_rect()),"always-visible close")
  check(ui.player_menu_scroll.get_v_scroll_bar().max_value>ui.player_menu_scroll.get_v_scroll_bar().page,"long menu scrolls")
  check(ui.player_menu_box.get_child_count()>=13,"all supported actions retained")
+ check(ui.player_menu_pages.visible and not ui.player_menu_more.disabled,"touch More available for long list")
+ ui.player_menu_more.pressed.emit()
+ await wait_layout()
+ check(ui.player_menu_scroll.scroll_vertical>0 and not ui.player_menu_previous.disabled,"More pages without touch drag")
+ ui.player_menu_previous.pressed.emit()
+ await wait_layout()
+ check(ui.player_menu_scroll.scroll_vertical==0,"Previous returns to top")
  ui.player_menu_scroll.scroll_vertical=9999
  await wait_layout()
  check(ui.player_menu_scroll.scroll_vertical>0,"scroll reaches bottom rows")
@@ -53,7 +60,7 @@ func _run()->void:
  var labels:Array=ui.player_menu_box.get_children().map(func(b):return b.text)
  check("Trade" not in labels and "Commission Craft" not in labels,"unsupported economy actions omitted")
  check("Mute / Block..." in labels and "Report..." in labels,"moderation rows retained")
- check(ui.player_menu.size.y<=ui.root.get_viewport_rect().size.y*.55+1,"menu bounded to 55 percent of viewport")
+ check(ui.player_menu.size.y<=maxf(140.0,ui.root.get_viewport_rect().size.y*.55)+1,"menu bounded to 55 percent or accessible minimum")
  var paper:=Color("f3e7ca")
  for tone in ["leader","away","online"]:
   check((paper.srgb_to_linear().get_luminance()+0.05)/(HUD.roster_row_ink(tone,true).srgb_to_linear().get_luminance()+0.05)>4.5,"storybook roster contrast "+tone)
