@@ -1207,12 +1207,10 @@ func _submit_chat(channel: String, message: String) -> void:
 		elif duel_rest.is_empty() or duel_rest == "help":
 			chat_ui.show_notice("Friendly tap-sparring (no harm, no loot — first to 3 gentle taps): /duel Name to challenge a nearby player, /duel accept or /duel decline, /duel tap up close, /duel leave to stop")
 		elif duel_rest == "accept" or duel_rest == "decline":
+			if _expire_duel_challenge():
+				return
 			if pending_duel_challenge.is_empty():
 				chat_ui.show_notice("No duel challenge is waiting — challenge a nearby player with /duel Name")
-			elif pending_duel_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_duel_expires_at:
-				pending_duel_challenge = ""
-				pending_duel_expires_at = 0.0
-				chat_ui.show_notice("That duel challenge has expired")
 			else:
 				_send({"type":"duel","action":duel_rest,"challenge_id":pending_duel_challenge})
 				pending_duel_challenge = ""
@@ -1977,6 +1975,22 @@ func _refresh_ready_buttons(from_name: String = "") -> void:
 		chat_ui.set_ready_visible(ready_check_enabled and not pending_ready_check.is_empty(), from_name)
 	_refresh_duel_buttons()
 
+## The server discards expired offers without a recipient packet. Match
+## the party-invite prompt lifecycle: retire the local challenge once when
+## its issued deadline passes, even while the player never touches the UI.
+## An active tap-spar is separate; only the incoming offer is cleared here.
+func _expire_duel_challenge() -> bool:
+	if pending_duel_challenge.is_empty() or pending_duel_expires_at <= 0.0:
+		return false
+	if Time.get_unix_time_from_system() * 1000.0 < pending_duel_expires_at:
+		return false
+	pending_duel_challenge = ""
+	pending_duel_expires_at = 0.0
+	_refresh_duel_buttons()
+	if is_instance_valid(chat_ui):
+		chat_ui.show_notice("That duel challenge has expired")
+	return true
+
 ## Accept / Decline buttons mirror /duel accept + /duel decline
 ## exactly; the bar only shows while a challenge is pending on a
 ## duel server. Wave 87: while a duel runs the same bar relabels to
@@ -2208,6 +2222,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if realm_stopped: return
 	_expire_party_invite()
+	_expire_duel_challenge()
 	if qa_expedition:
 		_qa_process(delta)
 		return

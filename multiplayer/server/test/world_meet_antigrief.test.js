@@ -30,7 +30,7 @@ async function fixture(){
  const send=async(name,msg)=>{now+=2000;await ctl.handle(name,everyone.get(name),msg);return events.at(-1).m};
  const meet=(from,to)=>send(from,{type:"social_action",action:"friend_meet",handle:to});
  const invitesTo=name=>events.filter(e=>e.ws===name&&e.m.type==="social_meet_invite");
- return {repository,accounts,everyone,events,send,meet,invitesTo,advance:ms=>{now+=ms}};
+ return {repository,accounts,everyone,events,ctl,send,meet,invitesTo,advance:ms=>{now+=ms}};
 }
 test("duplicate meet invite is refused and the original stays acceptable",async()=>{
  const f=await fixture();
@@ -89,5 +89,41 @@ test("at most three pending meet invites per source",async()=>{
   for(const name of ["Fern","Reed","Lily"])await f.meet("Moss",name);
   assert.equal((await f.meet("Moss","Wren")).code,"social_busy");
   assert.equal(f.invitesTo("Wren").length,0);
+ }finally{await f.repository.close()}
+});
+
+test("rendezvous cannot outlive either selected actor or be redeemed twice",async()=>{
+ const f=await fixture();
+ try{
+  // Freeze the real repository lookup while the picked actor disconnects.
+  const original=f.repository.social.canMeetAccount;
+  let release,entered;
+  const gate=new Promise(r=>{release=r}),started=new Promise(r=>{entered=r});
+  f.repository.social.canMeetAccount=async(...args)=>{entered();await gate;return original(...args)};
+  const pending=f.send("Moss",{type:"social_action",action:"friend_meet",target_id:"Fern"});
+  await started;
+  const fern=f.everyone.get("Fern");
+  f.everyone.delete("Fern");release();await pending;
+  assert.equal(f.invitesTo("Fern").length,0);
+  f.repository.social.canMeetAccount=original;
+  f.everyone.set("Fern",fern);
+  await f.meet("Moss","Fern");
+  let invite=f.invitesTo("Fern").at(-1).m;
+  fern.selectionEpoch=1;
+  assert.equal((await f.send("Fern",{type:"social_action",action:"meet_accept",invite_id:invite.invite_id})).code,"social_target_unavailable");
+  await f.meet("Moss","Fern");
+  invite=f.invitesTo("Fern").at(-1).m;
+  await f.send("Fern",{type:"social_action",action:"meet_accept",invite_id:invite.invite_id});
+  let ticket=f.events.filter(e=>e.m.type==="social_rendezvous").at(-1).m.ticket;
+  fern.selectionEpoch=2;
+  assert.equal(await f.ctl.redeem(f.accounts.Moss,ticket,"chimecross"),null);
+  await f.meet("Moss","Fern");
+  invite=f.invitesTo("Fern").at(-1).m;
+  await f.send("Fern",{type:"social_action",action:"meet_accept",invite_id:invite.invite_id});
+  ticket=f.events.filter(e=>e.m.type==="social_rendezvous").at(-1).m.ticket;
+  // Concurrent arrival attempts cannot both consume the same ticket.
+  const spends=await Promise.all([f.ctl.redeem(f.accounts.Moss,ticket,"chimecross"),f.ctl.redeem(f.accounts.Moss,ticket,"chimecross")]);
+  assert.equal(spends.filter(v=>v==="chimecross#1").length,1);
+  assert.equal(spends.filter(v=>v===null).length,1);
  }finally{await f.repository.close()}
 });

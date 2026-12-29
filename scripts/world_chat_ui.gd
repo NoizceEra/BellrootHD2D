@@ -683,6 +683,10 @@ func set_loot_roll_visible(on: bool) -> void:
 func quick_control_at(at: Vector2) -> bool:
 	if not visible:
 		return false
+	# A nonmodal duel card still owns its visible GUI rectangle. Touch
+	# elsewhere continues moving normally; its buttons never claim a stick.
+	if is_instance_valid(duel_bar) and duel_bar.is_visible_in_tree() and duel_bar.get_global_rect().has_point(at):
+		return true
 	for button in [toggle_button, mail_badge, emote_button, ping_button, away_button, phrase_button]:
 		if is_instance_valid(button) and button.is_visible_in_tree() and button.get_global_rect().has_point(at):
 			return true
@@ -1061,6 +1065,7 @@ func set_ready_visible(on: bool, from_name: String = "") -> void:
 		ready_bar.visible = on
 	if on and ready_label != null and not from_name.is_empty():
 		ready_label.text = "Ready check from %s?" % from_name
+	_resize_duel_bar.call_deferred()
 
 ## Accept / Decline bar above the ready bar (wave 84), so a duel
 ## challenge and a ready check can pend at once without overlap and
@@ -1071,20 +1076,25 @@ func _build_duel_bar() -> void:
 	duel_bar = PanelContainer.new()
 	duel_bar.anchor_left = 0.0
 	duel_bar.anchor_right = 0.0
-	duel_bar.anchor_top = 1.0
-	duel_bar.anchor_bottom = 1.0
-	duel_bar.offset_left = DOCK_LEFT
-	duel_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 288.0
-	duel_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
-	duel_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 240.0
+	duel_bar.anchor_top = 0.0
+	duel_bar.anchor_bottom = 0.0
 	duel_bar.visible = false
 	root.add_child(duel_bar)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	duel_bar.add_child(row)
+	# A long account name used to grow the single horizontal bar into
+	# other world cards. Keep the optional challenge in a narrow dock
+	# column with a wrapped heading and two full-size response targets.
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	duel_bar.add_child(box)
 	duel_label = Label.new()
 	duel_label.text = "Duel challenge?"
-	row.add_child(duel_label)
+	duel_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	duel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	duel_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(duel_label)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(row)
 	for entry in [["Accept", true], ["Decline", false]]:
 		var b := Button.new()
 		b.text = entry[0]
@@ -1099,6 +1109,27 @@ func _build_duel_bar() -> void:
 				duel_chosen.emit(answer))
 		row.add_child(b)
 		duel_buttons.append(b)
+	root.get_viewport().size_changed.connect(_resize_duel_bar)
+
+func _resize_duel_bar() -> void:
+	if not is_instance_valid(duel_bar) or not duel_bar.visible:
+		return
+	var view := root.get_viewport_rect().size
+	var width := minf(DOCK_WIDTH, maxf(190.0, view.x - DOCK_LEFT * 2.0))
+	duel_bar.size = Vector2(width, 86.0)
+	# The ready-check bar retains its original slot; clamp the optional
+	# challenge into the visible viewport at smaller window dimensions.
+	var bottom_limit := maxf(DOCK_LEFT, view.y - duel_bar.size.y - DOCK_LEFT)
+	# First touch enlarges the entire HUD; holding the old bottom-relative
+	# slot then hides the character vitals. Reserve the upper portrait band
+	# whenever the viewport can accommodate both, even after that reflow.
+	var upper_clearance := minf(132.0, bottom_limit)
+	var y := clampf(view.y + DOCK_BOTTOM - DOCK_HEIGHT - 240.0 - duel_bar.size.y, upper_clearance, bottom_limit)
+	if is_instance_valid(ready_bar) and ready_bar.is_visible_in_tree():
+		var ready := ready_bar.get_global_rect()
+		if Rect2(Vector2(DOCK_LEFT, y), duel_bar.size).intersects(ready):
+			y = clampf(ready.end.y + 6.0, upper_clearance, bottom_limit)
+	duel_bar.position = Vector2(DOCK_LEFT, y)
 
 func set_duel_visible(on: bool, from_name: String = "", running: bool = false) -> void:
 	duel_running = running
@@ -1111,6 +1142,10 @@ func set_duel_visible(on: bool, from_name: String = "", running: bool = false) -
 		duel_buttons[1].tooltip_text = "Stop the tap-spar (same as /duel leave)" if running else "Answer the duel challenge (same as /duel decline)"
 	if on and duel_label != null and not from_name.is_empty():
 		duel_label.text = ("Tap-spar with %s — first to 3!" % from_name) if running else ("%s challenges you to a tap-spar?" % from_name)
+
+	if on:
+		_resize_duel_bar()
+		_resize_duel_bar.call_deferred()
 
 func show_party_invite(from_name: String) -> void:
 	invite_label.text = "%s invited you to a party." % from_name

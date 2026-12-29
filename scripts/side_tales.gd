@@ -147,14 +147,49 @@ static func journal_lines(flags: Dictionary) -> Array:
 			out.append("%s (%s) - %s." % [quest.title, quest.region, quest.steps[at][1]])
 	return out
 
+## Each cell holds only the quests with an authored step within one
+## neighbouring cell. Since RADIUS < CELL_SIZE, the 3x3 cover is a
+## conservative superset, even at negative cell edges. Never cache flags,
+## current steps or eligibility: retain quest insertion order and the exact
+## inclusive 3D distance/flag checks for the candidates that could match.
+const PROMPT_CELL_SIZE := 4.0
+static var _prompt_quests: Dictionary = {}
+
+static func _prompt_cell(point: Vector3) -> Vector2i:
+	return Vector2i(floori(point.x / PROMPT_CELL_SIZE), floori(point.z / PROMPT_CELL_SIZE))
+
+static func _build_prompt_index() -> void:
+	for quest in QUESTS:
+		for step in quest.steps:
+			var cell := _prompt_cell(step[0])
+			for dx in range(-1, 2):
+				for dz in range(-1, 2):
+					var key := cell + Vector2i(dx, dz)
+					if not _prompt_quests.has(key):
+						_prompt_quests[key] = []
+					var rows: Array = _prompt_quests[key]
+					# Outer iteration is in authored quest order.
+					if rows.is_empty() or rows.back() != quest:
+						rows.append(quest)
+
 static func _find(game: Node) -> Array:
 	if not is_instance_valid(game.player):
 		return []
-	for quest in QUESTS:
+	var point: Vector3 = game.player.global_position
+	if not point.is_finite():
+		return []
+	# Avoid integer key conversion for extreme finite coordinates.
+	# Fall back to the unfiltered authored scan instead of changing semantics.
+	var candidates: Array = QUESTS
+	if absf(point.x) <= 1000000.0 and absf(point.z) <= 1000000.0:
+		if _prompt_quests.is_empty():
+			_build_prompt_index()
+		candidates = _prompt_quests.get(_prompt_cell(point), [])
+	for quest in candidates:
 		if not unlocked(game.flags, quest):
 			continue
 		var at := stage(game.flags, quest)
-		if at < quest.steps.size() and game.player.global_position.distance_to(quest.steps[at][0]) <= RADIUS:
+		if at < quest.steps.size() and point.distance_to(quest.steps[at][0]) <= RADIUS:
 			return [quest, at]
 	return []
 
