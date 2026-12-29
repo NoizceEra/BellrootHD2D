@@ -184,7 +184,7 @@ async def run(args,origin):
                 ck("settings_blocks_world",not any(p["direction"]=="tx" and (p["type"] in {"encounter_strike","encounter_skill","encounter_support"} or (p["type"]=="input" and abs(p.get("dx",0))+abs(p.get("dz",0))>.1)) for p in entry["packets"][mark:]))
                 await page.keyboard.press("Escape");await page.wait_for_timeout(450)
                 await touch("touchStart",[(0,400,360)]);await touch("touchEnd");await page.wait_for_timeout(250)
-                await touch("touchStart",[(0,946,40)]);await touch("touchEnd");await page.wait_for_timeout(700)
+                await touch("touchStart",[(0,896,46)]);await touch("touchEnd");await page.wait_for_timeout(700)
                 await screenshot(page,out,"help_touch")
                 ok,box=bounded("help_touch");report["help_touch_bounds"]=box;ck("touch_help_complete_card",ok)
                 # Footer settings button sits in the right half of the card.
@@ -239,7 +239,7 @@ async def run(args,origin):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--web",type=pathlib.Path,required=True);ap.add_argument("--out",type=pathlib.Path,required=True);ap.add_argument("--tag",required=True);ap.add_argument("--render-scale",type=float,default=.5);ap.add_argument("--compact",action="store_true");ap.add_argument("--baseline",action="store_true");ap.add_argument("--options-x",type=int,default=640);ap.add_argument("--options-y",type=int,default=338);args=ap.parse_args()
     if not args.tag.isdigit() or len(args.tag)>5:raise SystemExit("short numeric synthetic tag only")
-    if os.environ.get("BELLROOT_PERSISTENT_REALM_QA")!="1" or os.environ.get("BELLROOT_REALM_BROWSERCOMBAT_QA")!="1" or os.environ.get("BELLROOT_REALM_PARTYBROWSER_SLOT") not in {"twentyone","twentytwo","twentythree","twentyfour"}:raise SystemExit("explicit new disposable fixture opt-in required")
+    if os.environ.get("BELLROOT_PERSISTENT_REALM_QA")!="1" or os.environ.get("BELLROOT_REALM_BROWSERCOMBAT_QA")!="1" or os.environ.get("BELLROOT_REALM_PARTYBROWSER_SLOT") not in {"twentyone","twentytwo","twentythree","twentyfour","twentyfive"}:raise SystemExit("explicit new disposable fixture opt-in required")
     host=subprocess.Popen(["node",str(ROOT/"tools/online_test/persistent_realm_partybrowser_host.js"),str(args.web.resolve()),"candidate","80"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     try:
         origin=""
