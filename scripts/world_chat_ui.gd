@@ -139,7 +139,7 @@ const FILTER_CHANNELS := ["all", "world", "nearby", "party", "guild", "whisper"]
 # edge, clear of the centred hotbar dock and bottom-right menu corner.
 const DOCK_LEFT := 10.0
 const DOCK_WIDTH := 370.0
-const DOCK_HEIGHT := 218.0
+const DOCK_HEIGHT := 240.0 # Actual panel minimum is 232px; leave room for the input row.
 const DOCK_BOTTOM := -10.0
 
 static func channel_visible(channel: String, filter: String) -> bool:
@@ -272,6 +272,8 @@ func _ready() -> void:
 	panel.offset_top = DOCK_BOTTOM - DOCK_HEIGHT
 	panel.offset_right = DOCK_LEFT + DOCK_WIDTH
 	panel.offset_bottom = DOCK_BOTTOM
+	# If font metrics grow, keep the anchored bottom margin rather than clipping the input.
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var dock_style := StyleBoxFlat.new()
 	dock_style.bg_color = Color(0.05, 0.07, 0.05, 0.72)
 	dock_style.border_color = Color(0.85, 0.72, 0.42, 0.55)
@@ -302,7 +304,7 @@ func _ready() -> void:
 	log.bbcode_enabled = false
 	log.scroll_following = true
 	log.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	log.custom_minimum_size = Vector2(280, 120)
+	log.custom_minimum_size = Vector2(280, 84) # Compact scrollable history; never push the send row below the viewport.
 	v.add_child(log)
 
 	var filter_row := HBoxContainer.new()
