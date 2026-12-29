@@ -64,6 +64,34 @@ def verify_replay(source, chain_root, chain_manifest):
     return origin
 
 
+# Pinned Wave13 Bow enters Lv32, leaves Lv33; night-yard waves spawn player level
+# minus 2, so all six authored Discord foes are tier 3 (6% gear roll per kill).
+# LootGuide.gear_candidates and Town.drop_gear favour an unowned piece; with
+# seven eligible options and at most six kills, no duplicate can be earned.
+SURVEY_GEAR = frozenset(("w_bow3", "a_medium3", "head_3", "gloves_3", "boots_3", "ring_3", "amulet_3"))
+
+
+def survey_gear_delta(old, new):
+    a, b = old["flags"], new["flags"]
+    before, after = a["bag"], b["bag"]
+    expected = dict(before)
+    expected["shard"] = expected.get("shard", 0) + 6
+    drops = set(after) - set(expected)
+    # Exact pinned initial and final level/weapon/armour keep the audited gear
+    # tier and affinity contract narrow; this is not a general loot validator.
+    eligible = (old["level"] == 32 and new["level"] == 33
+                and a["gear"].get("weapon") == "w_bow0"
+                and a["gear"].get("armour") == "a_medium0"
+                and not (SURVEY_GEAR & (set(before) | set(a["gear"].values()) | set(a.get("bank", {})))))
+    units = all(type(after[k]) in (int, float) and after[k] == 1 for k in drops)
+    album = a["gear_seen"]
+    canonical = sorted(set(album) | drops)
+    ok = (eligible and drops <= SURVEY_GEAR and len(drops) <= 6 and units
+          and set(album).isdisjoint(SURVEY_GEAR) and album == sorted(set(album))
+          and after == {**expected, **dict.fromkeys(drops, 1)}
+          and b["gear_seen"] == canonical)
+    return ok, sorted(drops)
+
 def classify_survey(text, code, sha, source, output):
     rows = [x[len(MARKER):] for x in text.splitlines() if x.startswith(MARKER)]
     result = {"status":"FAIL", "exit":code, "input_sha256":sha}
@@ -72,7 +100,7 @@ def classify_survey(text, code, sha, source, output):
         old,new = (json.loads(p.read_bytes()) for p in (source,output))
         a,b = old["flags"],new["flags"]
         expected = [f"lebellia_survey_walked_{i}" for i in range(1,4)]+["lebellia_survey_walked"]+[f"lebellia_street_bells_{i}" for i in range(1,5)]+["lebellia_street_bells","lebellia_night_yard_1","lebellia_night_yard"]
-        expected_bag = dict(a["bag"]); expected_bag["shard"] = expected_bag.get("shard", 0) + 6
+        loot_ok, gear_drops = survey_gear_delta(old, new)
         expected_creatures = dict(a["renaissance"]["creatures"])
         for kind, count in {"shrill":3,"snarl":2,"knell":1}.items():
             expected_creatures[kind] = expected_creatures.get(kind, 0) + count
@@ -91,12 +119,12 @@ def classify_survey(text, code, sha, source, output):
             "flags_exact":b["chests"]==a["chests"]+expected,
             "identity":old["class"]==new["class"]==r.get("calling")=="bow",
             "retained":a["gear"]==b["gear"]==r.get("gear") and a["companion"]==b["companion"]==r.get("companion")=="drizzlet" and a["sky"]==b["sky"]==r.get("choice") and a["testimonies"]==b["testimonies"] and all(b["quests"].get(key)==value for key,value in a["quests"].items()),
-            "reward_report":new["level"]==r.get("level") and new["xp"]==r.get("xp") and b["coins"]==r.get("coins") and b["coins"]>=a["coins"],
-            "earned_loot_only":b["bag"]==expected_bag and b["renaissance"]=={**a["renaissance"],"creatures":expected_creatures} and b["mastery"].get("bow",0)>a["mastery"].get("bow",0) and {k:v for k,v in a["mastery"].items() if k!="bow"}=={k:v for k,v in b["mastery"].items() if k!="bow"},
-            "no_unrelated_state":set(old)==set(new) and set(a)==set(b) and save_changed <= {"_checksum","flags","level","saved_at","xp","pos"} and flags_changed == {"bag","chests","coins","mastery","renaissance"},
+            "reward_report":new["level"]==r.get("level")==33 and old["xp"]==303 and new["xp"]==r.get("xp")==690 and b["coins"]==r.get("coins") and b["coins"]==a["coins"]+590,
+            "earned_loot_only":loot_ok and b["renaissance"]=={**a["renaissance"],"creatures":expected_creatures} and b["mastery"].get("bow",0)>a["mastery"].get("bow",0) and {k:v for k,v in a["mastery"].items() if k!="bow"}=={k:v for k,v in b["mastery"].items() if k!="bow"},
+            "no_unrelated_state":set(old)==set(new) and set(a)==set(b) and save_changed <= {"_checksum","flags","level","saved_at","xp","pos"} and flags_changed == ({"bag","chests","coins","mastery","renaissance"} | ({"gear_seen"} if gear_drops else set())),
             "location":(float(new["pos"][0])-3)**2+(float(new["pos"][1])-8.5)**2<.09,
         }
-        result.update(report=r, criteria=checks, flags_added=b["chests"][len(a["chests"]):], changed_save_fields=[k for k in old if old[k]!=new.get(k)], changed_flag_fields=[k for k in a if a[k]!=b.get(k)], output_sha256=digest(output))
+        result.update(report=r, criteria=checks, gear_drops=gear_drops, flags_added=b["chests"][len(a["chests"]):], changed_save_fields=[k for k in old if old[k]!=new.get(k)], changed_flag_fields=[k for k in a if a[k]!=b.get(k)], output_sha256=digest(output))
         if all(checks.values()):result["status"]="PASS"
     except (ValueError,TypeError,KeyError,AttributeError,OSError,IndexError):pass
     return result
