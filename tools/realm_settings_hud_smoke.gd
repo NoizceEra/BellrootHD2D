@@ -73,4 +73,16 @@ func _run()->void:
  check(not hud.help_panel.visible,"explicit help close works")
  check(not game.save_game(true),"realm does not save local campaign")
  print("REALM_SETTINGS_HUD_SMOKE checks=%d failures=%d"%[count,failures])
+ # The stock Linux headless backend releases playback refs asynchronously.
+ # Shut down only the test scene, after all behavioral checks have run.
+ main.process_mode=Node.PROCESS_MODE_DISABLED
+ game.sfx.music_on=false
+ game.sfx.set_process(false)
+ for type_name in ["AudioStreamPlayer","AudioStreamPlayer2D","AudioStreamPlayer3D"]:
+  for child in main.find_children("*",type_name,true,false):
+   child.stop()
+   child.stream=null
+ await create_timer(.25).timeout
+ main.queue_free()
+ await process_frame
  quit(1 if failures else 0)
