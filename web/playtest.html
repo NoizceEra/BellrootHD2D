@@ -430,6 +430,16 @@ window.addEventListener('DOMContentLoaded', () => {
     by('retry').hidden = false;
     by('retry').focus();
   };
+  // Give the loading card and its landscape a paint before Godot starts
+  // synchronous WebAssembly and graphics setup. A background tab must still
+  // boot when animation frames are suspended.
+  const paintLoadingCard = () => new Promise(resolve => {
+    if (document.hidden) { setTimeout(resolve, 0); return; }
+    let settled = false;
+    const finish = () => { if (settled) return; settled = true; clearTimeout(fallback); resolve(); };
+    const fallback = setTimeout(finish, 150);
+    requestAnimationFrame(() => requestAnimationFrame(finish));
+  });
   const launch = async () => {
     if (launching) return;
     const typed = identity.value.trim();
@@ -467,6 +477,8 @@ window.addEventListener('DOMContentLoaded', () => {
       atlasLite=safeProfile || reduced;
       // One region per boot, no rotating decodes or imposed viewing delay.
       if(atlas)atlas.show(atlas.keys[Math.floor(Math.random()*atlas.keys.length)],atlasLite);
+      by('status-message').textContent = 'Opening your world. The first visit may take a minute while your browser prepares it.';
+      await paintLoadingCard();
       window.bellrootMark(safeProfile?"profile:lite":"profile:full");
       if(safeProfile) args.push('--lite');
       if (optionalPacks) args.push('--optional-packs=' + JSON.stringify(optionalPacks));
@@ -482,7 +494,7 @@ window.addEventListener('DOMContentLoaded', () => {
           const step = Math.floor((current / total) * 10);
           if (step !== announced) {
             announced = step;
-            by('status-message').textContent = step >= 10 ? 'Setting the bells in place…' : 'Preparing your journey… ' + Math.min(99, step * 10) + '%';
+            by('status-message').textContent = step >= 10 ? 'Download complete. Preparing the world may take a minute on your first visit…' : 'Preparing your journey… ' + Math.min(99, step * 10) + '%';
           }
         } else progress.removeAttribute('value');
       }})]);
