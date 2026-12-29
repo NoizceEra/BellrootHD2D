@@ -210,3 +210,31 @@ test("real WebSocket guests duel end to end; duel_v1 advertised",async()=>{
   else process.env.BELLROOT_PUBLIC_WORLD_ENABLED=old;
  }
 });
+
+test("active duel consent is revocable: mute, block or hide ends both sides with no winner or later taps",()=>{
+ for(const mutate of [
+  s=>{s.b.p.muted=new Set(["a"])},
+  s=>{s.a.p.mutedAccounts=new Set(["acct-b"])},
+  s=>{s.b.p.blockedIds=new Set(["a"])},
+  s=>{s.a.p.blockedAccounts=new Set(["acct-b"])},
+  s=>{s.b.p.showPresence=false},
+  s=>{s.a.p.showPresence=false},
+ ]){
+  for(const explicitTick of [false,true]){
+   const s=setup();s.start();s.act(s.a,"tap");s.advance(TAP_COOLDOWN_MS);
+   const aBefore=s.of(s.a.ws,"duel_tap").length,bBefore=s.of(s.b.ws,"duel_tap").length;
+   mutate(s);if(explicitTick)s.duel.tick();
+   s.act(s.a,"tap");
+   assert.equal(s.lastCode(s.a.ws),"duel_unavailable");
+   assert.equal(s.duel.duelCount(),0);
+   assert.equal(s.of(s.a.ws,"duel_tap").length,aBefore);
+   assert.equal(s.of(s.b.ws,"duel_tap").length,bBefore);
+   const ae=s.of(s.a.ws,"duel_ended").at(-1),be=s.of(s.b.ws,"duel_ended").at(-1);
+   assert.deepEqual([ae.reason,ae.winner,ae.your_taps,ae.opponent_taps],["unavailable",null,1,0]);
+   assert.deepEqual([be.reason,be.winner,be.your_taps,be.opponent_taps],["unavailable",null,0,1]);
+   assert.equal(s.of(s.a.ws,"duel_ended").length,1);
+   assert.equal(s.of(s.b.ws,"duel_ended").length,1);
+   s.start(s.c,s.a.p.showPresence===false?s.b:s.a);assert.equal(s.duel.duelCount(),1,"unrelated consented duel no longer blocked");
+  }
+ }
+});

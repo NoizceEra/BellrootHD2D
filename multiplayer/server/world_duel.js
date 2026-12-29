@@ -65,6 +65,12 @@ function createWorldDuel({peers,send,near,canReceive=null,inOverworld=()=>true,c
   for(const [duelId,duel]of [...duels]){
    const a=peerById(duel.players[0]),b=peerById(duel.players[1]);
    if(!a||!b||a.p.homePhase||b.p.homePhase){endDuel(duelId,"left");continue}
+   // Consent remains revocable after acceptance. Authoritative moderation
+   // state is checked on every tick and before any tap can score. Use the
+   // same generic unavailable outcome as accept; no winner or rule leak.
+   if(filtered(a.p,b.p)||!inOverworld(a.p)||!inOverworld(b.p)||(canReceive&&(!canReceive(a.p)||!canReceive(b.p)))){
+    endDuel(duelId,"unavailable");continue;
+   }
    if(!near(a.p,b.p,CHALLENGE_RANGE)){endDuel(duelId,"distance");continue}
    if(duel.endsAt<=now){
     const [x,y]=duel.players;
