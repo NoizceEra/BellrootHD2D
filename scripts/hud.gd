@@ -79,6 +79,7 @@ var zone_label: Label
 var minimap: Control
 var bigmap: Control
 var map_legend: PanelContainer
+var map_filters: GridContainer
 var log_label: Label
 var lines: Array = []
 # When the shared-world chat dock is attached, system/combat log lines
@@ -1228,7 +1229,9 @@ func _build_overlays() -> void:
 	map_legend.add_child(legend)
 	atlas_note = _ink(_label(legend, "TRAVEL CHART", 15), Color("3b513c"))
 	atlas_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var filters:=HBoxContainer.new()
+	var filters:=GridContainer.new()
+	filters.columns=5
+	map_filters=filters
 	legend.add_child(filters)
 	for entry in [["all","All"],["services","Services"],["travel","Waystones"],["danger","Dangers"]]:
 		var id:String=entry[0]
@@ -1244,6 +1247,8 @@ func _build_overlays() -> void:
 	scope.custom_minimum_size.y=44
 	var key:=_ink(_label(legend,"North is up · pink pin: yours (click chart to set, right-click to clear) · gold ring: quest · white dot: you · red: foes · green: folk & services · purple: waystones",14),Color("3b513c"))
 	key.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	key.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	key.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_pin(map_legend, 0.5, 0.5, Vector2(0, 132))
 	map_legend.visible = false
 	map_close = _button(null, "X", func(): _show_map(false), 56.0)
@@ -2141,15 +2146,21 @@ func _process(_delta: float) -> void:
 	var presence: Variant = game.shared_presence if is_instance_valid(game) else null
 	if not is_instance_valid(presence):
 		return
-	var covered: bool = skill_panel.visible or bigmap.visible or windows.visible or pause_menu.visible
+	var covered: bool = skill_panel.visible or bigmap.visible or windows.visible or pause_menu.visible or help_panel.visible or dialog_panel.visible
+	var show_shared := not covered and not hud_hidden
 	if is_instance_valid(presence.chat_ui):
-		presence.chat_ui.visible = not covered and not hud_hidden
+		presence.chat_ui.visible = show_shared
 	if is_instance_valid(presence.bell_ui):
-		presence.bell_ui.visible = not covered
+		presence.bell_ui.visible = show_shared
 	if is_instance_valid(presence.living_view) and is_instance_valid(presence.living_view.overlay):
-		presence.living_view.overlay.visible = not covered
+		presence.living_view.overlay.visible = show_shared
 	if is_instance_valid(presence.progression_ui):
-		presence.progression_ui.visible = not covered
+		presence.progression_ui.visible = show_shared
+	# Encounter buttons live on CanvasLayer 19, above the travel chart. Hide
+	# the layer (not the state-driven near-target panel) so combat packets
+	# cannot be accidentally fired by a click intended for the chart.
+	if is_instance_valid(presence.encounter_ui):
+		presence.encounter_ui.visible = show_shared
 
 func blocking() -> bool:
 	return is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
@@ -2220,17 +2231,27 @@ func toggle_skills(initial_tab: int = -1) -> void:
 	skill_panel.open(initial_tab)
 
 func _show_map(on: bool) -> void:
+	var opening := on and not bigmap.visible
 	bigmap.visible = on
 	map_close.visible = on
 	map_legend.visible = on
 	map_nav.visible = on
+	if game.persistent_realm:
+		map_nav.hide() # The realm exposes only its supported chart, not local pages.
+	if opening:
+		touch.release()
+		get_viewport().gui_release_focus()
+	# Immediate visibility update; normal presence ticks continue while reading.
+	_process(0.0)
 	if not on:
 		return
 	for child in map_nav.get_children():
 		map_nav.remove_child(child)
 		child.queue_free()
-	nav_bar(map_nav, "map")
+	if not game.persistent_realm:
+		nav_bar(map_nav, "map")
 	var view := root.get_viewport_rect().size
+	map_filters.columns = 3 if view.x < 610.0 else 5
 	atlas_note.text="Travel chart • "+str(bigmap.atlas_filter).capitalize()
 	var shape := Minimap.Lebellia.SIZE.y/Minimap.Lebellia.SIZE.x if Minimap.Lebellia.holds(game.player.global_position) else Minimap.BOUNDS.size.y / Minimap.BOUNDS.size.x
 	if preload("res://scripts/underroot/routes.gd").at(game.player.global_position)!="" and game.underroot_route_allowed():
@@ -2238,7 +2259,7 @@ func _show_map(on: bool) -> void:
 		atlas_note.text="Underroot survey chart"
 	var nav_cols := 4 if view.x < 610.0 else (6 if view.x < 1150.0 else 11)
 	var nav_rows := int(ceil(11.0 / nav_cols))
-	var nav_h := nav_rows * (64.0 if touch.active else 44.0) + (nav_rows - 1) * 4.0
+	var nav_h := 0.0 if game.persistent_realm else float(nav_rows * (64.0 if touch.active else 44.0) + (nav_rows - 1) * 4.0)
 	var wide := minf(minf(980.0, view.x - 60.0), (view.y - 190.0 - nav_h - 8.0) / shape)
 	var tall:=wide*shape
 	bigmap.custom_minimum_size = Vector2(wide,tall)
@@ -2247,8 +2268,9 @@ func _show_map(on: bool) -> void:
 	bigmap.offset_top=-tall/2.0-38.0
 	bigmap.offset_bottom=tall/2.0-38.0
 	var legend_size:=map_legend.get_combined_minimum_size()
-	map_legend.offset_left=-legend_size.x/2.0
-	map_legend.offset_right=legend_size.x/2.0
+	var legend_width := minf(980.0, view.x - 40.0)
+	map_legend.offset_left=-legend_width/2.0
+	map_legend.offset_right=legend_width/2.0
 	map_legend.offset_top=bigmap.offset_bottom+8.0
 	map_legend.offset_bottom=map_legend.offset_top+legend_size.y
 	map_close.offset_left=wide/2.0-56.0

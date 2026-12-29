@@ -17,6 +17,9 @@ case "${BELLROOT_REALM_PARTYBROWSER_SLOT:-one}" in
  ten) D="$HOME/bellroot-wave21-touch-base-20261228"; P=55542; MARKER=bellroot-wave21-touch-base-disposable-20261228;;
  eleven) D="$HOME/bellroot-wave21-touch-candidate-20261228"; P=55543; MARKER=bellroot-wave21-touch-candidate-disposable-20261228;;
  twelve) D="$HOME/bellroot-wave21-touch-integrated-20261228"; P=55544; MARKER=bellroot-wave21-touch-integrated-disposable-20261228;;
+ thirteen) D="$HOME/bellroot-wave22-map-base-20261229"; P=55545; MARKER=bellroot-wave22-map-base-disposable-20261229;;
+ fourteen) D="$HOME/bellroot-wave22-map-candidate-20261229"; P=55546; MARKER=bellroot-wave22-map-candidate-disposable-20261229;;
+ fifteen) D="$HOME/bellroot-wave22-map-integrated-20261229"; P=55547; MARKER=bellroot-wave22-map-integrated-disposable-20261229;;
  *) echo 'Unknown disposable party fixture slot'; exit 2;;
 esac
 [ "${BELLROOT_REALM_BROWSERCOMBAT_QA:-}" = 1 ] || { echo 'Browser combat opt-in required'; exit 2; }
