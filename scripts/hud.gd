@@ -2146,10 +2146,14 @@ func _process(_delta: float) -> void:
 	var presence: Variant = game.shared_presence if is_instance_valid(game) else null
 	if not is_instance_valid(presence):
 		return
-	var covered: bool = skill_panel.visible or bigmap.visible or windows.visible or pause_menu.visible or help_panel.visible or dialog_panel.visible
+	var covered: bool = skill_panel.visible or bigmap.visible or windows.visible or pause_menu.visible or help_panel.visible or dialog_panel.visible or presence.social_panel_open()
 	var show_shared := not covered and not hud_hidden
 	if is_instance_valid(presence.chat_ui):
 		presence.chat_ui.visible = show_shared
+		# A hidden chat entry must never eat Escape or shortcuts intended
+		# for the current modal. Preserve its text; release only focus.
+		if not show_shared and is_instance_valid(presence.chat_ui.entry):
+			presence.chat_ui.entry.release_focus()
 	if is_instance_valid(presence.bell_ui):
 		presence.bell_ui.visible = show_shared
 	if is_instance_valid(presence.living_view) and is_instance_valid(presence.living_view.overlay):
@@ -2296,11 +2300,15 @@ func _settle_map_legend() -> void:
 func toggle_map() -> void:
 	if skill_panel.visible:
 		return
+	if is_instance_valid(game.shared_presence):
+		game.shared_presence.close_social_panel()
 	windows.close()
 	_show_map(not bigmap.visible)
 	help_panel.visible = false
 
 func toggle_help() -> void:
+	if is_instance_valid(game.shared_presence):
+		game.shared_presence.close_social_panel()
 	# Help lives in hud_root, title/select screens are later root children:
 	# raise it or it opens invisibly behind the title card.
 	if help_panel.get_parent() != root:
@@ -2470,10 +2478,15 @@ func refresh(delta: float) -> void:
 	# both while inactive (zero visual change, HUD is the Lite
 	# draw-budget term).
 	vignette.visible = vignette_strength > 0.001
-	touch.visible = touch.active and game.started and not hud_hidden and not (blocking() or windows.visible or bigmap.visible or help_panel.visible)
+	var social_open: bool = is_instance_valid(game.shared_presence) and game.shared_presence.social_panel_open()
+	touch.visible = touch.active and game.started and not hud_hidden and not (blocking() or windows.visible or bigmap.visible or help_panel.visible or social_open)
 	if not game.started:
 		return
-	dimmer.visible = windows.visible or skill_panel.visible or bigmap.visible or help_panel.visible
+	dimmer.visible = windows.visible or skill_panel.visible or bigmap.visible or help_panel.visible or social_open
+	# The centered Shared Grove board is on a higher canvas. Its backdrop
+	# owns pointer input outside the board so the local dock cannot open
+	# another menu underneath it.
+	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP if social_open else Control.MOUSE_FILTER_IGNORE
 	right_box.pivot_offset = Vector2(right_box.size.x, 0)
 	var c: Dictionary = Data.CLASSES[p.class_id]
 	me_name.text = game.hero_name()
@@ -2598,7 +2611,8 @@ func refresh(delta: float) -> void:
 	bag_label.visible = not side.is_empty()
 	objective_panel.visible = not immersive
 	location_panel.visible = not immersive
-	dock.visible = not touch.active and not immersive
+	dock.visible = not touch.active and not immersive and not social_open
+	corner_box.visible = not touch.active and not social_open
 	# Fresh lines (quest accepted, loot, rewards) must be seen even on
 	# the default adaptive HUD / touch / narrow windows; the label hides
 	# again once they age out. Immersive stays decluttered by choice,
