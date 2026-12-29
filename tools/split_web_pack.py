@@ -634,6 +634,111 @@ def combat_fallback_sources(owners):
     return moved, primary
 
 
+
+# Only 17 specific regional civilian variants. The four Lite defaults, the
+# eagerly constructed Rook companion, and Willowmere's two variants remain.
+# This is a relocation of original imported bytes, not an artwork reduction.
+DETACHED_CIVILIAN_VARIANTS = {
+    "frog_amber", "frog_azure", "frog_moss", "frog_plum", "frog_rose",
+    "owl_ash", "owl_barn", "owl_dusk", "owl_russet", "owl_umber",
+    "rat_blue", "rat_charcoal", "rat_cocoa", "rat_cream",
+    "turtle_ivory", "turtle_ochre", "turtle_slate",
+}
+RESIDENT_CIVILIAN_VARIANTS = {
+    "frog_jade", "owl_snow", "rat_silver", "turtle_jade",
+    "rat_russet", "turtle_coral", "turtle_olive",
+}
+
+
+def civilian_variant_atlases(owners):
+    """Audit exact static consumers, region rows, fallbacks and travel gates."""
+    files = {}
+    for folder in ("scripts", "content", "data", "web", "multiplayer/server"):
+        for directory, dirs, names in os.walk(PROJECT / folder):
+            dirs[:] = [d for d in dirs if d not in {"node_modules", "build", ".git"}]
+            for name in names:
+                p = Path(directory) / name
+                if p.suffix in {".gd", ".json", ".ts", ".js", ".html", ".mjs", ".tres", ".tscn"} and name != "package-lock.json":
+                    files[p.relative_to(PROJECT).as_posix()] = p.read_text(encoding="utf-8")
+    for p in (*PROJECT.glob("*.tscn"), *PROJECT.glob("*.tres")):
+        files[p.name] = p.read_text(encoding="utf-8")
+    detached = {"roam_var_" + x for x in DETACHED_CIVILIAN_VARIANTS}
+    retained = {"roam_var_" + x for x in RESIDENT_CIVILIAN_VARIANTS}
+    all_ids = detached | retained
+    data_paths = {"content/regions/lebellia_population.json", "content/regions/lebellia_citizen_variants.json"}
+    for path in data_paths:
+        rows = json.loads(files[path])
+        if len(rows) != 24 or {r["id"] for r in rows} != all_ids:
+            raise RuntimeError("Civilian variant authored catalogue changed: " + path)
+    # Exact consumers of the generated ID prefix, including dynamic selection.
+    expected = data_paths | {
+        "scripts/capital_species_3d.gd", "scripts/cloudgrove_celestial.gd",
+        "scripts/cloudgrove_life_wave2.gd", "scripts/data.gd",
+        "scripts/town_commons.gd", "scripts/town_domestic_courts.gd",
+    }
+    if {p for p, body in files.items() if "roam_var_" in body} != expected:
+        raise RuntimeError("Civilian variant acquired a new source reader")
+    for path in ("scripts/data.gd", "scripts/capital_species_3d.gd"):
+        if any(id in files[path] for id in detached):
+            raise RuntimeError("Civilian variant reached an eager actor or fallback: " + path)
+    for path in ("scripts/town_commons.gd", "scripts/town_domestic_courts.gd"):
+        for line in files[path].splitlines():
+            if any(id in line for id in detached) and not line.lstrip().startswith(('"lebellia":', '"cloudgrove":', '"underroot":')):
+                raise RuntimeError("Civilian variant moved to an ungated settlement: " + path)
+    # The only dynamic population data reader is the actual gated city builder.
+    if {p for p, body in files.items() if any(x.rsplit("/", 1)[1] in body for x in data_paths)} != {"scripts/lebellia_population.gd"}:
+        raise RuntimeError("Civilian population data acquired a new consumer")
+    # A new caller of the common model resolver needs an explicit dependency
+    # review instead of quietly inheriting this optimization.
+    model_readers = {
+        "civic_performance", "cloudgrove_celestial", "cloudgrove_life_wave2",
+        "hero", "interiors", "lebellia", "lebellia_civic_interiors",
+        "lebellia_civic_life", "lebellia_outskirts", "lebellia_population",
+        "lebellia_ring", "lebellia_ring_community", "lebellia_small_life",
+        "lebellia_ward_life", "lodging_patrons", "region_stream",
+        "regional_festivals", "town_commons", "town_daily_life",
+        "town_domestic_courts", "willow_resident", "willowmere",
+    }
+    if {p for p, body in files.items() if "res://scripts/capital_species_3d.gd" in body} != {"scripts/" + p + ".gd" for p in model_readers}:
+        raise RuntimeError("Civilian model resolver consumer graph changed")
+    for builder, callers in {
+        "cloudgrove_celestial": {"cloudgrove", "cloudgrove_celestial"},
+        "cloudgrove_life_wave2": {"settlement_ecosystem", "cloudgrove_life_wave2"},
+        "town_commons": {"settlement_ecosystem", "underroot/refuge_life", "town_commons"},
+        "town_domestic_courts": {"settlement_ecosystem", "underroot/refuge_life", "town_domestic_courts"},
+    }.items():
+        needle = "res://scripts/" + builder + ".gd"
+        actual = {p for p, body in files.items() if needle in body}
+        if actual != {"scripts/" + name + ".gd" for name in callers}:
+            raise RuntimeError("Civilian variant region builder consumer changed: " + builder)
+
+    # Guard the actual resolver, Rook's atlas, region dispatch and admission.
+    for path, snippet in (
+        ("scripts/capital_species_3d.gd", 'const LITE_CIVILIANS={"frog":"roam_var_frog_jade","owl":"roam_var_owl_snow","rat":"roam_var_rat_silver","turtle":"roam_var_turtle_jade"}'),
+        ("scripts/capital_species_3d.gd", 'var backup:="roam_var_rat_silver" if rat.begins_with("roam_var_rat_") else "roam_lebellia_guard_rat"'),
+        ("scripts/data.gd", '"sheet": "roam_var_rat_russet"'),
+        ("scripts/lebellia.gd", 'if region in ["lebellia","cloudgrove","willowmere"] and not game.require_later_pack():'),
+        ("scripts/lebellia.gd", 'load("res://scripts/lebellia_population.gd").build(world,data)'),
+        ("scripts/game.gd", 'if not require_later_pack():\n\t\t\treturn false\n\tvar staged:bool=OS.has_feature("web")'),
+        ("scripts/game.gd", 'if pack != null and not pack.mounted and not starter_resume_safe(d, _resume_offline()):'),
+        ("scripts/region_stream.gd", 'if eager or capital_transition or current!="" or OS.has_feature("web"):'),
+        ("scripts/settlement_ecosystem.gd", 'if id=="cloudgrove":preload("res://scripts/cloudgrove_life_wave2.gd").attach'),
+        ("scripts/underroot/refuge_life.gd", 'load("res://scripts/town_commons.gd").attach(parent,"underroot",lite)'),
+        ("scripts/underroot/refuge_life.gd", 'load("res://scripts/town_domestic_courts.gd").attach(parent,"underroot",lite)'),
+    ):
+        if snippet not in files[path]:
+            raise RuntimeError("Civilian variant travel or resolver guard changed: " + path)
+    move = {"art/capital_pixel/" + id + ".png" for id in detached}
+    keep = {"art/capital_pixel/" + id + ".png" for id in retained}
+    if len(move) != 17 or len(keep) != 7 or move & keep:
+        raise RuntimeError("Civilian variant split membership changed")
+    for source in move | keep:
+        if owners.count(source) != 2:
+            raise RuntimeError("Civilian variant import/remap closure changed: " + source)
+    return move, keep
+
+
+
 def read_pack(data):
     if data[:4] != b"GDPC":
         raise ValueError("Not a Godot pack")
@@ -711,6 +816,10 @@ def split(output, keep_original=False):
     cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | exclusive_encounter_atlases() | detached_room_glbs()
     fallback_late, fallback_primary = combat_fallback_sources(owners)
     cloud_late |= fallback_late
+    civilian_late, civilian_keep = civilian_variant_atlases(owners)
+    cloud_late |= civilian_late
+    if civilian_keep & cloud_late or any(LATER.search(source) and source not in keep for source in civilian_keep):
+        raise RuntimeError("Civilian variant fallback would leave boot")
     if fallback_primary & cloud_late or any(LATER.search(source) and source not in keep for source in fallback_primary):
         raise RuntimeError("Combat fallback dominant alternative would leave boot")
     if cloud_late & keep:
