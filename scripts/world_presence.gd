@@ -1680,6 +1680,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	picked_peer_id = best_id
 	var picked_name := str(peer_names.get(best_id, "Adventurer"))
 	chat_ui.show_player_menu(picked_name, event.position, _player_menu_state(best_id, picked_name))
+	game.hud.touch.release()
+	game.hud._process(0.0)
 	get_viewport().set_input_as_handled()
 
 func _player_menu_state(peer_id_: String, peer_name: String) -> Dictionary:
@@ -1694,7 +1696,7 @@ func _player_menu_state(peer_id_: String, peer_name: String) -> Dictionary:
 	# server looking at an online member (the server refuses away
 	# targets, so an away roster row gets no dead button).
 	var mark_row := party_leader and markers_enabled and party_members.any(func(m): return m is Dictionary and str(m.get("id", "")) == peer_id_ and _flag(m.get("online"), true))
-	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != "", "party_leader": party_leader, "duel": duel_row, "party_mark": mark_row, "marker": str(party_markers.get(peer_id_, ""))}
+	return {"muted": muted_peer_ids.has(peer_id_) or ignored_handles.has(peer_name.to_lower()), "blocked": blocked_handles.has(peer_name.to_lower()), "social": social_enabled, "trade": economy_enabled, "commission": economy_enabled and commission_enabled, "following": game != null and is_instance_valid(game) and game.player.follow_id == peer_id_ and peer_id_ != "", "party_leader": party_leader, "duel": duel_row, "party_mark": mark_row, "marker": str(party_markers.get(peer_id_, ""))}
 
 ## Wave 85: roster Leave Party button; same packet as /leave.
 func leave_party() -> void:
@@ -1753,6 +1755,9 @@ func open_roster_menu(member_id: String, member_name: String, at: Vector2) -> vo
 		return
 	picked_peer_id = member_id
 	chat_ui.show_player_menu(member_name, at, _player_menu_state(member_id, member_name))
+	if is_instance_valid(game) and is_instance_valid(game.hud):
+		game.hud.touch.release()
+		game.hud._process(0.0)
 
 ## Player-menu buttons send the same packets as /invite, /inspect,
 ## /trade and /report, addressed by the picked peer id. Whisper is

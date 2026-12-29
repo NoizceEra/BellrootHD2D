@@ -60,6 +60,15 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const transport=createTransport();
  const tacticCooldowns=require("./world_combat_resources").createTacticCooldowns();
  const chorlingCooldowns=require("./world_combat_resources").createTacticCooldowns();
+ // Persistent Chimecross instances are alternative shards of the same region,
+ // not a way to replenish combat energy, cooldowns or recovery health. Keep
+ // the account-scoped player budget for the lifetime of this realm process,
+ // including reconnects and instance retirement. The enemy, contributions
+ // and rewards remain separate per instance. Legacy preview is unchanged.
+ const persistentEncounterBudget=realmReadiness?{
+  resources:require("./world_combat_resources").createCombatResources(),
+  vitals:require("./world_combat_vitals").createVitals()
+ }:null;
  const reservations=new Map();
  const positionWrites=new Map();
  const rewardFence=createRewardFence();
@@ -134,6 +143,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
   inst.progression=createWorldProgression({send:emit,peers,repository,rewardFence});
   inst.encounter=createWorldEncounter({send:emit,peers,tacticCooldowns,chorlingCooldowns,
    config:map==="cloudgrove"?SKY_WARDEN:null,
+   sharedBudget:map===DEFAULT_MAP?persistentEncounterBudget:null,
    onDefeat:(contributors,revision,source,defeat)=>inst.progression.awardDefeat(contributors,revision,source,defeat)});
   inst.parties=parties;
   inst.duel=createWorldDuel({send:emit,peers,near,canReceive:activeWorld,inOverworld});

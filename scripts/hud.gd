@@ -829,6 +829,22 @@ func _on_leave_party_pressed() -> void:
 	if is_instance_valid(presence) and presence.has_method("leave_party"):
 		presence.leave_party()
 
+# Roster rows sit on parchment in storybook mode. Their live tone must
+# not overwrite the dark button ink with pale cream each frame.
+static func roster_row_ink(tone: String, storybook: bool) -> Color:
+	if storybook:
+		return Color("684517") if tone == "leader" else (Color("584e41") if tone == "away" else Color("38291e"))
+	return GOLD if tone == "leader" else (Color("8a8a8a") if tone == "away" else CREAM)
+
+func _apply_roster_row_ink(row_btn: Button, tone: String) -> void:
+	var light := ui_skin == "storybook"
+	var ink := roster_row_ink(tone, light)
+	var hover_ink := Color("1f392d") if light else Color("fff4d4")
+	for state in ["font_color", "font_pressed_color", "font_disabled_color", "font_focus_color", "font_hover_color"]:
+		var color := hover_ink if state == "font_hover_color" else ink
+		if row_btn.get_theme_color(state) != color:
+			row_btn.add_theme_color_override(state, color)
+
 func _on_roster_row_pressed(row_btn: Button) -> void:
 	var member_id := str(row_btn.get_meta("member_id", ""))
 	var member_name := str(row_btn.get_meta("member_name", ""))
@@ -2271,6 +2287,8 @@ func _process(_delta: float) -> void:
 	var covered: bool = skill_panel.visible or bigmap.visible or windows.visible or pause_menu.visible or help_panel.visible or dialog_panel.visible or presence.social_panel_open()
 	var show_shared := not covered and not hud_hidden
 	if is_instance_valid(presence.chat_ui):
+		if covered and is_instance_valid(presence.chat_ui.player_menu):
+			presence.chat_ui.player_menu.hide()
 		presence.chat_ui.visible = show_shared
 		# A hidden chat entry must never eat Escape or shortcuts intended
 		# for the current modal. Preserve its text; release only focus.
@@ -2286,10 +2304,19 @@ func _process(_delta: float) -> void:
 	# the layer (not the state-driven near-target panel) so combat packets
 	# cannot be accidentally fired by a click intended for the chart.
 	if is_instance_valid(presence.encounter_ui):
-		presence.encounter_ui.visible = show_shared
+		presence.encounter_ui.visible = show_shared and not _peer_menu_open()
+
+# The peer list is a scrollable interaction surface, not a world joystick.
+# Keep the chat canvas visible (the menu belongs to it), but lock movement
+# and direct encounter casts while the user operates this menu.
+func _peer_menu_open() -> bool:
+	if not is_instance_valid(game) or not is_instance_valid(game.shared_presence):
+		return false
+	var presence: Variant = game.shared_presence
+	return is_instance_valid(presence.chat_ui) and presence.chat_ui.visible and is_instance_valid(presence.chat_ui.player_menu) and presence.chat_ui.player_menu.visible
 
 func blocking() -> bool:
-	return is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
+	return _peer_menu_open() or is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
 
 func set_paused(on: bool) -> void:
 	if game.persistent_realm and on:
@@ -2325,6 +2352,10 @@ func _confirm_rename() -> void:
 	toast("You are %s now." % game.hero_name() if game.save_game(true) else "Name set. Save failed, previous checkpoint kept.")
 
 func escape() -> void:
+	if _peer_menu_open():
+		game.shared_presence.chat_ui.player_menu.hide()
+		_process(0.0)
+		return
 	if is_instance_valid(game.shared_presence) and game.shared_presence.social_panel_open():
 		game.shared_presence.close_social_panel()
 		return
@@ -2690,7 +2721,7 @@ func refresh(delta: float) -> void:
 			row_btn.disabled = true
 			row_btn.text = "+%d more in party" % (rows.size() - i)
 			row_btn.set_meta("member_id", "")
-			row_btn.add_theme_color_override("font_disabled_color", CREAM)
+			_apply_roster_row_ink(row_btn, "away")
 		elif i < rows.size():
 			row_btn.visible = true
 			row_btn.disabled = false
@@ -2698,10 +2729,7 @@ func refresh(delta: float) -> void:
 			row_btn.text = rows[i].text + ("  · following" if following else "")
 			row_btn.set_meta("member_id", rows[i].id)
 			row_btn.set_meta("member_name", rows[i].name)
-			var ink: Color = GOLD if rows[i].tone == "leader" else (Color("8a8a8a") if rows[i].tone == "away" else CREAM)
-			row_btn.add_theme_color_override("font_color", ink)
-			row_btn.add_theme_color_override("font_hover_color", Color("fff4d4"))
-			row_btn.add_theme_color_override("font_pressed_color", ink)
+			_apply_roster_row_ink(row_btn, str(rows[i].tone))
 		else:
 			row_btn.visible = false
 	# Quest and prompt text walk long story chains: poll them like the minimap.

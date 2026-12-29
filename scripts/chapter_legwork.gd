@@ -469,9 +469,50 @@ static func plains_owed(flags: Dictionary) -> String:
 			return id
 	return ""
 
+## Conservative spatial prefilter for _spot's per-frame prompt call.
+## Only authored coordinates are indexed; live quest/choice state is never cached.
+## Four-metre cells plus the radius-derived neighbour span cover the
+## inclusive interaction radius even at negative coordinates and cell boundaries.
+const PROMPT_CELL_SIZE := 4.0
+static var _prompt_cells: Dictionary = {}
+
+static func _prompt_cell(position: Vector3) -> Vector2i:
+	return Vector2i(floori(position.x / PROMPT_CELL_SIZE), floori(position.z / PROMPT_CELL_SIZE))
+
+static func _mark_prompt_site(position: Vector3) -> void:
+	var cell := _prompt_cell(position)
+	var span := ceili(RADIUS / PROMPT_CELL_SIZE)
+	for dx in range(-span, span + 1):
+		for dz in range(-span, span + 1):
+			var key := cell + Vector2i(dx, dz)
+			if not _prompt_cells.has(key):
+				_prompt_cells[key] = []
+			_prompt_cells[key].append(position)
+
+static func _near_legwork_site(position: Vector3) -> bool:
+	if not position.is_finite():
+		return false
+	# The index covers all sites, not an interaction grant. The exact 3D
+	# prefilter only rejects when no site can match; open-spot order and gates remain below.
+	if _prompt_cells.is_empty():
+		for activity in ACTIVITIES.values():
+			for row in activity.spots:
+				_mark_prompt_site(row.at)
+			if activity.has("clue"):
+				_mark_prompt_site(activity.clue.at)
+			for row in activity.get("choices", []):
+				_mark_prompt_site(row.at)
+	var cell := _prompt_cell(position)
+	if not _prompt_cells.has(cell):
+		return false
+	for at in _prompt_cells[cell]:
+		if position.distance_to(at) <= RADIUS:
+			return true
+	return false
+
 ## [activity id, spot row] in reach right now, or [].
 static func _spot(game: Node) -> Array:
-	if not is_instance_valid(game.player):
+	if not is_instance_valid(game.player) or not _near_legwork_site(game.player.global_position):
 		return []
 	var id := current(game)
 	if id == "":
