@@ -1,5 +1,6 @@
 extends RefCounted
-## Temporary native expedition ledger. No live inventory or save writes.
+## Separate expedition ledger; released solo journeys preserve it at checkpoints.
+## No global inventory or multiplayer entitlement.
 const C=preload("res://scripts/underroot/deep_catalog.gd")
 const Field=preload("res://scripts/underroot/field_notes.gd")
 var observations:Dictionary={}
@@ -111,7 +112,7 @@ func visit(region:String,site:String)->String:
 		changed=true
 		for item in C.GATHER[site]:
 			bag[item]=int(bag.get(item,0))+int(C.GATHER[site][item])
-		material_text=" Survey materials collected (temporary)."
+		material_text=" Survey materials collected in the expedition satchel."
 	for q in C.QUESTS:
 		if q.region!=region or q.site!=site or done.has(q.id):continue
 		if not q.requires.all(func(id):return done.has(id)):continue
@@ -195,4 +196,4 @@ func consistent()->bool:
 func objective()->String:
 	for q in C.QUESTS:
 		if not done.has(q.id):return q.name
-	return "Accord survey complete (temporary)"
+	return "Accord survey complete"
