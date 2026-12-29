@@ -47,7 +47,43 @@ function rewardId(instanceId,revision,characterId){
  // Deterministic UUID, safe for the repository's receipt primary key.
  return hex.slice(0,8)+"-"+hex.slice(8,12)+"-4"+hex.slice(13,16)+"-8"+hex.slice(17,20)+"-"+hex.slice(20,32);
 }
-function createWorldProgression({send,peers,repository=null}){
+// Register completion-time earned writes for all recipients before starting the
+// first transaction. A new socket may otherwise select a later recipient while
+// the first recipient is blocked, then display stale progression indefinitely.
+// Fences are per character across instances; they track only in-flight awards,
+// never change the original recipient, and settle on both success and failure.
+function createRewardFence(){
+ const pending=new Map();
+ function entry(key){let state=pending.get(key);if(!state)pending.set(key,state={tasks:new Set(),revision:0,readers:0});return state}
+ function cleanup(key,state){if(!state.tasks.size&&!state.readers&&pending.get(key)===state)pending.delete(key)}
+ function track(targets,work){
+  const keys=new Set(targets.filter(t=>t.account&&t.character).map(t=>t.character));
+  let resolve,reject;const task=new Promise((ok,fail)=>{resolve=ok;reject=fail});
+  for(const key of keys){const state=entry(key);state.tasks.add(task);state.revision++}
+  const done=()=>{for(const key of keys){const state=pending.get(key);if(state){state.tasks.delete(task);cleanup(key,state)}}};
+  task.then(done,done);
+  try{resolve(work())}catch(error){reject(error)}
+  return task;
+ }
+ async function wait(character){
+  while(pending.get(character)?.tasks.size)await Promise.allSettled([...pending.get(character).tasks]);
+ }
+ // A reward may also start while the database snapshot itself is awaiting.
+ // Retain a version only for live readers/writers and retry that read if so.
+ async function snapshot(character,read){
+  const state=entry(character);state.readers++;
+  try{
+   for(;;){
+    await wait(character);
+    const revision=state.revision;
+    const value=await read();
+    if(revision===state.revision&&!state.tasks.size)return value;
+   }
+  }finally{state.readers--;cleanup(character,state)}
+ }
+ return {track,wait,snapshot};
+}
+function createWorldProgression({send,peers,repository=null,rewardFence=createRewardFence()}){
  const instanceId=randomUUID();
  const current=(ws,peer,selected,epoch)=>peers.get(ws)===peer&&peer.joined&&peer.characterId===selected&&(peer.selectionEpoch||0)===epoch;
  const adopt=(peer,snapshot,selected,epoch)=>{
@@ -117,6 +153,7 @@ function createWorldProgression({send,peers,repository=null}){
   const sharingParties=new Set(roster.filter(t=>t.active&&t.partyId&&!t.blocked&&recentContributor(t)).map(t=>t.partyId));
   const targets=roster.filter(t=>t.active&&!t.blocked&&nearDefeat(t.x,t.z,defeat)&&
    (recentContributor(t)||sharingParties.has(t.partyId)));
+  return rewardFence.track(targets,async()=>{
   const results=[];
   for(const t of targets){
    const {ws,peer,account,character,epoch,id}=t;
@@ -155,6 +192,7 @@ function createWorldProgression({send,peers,repository=null}){
    }
   }
   return results;
+  });
  }
  async function awardBellActivation(participants,revision,context){
   // Only ringers still near the server-side completion point qualify.
@@ -165,6 +203,7 @@ function createWorldProgression({send,peers,repository=null}){
    return entry&&t.active&&!t.blocked&&nearDefeat(t.x,t.z,context)&&
     (entry.accountId||null)===t.account&&(entry.characterId||null)===t.character;
   });
+  return rewardFence.track(targets,async()=>{
   const results=[];
   for(const t of targets){
    const {ws,peer,account,character,epoch,id}=t;
@@ -197,10 +236,12 @@ function createWorldProgression({send,peers,repository=null}){
    }
   }
   return results;
+  });
  }
  async function awardDungeon(runId,entries){
   // Capture identities before any await; never redirect a payout on character switch.
   const targets=entries.map(([ws,p])=>({ws,p,account:p.accountId,character:p.characterId,epoch:p.selectionEpoch||0}));
+  return rewardFence.track(targets,async()=>{
   const results=await Promise.allSettled(targets.map(async({ws,p,account,character,epoch})=>{
    if(account&&repository&&character){
     // Per-run receipt and first-clear bonus commit together in the repository.
@@ -224,6 +265,7 @@ function createWorldProgression({send,peers,repository=null}){
    }
   }));
   if(results.some(r=>r.status==="rejected"))throw Error("dungeon_reward_unavailable");
+  });
  }
  async function awardFenVault(runId,entries){
   const results=await Promise.allSettled(entries.map(([ws,p])=>awardLiving(ws,p,{source:"siltbound_vault",key:"dungeon:willowmere_fen:"+runId,xp:90,coins:18,item:"vault_shard",quest:"fen_vault_clear"})));
@@ -231,6 +273,7 @@ function createWorldProgression({send,peers,repository=null}){
  }
  async function awardLiving(ws,p,reward){
   const character=p.characterId,epoch=p.selectionEpoch||0,account=p.accountId;
+  return rewardFence.track([{account,character}],async()=>{
   const earned={xp:reward.xp,coins:reward.coins,[reward.item]:1};
   if(account&&repository&&character){
    const mutationId=rewardId("living:"+reward.key,0,character);
@@ -254,6 +297,7 @@ function createWorldProgression({send,peers,repository=null}){
    send(ws,{type:"progression_reward",scope:"session_only",source:reward.source,earned,receipt_id:reward.key});
    send(ws,stateOf(p));
   }
+  });
  }
  async function awardExploration(ws,p,landmark){
   // The actor and all eligible party recipients are captured synchronously
@@ -275,7 +319,7 @@ function createWorldProgression({send,peers,repository=null}){
    // updates and guest session rewards require the same live selection.
    for(const target of candidates)await earnExploration(target,landmark,name).catch(()=>false);
   };
-  return earnExploration(source,landmark,null,share);
+  return rewardFence.track([source,...candidates],()=>earnExploration(source,landmark,null,share));
  }
  async function earnExploration(t,landmark,sharedBy,share=null){
   const {ws,peer:p,account,character,epoch}=t;
@@ -328,4 +372,4 @@ function createWorldProgression({send,peers,repository=null}){
 
  return {onJoin,onCharacterSelected,awardDefeat,awardBellActivation,awardDungeon,awardFenVault,awardLiving,awardExploration,stateOf};
 }
-module.exports={createWorldProgression,rewardId,REWARD,BELL_REWARD,PARTY_SHARE_RADIUS,CONTRIBUTION_WINDOW_MS,defeatEligible,nearDefeat,blockedFromOverworld};
+module.exports={createWorldProgression,createRewardFence,rewardId,REWARD,BELL_REWARD,PARTY_SHARE_RADIUS,CONTRIBUTION_WINDOW_MS,defeatEligible,nearDefeat,blockedFromOverworld};
