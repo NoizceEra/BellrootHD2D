@@ -856,6 +856,10 @@ func show_party_invite(from_name: String) -> void:
 	invite_label.text = "%s invited you to a party." % from_name
 	invite_popup.visible = true
 
+func hide_party_invite() -> void:
+	if is_instance_valid(invite_popup):
+		invite_popup.visible = false
+
 func set_mail_unread(count: int) -> void:
 	mail_unread = maxi(0, count)
 	if mail_badge != null:

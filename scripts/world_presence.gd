@@ -1157,27 +1157,19 @@ func _submit_chat(channel: String, message: String) -> void:
 			return
 		# Server invites live 30s; don't spend a round-trip (and a confusing
 		# generic error) accepting one that has already lapsed.
-		if pending_party_invite_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_party_invite_expires_at:
-			pending_party_invite = ""
-			pending_party_invite_expires_at = 0.0
-			chat_ui.show_notice("That party invitation has expired")
+		if _expire_party_invite():
 			return
 		_send({"type":"party_accept","invite_id":pending_party_invite})
-		pending_party_invite = ""
-		pending_party_invite_expires_at = 0.0
+		_clear_party_invite()
 		return
 	if message == "/decline":
 		if pending_party_invite.is_empty():
 			chat_ui.show_notice("No pending party invitation")
 			return
-		if pending_party_invite_expires_at > 0.0 and Time.get_unix_time_from_system() * 1000.0 > pending_party_invite_expires_at:
-			pending_party_invite = ""
-			pending_party_invite_expires_at = 0.0
-			chat_ui.show_notice("That party invitation has expired")
+		if _expire_party_invite():
 			return
 		_send({"type":"party_decline","invite_id":pending_party_invite})
-		pending_party_invite = ""
-		pending_party_invite_expires_at = 0.0
+		_clear_party_invite()
 		chat_ui.show_notice("Party invitation declined")
 		return
 	if message.begins_with("/kick ") or message.begins_with("/promote "):
@@ -1898,6 +1890,24 @@ func _on_player_action(action: String, player_name: String) -> void:
 		_:
 			pass # whisper: chat entry already prefilled "/w Name "
 
+## The same pending state owns the keyboard and popup lifecycle. A
+## consumed or expired invitation must never leave an actionable prompt.
+func _clear_party_invite() -> void:
+	pending_party_invite = ""
+	pending_party_invite_expires_at = 0.0
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.hide_party_invite()
+
+func _expire_party_invite() -> bool:
+	if pending_party_invite.is_empty() or pending_party_invite_expires_at <= 0.0:
+		return false
+	if Time.get_unix_time_from_system() * 1000.0 <= pending_party_invite_expires_at:
+		return false
+	_clear_party_invite()
+	if chat_ui != null and is_instance_valid(chat_ui):
+		chat_ui.show_notice("That party invitation has expired")
+	return true
+
 ## Invite popup Accept/Decline reuses the /accept and /decline paths,
 ## including the 30s expiry check.
 func _on_invite_responded(accepted: bool) -> void:
@@ -2177,6 +2187,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	if realm_stopped: return
+	_expire_party_invite()
 	if qa_expedition:
 		_qa_process(delta)
 		return
@@ -2862,7 +2873,7 @@ func _receive(data: Dictionary) -> void:
 			pending_party_invite_expires_at = float(data.get("expires_at", 0.0))
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_party_invite(str(data.get("name", "Adventurer")))
-				chat_ui.show_notice("%s invited you to a party." % str(data.get("name", "Adventurer")))
+				chat_ui.show_notice("%s invited you to a party. Tap Accept or Decline, or type /accept or /decline." % str(data.get("name", "Adventurer")))
 		"party_invite_sent":
 			if chat_ui != null and is_instance_valid(chat_ui):
 				chat_ui.show_notice("Party invitation sent")

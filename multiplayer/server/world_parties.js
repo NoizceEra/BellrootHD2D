@@ -505,6 +505,12 @@ function createWorldParties({peers,send,near,canReceive=p=>p.joined,clock=Date.n
   send(ws,{type:"party_promote_sent",target:msg.target_id,name:target.p.name});
  }
  function leave(ws,p){
+  // A departure withdraws outstanding party consent, including invites
+  // sent from a solo/no-party state. Otherwise accepting an old invitation
+  // after the inviter has left silently puts that character in a new party.
+  // The epoch also invalidates consent lookups already waiting on storage.
+  p.partyConsentEpoch=(p.partyConsentEpoch||0)+1;
+  purgeInvitesFor(p.id);
   if(!p.partyId)return;
   if(!parties.has(p.partyId)){p.partyId=null;if(ws)send(ws,{type:"party_left"});return}
   const party=parties.get(p.partyId);p.partyId=null;
