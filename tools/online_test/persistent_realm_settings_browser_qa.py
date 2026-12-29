@@ -61,7 +61,7 @@ async def run(args,origin):
     def bounded(name):
         box=parchment_bounds(name)
         with Image.open(out/(name+".png")) as im:w,h=im.size
-        return bool(box and box[0]>2 and box[1]>2 and box[2]<w-3 and box[3]<h-3),box
+        return bool(box and 2<box[0]<w/2<box[2]<w-3 and 2<box[1]<h/2<box[3]<h-3 and box[2]-box[0]>w*.16 and box[3]-box[1]>h*.30),box
 
     def ck(key,ok):
         c[key]=bool(ok)
