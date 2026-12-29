@@ -117,7 +117,7 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  function occupants(of){return [...of.inst.peers.values()].filter(p=>presentInOverworld(p)&&p!==of&&near(of,p)).map(p=>summary(p,of))}
  // One party list for the whole server: a group stays together across maps.
  // Invites still need both players near each other in the same overworld.
- const parties=createWorldParties({send:emit,peers:everyone,near:(a,b,radius)=>a.inst===b.inst&&!a.homePhase&&!b.homePhase&&near(a,b,radius)});
+ const parties=createWorldParties({send:emit,peers:everyone,canReceive:activeWorld,near:(a,b,radius)=>a.inst===b.inst&&!a.homePhase&&!b.homePhase&&!a.pendingCharacter&&!b.pendingCharacter&&near(a,b,radius)});
  function makeInstance(map,n){
   const peers=new Map();
   const inst={key:map+"#"+n,map,n,peers};
@@ -511,8 +511,9 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
      try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
      if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
     }
-    const restoredSeat=inst.parties.restore(ws,peer);
-    if(restoredSeat)peer.seatCharacterId=restoredSeat.characterId;
+    // Guest identity has no character selection. For an authenticated
+    // account, retain the away seat until an owned character is verified.
+    if(!peer.accountId||!repository)inst.parties.restore(ws,peer);
     inst.progression.onJoin(ws,peer);if(activeWorld(peer)){inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);}
     if(peer.accountId && repository){
       try {emit(ws,{type:"account_ready",characters:realmReadiness?realmCharacters:await repository.listCharacters(peer.accountId)})}
@@ -672,7 +673,17 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
    if(["encounter_strike","encounter_skill","encounter_support"].includes(msg.type) && peer.inst.encounter.handle(ws,peer,msg))return;
    if(msg.type==="world_interact" && peer.inst.interactables.handle(ws,peer,msg))return;
    if(["party_invite","party_accept","party_decline","party_kick","party_promote","party_leave","party_ready_check","party_marker","party_loot","party_ping","party_banner"].includes(msg.type)){
-    try{if(peer.inst.parties.handle(ws,peer,msg,["party_invite","party_accept"].includes(msg.type)?await socialBlocks(peer):new Set())){
+    try{
+     const epoch=peer.selectionEpoch;
+     const target=msg.type==="party_invite"?[...everyone.values()].find(p=>p.id===msg.target_id&&activeWorld(p)):null;
+     const targetEpoch=target?.selectionEpoch;
+     const blocks=["party_invite","party_accept"].includes(msg.type)?await socialBlocks(peer):new Set();
+     if(everyone.get(ws)!==peer||ws.readyState!==WebSocket.OPEN)return;
+     if(peer.pendingCharacter||peer.selectionEpoch!==epoch){emit(ws,{type:"error",code:"character_selection_required"});return;}
+     if(msg.type==="party_invite"&&(!target||!activeWorld(target)||target.pendingCharacter||target.selectionEpoch!==targetEpoch||![...everyone.values()].includes(target))){
+      emit(ws,{type:"error",code:"party_target_unavailable"});return;
+     }
+     if(peer.inst.parties.handle(ws,peer,msg,blocks)){
      if(peer.partyId)lfgBoard.delete(peer.id); // joining a party ends the search
      return}}
     catch{emit(ws,{type:"error",code:"social_storage_unavailable"});return}
@@ -756,9 +767,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        if(ws.readyState!==WebSocket.OPEN||!everyone.has(ws))return;
        const inst=peer.inst;
        const previouslySelected=Boolean(peer.characterId);
-       if(peer.partyId&&(previouslySelected&&peer.characterId!==char.character_id||peer.seatCharacterId&&peer.seatCharacterId!==char.character_id))
-        peer.inst.parties.leave(ws,peer);
-       peer.seatCharacterId=null;lfgBoard.delete(peer.id);
+       if(previouslySelected&&peer.characterId!==char.character_id)peer.inst.parties.onCharacterSwitch(ws,peer);
+       lfgBoard.delete(peer.id);
        economyController.disconnect(peer);inst.duel.onCharacterSwitch(peer);
        inst.interactables.onCharacterSwitch(peer);
        inst.encounter.onCharacterSwitch(peer);inst.living.remove(peer);if(previouslySelected&&peer.characterId!==char.character_id)inst.dungeons.onSwitch(peer);
@@ -776,6 +786,8 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        await inst.progression.onCharacterSelected(ws,peer,realmProgress);
        inst.dungeons.onJoin(ws,peer);inst.living.onJoin(ws,peer);
        try{await refreshSocialFilters(peer);inst.social.onJoin(ws,peer)}catch{emit(ws,{type:"error",code:"social_storage_unavailable"})}
+       if(everyone.get(ws)!==peer||ws.readyState!==WebSocket.OPEN)return;
+       if(!previouslySelected)inst.parties.restore(ws,peer);
        if(inst.map===DEFAULT_MAP||(inst.map==="cloudgrove"&&peer.regionalCombat))inst.encounter.onJoin(ws);if(inst.map===DEFAULT_MAP)inst.interactables.onJoin(ws);
        socialController.presenceJoin(ws,peer);
        peer.settlementRevision=-1;
