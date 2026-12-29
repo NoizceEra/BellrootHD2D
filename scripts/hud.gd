@@ -829,6 +829,22 @@ func _on_leave_party_pressed() -> void:
 	if is_instance_valid(presence) and presence.has_method("leave_party"):
 		presence.leave_party()
 
+# Roster rows sit on parchment in storybook mode. Their live tone must
+# not overwrite the dark button ink with pale cream each frame.
+static func roster_row_ink(tone: String, storybook: bool) -> Color:
+	if storybook:
+		return Color("684517") if tone == "leader" else (Color("584e41") if tone == "away" else Color("38291e"))
+	return GOLD if tone == "leader" else (Color("8a8a8a") if tone == "away" else CREAM)
+
+func _apply_roster_row_ink(row_btn: Button, tone: String) -> void:
+	var light := ui_skin == "storybook"
+	var ink := roster_row_ink(tone, light)
+	var hover_ink := Color("1f392d") if light else Color("fff4d4")
+	for state in ["font_color", "font_pressed_color", "font_disabled_color", "font_focus_color", "font_hover_color"]:
+		var color := hover_ink if state == "font_hover_color" else ink
+		if row_btn.get_theme_color(state) != color:
+			row_btn.add_theme_color_override(state, color)
+
 func _on_roster_row_pressed(row_btn: Button) -> void:
 	var member_id := str(row_btn.get_meta("member_id", ""))
 	var member_name := str(row_btn.get_meta("member_name", ""))
@@ -2690,7 +2706,7 @@ func refresh(delta: float) -> void:
 			row_btn.disabled = true
 			row_btn.text = "+%d more in party" % (rows.size() - i)
 			row_btn.set_meta("member_id", "")
-			row_btn.add_theme_color_override("font_disabled_color", CREAM)
+			_apply_roster_row_ink(row_btn, "away")
 		elif i < rows.size():
 			row_btn.visible = true
 			row_btn.disabled = false
@@ -2698,10 +2714,7 @@ func refresh(delta: float) -> void:
 			row_btn.text = rows[i].text + ("  · following" if following else "")
 			row_btn.set_meta("member_id", rows[i].id)
 			row_btn.set_meta("member_name", rows[i].name)
-			var ink: Color = GOLD if rows[i].tone == "leader" else (Color("8a8a8a") if rows[i].tone == "away" else CREAM)
-			row_btn.add_theme_color_override("font_color", ink)
-			row_btn.add_theme_color_override("font_hover_color", Color("fff4d4"))
-			row_btn.add_theme_color_override("font_pressed_color", ink)
+			_apply_roster_row_ink(row_btn, str(rows[i].tone))
 		else:
 			row_btn.visible = false
 	# Quest and prompt text walk long story chains: poll them like the minimap.

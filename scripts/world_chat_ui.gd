@@ -109,6 +109,9 @@ var player_menu: PanelContainer
 var player_menu_name := ""
 var player_menu_box: VBoxContainer
 var player_menu_title: Label
+var player_menu_scroll: ScrollContainer
+var player_menu_close: Button
+var player_menu_at := Vector2.ZERO
 var player_menu_mode := "main" # main | report | safety | block_confirm | mark (pickers)
 var player_menu_state := {} # {muted, blocked, social} from the world layer, labels only
 var invite_popup: PanelContainer
@@ -385,14 +388,56 @@ const PLAYER_MENU_REPORT := [["Report: Spam", "report:spam"], ["Report: Harassme
 func _build_player_menu() -> void:
 	player_menu = PanelContainer.new()
 	player_menu.visible = false
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color(0.12, 0.16, 0.15, 0.97)
+	frame.border_color = Color(0.72, 0.58, 0.34, 0.90)
+	frame.set_border_width_all(2)
+	frame.set_corner_radius_all(8)
+	frame.set_content_margin_all(6)
+	player_menu.add_theme_stylebox_override("panel", frame)
 	root.add_child(player_menu)
-	player_menu_box = VBoxContainer.new()
-	player_menu_box.add_theme_constant_override("separation", 4)
-	player_menu.add_child(player_menu_box)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	player_menu.add_child(column)
+	var header := HBoxContainer.new()
+	column.add_child(header)
 	player_menu_title = Label.new()
 	player_menu_title.name = "Title"
-	player_menu_box.add_child(player_menu_title)
+	player_menu_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player_menu_title.clip_text = true
+	player_menu_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	header.add_child(player_menu_title)
+	player_menu_close = Button.new()
+	player_menu_close.text = "Close"
+	player_menu_close.custom_minimum_size = Vector2(66, 44)
+	player_menu_close.focus_mode = Control.FOCUS_ALL
+	player_menu_close.pressed.connect(func(): _on_player_action("close"))
+	header.add_child(player_menu_close)
+	player_menu_scroll = ScrollContainer.new()
+	player_menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	player_menu_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	player_menu_scroll.follow_focus = true
+	player_menu_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(player_menu_scroll)
+	player_menu_box = VBoxContainer.new()
+	player_menu_box.add_theme_constant_override("separation", 4)
+	player_menu_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player_menu_scroll.add_child(player_menu_box)
+	root.get_viewport().size_changed.connect(_resize_player_menu)
 	_fill_player_menu("main")
+
+# A full-height player menu can be taller than a landscape phone's entire
+# viewport. Preserve all action rows, but contain the scrolling list and
+# keep the title and an unconditional Close above it at every size.
+func _resize_player_menu() -> void:
+	if not is_instance_valid(player_menu) or not player_menu.visible:
+		return
+	var view := root.get_viewport_rect().size
+	var width := minf(284.0, maxf(100.0, view.x - 16.0))
+	var desired := 58.0 + player_menu_box.get_child_count() * 48.0
+	var height := minf(desired, minf(view.y - 16.0, maxf(100.0, view.y * 0.55)))
+	player_menu.size = Vector2(width, height)
+	player_menu.position = Vector2(clampf(player_menu_at.x, 8.0, maxf(8.0, view.x - width - 8.0)), clampf(player_menu_at.y, 8.0, maxf(8.0, view.y - height - 8.0)))
 
 ## Swap the menu buttons between the main actions and the report
 ## reason picker, in place, so touch targets stay big and the panel
@@ -400,17 +445,23 @@ func _build_player_menu() -> void:
 func _fill_player_menu(mode: String) -> void:
 	player_menu_mode = mode
 	for child in player_menu_box.get_children():
-		if child != player_menu_title:
-			player_menu_box.remove_child(child)
-			child.queue_free()
+		player_menu_box.remove_child(child)
+		child.queue_free()
 	player_menu_title.text = ("Report %s" % player_menu_name) if mode == "report" else (("Mark %s" % player_menu_name) if mode == "mark" else (("Mute / Block %s" % player_menu_name) if mode in ["safety", "block_confirm"] else player_menu_name))
+	player_menu_title.tooltip_text = player_menu_title.text
 	for entry in _player_menu_entries(mode):
 		var b := Button.new()
+		if entry[1] == "close":
+			b.free()
+			continue
 		b.text = entry[0]
-		b.custom_minimum_size = Vector2(190, 40)
+		b.custom_minimum_size = Vector2(0, 44)
+		b.clip_text = true
 		var action: String = entry[1]
 		b.pressed.connect(func(): _on_player_action(action))
 		player_menu_box.add_child(b)
+	player_menu_scroll.scroll_vertical = 0
+	_resize_player_menu()
 
 ## Picker rows. Safety labels come from player_menu_state (world layer
 ## cache: chat_mute_ack + social_state mutes/blocks); the UI itself
@@ -443,6 +494,12 @@ func _player_menu_entries(mode: String) -> Array:
 		return ["Stop Following", "follow"] if row[1] == "follow" and player_menu_state.get("following", false) else row)
 	if not player_menu_state.get("social", false):
 		main_rows = main_rows.filter(func(row: Array) -> bool: return row[1] not in ["friend", "guild_invite"])
+	# Existing advertised capability gates remain authoritative. The absent
+	# economy/commission feature must not create dead buttons in this menu.
+	if not player_menu_state.get("trade", true):
+		main_rows = main_rows.filter(func(row: Array) -> bool: return row[1] != "trade")
+	if not player_menu_state.get("commission", true):
+		main_rows = main_rows.filter(func(row: Array) -> bool: return row[1] != "commission")
 	# Wave 85: leader party controls were slash-only with typed names
 	# (/kick Name, /promote Name). Rows exist only when the world
 	# layer says I lead and this player is in my party.
@@ -501,12 +558,12 @@ func _build_invite_popup() -> void:
 func show_player_menu(player_name: String, at: Vector2, state: Dictionary = {}) -> void:
 	player_menu_name = player_name
 	player_menu_state = state
-	_fill_player_menu("main")
-	var view := root.get_viewport_rect().size
-	# Main menu is up to 15 buttons + title (~681px with the leader,
-	# duel and mark rows); clamp on screen.
-	player_menu.position = Vector2(clampf(at.x, 8.0, maxf(8.0, view.x - 210.0)), clampf(at.y, 8.0, maxf(8.0, view.y - 681.0)))
+	player_menu_at = at
 	player_menu.visible = true
+	_fill_player_menu("main")
+	_resize_player_menu()
+	# Container minimums settle on the next layout pass.
+	_resize_player_menu.call_deferred()
 
 func _on_player_action(action: String) -> void:
 	if player_menu_name.is_empty():
@@ -876,7 +933,10 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
-		if entry != null and entry.has_focus():
+		if is_instance_valid(player_menu) and player_menu.visible:
+			player_menu.hide()
+			get_viewport().set_input_as_handled()
+		elif entry != null and entry.has_focus():
 			entry.release_focus()
 			get_viewport().set_input_as_handled()
 
