@@ -299,3 +299,49 @@ test("persistent Sentinel: signed party earn normal loot, character switch durin
   assert.equal(restored.scope,"verified_character");assert.equal(restored.xp,30);assert.equal(restored.coins,6);
  }finally{releaseFirst();for(const client of [a,b,c])client?.ws.terminate();await app.close();await repo.close()}
 }));
+
+test("persistent selection checkpoints unsaved authoritative movement, refreshes in place, and fails closed on write failure",()=>withEnv(async()=>{
+ const f=fakeDatabase(),{repo}=f,{app,url}=await appFor(repo);let c;
+ try{
+  c=await open(url);c.send(join());await c.wait(p=>p.type==="account_ready");
+  const next=(from,p)=>until(()=>c.seen.slice(from).find(p));
+  const create=async(handle,calling)=>{
+   const from=c.seen.length;c.send({type:"character_create",handle,calling});
+   return (await next(from,p=>p.type==="character_created"&&p.character.handle===handle)).character.character_id;
+  };
+  const select=async id=>{
+   const from=c.seen.length;c.send({type:"character_select",character_id:id});
+   const selected=await next(from,p=>p.type==="character_selected"&&p.character.character_id===id);
+   await next(from,p=>p.type==="progression_state"&&p.scope==="verified_character");
+   return selected.character;
+  };
+  const a=await create("CheckpointA","bow"),b=await create("CheckpointB","hammer");
+  const account=await repo.ensureActiveAccount(issuer,"alpha");
+  const move=async()=>{
+   let from=c.seen.length;c.send({type:"input",seq:1,dx:1,dz:0});
+   await next(from,p=>p.type==="position_ack"&&p.seq===1);
+   await delay(170);
+   from=c.seen.length;c.send({type:"input",seq:2,dx:0,dz:0});
+   return next(from,p=>p.type==="position_ack"&&p.seq===2);
+  };
+  const init=await select(a),move1=await move();
+  assert(move1.x>init.pos_x);
+  assert.equal((await repo.characterForAccount(account,a)).pos_x,init.pos_x);
+  const second=await select(b);assert.equal(second.pos_x,init.pos_x);
+  assert.equal((await repo.characterForAccount(account,a)).pos_x,move1.x);
+  assert.equal((await select(a)).pos_x,move1.x);
+  const move2=await move();assert(move2.x>move1.x);
+  assert.equal((await select(a)).pos_x,move2.x);
+  const move3=await move();assert(move3.x>move2.x);
+  const old=repo.persistPosition.bind(repo);
+  repo.persistPosition=async()=>{throw Error("isolated failure")};
+  const from=c.seen.length;c.send({type:"character_select",character_id:b});
+  await next(from,err("character_save_unavailable"));
+  assert(!c.seen.slice(from).some(p=>p.type==="character_selected"));
+  const still=await next(c.seen.length,p=>p.type==="position_ack");assert.equal(still.x,move3.x);
+  repo.persistPosition=old;
+  await select(b);
+  assert.equal((await repo.characterForAccount(account,a)).pos_x,move3.x);
+  assert.equal((await repo.characterForAccount(account,b)).pos_x,second.pos_x);
+ }finally{c?.ws.terminate();await app.close();await repo.close()}
+}));
