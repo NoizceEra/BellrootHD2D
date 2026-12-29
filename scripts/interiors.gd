@@ -210,8 +210,14 @@ static func dissertation_spot()->Vector3:
 static func inspect_spot(id: String) -> Vector3:
 	return centre(id) + Vector3(0, 0, -1.3)
 
+# Authored room order is also the legacy save-coordinate mapping. The
+# immutable catalog can be indexed once; never key on mutable game flags.
+static var _room_ids: Array = LIST.keys()
+static var _room_indices: Dictionary = {}
 static func centre(id: String) -> Vector3:
-	return Vector3(SPACING * LIST.keys().find(id), 0, ROOM_Z)
+	if _room_indices.is_empty():
+		for i in _room_ids.size():_room_indices[_room_ids[i]]=i
+	return Vector3(SPACING * int(_room_indices.get(id,-1)), 0, ROOM_Z)
 
 static func entry_spot(id: String) -> Vector3:
 	return centre(id) + Vector3(0, 0, D / 2.0 - 1.4)
@@ -231,7 +237,7 @@ static func at(p: Vector3) -> String:
 	var i := roundi(p.x / SPACING)
 	if i<0 or i>=LIST.size() or absf(p.x-float(i)*SPACING)>W/2.0:
 		return ""
-	return LIST.keys()[i]
+	return _room_ids[i]
 
 static func named(name: String) -> bool:
 	return LIST.values().any(func(r): return r.name == name)
@@ -268,17 +274,52 @@ static func root_stair(id:String)->Vector3:
 static func root_exit(id:String,n:int)->Vector3:
 	return centre(id)+Vector3(-3.7 if n==0 else 3.7,0,2.7)
 
+# The outdoor prompt runs frequently, even while crossing empty ground.
+# Pre-index only the existing externally enterable doors by overlapping
+# 4m cells. Each bucket retains LIST insertion order (coincident doors
+# have the old priority). The final test remains the original strict 3D
+# distance, not a coarse hit or a newly expanded interaction radius.
+const DOOR_CELL := 4.0
+const DOOR_REACH := 1.5
+static var _door_cells: Dictionary = {}
+static var _door_bounds := Rect2()
+static func _build_outdoor_door_index()->void:
+	for id in LIST:
+		if HiddenSites.PASSAGES.has(id) or Bark.ROOMS.has(id):continue
+		var door:Vector3=LIST[id].door
+		var point:=Vector2(door.x,door.z)
+		var reach:=Vector2.ONE*DOOR_REACH
+		var footprint:=Rect2(point-reach,reach*2.0)
+		_door_bounds=_door_bounds.merge(footprint) if _door_bounds.has_area() else footprint
+		var lo:=Vector2i(floori((point.x-DOOR_REACH)/DOOR_CELL),floori((point.y-DOOR_REACH)/DOOR_CELL))
+		var hi:=Vector2i(floori((point.x+DOOR_REACH)/DOOR_CELL),floori((point.y+DOOR_REACH)/DOOR_CELL))
+		for x in range(lo.x,hi.x+1):
+			for z in range(lo.y,hi.y+1):
+				var cell:=Vector2i(x,z)
+				if not _door_cells.has(cell):_door_cells[cell]=[]
+				_door_cells[cell].append(id)
+	# Conservative guard before any float-to-cell conversion, including
+	# malformed or very remote saved coordinates.
+	_door_bounds=_door_bounds.grow(1.0)
+
+static func _outdoor_door_at(p:Vector3)->String:
+	if not is_finite(p.x) or not is_finite(p.y) or not is_finite(p.z):return ""
+	if _door_cells.is_empty():_build_outdoor_door_index()
+	if not _door_bounds.has_point(Vector2(p.x,p.z)):return ""
+	var cell:=Vector2i(floori(p.x/DOOR_CELL),floori(p.z/DOOR_CELL))
+	if not _door_cells.has(cell):return ""
+	for id in _door_cells[cell]:
+		if p.distance_to(LIST[id].door)<DOOR_REACH:return id
+	return ""
+
 static func action(game: Node) -> Array:
 	var p: Vector3 = game.player.global_position
 	var inside := at(p)
 	if inside == "":
 		var sky_action:=SkyFestival.outdoor(p)
 		if not sky_action.is_empty():return sky_action
-		for id in LIST:
-			if HiddenSites.PASSAGES.has(id) or Bark.ROOMS.has(id):continue
-			if p.distance_to(LIST[id].door) < 1.5:
-				return ["enter", id]
-		return []
+		var door:=_outdoor_door_at(p)
+		return ["enter",door] if door!="" else []
 	if inside in [Homes.HEARTH,Homes.LOOM] and p.distance_to(inspect_spot(inside))<1.25:return ["household_visit",inside]
 	if inside in [Row.REED,Row.HERON] and p.distance_to(inspect_spot(inside))<1.25:return ["willow_row_visit",inside]
 	if inside==Quay.HUT and p.distance_to(inspect_spot(inside))<1.25:return ["willow_quay_visit",inside]
