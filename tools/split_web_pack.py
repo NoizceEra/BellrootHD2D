@@ -8,6 +8,7 @@ in the background (scripts/later_pack.gd). Files are copied byte for byte.
 """
 import hashlib
 import json
+import os
 import re
 import struct
 import sys
@@ -282,6 +283,78 @@ def detached_ambience():
     return set(paths.values())
 
 
+# These authored sheets serve native-only optional preview profiles and, for
+# three named profiles, the existing detached Great Plains watch duty. No
+# active starter/shared foe, Data.ENEMIES atlas, Deep Catalog or Fen alias
+# is moved. Preserve the import/remap pair in the existing far lands pack.
+EXCLUSIVE_PROFILES = {
+    "region_exclusive_surface.gd": ("sailwhorl", "willowsnap_gharial"),
+    "region_exclusive_outer.gd": ("spoutling_gargoyle", "rushclaw_grazer"),
+    "region_exclusive_wave03_surface.gd": ("candlecap_mole", "hushdraft_fennec", "reedglass_strider"),
+    "region_exclusive_wave03_outer.gd": ("marchbox", "fossilfern_titan", "thistlebeard_bison"),
+    "region_exclusive_wave04_surface.gd": ("cobblepeck", "thundercomb_roc", "lilyglass_lurker"),
+    "region_exclusive_wave04_outer.gd": ("hedge_herald", "veinlight_borewyrm", "prairie_dustcloak"),
+}
+WATCH_ATLASES = {"rushclaw_grazer", "thistlebeard_bison", "prairie_dustcloak"}
+
+
+def exclusive_encounter_atlases():
+    """Pin profile ownership, runtime callers and the existing travel gates."""
+    owners = {id: "scripts/" + file for file, ids in EXCLUSIVE_PROFILES.items() for id in ids}
+    if len(owners) != 16:
+        raise RuntimeError("Exclusive encounter profile set changed")
+    # Inspect only project runtime/source content, no tool fixtures or archives.
+    # Skip ignored Node install/build files if present in an author checkout.
+    paths = {}
+    for folder in ("scripts", "content", "data", "web", "multiplayer/server"):
+        for directory, dirs, files in os.walk(PROJECT / folder):
+            dirs[:] = [d for d in dirs if d not in {"node_modules", ".git", "build"}]
+            for name in files:
+                path = Path(directory) / name
+                if path.suffix in {".gd", ".json", ".js", ".mjs", ".ts", ".html"} and name != "package-lock.json":
+                    paths[path.relative_to(PROJECT).as_posix()] = path.read_text(encoding="utf-8")
+    for name, ids in EXCLUSIVE_PROFILES.items():
+        body = paths["scripts/" + name]
+        keys = tuple(re.findall(r'(?m)^\s*"([a-z_]+)": \{\s*$', body))
+        if keys != ids:
+            raise RuntimeError(f"Exclusive encounter profile table changed: {name}")
+    rx = re.compile(r"\b(?:" + "|".join(owners) + r")\b")
+    readers = {id: set() for id in owners}
+    for path, body in paths.items():
+        for id in set(rx.findall(body)):
+            readers[id].add(path)
+    for id, profile in owners.items():
+        expected = {profile, "scripts/enemy.gd"}
+        if id in WATCH_ATLASES:
+            expected |= {"scripts/underroot/plains_roadwork.gd", "scripts/underroot/plains_watch.gd"}
+        if readers[id] != expected:
+            raise RuntimeError(f"Exclusive encounter acquired a new reader: {id}: {sorted(readers[id] ^ expected)}")
+    game = paths["scripts/game.gd"]
+    def game_body(header):
+        if game.count(header) != 1:
+            raise RuntimeError(f"Exclusive encounter gate missing: {header}")
+        return game.split(header, 1)[1].split("\nfunc ", 1)[0]
+    preview = game_body("func _flourpuff_preview_allowed() -> bool:")
+    spawn = game_body("func spawn_regional_exclusive_preview(id: String) -> Node3D:")
+    watch = game_body("func plains_watch_sync()->void:")
+    routes = game_body("func underroot_route(target_id:String)->bool:")
+    watch_data = paths["scripts/underroot/plains_watch.gd"]
+    ids = re.search(r'(?m)^const IDS:=(\[.*\])$', watch_data)
+    if ('if OS.has_feature("web") or not "--regional-exclusive-preview" in OS.get_cmdline_user_args():' not in preview
+            or 'if not _flourpuff_preview_allowed() or OS.get_environment("BELLROOT_EXCLUSIVE_ENCOUNTER") != id:' not in spawn
+            or 'var allowed:bool=current==PlainsWatch.region(id) and world.region_stream.live.has(current) and PlainsWatch.eligible(flags,id)' not in watch
+            or 'return W.ID if id=="prairie_dustcloak" else F.ID if id in IDS else ""' not in watch_data
+            or ids is None or set(json.loads(ids.group(1))) != WATCH_ATLASES
+            or 'source=="":' not in routes
+            or 'Lebellia.nearby(player.global_position)!="watch"' not in routes
+            or 'if pack != null and not pack.mounted and not starter_resume_safe(d, _resume_offline()):' not in game):
+        raise RuntimeError("Exclusive encounter native/late region gate changed")
+    init_readers = {path for path, body in paths.items() if ".init_regional(" in body}
+    if init_readers != {"scripts/game.gd"} or game.count(".init_regional(") != 2:
+        raise RuntimeError("Exclusive encounter visual initialization acquired another caller")
+    return {f"art/enemies/{id}.png" for id in owners}
+
+
 def read_pack(data):
     if data[:4] != b"GDPC":
         raise ValueError("Not a Godot pack")
@@ -356,7 +429,7 @@ def split(output, keep_original=False):
         raise RuntimeError(f"Missing live SideTales figures: {sorted(figure_sources - set(owners))}")
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
-    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience()
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | exclusive_encounter_atlases()
     if cloud_late & keep:
         raise RuntimeError("Audited late asset has a hard preload")
     if not cloud_late <= set(owners):
