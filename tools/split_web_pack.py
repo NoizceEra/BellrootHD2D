@@ -89,6 +89,189 @@ def cloud_room_glbs():
     return paths
 
 
+# Bespoke mixed-region room kits: select only audited detached destination
+# rows. The sibling mainland rooms share each kit and MUST stay in boot.
+# No changes to source art, room placement, collision or gameplay.
+DETACHED_ROOM_KITS = {
+    "amber_dewdrift_interiors_b11": ("amber_dewdrift_b11_interior_props.gd", {
+        "amber_seedbank": (
+            "amber_possible_season_log_stand",
+            "amber_seed_drawer_label_press",
+            "amber_chorling_seed_tray",
+            "amber_latecomer_lamp_shelf",
+            "amber_seed_packet_sealing_bench",
+            "amber_sprout_counting_frame",
+        ),
+        "dewdrift": (
+            "dewdrift_spring_count_bead_frame",
+            "dewdrift_sky_dew_jar_shelf",
+            "dewdrift_seedling_shade_frame",
+            "dewdrift_bell_chime_garden_rail",
+            "dewdrift_root_basket_hanger",
+            "dewdrift_watering_can_stand",
+        ),
+    }, ('dewdrift',)),
+    "netmender_reedwatch_interiors_b13": ("netmender_reedwatch_b13_interior_props.gd", {
+        "netmender": (
+            "netmender_cloudcatch_sorting_trays",
+            "netmender_chorling_nap_hammock",
+            "netmender_throwback_chute",
+            "netmender_float_sinker_cabinet",
+            "netmender_knot_practice_board",
+            "netmender_strawhat_peg_rail",
+        ),
+        "reedwatch_house": (
+            "reedwatch_fourth_bell_cradle",
+            "reedwatch_runner_path_board",
+            "reedwatch_runner_gear_stand",
+            "reedwatch_shallows_splash_basin",
+            "reedwatch_reed_rattle_listener",
+            "reedwatch_traveller_home_board",
+        ),
+    }, ('netmender',)),
+    "smithy_throne_interiors_b14": ("smithy_throne_b14_interior_props.gd", {
+        "smithy": (
+            "smithy_tuning_fork_bench",
+            "smithy_quench_trough_lilies",
+            "smithy_hammer_tong_rack",
+            "smithy_bell_pattern_board",
+            "smithy_apron_glove_rail",
+            "smithy_order_tag_board",
+        ),
+        "throne": (
+            "skyhall_petition_scroll_table",
+            "skyhall_decree_seal_press",
+            "skyhall_regional_gift_table",
+            "skyhall_year_bead_counter",
+            "skyhall_regent_cloak_rail",
+            "skyhall_audience_request_board",
+        ),
+    }, ('throne',)),
+    "hearth_marsh_interiors_b16": ("hearth_marsh_b16_interior_props.gd", {
+        "lebellia_hearth": (
+            "hearth_lantern_ladder_stand",
+            "hearth_soup_tureen_warmer",
+            "hearth_boot_warming_rail",
+            "hearth_cider_barrel_cradle",
+            "hearth_mending_basket_stand",
+            "hearth_key_board_cabinet",
+        ),
+        "lodge_marsh": (
+            "marsh_plank_float_gauge",
+            "marsh_stew_spice_bench",
+            "marsh_footbridge_brace_rack",
+            "marsh_rain_barrel_dipper",
+            "marsh_cattail_candle_stand",
+            "marsh_tide_chart_easel",
+        ),
+    }, ('lebellia_hearth',)),
+    "oldroot_moonreed_interiors_b18": ("oldroot_moonreed_b18_interior_props.gd", {
+        "oldroot_shrine": (
+            "oldroot_twin_root_bell_arch",
+            "oldroot_departure_reunion_tokens",
+            "oldroot_mist_offering_bowls",
+            "oldroot_pilgrim_staff_rack",
+            "oldroot_pebblebeak_nest_shelf",
+            "oldroot_wayside_ledger_stand",
+        ),
+        "moonreed_hut": (
+            "moonreed_tide_door_sample_frame",
+            "moonreed_two_dates_weaving_bench",
+            "moonreed_wickthread_dye_crocks",
+            "moonreed_tie_bundle_stand",
+            "moonreed_siltwhisk_reed_perch",
+            "moonreed_crescent_reed_screen",
+        ),
+    }, ('moonreed_hut',)),
+    "shellsong_tideglass_interiors_b19": ("shellsong_tideglass_b19_interior_props.gd", {
+        "shellsong_vault": (
+            "shellsong_journey_tablet_sorter",
+            "shellsong_same_crossing_pair",
+            "shellsong_amber_listening_stand",
+            "shellsong_undated_tablet_cradle",
+            "shellsong_thimblecrab_ink_desk",
+            "shellsong_flood_line_reed_gauge",
+        ),
+        "tideglass_lodge": (
+            "tideglass_both_sides_ledger_desk",
+            "tideglass_passage_drawing_bench",
+            "tideglass_mist_tea_trolley",
+            "tideglass_stilt_tide_staff_rack",
+            "tideglass_guest_slipper_bench",
+            "tideglass_mooring_lantern_stand",
+        ),
+    }, ('shellsong_vault', 'tideglass_lodge')),
+}
+
+# These are the detached doors whose actual region/pack gates were tested.
+DETACHED_ROOM_DOORS = {
+    "dewdrift": "-20,0,-176.5",
+    "netmender": "6,0,-176.5",
+    "throne": "30,0,-198.6",
+    "lebellia_hearth": "448,0,31.9",
+    "moonreed_hut": "-65,0,-153",
+    "shellsong_vault": "-45,0,-153",
+    "tideglass_lodge": "-43,0,-124",
+}
+
+def detached_room_glbs():
+    """Pin room ownership, all consumers, and disconnected route fences.
+
+    Keep complete mixed-kit PLAN membership explicit so a new mainland
+    reference, moved door or changed route cannot silently drop an asset.
+    """
+    scripts = {p.relative_to(PROJECT).as_posix(): p.read_text(encoding="utf-8")
+               for p in (PROJECT / "scripts").rglob("*.gd")}
+    files = dict(scripts)
+    for root, glob in (("content", "*.json"), ("data", "*.json"), (".", "*.tscn"), (".", "*.tres")):
+        for p in (PROJECT / root).glob(glob) if root == "." else (PROJECT / root).rglob(glob):
+            files[p.relative_to(PROJECT).as_posix()] = p.read_text(encoding="utf-8")
+    interiors = scripts["scripts/interiors.gd"]
+    game = scripts["scripts/game.gd"]
+    city = scripts["scripts/lebellia.gd"]
+    # Current ferry/Continue routes all refuse travel until the far pack
+    # is mounted; do not assume the same after a route refactor.
+    for fragment in (
+        'if not require_later_pack():',
+        'if not Willowmere.holds(player.global_position) and player.global_position.distance_to(Willowmere.FERRY)<1.55 and Willowmere.open(flags,player.level) and not dungeon.inside() and player.alive and not in_combat():\n\t\tif not require_later_pack():return',
+        'if pack != null and not pack.mounted and not starter_resume_safe(d, _resume_offline()):\n\t\tif not require_later_pack():',
+    ):
+        if fragment not in game:
+            raise RuntimeError("Detached room travel/Continue fence changed")
+    sky = game.split("func sky_ferry(up: bool) -> bool:", 1)[-1].split("\nfunc ", 1)[0]
+    if 'if not require_later_pack():' not in sky or 'if region in ["lebellia","cloudgrove","willowmere"] and not game.require_later_pack():' not in city:
+        raise RuntimeError("Detached room route fence changed")
+    for room, door in DETACHED_ROOM_DOORS.items():
+        match = re.search(r'(?m)^\s*"' + room + r'"\s*:\s*\{.*?"door"\s*:\s*Vector3\(([^)]+)\)', interiors)
+        if not match or re.sub(r"\s+", "", match[1]) != door:
+            raise RuntimeError(f"Detached room door changed: {room}")
+    paths = set()
+    for kit, (builder, expected, late) in DETACHED_ROOM_KITS.items():
+        name = "scripts/" + builder
+        body = scripts[name]
+        consumers = {file for file, text in files.items() if kit in text}
+        callers = {file for file, text in files.items() if ("res://" + name) in text}
+        plan = body.split("const PLAN := {", 1)[-1].split("\n}", 1)[0]
+        rows = {m[1]: tuple(re.findall(r'(?m)^\s*\["([^"]+)",', m[2]))
+                for m in re.finditer(r'(?ms)^\s*"([^"]+)": \[\s*\n(.*?)^\s*\],$', plan)}
+        all_ids = [kind for props in rows.values() for kind in props]
+        call = f'load("res://{name}").build(world,id,c)'
+        path_template = f'"res://art/models/{kit}/%s.glb" % row[0]'
+        caller = interiors.split("static func _room(world: Node, id: String) -> void:", 1)[-1]
+        if (rows != expected or len(all_ids) != 12 or len(set(all_ids)) != 12
+                or consumers != {name} or callers != {"scripts/interiors.gd"}
+                or interiors.count(call) != 1 or call not in caller
+                or 'if not PLAN.has(id):' not in body or 'for row in PLAN[id]:' not in body
+                or body.count(path_template) != 1 or body.count('load(path)') != 1):
+            raise RuntimeError(f"Detached room mixed-kit ownership changed: {kit}")
+        if set(all_ids) != {p.stem for p in (PROJECT / "art/models" / kit).glob("*.glb")}:
+            raise RuntimeError(f"Detached room kit GLB set changed: {kit}")
+        paths.update(f"art/models/{kit}/{id}.glb" for room in late for id in rows[room])
+    if len(paths) != 42:
+        raise RuntimeError("Detached room membership changed")
+    return paths
+
+
 # Capital-only wardrobe/resident sheets. The ordinary shared civilian
 # atlases (including Lite's four fallback roam_var IDs) stay resident.
 # Keep explicit names, not all roam_* or all hero assets. Retain both
@@ -429,7 +612,7 @@ def split(output, keep_original=False):
         raise RuntimeError(f"Missing live SideTales figures: {sorted(figure_sources - set(owners))}")
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
-    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | exclusive_encounter_atlases()
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | exclusive_encounter_atlases() | detached_room_glbs()
     if cloud_late & keep:
         raise RuntimeError("Audited late asset has a hard preload")
     if not cloud_late <= set(owners):
