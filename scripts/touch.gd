@@ -23,13 +23,64 @@ var pending := {}     # finger -> {id, held_for, inspected} for deferred skill/p
 var art := {}
 var skill_page := 0
 var redraw_timer := 0.0
+# Godot's Web template maps touchend and touchcancel to the same release
+# callback. Capture browser release dispositions per finger before Godot's
+# handler receives them; let the engine still process its own release.
+var web_release_dispositions: Dictionary = {}
+var web_release_callback: JavaScriptObject
+var web_touch_canvas: JavaScriptObject
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	process_mode = PROCESS_MODE_ALWAYS
 	visibility_changed.connect(release)
+	_install_web_release_capture()
 	apply_mode()
+
+func _install_web_release_capture() -> void:
+	if not OS.has_feature("web"): return
+	var doc: JavaScriptObject = JavaScriptBridge.get_interface("document")
+	if doc == null: return
+	web_touch_canvas = doc.getElementById("canvas")
+	if web_touch_canvas == null: return
+	web_release_callback = JavaScriptBridge.create_callback(_on_web_touch_release)
+	web_touch_canvas.addEventListener("touchend", web_release_callback, true)
+	web_touch_canvas.addEventListener("touchcancel", web_release_callback, true)
+
+func _exit_tree() -> void:
+	if web_touch_canvas != null and web_release_callback != null:
+		web_touch_canvas.removeEventListener("touchend", web_release_callback, true)
+		web_touch_canvas.removeEventListener("touchcancel", web_release_callback, true)
+	web_release_callback = null
+	web_touch_canvas = null
+	web_release_dispositions.clear()
+
+func _on_web_touch_release(args: Array) -> void:
+	if args.is_empty(): return
+	var evt: JavaScriptObject = args[0]
+	var changed: JavaScriptObject = evt.changedTouches
+	var canceled: bool = str(evt.type) == "touchcancel"
+	for i in range(int(changed.length)):
+		var finger: JavaScriptObject = changed.item(i)
+		_remember_web_release(int(finger.identifier), canceled)
+
+func _remember_web_release(finger: int, canceled: bool) -> void:
+	# A short per-finger FIFO also handles two events arriving within a frame.
+	# Bounded defensively if a browser stops delivering corresponding events.
+	if web_release_dispositions.size() >= 64 and not web_release_dispositions.has(finger):
+		web_release_dispositions.erase(web_release_dispositions.keys()[0])
+	var entries: Array = web_release_dispositions.get(finger, [])
+	if entries.size() >= 8: entries.pop_front()
+	entries.append(canceled)
+	web_release_dispositions[finger] = entries
+
+func _consume_web_release(finger: int) -> bool:
+	var entries: Array = web_release_dispositions.get(finger, [])
+	if entries.is_empty(): return false
+	var canceled: bool = bool(entries.pop_front())
+	if entries.is_empty(): web_release_dispositions.erase(finger)
+	return canceled
 
 ## "auto" shows the controls on phones, or from the first finger until a key is pressed.
 func apply_mode() -> void:
@@ -62,6 +113,7 @@ func _controls_blocked() -> bool:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		owned_fingers.clear()
+		web_release_dispositions.clear()
 		release()
 
 func _stick_radius() -> float:
@@ -259,7 +311,10 @@ func finger_up(finger: int) -> void:
 		game.player.touch_input = Vector2.ZERO
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and event.canceled:
+	var web_canceled := false
+	if event is InputEventScreenTouch and not event.pressed:
+		web_canceled = _consume_web_release(event.index)
+	if event is InputEventScreenTouch and (event.canceled or web_canceled):
 		var owned:=owned_fingers.has(event.index)
 		owned_fingers.erase(event.index)
 		finger_cancel(event.index)

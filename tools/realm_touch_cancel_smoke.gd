@@ -83,6 +83,26 @@ func _run() -> void:
 	check(touch.finger_down(13,a), "next intentional tap reacquires")
 	touch.finger_up(13)
 	check(game.casts==[0], "deliberate release dispatches one slot")
+	# Web template sends both touchend and touchcancel as ordinary release.
+	# Drive the exact FIFO helper and EventScreenTouch handler without a fake JS engine.
+	check(touch.finger_down(14,a), "web pending tap captured")
+	touch.owned_fingers[14]=true
+	touch._remember_web_release(14,true)
+	var web_release := InputEventScreenTouch.new()
+	web_release.index=14
+	web_release.position=a
+	web_release.pressed=false
+	web_release.canceled=false
+	touch._input(web_release)
+	check(game.casts==[0], "web-disposition canceled ordinary release never dispatches")
+	check(touch.finger_down(14,a), "web next reused finger captured")
+	touch.owned_fingers[14]=true
+	touch._remember_web_release(14,false)
+	touch._input(web_release)
+	check(game.casts==[0,0], "web next ordinary tap dispatches exactly once")
+	touch._remember_web_release(19,false)
+	touch._remember_web_release(19,true)
+	check(not touch._consume_web_release(19) and touch._consume_web_release(19) and not touch.web_release_dispositions.has(19), "web per-finger FIFO preserves same-frame order")
 	touch.press("menu")
 	check(hud.menus==["bag"], "solo menu unchanged")
 	game.persistent_realm = true
