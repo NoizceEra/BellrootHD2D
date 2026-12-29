@@ -559,6 +559,7 @@ func show_player_menu(player_name: String, at: Vector2, state: Dictionary = {}) 
 	player_menu_name = player_name
 	player_menu_state = state
 	player_menu_at = at
+	get_viewport().gui_release_focus()
 	player_menu.visible = true
 	_fill_player_menu("main")
 	_resize_player_menu()

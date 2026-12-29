@@ -1680,6 +1680,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	picked_peer_id = best_id
 	var picked_name := str(peer_names.get(best_id, "Adventurer"))
 	chat_ui.show_player_menu(picked_name, event.position, _player_menu_state(best_id, picked_name))
+	game.hud.touch.release()
+	game.hud._process(0.0)
 	get_viewport().set_input_as_handled()
 
 func _player_menu_state(peer_id_: String, peer_name: String) -> Dictionary:
@@ -1753,6 +1755,9 @@ func open_roster_menu(member_id: String, member_name: String, at: Vector2) -> vo
 		return
 	picked_peer_id = member_id
 	chat_ui.show_player_menu(member_name, at, _player_menu_state(member_id, member_name))
+	if is_instance_valid(game) and is_instance_valid(game.hud):
+		game.hud.touch.release()
+		game.hud._process(0.0)
 
 ## Player-menu buttons send the same packets as /invite, /inspect,
 ## /trade and /report, addressed by the picked peer id. Whisper is

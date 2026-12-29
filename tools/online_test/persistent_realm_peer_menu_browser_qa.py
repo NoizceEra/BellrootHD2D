@@ -491,24 +491,43 @@ async def run(args,origin):
                             await screenshot(a,out,"compact_scroll")
                             report["checks"]["baseline_menu_capture"]=True
                         else:
-                            await a.mouse.move(160,180);await a.mouse.wheel(0,1800);await a.wait_for_timeout(650)
+                            # Ordinary touch scroll inside the bounded action list. CDP
+                            # supplies actual browser gestures, never game data/packets.
+                            oldtouch=len(one["packets"])
+                            cdp=await ctx1.new_cdp_session(a)
+                            for _ in range(3):
+                                await cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{"x":160,"y":232,"id":0}]})
+                                for y in range(222,119,-12):
+                                    await cdp.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{"x":160,"y":y,"id":0}]})
+                                    await a.wait_for_timeout(18)
+                                await cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+                                await a.wait_for_timeout(250)
+                            await cdp.detach()
+                            await screenshot(a,out,"compact_touch_scroll")
+                            report["checks"]["touch_scroll_no_world_movement"]=not any(p["direction"]=="tx" and p["type"]=="input" and (abs(p.get("dx",0))>.1 or abs(p.get("dz",0))>.1) for p in one["packets"][oldtouch:])
+                            report["checks"]["touch_scroll_no_combat_or_moderation"]=not any(p["direction"]=="tx" and p["type"] in {"encounter_strike","encounter_skill","party_kick","party_promote","party_marker","chat_report","social_action","chat_mute"} for p in one["packets"][oldtouch:])
+                            # Confirm independent mouse wheel path too.
+                            await a.mouse.move(160,180)
+                            for _ in range(6):
+                                await a.mouse.wheel(0,480);await a.wait_for_timeout(80)
+                            await a.wait_for_timeout(650)
                             await screenshot(a,out,"compact_scroll")
                             # Safety picker remains reachable after scrolling.
                             if args.safety_x is not None:
                                 old=len(one["packets"])
-                                await a.mouse.click(args.safety_x,args.safety_y,delay=220);await a.wait_for_timeout(550)
+                                await a.touchscreen.tap(args.safety_x,args.safety_y);await a.wait_for_timeout(550)
                                 await screenshot(a,out,"safety_picker")
                                 # Opening the picker never sends an action.
                                 report["checks"]["safety_open_no_action"]=not any(p["direction"]=="tx" and p["type"] in {"social_action","chat_mute","chat_report","party_kick","party_promote","party_marker"} for p in one["packets"][old:])
                                 if args.mute_x is not None:
-                                    await a.mouse.click(args.mute_x,args.mute_y,delay=220)
+                                    await a.touchscreen.tap(args.mute_x,args.mute_y)
                                     mute=await wait_pred(a,lambda:any(p["type"]=="social_action" and p["direction"]=="tx" and p.get("action")=="mute" and p.get("handle")==two["name"] for p in one["packets"][old:]),8)
                                     report["checks"]["exact_peer_mute_action"]=bool(mute)
                                     await screenshot(a,out,"mute_result")
                             # Actual candidate button positions selected from
                             # compact screenshot using standard pointer input.
                             if args.mute_x is not None:
-                                pass
+                                await screenshot(a,out,"menu_closed")
                             elif args.close_x is not None:
                                 await a.mouse.click(args.close_x,args.close_y,delay=200);await a.wait_for_timeout(600)
                                 await screenshot(a,out,"menu_closed")
@@ -518,11 +537,19 @@ async def run(args,origin):
                             await a.set_viewport_size({"width":1280,"height":720});await a.wait_for_timeout(650)
                             await a.mouse.click(82,160,delay=250);await a.wait_for_timeout(450)
                             await screenshot(a,out,"menu_reopened")
+                            if args.close_x is not None and args.mute_x is not None:
+                                closed_before=len(one["packets"])
+                                await a.mouse.click(args.close_x,args.close_y,delay=200);await a.wait_for_timeout(450)
+                                await screenshot(a,out,"fixed_close_after_reopen")
+                                report["checks"]["close_no_action"]=not any(p["direction"]=="tx" and p["type"] in {"social_action","chat_mute","chat_report","party_kick","party_promote","party_marker"} for p in one["packets"][closed_before:])
+                                await a.mouse.click(82,160,delay=250);await a.wait_for_timeout(450)
                             await a.keyboard.press("Escape")
                             await a.wait_for_timeout(450)
+                            await screenshot(a,out,"escape_closed")
                             report["checks"]["bounded_peer_menu_pictures"]=all((out/(f+".png")).is_file() for f in ("peer_menu_open","compact_menu","compact_scroll","menu_closed","menu_reopened"))
                         before=await status(ctx1,origin)
                         report["before_drop"]=before
+                        report["checks"]["menu_does_not_move_character"]=all(abs(float(x["pos_x"])-.6)<.15 and abs(float(x["pos_z"])-1.8)<.15 for x in before["characters"])
                         a_mark=len(one["packets"]);b_mark=len(two["packets"])
                         await ctx1.request.post(origin+"/qa/drop")
                         same=await wait_pred(a,lambda:any(p["type"]=="character_selected" and p.get("character",{}).get("character_id")==first_id for p in one["packets"][a_mark:]),60)
@@ -560,6 +587,7 @@ def main():
     if args.new_y is None:args.new_y=378 if args.variant=="candidate" else 334
     if not args.tag.isdigit() or len(args.tag)>5:raise SystemExit("numeric isolated tag only (1-5 digits; avoid phone-like fixture handle)")
     if os.environ.get("BELLROOT_PERSISTENT_REALM_QA")!="1":raise SystemExit("explicit QA opt-in required")
+    if os.environ.get("BELLROOT_REALM_PARTYBROWSER_SLOT") not in {"twentyseven","twentyeight","twentynine","thirty","thirtyone","thirtytwo"}:raise SystemExit("dedicated Wave25 slot required")
     if args.variant!="candidate" or args.watchdog or args.single or (not args.separate_processes or not args.freeze_first) or os.environ.get("BELLROOT_REALM_BROWSERCOMBAT_QA")!="1":raise SystemExit("dedicated browser combat only")
     if args.watchdog and (args.variant!="candidate" or not args.single or os.environ.get("BELLROOT_REALM_WATCHDOG_QA")!="1"):raise SystemExit("watchdog requires dedicated synthetic single-client fixture opt-in")
     host=subprocess.Popen(["node",str(ROOT/"tools/online_test/persistent_realm_partybrowser_host.js"),str(args.web.resolve()),args.variant,str(args.delay)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)

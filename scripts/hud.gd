@@ -2287,6 +2287,8 @@ func _process(_delta: float) -> void:
 	var covered: bool = skill_panel.visible or bigmap.visible or windows.visible or pause_menu.visible or help_panel.visible or dialog_panel.visible or presence.social_panel_open()
 	var show_shared := not covered and not hud_hidden
 	if is_instance_valid(presence.chat_ui):
+		if covered and is_instance_valid(presence.chat_ui.player_menu):
+			presence.chat_ui.player_menu.hide()
 		presence.chat_ui.visible = show_shared
 		# A hidden chat entry must never eat Escape or shortcuts intended
 		# for the current modal. Preserve its text; release only focus.
@@ -2302,10 +2304,19 @@ func _process(_delta: float) -> void:
 	# the layer (not the state-driven near-target panel) so combat packets
 	# cannot be accidentally fired by a click intended for the chart.
 	if is_instance_valid(presence.encounter_ui):
-		presence.encounter_ui.visible = show_shared
+		presence.encounter_ui.visible = show_shared and not _peer_menu_open()
+
+# The peer list is a scrollable interaction surface, not a world joystick.
+# Keep the chat canvas visible (the menu belongs to it), but lock movement
+# and direct encounter casts while the user operates this menu.
+func _peer_menu_open() -> bool:
+	if not is_instance_valid(game) or not is_instance_valid(game.shared_presence):
+		return false
+	var presence: Variant = game.shared_presence
+	return is_instance_valid(presence.chat_ui) and presence.chat_ui.visible and is_instance_valid(presence.chat_ui.player_menu) and presence.chat_ui.player_menu.visible
 
 func blocking() -> bool:
-	return is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
+	return _peer_menu_open() or is_instance_valid(story_book) or title_screen.visible or select_panel.visible or pause_menu.visible or dialog_panel.visible or skill_panel.visible
 
 func set_paused(on: bool) -> void:
 	if game.persistent_realm and on:
@@ -2341,6 +2352,10 @@ func _confirm_rename() -> void:
 	toast("You are %s now." % game.hero_name() if game.save_game(true) else "Name set. Save failed, previous checkpoint kept.")
 
 func escape() -> void:
+	if _peer_menu_open():
+		game.shared_presence.chat_ui.player_menu.hide()
+		_process(0.0)
+		return
 	if is_instance_valid(game.shared_presence) and game.shared_presence.social_panel_open():
 		game.shared_presence.close_social_panel()
 		return
