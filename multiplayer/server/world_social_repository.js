@@ -225,7 +225,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
    await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",["bellroot-social-v1"]);
    if(action==="privacy"){
     if(typeof data.enabled!=="boolean")fail("social_invalid_action");
-    await c.query("INSERT INTO social_preferences(account_id,show_presence) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET show_presence=EXCLUDED.show_presence",[actor,data.enabled]);return;
+    await c.query("INSERT INTO social_preferences(account_id,show_presence) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET show_presence=EXCLUDED.show_presence",[actor,data.enabled]);return {policy:{showPresence:data.enabled}};
    }
    if(["friend_request","friend_accept","friend_remove","block","unblock"].includes(action)){
     // Block/unblock/friend_request may carry a controller-resolved
@@ -247,7 +247,7 @@ function createSocialRepository(pool,tx,clock=Date.now){
      await c.query("INSERT INTO social_blocks(blocker,blocked) VALUES($1,$2) ON CONFLICT DO NOTHING",[actor,other]);
      await c.query("DELETE FROM social_friends WHERE a=$1 AND b=$2",pair);
      await deleteNotes(c,actor,other);
-     await c.query("DELETE FROM social_guild_invites WHERE (inviter=$1 AND account_id=$2) OR (inviter=$2 AND account_id=$1)",[actor,other]);return;
+     await c.query("DELETE FROM social_guild_invites WHERE (inviter=$1 AND account_id=$2) OR (inviter=$2 AND account_id=$1)",[actor,other]);return {policy:{blockedAccount:other}};
     }
     if(action==="unblock"){await c.query("DELETE FROM social_blocks WHERE blocker=$1 AND blocked=$2",[actor,other]);return}
     if(action==="friend_remove"){

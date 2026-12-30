@@ -389,7 +389,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     if(targetAccount)data.target_account=targetAccount;
    }
    const result=await social.mutate(p.accountId,action,data);
-   if(onMutate)onMutate(p,action);
+   if(onMutate)onMutate(p,action,result);
    await snapshot(ws,p);
    if(action==="guild_motd"&&result){
     send(ws,{type:"social_notice",notice:result.motd

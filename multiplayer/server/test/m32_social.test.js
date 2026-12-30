@@ -403,3 +403,21 @@ test("W22 physical guild hall: membership, restoration, festival and eviction on
   moss.send({type:"home_leave"});await moss.wait(m=>m.type==="home_left"&&m.reason==="left");assert.equal(world.stats().housing_rooms,0);
  }finally{for(const w of all)w.terminate();await world.close();server.close();await r.close()}
 });
+
+test("committed moderation deltas identify exact repository-resolved target and stay off wire",async()=>{
+ const {repository:r,social:s,accounts:a,chars:c}=await fixture();
+ try{
+  const actor={accountId:a.Moss,characterId:c.Moss.character_id,joined:true,socialEnabled:true,id:"moss-id",name:"Moss",selectionEpoch:1};
+  const peer={accountId:a.Fern,characterId:c.Fern.character_id,joined:true,socialEnabled:true,id:"fern-id",name:"Fern",selectionEpoch:1};
+  const everyone=new Map([["moss",actor],["fern",peer]]),events=[],deltas=[];
+  let now=1000;
+  const controller=createSocialController({repository:r,everyone,clock:()=>now,send:(ws,p)=>events.push(p),onMutate:(p,action,result)=>deltas.push({actor:p.accountId,action,result})});
+  await controller.handle("moss",actor,{type:"social_action",action:"block",target_id:"fern-id",target_account:a.Reed,handle:"Reed"});
+  assert.deepEqual(deltas,[{actor:a.Moss,action:"block",result:{policy:{blockedAccount:a.Fern}}}]);
+  assert((await s.blockedBy(a.Moss)).has(a.Fern));assert(!(await s.blockedBy(a.Moss)).has(a.Reed));
+  assert(!JSON.stringify(events).includes(a.Fern));assert(events.every(e=>!e.policy));
+  now+=1000;await controller.handle("moss",actor,{type:"social_action",action:"privacy",enabled:false});
+  assert.deepEqual(deltas[1],{actor:a.Moss,action:"privacy",result:{policy:{showPresence:false}}});
+  assert.equal(await s.showPresence(a.Moss),false);assert(events.every(e=>!e.policy));
+ }finally{await r.close()}
+});

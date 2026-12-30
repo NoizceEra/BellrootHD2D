@@ -85,16 +85,26 @@ static func _sanitize_build(b: Dictionary, class_id: String) -> void:
 			continue
 		for id in raw.keys():
 			var value: Variant = raw[id]
-			if not id is String or not (value is int or value is float) \
-					or not is_finite(float(value)) or float(value) < 0.0 \
-					or floor(float(value)) != float(value):
+			if not id is String:
 				raw.erase(id)
-			elif float(value) > 10000.0:
-				# Whole but huge (1e20) wraps int() to INT64_MIN; clamp far
-				# above any legit attr/talent/rank instead of going negative.
-				raw[id] = 10000
+			elif value is int:
+				# Ordinary saved builds use integers. Their boundedness and
+				# integrality need no float conversions; preserve the old
+				# repair/clamp rules even for negative or huge integers.
+				if value < 0:
+					raw.erase(id)
+				elif value > 10000:
+					raw[id] = 10000
 			elif value is float:
-				raw[id] = int(value)
+				if not is_finite(value) or value < 0.0 or floor(value) != value:
+					raw.erase(id)
+				elif value > 10000.0:
+					# Clamp before conversion, including whole overflow values.
+					raw[id] = 10000
+				else:
+					raw[id] = int(value)
+			else:
+				raw.erase(id)
 	# path/path2 are read into typed Strings (paths.current) and granted
 	# into `in` checks (Skills.knows); wrong types error on every read.
 	for field in ["path", "path2"]:
@@ -130,19 +140,22 @@ static func _sanitize_build(b: Dictionary, class_id: String) -> void:
 ## Keep canonical legacy own IDs and cross-trained IDs; mastery/academy
 ## abilities are local IDs only. Avoid constructing skill dictionaries on
 ## this hot path; these catalogue ranges are contiguous by contract.
+static var _saved_slot_ids: Dictionary = {}
+
 static func _valid_saved_slot(id: String) -> bool:
-	if id == "":
-		return true
-	var index := Skills.index(id)
-	if index < 0 or index >= Skills.AcademyArts.END_INDEX:
-		return false
-	var key := str(index)
-	if id == key:
-		return true
-	if Skills.AcademyArts.includes(index) or (index >= Skills.OuterArts.FIRST and index < Skills.OuterArts.END_INDEX):
-		return false
-	var from := Skills.origin("", id)
-	return Skills.KITS.has(from) and id == from + ":" + key
+	# The grammar depends only on immutable calling/catalogue constants.
+	# Construct the exact canonical set once, not a cache of player/build
+	# state. All live ranks, slots, attributes and repairs are still read.
+	if _saved_slot_ids.is_empty():
+		_saved_slot_ids[""] = true
+		for index in Skills.AcademyArts.END_INDEX:
+			var key := str(index)
+			_saved_slot_ids[key] = true
+			if Skills.AcademyArts.includes(index) or (index >= Skills.OuterArts.FIRST and index < Skills.OuterArts.END_INDEX):
+				continue
+			for calling in Skills.KITS:
+				_saved_slot_ids[str(calling) + ":" + key] = true
+	return _saved_slot_ids.has(id)
 
 func ability(slot: int) -> Dictionary:
 	if slot < 0 or slot >= Skills.SLOT_COUNT:

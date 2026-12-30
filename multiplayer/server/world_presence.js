@@ -78,9 +78,27 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
  const rewardFence=createRewardFence();
  const muteFence=realmReadiness?require("./world_mute_fence").createMuteFence((account,target,want)=>repository.social.setMute(account,target,want)):null;
  const ops={heartbeat_disconnects:0,position_writes:0,position_failures:0,position_idle_skips:0};
- const socialController=createSocialController({safeChat,repository,everyone,send:emit,contextStore:chatContextStore,reportStore,onMutate:(p,action)=>{
-  // A mid-session block/unblock must filter chat without a reconnect.
-  if(action==="block"||action==="unblock"||action==="privacy")void refreshSocialFilters(p).catch(()=>{});
+ const socialController=createSocialController({safeChat,repository,everyone,send:emit,contextStore:chatContextStore,reportStore,onMutate:(p,action,result)=>{
+  // A committed restrictive policy must take effect before a full refresh:
+  // an unrelated, blocked PostgreSQL read must not expose a hidden actor
+  // or deliver chat from a now-blocked account. Only repository-resolved
+  // committed deltas apply here; never trust a client target_account.
+  // Cover the replacement socket too if the mutation outlived its sender.
+  // Relaxations still wait for the complete authoritative policy read.
+  if(action==="block"||action==="unblock"||action==="privacy"){
+   if(realmReadiness){
+    for(const live of everyone.values())if(live.accountId===p.accountId){
+     if(action==="privacy"&&result?.policy?.showPresence===false)live.showPresence=false;
+     if(action==="block"&&typeof result?.policy?.blockedAccount==="string"){
+      if(!live.blockedAccounts)live.blockedAccounts=new Set();
+      live.blockedAccounts.add(result.policy.blockedAccount);
+     }
+     // The synchronous start increments the generation, invalidating any
+     // older refresh that might otherwise overwrite the restrictive delta.
+     void refreshSocialFilters(live).catch(()=>{});
+    }
+   }else void refreshSocialFilters(p).catch(()=>{});
+  }
  }});
  const economyController=createEconomyController({repository,everyone,send:emit});
  const settlementController=createSettlementController({repository,everyone,send:emit});

@@ -685,8 +685,9 @@ func quick_control_at(at: Vector2) -> bool:
 		return false
 	# A nonmodal duel card still owns its visible GUI rectangle. Touch
 	# elsewhere continues moving normally; its buttons never claim a stick.
-	if is_instance_valid(duel_bar) and duel_bar.is_visible_in_tree() and duel_bar.get_global_rect().has_point(at):
-		return true
+	for card in [ready_bar, duel_bar]:
+		if is_instance_valid(card) and card.is_visible_in_tree() and card.get_global_rect().has_point(at):
+			return true
 	for button in [toggle_button, mail_badge, emote_button, ping_button, away_button, phrase_button]:
 		if is_instance_valid(button) and button.is_visible_in_tree() and button.get_global_rect().has_point(at):
 			return true
@@ -1035,20 +1036,24 @@ func _build_ready_bar() -> void:
 	ready_bar = PanelContainer.new()
 	ready_bar.anchor_left = 0.0
 	ready_bar.anchor_right = 0.0
-	ready_bar.anchor_top = 1.0
-	ready_bar.anchor_bottom = 1.0
-	ready_bar.offset_left = DOCK_LEFT
-	ready_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 240.0
-	ready_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
-	ready_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 192.0
+	ready_bar.anchor_top = 0.0
+	ready_bar.anchor_bottom = 0.0
 	ready_bar.visible = false
 	root.add_child(ready_bar)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	ready_bar.add_child(row)
+	# The leader's name must not stretch the actionable party prompt
+	# across world cards. Keep a compact wrapped heading and two targets.
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	ready_bar.add_child(box)
 	ready_label = Label.new()
 	ready_label.text = "Ready check?"
-	row.add_child(ready_label)
+	ready_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ready_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ready_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(ready_label)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(row)
 	for entry in [["Ready", true], ["Not Ready", false]]:
 		var b := Button.new()
 		b.text = entry[0]
@@ -1059,13 +1064,35 @@ func _build_ready_bar() -> void:
 		b.pressed.connect(func(): ready_chosen.emit(answer))
 		row.add_child(b)
 		ready_buttons.append(b)
+	root.get_viewport().size_changed.connect(_resize_ready_bar)
+
+func _resize_ready_bar() -> void:
+	if not is_instance_valid(ready_bar) or not ready_bar.visible:
+		return
+	var view := root.get_viewport_rect().size
+	var width := minf(DOCK_WIDTH, maxf(190.0, view.x - DOCK_LEFT * 2.0))
+	ready_bar.size = Vector2(width, 86.0)
+	var bottom_limit := maxf(DOCK_LEFT, view.y - ready_bar.size.y - DOCK_LEFT)
+	var upper_clearance := minf(132.0, bottom_limit)
+	# If both nonmodal social prompts are live on a short viewport,
+	# reserve a second row for the duel instead of stacking buttons.
+	if is_instance_valid(duel_bar) and duel_bar.visible:
+		bottom_limit = maxf(DOCK_LEFT, bottom_limit - maxf(86.0, duel_bar.size.y) - 6.0)
+		upper_clearance = minf(upper_clearance, bottom_limit)
+	var y := clampf(view.y + DOCK_BOTTOM - DOCK_HEIGHT - 240.0, upper_clearance, bottom_limit)
+	ready_bar.position = Vector2(DOCK_LEFT, y)
+	_resize_duel_bar()
 
 func set_ready_visible(on: bool, from_name: String = "") -> void:
 	if ready_bar != null:
 		ready_bar.visible = on
 	if on and ready_label != null and not from_name.is_empty():
 		ready_label.text = "Ready check from %s?" % from_name
-	_resize_duel_bar.call_deferred()
+	if on:
+		_resize_ready_bar()
+		_resize_ready_bar.call_deferred()
+	else:
+		_resize_duel_bar.call_deferred()
 
 ## Accept / Decline bar above the ready bar (wave 84), so a duel
 ## challenge and a ready check can pend at once without overlap and
@@ -1117,7 +1144,7 @@ func _resize_duel_bar() -> void:
 	var view := root.get_viewport_rect().size
 	var width := minf(DOCK_WIDTH, maxf(190.0, view.x - DOCK_LEFT * 2.0))
 	duel_bar.size = Vector2(width, 86.0)
-	# The ready-check bar retains its original slot; clamp the optional
+	# The ready-check bar reserves its adapted slot; clamp the optional
 	# challenge into the visible viewport at smaller window dimensions.
 	var bottom_limit := maxf(DOCK_LEFT, view.y - duel_bar.size.y - DOCK_LEFT)
 	# First touch enlarges the entire HUD; holding the old bottom-relative
@@ -1144,8 +1171,11 @@ func set_duel_visible(on: bool, from_name: String = "", running: bool = false) -
 		duel_label.text = ("Tap-spar with %s — first to 3!" % from_name) if running else ("%s challenges you to a tap-spar?" % from_name)
 
 	if on:
+		_resize_ready_bar()
 		_resize_duel_bar()
 		_resize_duel_bar.call_deferred()
+	else:
+		_resize_ready_bar.call_deferred()
 
 func show_party_invite(from_name: String) -> void:
 	invite_label.text = "%s invited you to a party." % from_name
