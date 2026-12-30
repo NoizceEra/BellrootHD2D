@@ -99,6 +99,7 @@ jobs:
           run_case party-minimap party_minimap_smoke.gd
           run_case target-clear-ring target_clear_ring_smoke.gd
           run_case mail-panel mail_read_delete_smoke.gd
+          run_case guild-events guild_events_smoke.gd
           {
             echo "## Proof-run evidence ($GITHUB_SHA)"
             echo ""
