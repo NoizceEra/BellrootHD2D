@@ -84,6 +84,26 @@ def check_boot_pack(godot, pack):
         raise RuntimeError("The boot pack does not start cleanly:\n" + "\n".join(broken[:20] or log.splitlines()[-20:]))
 
 
+def copy_static_release_assets(output):
+    """Copy the exact reviewed public assets and required attribution sidecars."""
+    # Homepage and loading assets; license notices remain directly accessible.
+    # Do not copy historical teaser until its audio provenance is verified.
+    for name in ("playtest.css", "playtest-cover.webp", "favicon.ico", "favicon.svg", "social-preview.png", "cloudgrove-discover.webp", "chimecross-discover.webp", "robots.txt", "sitemap.xml", "THIRD_PARTY_NOTICES.txt", "credits.html"):
+        shutil.copyfile(PROJECT / "web" / name, output / name)
+    atlas_dir = output / "loading-lore"
+    atlas_dir.mkdir(exist_ok=True)
+    shutil.copyfile(PROJECT / "web/loading-lore/atlas.js", atlas_dir / "atlas.js")
+    for region in ("chimecross","cloudgrove","lebellia","willowmere","underroot","great-plains"):
+        for suffix in (".webp","-lite.webp"):
+            name = region + suffix
+            shutil.copyfile(PROJECT / "web/loading-lore" / name, atlas_dir / name)
+    for name in ("Briarhand-Regular.ttf", "Briarhand-Bold.ttf", "OFL.txt"):
+        shutil.copyfile(PROJECT / "art" / "fonts" / name, output / name)
+    # Historical teaser AAC has no recorded provenance; retain source but do not distribute.
+    for name in ("bellroot-trailer.mp4", "Bellroot_Vertical_Teaser_01.mp4"):
+        (output / name).unlink(missing_ok=True)
+
+
 def main():
     cache = PROJECT / ".godot" / "web_toolchain"
     cache.mkdir(parents=True, exist_ok=True)
@@ -175,20 +195,7 @@ def main():
     html = html.replace(chapter1_marker, "const chapter1Pack = " + json.dumps(chapter1) + ";")
     html = html.replace(size_marker, f'"index.pck":{(output / "index.pck").stat().st_size}')
     entry.write_text(html if isolated else html.replace(marker, json.dumps(endpoint)), encoding="utf-8")
-    # Homepage + loading screen: keep the old trailer out of the shipped Web payload.
-    # Reserve the video in web/ for a future X/Discord edit, not the landing page.
-    for name in ("playtest.css", "playtest-cover.webp", "favicon.ico", "favicon.svg", "social-preview.png", "cloudgrove-discover.webp", "chimecross-discover.webp", "robots.txt", "sitemap.xml", "Bellroot_Vertical_Teaser_01.mp4"):
-        shutil.copyfile(PROJECT / "web" / name, output / name)
-    atlas_dir = output / "loading-lore"
-    atlas_dir.mkdir(exist_ok=True)
-    shutil.copyfile(PROJECT / "web/loading-lore/atlas.js", atlas_dir / "atlas.js")
-    for region in ("chimecross","cloudgrove","lebellia","willowmere","underroot","great-plains"):
-        for suffix in (".webp","-lite.webp"):
-            name = region + suffix
-            shutil.copyfile(PROJECT / "web/loading-lore" / name, atlas_dir / name)
-    for name in ("Briarhand-Regular.ttf", "Briarhand-Bold.ttf"):
-        shutil.copyfile(PROJECT / "art" / "fonts" / name, output / name)
-    (output / "bellroot-trailer.mp4").unlink(missing_ok=True)
+    copy_static_release_assets(output)
     revision = os.environ.get("VERCEL_GIT_COMMIT_SHA", "")
     hosted_revision = bool(re.fullmatch(r"[0-9a-f]{40}", revision))
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
