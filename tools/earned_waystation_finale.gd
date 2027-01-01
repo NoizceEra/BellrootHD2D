@@ -303,4 +303,3 @@ func _run()->void:
  main.queue_free()
  await process_frame
  quit(0 if passed and failures==0 else 1)
-
