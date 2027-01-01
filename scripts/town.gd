@@ -12,6 +12,8 @@ const WorldMoments := preload("res://scripts/world_moments.gd")
 const M24 := preload("res://scripts/m24_finale.gd")
 const LivingWorld := preload("res://scripts/living_world.gd")
 const QuestProgress := preload("res://scripts/quest_progress_line.gd")
+const Rooms := preload("res://scripts/interiors.gd")
+const Cloud := preload("res://scripts/cloudgrove.gd")
 
 const REACH := 2.1
 ## Local walks use short hand-checked paths inside the gates. Fixed service NPCs
@@ -92,8 +94,23 @@ static func _index_quest_givers() -> void:
 			_quests_by_giver[giver] = []
 		_quests_by_giver[giver].append(q)
 
+## Sky sheet atlases stream with the far lands. Interior coordinates are
+## 30 m apart while the visual radius is 40 m: a legitimate Sunleaf Tailor
+## visit (x630) is near Eris and Tavian in two DIFFERENT sky interiors.
+## Never resolve their art or expose them from the wrong room or before
+## the verified far pack is mounted. Do not change authored positions.
+func _sky_actor_here(sheet:String, at:Vector3, actor_at:Vector3, room:String)->bool:
+	if not sheet.begins_with("sky:"):return true
+	var pack:Node=game.world.get("later_pack")
+	if pack!=null and not pack.mounted:return false
+	var actor_room:=Rooms.at(actor_at)
+	if actor_room!=room:return false
+	return room!="" or Cloud.holds(at)
+
 func setup(g: Node) -> void:
 	game = g
+	var player_at:Vector3=game.player.position
+	var player_room:=Rooms.at(player_at)
 	for id in Items.NPCS:
 		var n: Dictionary = Items.NPCS[id]
 		if n.has("prop"):
@@ -106,7 +123,7 @@ func setup(g: Node) -> void:
 			game.world._light(n.prop_at + Vector3(0, 1.4, 0.9), Color("ffc070"), 0.9, 3.5, false)
 		if n.sheet != "":
 			var s := Sprite3D.new()
-			Unit.setup_sprite(s, Hero.sheet_frame(n.sheet, 0, 0) if n.at.distance_squared_to(game.player.position)<1600.0 else null)
+			Unit.setup_sprite(s, Hero.sheet_frame(n.sheet, 0, 0) if n.at.distance_squared_to(player_at)<1600.0 and _sky_actor_here(n.sheet,player_at,n.at,player_room) else null)
 			s.pixel_size = Hero.PIXEL
 			s.offset = Vector2(0, Hero.CELL / 2.0 - Hero.FEET)
 			s.position = n.at
@@ -116,7 +133,7 @@ func setup(g: Node) -> void:
 		var high := 2.35 if n.sheet != "" else 2.6
 		names[id] = _label(n.at + Vector3(0, high - 0.25, 0), "%s\n<%s>" % [n.name, n.title], Color("c8ffd0"), 32)
 		marks[id] = _label(n.at + Vector3(0, high + 0.35, 0), "", Color("ffd84a"), 90)
-		var available: bool = WorldMoments.marsh_npc_available(game.flags, id)
+		var available: bool = WorldMoments.marsh_npc_available(game.flags, id) and _sky_actor_here(n.sheet,player_at,n.at,player_room)
 		if sprites.has(id):
 			sprites[id].visible = available
 		names[id].add_to_group("nameplate") # wave 79: Alt+V sweep (marks stay)
@@ -201,6 +218,7 @@ func _process(delta: float) -> void:
 	var frame := int(Time.get_ticks_msec() / 330)
 	var walk_frame := 4 + int(Time.get_ticks_msec() / 110) % 6
 	var player_at: Vector3 = game.player.global_position
+	var player_room:=Rooms.at(player_at)
 	var windows: Node = game.hud.windows
 	distant_elapsed+=delta
 	var refresh_distant:=distant_elapsed>=0.25
@@ -212,7 +230,7 @@ func _process(delta: float) -> void:
 		var actor: Sprite3D = sprites[id]
 		var actor_dist_sq: float=actor.global_position.distance_squared_to(player_at)
 		Unit.apply_shadow_profile(actor, actor_dist_sq)
-		var close: bool=actor_dist_sq<1600.0
+		var close: bool=actor_dist_sq<1600.0 and _sky_actor_here(Items.NPCS[id].sheet,player_at,actor.global_position,player_room)
 		var show_actor: bool=available and close
 		actor.visible=show_actor
 		# Name tags only appear when you are close, and fade in, so the village stays readable.
@@ -293,6 +311,7 @@ func _marker_for_quest(q: String) -> String:
 
 func nearby() -> String:
 	var at: Vector3 = game.player.global_position
+	var player_room:=Rooms.at(at)
 	var best := ""
 	var nearest := REACH * REACH
 	for id in Items.NPCS:
@@ -313,7 +332,7 @@ func nearby() -> String:
 		# Availability only reads flags. A farther candidate cannot win,
 		# so avoid that catalogue/quest lookup unless it could be nearest.
 		# Strict reach and dictionary order leave ties with the first ID.
-		if dist < nearest and WorldMoments.marsh_npc_available(game.flags, id):
+		if dist < nearest and WorldMoments.marsh_npc_available(game.flags, id) and _sky_actor_here(Items.NPCS[id].sheet,at,position,player_room):
 			nearest = dist
 			best = id
 	return best
