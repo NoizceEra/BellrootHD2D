@@ -14,37 +14,61 @@ from PIL import Image, ImageChops
 import persistent_realm_peer_menu_browser_qa as prior
 
 
-def gold(rgb):
-    r, g, b = rgb[:3]
-    return 105 <= r <= 230 and 75 <= g <= 200 and 42 <= b <= 150 and 8 <= r - g <= 82 and 15 <= g - b <= 100
+from collections import Counter
+def gold(c):
+    r,g,b=c[:3]
+    return 65<=r<=230 and 55<=g<=205 and 36<=b<=150 and 2<=r-g<=82 and 11<=g-b<=100
+def uniform_border(seq):
+    # Downsampled CSS borders mix ochre and dark green. Each edge still
+    # forms a near-flat raster line, independent of scene pixels.
+    mode,count=Counter(seq).most_common(1)[0]
+    if not gold(mode):return 0.0
+    return sum(gold(c) and max(abs(c[i]-mode[i]) for i in range(3))<=9 for c in seq)/len(seq)
 
 
 def locate_card(image, css):
-    """Read the actual gold upper/lower borders against independent expected
-    viewport transforms. The selected transform must match both rendered rows;
-    no hardcoded click location and no inference from a synthetic overlay."""
-    w, h = image.size
-    pixels = image.convert("RGB")
-    results = []
-    for logical_w in {float(css["width"]), 1280.0, w * 1.0}:
-        scale = w / logical_w
-        logical_h = h / scale
-        width = min(320.0, logical_w - 24.0) * scale
-        height = min(450.0, logical_h - 46.0) * scale
-        left, top = (w - width) / 2, 34 * scale
-        right, bottom = left + width, top + height
-        if width < 20 or height < 30 or bottom >= h or left < 0:
-            continue
-        x1, x2 = int(left + 12*scale), int(right - 12*scale)
+    w,h=image.size
+    # Search the engine's exact continuous content-scale transform. Source
+    # center/width/height and border color remain independent visual contracts.
+    # Browser canvas 640x360 CSS can render logical width ~1113, not only
+    # physical width or fixed 1280; use actual pixels, never guess touch points.
+    pixels=image.convert('RGB')
+    gold_rows=[[int(gold(pixels.getpixel((x,y)))) for x in range(w)] for y in range(h)]
+    pref=[]
+    for row in gold_rows:
+        acc=[0]
+        for bit in row: acc.append(acc[-1]+bit)
+        pref.append(acc)
+    best={"scores":[0,0]}
+    for lw in range(max(300,int(w*.8)),1701):
+        scale=w/lw;lh=h/scale
+        width=min(320.0,lw-24.0)*scale;height=min(450.0,lh-46.0)*scale
+        l=(w-width)/2;t=34*scale;r=l+width;b=t+height
+        if width<20 or height<30 or b>=h or l<0:continue
+        x1,x2=int(l+12*scale),int(r-12*scale)
+        if x2<=x1:continue
         def line(y):
-            return max(
-                sum(gold(pixels.getpixel((x, yy))) for x in range(x1, x2)) / max(1, x2-x1)
-                for yy in range(max(0, round(y)-2), min(h, round(y)+3))
-            )
-        scores = [line(top + scale), line(bottom-scale)]
-        results.append({"rect": [left, top, right, bottom], "scale": scale, "scores": scores})
-    return max(results, key=lambda x: min(x["scores"])) if results else {"scores":[0,0]}
-
+            return max((pref[yy][x2]-pref[yy][x1])/(x2-x1) for yy in range(max(0,round(y)-2),min(h,round(y)+3)))
+        scores=[line(t+scale),line(b-scale)]
+        score=min(scores)
+        # Match a vertical border at both edges in the mid-panel area.
+        # Pixel antialiasing means there can be one/two pixel drift.
+        yy0,yy1=int(t+12*scale),int(b-12*scale)
+        def vert(x):
+            return max(sum(gold_rows[y][xx] for y in range(yy0,yy1))/max(1,yy1-yy0) for xx in range(max(0,round(x)-2),min(w,round(x)+3)))
+        vertical=[vert(l+scale),vert(r-scale)]
+        combined=min(scores+vertical)
+        if combined>.68 and combined>=best.get('combined',0):
+            def flat_h(y):
+                return max(uniform_border([pixels.getpixel((x,yy)) for x in range(x1,x2)]) for yy in range(max(0,round(y)-2),min(h,round(y)+3)))
+            def flat_v(x):
+                return max(uniform_border([pixels.getpixel((xx,y)) for y in range(yy0,yy1)]) for xx in range(max(0,round(x)-2),min(w,round(x)+3)))
+            hs=[flat_h(t+scale),flat_h(b-scale)];vs=[flat_v(l+scale),flat_v(r-scale)]
+            combined=min(hs+vs)
+            if combined<=best.get('combined',0):continue
+            scores=hs;vertical=vs
+            best={"rect":[l,t,r,b],"scale":scale,"scores":scores,"vertical_scores":vertical,"combined":combined,"logical_width":lw}
+    return best
 
 def scroll_diff(before, after, card):
     l,t,r,b = card["rect"]
@@ -87,7 +111,7 @@ async def ledger_lifecycle(a,b,ctx1,ctx2,one,two,report,out,origin,args,first_id
         im=await snap(page,name)
         card=locate_card(im,page.viewport_size)
         report.setdefault("rendered_cards",{})[name]=card
-        ck(name+"_rendered_border",min(card["scores"])>=.48 if visible else min(card["scores"])<.48)
+        ck(name+"_rendered_border",card.get("combined",0)>=.68 if visible else card.get("combined",0)<.68)
         return im,card
 
     before=await prior.status(ctx2,origin)
