@@ -108,6 +108,8 @@ var death_plaque := false
 var help_keys: Label
 var help_pad: Label
 var help_panel: PanelContainer
+var solo_help_scroll: ScrollContainer
+var solo_help_close: Button
 var realm_help_scroll: ScrollContainer
 var realm_help_actions: HBoxContainer
 var realm_pause_scroll: ScrollContainer
@@ -1224,11 +1226,30 @@ func _build_overlays() -> void:
 	if game.persistent_realm:
 		_build_realm_help()
 	else:
-		var help_row := HBoxContainer.new()
-		help_row.add_theme_constant_override("separation", 28)
-		help_panel.add_child(help_row)
-		help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, duel, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who (or the Who button in chat), /title (or the Title button in chat to pick the title under your name), /emotes (or the Emote button beside Chat), /say (or the Say button for ready-made phrases), /away note, /back (or the Away button beside Chat) — type /help in chat for every command\nParty    Leave Party button under the party list (or /leave); leader clicks a member to Kick or Make Leader or Mark them with a bell/leaf/star tag (or /kick Name, /promote Name, /mark Name bell); leader taps Ready Check under the party list (or /readycheck; tap Ready / Not Ready when asked), leader sets Loot sharing Free / Round / Need-Greed under the party list (or /loot round; Next Pick passes a round-robin pick), leader pins the party goal with Set Banner under the party list (or /banner goal; Clear Banner takes it down), /ping help (or the Ping button beside Chat)\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest and the quest notes show paces + compass direction; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nClose this panel with H, Esc, or a click / tap on it.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+		# The full guide contains very long social commands. A fixed header
+		# and wrapped vertical scroll keep it usable even on a short phone.
+		var help_body := VBoxContainer.new()
+		help_body.add_theme_constant_override("separation", 8)
+		help_panel.add_child(help_body)
+		var help_header := HBoxContainer.new()
+		help_header.add_theme_constant_override("separation", 8)
+		help_body.add_child(help_header)
+		_heading(help_header, "Controls", 24).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		solo_help_close = _button(help_header, "Close", func(): help_panel.hide(), 112.0)
+		solo_help_scroll = ScrollContainer.new()
+		solo_help_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		solo_help_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		solo_help_scroll.custom_minimum_size = Vector2(600.0, 320.0)
+		help_body.add_child(solo_help_scroll)
+		var help_row := VBoxContainer.new()
+		help_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		solo_help_scroll.add_child(help_row)
+		help_keys = _label(help_row, "CONTROLS\n\nWASD / arrows    move\nI J K M V P O    menu pages (Q/E flip them)\nK    skills, talents and character\nX / NumLock    auto-run on/off (move, dodge or talk to stop; chat keeps walking)\nAlt+Z    hide/show the HUD for screenshots\nAlt+V    show/hide nameplates (names over players, foes and townsfolk)\nF12 / F10    save a screenshot\nShift    run (solo — shared world keeps an even pace)\nSpace    dodge (brief invulnerability)\nTab / click    select target (Esc or click ground clears)\nMouse wheel / pinch / + -    camera zoom\nClick / tap a player    invite, whisper, inspect, trade, duel, follow\nParty list (top left)    click a member for the same menu; Follow walks behind them\n1 - 6    abilities\nE    talk, gather, craft, recruit\nQ    swap Chorling\nT    command Chorling\nY    Chorling ability\nR F G    drink potions\nEnter    chat (shared world)\nShared world    /who (or the Who button in chat), /title (or the Title button in chat to pick the title under your name), /emotes (or the Emote button beside Chat), /say (or the Say button for ready-made phrases), /away note, /back (or the Away button beside Chat) — type /help in chat for every command\nParty    Leave Party button under the party list (or /leave); leader clicks a member to Kick or Make Leader or Mark them with a bell/leaf/star tag (or /kick Name, /promote Name, /mark Name bell); leader taps Ready Check under the party list (or /readycheck; tap Ready / Not Ready when asked), leader sets Loot sharing Free / Round / Need-Greed under the party list (or /loot round; Next Pick passes a round-robin pick), leader pins the party goal with Set Banner under the party list (or /banner goal; Clear Banner takes it down), /ping help (or the Ping button beside Chat)\nClick the minimap for the map; click the quest notes for the journal.\nMinimap    north is up (N); the gold ring marks your quest and the quest notes show paces + compass direction; [ ] keys, wheel over it, or its + - buttons zoom it\nMap (M)    click the chart to drop a pink pin, right-click clears it\nH    controls (this panel)\nEsc    close / pause (save, rename your frog, and unstuck live there)\nTouch: left stick moves, buttons on the right act, tap a foe to target, tap ? for these controls. Hold a skill or potion button to read it; tap to use it. Use the 5-6 / 1-4 page button to switch skills. Journal: Bestiary lists monster loot.\nScroll to read the full guide. Close this panel with Close, H or Esc.\n\nHit weaknesses for x1.6. Frozen foes shatter.\nDiscords (purple names) bend the rules.\nWalk into Murmurs to gather their song.\nStep out of red circles.", 16)
+		help_keys.text = help_keys.text.trim_prefix("CONTROLS\n\n")
 		help_pad = _label(help_row, preload("res://scripts/gamepad.gd").HELP, 16)
+		for page in [help_keys, help_pad]:
+			page.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		help_pad.visible = false
 		_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
 		help_panel.visible = false
@@ -1689,6 +1710,34 @@ func _build_realm_help() -> void:
 		set_paused(true), 140.0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_pin(help_panel, 0.5, 0.5, Vector2.ZERO)
 	help_panel.hide()
+
+## Solo controls are a long guide, not a single intrinsic-size label. Fit
+## wrapped text to the usable logical canvas and keep the close action fixed.
+func _size_solo_help() -> void:
+	if not is_instance_valid(solo_help_scroll):
+		return
+	var view := root.get_viewport_rect().size
+	var width := clampf(view.x - 80.0, 160.0, 780.0)
+	var height := clampf(view.y - 144.0, 76.0, 500.0)
+	for page in [help_keys, help_pad]:
+		page.custom_minimum_size.x = maxf(120.0, width - 24.0)
+	solo_help_scroll.custom_minimum_size = Vector2(width, height)
+	if help_panel.visible:
+		_center_solo_help.call_deferred()
+
+func _center_solo_help() -> void:
+	# Reparenting Help to the top canvas retains its previous offsets. Let
+	# wrapping and the scroll container settle before explicitly centering.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(solo_help_scroll) or not help_panel.visible:
+		return
+	var view := root.get_viewport_rect().size
+	help_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	help_panel.grow_horizontal = Control.GROW_DIRECTION_END
+	help_panel.grow_vertical = Control.GROW_DIRECTION_END
+	help_panel.size = help_panel.get_combined_minimum_size()
+	help_panel.position = (view - help_panel.size) * 0.5
 
 func _size_realm_cards() -> void:
 	if not game.persistent_realm:
@@ -2250,6 +2299,7 @@ func apply_layout() -> void:
 	right_box.scale = Vector2.ONE * (0.72 if on else (0.81 if narrow else 1.0))
 	help_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_size_cards()
+	_size_solo_help()
 	_size_realm_cards()
 	if bigmap.visible:_show_map(true)
 
@@ -2512,10 +2562,14 @@ func toggle_help() -> void:
 		help_panel.reparent(root)
 	root.move_child(help_panel, -1)
 	help_panel.visible = not help_panel.visible
-	if game.persistent_realm and help_panel.visible:
+	if help_panel.visible:
 		touch.release()
 		get_viewport().gui_release_focus()
-		_size_realm_cards()
+		if game.persistent_realm:
+			_size_realm_cards()
+		else:
+			solo_help_scroll.scroll_vertical = 0
+			_size_solo_help()
 	_show_map(false)
 
 ## Screenshot mode (wave 76): Alt+Z hides every gameplay surface so the
