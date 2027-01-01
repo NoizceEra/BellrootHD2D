@@ -15,12 +15,32 @@ var meshes := {}
 var keep: Array[Vector3] = []
 var keep_cells: Dictionary={}
 const KEEP_CELL:=8.0
+## Phase A: authored Reedmarsh visual placements only. Assets remain resident
+## and drawn eagerly in the original child order; this ledger owns no nodes,
+## resources, gameplay state, or residency policy. Consumers get a read-only
+## snapshot, including nested physical-effect rows.
+var _reedmarsh_visual_records: Array[Dictionary] = []
+
+func reedmarsh_visual_records() -> Array[Dictionary]:
+	var snapshot: Array[Dictionary] = _reedmarsh_visual_records.duplicate()
+	snapshot.make_read_only()
+	return snapshot
+
+## World-local union, calculated from the actual loaded mesh bounds, not the
+## estimated authoring footprint. Phase A metadata only (no load/walk gate).
+func reedmarsh_visual_bounds() -> AABB:
+	var bounds := AABB()
+	for i in _reedmarsh_visual_records.size():
+		var box: AABB = _reedmarsh_visual_records[i]["bounds"]
+		bounds = box if i == 0 else bounds.merge(box)
+	return bounds
 
 func build(w: Node3D, important: Array) -> void:
 	world = w
 	rng.seed = 77
 	keep.clear()
 	keep_cells.clear()
+	_reedmarsh_visual_records.clear()
 	for p in important:
 		_remember(p)
 	Biome.trees.clear()
@@ -501,8 +521,9 @@ func _instances(id: String, spots: Array, shadows: bool, wide := false) -> void:
 		# Register deterministic transforms; only nearby visual patches allocate MultiMeshes.
 		world.world_stream.register_patch(centre,patches[key],mesh_of.bind(id),shadows and not Lite.on())
 
-## One placed landmark.
-func landmark(id: String, at: Vector3, s := 1.0, yaw := 0.0, block := 0.0) -> MeshInstance3D:
+## One visual landmark. Keep these setters and insertion order identical to
+## the eager authored path; no metadata or naming that would defeat batching.
+func _place_landmark_visual(id: String, at: Vector3, s: float, yaw: float) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh_of(id)
 	mi.position = at
@@ -522,10 +543,66 @@ func landmark(id: String, at: Vector3, s := 1.0, yaw := 0.0, block := 0.0) -> Me
 		mi.visibility_range_end = 58.0
 		mi.visibility_range_end_margin = 6.0
 	world.add_child(mi)
+	return mi
+
+## One placed landmark. Ordinary non-sector callers retain the existing
+## visual-before-collider/keep order and return value.
+func landmark(id: String, at: Vector3, s := 1.0, yaw := 0.0, block := 0.0) -> MeshInstance3D:
+	var mi := _place_landmark_visual(id, at, s, yaw)
 	if block > 0.0:
 		world._collider(at + Vector3(0, 0.5, 0), Vector3(block, 1, block))
 		_remember(at)
 	return mi
+
+## Store an immutable physical event. These value fields deliberately contain
+## no Resource or Node reference; a future visual residency implementation
+## must never replay these effects on mount/unmount.
+func _reedmarsh_effect(kind: String, at: Vector3, size := Vector3.ZERO) -> Dictionary:
+	var effect := {"kind": kind, "at": at, "size": size}
+	effect.make_read_only()
+	return effect
+
+## Phase A only: eagerly draw and record the exact original 60 placements.
+## Physical event order is compatibility-sensitive: positive blocks used
+## landmark()'s collider and remember, THEN the plan's own remember (so the
+## duplicate is intentional); negative rows remember before both arch feet.
+## This order also preserves StaticBatch's scene-child indices and scatter.
+func _place_reedmarsh_plan(kit: String, plan: Array, feet_offset: float) -> void:
+	for row in plan:
+		var id: String = kit + "/" + row[0]
+		var at := Vector3(row[1], 0, row[2])
+		var scale_value: float = row[3]
+		var yaw: float = row[4]
+		var block: float = row[5]
+		var effects: Array[Dictionary] = []
+		if block > 0.0:
+			effects.append(_reedmarsh_effect("collider", at + Vector3(0, 0.5, 0), Vector3(block, 1, block)))
+			effects.append(_reedmarsh_effect("keep", at))
+		effects.append(_reedmarsh_effect("keep", at))
+		if block < 0.0:
+			for side in [-1.0, 1.0]:
+				effects.append(_reedmarsh_effect("collider", at + Vector3(side * feet_offset, 0.5, 0), Vector3(0.6, 1, 0.9)))
+		effects.make_read_only()
+		var mi := _place_landmark_visual(id, at, scale_value, yaw)
+		var local_bounds := mi.mesh.get_aabb()
+		var record := {
+			"id": id, "path": "res://art/models/%s.glb" % id,
+			"at": at, "scale": scale_value, "yaw": yaw,
+			"transform": mi.transform, "local_bounds": local_bounds,
+			"bounds": mi.transform * local_bounds,
+			"visibility_range_end": mi.visibility_range_end,
+			"visibility_range_end_margin": mi.visibility_range_end_margin,
+			"cast_shadow": mi.cast_shadow, "effects": effects,
+		}
+		record.make_read_only()
+		_reedmarsh_visual_records.append(record)
+		# Gameplay geometry and original keep order are independent of the draw
+		# record; execute once now, never from the future visual mount path.
+		for effect in effects:
+			if effect["kind"] == "collider":
+				world._collider(effect["at"], effect["size"])
+			else:
+				_remember(effect["at"])
 
 ## An arch over a road that runs north to south; its feet stay clear of the path.
 func gateway(at: Vector3, s := 1.0) -> void:
@@ -2077,18 +2154,7 @@ const WILLOWMERE_BATCH2_PLAN := [
 ]
 
 func _willowmere_batch2() -> void:
-	for row in WILLOWMERE_BATCH2_PLAN:
-		var at := Vector3(row[1], 0, row[2])
-		var block: float = row[5]
-		landmark("willowmere_batch2/" + row[0], at, row[3], row[4],
-			block if block > 0.0 else 0.0)
-		_remember(at)
-		if block < 0.0:
-			# Arch / gate: colliders on the feet only; the
-			# walk-through stays open (gate is swung open).
-			for side in [-1.0, 1.0]:
-				world._collider(at + Vector3(side * 1.7, 0.5, 0),
-					Vector3(0.6, 1, 0.9))
+	_place_reedmarsh_plan("willowmere_batch2", WILLOWMERE_BATCH2_PLAN, 1.7)
 
 ## Willowmere batch 3 kit (art/models/willowmere_batch3,
 ## docs/WILLOWMERE_BATCH3.md): Reedmarsh dusk dressing placed in
@@ -2124,18 +2190,7 @@ const WILLOWMERE_BATCH3_PLAN := [
 ]
 
 func _willowmere_batch3() -> void:
-	for row in WILLOWMERE_BATCH3_PLAN:
-		var at := Vector3(row[1], 0, row[2])
-		var block: float = row[5]
-		landmark("willowmere_batch3/" + row[0], at, row[3], row[4],
-			block if block > 0.0 else 0.0)
-		_remember(at)
-		if block < 0.0:
-			# Open ring: colliders on the feet only; the
-			# walk-through stays open (never caged).
-			for side in [-1.0, 1.0]:
-				world._collider(at + Vector3(side * 0.95, 0.5, 0),
-					Vector3(0.6, 1, 0.9))
+	_place_reedmarsh_plan("willowmere_batch3", WILLOWMERE_BATCH3_PLAN, 0.95)
 
 ## Willowmere batch 4 kit (art/models/willowmere_batch4,
 ## docs/WILLOWMERE_BATCH4.md): Reedmarsh ferry-day dressing in
@@ -2170,18 +2225,7 @@ const WILLOWMERE_BATCH4_PLAN := [
 ]
 
 func _willowmere_batch4() -> void:
-	for row in WILLOWMERE_BATCH4_PLAN:
-		var at := Vector3(row[1], 0, row[2])
-		var block: float = row[5]
-		landmark("willowmere_batch4/" + row[0], at, row[3], row[4],
-			block if block > 0.0 else 0.0)
-		_remember(at)
-		if block < 0.0:
-			# Open float arch: colliders on the feet only; the
-			# walk-through stays open (never caged).
-			for side in [-1.0, 1.0]:
-				world._collider(at + Vector3(side * 0.85, 0.5, 0),
-					Vector3(0.6, 1, 0.9))
+	_place_reedmarsh_plan("willowmere_batch4", WILLOWMERE_BATCH4_PLAN, 0.85)
 
 ## Willowmere batch 5 kit (art/models/willowmere_batch5,
 ## docs/WILLOWMERE_BATCH5.md): Reedmarsh whisper-chain dressing
@@ -2207,16 +2251,7 @@ const WILLOWMERE_BATCH5_PLAN := [
 ]
 
 func _willowmere_batch5() -> void:
-	for row in WILLOWMERE_BATCH5_PLAN:
-		var at := Vector3(row[1], 0, row[2])
-		var block: float = row[5]
-		landmark("willowmere_batch5/" + row[0], at, row[3], row[4],
-			block if block > 0.0 else 0.0)
-		_remember(at)
-		if block < 0.0:
-			for side in [-1.0, 1.0]:
-				world._collider(at + Vector3(side * 0.95, 0.5, 0),
-					Vector3(0.6, 1, 0.9))
+	_place_reedmarsh_plan("willowmere_batch5", WILLOWMERE_BATCH5_PLAN, 0.95)
 
 ## Willowmere batch 6 kit (art/models/willowmere_batch6,
 ## docs/WILLOWMERE_BATCH6.md): tide-letter / kettle-landing /
@@ -2242,16 +2277,7 @@ const WILLOWMERE_BATCH6_PLAN := [
 ]
 
 func _willowmere_batch6() -> void:
-	for row in WILLOWMERE_BATCH6_PLAN:
-		var at := Vector3(row[1], 0, row[2])
-		var block: float = row[5]
-		landmark("willowmere_batch6/" + row[0], at, row[3], row[4],
-			block if block > 0.0 else 0.0)
-		_remember(at)
-		if block < 0.0:
-			for side in [-1.0, 1.0]:
-				world._collider(at + Vector3(side * 0.95, 0.5, 0),
-					Vector3(0.6, 1, 0.9))
+	_place_reedmarsh_plan("willowmere_batch6", WILLOWMERE_BATCH6_PLAN, 0.95)
 
 ## VFX kit (art/models/vfx, docs/VFX_KIT.md) anchors, placed #243 and
 ## animated by scripts/vfx_anchor_motion.gd (slow Y spin for the
