@@ -3508,12 +3508,27 @@ func save_summary() -> Dictionary:
 		return {}
 	var saved_flags: Dictionary = d.get("flags", {}) if d.get("flags") is Dictionary else {}
 	var pos: Array = d.get("pos", []) if d.get("pos") is Array else []
+	# The stored mainland position is a compatibility fallback for exterior
+	# camps. Preview the same validated destination Continue will request,
+	# without enabling the region registry, mounting assets or applying a save.
+	var resume_region := ""
+	if pos.size() == 2:
+		var resume_position := Vector3(float(pos[0]), 0.0, float(pos[1]))
+		if absf(resume_position.x) > 4096.0 or absf(resume_position.z) > 4096.0:
+			resume_position = HOME
+		var services = load("res://scripts/underroot/exterior_services.gd")
+		var camp: Variant = saved_flags.get(services.CAMP_KEY)
+		if (exterior_resume_profile() or preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()) and services.camp_valid(camp, saved_flags):
+			resume_position = services.camp_point(camp)
+		if preload("res://scripts/underroot/routes.gd").at(resume_position) != "":
+			resume_position = Lebellia.RETURN
+		resume_region = zone_at(resume_position)
 	var class_id := str(OLD_CLASSES.get(str(d.get("class", "")), str(d.get("class", ""))))
 	return {
 		"name": PlayerName.display(saved_flags.get("player_name", "")),
 		"level": clampi(int(d.get("level", 1)), 1, Skills.LEVEL_CAP),
 		"calling": str(Data.CLASSES.get(class_id, {}).get("title", "")),
-		"region": zone_at(Vector3(float(pos[0]), 0.0, float(pos[1]))) if pos.size() == 2 else "",
+		"region": resume_region,
 	}
 
 ## True for a journey that has not progressed yet (safe to replace with a cloud save).
