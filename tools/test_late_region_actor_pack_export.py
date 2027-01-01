@@ -11,6 +11,7 @@ from unittest import TestCase, main, mock
 import split_web_pack as s
 from test_cloud_trial_pack_export import inventory, later_pack
 from test_hinterland_room_pack_export import reassemble
+from verify_official_native_export import uid_map
 
 
 def sha(path):
@@ -65,6 +66,12 @@ class LateRegionActors(TestCase):
         self.edit_fixture("scripts/game.gd", lambda text: text.replace('return plains.enabled() and underroot_route_allowed() and plains.eligible(flags)', 'return plains.enabled()'), "mount/loader gate")
 
 
+def packed_uid_map(path):
+    data = path.read_bytes()
+    row = next(e for e in s.read_pack(data) if e[0] == b".godot/uid_cache.bin")
+    return uid_map(data[row[1]:row[1]+row[2]])
+
+
 def verify(base, candidate):
     b, bl = inventory(base / "index.pck"), inventory(later_pack(base))
     n, nl = inventory(candidate / "index.pck"), inventory(later_pack(candidate))
@@ -72,7 +79,16 @@ def verify(base, candidate):
     moved = set(b) - set(n)
     assert len(moved) == 24 and {b[k][0] for k in moved} == selected
     assert moved == set(nl) - set(bl) and all(b[k] == nl[k] for k in moved)
-    assert n == {k: row for k, row in b.items() if k not in moved}
+    # A fresh official Godot export may serialize its identical UID map in a
+    # different ordering. Require exact path membership, exact maps, and no
+    # other retained entry changes; the reassembly has byte-identical UIDs.
+    uid = b".godot/uid_cache.bin"
+    assert set(n) == set(b) - moved
+    changed = {k for k in n if n[k] != b[k]}
+    assert changed <= {uid}
+    old_uid = packed_uid_map(base / "index.pck")
+    new_uid = packed_uid_map(candidate / "index.pck")
+    assert old_uid == new_uid
     assert bl == {k: row for k, row in nl.items() if k not in moved}
     assert not set(n) & set(nl)
     other = lambda root: {p.name: sha(p) for p in (root / "packs").glob("*.pck") if not p.name.startswith("later-")}
@@ -83,7 +99,8 @@ def verify(base, candidate):
             "boot_before": (base / "index.pck").stat().st_size,
             "boot_after": (candidate / "index.pck").stat().st_size,
             "boot_sha": sha(candidate / "index.pck"), "far_sha": sha(later_pack(candidate)),
-            "other_pack_count": len(other(base)), "unchanged_nonmoving_entries": len(n) + len(bl),
+            "other_pack_count": len(other(base)), "unchanged_nonmoving_entries": len(n) + len(bl) - len(changed),
+            "uid_mapping_count": len(new_uid), "uid_serialization_order_changed": uid in changed,
             "wasm_sha": sha(candidate / "index.wasm")}
 
 
