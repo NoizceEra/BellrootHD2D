@@ -59,7 +59,9 @@ static func required_now(flags: Dictionary) -> bool:
 	return not done(flags) and Windgrass.valid(state, flags) and state.records.size() == Windgrass.ORDER.size() - 1
 
 static func available(flags: Dictionary) -> bool:
-	return GATE in flags.get("chests", []) or required_now(flags)
+	# An earned completed bridge may have opened through the required-report route without the optional Court proof.
+	# Keep its settled crossing dialogue available after required_now becomes false.
+	return done(flags) or GATE in flags.get("chests", []) or required_now(flags)
 
 static func foes_left() -> int:
 	var left := 0

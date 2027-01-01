@@ -67,6 +67,14 @@ func _run() -> void:
 	g.hud.dialog_panel.hide()
 	check(g.flags.chests.count(Bridge.DONE) == 1, "idempotent re-interact")
 	check(int(g.flags.coins) == coins, "no coin reward")
+	# Required-report route can finish without accepting optional Court proof.
+	g.flags.chests.erase(Bridge.GATE)
+	check(Bridge.available(g.flags), "earned bridge without optional Court proof remains available")
+	check(Bridge.prompt(g).contains("The crossing holds"), "earned bridge without Court proof offers settled dialogue")
+	var held_flags:Array = g.flags.chests.duplicate()
+	check(Bridge.interact(g), "earned bridge repeat works without Court proof")
+	g.hud.dialog_panel.hide()
+	check(g.flags.chests == held_flags and int(g.flags.coins) == coins and Bridge.objective(g.flags).is_empty(), "repeat after required route has no reward or new state")
 	for key in [Bridge.DONE, Bridge.GATE]:
 		g.flags.chests.erase(key)
 	check(g.save_game(), "legacy-shaped save writes")
