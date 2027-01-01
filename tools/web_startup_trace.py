@@ -222,12 +222,21 @@ def main():
                         row={'trial':trial};result['trials'].append(row)
                         if trial=='cold':page.goto(url,wait_until='domcontentloaded',timeout=30000)
                         else:page.reload(wait_until='domcontentloaded',timeout=30000)
-                        page.locator('#quality').select_option('lite');page.locator('#play').click(timeout=30000)
-                        page.wait_for_function("()=>{const t=globalThis.__bellrootStartupTrace;return t?.events.some(e=>e.name==='shell:overlay_hidden:observed') && t.events.some(e=>e.name==='engine:callMain:returned') && t.events.some(e=>e.name==='gl:first_draw:returned')}",timeout=180000)
-                        page.wait_for_timeout(750)
-                        row['trace']=page.evaluate("()=>{const t=globalThis.__bellrootStartupTrace;t.stop();return {events:t.events,longtasks:t.longtasks,totals:t.totals,resources:performance.getEntriesByType('resource').map(e=>e.toJSON())};}")
+                        try:
+                            page.locator('#quality').select_option('lite');page.locator('#play').click(timeout=30000)
+                            page.wait_for_function("()=>{const t=globalThis.__bellrootStartupTrace;return t?.events.some(e=>e.name==='shell:overlay_hidden:observed') && t.events.some(e=>e.name==='engine:callMain:returned') && t.events.some(e=>e.name==='gl:first_draw:returned')}",timeout=120000)
+                            page.wait_for_timeout(750)
+                        except Exception as exc:
+                            row['failure']=repr(exc)
+                        try:
+                            row['trace']=page.evaluate("()=>{const t=globalThis.__bellrootStartupTrace;t.stop();return {events:t.events,longtasks:t.longtasks,totals:t.totals,resources:performance.getEntriesByType('resource').map(e=>e.toJSON())};}")
+                            page.screenshot(path=str(out/(trial+'-title.png')),timeout=10000)
+                        except Exception as exc:
+                            row['capture_failure']=repr(exc)
+                            raise
+                        if 'failure' in row:
+                            raise RuntimeError(row['failure'])
                         validate_trace(row['trace'])
-                        page.screenshot(path=str(out/(trial+'-title.png')))
                         print(f'{trial} trace observed ({len(row["trace"]["events"])} events)',flush=True)
                 finally:browser.close()
         except Exception as e:
