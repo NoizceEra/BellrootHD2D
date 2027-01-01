@@ -3516,10 +3516,11 @@ func save_summary() -> Dictionary:
 		var resume_position := Vector3(float(pos[0]), 0.0, float(pos[1]))
 		if absf(resume_position.x) > 4096.0 or absf(resume_position.z) > 4096.0:
 			resume_position = HOME
-		var services = load("res://scripts/underroot/exterior_services.gd")
-		var camp: Variant = saved_flags.get(services.CAMP_KEY)
-		if (exterior_resume_profile() or preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()) and services.camp_valid(camp, saved_flags):
-			resume_position = services.camp_point(camp)
+		if saved_flags.has("exterior_camp") and (exterior_resume_profile() or preload("res://scripts/underroot/campaign_policy.gd").campaign_enabled()):
+			var services = load("res://scripts/underroot/exterior_services.gd")
+			var camp: Variant = saved_flags.get(services.CAMP_KEY)
+			if services.camp_valid(camp, saved_flags):
+				resume_position = services.camp_point(camp)
 		if preload("res://scripts/underroot/routes.gd").at(resume_position) != "":
 			resume_position = Lebellia.RETURN
 		resume_region = zone_at(resume_position)
