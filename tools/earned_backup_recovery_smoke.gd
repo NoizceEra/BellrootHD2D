@@ -96,7 +96,7 @@ func _run():
   check(earned_matches(got,target),"store chooses correct authenticated snapshot")
   var summary=g.save_summary()
   check(int(summary.get("level",-1))==int(target.level) and not str(summary.get("name","")).is_empty() and not g.hud.continue_button.disabled and g.hud.continue_button.visible,"actual title Continue visible with recovered hero summary")
-  print("RECOVERY_TITLE ",JSON.stringify({"case":case_id,"title_region":summary.region,"camp":target.flags.exterior_camp,"tooltip":g.hud.continue_button.tooltip_text}))
+  print("RECOVERY_TITLE ",JSON.stringify({"case":case_id,"title_region":summary.region,"camp":target.flags.get("exterior_camp", ""),"tooltip":g.hud.continue_button.tooltip_text}))
   g.hud.continue_button.pressed.emit()
   await process_frame
   check(g.started and g.player.alive and current_matches(target),"actual Continue restores exact identity/economy/gearing/story")
