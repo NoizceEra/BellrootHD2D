@@ -75,10 +75,12 @@ func _make(index: int) -> void:
 	# spread like cloudgrove/lebellia patches: the nearest instance in
 	# the patch stays visible to the standard 58 m, far patches stop.
 	# Instance world positions unchanged. Lite keeps its tighter 48 m.
-	var spread:=0.0
-	for t in r.transforms:
-		spread=maxf(spread,Vector2(t.origin.x-r.center.x,t.origin.z-r.center.z).length())
 	if Lite.on() and node.get_aabb().size.length()<40.0:
+		# Only the tighter Lite range uses the patch spread. Standard and
+		# large Lite patches use the exact transformed AABB below.
+		var spread:=0.0
+		for t in r.transforms:
+			spread=maxf(spread,Vector2(t.origin.x-r.center.x,t.origin.z-r.center.z).length())
 		node.visibility_range_end=42.0-minf(spread,14.0)
 		node.visibility_range_end_margin=4.0
 		# QA 2026-12-21: spread-compensate (cap 14 m) — patch origin
@@ -134,10 +136,16 @@ func _plan(pos: Vector3) -> void:
 	var nearby:=candidates(pos)
 	last_candidates=nearby.size()
 	peak_candidates=maxi(peak_candidates,last_candidates)
+	# Calculate each eligible squared distance once. Keep candidate insertion
+	# order and the original strict comparison (including equal-distance ties).
+	var distances:Dictionary={}
 	for i in nearby:
-		if not live.has(i) and _distance(pos,records[i].center)<=LOAD_RADIUS*LOAD_RADIUS:
+		if live.has(i):continue
+		var distance:=_distance(pos,records[i].center)
+		if distance<=LOAD_RADIUS*LOAD_RADIUS:
+			distances[i]=distance
 			pending.append(i)
-	pending.sort_custom(func(a,b):return _distance(pos,records[a].center)<_distance(pos,records[b].center))
+	pending.sort_custom(func(a,b):return distances[a]<distances[b])
 func update(pos: Vector3, immediate:=false) -> void:
 	if not is_instance_valid(parent):
 		return

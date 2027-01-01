@@ -209,7 +209,15 @@ async def run(args,origin):
         exe=pathlib.Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
         renderer_args=["--use-angle=d3d11","--enable-webgl"] if args.renderer=="d3d11" else ["--enable-unsafe-swiftshader","--use-angle=swiftshader"]
         kwargs={"headless":True,"args":renderer_args+["--disable-extensions","--no-first-run","--disable-renderer-backgrounding","--disable-background-timer-throttling","--disable-backgrounding-occluded-windows"]}
-        if exe.exists():kwargs["executable_path"]=str(exe)
+        # Test-only explicit executable for pinned isolated Linux Chromium.
+        # Do not implicitly discover or launch a user's native browser profile.
+        pinned=os.environ.get("BELLROOT_QA_CHROMIUM","")
+        if pinned:
+            assert os.environ.get("BELLROOT_PERSISTENT_REALM_QA")=="1" and os.environ.get("BELLROOT_REALM_BROWSERCOMBAT_QA")=="1"
+            exact=pathlib.Path(pinned)
+            assert exact.is_absolute() and exact.is_file() and os.access(exact,os.X_OK),"QA Chromium must be an explicit executable"
+            kwargs["executable_path"]=str(exact)
+        elif exe.exists():kwargs["executable_path"]=str(exe)
         browser=await pw.chromium.launch(**kwargs)
         browsers=[browser]
         contexts=[]

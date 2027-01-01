@@ -131,6 +131,9 @@ var player_menu_state := {} # {muted, blocked, social} from the world layer, lab
 var invite_popup: PanelContainer
 var invite_label: Label
 var loot_roll_bar: PanelContainer
+var loot_roll_label: Label
+var loot_roll_requested := false
+var loot_layout_queued := false
 var emote_button: Button
 var emote_bar: PanelContainer
 var emote_buttons: Array[Button] = []
@@ -392,6 +395,12 @@ func _ready() -> void:
 	_build_duel_bar()
 	_build_title_panel()
 	root.get_viewport().size_changed.connect(_resize_quick)
+	# Coalesce layout after viewport changes and other social surfaces
+	# finish their container reflow. No per-frame geometry work.
+	root.get_viewport().size_changed.connect(_queue_loot_layout)
+	for surface in [panel, invite_popup, ready_bar, duel_bar, quick_backdrop, player_menu, title_panel, toggle_button, mail_badge, emote_button, ping_button, away_button, phrase_button]:
+		surface.visibility_changed.connect(_queue_loot_layout)
+		surface.item_rect_changed.connect(_queue_loot_layout)
 
 const PLAYER_MENU_MAIN := [["Invite to Party", "invite"], ["Follow", "follow"], ["Add Friend", "friend"], ["Guild Invite", "guild_invite"], ["Whisper / Message", "whisper"], ["Inspect", "inspect"], ["Trade", "trade"], ["Commission Craft", "commission"], ["Mute / Block...", "safety"], ["Report...", "report"], ["Close", "close"]]
 # Same reason vocabulary as /report and the server's chat_report gate.
@@ -643,39 +652,93 @@ func _on_player_action(action: String) -> void:
 		prefill("/w %s " % player_menu_name)
 	player_action.emit(action, player_menu_name)
 
-## Standing Need / Greed / Pass bar above the chat toggle, so it stays
-## reachable on touch even while the dock is collapsed. Hidden unless
-## the world layer says the party rule is need/greed.
+## Standing Need / Greed / Pass card. Its visibility is driven by the
+## server's party sharing agreement, not by local rewards or item ownership.
+## On short viewports never place it over transient ready / duel / invite
+## responses, vital portraits or the chat input; compact and reflow instead.
 func _build_loot_roll_bar() -> void:
 	loot_roll_bar = PanelContainer.new()
-	loot_roll_bar.anchor_left = 0.0
-	loot_roll_bar.anchor_right = 0.0
-	loot_roll_bar.anchor_top = 1.0
-	loot_roll_bar.anchor_bottom = 1.0
-	loot_roll_bar.offset_left = DOCK_LEFT
-	loot_roll_bar.offset_top = DOCK_BOTTOM - DOCK_HEIGHT - 80.0
-	loot_roll_bar.offset_right = DOCK_LEFT + DOCK_WIDTH
-	loot_roll_bar.offset_bottom = DOCK_BOTTOM - DOCK_HEIGHT - 32.0
 	loot_roll_bar.visible = false
 	root.add_child(loot_roll_bar)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	loot_roll_bar.add_child(row)
-	var label := Label.new()
-	label.text = "Loot roll:"
-	row.add_child(label)
+	loot_roll_label = Label.new()
+	loot_roll_label.text = "Loot roll:"
+	row.add_child(loot_roll_label)
 	for entry in [["Need", "need"], ["Greed", "greed"], ["Pass", "pass"]]:
 		var b := Button.new()
 		b.text = entry[0]
 		b.tooltip_text = "Roll %s for party loot (same as /roll %s)" % [entry[0], entry[1]]
 		b.custom_minimum_size = Vector2(84, 44)
+		b.focus_mode = Control.FOCUS_NONE # Enter must open chat, not re-fire
 		var choice: String = entry[1]
 		b.pressed.connect(func(): loot_roll_chosen.emit(choice))
 		row.add_child(b)
 
+func _queue_loot_layout() -> void:
+	if not loot_roll_requested or loot_layout_queued:
+		return
+	loot_layout_queued = true
+	_resize_loot_roll_bar.call_deferred()
+
+func _resize_loot_roll_bar() -> void:
+	loot_layout_queued = false
+	if not is_instance_valid(loot_roll_bar):
+		return
+	if not loot_roll_requested or quick_actions_open() or player_menu.visible or title_panel.visible:
+		loot_roll_bar.hide()
+		return
+	var view := root.get_viewport_rect().size
+	var width := minf(DOCK_WIDTH, view.x - DOCK_LEFT * 2.0)
+	loot_roll_label.visible = width >= 340.0
+	var min_size := loot_roll_bar.get_combined_minimum_size()
+	if width < min_size.x:
+		loot_roll_bar.hide()
+		return
+	var height := maxf(48.0, min_size.y)
+	var bottom := view.y - height - DOCK_LEFT
+	if bottom < DOCK_LEFT:
+		loot_roll_bar.hide()
+		return
+	var upper := minf(132.0, bottom)
+	# Preserve the old comfortable desktop slot when it fits, or shift
+	# below the portrait band. Consider only *visible* other chat controls.
+	var desired := clampf(view.y + DOCK_BOTTOM - DOCK_HEIGHT - 80.0, upper, bottom)
+	var occupied: Array[Rect2] = []
+	for control in [panel, invite_popup, ready_bar, duel_bar, toggle_button, mail_badge, emote_button, ping_button, away_button, phrase_button]:
+		if is_instance_valid(control) and control.is_visible_in_tree():
+			occupied.append(control.get_global_rect().grow(6.0))
+	# Search slot boundaries, not every pixel. If the left column is busy,
+	# a right-edge column is only used on sufficiently wide viewports.
+	var xs: Array[float] = [DOCK_LEFT]
+	if view.x >= width * 2.0 + DOCK_LEFT * 3.0:
+		xs.append(view.x - width - DOCK_LEFT)
+	for x in xs:
+		var candidates: Array[float] = [desired, upper, bottom]
+		for rect in occupied:
+			candidates.append(rect.position.y - height)
+			candidates.append(rect.end.y)
+		candidates.sort_custom(func(a: float, b: float): return absf(a - desired) < absf(b - desired))
+		for y in candidates:
+			if y < upper or y > bottom:
+				continue
+			var slot := Rect2(Vector2(x, y), Vector2(width, height))
+			if occupied.any(func(rect: Rect2): return slot.intersects(rect)):
+				continue
+			loot_roll_bar.position = slot.position
+			loot_roll_bar.size = slot.size
+			loot_roll_bar.show()
+			return
+	# The smallest window can have multiple time-limited prompts. Keep
+	# them clickable; defer the persistent roll card until they close.
+	# /roll remains available in chat and the server agreement is retained.
+	loot_roll_bar.hide()
+
 func set_loot_roll_visible(on: bool) -> void:
-	if loot_roll_bar != null:
-		loot_roll_bar.visible = on
+	loot_roll_requested = on
+	_resize_loot_roll_bar()
+	_queue_loot_layout()
 
 ## Buttons beside the chat dock are below the touch joystick boundary.
 ## Reserve only the visible button rectangles before the touch controller
@@ -683,9 +746,9 @@ func set_loot_roll_visible(on: bool) -> void:
 func quick_control_at(at: Vector2) -> bool:
 	if not visible:
 		return false
-	# A nonmodal duel card still owns its visible GUI rectangle. Touch
-	# elsewhere continues moving normally; its buttons never claim a stick.
-	for card in [ready_bar, duel_bar]:
+	# Nonmodal social cards own their visible GUI rectangles. Touch
+	# elsewhere continues moving normally; these buttons never claim a stick.
+	for card in [ready_bar, duel_bar, loot_roll_bar]:
 		if is_instance_valid(card) and card.is_visible_in_tree() and card.get_global_rect().has_point(at):
 			return true
 	for button in [toggle_button, mail_badge, emote_button, ping_button, away_button, phrase_button]:
