@@ -27,10 +27,11 @@ def check(base, candidate, restoration=None):
     moved = set(b) - set(n)
     assert len(selected) == 48 and len(moved) == 96
     assert {b[x][0] for x in moved} == selected
+    resident_atlases = late_sky_resident_atlases()
     restored = set(nl) - set(bl) - moved
     assert len(restored) == 2
-    assert {nl[x][0] for x in restored} == late_sky_resident_atlases()
-    assert not any(x[0] in late_sky_resident_atlases() for x in list(b.values())+list(bl.values()))
+    assert {nl[x][0] for x in restored} == resident_atlases
+    assert not any(x[0] in resident_atlases for x in list(b.values())+list(bl.values()))
     if restoration:
         donor = inventory(restoration)
         assert all(nl[x] == donor[x] for x in restored)
@@ -74,8 +75,9 @@ def reassemble(base, candidate, restoration):
         raise ValueError("Reassembly requires a separately exported original Lark sprite pack")
     raw = restoration.read_bytes()
     donor_entries = read_pack(raw)
+    resident_atlases = late_sky_resident_atlases()
     selected = [e for e, owner in zip(donor_entries, sources(raw, donor_entries))
-                if owner in late_sky_resident_atlases()]
+                if owner in resident_atlases]
     assert len(selected) == 2, "restored original imported texture and remap"
     entries.extend((name, len(data)+offset, size, tail)
                    for name, offset, size, tail in selected)
