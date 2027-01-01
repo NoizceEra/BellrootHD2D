@@ -16,6 +16,8 @@ var active := false
 var seen_finger := false
 var stick_finger := -1
 var stick_home := Vector2.ZERO
+# The visible base is clamped on-screen; the physical thumb origin is not.
+var stick_origin := Vector2.ZERO
 var stick_at := Vector2.ZERO
 var owned_fingers:Dictionary={}
 var held := {}        # finger -> button id
@@ -98,6 +100,7 @@ func on_phone() -> bool:
 
 func release() -> void:
 	stick_finger = -1
+	stick_origin = Vector2.ZERO
 	stick_at = Vector2.ZERO
 	held.clear()
 	pending.clear()
@@ -259,6 +262,7 @@ func finger_down(finger: int, at: Vector2) -> bool:
 		return true
 	if stick_finger < 0 and _stick_zone(at):
 		stick_finger = finger
+		stick_origin = at
 		var r: float = _stick_radius()
 		stick_home = at.clamp(Vector2(r + 12, r + 12), size - Vector2(r + 12, r + 12))
 		finger_move(finger, at)
@@ -278,7 +282,7 @@ func finger_move(finger: int, at: Vector2) -> void:
 	if finger != stick_finger:
 		return
 	var r: float = _stick_radius()
-	stick_at = (at - stick_home).limit_length(r)
+	stick_at = (at - stick_origin).limit_length(r)
 	var push := stick_at / r
 	game.player.touch_input = Vector2.ZERO if push.length() < 0.18 else push
 	queue_redraw()
@@ -292,6 +296,7 @@ func finger_cancel(finger: int) -> void:
 	held.erase(finger)
 	if finger == stick_finger:
 		stick_finger = -1
+		stick_origin = Vector2.ZERO
 		stick_at = Vector2.ZERO
 		game.player.touch_input = Vector2.ZERO
 	queue_redraw()
@@ -308,7 +313,17 @@ func finger_up(finger: int) -> void:
 	queue_redraw()
 	if finger == stick_finger:
 		stick_finger = -1
+		stick_origin = Vector2.ZERO
+		stick_at = Vector2.ZERO
 		game.player.touch_input = Vector2.ZERO
+
+func _finish_finger_at(finger: int, at: Vector2) -> void:
+	# A touchend can arrive without any intermediate drag event.
+	# The release itself must still be over the original deferred disc.
+	if pending.has(finger) and button_at(at) != pending[finger].id:
+		finger_cancel(finger)
+	else:
+		finger_up(finger)
 
 func _input(event: InputEvent) -> void:
 	var web_canceled := false
@@ -326,7 +341,7 @@ func _input(event: InputEvent) -> void:
 		owned_fingers.erase(event.index)
 	if event is InputEventScreenTouch and not event.pressed and owned_fingers.has(event.index):
 		owned_fingers.erase(event.index)
-		finger_up(event.index)
+		_finish_finger_at(event.index, event.position)
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventScreenDrag and owned_fingers.has(event.index):
@@ -341,7 +356,7 @@ func _input(event: InputEvent) -> void:
 			seen_finger = true
 			apply_mode()
 		if not event.pressed:
-			finger_up(event.index)
+			_finish_finger_at(event.index, event.position)
 		elif is_visible_in_tree():
 			# Visible chat-row controls are foreground GUI, not joystick.
 			# Do not mark handled: the regular Control receives this same touch.
