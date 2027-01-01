@@ -1,6 +1,6 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict");
-const {WebSocket}=require("ws"),{createTransport,SOFT,HARD}=require("../world_transport");
+const {WebSocket}=require("ws"),{createTransport,SOFT,HARD,MOVEMENT_BATCH_MAX}=require("../world_transport");
 function fake(){return {readyState:WebSocket.OPEN,bufferedAmount:0,packets:[],bytes:0,
  send(s){this.packets.push(JSON.parse(s));this.bytes+=s.length},
  terminate(){this.readyState=WebSocket.CLOSED}}}
@@ -27,11 +27,11 @@ test("idle resync is free: identical coords deduped per recipient",()=>{
 
 test("congestion-dropped update is not deduped away; resync recovers it",()=>{
  const t=createTransport(),a=fake();
- a.bufferedAmount=SOFT; // ephemeral movement refused at enqueue
+ a.bufferedAmount=SOFT; // batched movement held until the wire can accept it
  t.movement(a,batch,move("frog",5,5),"");t.flush();
  assert.equal(a.packets.length,0);
- a.bufferedAmount=0; // resync repeats the same coords: must deliver
- t.movement(a,batch,move("frog",5,5),"");t.flush();
+ a.bufferedAmount=0; // no new movement or periodic resync needed
+ t.flush();
  assert.deepEqual(a.packets,[{type:"player_moves",players:[["frog",5,5]]}]);
 });
 
@@ -40,11 +40,53 @@ test("flush retains freshest batch under congestion instead of discarding",()=>{
  t.movement(a,batch,move("frog",1,1),"");
  a.bufferedAmount=SOFT;t.flush();
  assert.equal(a.packets.length,0);
- t.movement(a,batch,move("frog",2,2),""); // refused while congested
- a.bufferedAmount=0;t.flush(); // retained entry delivers (stale-but-latest queued)
+ t.movement(a,batch,move("frog",2,2),""); // overwrite under congestion
+ a.bufferedAmount=0;t.flush();
+ assert.deepEqual(a.packets,[{type:"player_moves",players:[["frog",2,2]]}]);
+ t.movement(a,batch,move("frog",2,2),"");t.flush();
+ assert.equal(a.packets.length,1,"no redundant resync");
+});
+
+test("return to last delivered coordinates cancels an in-flight excursion",()=>{
+ const t=createTransport(),a=fake();
+ t.movement(a,batch,move("frog",1,1),"");t.flush();
+ t.movement(a,batch,move("frog",2,2),"");
+ a.bufferedAmount=SOFT;
+ t.flush();t.movement(a,batch,move("frog",1,1),"");
+ a.bufferedAmount=0;t.flush();
  assert.deepEqual(a.packets,[{type:"player_moves",players:[["frog",1,1]]}]);
- t.movement(a,batch,move("frog",2,2),"");t.flush(); // resync brings it current
- assert.deepEqual(a.packets[1],{type:"player_moves",players:[["frog",2,2]]});
+});
+
+test("leave and fresh join fence queued coordinates and stale delivery history",()=>{
+ const t=createTransport(),a=fake();
+ t.movement(a,batch,move("frog",1,1),"");t.flush();
+ t.movement(a,batch,move("frog",2,2),"");
+ t.movement(a,batch,move("owl",3,3),"");
+ a.bufferedAmount=SOFT;t.flush();
+ t.send(a,{type:"player_leave",id:"frog"});
+ a.bufferedAmount=0;t.flush();
+ assert.deepEqual(a.packets.slice(1),[
+  {type:"player_leave",id:"frog"},{type:"player_moves",players:[["owl",3,3]]}
+ ]);
+ a.bufferedAmount=SOFT;t.movement(a,batch,move("frog",9,9),"");
+ t.send(a,{type:"player_join",player:{id:"frog",x:4,z:4}});
+ a.bufferedAmount=0;t.flush();
+ assert.equal(a.packets.at(-1).type,"player_join");
+ t.movement(a,batch,move("frog",1,1),"");t.flush();
+ assert.deepEqual(a.packets.at(-1),{type:"player_moves",players:[["frog",1,1]]},
+  "coordinate delivered in old lifetime must not suppress current actor update");
+});
+
+test("soft queue stays bounded while preserving latest positions of queued actors",()=>{
+ const t=createTransport(),a=fake();a.bufferedAmount=SOFT;
+ for(let i=0;i<MOVEMENT_BATCH_MAX+5;i++)t.movement(a,batch,move("p"+i,i,0),"");
+ t.movement(a,batch,move("p0",999,0),"");
+ assert.equal(a.packets.length,0);
+ a.bufferedAmount=0;t.flush();
+ assert.equal(a.packets.length,1);
+ assert.equal(a.packets[0].players.length,MOVEMENT_BATCH_MAX);
+ assert.deepEqual(a.packets[0].players[0],["p0",999,0]);
+ assert.equal(t.stats().movement_dropped,5);
 });
 
 test("legacy clients dedupe too; byte counters track delivered payload",()=>{

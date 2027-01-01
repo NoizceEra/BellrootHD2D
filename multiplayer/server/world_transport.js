@@ -9,8 +9,11 @@
 // - A coordinate counts as "sent" only when it actually leaves on the
 //   socket, so an update dropped under congestion is still recovered by
 //   the next resync (dedupe never suppresses an undelivered position).
-// - A congested recipient's pending batch is retained (latest position per
-//   actor, bounded by MOVEMENT_BATCH_MAX) rather than discarded on flush.
+// - A congested recipient retains the latest position of each queued actor,
+//   including updates received while soft-congested. Returning to the last
+//   delivered position cancels an undelivered excursion.
+// - Actor leave/join is a critical visibility boundary: never flush old
+//   coordinates after a leave or dedupe against the previous actor lifetime.
 // - Byte counters feed ops_metrics so stream load and paid-scale triggers
 //   are measured, not guessed.
 const {WebSocket}=require("ws");
@@ -43,7 +46,17 @@ function createTransport(){
   if(seen.size>=LAST_SENT_MAX&&!seen.has(id))seen.clear();
   seen.set(id,key);
  }
+ function forgetActor(ws,id){
+  const queue=batches.get(ws);
+  if(queue){queue.delete(id);if(!queue.size)batches.delete(ws)}
+  const seen=lastSent.get(ws);
+  if(seen){seen.delete(id);if(!seen.size)lastSent.delete(ws)}
+ }
  function send(ws,msg){
+  // Visibility transitions are ordered critical packets. An older pending
+  // movement for that actor must not outlive either transition.
+  if(msg.type==="player_leave")forgetActor(ws,msg.id);
+  else if(msg.type==="player_join")forgetActor(ws,msg.player?.id);
   const ephemeral=EPHEMERAL.has(msg.type);
   if(!writable(ws,ephemeral))return;
   const body=JSON.stringify(msg);
@@ -51,8 +64,17 @@ function createTransport(){
  }
  function movement(ws,peer,packet,serialized){
   const x=round3(packet.x),z=round3(packet.z),key=x+","+z;
-  if(lastSent.get(ws)?.get(packet.id)===key){counters.movement_deduped++;return}
-  if(!writable(ws,true))return;
+  if(lastSent.get(ws)?.get(packet.id)===key){
+   // If A was delivered, B was queued, then A is the newest observation
+   // again, sending the pending B would cause a visible backwards snap.
+   const queue=batches.get(ws);
+   if(queue){queue.delete(packet.id);if(!queue.size)batches.delete(ws)}
+   counters.movement_deduped++;return;
+  }
+  // Hard congestion still disconnects. Legacy packets remain disposable
+  // under SOFT; batched recipients instead update their bounded latest-only
+  // map and flush only once the buffer returns below the soft threshold.
+  if(!writable(ws,!peer.batchMovement))return;
   if(!peer.batchMovement){
    try{ws.send(serialized);counters.movement_bytes+=serialized.length;delivered(ws,packet.id,key)}catch{ws.terminate()}
    return;
