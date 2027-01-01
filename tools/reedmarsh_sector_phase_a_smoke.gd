@@ -164,6 +164,42 @@ func expected_fixture(host: Node3D, scenery: RefCounted) -> Dictionary:
 		"keeps": digest(expected_keep), "records": digest(records), "bounds": str(union),
 		"visual_count": visuals.size(), "collision_count": collisions.size(), "keep_count": expected_keep.size()}
 
+## Actual PhysicsServer query after one registration frame: every authored
+## solid point has its own live collision shape and every authored open/arch
+## centre is traversable at player height (feet remain separate).
+func _collision_probe(host: Node3D) -> Dictionary:
+	await physics_frame
+	await process_frame
+	await physics_frame
+	var space := host.get_world_3d().direct_space_state
+	var hit_count := 0
+	var open_count := 0
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.12
+	q.shape = sphere
+	q.collide_with_bodies = true
+	q.collide_with_areas = false
+	for n in host.get_children():
+		if n is StaticBody3D:
+			q.transform = Transform3D(Basis.IDENTITY, n.global_position)
+			var hits := space.intersect_shape(q)
+			var own := false
+			for h in hits:
+				if h.collider == n:
+					own = true
+			check(own, "actual solid collision at " + str(n.position))
+			hit_count += int(own)
+	for plan in plans():
+		for row in plan[1]:
+			if float(row[5]) <= 0.0:
+				var at := Vector3(row[1], 0.5, row[2])
+				q.transform = Transform3D(Basis.IDENTITY, at)
+				var clear := space.intersect_shape(q).is_empty()
+				check(clear, "actual open dressing/arch centre " + str(row[0]))
+				open_count += int(clear)
+	return {"solid_hits": hit_count, "clear_centres": open_count}
+
 func _render_fixture(host: Node3D, filename: String) -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
@@ -198,6 +234,17 @@ func _render_fixture(host: Node3D, filename: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	check(not img.is_empty() and img.save_png(out.path_join(filename)) == OK, "actual rendered pixels " + filename)
+	# Close view quadrants avoid the authored 58+6 range cull leaving later
+	# model rows outside the first overview. Identical real rendering inputs.
+	for i in range(4):
+		var target := Vector3(126.0 if i % 2 == 0 else 154.0, 0, -38.0 if i < 2 else -12.0)
+		cam.look_at_from_position(target + Vector3(0, 25, 28), target, Vector3.UP)
+		for n in range(8):
+			await process_frame
+		await RenderingServer.frame_post_draw
+		img = root.get_texture().get_image()
+		var name := "reedmarsh_view_%d.png" % i
+		check(not img.is_empty() and img.save_png(out.path_join(name)) == OK, "actual rendered pixels " + name)
 
 func fixture() -> Dictionary:
 	var host := ColliderHost.new()
@@ -214,6 +261,7 @@ func fixture() -> Dictionary:
 	if scenery.has_method("reedmarsh_visual_records"):
 		check(snapshot.size() == 12 and scenery.reedmarsh_visual_records().size() == 60, "earlier immutable snapshot not mutated by later registration")
 	var payload := expected_fixture(host, scenery)
+	payload["actual_collision_probe"] = await _collision_probe(host)
 	var joined := StaticBatch.join_kit_landmarks(host, 0, false, 58.0, -1.0, "--lite" in OS.get_cmdline_user_args())
 	var after: Array = []
 	for n in host.get_children():
