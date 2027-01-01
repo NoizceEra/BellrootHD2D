@@ -36,6 +36,9 @@ jobs:
       - name: Native Python save-contract unit tests
         run: python3 -m unittest discover -s tools -p test_check_save_fixtures.py -v
 
+      - name: Validate portable native notice archive contract
+        run: python3 -m unittest discover -s tools -p test_package_native_release.py -v
+
       - name: Verify current, legacy and M24 save fixtures
         run: |
           python3 tools/check_save_fixtures.py \
