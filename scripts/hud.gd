@@ -2336,6 +2336,8 @@ func shared_quick_control_at(at: Vector2) -> bool:
 	if not is_instance_valid(game) or not is_instance_valid(game.shared_presence):
 		return false
 	var presence: Variant = game.shared_presence
+	if is_instance_valid(presence.progression_ui) and presence.progression_ui.quick_control_at(at):
+		return true
 	return is_instance_valid(presence.chat_ui) and presence.chat_ui.quick_control_at(at)
 
 func blocking() -> bool:

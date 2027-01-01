@@ -2,6 +2,10 @@ extends CanvasLayer
 ## Session trial rewards are deliberately separate from locally saved RPG stats.
 ## Only configured verified characters display server-backed persistence.
 var panel: PanelContainer
+var toast_panel: PanelContainer
+var toast_label: Label
+var scroll: ScrollContainer
+var close_button: Button
 var heading: Label
 var stats: Label
 var xp_bar: ProgressBar
@@ -17,42 +21,68 @@ var reward_tween: Tween
 var ledger_pinned := false
 var reward_sequence := 0
 
-func _ready() -> void:
-	layer = 21
-	panel = PanelContainer.new()
-	# Top-centre and only briefly visible after a reward, so it never parks on
-	# the minimap/notes (top-right), player card (top-left) or joystick.
-	panel.anchor_left = 0.5
-	panel.anchor_right = 0.5
-	panel.anchor_top = 0.0
-	panel.anchor_bottom = 0.0
-	panel.offset_left = -140.0
-	panel.offset_right = 140.0
-	panel.offset_top = 34.0
-	panel.offset_bottom = 34.0
-	panel.grow_vertical = Control.GROW_DIRECTION_END
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.visible = false
+func _card() -> PanelContainer:
+	var card := PanelContainer.new()
+	card.anchor_left = 0.5
+	card.anchor_right = 0.5
+	card.anchor_top = 0.0
+	card.anchor_bottom = 0.0
+	card.grow_vertical = Control.GROW_DIRECTION_END
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.visible = false
 	var parchment := StyleBoxFlat.new()
 	parchment.bg_color = Color(0.12, 0.16, 0.15, 0.93)
 	parchment.border_color = Color(0.72, 0.58, 0.34, 0.90)
 	parchment.set_border_width_all(2)
 	parchment.set_corner_radius_all(8)
 	parchment.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", parchment)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(panel)
-	get_viewport().size_changed.connect(_resize_panel)
-	_resize_panel()
-	var v := VBoxContainer.new()
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_theme_constant_override("separation", 3)
-	panel.add_child(v)
+	card.add_theme_stylebox_override("panel", parchment)
+	add_child(card)
+	return card
+
+func _ready() -> void:
+	layer = 21
+	# An earned reward is a short, passive notice, never the full inventory.
+	# Only an explicitly opened ledger owns GUI input.
+	toast_panel = _card()
+	toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast_label = Label.new()
+	toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toast_label.add_theme_color_override("font_color", Color("e9bf68"))
+	toast_label.add_theme_font_size_override("font_size", 12)
+	toast_panel.add_child(toast_label)
+	panel = _card()
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var body := VBoxContainer.new()
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_theme_constant_override("separation", 5)
+	panel.add_child(body)
+	var header := HBoxContainer.new()
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(header)
 	heading = Label.new()
 	heading.text = "✦  SHARED GROVE TRIALS"
 	heading.add_theme_font_size_override("font_size", 14)
 	heading.add_theme_color_override("font_color", Color("eecf8a"))
-	v.add_child(heading)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	header.add_child(heading)
+	close_button = Button.new()
+	close_button.text = "Close"
+	close_button.custom_minimum_size = Vector2(64.0, 44.0)
+	close_button.focus_mode = Control.FOCUS_NONE
+	close_button.pressed.connect(toggle_ledger)
+	header.add_child(close_button)
+	scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(scroll)
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 3)
+	scroll.add_child(v)
 	stats = Label.new()
 	stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stats.text = "Loading shared-world rewards…"
@@ -90,21 +120,33 @@ func _ready() -> void:
 	scope_label = Label.new()
 	scope_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scope_label.add_theme_font_size_override("font_size", 10)
-	v.add_child(scope_label)
+	body.add_child(scope_label)
+	body.move_child(scope_label, 1)
 	event_label = Label.new()
 	event_label.text = ""
 	event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	event_label.add_theme_color_override("font_color", Color("e9bf68"))
 	event_label.add_theme_font_size_override("font_size", 12)
 	v.add_child(event_label)
+	get_viewport().size_changed.connect(_resize_panel)
+	_resize_panel()
 
 func _resize_panel() -> void:
-	# Keep the ledger centred through orientation changes. The old narrow
-	# offset pushed even a 313px ledger past the right edge of the viewport.
-	var width := get_viewport().get_visible_rect().size.x
-	var half := minf(160.0, maxf(0.0, (width - 24.0) / 2.0))
-	panel.offset_left = -half
-	panel.offset_right = half
+	# Center both cards across orientation changes, and bound the pinned
+	# scroll viewport even when a character has a long quest/title history.
+	var viewport_size := get_viewport().get_visible_rect().size
+	var half := minf(160.0, maxf(0.0, (viewport_size.x - 24.0) / 2.0))
+	for card in [panel, toast_panel]:
+		card.offset_left = -half
+		card.offset_right = half
+		card.offset_top = 34.0
+	panel.offset_bottom = 34.0 + minf(450.0, maxf(0.0, viewport_size.y - 46.0))
+	toast_panel.offset_bottom = 34.0
+
+func quick_control_at(at: Vector2) -> bool:
+	# Touch is processed before Control GUI events. Claim the actually
+	# displayed ledger bounds only; the passive toast must never claim input.
+	return visible and ledger_pinned and is_instance_valid(panel) and panel.is_visible_in_tree() and panel.get_global_rect().has_point(at)
 
 func apply_state(data: Dictionary) -> void:
 	if stats == null:
@@ -160,9 +202,13 @@ func apply_state(data: Dictionary) -> void:
 func toggle_ledger() -> void:
 	ledger_pinned = not ledger_pinned
 	panel.visible = ledger_pinned
+	toast_panel.hide()
 	if ledger_pinned:
+		scroll.scroll_vertical = 0
 		event_label.text = "Shared inventory / type /gear to close"
 		event_label.modulate = Color.WHITE
+		if reward_tween != null and reward_tween.is_running():
+			reward_tween.kill()
 
 func show_reward(data: Dictionary) -> void:
 	if event_label == null:
@@ -184,12 +230,16 @@ func show_reward(data: Dictionary) -> void:
 		caption, int(earned.get("xp", 0)), int(earned.get("coins", 0)), leaf_text]
 	if reward_tween != null and reward_tween.is_running():
 		reward_tween.kill()
-	panel.visible = true
+	toast_label.text = event_label.text
+	toast_panel.visible = not ledger_pinned
+	_resize_panel()
 	reward_sequence += 1
 	var sequence := reward_sequence
 	get_tree().create_timer(8.0).timeout.connect(func():
-		if not ledger_pinned and sequence == reward_sequence and panel != null and is_instance_valid(panel):
-			panel.visible = false)
+		if sequence == reward_sequence and is_instance_valid(toast_panel):
+			toast_panel.hide())
 	event_label.modulate = Color(1, 0.9, 0.58, 1)
-	reward_tween = create_tween()
+	toast_label.modulate = event_label.modulate
+	reward_tween = create_tween().set_parallel(true)
 	reward_tween.tween_property(event_label, "modulate:a", 0.25, 5.0)
+	reward_tween.tween_property(toast_label, "modulate:a", 0.25, 5.0)
