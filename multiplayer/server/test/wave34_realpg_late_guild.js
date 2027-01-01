@@ -138,9 +138,10 @@ async function waitNew(c,from,predicate,label){
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
 async function main(){
  const baseline=runName==="baseline",outcomes=[];
- await openDb(true);const url=await openApp();
+ const testCase=process.env.BR_REALPG_CASE;assert(["guild-hide","social-hide","social-block"].includes(testCase));
+ await openDb(true);let url=await openApp();
  const ai=await admitted(url,"wave34late-a","W34LateA","hammer"),bi=await admitted(url,"wave34late-b","W34LateB","bow"),ci=await admitted(url,"wave34late-c","W34LateC","hammer");
- const a=ai.c,c=ci.c;let b=bi.c;
+ let a=ai.c,b=bi.c,c=ci.c;
  const ac=await createChar(a,"W34LateA","hammer"),bc=await createChar(b,"W34LateB","bow"),cc=await createChar(c,"W34LateC","hammer");
  await select(a,ac);await select(b,bc);await select(c,cc);
  const aa=await repo.ensureActiveAccount(issuer,"wave34late-a"),ba=await repo.ensureActiveAccount(issuer,"wave34late-b"),ca=await repo.ensureActiveAccount(issuer,"wave34late-c");
@@ -191,18 +192,23 @@ async function main(){
   if(baseline)assert(row.last_seen>0,"baseline stale policy leaks disconnect stamp");
   else{assert.equal(row.last_seen,null);passed("Late committed restriction plus disconnect suppressed",{type,action:actionName,row});}
   await delay(750);const fresh=await pull(type);assert.equal(fresh.online,false);assert.equal(fresh.last_seen,null);
+  // Independent fresh fixture per race; restart only this synthetic
+  // application before rejoining to avoid coupling three packet races to
+  // old socket/rejoin timing. PostgreSQL is unchanged and re-probed.
+  await closeAll();await openDb(false);url=await openApp();
+  a=(await admitted(url,"wave34late-a","W34LateA","hammer")).c;
   b=(await admitted(url,"wave34late-b","W34LateB","bow")).c;
-  const resumed=await select(b,bc);assert.equal(resumed.selected.character_id,bc);assert.equal(resumed.state.xp,0);await delay(750);
+  c=(await admitted(url,"wave34late-c","W34LateC","hammer")).c;
+  await select(a,ac);const resumed=await select(b,bc);await select(c,cc);
+  assert.equal(resumed.selected.character_id,bc);assert.equal(resumed.state.xp,0);await delay(950);
   await action(b,actionName==="privacy"?"privacy":"unblock",actionName==="privacy"?{enabled:true}:{handle:"W34LateA"});
   assert.equal((await pull(type)).online,true);
   passed("Same selected character rejoin and explicit relaxation restore visibility",{type,action:actionName});
  }
- await race("guild_presence","privacy");
- await race("social_get","privacy");
- await race("social_get","block");
+ await race(testCase==="guild-hide"?"guild_presence":"social_get",testCase==="social-block"?"block":"privacy");
  const counts=(await admin.query("SELECT (SELECT count(*) FROM player_accounts) accounts,(SELECT count(*) FROM player_characters) chars,(SELECT count(*) FROM mutation_receipts) receipts,(SELECT count(*) FROM character_saves) legacy,(SELECT count(*) FROM player_characters WHERE xp<>0 OR coins<>0) changed")).rows[0];
  assert.deepEqual(counts,{accounts:"3",chars:"3",receipts:"0",legacy:"0",changed:"0"});
  passed("Exact 3 accounts/characters, no reward, legacy save or progression mutation");
- if(baseline){assert.equal(outcomes.length,3);throw Error("Expected prior authority late-policy timestamp leaks observed");}
+ if(baseline){assert.equal(outcomes.length,1);throw Error("Expected prior authority late-policy timestamp leaks observed");}
 }
 main().then(()=>console.log("RESULT",JSON.stringify({passed:checkLog.length}))).catch(e=>{console.error("FAIL",e.stack);process.exitCode=1}).finally(closeAll);
