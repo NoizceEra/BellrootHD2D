@@ -73,11 +73,34 @@ func _run()->void:
 			if scroll!=null:
 				var bar:=scroll.get_v_scroll_bar()
 				check(bar.max_value>bar.page,label+" vertical overflow actually scrollable")
+				# A touch browser synthesizes a pressed mouse event on the GUI.
+				# The former panel-wide close handler dismissed Help on swipe start.
+				var mouse_down:=InputEventMouseButton.new()
+				mouse_down.button_index=MOUSE_BUTTON_LEFT
+				mouse_down.pressed=true
+				mouse_down.position=scroll.get_global_rect().get_center()
+				hud.help_panel.gui_input.emit(mouse_down)
+				check(hud.help_panel.visible,label+" GUI press cannot dismiss guide")
+				if not hud.help_panel.visible:
+					hud.toggle_help()
+					await settle()
+				var wheel:=InputEventMouseButton.new()
+				wheel.button_index=MOUSE_BUTTON_WHEEL_DOWN
+				wheel.pressed=true
+				wheel.position=scroll.get_global_rect().get_center()
+				wheel.global_position=wheel.position
+				root.push_input(wheel,true)
+				await settle()
+				check(hud.help_panel.visible,label+" mouse wheel does not dismiss")
+				check(scroll.scroll_vertical>0,label+" actual GUI wheel advances scroll")
 				scroll.scroll_vertical=int(bar.max_value)
 				await settle()
 				check(scroll.scroll_vertical>0 and close!=null and view.encloses(close.get_global_rect()),label+" scroll reaches end without moving Close")
 			else:
 				check(false,label+" vertical overflow actually scrollable")
+				check(false,label+" GUI press cannot dismiss guide")
+				check(false,label+" mouse wheel does not dismiss")
+				check(false,label+" actual GUI wheel advances scroll")
 				check(false,label+" scroll reaches end without moving Close")
 			if close!=null:close.pressed.emit()
 			else:hud.escape()
