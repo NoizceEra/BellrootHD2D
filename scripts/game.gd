@@ -2924,6 +2924,10 @@ func nearby_prompt() -> String:
 		if windgrass_allowed():
 			if player.global_position.distance_to(wind.FRONTIER_EXIT)<=1.8:return "[E]  Travel to Windgrass Reach"
 			if wind.holds(player.global_position):
+				# Match interact() priority: the optional shrine is actionable before
+				# the regional contact fallback, including its settled reread.
+				var shrine_action:String=preload("res://scripts/plains_waystation_lantern.gd").prompt(self)
+				if shrine_action!="":return shrine_action
 				if player.global_position.distance_to(wind.ARRIVAL)<=1.8:return "[E]  Return to Outer Watch"
 				var contact:String=wind.at_site(player.global_position)
 				if contact!="":return "[E]  Speak to "+preload("res://scripts/underroot/plains_chapter.gd").speaker(contact)

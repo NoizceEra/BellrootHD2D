@@ -15,7 +15,9 @@ const SURVEY := "underroot_survey_note_seen"
 ## of the waystation automaton site (1478,0,405) and supply cache.
 const AT := Vector3(1471, 0, 411)
 const RADIUS := 2.2
-const AGAIN_RADIUS := 1.1
+# The shrine has a physical footprint; the same reachable ring must also
+# admit the settled reread (no extra interaction or reward).
+const AGAIN_RADIUS := RADIUS
 
 ## In-memory only: reading the note is a moment, not save state.
 static var _shown := false
