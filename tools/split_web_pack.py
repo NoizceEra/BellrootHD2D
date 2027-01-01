@@ -1154,6 +1154,120 @@ def civilian_variant_atlases(owners):
 
 
 
+# Original atlases exclusive to the mounted Willowmere/Fen, Lower Roads
+# refuge, Great Plains and exterior region actors.  The ordinary base
+# species, globally openable SideTales and shared companion sheets stay.
+LATE_REGION_ACTORS = {
+    "fox_rowan_woodland_flowers_sword", "fox_rowan_festival_circlet_crook",
+    "fox_rowan_courier_cap_wand", "fox_rowan_base",
+    "salamander_marl_shell_mushroom_flute", "salamander_marl_leaf_lily_lantern",
+    "beetle_brindle", "mouse_tuck", "turtle_orra_rain",
+    "woodland_squirrel", "woodland_falcon", "woodland_raven",
+}
+# Fingerprints of only the audited literal actor rows (not entire scripts).
+# Changing a location, caller or owner must trigger a new dependency audit.
+LATE_REGION_ACTOR_ROWS = {
+    "scripts/willowmere.gd": "d2a5e9f21ab6e9baaeddf85814e37547f9f862a9dc6db76cc53c7eabb19c10f9",
+    "scripts/willowmere_fen.gd": "bb4ef2f02a193b27a733ace7d87d582a110a306dae57ed7c7f280a4c354a01b3",
+    "scripts/underroot/exterior_region.gd": "f1c130a124e3da7a1843db1c6f3f9dbb616c0a70bcc6d1900d06ffcb7f77f4c8",
+    "scripts/underroot/great_plains_life.gd": "8104c91009fa963d2f75931cd68a4fd5c5f2c14c2ef22d40e3b367dbb96c2d58",
+    "scripts/underroot/great_plains_region.gd": "54e2ff10e0dfa637876bceae26bef567f783348280237081b7d81fdc4d6683c9",
+    "scripts/underroot/plains_settlement.gd": "97600724335ff08f5a0ca55a41b80fd615eb887203f8c0d73882b3b229e3fdf8",
+    "scripts/underroot/refuge_life.gd": "5f4677ccf8206794d7c09f041a845ca1a74fbcdf1fd2f8a30e038665c876f356",
+    "scripts/underroot/windgrass_region.gd": "4e40c2c50b2cc50eb8d11321efbca245947b6db5e1de2770043ad267cd1c6329",
+}
+LATE_REGION_JSON_ROWS = {
+    "content/regions/exterior_expansion.json": {
+        ("regions", 0, "sites", 0, "sheet"): "woodland_squirrel",
+        ("regions", 0, "sites", 2, "sheet"): "fox_rowan_courier_cap_wand",
+        ("regions", 0, "sites", 3, "sheet"): "woodland_squirrel",
+        ("regions", 1, "sites", 0, "sheet"): "woodland_raven",
+        ("regions", 1, "sites", 2, "sheet"): "woodland_falcon",
+    },
+    "content/regions/exterior_services.json": {
+        ("regions", "great_plains_frontier", "shop", "sheet"): "fox_rowan_courier_cap_wand",
+        ("regions", "briarwood_commons", "shop", "sheet"): "woodland_squirrel",
+        ("regions", "highwind_ridge", "shop", "sheet"): "woodland_raven",
+    },
+}
+
+
+def late_region_actor_atlases(owners):
+    """Fail closed on new readers, actor ownership, and detached entry gates."""
+    files = {}
+    for folder in ("scripts", "content", "data", "web", "multiplayer/server"):
+        for directory, dirs, names in os.walk(PROJECT / folder):
+            dirs[:] = [d for d in dirs if d not in {"node_modules", "build", ".git"}]
+            for name in names:
+                p = Path(directory) / name
+                if p.suffix in {".gd", ".json", ".ts", ".js", ".html", ".mjs", ".tres", ".tscn"} and name != "package-lock.json":
+                    files[p.relative_to(PROJECT).as_posix()] = p.read_text(encoding="utf-8")
+    for p in (*PROJECT.glob("*.tscn"), *PROJECT.glob("*.tres")):
+        files[p.name] = p.read_text(encoding="utf-8")
+    token = re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(sorted(LATE_REGION_ACTORS)) + r")(?![A-Za-z0-9_])")
+    actual = {path for path, text in files.items() if token.search(text)}
+    if actual != set(LATE_REGION_ACTOR_ROWS) | set(LATE_REGION_JSON_ROWS):
+        raise RuntimeError("Late regional actor acquired a new reader: " + str(sorted(actual)))
+    for path, digest in LATE_REGION_ACTOR_ROWS.items():
+        rows = [line.strip() for line in files[path].splitlines() if token.search(line)]
+        if hashlib.sha256("\n".join(rows).encode()).hexdigest() != digest:
+            raise RuntimeError("Late regional actor literal owner row changed: " + path)
+    def occurrences(obj, path=()):
+        if isinstance(obj, dict):
+            for key, value in obj.items():
+                yield from occurrences(value, path + (key,))
+        elif isinstance(obj, list):
+            for index, value in enumerate(obj):
+                yield from occurrences(value, path + (index,))
+        elif isinstance(obj, str) and token.search(obj):
+            yield path, obj
+    for path, expected in LATE_REGION_JSON_ROWS.items():
+        doc = json.loads(files[path])
+        if dict(occurrences(doc)) != expected:
+            raise RuntimeError("Late regional actor JSON owner changed: " + path)
+        if path.endswith("exterior_expansion.json") and [r.get("id") for r in doc["regions"]] != ["briarwood_commons", "highwind_ridge"]:
+            raise RuntimeError("Late regional actor exterior route ownership changed")
+    # Runtime consumers must still be the audited streamed region builders.
+    for module, callers in {
+        "great_plains_life": {"underroot/great_plains_region"},
+        "great_plains_region": {"region_stream"},
+        "plains_settlement": {"game", "underroot/great_plains_region", "underroot/windgrass_region"},
+        "windgrass_region": {"region_stream", "underroot/exterior_region", "underroot/great_plains_life"},
+        "exterior_region": {"region_stream"},
+        "refuge_life": {"game", "region_stream", "windows", "underroot/journey", "underroot/routes"},
+        "exterior_service_props": {"underroot/exterior_region", "underroot/great_plains_region", "underroot/windgrass_region"},
+    }.items():
+        needle = "res://scripts/underroot/" + module + ".gd"
+        if {p for p, b in files.items() if needle in b} != {"scripts/" + name + ".gd" for name in callers}:
+            raise RuntimeError("Late regional actor builder caller graph changed: " + module)
+    for path, fragment in (
+        ("scripts/region_stream.gd", 'elif id=="willowmere":\n\t\t\tWillow.build(world)'),
+        ("scripts/region_stream.gd", 'elif id=="willowmere_fen":\n\t\t\tFen.build(world)'),
+        ("scripts/region_stream.gd", 'if id in exterior.ids() and (not is_instance_valid(world.game) or not world.game.exterior_allowed(id)):'),
+        ("scripts/region_stream.gd", 'if id=="great_plains_windgrass" and (not is_instance_valid(world.game) or not world.game.windgrass_allowed()):'),
+        ("scripts/region_stream.gd", 'if id=="great_plains_frontier" and (not is_instance_valid(world.game) or not world.game.plains_allowed()):'),
+        ("scripts/region_stream.gd", 'if not is_instance_valid(world.game) or not world.game.underroot_region_allowed(id):'),
+        ("scripts/game.gd", 'if not Willowmere.holds(player.global_position) and player.global_position.distance_to(Willowmere.FERRY)<1.55 and Willowmere.open(flags,player.level) and not dungeon.inside() and player.alive and not in_combat():\n\t\tif not require_later_pack():return'),
+        ("scripts/game.gd", 'if pack != null and not pack.mounted and not starter_resume_safe(d, _resume_offline()):\n\t\tif not require_later_pack():'),
+        ("scripts/game.gd", 'return plains.enabled() and underroot_route_allowed() and plains.eligible(flags)'),
+        ("scripts/game.gd", 'return plains_allowed() and load("res://scripts/underroot/windgrass_story.gd").eligible(flags)'),
+        ("scripts/game.gd", 'return plains_allowed() and load("res://scripts/underroot/exterior_story.gd").eligible(id,flags)'),
+        ("scripts/game.gd", 'Lebellia.nearby(player.global_position)!="watch"'),
+        ("scripts/lebellia.gd", 'if region in ["lebellia","cloudgrove","willowmere"] and not game.require_later_pack():'),
+        ("scripts/region_stream.gd", 'if eager or capital_transition or current!="" or OS.has_feature("web"):'),
+        ("scripts/willowmere.gd", 'sprite.texture = Hero.sheet_frame(id,0,0)'),
+        ("scripts/underroot/refuge_life.gd", 'load("res://art/heroes/"+sheet+".png") as Texture2D'),
+        ("scripts/underroot/exterior_service_props.gd", 'vendor.texture=preload("res://scripts/hero.gd").sheet_frame(shop.sheet,0,0)'),
+        ("scripts/hero.gd", 'else load("res://art/heroes/%s.png" % id)'),
+    ):
+        if fragment not in files[path]:
+            raise RuntimeError("Late regional actor mount/loader gate changed: " + path)
+    result = {"art/heroes/" + id + ".png" for id in LATE_REGION_ACTORS}
+    if len(result) != 12 or any(owners.count(p) != 2 or not (PROJECT / p).is_file() for p in result):
+        raise RuntimeError("Late regional actor import closure changed")
+    return result
+
+
 def read_pack(data):
     if data[:4] != b"GDPC":
         raise ValueError("Not a Godot pack")
@@ -1233,6 +1347,7 @@ def split(output, keep_original=False):
     cloud_late |= fallback_late
     civilian_late, civilian_keep = civilian_variant_atlases(owners)
     cloud_late |= civilian_late
+    cloud_late |= late_region_actor_atlases(owners)
     if civilian_keep & cloud_late or any(LATER.search(source) and source not in keep for source in civilian_keep):
         raise RuntimeError("Civilian variant fallback would leave boot")
     if fallback_primary & cloud_late or any(LATER.search(source) and source not in keep for source in fallback_primary):
