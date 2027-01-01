@@ -58,6 +58,9 @@ case "${BELLROOT_REALM_PARTYBROWSER_SLOT:-one}" in
  fiftyone) D="$HOME/bellroot-wave32-loot-candidate-20261230"; P=55583; MARKER=bellroot-wave32-loot-candidate-disposable-20261230;;
  fiftytwo) D="$HOME/bellroot-wave32-loot-integrated-20261230"; P=55584; MARKER=bellroot-wave32-loot-integrated-disposable-20261230;;
  fiftythree) D="$HOME/bellroot-wave32-loot-retry-20261230"; P=55585; MARKER=bellroot-wave32-loot-retry-disposable-20261230;;
+ fiftyfour) D="$HOME/bellroot-wave33-ledger-candidate-20270101"; P=55586; MARKER=bellroot-wave33-ledger-candidate-disposable-20270101;;
+ fiftyfive) D="$HOME/bellroot-wave33-ledger-integrated-20270101"; P=55587; MARKER=bellroot-wave33-ledger-integrated-disposable-20270101;;
+ fiftysix) D="$HOME/bellroot-wave33-ledger-retry-20270101"; P=55588; MARKER=bellroot-wave33-ledger-retry-disposable-20270101;;
  *) echo 'Unknown disposable party fixture slot'; exit 2;;
 esac
 [ "${BELLROOT_REALM_BROWSERCOMBAT_QA:-}" = 1 ] || { echo 'Browser combat opt-in required'; exit 2; }
@@ -69,7 +72,7 @@ case "${1:-}" in
   if ss -ltn | grep -q ":$P "; then echo 'Fixture port occupied'; exit 2; fi
   "$B/initdb" -D "$D" -U qa_admin --auth=trust -E UTF8 >/dev/null
   printf '%s\n' "$MARKER" > "$MARK"
-  case "$MARKER" in bellroot-wave27-*|bellroot-wave28-*|bellroot-wave29-*|bellroot-wave32-*) SOCKETS='' ;; *) SOCKETS="$D" ;; esac
+  case "$MARKER" in bellroot-wave27-*|bellroot-wave28-*|bellroot-wave29-*|bellroot-wave32-*|bellroot-wave33-*) SOCKETS='' ;; *) SOCKETS="$D" ;; esac
   "$B/pg_ctl" -D "$D" -w -l "$D/server.log" -o "-p $P -c listen_addresses=127.0.0.1 -c unix_socket_directories='$SOCKETS'" start
   psql_admin -d postgres <<'SQL'
 CREATE ROLE bellroot_server LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT;
