@@ -4,6 +4,7 @@ set -euo pipefail
 umask 077
 run="${BR_REALPG_RUN:-}"
 case "$run" in baseline) port=55793;; candidate) port=55794;; *) exit 2;; esac
+case "${BR_REALPG_CASE:-}" in guild-hide) ;; social-hide) port=$((port+2));; social-block) port=$((port+4));; *) exit 2;; esac
 fixture="$(realpath "${BR_REALPG_ROOT:-$HOME}")/bellroot-wave34-realpg-late-guild-20270101-$run"
 bin="${BR_PG_BIN:-/usr/lib/postgresql/16/bin}"
 

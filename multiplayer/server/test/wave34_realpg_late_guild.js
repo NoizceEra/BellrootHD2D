@@ -17,7 +17,8 @@ const { migrations, run } = require("../migrate_world");
 const runName = process.env.BR_REALPG_RUN;
 assert(["baseline","candidate"].includes(runName));
 const fixture = path.join(path.resolve(process.env.BR_REALPG_ROOT || os.homedir()), "bellroot-wave34-realpg-late-guild-20270101-"+runName);
-const port = runName==="baseline"?55793:55794, db = "wave34_realpg_late_guild";
+const testCase=process.env.BR_REALPG_CASE,caseIndex=["guild-hide","social-hide","social-block"].indexOf(testCase);assert(caseIndex>=0);
+const port = (runName==="baseline"?55793:55794)+2*caseIndex, db = "wave34_realpg_late_guild";
 assert.equal(process.platform, "linux", "fixture must run in isolated WSL/Linux");
 assert.equal(process.env.BR_REALPG_FIXTURE, fixture);
 assert.equal(fs.realpathSync(fixture), fixture);
@@ -138,7 +139,6 @@ async function waitNew(c,from,predicate,label){
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
 async function main(){
  const baseline=runName==="baseline",outcomes=[];
- const testCase=process.env.BR_REALPG_CASE;assert(["guild-hide","social-hide","social-block"].includes(testCase));
  await openDb(true);let url=await openApp();
  const ai=await admitted(url,"wave34late-a","W34LateA","hammer"),bi=await admitted(url,"wave34late-b","W34LateB","bow"),ci=await admitted(url,"wave34late-c","W34LateC","hammer");
  let a=ai.c,b=bi.c,c=ci.c;
