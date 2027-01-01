@@ -107,4 +107,3 @@ func _present(town:Node,id:String)->void:
     var texture:Texture2D=actor.texture
     check(actor.visible and texture is AtlasTexture and texture.atlas!=null and texture.atlas.get_width()>0,"original visible loaded atlas "+id)
     check(town.nearby()==id,"actual resident selectable "+id)
-

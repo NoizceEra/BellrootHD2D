@@ -148,4 +148,3 @@ if __name__=="__main__":
         if a.reassemble: reassemble(a.base,a.candidate)
         verify(a.base,a.candidate)
     else: main()
-
