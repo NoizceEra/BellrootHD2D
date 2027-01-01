@@ -116,22 +116,29 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
     filtered(viewerPeer,subject)||
     !!(viewerPeer.ignoreHandles&&viewerPeer.ignoreHandles.has(m.account_id))||
     !!(entry&&filtered(entry[1],viewerPeer))));
-   const visible=self||(m.show_presence!==false&&!shielded);
+   // The live peer cache changes as soon as the Hide mutation commits.
+   // A roster loaded earlier must not override that current policy.
+   const visible=self||(m.show_presence!==false&&entry?.[1].showPresence!==false&&!shielded);
    const online=visible&&!!entry;
    return {handle:m.handle,role:m.role,online,
     last_seen:!online&&visible?(lastSeen.get(m.account_id)||null):null};
   })};
  }
- // Reverse durable shields for the pull view: members who blocked/
- // muted the viewer in durable storage, including while offline
- // (live session sets only cover online members). Directional
- // mailFiltered(subject, viewer); absent directory check = empty.
+ // Refresh durable reverse shields and presence opt-outs immediately before
+ // rendering either guild pull surface. Storage errors must not disclose a
+ // member's online/last-seen state. Missing optional methods preserve legacy
+ // directory compatibility; real repositories implement both queries.
  async function reverseShielded(roster,viewerAccount){
   const out=new Set();
-  if(!directory||typeof directory.mailFiltered!=="function")return out;
+  if(!directory)return out;
   await Promise.all(roster.members.map(async m=>{
-   if(m.account_id!==viewerAccount&&
-      await directory.mailFiltered(m.account_id,viewerAccount).catch(()=>false))
+   if(m.account_id===viewerAccount)return;
+   if(typeof directory.mailFiltered==="function"&&
+      await directory.mailFiltered(m.account_id,viewerAccount).catch(()=>true)){
+    out.add(m.account_id);return;
+   }
+   if(typeof directory.showPresence==="function"&&
+      !await directory.showPresence(m.account_id).catch(()=>false))
     out.add(m.account_id);
   }));
   return out;

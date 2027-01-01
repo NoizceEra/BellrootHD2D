@@ -97,10 +97,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
   // A stale true preference must never override a currently hidden actor.
   const housing=typeof social.homeState==="function"?await social.homeState(account,character):{available:false};
   let guild=state.guild;
-  if(guild&&typeof social.guildRoster==="function"){
-   const roster=await social.guildRoster(account);
-   if(roster)guild={...guild,members:mailPresence.rosterView(roster,account,p,await mailPresence.reverseShielded(roster,account)).members};
-  }
+  const roster=guild&&typeof social.guildRoster==="function"?await social.guildRoster(account):null;
   const friendPolicy=await Promise.all(state.friends.map(async f=>{
    if(f.status!=="friend"||!f.share_presence)return false;
    if(typeof social.mailFiltered==="function"&&await social.mailFiltered(f.account_id,account).catch(()=>true))return false;
@@ -108,6 +105,10 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
    // offline friend may have hidden and left since state() read their row.
    return typeof social.showPresence!=="function"||await social.showPresence(f.account_id).catch(()=>false);
   }));
+  // Finish all guild policy queries before rendering either live view.
+  // In particular, a later friend lookup must not leave a pre-Hide guild
+  // view waiting in memory until the final social_state packet.
+  if(roster)guild={...guild,members:mailPresence.rosterView(roster,account,p,await mailPresence.reverseShielded(roster,account)).members};
   const friends=state.friends.map((f,i)=>{
    const live=friendPolicy[i]?online(f.account_id):null;
    // A late local policy delta is authoritative even if the durable read
