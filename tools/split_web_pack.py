@@ -419,6 +419,140 @@ def late_sky_room_glbs():
     return paths
 
 
+# Earlier hinterland kits also feed the shared thin-room reuse table.
+# Relocate only original GLBs whose BOTH consumers are detached behind
+# the existing travel/Continue gates and cave graph. Keep shared art resident.
+HINTERLAND_ROOM_KITS = {
+    "hinterland_interiors": ("hinterland_interior_props.gd", {
+        "bramble_cabin": ("bramble_seed_tally_board", "bramble_keeper_tool_wall"),
+        "clover_pavilion": ("clover_seed_sorting_table", "clover_petal_planters"),
+        "oldroot_shrine": ("oldroot_calendar_ring", "oldroot_offering_shelf"),
+        "moonreed_hut": ("moonreed_loom_frame", "moonreed_tide_thread_rack"),
+        "shellsong_vault": ("shellsong_tablet_shelf", "shellsong_listening_shells"),
+        "tideglass_lodge": ("tideglass_host_tea_shelf", "tideglass_guestbook_stand"),
+    }),
+    "hinterland_interiors_b2": ("hinterland_b2_interior_props.gd", {
+        "aether_windhouse": ('aether_sail_pattern_frame', 'aether_kite_silk_rack', 'aether_wind_vane_bench', 'aether_spoolfin_perch'),
+        "starweft_lens": ("starweft_lens_cradle", "starweft_star_chart_desk", "starweft_skydew_still", "starweft_starpip_perch"),
+        "nimbus_camp": ("nimbus_upside_down_map_board", "nimbus_driftglass_sorter", "nimbus_camp_log_stand", "nimbus_coppercoil_pack"),
+    }),
+    "hinterland_interiors_b3": ("hinterland_b3_interior_props.gd", {
+        "bramble_cabin": ("bramble_trail_marker_rack", "bramble_wickbun_bark_perch"),
+        "clover_pavilion": ("clover_missing_season_wreath", "clover_seedling_mist_bench"),
+        "oldroot_shrine": ("oldroot_waystone_perch_shelf", "oldroot_root_candle_stand"),
+        "moonreed_hut": ("moonreed_highwater_mark_post", "moonreed_woven_mat_rack"),
+        "shellsong_vault": ("shellsong_undated_drawing_easel", "shellsong_thimblecrab_shell_perch"),
+        "tideglass_lodge": ("tideglass_journey_ribbon_rack", "tideglass_guest_hammock_frame"),
+    }),
+}
+HINTERLAND_ROOM_SITES = {
+    "bramble_cabin": ("chimecross", "-80,0,6"),
+    "clover_pavilion": ("chimecross", "-48,0,-17"),
+    "oldroot_shrine": ("chimecross", "-49,0,18"),
+    "aether_windhouse": ("cloudgrove", "151,0,-214"),
+    "starweft_lens": ("cloudgrove", "190,0,-213"),
+    "nimbus_camp": ("cloudgrove", "183,0,-164"),
+    "moonreed_hut": ("willowmere", "-65,0,-153"),
+    "shellsong_vault": ("willowmere", "-45,0,-153"),
+    "tideglass_lodge": ("willowmere", "-43,0,-124"),
+}
+
+
+# Exact selected paths and all thin-room occurrences (including repeated
+# rooms in PLAN, PLAN2, PLAN3). Assets reused at Sunleaf Tailor, Amber Lodge,
+# Starfall Lodge or Last Lantern Lodge deliberately remain resident.
+HINTERLAND_LATE_REUSE = {
+    ("hinterland_interiors", "shellsong_tablet_shelf"): ("shellsong_grotto", "shellsong_cistern"),
+    ("hinterland_interiors", "shellsong_listening_shells"): ("shellsong_grotto", "shellsong_cistern", "shellsong_vault"),
+    ("hinterland_interiors", "tideglass_host_tea_shelf"): ("fen_rootway",),
+    ("hinterland_interiors", "tideglass_guestbook_stand"): ("fen_rootway", "shellsong_grotto"),
+    ("hinterland_interiors_b2", "nimbus_upside_down_map_board"): ("sky_rootway", "starweft_orrery", "driftglass", "starweft_crypt"),
+    ("hinterland_interiors_b2", "nimbus_coppercoil_pack"): ("sky_rootway",),
+    ("hinterland_interiors_b3", "moonreed_highwater_mark_post"): ("shellsong_cistern", "shellsong_grotto", "fen_rootway"),
+    ("hinterland_interiors_b3", "moonreed_woven_mat_rack"): ("fen_rootway", "inknewt_nest", "shellsong_grotto", "moonreed_hut"),
+    ("hinterland_interiors_b3", "shellsong_undated_drawing_easel"): ("shellsong_cistern", "shellsong_grotto", "shellsong_vault"),
+    ("hinterland_interiors_b3", "shellsong_thimblecrab_shell_perch"): ("inknewt_nest",),
+    ("hinterland_interiors_b3", "tideglass_guest_hammock_frame"): ("tideglass_lodge",),
+}
+HINTERLAND_THIN_DOORS = {
+    "fen_rootway": "-65,0,-153", "shellsong_grotto": "-45,0,-153",
+    "shellsong_cistern": "-45,0,-153", "inknewt_nest": "-45,0,-153",
+    "sky_rootway": "151,0,-214", "starweft_orrery": "190,0,-213",
+    "starweft_crypt": "190,0,-213", "driftglass": "102,0,-176.5",
+}
+
+
+def hinterland_room_glbs():
+    """Keep exact mainland/mounted room dependency ownership fail-closed."""
+    files = {}
+    for root, glob in (("scripts", "*.gd"), ("content", "*.json"),
+                       ("data", "*.json"), (".", "*.tscn"), (".", "*.tres")):
+        for p in (PROJECT / root).glob(glob) if root == "." else (PROJECT / root).rglob(glob):
+            files[p.relative_to(PROJECT).as_posix()] = p.read_text(encoding="utf-8")
+    interiors = files["scripts/interiors.gd"]
+    sites = files["scripts/hinterland_sites.gd"]
+    room_builder = interiors.split("static func _room(world: Node, id: String) -> void:", 1)[1]
+    for room, (region, door) in HINTERLAND_ROOM_SITES.items():
+        match = re.search(r'(?m)^\s*"' + room + r'"\s*:\s*\{[^\n]*?"door"\s*:\s*Vector3\(([^)]+)\)', interiors)
+        site = re.search(r'(?m)^\s*"' + room + r'"\s*:\s*\{[^\n]*?"region"\s*:\s*"' + region + r'"[^\n]*?"door"\s*:\s*Vector3\(([^)]+)\)', sites)
+        if not match or not site or any(re.sub(r"\s+", "", m[1]) != door for m in (match, site)):
+            raise RuntimeError(f"Hinterland room site/door changed: {room}")
+    for room, door in HINTERLAND_THIN_DOORS.items():
+        match = re.search(r'(?m)^\s*"' + room + r'"\s*:\s*\{[^\n]*?"door"\s*:\s*Vector3\(([^)]+)\)', interiors)
+        if not match or re.sub(r"\s+", "", match[1]) != door:
+            raise RuntimeError(f"Hinterland reused room door changed: {room}")
+    thin_name = "scripts/thin_room_interior_props.gd"
+    thin = files[thin_name]
+    if ({file for file, text in files.items() if ("res://" + thin_name) in text}
+            != {"scripts/interiors.gd"}
+            or room_builder.count(f'preload("res://{thin_name}").build(world,id,c)') != 1
+            or room_builder.count(f'load("res://{thin_name}").build(world,id,c)') != 2
+            or any(f"rows.append_array({plan}[id])" not in thin for plan in ("PLAN", "PLAN2", "PLAN3"))
+            or 'for row in rows:' not in thin
+            or thin.count('"res://art/models/%s/%s.glb" % [row[0], row[1]]') != 1
+            or thin.count('load(path)') != 1):
+        # "load" is also a substring of "preload"; exact counts above require
+        # both actual build branches (one ordinary and one cave).
+        raise RuntimeError("Hinterland shared thin-room loader changed")
+    reuse = {key: [] for key in HINTERLAND_LATE_REUSE}
+    for m in re.finditer(r'(?ms)^\t"([^"]+)": \[\s*\n(.*?)^\t\],', thin):
+        for key in re.findall(r'\["([^"]+)", "([^"]+)"', m[2]):
+            if key in reuse:
+                reuse[key].append(m[1])
+    if any(tuple(reuse[key]) != expected or thin.count(f'"{key[1]}"') != len(expected)
+           for key, expected in HINTERLAND_LATE_REUSE.items()):
+        raise RuntimeError("Hinterland thin-room asset reuse changed")
+    paths = set()
+    for kit, (builder, expected) in HINTERLAND_ROOM_KITS.items():
+        name = "scripts/" + builder
+        body = files[name]
+        # The first folder name is a prefix of the others; require an exact
+        # path segment (or closing quote) rather than a substring match.
+        token = re.compile(re.escape(kit) + r'(?=/|")')
+        consumers = {file for file, text in files.items() if token.search(text)}
+        callers = {file for file, text in files.items() if ("res://" + name) in text}
+        plan = body.split("const PLAN := {", 1)[-1].split("\n}", 1)[0]
+        rows = {m[1]: tuple(re.findall(r'(?m)^\s*\["([^"]+)",', m[2]))
+                for m in re.finditer(r'(?ms)^\s*"([^"]+)": \[\s*\n(.*?)^\s*\],$', plan)}
+        ids = [kind for props in rows.values() for kind in props]
+        call = f'load("res://{name}").build(world,id,c)'
+        path_template = f'"res://art/models/{kit}/%s.glb" % row[0]'
+        if (rows != expected or len(ids) != 12 or len(set(ids)) != 12
+                or consumers != {name, thin_name} or callers != {"scripts/interiors.gd"}
+                or interiors.count(call) != 1 or call not in room_builder
+                or 'if not PLAN.has(id):' not in body or 'for row in PLAN[id]:' not in body
+                or body.count(path_template) != 1 or body.count('load(path)') != 1):
+            raise RuntimeError(f"Hinterland room kit ownership changed: {kit}")
+        if set(ids) != {p.stem for p in (PROJECT / "art/models" / kit).glob("*.glb")}:
+            raise RuntimeError(f"Hinterland room kit GLB set changed: {kit}")
+        paths.update(f"art/models/{kit}/{id}.glb" for room, props in rows.items()
+                     if HINTERLAND_ROOM_SITES[room][0] != "chimecross" for id in props
+                     if (kit, id) in HINTERLAND_LATE_REUSE)
+    if len(paths) != len(HINTERLAND_LATE_REUSE) or len(paths) != 11:
+        raise RuntimeError("Hinterland room membership changed")
+    return paths
+
+
 # Lark's original festival wayfinder is a live Nimbus Camp resident.
 # The old Web exclusion silently lost the sprite on every visit; keeping
 # this exact detached resident in the far pack restores it without adding
@@ -1094,7 +1228,7 @@ def split(output, keep_original=False):
         raise RuntimeError(f"Missing live SideTales figures: {sorted(figure_sources - set(owners))}")
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
-    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | detached_cavern_ambience() | exclusive_encounter_atlases() | detached_room_glbs() | late_sky_room_glbs() | late_sky_resident_atlases()
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | detached_cavern_ambience() | exclusive_encounter_atlases() | detached_room_glbs() | late_sky_room_glbs() | late_sky_resident_atlases() | hinterland_room_glbs()
     fallback_late, fallback_primary = combat_fallback_sources(owners)
     cloud_late |= fallback_late
     civilian_late, civilian_keep = civilian_variant_atlases(owners)
