@@ -272,6 +272,182 @@ def detached_room_glbs():
     return paths
 
 
+
+# Four wholly detached late-sky prop kits. Every room and all 48 original
+# scene IDs are pinned, including the two bark-only rooms. The existing
+# detached_cavern_ambience and detached_room_glbs gates below still verify
+# both disconnected travel/Continue fences and the complete cave graph.
+# These assets are neither mainland scatter nor collision-only substitutes.
+LATE_SKY_ROOM_KITS = {
+    "festival_skyroot_interiors_b27": ("festival_skyroot_b27_interior_props.gd", {
+        "cloudgrove_wind_festival": (
+            "festival_ribbon_spool_rack",
+            "festival_kite_tail_bench",
+            "festival_feast_tray_stand",
+            "festival_blank_songsheet_stand",
+            "festival_perch_garland_frame",
+            "festival_token_basket_table",
+        ),
+        "cloudgrove_skyroot_archive": (
+            "skyroot_root_ring_stand",
+            "skyroot_blank_survey_cord_table",
+            "skyroot_resonator_tuning_bench",
+            "skyroot_blank_bark_rubbing_frame",
+            "skyroot_seed_vial_cabinet",
+            "skyroot_memory_thread_loom",
+        ),
+    }),
+    "citadel_aether_interiors_b28": ("citadel_aether_b28_interior_props.gd", {
+        "cloudgrove_forgotten_citadel": (
+            "citadel_anchor_chain_winch",
+            "citadel_blank_warden_roster_stand",
+            "citadel_driftglass_sorting_tray",
+            "citadel_rope_bridge_splice_bench",
+            "citadel_sky_anchor_counterweight_rack",
+            "citadel_blank_survey_seal_cabinet",
+        ),
+        "aether_windhouse": (
+            "aether_fern_frond_press",
+            "aether_blank_gust_log_desk",
+            "aether_sail_patch_stitching_frame",
+            "aether_copper_vane_blade_rack",
+            "aether_seed_pod_sorting_bench",
+            "aether_chime_tube_tuning_stand",
+        ),
+    }),
+    "starweft_nimbus_interiors_b29": ("starweft_nimbus_b29_interior_props.gd", {
+        "starweft_lens": (
+            "starweft_meridian_sighting_frame",
+            "starweft_blank_star_atlas_cabinet",
+            "starweft_lens_hood_storage_rack",
+            "starweft_brass_eyepiece_case_bench",
+            "starweft_star_thread_weaving_loom",
+            "starweft_celestial_globe_cradle_stand",
+        ),
+        "nimbus_camp": (
+            "nimbus_blank_itinerary_board_stand",
+            "nimbus_tent_canvas_patch_frame",
+            "nimbus_wayfarer_cloak_airing_rack",
+            "nimbus_route_cord_measuring_bench",
+            "nimbus_blank_waypoint_letter_box",
+            "nimbus_sun_shadow_sighting_staff_rack",
+        ),
+    }),
+    "crypt_orrery_interiors_b30": ("crypt_orrery_b30_interior_props.gd", {
+        "starweft_crypt": (
+            "crypt_echo_ring_stand",
+            "crypt_broken_lens_shard_rack",
+            "crypt_driftglass_echo_tile_board",
+            "crypt_route_thread_spool_bench",
+            "crypt_blank_route_slate_easel",
+            "crypt_starspool_nest_cradle",
+        ),
+        "starweft_orrery": (
+            "orrery_missing_star_ring_frame",
+            "orrery_repair_hand_tool_bench",
+            "orrery_kite_silk_sail_rack",
+            "orrery_orbit_bead_counting_frame",
+            "orrery_sunken_gear_cradle",
+            "orrery_blank_repair_note_board",
+        ),
+    }),
+}
+LATE_SKY_ROOM_DOORS = {
+    "cloudgrove_wind_festival": "274,0,-131.8",
+    "cloudgrove_skyroot_archive": "5,0,-220.3",
+    "cloudgrove_forgotten_citadel": "5,0,-239.2",
+    "aether_windhouse": "151,0,-214",
+    "starweft_lens": "190,0,-213",
+    "nimbus_camp": "183,0,-164",
+    "starweft_crypt": "190,0,-213",
+    "starweft_orrery": "190,0,-213",
+}
+
+
+def late_sky_room_glbs():
+    """Fail closed if a new consumer, door, room, or early build appears."""
+    files = {}
+    for root, glob in (("scripts", "*.gd"), ("content", "*.json"),
+                       ("data", "*.json"), (".", "*.tscn"), (".", "*.tres")):
+        for p in (PROJECT / root).glob(glob) if root == "." else (PROJECT / root).rglob(glob):
+            files[p.relative_to(PROJECT).as_posix()] = p.read_text(encoding="utf-8")
+    interiors = files["scripts/interiors.gd"]
+    sites = files["scripts/hinterland_sites.gd"]
+    room_builder = interiors.split("static func _room(world: Node, id: String) -> void:", 1)[1]
+    # The only eager room construction is an explicit native QA argument;
+    # no normal boot calls a room builder before a validated transfer.
+    ensure_hits = re.findall(r'(?m)^\s*world\.room_stream\.ensure\(id\)$', interiors)
+    eager_hits = re.findall(r'(?m)^(\t{2,3})if "--qa-eager-rooms" in OS.get_cmdline_user_args\(\):\n\1\tworld\.room_stream\.ensure\(id\)$', interiors)
+    if len(ensure_hits) != 2 or len(eager_hits) != 2:
+        raise RuntimeError("Late sky room eager construction changed")
+    if 'if Bark.ROOMS.has(id):' not in room_builder or 'if HiddenSites.PASSAGES.has(id) or Bark.ROOMS.has(id):continue' not in interiors:
+        raise RuntimeError("Late sky cave branch changed")
+    for room, door in LATE_SKY_ROOM_DOORS.items():
+        match = re.search(r'(?m)^\s*"' + room + r'"\s*:\s*\{[^\n]*?"door"\s*:\s*Vector3\(([^)]+)\)', interiors)
+        if not match or re.sub(r"\s+", "", match[1]) != door:
+            raise RuntimeError(f"Late sky room door changed: {room}")
+        if room in {"aether_windhouse", "starweft_lens", "nimbus_camp"}:
+            site = re.search(r'(?m)^\s*"' + room + r'"\s*:\s*\{[^\n]*?"region"\s*:\s*"cloudgrove"[^\n]*?"door"\s*:\s*Vector3\(([^)]+)\)', sites)
+            if not site or re.sub(r"\s+", "", site[1]) != door:
+                raise RuntimeError(f"Late sky site changed: {room}")
+    paths = set()
+    for kit, (builder, expected) in LATE_SKY_ROOM_KITS.items():
+        name = "scripts/" + builder
+        body = files[name]
+        consumers = {file for file, text in files.items() if kit in text}
+        callers = {file for file, text in files.items() if ("res://" + name) in text}
+        plan = body.split("const PLAN := {", 1)[-1].split("\n}", 1)[0]
+        rows = {m[1]: tuple(re.findall(r'(?m)^\s*\["([^"]+)",', m[2]))
+                for m in re.finditer(r'(?ms)^\s*"([^"]+)": \[\s*\n(.*?)^\s*\],$', plan)}
+        all_ids = [kind for props in rows.values() for kind in props]
+        bark = kit == "crypt_orrery_interiors_b30"
+        call = f'{"preload" if bark else "load"}("res://{name}").build(world,id,c)'
+        bark_block = room_builder.split("if Bark.ROOMS.has(id):", 1)[1].split("\n\t\treturn", 1)[0]
+        path_template = f'"res://art/models/{kit}/%s.glb" % row[0]'
+        if (rows != expected or len(all_ids) != 12 or len(set(all_ids)) != 12
+                or consumers != {name} or callers != {"scripts/interiors.gd"}
+                or interiors.count(call) != 1 or call not in room_builder
+                or (call in bark_block) != bark
+                or 'if not PLAN.has(id):' not in body or 'for row in PLAN[id]:' not in body
+                or body.count(path_template) != 1 or body.count('load(path)') != 1):
+            raise RuntimeError(f"Late sky room kit ownership changed: {kit}")
+        if set(all_ids) != {p.stem for p in (PROJECT / "art/models" / kit).glob("*.glb")}:
+            raise RuntimeError(f"Late sky room GLB set changed: {kit}")
+        paths.update(f"art/models/{kit}/{id}.glb" for id in all_ids)
+    if len(paths) != 48:
+        raise RuntimeError("Late sky room membership changed")
+    return paths
+
+
+# Lark's original festival wayfinder is a live Nimbus Camp resident.
+# The old Web exclusion silently lost the sprite on every visit; keeping
+# this exact detached resident in the far pack restores it without adding
+# any boot bytes. The shared ordinary wayfinder remains in boot.
+LATE_SKY_RESIDENT_ATLAS = "art/heroes/owl_wayfinder_festival.png"
+
+
+def late_sky_resident_atlases():
+    token = "owl_wayfinder_festival"
+    resident_path = PROJECT / "scripts/hinterland_residents.gd"
+    text = resident_path.read_text(encoding="utf-8")
+    residents = text.split("const RESIDENTS := {", 1)[1].split("\n}", 1)[0]
+    rows = re.findall(r'(?ms)^\s*"([^"]+)"\s*:\s*\{(.*?)^\s*\},?$', residents)
+    owners = [(room, re.findall(r'"art"\s*:\s*"([^"]+)"', row)) for room, row in rows if token in row]
+    if owners != [("nimbus_camp", [token])]:
+        raise RuntimeError("Late sky resident atlas owner changed")
+    if ('load("res://art/heroes/"+r.art+".png") as Texture2D' not in text
+            or 'if not RESIDENTS.has(id):return null' not in text
+            or not (PROJECT / LATE_SKY_RESIDENT_ATLAS).is_file()):
+        raise RuntimeError("Late sky resident loader or original art changed")
+    files = [*(PROJECT / "scripts").rglob("*.gd"), *(PROJECT / "content").rglob("*.json"),
+             *(PROJECT / "data").rglob("*.json"), *PROJECT.glob("*.tscn"), *PROJECT.glob("*.tres")]
+    for path in files:
+        body = path.read_text(encoding="utf-8")
+        if token in body and (path != resident_path or body.count(token) != 1):
+            raise RuntimeError(f"Late sky resident atlas acquired a new consumer: {path.name}")
+    return {LATE_SKY_RESIDENT_ATLAS}
+
+
 # Capital-only wardrobe/resident sheets. The ordinary shared civilian
 # atlases (including Lite's four fallback roam_var IDs) stay resident.
 # Keep explicit names, not all roam_* or all hero assets. Retain both
@@ -918,7 +1094,7 @@ def split(output, keep_original=False):
         raise RuntimeError(f"Missing live SideTales figures: {sorted(figure_sources - set(owners))}")
     # Explicit membership and preload fences: fail rather than silently
     # shipping a missing trial atlas or narrowing a known split.
-    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | detached_cavern_ambience() | exclusive_encounter_atlases() | detached_room_glbs()
+    cloud_late = CLOUD_TRIAL_ATLASES | cloud_room_glbs() | capital_civic_atlases() | late_amenity_glbs() | detached_ambience() | detached_cavern_ambience() | exclusive_encounter_atlases() | detached_room_glbs() | late_sky_room_glbs() | late_sky_resident_atlases()
     fallback_late, fallback_primary = combat_fallback_sources(owners)
     cloud_late |= fallback_late
     civilian_late, civilian_keep = civilian_variant_atlases(owners)

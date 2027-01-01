@@ -13,6 +13,14 @@ const KITS := {
     "silverwind_kitefen_interiors_b15":"silverwind_kitefen_b15_interior_props",
     "driftglass_moonweave_interiors_b12":"driftglass_moonweave_b12_interior_props",
 }
+# Wave33: run as an independent eight-room regression. The original
+# 18-room suite remains the default and unchanged.
+const LATE_SKY_KITS := {
+    "festival_skyroot_interiors_b27":"festival_skyroot_b27_interior_props",
+    "citadel_aether_interiors_b28":"citadel_aether_b28_interior_props",
+    "starweft_nimbus_interiors_b29":"starweft_nimbus_b29_interior_props",
+    "crypt_orrery_interiors_b30":"crypt_orrery_b30_interior_props",
+}
 var checks:=0
 var fails:=0
 func check(ok:bool,label:String)->void:
@@ -25,7 +33,7 @@ func _initialize()->void:
 func _run()->void:
     var args:=OS.get_cmdline_user_args()
     var scratch:=OS.get_environment("BELLROOT_QA_SAVE_ROOT")
-    if args.size()!=3 or not "--world-url=off" in args or not "--chimecross-playtest" in args or scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch) or not OS.get_environment("BELLROOT_WORLD_URL").is_empty():
+    if args.size()<3 or not "--world-url=off" in args or not "--chimecross-playtest" in args or scratch.is_empty() or not DirAccess.dir_exists_absolute(scratch) or not OS.get_environment("BELLROOT_WORLD_URL").is_empty():
         quit(2)
         return
     var save_path:=scratch.path_join("cloud-room-hero.json")
@@ -40,18 +48,31 @@ func _run()->void:
         return
     var size:=f.get_length()
     f.close()
+    var late_sky:bool="--late-sky" in args
+    # The old Web baseline lacks this original sprite. Only explicitly
+    # marked historical fixtures may observe that omission.
+    var expect_lark_missing:bool="--expect-lark-missing" in args
+    var lark_path:="res://art/heroes/owl_wayfinder_festival.png"
+    var expect_resident:bool="--expect-resident" in args
+    var selected:Dictionary=LATE_SKY_KITS if late_sky else KITS
+    for arg in args:
+        if arg!=source and not arg in ["--world-url=off","--chimecross-playtest","--late-sky","--expect-resident","--expect-lark-missing"]:
+            quit(2)
+            return
     var all_plans:Dictionary={}
     var rooms:GDScript=load("res://scripts/interiors.gd")
-    for kit in KITS:
-        var builder:GDScript=load("res://scripts/"+KITS[kit]+".gd")
+    for kit in selected:
+        var builder:GDScript=load("res://scripts/"+selected[kit]+".gd")
         check(builder.PLAN.size()==2,"two planned rooms "+kit)
         for room in builder.PLAN:
             check(rooms.LIST.has(room) and not all_plans.has(room),"unique actual room "+room)
             check(builder.PLAN[room].size()==6,"six planned props "+room)
             all_plans[room]=[kit,builder.PLAN[room]]
             for row in builder.PLAN[room]:
-                check(not ResourceLoader.exists("res://art/models/"+kit+"/"+row[0]+".glb"),"boot excludes "+row[0])
-    check(all_plans.size()==18,"18 audited Cloudgrove rooms")
+                check(ResourceLoader.exists("res://art/models/"+kit+"/"+row[0]+".glb","PackedScene")==expect_resident,"exact boot membership "+row[0])
+    check(all_plans.size()==(8 if late_sky else 18),"exact audited Cloudgrove room count")
+    if late_sky:
+        check(not ResourceLoader.exists(lark_path,"Texture2D"),"detached Lark atlas absent from boot")
     var before:=Time.get_ticks_msec()
     var world:Node=load("res://main.tscn").instantiate()
     root.add_child(world)
@@ -93,6 +114,8 @@ func _run()->void:
     pack._process(0.2)
     check(pack.mounted and pack.state=="mounted","actual later pack mounted")
     print("CLOUD_ROOM_MOUNT_MS ",Time.get_ticks_msec()-mount_started)
+    if late_sky:
+        check(ResourceLoader.exists(lark_path,"Texture2D")!=expect_lark_missing,"exact original Lark atlas mounted")
     check(FileAccess.get_sha256(save_path)==hash_before,"mount does not alter checkpoint")
     check(game.sky_ferry(true),"actual ferry succeeds after mount")
     check(game.player.global_position.is_equal_approx(cloud.landing()) and game.flags.coins==coins-cloud.FEE,"arrival and fee preserved")
@@ -106,6 +129,8 @@ func _run()->void:
     check(rooms.interact(game),"actual Perch Inn entrance")
     check(world.room_stream.live.has("perch"),"real room stream from actual door")
     for room in all_plans:
+        if late_sky:
+            check(cloud.holds(rooms.LIST[room].door),"Cloudgrove exterior ownership "+room)
         var plan:Array=all_plans[room][1]
         var kit:String=all_plans[room][0]
         world.room_stream.ensure(room)
@@ -136,7 +161,16 @@ func _run()->void:
                         matched=true
                         break
             check(matched,"exact authored collider size and placement "+row[0])
-        # Prevent accumulating 18 rooms at once in this geometry fixture.
+        if late_sky and room=="nimbus_camp":
+            var actors:Array=group.find_children("Resident_nimbus_camp","Node3D",true,false)
+            check(actors.size()==1,"Lark resident exists exactly once")
+            if actors.size()==1:
+                var sprite_found:=false
+                for child in actors[0].get_children():
+                    if child is Sprite3D and child.texture is AtlasTexture and child.texture.atlas!=null and child.texture.atlas.resource_path==lark_path:
+                        sprite_found=true
+                check(sprite_found!=expect_lark_missing,"Lark renders his exact original sprite")
+        # Prevent accumulating rooms at once in this geometry fixture.
         world.room_stream.trim_for_travel()
         await process_frame
     world.queue_free()
