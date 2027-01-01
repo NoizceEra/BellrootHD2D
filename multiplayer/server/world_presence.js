@@ -728,8 +728,14 @@ function startWorldPresence({server,allowedOrigins=new Set(),enabled=false,signi
        // immediately acknowledged session mute. Strict selection waits
        // for the account-keyed durable write without altering the uniform ACK.
        peer.socialFiltersVersion=(peer.socialFiltersVersion||0)+1;
-       void muteFence.queue(peer.accountId,muteTarget.accountId,msg.muted!==false);
-      }else void repository.social.setMute(peer.accountId,muteTarget.accountId,msg.muted!==false).catch(()=>{});
+       const account=peer.accountId,want=msg.muted!==false;
+       if(want)socialController.invalidateSeen(account);
+       void muteFence.queue(account,muteTarget.accountId,want).then(ok=>{if(ok&&want)socialController.invalidateSeen(account)});
+      }else{
+       const account=peer.accountId,want=msg.muted!==false;
+       if(want)socialController.invalidateSeen(account);
+       void repository.social.setMute(account,muteTarget.accountId,want).then(ok=>{if(ok&&want)socialController.invalidateSeen(account)}).catch(()=>{});
+      }
      }
      // Keep the panel ignore list in step with /mute and /unmute.
      if(muteChanged&&muteTarget?.accountId){

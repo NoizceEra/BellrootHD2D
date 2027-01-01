@@ -70,7 +70,8 @@ function sanitizeMail(input){
 // sender gets social_storage_unavailable instead of a false mail_sent.
 function createMailPresence({send,everyone,clock=Date.now,directory=null,reportStore=null}){
  const inboxes=new Map(); // accountId -> [{id,from_handle,text,at,read}]
- const lastSeen=new Map(); // accountId -> ms timestamp of last logout
+ const lastSeen=new Map(); // accountId -> {at,revision} for visible presence
+ let presenceRevision=0; // no per-account tombstones; cache remains bounded
  const onlineEntry=accountId=>[...everyone].find(([,p])=>p.joined&&p.characterId&&p.accountId===accountId)||null;
  function prune(accountId,now){
   const box=inboxes.get(accountId);if(!box)return [];
@@ -94,9 +95,25 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
   return [...stored,...memory.filter(m=>!ids.has(m.id))]
    .sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)));
  }
- function noteSeen(accountId,now){
-  lastSeen.delete(accountId);lastSeen.set(accountId,now);
+ function noteSeen(peer,now){
+  const revision=++presenceRevision;
+  lastSeen.delete(peer.accountId);
+  // Hidden login/logout must never become a timestamp, even if an
+  // earlier policy read reported Show or an older visible stamp exists.
+  if(peer.showPresence!==false)lastSeen.set(peer.accountId,{at:now,revision});
   while(lastSeen.size>MAX_LAST_SEEN)lastSeen.delete(lastSeen.keys().next().value);
+ }
+ function invalidateSeen(account,hide=false){
+  const revision=++presenceRevision,seen=lastSeen.get(account);
+  if(hide)lastSeen.delete(account);
+  else if(seen)lastSeen.set(account,{...seen,revision});
+ }
+ function lastSeenAt(account,maxRevision=Infinity){
+  const seen=lastSeen.get(account);
+  // A parallel policy read for another member may finish much later.
+  // Do not attach a logout or shield-changed stamp to a policy view that
+  // was sampled before that transition. Fresh pulls recover normal stamps.
+  return seen&&seen.revision<=maxRevision?seen.at:null;
  }
  // Pull-view parity with the push broadcast below: a viewer who
  // muted/blocked/ignored a member reads them as offline with no
@@ -105,13 +122,13 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
  // Offline members carry no live shield sets, so the reverse check
  // applies only while they are online; the viewer's durable account
  // sets cover the offline case for their own shields.
- function rosterView(roster,viewerAccount,viewerPeer=null,reverseShielded=null){
+ function rosterView(roster,viewerAccount,viewerPeer=null,policy=null){
   return {name:roster.name,members:roster.members.map(m=>{
    const self=m.account_id===viewerAccount;
    const entry=onlineEntry(m.account_id);
    const subject=entry?entry[1]:{accountId:m.account_id};
    const shielded=!self&&(
-    !!(reverseShielded&&reverseShielded.has(m.account_id))||
+    !!(policy&&policy.accounts.has(m.account_id))||
     !!viewerPeer&&(
     filtered(viewerPeer,subject)||
     !!(viewerPeer.ignoreHandles&&viewerPeer.ignoreHandles.has(m.account_id))||
@@ -121,7 +138,7 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
    const visible=self||(m.show_presence!==false&&entry?.[1].showPresence!==false&&!shielded);
    const online=visible&&!!entry;
    return {handle:m.handle,role:m.role,online,
-    last_seen:!online&&visible?(lastSeen.get(m.account_id)||null):null};
+    last_seen:!online&&visible?lastSeenAt(m.account_id,policy?.revision):null};
   })};
  }
  // Refresh durable reverse shields and presence opt-outs immediately before
@@ -129,8 +146,8 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
  // member's online/last-seen state. Missing optional methods preserve legacy
  // directory compatibility; real repositories implement both queries.
  async function reverseShielded(roster,viewerAccount){
-  const out=new Set();
-  if(!directory)return out;
+  const out=new Set(),revision=presenceRevision;
+  if(!directory)return {accounts:out,revision};
   await Promise.all(roster.members.map(async m=>{
    if(m.account_id===viewerAccount)return;
    if(typeof directory.mailFiltered==="function"&&
@@ -141,14 +158,14 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
       !await directory.showPresence(m.account_id).catch(()=>false))
     out.add(m.account_id);
   }));
-  return out;
+  return {accounts:out,revision};
  }
  async function broadcastPresence(peer,online){
   if(!directory||typeof directory.guildRoster!=="function"||!peer.accountId)return;
   let roster;try{roster=await directory.guildRoster(peer.accountId)}catch{return}
   if(!roster)return;
   const me=roster.members.find(m=>m.account_id===peer.accountId);
-  if(!me||me.show_presence===false)return; // opted out: never broadcast
+  if(!me||me.show_presence===false||peer.showPresence===false)return; // opted out: never broadcast
   const event={type:"guild_presence_event",handle:me.handle,online,at:clock()};
   for(const m of roster.members){
    if(m.account_id===peer.accountId)continue;
@@ -165,7 +182,7 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
  // unread-mail notice once per socket.
  async function onJoin(ws,peer){
   if(!peer.accountId||!peer.characterId)return;
-  noteSeen(peer.accountId,clock());
+  noteSeen(peer,clock());
   if(!peer.mailNoticed){
    peer.mailNoticed=true;
    let unread;
@@ -179,9 +196,12 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
  // before the peer leaves `everyone` so recipients resolve normally; the
  // subject is excluded from recipients either way.
  async function onLeave(peer){
-  if(!peer.accountId||!peer.characterId||!peer.presenceAnnounced)return;
+  if(!peer.accountId)return;
+  if(peer.showPresence===false)invalidateSeen(peer.accountId,true);
+  if(!peer.characterId||(!peer.socialEnabled&&!peer.presenceAnnounced))return;
+  noteSeen(peer,clock());
+  if(!peer.presenceAnnounced)return;
   peer.presenceAnnounced=false;
-  noteSeen(peer.accountId,clock());
   await broadcastPresence(peer,false);
  }
  async function handle(ws,peer,msg){
@@ -332,6 +352,6 @@ function createMailPresence({send,everyone,clock=Date.now,directory=null,reportS
  }
  return {handle,onJoin,onLeave,rosterView,reverseShielded,
   inboxSize:accountId=>prune(accountId,clock()).length,
-  lastSeenAt:accountId=>lastSeen.get(accountId)||null};
+  lastSeenAt,seenRevision:()=>presenceRevision,invalidateSeen};
 }
 module.exports={createMailPresence,sanitizeMail,MAX_INBOX,MAX_BODY,EXPIRY_MS,MAX_UNREAD_PER_SENDER};

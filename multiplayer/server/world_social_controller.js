@@ -98,6 +98,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
   const housing=typeof social.homeState==="function"?await social.homeState(account,character):{available:false};
   let guild=state.guild;
   const roster=guild&&typeof social.guildRoster==="function"?await social.guildRoster(account):null;
+  const friendRevision=mailPresence.seenRevision();
   const friendPolicy=await Promise.all(state.friends.map(async f=>{
    if(f.status!=="friend"||!f.share_presence)return false;
    if(typeof social.mailFiltered==="function"&&await social.mailFiltered(f.account_id,account).catch(()=>true))return false;
@@ -118,7 +119,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     filtered(p,live?live[1]:{accountId:f.account_id})||
     !!(live&&(live[1].showPresence===false||filtered(live[1],p)));
    const entry=shielded?null:live;
-   const last_seen=!entry&&!shielded&&friendPolicy[i]?mailPresence.lastSeenAt(f.account_id):null;
+   const last_seen=!entry&&!shielded&&friendPolicy[i]?mailPresence.lastSeenAt(f.account_id,friendRevision):null;
    const note=f.status==="friend"&&!ignored.has(f.handle.toLowerCase())?(f.note||""):"";
    return {handle:f.handle,status:f.status,online:!!entry,region:entry?.[1].inst.map||null,last_seen,note};
   });
@@ -340,6 +341,7 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     if(!p.muted)p.muted=new Set();
     const entry=online(result.account_id);
     if(action==="mute"){
+     mailPresence.invalidateSeen(p.accountId);
      p.mutedAccounts.add(result.account_id);p.ignoreHandles.set(result.account_id,result.handle);
      if(entry)p.muted.add(entry[1].id);
     }else{
@@ -390,7 +392,12 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
     const targetAccount=resolveSolicitationAccount(p,msg);
     if(targetAccount)data.target_account=targetAccount;
    }
-   const result=await social.mutate(p.accountId,action,data);
+   const account=p.accountId;
+   const result=await social.mutate(account,action,data);
+   // A restrictive mutation may complete after the sender disconnected.
+   // Invalidate any earlier offline timestamp authorization even then.
+   if(action==="privacy"&&result?.policy?.showPresence===false)mailPresence.invalidateSeen(account,true);
+   if(action==="block"&&typeof result?.policy?.blockedAccount==="string")mailPresence.invalidateSeen(account);
    if(onMutate)onMutate(p,action,result);
    await snapshot(ws,p);
    if(action==="guild_motd"&&result){
@@ -444,6 +451,6 @@ function createSocialController({repository,everyone,send,clock=Date.now,onMutat
   }).catch(()=>{});
  };
  const presenceLeave=p=>{void mailPresence.onLeave(p).catch(()=>{})};
- return {handle,snapshot,redeem,presenceJoin,presenceLeave};
+ return {handle,snapshot,redeem,presenceJoin,presenceLeave,invalidateSeen:mailPresence.invalidateSeen};
 }
 module.exports={createSocialController};
