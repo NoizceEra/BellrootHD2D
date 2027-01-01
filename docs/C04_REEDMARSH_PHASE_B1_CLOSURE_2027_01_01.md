@@ -68,11 +68,14 @@ Continue, network or physical-device certification.
 
 Parser-only validation via Godot 4.7.2 using the exact native PCK and
 '--check-only' exited 0 after correcting a diagnostic-only type inference.
-The source audit above ran successfully. Actual lifecycle/membership
-execution was deferred because host CPU repeatedly exceeded the agreed
-quiet window (latest 45,59,57%; concurrent load and transport disconnects).
-Do not describe the tool as runtime-tested or infer which final cells are
-exclusive before actual proof. No runtime code calls either tool.
+The source audit above ran successfully. One actual Standard attempt was
+started from the exact PCK only after 38/64/43% host samples averaged 48.3%;
+subsequent host load 48/60/71% then 67/65% was sustained over the agreed
+quiet window. Only the uniquely verified, own WSL Godot PID was sent TERM
+before full Main became ready; exit 1 at wrapper, startup-only log retained.
+There is no actual membership or lifecycle result, no Lite attempt and no
+basis to claim runtime parity. Earlier transport disconnects were also
+observed. No runtime code calls either tool.
 
 Reproduction in a quiet native QA window, using the actual exact PCK:
 
@@ -98,4 +101,3 @@ with exact full-eager versus deferred final geometry/raster/range/shadow
 parity and safe synchronous destination gating, or a narrower proved
 exclusive closure. Keep all assets resident and no pack split until
 then. The owner's 35 MB and physical 60/30 FPS targets remain open.
-

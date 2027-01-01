@@ -58,4 +58,3 @@ def audit(root: pathlib.Path = ROOT) -> dict:
 
 if __name__ == "__main__":
     print(json.dumps(audit(), indent=2))
-

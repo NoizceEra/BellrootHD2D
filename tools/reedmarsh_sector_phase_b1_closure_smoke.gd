@@ -325,4 +325,3 @@ func _run() -> void:
 		resolved, "/", source.size(), " exact surfaces; ", mixed.size(), " mixed/rejected; ",
 		parked.size(), " detached/remounted")
 	quit(1 if failed else 0)
-
