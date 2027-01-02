@@ -51,10 +51,13 @@ ANCHORS = (
      "startGame: function (override) {" + mark("engine:startGame:begin")),
     ("var ctx=webGLContextAttributes.majorVersion>1?canvas.getContext(\"webgl2\",webGLContextAttributes):canvas.getContext(\"webgl\",webGLContextAttributes);",
      mark("gl:context:begin") + "var ctx=webGLContextAttributes.majorVersion>1?canvas.getContext(\"webgl2\",webGLContextAttributes):canvas.getContext(\"webgl\",webGLContextAttributes);" + mark("gl:context:returned")),
-    ("GLctx.compileShader(GL.shaders[shader])", f'{TRACE}.timed("compileShader",()=>GLctx.compileShader(GL.shaders[shader]))'),
-    ("GLctx.linkProgram(program);", f'{TRACE}.timed("linkProgram",()=>GLctx.linkProgram(program));'),
-    ("GLctx.getProgramParameter(program,pname)", f'{TRACE}.timed("getProgramParameter",()=>GLctx.getProgramParameter(program,pname))'),
-    ("GLctx.getShaderParameter(GL.shaders[shader],pname)", f'{TRACE}.timed("getShaderParameter",()=>GLctx.getShaderParameter(GL.shaders[shader],pname))'),
+    ("GLctx.createShader(shaderType)", f'{TRACE}.shaderCreated(shaderType,()=>GLctx.createShader(shaderType))'),
+    ("GLctx.shaderSource(GL.shaders[shader],source)", f'{TRACE}.source(GL.shaders[shader],source,()=>GLctx.shaderSource(GL.shaders[shader],source))'),
+    ("GLctx.attachShader(GL.programs[program],GL.shaders[shader])", f'{TRACE}.attach(GL.programs[program],GL.shaders[shader],()=>GLctx.attachShader(GL.programs[program],GL.shaders[shader]))'),
+    ("GLctx.compileShader(GL.shaders[shader])", f'{TRACE}.timed("compileShader",()=>GLctx.compileShader(GL.shaders[shader]),null,GL.shaders[shader])'),
+    ("GLctx.linkProgram(program);", f'{TRACE}.link(program,()=>GLctx.linkProgram(program));'),
+    ("GLctx.getProgramParameter(program,pname)", f'{TRACE}.timed("getProgramParameter",()=>GLctx.getProgramParameter(program,pname),pname,program)'),
+    ("GLctx.getShaderParameter(GL.shaders[shader],pname)", f'{TRACE}.timed("getShaderParameter",()=>GLctx.getShaderParameter(GL.shaders[shader],pname),pname,GL.shaders[shader])'),
     ("GLctx.drawElements(mode,count,type,indices)", f'{TRACE}.draw(()=>GLctx.drawElements(mode,count,type,indices))'),
     ("GLctx.drawArrays(mode,first,count)", f'{TRACE}.draw(()=>GLctx.drawArrays(mode,first,count))'),
     ("GLctx.drawElementsInstanced(mode,count,type,indices,primcount)", f'{TRACE}.draw(()=>GLctx.drawElementsInstanced(mode,count,type,indices,primcount))'),
@@ -65,16 +68,90 @@ ANCHORS = (
 # No storage writes, fetch, extra GL context, or GPU synchronization.
 INIT = r'''(() => {
   const events = [], longtasks = [], totals = Object.create(null);
-  let drawing = false, stopped = false;
+  const phaseTotals=Object.create(null),slowCalls=[],programLinks=[];
+  const ids=new WeakMap(),shaderMeta=new WeakMap(),attachments=new WeakMap();
+  let nextId=1,linkRecordsOmitted=0;
+  function objectId(obj) {
+    if(!obj || (typeof obj!=='object' && typeof obj!=='function')) return null;
+    if(!ids.has(obj)) ids.set(obj,nextId++);
+    return ids.get(obj);
+  }
+  // Bounded sampled FNV1a of UTF-16 code units. Not a cryptographic digest
+  // and not exact attribution to a Godot material. Never retain shader code.
+  function fingerprint(src) {
+    let hash=2166136261, n=Math.min(src.length,1024);
+    for(let i=0;i<n;i++) hash=Math.imul(hash^src.charCodeAt(n===1?0:Math.floor(i*(src.length-1)/(n-1))),16777619);
+    return (hash>>>0).toString(16).padStart(8,'0');
+  }
+  function shaderCreated(type,fn) {
+    const shader=fn();
+    if(!stopped && objectId(shader)!==null)shaderMeta.set(shader,{shader_type:Number.isInteger(type)?type:null,source_length:null,fingerprint:null});
+    return shader;
+  }
+  function source(shader,src,fn) {
+    const result=fn();
+    if(!stopped && objectId(shader)!==null && typeof src==='string'){
+      const meta=shaderMeta.get(shader)||{shader_type:null};
+      shaderMeta.set(shader,{...meta,source_length:src.length,fingerprint:fingerprint(src)});
+    }
+    return result;
+  }
+  function attach(program,shader,fn) {
+    const result=fn();
+    if(!stopped && objectId(program)!==null && objectId(shader)!==null){
+      if(!attachments.has(program))attachments.set(program,new Set());
+      const set=attachments.get(program);if(set.size<64)set.add(shader);
+    }
+    return result;
+  }
+  function link(program,fn) {
+    if(stopped)return fn();
+    const id=objectId(program),at=phase(),t=performance.now();
+    const shaders=Array.from(attachments.get(program)||[],shader=>({shader_id:objectId(shader),...(shaderMeta.get(shader)||{shader_type:null,source_length:null,fingerprint:null})}));
+    let linkReturned=false;
+    try{const result=timed('linkProgram',fn,null,program);linkReturned=true;return result;} finally {
+      if(programLinks.length<512)programLinks.push({program_id:id,phase:at,start_ms:t,end_ms:performance.now(),link_returned:linkReturned,shaders});
+      else linkRecordsOmitted++;
+    }
+  }
+  let drawing=false, stopped=false, main=false, returned=false, drew=false, setupLogged=false;
+  function phase() {
+    if(returned) return 'after_callMain';
+    if(!main) return 'before_callMain';
+    return 'callMain_'+(drew?'after_first_draw':'before_first_draw')+'_'+(setupLogged?'after_setup_log':'before_setup_log');
+  }
   const mark = (name, detail = null) => {
-    if (!stopped && events.length < 128) events.push({name, t_ms:performance.now(), detail});
+    if(stopped) return;
+    if(name==='engine:callMain:begin') main=true;
+    if(name==='engine:callMain:returned') returned=true;
+    if(name==='gl:first_draw:begin') drew=true;
+    if(name==='godot:startup_stages:log') setupLogged=true;
+    if(events.length<128) events.push({name,t_ms:performance.now(),detail});
   };
-  function timed(name, fn) {
+  function addDuration(bucket,key,dt){
+    const v=bucket[key] ||= {count:0,sum_ms:0,max_ms:0};
+    v.count++;v.sum_ms+=dt;v.max_ms=Math.max(v.max_ms,dt);
+  }
+  function timed(name, fn, pname=null, subject=null) {
     if (stopped) return fn();
+    const at=phase();
+    // Only record numeric WebGL enum arguments, never source or return values.
+    const enumValue=Number.isInteger(pname)?pname:null, subjectId=objectId(subject);
+    const key=enumValue===null?name:name+':0x'+enumValue.toString(16);
     const t=performance.now();
     try {return fn();} finally {
-      const v=totals[name] ||= {count:0,sum_ms:0,max_ms:0};
-      const dt=performance.now()-t; v.count++; v.sum_ms+=dt; v.max_ms=Math.max(v.max_ms,dt);
+      const end=performance.now(), dt=end-t;
+      addDuration(totals,name,dt);
+      addDuration(phaseTotals[at] ||= Object.create(null),key,dt);
+      if(dt>=25) {
+        const row={name,pname:enumValue,subject_id:subjectId,phase:at,start_ms:t,end_ms:end,duration_ms:dt};
+        if(slowCalls.length<64) slowCalls.push(row);
+        else {
+          let i=0;
+          for(let j=1;j<slowCalls.length;j++) if(slowCalls[j].duration_ms<slowCalls[i].duration_ms) i=j;
+          if(dt>slowCalls[i].duration_ms) slowCalls[i]=row;
+        }
+      }
     }
   }
   function draw(fn) {
@@ -85,7 +162,7 @@ INIT = r'''(() => {
       requestAnimationFrame(()=>mark('browser:raf_after_first_draw'));
     }
   }
-  const trace = {mark,timed,draw,events,longtasks,totals,stop(){stopped=true;}};
+  const trace = {mark,timed,draw,events,longtasks,totals,phaseTotals,slowCalls,programLinks,shaderCreated,source,attach,link,get linkRecordsOmitted(){return linkRecordsOmitted;},stop(){stopped=true;}};
   Object.defineProperty(globalThis,'__bellrootStartupTrace',{value:trace});
   // Synchronous console hook identifies exact arrival of the existing Godot log.
   // Preserve the original receiver, arguments, result, and exception behavior.
@@ -229,7 +306,7 @@ def main():
                         except Exception as exc:
                             row['failure']=repr(exc)
                         try:
-                            row['trace']=page.evaluate("()=>{const t=globalThis.__bellrootStartupTrace;t.stop();return {events:t.events,longtasks:t.longtasks,totals:t.totals,resources:performance.getEntriesByType('resource').map(e=>e.toJSON())};}")
+                            row['trace']=page.evaluate("()=>{const t=globalThis.__bellrootStartupTrace;t.stop();return {events:t.events,longtasks:t.longtasks,totals:t.totals,phase_totals:t.phaseTotals,slow_calls:t.slowCalls,program_links:t.programLinks,link_records_omitted:t.linkRecordsOmitted,resources:performance.getEntriesByType('resource').map(e=>e.toJSON())};}")
                             page.screenshot(path=str(out/(trial+'-title.png')),timeout=10000)
                         except Exception as exc:
                             row['capture_failure']=repr(exc)

@@ -25,3 +25,29 @@ python -m unittest discover -s tools -p test_web_startup_trace.py -v
 ```
 
 Remove `--static-only` and optionally pass `--trial cold` for an actual diagnostic browser run; do not execute concurrently with other heavy development. If a template changes, review/revalidate the exact anchors rather than bypassing the checks. The generated diagnostic script must never replace a deployed index.js.
+
+## Wave 38: actual cold trace and targeted next diagnostic
+
+The exact pre-existing Wave 37 guarded script (SHA256 b3968530d4e13b00e28dc9fa37dfc6dcb5596b01d72e8db79c6589340d9c82ee) ran cold Lite only, using the frozen official Wave36 export on an isolated loopback origin. Exit 0, 25 boundary events passed validation, no browser errors or off-origin attempts. All four original SHA256 values above were unchanged before/after. Intel UHD630 D3D11/ANGLE, Edge headless, preflight host load 34/35/32%, during 42 seconds of measurements mean46.689%/max90.495%; not a controlled comparative benchmark. Source probe was 895826c928d593f4ec1035bccda16f641fb3b0c7, 20 anchors; raw trace SHA256 df928e1cf517f5043d9ac0d12e6bde16e5376f0d2db770cbc576b152e226d0b3.
+
+Measured elapsed from DOM Play click (page clock):
+
+| Boundary | Seconds after click |
+| --- | ---: |
+| Engine startGame begins | 0.4663 |
+| WASM response end | 0.7296 |
+| PCK response end | 0.8469 |
+| WASM browser API resolves (streaming; includes overlaps) | 0.7943 |
+| VFS preload copy complete / callMain begins | 0.8914 |
+| GL context returned | 1.1520 |
+| First Emscripten draw returns (not screen presentation) | 10.1865 |
+| GDScript cumulative startup stage log observed | 16.7520 |
+| callMain returns | 35.0238 |
+| Overlay hidden by MutationObserver | 35.0249 |
+| rAF callback after first draw | 35.0256 |
+
+WASM create 275.0ms, Emscripten runtime init3.0ms, VFS init26.4ms, synchronous preload copy14.5ms, GL context6.8ms, synchronous callMain34.1324s. Browser long task34.149s beginning 1.5920s page time, then 3.869s following overlay hidden. GDScript's own cumulative game setup6.869s, scenery3.150s and initial patches5.161s (not additive to callMain/GL timing). Whole captured trace counts and synchronous call timing: 140 getProgramParameter calls24.6975s sum (2.3639s max); 280 getShaderParameter1.1993s sum (18.7ms max); 140 linkProgram1.8ms sum; 280 compileShader1.3ms sum. Because capture includes post-callMain work, those aggregate call times are NOT a per-callMain decomposition. They identify browser/driver synchronous status-query waits as the largest directly observed aggregate, not actual total GPU compile time, or a particular asset/material or shader type. Wrapped diagnostic overhead, browser/main-thread scheduling and host contention preclude speedup or physical FPS claims. Title screenshot captured; no game progression asserted.
+
+Do not remove shader error/status checks, force successful return values, change shader quality or delete/retint art. No runtime improvement is yet justified by the evidence. A narrower attribution-only follow-up adds 3 validated anchors (23 total), collecting phase-binned duration counts for each numeric query enum (e.g. 0x8b82 LINK_STATUS), and 64 largest >=25ms calls with timestamps and per-session object IDs. Program link records (cap512, omitted count explicit) carry phase/timestamps, program object ID and attached shader snapshots, source length in UTF-16 code units and deterministic 32-bit FNV1a sampled at at most 1024 code units. No source text, return values, user data, extra GPU queries or telemetry. A sampled fingerprint is collision-prone/noncryptographic and cannot certify exact duplication/material identity; program IDs are session-scoped. The exact generated export has no detachShader call anchor; link snapshots reflect recorded attach calls only. link_returned indicates JavaScript function returned, not GL link success. Timing bins are deliberately separate before callMain, inside callMain on either side of first draw and the GDScript startup log, and after return. Existing totals and original timing anchors retained.
+
+Final extension source checks: six deterministic tests, including actual Node helper return/throw identity, phase accounting, bounded largest64, stable object IDs, sampled source fingerprint grouping without source disclosure, successful/throwing link marker, stopped state. Exact original generated JS 23 anchors, Node syntax PASS, all four baseline hashes unchanged; instrumented generated JS SHA f785d0aef4b80accc8280735b50a408b5fcc59e30885a37bd8322c6bcf53fd0e. The extended INIT script is injected separately and has not been exercised in a real browser yet. Next quiet serial cold-only run using the new committed probe, then inspect phase-specific enum/linked signatures and correlate only demonstrably shared visual/shader modes before proposing any runtime optimization. No runtime/production modifications.
