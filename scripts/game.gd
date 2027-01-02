@@ -2863,6 +2863,8 @@ func quest_info() -> Array:
 	if f.sluices.size() < 2:
 		var where := "Weeping Roots" if not "south" in f.sluices else "Storm Crown"
 		return ["Water Routes", "Open the sluices  %d/2\nNext: %s" % [f.sluices.size(), where], _item_pos("south" if not "south" in f.sluices else "north")]
+	if is_instance_valid(player):
+		return preload("res://scripts/tower_route.gd").objective(player.global_position, BOSS_AT)
 	return ["The Bell Tower", "Silence the drought", BOSS_AT]
 
 func _wren_priority() -> bool:

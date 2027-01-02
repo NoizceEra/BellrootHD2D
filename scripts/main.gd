@@ -694,17 +694,18 @@ func _scenery() -> void:
 
 ## The walled bell tower yard, closed until the sluices run and the Rain Bell is forged.
 func _tower() -> void:
-	for span in [[-18.0, 0.2], [2.2, 18.0]]:
-		_box(Vector3(42, 0.6, (span[0] + span[1]) / 2.0), Vector3(0.8, 1.2, span[1] - span[0]), mats.stone, true)
-	for z in [-18.0, 18.0]:
-		_box(Vector3(55, 0.6, z), Vector3(26.8, 1.2, 0.8), mats.stone, true)
-	_box(Vector3(68, 0.6, 0), Vector3(0.8, 1.2, 36), mats.stone, true)
+	const Route := preload("res://scripts/tower_route.gd")
+	for span in [[Route.NORTH_Z, Route.GATE_MIN_Z], [Route.GATE_MAX_Z, Route.SOUTH_Z]]:
+		_box(Vector3(Route.WEST_X, 0.6, (span[0] + span[1]) / 2.0), Vector3(Route.WALL_THICKNESS, 1.2, span[1] - span[0]), mats.stone, true)
+	for z in [Route.NORTH_Z, Route.SOUTH_Z]:
+		_box(Vector3(55, 0.6, z), Vector3(26.8, 1.2, Route.WALL_THICKNESS), mats.stone, true)
+	_box(Vector3(Route.EAST_X, 0.6, 0), Vector3(Route.WALL_THICKNESS, 1.2, 36), mats.stone, true)
 	var open := _group()
-	_piece(open, Vector3(42, 0.04, 1.2), Vector3(1.6, 0.1, 1.9), mats.wood)
+	_piece(open, Vector3(Route.WEST_X, 0.04, Route.GATE_Z), Vector3(1.6, 0.1, 1.9), mats.wood)
 	var shut := _group()
-	for z in [0.5, 1.2, 1.9]:
-		_piece(shut, Vector3(42, 0.7, z), Vector3(0.18, 1.4, 0.18), mats.wood)
-	_gate("tower", Vector3(42, 0.7, 1.2), Vector3(0.9, 1.4, 2.0), open, shut)
+	for z in [0.5, Route.GATE_Z, 1.9]:
+		_piece(shut, Vector3(Route.WEST_X, 0.7, z), Vector3(0.18, 1.4, 0.18), mats.wood)
+	_gate("tower", Vector3(Route.WEST_X, 0.7, Route.GATE_Z), Vector3(0.9, 1.4, 2.0), open, shut)
 	_prop(preload("res://art/models/bell_tower.glb"), Vector3(55, 0, -7), 1.0, 0.0, true)
 	_collider(Vector3(55, 1, -7), Vector3(3.8, 2, 3.0))
 	_light(Vector3(55, 2.4, -4.8), Color("ff8a30"), 2.6, 8.0, false)
