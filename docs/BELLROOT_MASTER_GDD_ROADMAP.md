@@ -778,3 +778,7 @@ Cloud follow-up: independently rebuilt exact 1ad853b source with verified Godot4
 ### Wave 48 - actual earned south sluice restart/Continue (Jan 2, 2027 MST)
 
 [Wave48 checkpoint](WAVE48_CERTIFICATION_2027_01_02.md): actual pinned earlier Web restart, ordinary Continue exact unchanged Lv10 Bow save including Rain Bell, Drizzlet, gear, position and south sluice; visible Water Routes1/2, no console/network/off-origin errors, normal exit0. Independent two checkpoint SHA + canonical checks PASS. Specific W47 interrupted recovery closed, not whole saga or exact current candidate. Separate north harness preflight 2 positive/8 negative PASS; actual north journey next. No runtime or production changes, remaining acceptance gates open.
+
+### Wave 49 - actual earned Storm Crown travel, north sluice pending (Jan 2, 2027 MST)
+
+[Wave49 checkpoint](WAVE49_CERTIFICATION_2027_01_02.md): earlier pinned browser ordinary progression Lv10→11, durable Storm Crown waypoint/XP157/Chimes1025, preserved gear and southern sluice. Reached genuine north prompt but died before interaction; verification correctly refused north opening. Fresh restart exact durable checkpoint recovered, second attempt interrupted by host guard. Seven independent partial checkpoint checks; new safe paused-input route preflight ready. No runtime or production change.
