@@ -29,7 +29,7 @@ function Invoke-GodotTimed([string[]]$GodotArgs,[string]$Log,[int]$TimeoutSecond
  return $proc.ExitCode
 }
 $groups=@{
- 'pre11'=@('cloudgrove_patrol','cloudgrove_echo','cloudgrove_content','cloudgrove_expansion','travel_stability')
+ 'pre11'=@('cloudgrove_patrol','cloudgrove_echo','cloudgrove_content','cloudgrove_expansion','travel_stability','tower_route')
  'M11'=@('world_moments')
  'M12'=@('fieldwork','world_visual')
  'M13'=@('marsh_record','reedmarsh_npc')
