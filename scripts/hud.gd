@@ -2895,8 +2895,9 @@ func refresh(delta: float) -> void:
 		_label_ink(target_of, Color("ff8a7a") if target_of.text == "Hunting you" else CREAM)
 	# QA 2026-12-22: empty cooldown labels / zero-height shades stay
 	# visible=false while ready (canvas draws are the Lite term).
+	var abilities: Array[Dictionary] = p.ability_snapshot((1 << slots.size()) - 1)
 	for i in slots.size():
-		var a: Dictionary = p.ability(i)
+		var a: Dictionary = abilities[i]
 		var s: Dictionary = slots[i]
 		if a.is_empty():
 			continue

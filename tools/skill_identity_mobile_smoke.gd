@@ -98,17 +98,30 @@ func _run() -> void:
 	check_parent.queue_free()
 	panel.tab = 0
 	panel.redraw()
-	var nav: Container = panel.body.get_child(0)
-	if not nav is GridContainer or nav.columns!=5:
-		fail("mobile navigation not built")
+	# Current Classic navigation is a persistent strip outside the scroll body.
+	# Assert the actual 480px contract: four columns, all eleven unique
+	# destinations, compact width, and touch-size buttons, not the obsolete grid.
+	if panel.nav_strip.get_child_count() != 1:
+		fail("mobile navigation strip missing or duplicated")
 		return
-	if nav.get_child_count() < 8:
-		fail("mobile navigation lost buttons")
+	var nav: Container = panel.nav_strip.get_child(0)
+	if not nav is GridContainer or nav.columns != 4:
+		fail("mobile navigation not built as 4-column classic strip")
 		return
+	var expected := ["bag","hero","skills","talents","paths","wardrobe","journal","map","companions","options","close"]
+	var destinations: Array = []
 	for child in nav.get_children():
-		if child is Button and child.custom_minimum_size.x > 100:
-			fail("mobile nav button extends past responsive width")
+		if not child is Button or not child.has_meta("classic_destination"):
+			fail("mobile nav control lost its destination")
 			return
+		destinations.append(str(child.get_meta("classic_destination")))
+		if child.custom_minimum_size.x > 100 or child.custom_minimum_size.y < 44.0:
+			fail("mobile nav control violates compact width or touch height")
+			return
+	if destinations != expected:
+		fail("mobile navigation lost, duplicated, or reordered destinations: " + str(destinations))
+		return
+	print("CLASSIC_NAV_480_PASS: 4 columns, all eleven ordered destinations, width <= 100, touch height >= 44")
 	for suffix in ["", ".bak", ".tmp", ".bak.tmp"]:
 		if FileAccess.file_exists(game.save_path + suffix):
 			DirAccess.remove_absolute(game.save_path + suffix)

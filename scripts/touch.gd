@@ -426,10 +426,15 @@ func _draw() -> void:
 	var p: Node = game.player
 	var build: Dictionary = p.build()
 	var all := buttons()
+	var ability_mask := 0
+	for i in 6:
+		if all.has("a%d" % i):
+			ability_mask |= 1 << i
+	var abilities: Array[Dictionary] = p.ability_snapshot(ability_mask)
 	for i in 6:
 		var id := "a%d" % i
 		if not all.has(id): continue
-		var a: Dictionary = p.ability(i)
+		var a: Dictionary = abilities[i]
 		if a.is_empty():
 			_disc(id, all[id])
 			_text(all[id][0], "%d +" % (i + 1), 18)

@@ -1,0 +1,29 @@
+# C04 Wave40 ability presentation snapshot
+
+Scope: exact local integration base dcd3292dd1601b18682c5ba37c35cbfe3e0401c2, live runtime 876e1e0e81ccfb6a05687735e4525772581de6f0 / native pack SHA256 477748a9b6e814d808576a273f493d4561b9bb9ea988196fbc89c3d1ad94d39e. Only player, HUD and touch presentation micro-path, no art, server, save format, route, or casting-rule changes.
+
+HUD.refresh previously evaluated the same mutable build repeatedly to obtain six independent full ability values each refresh. Touch._draw did the same for the current page (four or two independent ability calls, masked completely when account realm features prohibit skills). Player.build validates ranks, talents, attributes, granted/learned IDs, mods, slots, and normalizes loadout; it is not cheap even for existing valid builds. New ability_snapshot reads the same sanitized build once within the synchronous snapshot, invokes the exact common per-slot path for selected slots, returns detached ability dictionaries, and still reseeds a wholly invalid emptied attr dictionary at the next selected read (as the old repeated call did). No across-frame or cast cache, and direct ability(slot) retains its existing invalid-slot and validation behavior. HUD uses actual slot count mask; touch derives mask from visible button layout after existing build/nearby prompt calculations, not from theoretical unlocked slots. All rank, talent, modifier, class, gear, mastery, companion and Underroot bonuses still computed at each selected slot. No duplicate-shader or LightLook changes.
+
+Focused fixture tools/ability_snapshot_hotpath_smoke.gd uses actual baseline packed Player and compiles candidate player/HUD/touch source against same exact pack dependencies without constructing Main or modifying any real save. Compare full row and mutated build binary encodings for all five classes, raw/desktop/touch read contexts, masks including zero and the two touch pages, malformed sanitation, class skills, modifiers/ranks/gear/passive changes, learned/unlearned advanced skills and direct cast. Isolated synthetic game supplies controlled companion and Underroot bonus inputs while actual Skills/Items/Paths/Mastery code runs. Test GPU/rendering, live UI, and full game are not inferred from this fixture. Timed paired alternating interleaved samples report comparison of isolated ability computation only, not whole frame/FPS/phone/network benefit.
+
+
+
+## Actual bounded native fixture, 2027-01-01 MST
+
+Serial user-machine clearance from coordinator after campaign browser closed; preflight 30/29/32% and rerun 39/49/24% host samples. Official Godot 4.7.2 native packed baseline and original exact PCK SHA verified before and after corrected execution. Both candidate HUD and touch source scripts compile against exact packed dependencies (not an actual UI instance/render). 814/814 assertions pass, including exact detached full ability rows and exact mutable build binary serialization. Caller context and mask filtering retained; no persistence across frames and direct single-slot behavior also byte-equal.
+
+Attempt 1 had 814/814 behavioral assertions, but failed fixture teardown: four unattached Sprite3D/Label3D nodes instantiated by Unit before _ready() normally parents them leaked RID/ObjectDB allocations. This is an artifact of the unattached fixture, not an observed runtime product defect. First log and input hash list retained; fail-closed log grep corrected to explicit conditional exit, then only the fixture teardown changed (free each orphan sprite/label before its unattached actor). Corrected attempt 2 engine exit0, no script errors, warnings, or leaked objects/RIDs. No full scene, real saves, WebGL or GPU work took place.
+
+Seven alternating A/B samples per mask, 150 evaluations each; baseline directly consumes selected old per-slot returns rather than allocating an artificial array, candidate pays its real result-array allocation, both include the common preceding build read. Median elapsed microseconds per 150 calls:
+
+| Presentation selection | Attempt 1 old / new (teardown invalid) | Corrected attempt 2 old / new | Corrected reduction |
+|---|---:|---:|---:|
+| HUD, six slots | 80,143 / 74,331 | 87,728 / 75,825 | 13.57% |
+| Touch page one, four slots | 49,212 / 41,974 | 57,090 / 45,813 | 19.75% |
+| Touch page two, two slots | 29,710 / 27,258 | 37,666 / 23,653 | 37.20% |
+
+Corrected median six-slot absolute saving 11,903us / 150 = ~79us per snapshot in this synthetic fixture. Second-page host timing variance is wide and the earlier invalid-teardown run showed only 8.25%; do NOT generalize to a 37% player frame speedup. This is a bounded local CPU slice comparison, not live frame timing, GPU rendering, startup, FPS, physical phone or hosted realm certification. No art/scope/dependency changes; main and production untouched.
+
+Corrected exact inputs, SHA256 (Windows checkout raw bytes): player d74797adb1a0e66309b318d8814fafd6d99ccf1385c0cd44834fc488465e0325, HUD 432c1eb1c37f920de575b20f0cd0081f26cea1412d358c974de50e052efea386, touch 4dd79970db21294d6d0c0581930d5723616f92070ff30b7b1568cac64b8ccfe7, harness 9194b3567c017b7b149f81e65016f9502b717e5ce0357c9128456bee34bff94b, runner 2ab08e6fb2eebf24a0910a3e561bdbe98473edc8d0a08ce121f35565ddbb170d. First log f67cf679e9a34ce693a62dae64ba6e770670f1717072dfaec3da6273d4f5ae81; corrected log 6f4436e72c60500c46b2cb41bbdde85a13564a94f5f65f5d1a3cb8fe8de4d71a; input list attempt2 18d89f1b32957e435d8833b16c5f8f29ca2425e688bb356de9366dfe0c95ae23. Raw Windows checkout line ending hashes differ from Git LF files; evidence includes both.
+
+Next required integration: exact candidate native export, full 743 selftest, real HUD/touch use via ren03_hotbar_ui_smoke.gd, skill_identity_mobile_smoke.gd and m15_touch_smoke.gd (or equivalent actual test), ordinary browser HUD/touch/cast/rebind/Save/Continue. No staging or production without coordinator's integrated gates and owner approval.
