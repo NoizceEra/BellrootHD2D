@@ -160,7 +160,25 @@ static func _valid_saved_slot(id: String) -> bool:
 func ability(slot: int) -> Dictionary:
 	if slot < 0 or slot >= Skills.SLOT_COUNT:
 		return {}
-	var b := build()
+	return _ability_from_build(slot, build())
+
+## A synchronous snapshot for presentation only. Reuse the validated build
+## during this call, never across frames/casts or loadout/gear changes.
+## Masked-out slots are not read (mobile pages and realm feature gates).
+## If sanitation emptied corrupt attrs, retain the next-read reseed rule.
+func ability_snapshot(mask: int = -1) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var b: Dictionary = {}
+	for slot in Skills.SLOT_COUNT:
+		if (mask & (1 << slot)) == 0:
+			result.append({})
+			continue
+		if b.is_empty() or b.attrs.is_empty():
+			b = build()
+		result.append(_ability_from_build(slot, b))
+	return result
+
+func _ability_from_build(slot: int, b: Dictionary) -> Dictionary:
 	var id: String = b.loadout[slot]
 	if id == "":
 		return {}
