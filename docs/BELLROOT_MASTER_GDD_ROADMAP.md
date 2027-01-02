@@ -756,3 +756,7 @@ Wave40 integrated exact native PCK exported successfully, 323697220B, 461 PASS/0
 ### Wave 41 - exact regression review and safe continuation (Jan 1, 2027 MST)
 
 [Wave41 checkpoint](WAVE41_CERTIFICATION_2027_01_01.md): independent source review found no new blocking issue; exact native PCK verified, 25/25 tooling tests. Second integrated native attempt stopped before assertions due sustained host CPU; no full regression or Web gate. Preserve prior 461 partial passes, use owned two-CPU affinity next functional-only attempt without weakening gates. Clarification: focused 814-check fixture verifies direct ability values, not physical casts. C02 exact Rain Bell save and artifact verified, continuation harness passes preflight and 2 positive/12 negative controls, actual sluice still pending. Waves34–36 remain live, no runtime change or production promotion.
+
+### Wave 42 - portable functional testing and exact Web gate (Jan 1, 2027 MST)
+
+[Wave42 checkpoint](WAVE42_CERTIFICATION_2027_01_01.md): constrained actual native attempt3 reached 558 passes/zero observed failures, safely stopped due sustained host load. Independent versioned Web receipt gate refused incomplete native exit as required. Portable exact Godot/PCK/fixture runner prepared with three negative controls; cloud transfer initiated to avoid burdening DEFIANT. No accepted full regression or release; live Waves34–36 unchanged.
